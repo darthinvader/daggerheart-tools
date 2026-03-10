@@ -52,7 +52,7 @@ export const Route = createRootRoute({
         <Outlet />
       </main>
       <Toaster position="bottom-right" richColors closeButton />
-      <footer className="text-muted-foreground border-t px-4 py-3 text-center text-xs">
+      <footer className="text-muted-foreground border-t px-4 py-6 text-center text-xs">
         <p>
           Fan-made tool for friends. I&apos;m a small creator and don&apos;t
           want to infringe on Daggerheart copyrights. For official info, visit{' '}
@@ -65,6 +65,24 @@ export const Route = createRootRoute({
             daggerheart.com
           </a>
           .
+        </p>
+        <p className="mt-2">
+          Built by{' '}
+          <a
+            href="https://github.com/darthinvader"
+            className="text-foreground underline underline-offset-4"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            darthinvader
+          </a>
+          {' · '}
+          <a
+            href="mailto:psaradakisj@gmail.com"
+            className="text-foreground underline underline-offset-4"
+          >
+            psaradakisj@gmail.com
+          </a>
         </p>
       </footer>
     </AriaLiveAnnouncer>

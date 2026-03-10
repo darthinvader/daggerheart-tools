@@ -237,7 +237,15 @@ This project is a fan-made tool for Daggerheart. Daggerheart is a trademark of D
 
 ---
 
-## 🔗 Links
+## � Contact
+
+Built and maintained by **darthinvader**.
+
+- **Email**: psaradakisj@gmail.com
+
+---
+
+## �🔗 Links
 
 - [Live App](https://daggerheart-tools.vercel.app)
 - [Daggerheart Official](https://darringtonpress.com/daggerheart/)
