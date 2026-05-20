@@ -1923,6 +1923,7 @@ function useEquipmentUrlSync({
       });
     }, 300);
     return () => clearTimeout(searchTimerRef.current);
+    return () => clearTimeout(searchTimerRef.current);
   }, [searchText, navigate]);
 }
 

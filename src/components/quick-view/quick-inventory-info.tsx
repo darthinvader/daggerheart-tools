@@ -136,7 +136,7 @@ function InventoryItemRow({
           <span className="truncate">{entry.item.name}</span>
           {hasFeatures && !expanded && (
             <span className="text-muted-foreground text-[10px] sm:text-xs">
-              ({entry.item.features!.length})
+              ({entry.item.features?.length ?? 0})
             </span>
           )}
         </button>
@@ -153,7 +153,7 @@ function InventoryItemRow({
       </div>
       {expanded && hasFeatures && (
         <div className="quick-inventory-item-features">
-          {entry.item.features!.map((f, i) => (
+          {entry.item.features?.map((f, i) => (
             <div key={i} className="quick-inventory-feature">
               <span className="quick-inventory-feature-name">{f.name}</span>
               {f.description && (

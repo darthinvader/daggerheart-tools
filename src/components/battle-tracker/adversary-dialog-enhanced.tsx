@@ -104,9 +104,10 @@ export function AddAdversaryDialogEnhanced({
             <AdversaryDetailPanel
               adversary={state.viewingAdversary}
               onClose={() => state.setViewingAdversary(null)}
-              onAdd={() =>
-                state.updateSelection(state.viewingAdversary!.name, 1)
-              }
+              onAdd={() => {
+                const adv = state.viewingAdversary;
+                if (adv) state.updateSelection(adv.name, 1);
+              }}
               canAdd
             />
           )}

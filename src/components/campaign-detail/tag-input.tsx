@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,15 @@ export function TagInput({
 }: TagInputProps) {
   const [input, setInput] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (blurTimeoutRef.current) {
+        clearTimeout(blurTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const filteredSuggestions =
     suggestions?.filter(
@@ -65,7 +74,10 @@ export function TagInput({
           }}
           onFocus={() => setShowSuggestions(true)}
           onBlur={() => {
-            setTimeout(() => setShowSuggestions(false), 200);
+            blurTimeoutRef.current = setTimeout(
+              () => setShowSuggestions(false),
+              200
+            );
             onBlur?.();
           }}
           onKeyDown={e => {

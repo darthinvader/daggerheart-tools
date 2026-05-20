@@ -43,7 +43,7 @@ const { mockSupabase, selectBuilder, updateBuilder } = vi.hoisted(() => {
   };
 });
 
-vi.mock('../src/lib/supabase', () => ({
+vi.mock('@/lib/supabase', () => ({
   supabase: mockSupabase,
 }));
 

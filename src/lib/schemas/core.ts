@@ -232,6 +232,7 @@ export const ConditionNameEnum = z.enum([
   'Restrained',
   'Vulnerable',
   'Distracted',
+  'Hidden',
 ]);
 export const ConditionNameSchema = unionWithString(ConditionNameEnum);
 

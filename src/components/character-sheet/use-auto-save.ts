@@ -111,7 +111,10 @@ export function useAutoSave(characterId: string): UseAutoSaveReturn {
     onError: (error: Error) => {
       if (!isMountedRef.current) return;
       setIsSaving(false);
-      console.error('[AutoSave] Failed to save character:', error);
+      console.error(
+        '[AutoSave] Failed to save character:',
+        error instanceof Error ? error.message : error
+      );
     },
   });
 
@@ -147,16 +150,19 @@ export function useAutoSave(characterId: string): UseAutoSaveReturn {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, []);
 
-  // Cleanup: flush pending updates on unmount to prevent data loss
+  // Cleanup: cancel pending timer only
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
+        saveTimeoutRef.current = null;
       }
-      // Flush any pending updates before unmount
-      flushPendingUpdates(pendingUpdatesRef, mutateRef.current);
+      // Note: we intentionally do NOT flush pending saves on unmount.
+      // Flushing can cause state updates on unmounted components or
+      // race with new mounts (e.g., React StrictMode). Callers should
+      // use flush() explicitly before navigating away.
     };
   }, []);
 

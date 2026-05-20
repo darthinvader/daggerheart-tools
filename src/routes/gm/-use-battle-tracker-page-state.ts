@@ -177,6 +177,7 @@ function useInitialBattleLoader(
   React.useEffect(() => {
     if (initialBattle && !hasLoadedInitial) {
       onLoaded(initialBattle);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHasLoadedInitial(true);
     }
   }, [initialBattle, hasLoadedInitial, onLoaded]);

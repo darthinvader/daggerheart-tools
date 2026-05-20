@@ -10,6 +10,7 @@ import {
   Brain,
   Heart,
   Home,
+  Skull,
   Sparkles,
   Swords,
   Target,
@@ -177,9 +178,6 @@ export function AdversaryDetail({ adv }: { adv: Adversary }) {
   );
 }
 
-// Skull icon isn't imported, let's add it
-import { Skull } from 'lucide-react';
-
 export function EnvironmentDetail({ env }: { env: Environment }) {
   return (
     <div className="space-y-4">
@@ -209,7 +207,7 @@ export function EnvironmentDetail({ env }: { env: Environment }) {
       </div>
 
       {/* Impulses */}
-      {env.impulses.length > 0 && (
+      {env.impulses?.length > 0 && (
         <div className="bg-card rounded-lg border p-4">
           <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
             <Brain className="size-3" />
@@ -224,7 +222,7 @@ export function EnvironmentDetail({ env }: { env: Environment }) {
       )}
 
       {/* Potential Adversaries */}
-      {env.potentialAdversaries.length > 0 && (
+      {env.potentialAdversaries?.length > 0 && (
         <div className="bg-card rounded-lg border p-4">
           <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300">
             <Swords className="size-3" />
@@ -239,7 +237,7 @@ export function EnvironmentDetail({ env }: { env: Environment }) {
       )}
 
       {/* Features */}
-      {env.features.length > 0 && (
+      {env.features?.length > 0 && (
         <div className="bg-card rounded-lg border p-4">
           <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
             <Sparkles className="size-3" />
@@ -830,26 +828,92 @@ export interface ContentDetailProps {
  * Unified component that renders the appropriate detail view based on content type.
  * Used by both the official content browser and homebrew view dialog.
  */
+/** Defensive wrapper that renders fallback when data is missing required fields */
+function SafeDetail({
+  data,
+  label,
+  children,
+}: {
+  data: unknown;
+  label: string;
+  children: React.ReactNode;
+}) {
+  const isValid =
+    data !== null &&
+    data !== undefined &&
+    typeof data === 'object' &&
+    Object.keys(data).length > 0;
+
+  if (!isValid) {
+    return (
+      <div className="bg-destructive/10 text-destructive rounded-lg border p-4 text-sm">
+        <strong>Unable to display {label}</strong>
+        <p className="mt-1">
+          The content data appears to be corrupted or in an unexpected format.
+        </p>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
 export function ContentDetail({ contentType, rawData }: ContentDetailProps) {
   switch (contentType) {
     case 'adversary':
-      return <AdversaryDetail adv={rawData as Adversary} />;
+      return (
+        <SafeDetail data={rawData} label="adversary">
+          <AdversaryDetail adv={rawData as Adversary} />
+        </SafeDetail>
+      );
     case 'environment':
-      return <EnvironmentDetail env={rawData as Environment} />;
+      return (
+        <SafeDetail data={rawData} label="environment">
+          <EnvironmentDetail env={rawData as Environment} />
+        </SafeDetail>
+      );
     case 'domain_card':
-      return <DomainCardDetail card={rawData as DomainCard} />;
+      return (
+        <SafeDetail data={rawData} label="domain card">
+          <DomainCardDetail card={rawData as DomainCard} />
+        </SafeDetail>
+      );
     case 'class':
-      return <ClassDetail raw={rawData} />;
+      return (
+        <SafeDetail data={rawData} label="class">
+          <ClassDetail raw={rawData} />
+        </SafeDetail>
+      );
     case 'subclass':
-      return <SubclassDetail raw={rawData} />;
+      return (
+        <SafeDetail data={rawData} label="subclass">
+          <SubclassDetail raw={rawData} />
+        </SafeDetail>
+      );
     case 'ancestry':
-      return <AncestryDetail raw={rawData} />;
+      return (
+        <SafeDetail data={rawData} label="ancestry">
+          <AncestryDetail raw={rawData} />
+        </SafeDetail>
+      );
     case 'community':
-      return <CommunityDetail raw={rawData} />;
+      return (
+        <SafeDetail data={rawData} label="community">
+          <CommunityDetail raw={rawData} />
+        </SafeDetail>
+      );
     case 'equipment':
-      return <EquipmentDetail raw={rawData} />;
+      return (
+        <SafeDetail data={rawData} label="equipment">
+          <EquipmentDetail raw={rawData} />
+        </SafeDetail>
+      );
     case 'item':
-      return <ItemDetail raw={rawData} />;
+      return (
+        <SafeDetail data={rawData} label="item">
+          <ItemDetail raw={rawData} />
+        </SafeDetail>
+      );
     default:
       return <GenericDetail raw={rawData} />;
   }

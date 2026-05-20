@@ -337,6 +337,9 @@ export default function TrackCard({
   const volumeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
+  useEffect(() => {
+    return () => clearTimeout(volumeTimer.current);
+  }, []);
   const handleVolumeChange = useCallback(
     (value: number[]) => {
       const v = value[0];

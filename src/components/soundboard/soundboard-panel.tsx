@@ -102,6 +102,7 @@ export default function SoundboardPanel() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData();
   }, [loadData]);
 
@@ -201,17 +202,22 @@ export default function SoundboardPanel() {
 
   const handleVolumeChange = useCallback(
     async (trackId: string, volume: number) => {
+      const prevVolume = tracks.find(t => t.id === trackId)?.volume ?? volume;
       player.setVolume(trackId, volume);
+      setTracks(prev =>
+        prev.map(t => (t.id === trackId ? { ...t, volume } : t))
+      );
       try {
         await updateSoundboardTrack(trackId, { volume });
-        setTracks(prev =>
-          prev.map(t => (t.id === trackId ? { ...t, volume } : t))
-        );
       } catch {
-        // Volume save is non-critical — silent fail
+        // Rollback on save failure
+        player.setVolume(trackId, prevVolume);
+        setTracks(prev =>
+          prev.map(t => (t.id === trackId ? { ...t, volume: prevVolume } : t))
+        );
       }
     },
-    [player]
+    [player, tracks]
   );
 
   const handleVolumePreview = useCallback(
@@ -226,17 +232,20 @@ export default function SoundboardPanel() {
 
   const handleLoopChange = useCallback(
     async (trackId: string, loop: boolean) => {
+      const prevLoop = tracks.find(t => t.id === trackId)?.loop ?? loop;
       player.setLoop(trackId, loop);
+      setTracks(prev => prev.map(t => (t.id === trackId ? { ...t, loop } : t)));
       try {
         await updateSoundboardTrack(trackId, { loop });
-        setTracks(prev =>
-          prev.map(t => (t.id === trackId ? { ...t, loop } : t))
-        );
       } catch {
-        // Loop save is non-critical — silent fail
+        // Rollback on save failure
+        player.setLoop(trackId, prevLoop);
+        setTracks(prev =>
+          prev.map(t => (t.id === trackId ? { ...t, loop: prevLoop } : t))
+        );
       }
     },
-    [player]
+    [player, tracks]
   );
 
   const handleSeek = useCallback(

@@ -65,7 +65,6 @@ describe('CalendarStateSchema', () => {
   });
 
   it('rejects when version is missing', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { version: _, ...noVersion } = VALID_STATE;
     expect(CalendarStateSchema.safeParse(noVersion).success).toBe(false);
   });

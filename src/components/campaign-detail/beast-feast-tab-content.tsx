@@ -278,18 +278,19 @@ function buildFlavorDicePool(ingredients: Ingredient[]): FlavorDiceEntry[] {
 function extractSpecialEffects(ingredients: Ingredient[]) {
   return ingredients
     .filter(ing => ing.feature)
-    .map(ing => ({
-      name: ing.feature!.name,
-      effect:
-        'effect' in ing.feature!
-          ? (ing.feature as { effect: string }).effect
-          : ing.feature!.description,
-      ingredientName: ing.name,
-      isRisky:
-        'isRisky' in ing.feature!
-          ? !!(ing.feature as { isRisky?: boolean }).isRisky
-          : false,
-    }));
+    .map(ing => {
+      const feat = ing.feature!;
+      return {
+        name: feat.name,
+        effect:
+          'effect' in feat
+            ? (feat as { effect: string }).effect
+            : feat.description,
+        ingredientName: ing.name,
+        isRisky:
+          'isRisky' in feat ? !!(feat as { isRisky?: boolean }).isRisky : false,
+      };
+    });
 }
 
 // =====================================================================================
@@ -395,7 +396,10 @@ export function BeastFeastTabContent({
       await addIngredient(newIngredient);
       setIngredientToAdd('');
     } catch (error) {
-      console.error('Failed to add ingredient:', error);
+      console.error(
+        'Failed to add ingredient:',
+        error instanceof Error ? error.message : error
+      );
       toast.error('Failed to add ingredient. Please try again.');
     }
   }, [ingredientToAdd, addIngredient]);
@@ -407,7 +411,10 @@ export function BeastFeastTabContent({
         await removeIngredient(ingredientId);
         setSelectedIngredients(prev => prev.filter(id => id !== ingredientId));
       } catch (error) {
-        console.error('Failed to remove ingredient:', error);
+        console.error(
+          'Failed to remove ingredient:',
+          error instanceof Error ? error.message : error
+        );
         toast.error('Failed to remove ingredient. Please try again.');
       }
     },
@@ -475,7 +482,10 @@ export function BeastFeastTabContent({
         );
       }
     } catch (error) {
-      console.error('Failed to save cooking state:', error);
+      console.error(
+        'Failed to save cooking state:',
+        error instanceof Error ? error.message : error
+      );
       toast.error('Failed to save cooking result. Please try again.');
     }
   }, [
@@ -527,7 +537,10 @@ export function BeastFeastTabContent({
         }
         toast.success('Recipe saved to cookbook!');
       } catch (error) {
-        console.error('Failed to save recipe:', error);
+        console.error(
+          'Failed to save recipe:',
+          error instanceof Error ? error.message : error
+        );
         toast.error('Failed to save recipe. Please try again.');
       }
     },

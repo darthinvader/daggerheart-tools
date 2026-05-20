@@ -43,7 +43,10 @@ export function useCampaignsListState() {
       setTrashedCampaigns(trashData);
     } catch (error) {
       if (signal?.aborted) return;
-      console.error('Failed to load campaigns:', error);
+      console.error(
+        'Failed to load campaigns:',
+        error instanceof Error ? error.message : error
+      );
       toast.error('Failed to load campaigns');
     } finally {
       if (!signal?.aborted) {
@@ -70,7 +73,10 @@ export function useCampaignsListState() {
       setDeleteTarget(null);
       await loadData();
     } catch (error) {
-      console.error('Failed to delete campaign:', error);
+      console.error(
+        'Failed to delete campaign:',
+        error instanceof Error ? error.message : error
+      );
       toast.error('Failed to delete campaign');
       setDeleteTarget(null);
     }
@@ -82,7 +88,10 @@ export function useCampaignsListState() {
         await restoreCampaign(id);
         await loadData();
       } catch (error) {
-        console.error('Failed to restore campaign:', error);
+        console.error(
+          'Failed to restore campaign:',
+          error instanceof Error ? error.message : error
+        );
         toast.error('Failed to restore campaign');
       }
     },
@@ -96,7 +105,10 @@ export function useCampaignsListState() {
       setPermanentDeleteTarget(null);
       await loadData();
     } catch (error) {
-      console.error('Failed to permanently delete campaign:', error);
+      console.error(
+        'Failed to permanently delete campaign:',
+        error instanceof Error ? error.message : error
+      );
       toast.error('Failed to permanently delete campaign');
       setPermanentDeleteTarget(null);
     }
@@ -108,7 +120,10 @@ export function useCampaignsListState() {
       setShowEmptyTrashConfirm(false);
       await loadData();
     } catch (error) {
-      console.error('Failed to empty trash:', error);
+      console.error(
+        'Failed to empty trash:',
+        error instanceof Error ? error.message : error
+      );
       toast.error('Failed to empty trash');
       setShowEmptyTrashConfirm(false);
     }

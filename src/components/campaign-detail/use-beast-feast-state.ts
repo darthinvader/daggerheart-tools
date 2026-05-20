@@ -138,7 +138,10 @@ export function useBeastFeastState({
           setBeastFeast(sanitizeBeastFeastState(raw));
         }
       } catch (error) {
-        console.error('Error loading Beast Feast state:', error);
+        console.error(
+          'Error loading Beast Feast state:',
+          error instanceof Error ? error.message : error
+        );
         toast.error('Failed to load Beast Feast data');
       } finally {
         if (!cancelled) {
@@ -166,7 +169,10 @@ export function useBeastFeastState({
         });
         await updateBeastFeastState(campaignId, newState);
       } catch (error) {
-        console.error('Error saving Beast Feast state:', error);
+        console.error(
+          'Error saving Beast Feast state:',
+          error instanceof Error ? error.message : error
+        );
         throw error;
       } finally {
         setSaving(false);

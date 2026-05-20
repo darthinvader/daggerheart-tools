@@ -439,6 +439,12 @@ function GmDashboard() {
   useEffect(() => {
     listCampaigns()
       .then(setCampaigns)
+      .catch(err => {
+        console.error(
+          'Failed to load campaigns:',
+          err instanceof Error ? err.message : err
+        );
+      })
       .finally(() => setIsLoading(false));
   }, []);
 

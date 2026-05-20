@@ -42,26 +42,45 @@ class AudioEngine {
     // We lose ability to do Web Audio analysis, but we gain compatibility.
     // audio.crossOrigin = 'anonymous';
 
-    audio.addEventListener('ended', () => {
+    const onEnded = () => {
       this.instances.delete(trackId);
       this.emit('ended', { trackId });
-    });
+    };
 
-    audio.addEventListener('error', () => {
+    const onError = () => {
       this.instances.delete(trackId);
       this.emit('error', {
         trackId,
         message: audio.error?.message ?? 'Playback failed',
       });
-    });
+    };
 
-    audio.addEventListener('timeupdate', () => {
+    const onTimeUpdate = () => {
       this.emit('timeupdate', {
         trackId,
         currentTime: audio.currentTime,
         duration: audio.duration || 0,
       });
-    });
+    };
+
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onError);
+    audio.addEventListener('timeupdate', onTimeUpdate);
+
+    // Store listener refs on the element so stop() can remove them
+    (
+      audio as HTMLAudioElement & {
+        __listeners?: {
+          ended: typeof onEnded;
+          error: typeof onError;
+          timeupdate: typeof onTimeUpdate;
+        };
+      }
+    ).__listeners = {
+      ended: onEnded,
+      error: onError,
+      timeupdate: onTimeUpdate,
+    };
 
     audio.dataset.trackVolume = String(volume);
     this.instances.set(trackId, audio);
@@ -93,7 +112,22 @@ class AudioEngine {
     if (!audio) return;
     audio.pause();
     audio.currentTime = 0;
-    audio.src = ''; // release resources
+    // Remove all listeners before releasing to prevent leaked callbacks
+    const listeners = (
+      audio as HTMLAudioElement & {
+        __listeners?: {
+          ended: EventListener;
+          error: EventListener;
+          timeupdate: EventListener;
+        };
+      }
+    ).__listeners;
+    if (listeners) {
+      audio.removeEventListener('ended', listeners.ended);
+      audio.removeEventListener('error', listeners.error);
+      audio.removeEventListener('timeupdate', listeners.timeupdate);
+    }
+    audio.src = '';
     this.instances.delete(trackId);
     this.emit('stop', { trackId });
   }

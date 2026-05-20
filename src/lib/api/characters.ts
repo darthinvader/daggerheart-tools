@@ -128,6 +128,11 @@ export function toCharacterSummary(char: CharacterRecord): CharacterSummary {
 
 // Helper to convert snake_case DB row to camelCase CharacterRecord
 function mapDbRowToCharacter(row: Record<string, unknown>): CharacterRecord {
+  if (!row.id) throw new Error('Character row missing required field: id');
+  if (!row.identity)
+    throw new Error('Character row missing required field: identity');
+  if (!row.traits)
+    throw new Error('Character row missing required field: traits');
   return {
     id: row.id as string,
     userId: row.user_id as string | null | undefined,

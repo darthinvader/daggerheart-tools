@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { CharacteristicsIcon } from '@/components/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,7 @@ export function HomebrewCharacteristicsField({
   onAdd,
   onRemove,
 }: HomebrewCharacteristicsFieldProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -96,16 +98,14 @@ export function HomebrewCharacteristicsField({
         <Input
           placeholder="Add custom characteristic..."
           onKeyDown={handleKeyDown}
-          id="custom-characteristic"
+          ref={inputRef}
         />
         <Button
           type="button"
           variant="outline"
           size="icon"
           onClick={() => {
-            const input = document.getElementById(
-              'custom-characteristic'
-            ) as HTMLInputElement;
+            const input = inputRef.current;
             if (
               input?.value.trim() &&
               !characteristics.includes(input.value.trim())

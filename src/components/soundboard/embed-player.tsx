@@ -68,7 +68,9 @@ export default function EmbedPlayer({
         allowFullScreen={false}
         className={cn('w-full border-0', isYoutube ? 'aspect-video' : 'h-20')}
         referrerPolicy="no-referrer-when-downgrade"
-        sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-forms"
+        // allow-same-origin and allow-popups removed for security —
+        // YouTube/SoundCloud embeds work without them
+        sandbox="allow-scripts allow-presentation allow-forms"
       />
     </div>
   );

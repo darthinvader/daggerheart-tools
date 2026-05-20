@@ -57,7 +57,7 @@ export async function listSchedulingPolls(): Promise<SchedulingPoll[]> {
     .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('Failed to list scheduling polls:', error);
+    console.error('Failed to list scheduling polls:', error.message ?? error);
     throw error;
   }
 
@@ -76,30 +76,35 @@ export async function getSchedulingPoll(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined; // not found
-    console.error('Failed to get scheduling poll:', error);
+    console.error('Failed to get scheduling poll:', error.message ?? error);
     throw error;
   }
 
   return rowToPoll(data as SchedulingPollRow);
 }
 
-/** Get a poll by its share code (accessible to any authenticated user) */
+/** Get a poll by its share code (accessible to any authenticated user via RPC) */
 export async function getSchedulingPollByShareCode(
   shareCode: string
 ): Promise<SchedulingPoll | undefined> {
-  const { data, error } = await supabase
-    .from('scheduling_polls')
-    .select('*')
-    .eq('share_code', shareCode)
-    .single();
+  const { data, error } = await supabase.rpc(
+    'get_scheduling_poll_by_share_code',
+    {
+      p_share_code: shareCode,
+    }
+  );
 
   if (error) {
-    if (error.code === 'PGRST116') return undefined;
-    console.error('Failed to get scheduling poll by share code:', error);
+    console.error(
+      'Failed to get scheduling poll by share code:',
+      error.message ?? error
+    );
     throw error;
   }
 
-  return rowToPoll(data as SchedulingPollRow);
+  if (!data || data.length === 0) return undefined;
+
+  return rowToPoll(data[0] as SchedulingPollRow);
 }
 
 // =====================================================================================
@@ -142,7 +147,7 @@ export async function createSchedulingPoll(
     .single();
 
   if (error) {
-    console.error('Failed to create scheduling poll:', error);
+    console.error('Failed to create scheduling poll:', error.message ?? error);
     throw error;
   }
 
@@ -175,7 +180,7 @@ export async function updateSchedulingPoll(
     .single();
 
   if (error) {
-    console.error('Failed to update scheduling poll:', error);
+    console.error('Failed to update scheduling poll:', error.message ?? error);
     throw error;
   }
 
@@ -190,7 +195,7 @@ export async function deleteSchedulingPoll(id: string): Promise<void> {
     .eq('id', id);
 
   if (error) {
-    console.error('Failed to delete scheduling poll:', error);
+    console.error('Failed to delete scheduling poll:', error.message ?? error);
     throw error;
   }
 }
@@ -217,7 +222,7 @@ export async function submitSchedulingVote(
   });
 
   if (error) {
-    console.error('Error submitting scheduling vote:', error);
+    console.error('Error submitting scheduling vote:', error.message ?? error);
     throw error;
   }
 }

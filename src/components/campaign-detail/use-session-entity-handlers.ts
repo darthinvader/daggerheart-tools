@@ -34,7 +34,10 @@ interface UseSessionEntityHandlersProps {
 
 /** Log the error and return a user-facing message. */
 function formatError(label: string, err: unknown): string {
-  console.error(`Failed to ${label}:`, err);
+  console.error(
+    `Failed to ${label}:`,
+    err instanceof Error ? err.message : err
+  );
   return err instanceof Error ? err.message : `Failed to ${label}`;
 }
 

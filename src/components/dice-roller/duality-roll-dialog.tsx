@@ -10,7 +10,7 @@ import {
   Swords,
   Target,
 } from 'lucide-react';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -531,6 +531,7 @@ export const DualityRollDialog = memo(function DualityRollDialog({
   const [effectDieNotation, setEffectDieNotation] = useState(defaultEffectDie);
   const [result, setResult] = useState<ResolvedDualityRoll | null>(null);
   const [isRolling, setIsRolling] = useState(false);
+  const rollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Pre-roll resource spending
   const [hopeSpent, setHopeSpent] = useState(0);
@@ -553,6 +554,13 @@ export const DualityRollDialog = memo(function DualityRollDialog({
       return () => clearTimeout(timer);
     }
   }, [open, defaultModifier, defaultEffectDie]);
+
+  // Cleanup roll timer on unmount
+  useEffect(() => {
+    return () => {
+      if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
+    };
+  }, []);
 
   const hasResources =
     currentHope !== undefined ||
@@ -586,7 +594,8 @@ export const DualityRollDialog = memo(function DualityRollDialog({
     }
 
     // Brief delay for animation feel
-    setTimeout(() => {
+    if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
+    rollTimerRef.current = setTimeout(() => {
       const rawRoll = rollDuality(effectiveModifier, {
         advantage: hasAdvantage,
         disadvantage: hasDisadvantage,
@@ -627,7 +636,8 @@ export const DualityRollDialog = memo(function DualityRollDialog({
   const handleRollAgain = useCallback(() => {
     resetResult();
     // Small delay so the UI resets visually before re-rolling
-    setTimeout(handleRoll, 50);
+    if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
+    rollTimerRef.current = setTimeout(handleRoll, 50);
   }, [resetResult, handleRoll]);
 
   const toggleAdvantage = useCallback(() => {

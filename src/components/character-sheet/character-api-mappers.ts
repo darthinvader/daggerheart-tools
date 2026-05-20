@@ -35,9 +35,15 @@ export function mapIdentityToApi(
   v: IdentityFormValues,
   serverIdentity?: CharacterRecord['identity']
 ): Partial<CharacterRecord> {
+  if (!v || typeof v !== 'object') {
+    return {};
+  }
+  const baseIdentity = (
+    serverIdentity && typeof serverIdentity === 'object' ? serverIdentity : {}
+  ) as CharacterRecord['identity'];
   return {
     identity: {
-      ...serverIdentity,
+      ...baseIdentity,
       name: v.name,
       pronouns: v.pronouns,
       calling: v.calling,
@@ -45,7 +51,7 @@ export function mapIdentityToApi(
       background: v.background || '',
       descriptionDetails: v.descriptionDetails,
       connections: v.connections,
-    } as CharacterRecord['identity'],
+    } as unknown as CharacterRecord['identity'],
   };
 }
 
@@ -96,10 +102,12 @@ export function mapAncestryToApi(
   v: AncestrySelection | null,
   serverIdentity?: CharacterRecord['identity']
 ): Partial<CharacterRecord> {
+  const baseIdentity =
+    serverIdentity && typeof serverIdentity === 'object' ? serverIdentity : {};
   if (!v) {
     return {
       identity: {
-        ...serverIdentity,
+        ...baseIdentity,
         ancestry: '',
         ancestryDetails: { type: 'standard' as const },
       } as CharacterRecord['identity'],
@@ -107,7 +115,7 @@ export function mapAncestryToApi(
   }
   return {
     identity: {
-      ...serverIdentity,
+      ...baseIdentity,
       ancestry: getAncestryName(v),
       ancestryDetails: {
         type: v.mode,
@@ -125,13 +133,14 @@ export function mapCommunityToApi(
   v: CommunitySelection | null,
   serverIdentity?: CharacterRecord['identity']
 ): Partial<CharacterRecord> {
+  const baseIdentity = serverIdentity ?? ({} as CharacterRecord['identity']);
   if (!v) {
     return {
       identity: {
-        ...serverIdentity,
+        ...baseIdentity,
         community: '',
         communityDetails: { type: 'standard' as const },
-      } as CharacterRecord['identity'],
+      } as unknown as CharacterRecord['identity'],
     };
   }
   const communityName = (() => {
@@ -142,7 +151,7 @@ export function mapCommunityToApi(
   })();
   return {
     identity: {
-      ...serverIdentity,
+      ...baseIdentity,
       community: communityName,
       communityDetails: {
         type: v.mode,
@@ -191,6 +200,9 @@ export function mapClassSelectionToApi(
  * Maps traits to API format
  */
 export function mapTraitsToApi(v: TraitsState): Partial<CharacterRecord> {
+  if (!v || typeof v !== 'object') {
+    return { traits: {} };
+  }
   return {
     traits: v as unknown as Record<
       string,

@@ -60,7 +60,10 @@ export function CampaignCharacterDialog({
       onAddCampaignCharacter(tracker);
       onOpenChange(false);
     } catch (error) {
-      console.error('Failed to load character:', error);
+      console.error(
+        'Failed to load character:',
+        error instanceof Error ? error.message : error
+      );
       toast.error('Failed to add character');
     } finally {
       setLoadingCharacterId(null);

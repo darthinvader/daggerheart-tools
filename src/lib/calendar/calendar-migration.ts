@@ -87,7 +87,7 @@ export function safeParseAndMigrateCalendar(
   if (!result.success) {
     console.warn(
       '[calendar-migration] Invalid calendar data:',
-      result.error.format()
+      result.error.message
     );
     return null;
   }

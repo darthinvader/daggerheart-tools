@@ -281,7 +281,7 @@ function CharactersPage() {
   const deletedCount = characters?.filter(c => c.deletedAt).length ?? 0;
 
   const handleCreateNew = () => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || createMutation.isPending) return;
     createMutation.mutate(undefined, {
       onSuccess: data => {
         // Navigate to the new character sheet page
@@ -299,14 +299,14 @@ function CharactersPage() {
   };
 
   const handleConfirmDelete = () => {
-    if (deleteTargetId) {
+    if (deleteTargetId && !deleteMutation.isPending) {
       deleteMutation.mutate(deleteTargetId);
       setDeleteTargetId(null);
     }
   };
 
   const handleRestore = (id: string) => {
-    restoreMutation.mutate(id);
+    if (!restoreMutation.isPending) restoreMutation.mutate(id);
   };
 
   const handlePermanentDelete = (id: string) => {
@@ -314,7 +314,7 @@ function CharactersPage() {
   };
 
   const handleConfirmPermanentDelete = () => {
-    if (permanentDeleteTargetId) {
+    if (permanentDeleteTargetId && !permanentDeleteMutation.isPending) {
       permanentDeleteMutation.mutate(permanentDeleteTargetId);
       setPermanentDeleteTargetId(null);
     }
@@ -325,8 +325,10 @@ function CharactersPage() {
   };
 
   const handleConfirmEmptyBin = () => {
-    emptyBinMutation.mutate();
-    setShowEmptyBinConfirm(false);
+    if (!emptyBinMutation.isPending) {
+      emptyBinMutation.mutate();
+      setShowEmptyBinConfirm(false);
+    }
   };
 
   if (isLoading) {

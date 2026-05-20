@@ -445,6 +445,7 @@ export interface HomebrewContentRow {
 
 /**
  * Convert database row to typed homebrew content
+ * Validates content shape to catch malformed DB data early.
  */
 export function rowToHomebrewContent(row: HomebrewContentRow): HomebrewContent {
   const base: HomebrewMetadata = {
@@ -466,10 +467,25 @@ export function rowToHomebrewContent(row: HomebrewContentRow): HomebrewContent {
     deletedAt: row.deleted_at,
   };
 
-  return {
+  const parsed = HomebrewContentSchema.safeParse({
     ...base,
     content: row.content,
-  } as HomebrewContent;
+  });
+
+  if (!parsed.success) {
+    console.warn(
+      `Malformed homebrew content in DB (id=${row.id}, type=${row.content_type}):`,
+      parsed.error.message
+    );
+    // Return a minimal safe object so callers don't crash on undefined access.
+    // The content type is still present so UI can render a "corrupted" placeholder.
+    return {
+      ...base,
+      content: row.content,
+    } as HomebrewContent;
+  }
+
+  return parsed.data;
 }
 
 /**

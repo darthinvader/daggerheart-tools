@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { EditableSection } from '@/components/shared/editable-section';
 import { Badge } from '@/components/ui/badge';
@@ -187,6 +187,15 @@ export function ClassDisplay({
   const completeRef = useRef<{
     complete: () => ClassSelection | null;
   } | null>(null);
+  const draftTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (draftTimeoutRef.current) {
+        clearTimeout(draftTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const unlockState = useMemo<FeatureUnlockState>(() => {
     const state: FeatureUnlockState = { ...localUnlockState };
@@ -242,7 +251,8 @@ export function ClassDisplay({
       setDraftSelection(draft);
       // Update canSave based on whether draft has complete class+subclass selection
       // Schedule a check for after the ref is updated
-      setTimeout(() => {
+      if (draftTimeoutRef.current) clearTimeout(draftTimeoutRef.current);
+      draftTimeoutRef.current = setTimeout(() => {
         setCanSave(
           Boolean(completeRef.current?.complete()) || Boolean(pendingSelection)
         );

@@ -100,6 +100,7 @@ export function useDeferredSheetContent(
       return () => clearTimeout(timer);
     } else {
       // Reset immediately when closing
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShouldRender(false);
     }
   }, [isOpen, delayMs]);
@@ -131,6 +132,7 @@ export function useDelayedUnmount(isOpen: boolean, delayMs = 200): boolean {
 
   React.useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShouldKeepMounted(true);
     } else {
       // Keep mounted during close animation

@@ -60,7 +60,10 @@ export function useAutoSave<T>({
         onSaveStartRef.current?.();
         onSaveRef.current(dataToSave).catch(error => {
           if (isMountedRef.current) {
-            console.error('[useAutoSave] Failed to save:', error);
+            console.error(
+              '[useAutoSave] Failed to save:',
+              error instanceof Error ? error.message : error
+            );
             toast.error('Failed to save — please try again');
           }
         });
@@ -84,7 +87,10 @@ export function useAutoSave<T>({
     onSaveStartRef.current?.();
     onSaveRef.current(dataToSave).catch(error => {
       if (isMountedRef.current) {
-        console.error('[useAutoSave] Failed to save on flush:', error);
+        console.error(
+          '[useAutoSave] Failed to save on flush:',
+          error instanceof Error ? error.message : error
+        );
         toast.error('Failed to save — please try again');
       }
     });
@@ -104,21 +110,19 @@ export function useAutoSave<T>({
     return pendingDataRef.current !== null;
   }, []);
 
-  // Cleanup on unmount - flush pending changes
+  // Cleanup on unmount - cancel pending timer only
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
       }
-      // Attempt to save pending changes on unmount
-      if (pendingDataRef.current !== null) {
-        const dataToSave = pendingDataRef.current;
-        onSaveRef.current(dataToSave).catch(() => {
-          // Silently ignore errors on unmount
-        });
-      }
+      // Note: we intentionally do NOT flush pending saves on unmount.
+      // Flushing can cause state updates on unmounted components or
+      // race with new mounts (e.g., React StrictMode). Callers should
+      // use flush() explicitly before navigating away.
     };
   }, []);
 

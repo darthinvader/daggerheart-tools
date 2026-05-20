@@ -290,10 +290,17 @@ export function useCampaignBattle(
     setIsDirty(true);
     if (onStateChange) {
       const state = toBattleState();
-      void onStateChange({
-        ...state,
-        status: 'completed',
-        updatedAt: new Date().toISOString(),
+      Promise.resolve(
+        onStateChange({
+          ...state,
+          status: 'completed',
+          updatedAt: new Date().toISOString(),
+        })
+      ).catch(error => {
+        console.error(
+          'Failed to save completed battle:',
+          error instanceof Error ? error.message : error
+        );
       });
     }
   }, [onStateChange, toBattleState]);
@@ -330,7 +337,7 @@ export function useCampaignBattle(
 
   // Mark dirty when roster content actually changes from clean state
   const currentVersion = rosterState.rosterVersion;
-  /* eslint-disable react-hooks/set-state-in-effect -- Tracking roster changes to mark dirty is a valid pattern */
+
   useEffect(() => {
     // If we were told to skip, just update the clean baseline
     if (skipNextDirtyCheckRef.current) {
@@ -351,7 +358,6 @@ export function useCampaignBattle(
       setIsDirty(true);
     }
   }, [currentVersion]);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Auto-save debounced callback - only when battle is active or paused
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -366,7 +372,12 @@ export function useCampaignBattle(
 
     saveTimeoutRef.current = setTimeout(() => {
       // Fire and forget - caller is responsible for calling markClean() on success
-      void onStateChange(toBattleState());
+      Promise.resolve(onStateChange(toBattleState())).catch(error => {
+        console.error(
+          'Auto-save failed:',
+          error instanceof Error ? error.message : error
+        );
+      });
     }, autoSaveDebounceMs);
 
     return () => {

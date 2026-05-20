@@ -47,10 +47,13 @@ export function useCharacterRealtimeSync(
   // Get all source character IDs that need realtime updates with stable identity
   const sourceCharacterIds = useMemo(() => {
     return characters
-      .filter(c => c.sourceCharacterId && c.isLinkedCharacter)
+      .filter(
+        (c): c is typeof c & { sourceCharacterId: string } =>
+          Boolean(c.sourceCharacterId) && Boolean(c.isLinkedCharacter)
+      )
       .map(c => ({
         trackerId: c.id,
-        sourceId: c.sourceCharacterId!,
+        sourceId: c.sourceCharacterId,
       }));
   }, [characters]);
 
@@ -110,7 +113,7 @@ export function useCharacterRealtimeSync(
         console.error(
           '[BattleRealtime] Failed to fetch character:',
           characterId,
-          error
+          error instanceof Error ? error.message : error
         );
       }
     },
@@ -157,7 +160,9 @@ export function useCharacterRealtimeSync(
         log('Received realtime update for character:', updatedId);
 
         // Fetch fresh data and update the tracker
-        void handleCharacterUpdate(updatedId);
+        handleCharacterUpdate(updatedId).catch(() => {
+          // Error is already handled by the function
+        });
       }
     );
 
@@ -219,13 +224,20 @@ export function useRefreshLinkedCharacter() {
         }));
 
         // Invalidate cache
-        void queryClient.invalidateQueries({
-          queryKey: characterQueryKeys.detail(sourceCharacterId),
-        });
+        queryClient
+          .invalidateQueries({
+            queryKey: characterQueryKeys.detail(sourceCharacterId),
+          })
+          .catch(() => {
+            // Cache invalidation failure is non-critical
+          });
 
         return true;
       } catch (error) {
-        console.error('Failed to refresh linked character:', error);
+        console.error(
+          'Failed to refresh linked character:',
+          error instanceof Error ? error.message : error
+        );
         return false;
       }
     },

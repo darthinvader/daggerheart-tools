@@ -204,6 +204,13 @@ export function HomebrewViewDialog({
   if (!content) return null;
 
   const config = CONTENT_TYPE_CONFIG[content.contentType];
+  if (!config) {
+    console.warn(
+      'Unknown content type in HomebrewViewDialog:',
+      content.contentType
+    );
+    return null;
+  }
   const TypeIcon = config.icon;
   const gradient = TYPE_GRADIENTS[content.contentType];
 

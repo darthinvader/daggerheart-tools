@@ -259,33 +259,56 @@ function useCampaignLoader(id: string) {
   const [loading, setLoading] = useState(true);
 
   const loadCampaign = useCallback(async () => {
-    const data = await getCampaign(id);
-    if (data) {
-      setCampaign(data);
+    try {
+      const data = await getCampaign(id);
+      if (data) {
+        setCampaign(data);
+      }
+    } catch (error) {
+      console.error(
+        'Failed to load campaign:',
+        error instanceof Error ? error.message : error
+      );
+      toast.error('Failed to load campaign');
     }
   }, [id]);
 
   const reloadCampaignData = useCallback(async () => {
-    const data = await getCampaign(id);
-    if (data) {
-      setCampaign(current => {
-        if (!current) return data;
-        return {
-          ...data,
-          frame: current.frame,
-          name: current.name,
-        };
-      });
+    try {
+      const data = await getCampaign(id);
+      if (data) {
+        setCampaign(current => {
+          if (!current) return data;
+          return {
+            ...data,
+            frame: current.frame,
+            name: current.name,
+          };
+        });
+      }
+    } catch (error) {
+      console.error(
+        'Failed to reload campaign:',
+        error instanceof Error ? error.message : error
+      );
+      toast.error('Failed to reload campaign data');
     }
   }, [id]);
 
   useEffect(() => {
+    let mounted = true;
     const load = async () => {
       setLoading(true);
-      await loadCampaign();
-      setLoading(false);
+      try {
+        await loadCampaign();
+      } finally {
+        if (mounted) setLoading(false);
+      }
     };
     load();
+    return () => {
+      mounted = false;
+    };
   }, [loadCampaign]);
 
   return { campaign, setCampaign, loading, reloadCampaignData };
@@ -310,7 +333,13 @@ function useGmToolsTabReload(
       tab === 'gm-tools' && !hasChildRoute && wasChildRouteRef.current;
 
     if ((comingFromOtherTab || comingBackFromChildRoute) && !loading) {
-      void reloadCampaignData();
+      reloadCampaignData().catch(error => {
+        console.error(
+          'Failed to reload campaign data on tab change:',
+          error instanceof Error ? error.message : error
+        );
+        toast.error('Failed to reload campaign data');
+      });
     }
 
     prevTabRef.current = tab;
@@ -337,7 +366,10 @@ function useCampaignAutoSave(
     autoSaveTimeoutRef.current = setTimeout(() => {
       performSaveRef.current().catch(error => {
         if (isMountedRef.current) {
-          console.error('[CampaignAutoSave] Failed to save:', error);
+          console.error(
+            '[CampaignAutoSave] Failed to save:',
+            error instanceof Error ? error.message : error
+          );
           toast.error('Failed to save campaign');
         }
       });
@@ -421,30 +453,38 @@ function useCampaignDetailState(
     [setCampaign]
   );
 
+  // Keep a ref to the latest campaign state so the save function
+  // always reads fresh data even when called from a stale closure.
+  const campaignRef = useRef(campaign);
+  useEffect(() => {
+    campaignRef.current = campaign;
+  });
+
   // Perform the actual save
   const performSave = useCallback(async () => {
-    if (!campaign || saving) return;
+    const current = campaignRef.current;
+    if (!current || saving) return;
     // Snapshot current version so we can detect changes arriving during save
     const versionAtStart = changeVersion;
     setSaving(true);
     try {
       await updateCampaign(id, {
-        name: campaign.name,
-        phase: campaign.phase,
-        beastFeastEnabled: campaign.beastFeastEnabled,
-        calendarEnabled: campaign.calendarEnabled,
-        calendar: campaign.calendar,
-        shopEnabled: campaign.shopEnabled,
-        shopSettings: campaign.shopSettings,
+        name: current.name,
+        phase: current.phase,
+        beastFeastEnabled: current.beastFeastEnabled,
+        calendarEnabled: current.calendarEnabled,
+        calendar: current.calendar,
+        shopEnabled: current.shopEnabled,
+        shopSettings: current.shopSettings,
       });
-      await updateCampaignFrame(id, campaign.frame);
+      await updateCampaignFrame(id, current.frame);
       // Only reset if no new changes arrived while we were saving.
       // If changeVersion increased, the auto-save effect will re-trigger.
       setChangeVersion(v => (v <= versionAtStart ? 0 : v));
     } finally {
       setSaving(false);
     }
-  }, [campaign, id, saving, changeVersion]);
+  }, [id, saving, changeVersion]);
 
   const { handleSave } = useCampaignAutoSave(
     performSave,
@@ -781,7 +821,7 @@ function CampaignTabs({
 
   return (
     <Tabs value={tab} onValueChange={setActiveTab}>
-      <TabsList className="scrollbar-thin mb-4 h-auto w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden scroll-smooth p-1 pr-6">
+      <TabsList className="mb-4 h-auto w-full scrollbar-thin justify-start gap-0.5 overflow-x-auto overflow-y-hidden scroll-smooth p-1 pr-6">
         <TabsTrigger value="overview">
           <Map className="h-4 w-4 text-sky-500" />
           <span className="ml-2 hidden lg:inline">Overview</span>

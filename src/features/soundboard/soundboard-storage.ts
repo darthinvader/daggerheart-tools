@@ -107,7 +107,7 @@ export async function listSoundboardTracks(
 
   const { data, error } = await query;
   if (error) {
-    console.error('Failed to list soundboard tracks:', error);
+    console.error('Failed to list soundboard tracks:', error.message ?? error);
     throw error;
   }
 
@@ -136,7 +136,7 @@ export async function createSoundboardTrack(
     .single();
 
   if (error) {
-    console.error('Failed to create soundboard track:', error);
+    console.error('Failed to create soundboard track:', error.message ?? error);
     throw error;
   }
 
@@ -177,7 +177,7 @@ export async function updateSoundboardTrack(
     .single();
 
   if (error) {
-    console.error('Failed to update soundboard track:', error);
+    console.error('Failed to update soundboard track:', error.message ?? error);
     throw error;
   }
 
@@ -191,7 +191,7 @@ export async function deleteSoundboardTrack(id: string): Promise<void> {
     .eq('id', id);
 
   if (error) {
-    console.error('Failed to delete soundboard track:', error);
+    console.error('Failed to delete soundboard track:', error.message ?? error);
     throw error;
   }
 }
@@ -221,7 +221,7 @@ export async function listSoundboardPresets(
 
   const { data, error } = await query;
   if (error) {
-    console.error('Failed to list soundboard presets:', error);
+    console.error('Failed to list soundboard presets:', error.message ?? error);
     throw error;
   }
 
@@ -246,7 +246,10 @@ export async function createSoundboardPreset(
     .single();
 
   if (error) {
-    console.error('Failed to create soundboard preset:', error);
+    console.error(
+      'Failed to create soundboard preset:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -270,7 +273,10 @@ export async function updateSoundboardPreset(
     .single();
 
   if (error) {
-    console.error('Failed to update soundboard preset:', error);
+    console.error(
+      'Failed to update soundboard preset:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -284,7 +290,10 @@ export async function deleteSoundboardPreset(id: string): Promise<void> {
     .eq('id', id);
 
   if (error) {
-    console.error('Failed to delete soundboard preset:', error);
+    console.error(
+      'Failed to delete soundboard preset:',
+      error.message ?? error
+    );
     throw error;
   }
 }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useLatestRef } from '@/hooks/use-latest-ref';
 import { MAX_UNDO_DEPTH } from '@/lib/undo';
@@ -187,6 +187,15 @@ function useCharacterUndoStacks(
   // Debounce refs: coalesce rapid changes (e.g. typing) into one undo entry
   const undoDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastUndoLabelRef = useRef<string | null>(null);
+
+  // Cleanup pending debounce timer on unmount to avoid memory leaks
+  useEffect(() => {
+    return () => {
+      if (undoDebounceRef.current) {
+        clearTimeout(undoDebounceRef.current);
+      }
+    };
+  }, []);
 
   const pushUndo = useCallback(
     (label: string) => {

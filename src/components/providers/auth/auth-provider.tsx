@@ -36,7 +36,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setIsLoading(false);
       })
       .catch(error => {
-        console.error('Failed to get auth session:', error);
+        console.error(
+          'Failed to get auth session:',
+          error instanceof Error ? error.message : error
+        );
         setIsLoading(false);
       });
 

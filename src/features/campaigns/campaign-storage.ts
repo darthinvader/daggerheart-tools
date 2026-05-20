@@ -136,7 +136,7 @@ function rowToCampaign(row: CampaignRow): Campaign {
 function rowToTrashedCampaign(row: CampaignRow): TrashedCampaign {
   return {
     ...rowToCampaign(row),
-    deletedAt: row.deleted_at!,
+    deletedAt: row.deleted_at ?? new Date().toISOString(),
   };
 }
 
@@ -218,7 +218,10 @@ export async function fetchCampaignInvitePreview(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined;
-    console.error('Error fetching campaign invite preview:', error);
+    console.error(
+      'Error fetching campaign invite preview:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -244,7 +247,7 @@ export async function joinCampaignByInviteCode(params: {
   });
 
   if (error) {
-    console.error('Error joining campaign via invite:', error);
+    console.error('Error joining campaign via invite:', error.message ?? error);
     throw error;
   }
 
@@ -295,7 +298,7 @@ export async function listCampaigns(): Promise<Campaign[]> {
     .order('updated_at', { ascending: false });
 
   if (error) {
-    console.error('Error listing campaigns:', error);
+    console.error('Error listing campaigns:', error.message ?? error);
     throw error;
   }
 
@@ -315,7 +318,7 @@ export async function getCampaign(id: string): Promise<Campaign | undefined> {
 
   if (error) {
     if (error.code === 'PGRST116') return undefined; // Not found
-    console.error('Error getting campaign:', error);
+    console.error('Error getting campaign:', error.message ?? error);
     throw error;
   }
 
@@ -338,7 +341,10 @@ export async function getCampaignForCharacter(
     .filter('players', 'cs', JSON.stringify([{ characterId }]));
 
   if (error) {
-    console.error('Error finding campaign for character:', error);
+    console.error(
+      'Error finding campaign for character:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -389,7 +395,7 @@ export async function createCampaign(
     .single();
 
   if (error) {
-    console.error('Error creating campaign:', error);
+    console.error('Error creating campaign:', error.message ?? error);
     throw error;
   }
 
@@ -431,7 +437,7 @@ export async function updateCampaign(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined;
-    console.error('Error updating campaign:', error);
+    console.error('Error updating campaign:', error.message ?? error);
     throw error;
   }
 
@@ -457,7 +463,7 @@ export async function updateCampaignFrame(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined;
-    console.error('Error updating campaign frame:', error);
+    console.error('Error updating campaign frame:', error.message ?? error);
     throw error;
   }
 
@@ -484,7 +490,7 @@ export async function updateBeastFeastState(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined;
-    console.error('Error updating Beast Feast state:', error);
+    console.error('Error updating Beast Feast state:', error.message ?? error);
     throw error;
   }
 
@@ -502,7 +508,7 @@ export async function deleteCampaign(id: string): Promise<boolean> {
     .is('deleted_at', null);
 
   if (error) {
-    console.error('Error deleting campaign:', error);
+    console.error('Error deleting campaign:', error.message ?? error);
     throw error;
   }
 
@@ -520,7 +526,7 @@ export async function listTrashedCampaigns(): Promise<TrashedCampaign[]> {
     .order('deleted_at', { ascending: false });
 
   if (error) {
-    console.error('Error listing trashed campaigns:', error);
+    console.error('Error listing trashed campaigns:', error.message ?? error);
     throw error;
   }
 
@@ -538,7 +544,7 @@ export async function restoreCampaign(id: string): Promise<boolean> {
     .not('deleted_at', 'is', null);
 
   if (error) {
-    console.error('Error restoring campaign:', error);
+    console.error('Error restoring campaign:', error.message ?? error);
     throw error;
   }
 
@@ -556,7 +562,10 @@ export async function permanentlyDeleteCampaign(id: string): Promise<boolean> {
     .not('deleted_at', 'is', null);
 
   if (error) {
-    console.error('Error permanently deleting campaign:', error);
+    console.error(
+      'Error permanently deleting campaign:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -573,7 +582,7 @@ export async function emptyTrash(): Promise<void> {
     .not('deleted_at', 'is', null);
 
   if (error) {
-    console.error('Error emptying trash:', error);
+    console.error('Error emptying trash:', error.message ?? error);
     throw error;
   }
 }
@@ -607,7 +616,7 @@ async function updateCampaignSessions(
     .is('deleted_at', null);
 
   if (error) {
-    console.error('Error updating sessions:', error);
+    console.error('Error updating sessions:', error.message ?? error);
     throw error;
   }
 }
@@ -825,7 +834,7 @@ export async function addNPC(
 
   const npcs = [...(campaign.npcs ?? []), newNpc];
   const rebuilt = rebuildCampaignLinks({ ...campaign, npcs });
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({
       npcs: rebuilt.npcs,
@@ -834,6 +843,10 @@ export async function addNPC(
     })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error creating NPC:', error.message ?? error);
+    throw error;
+  }
   return newNpc;
 }
 
@@ -860,7 +873,7 @@ export async function updateNPC(
   };
 
   const rebuilt = rebuildCampaignLinks({ ...campaign, npcs });
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({
       npcs: rebuilt.npcs,
@@ -869,6 +882,10 @@ export async function updateNPC(
     })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error updating NPC:', error.message ?? error);
+    throw error;
+  }
   return npcs[npcIndex];
 }
 
@@ -887,7 +904,7 @@ export async function deleteNPC(
   if (filtered.length === npcs.length) return false;
 
   const rebuilt = rebuildCampaignLinks({ ...campaign, npcs: filtered });
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({
       npcs: rebuilt.npcs,
@@ -896,6 +913,10 @@ export async function deleteNPC(
     })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error deleting NPC:', error.message ?? error);
+    throw error;
+  }
   return true;
 }
 
@@ -923,7 +944,7 @@ export async function addLocation(
 
   const locations = [...(campaign.locations ?? []), newLocation];
   const rebuilt = rebuildCampaignLinks({ ...campaign, locations });
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({
       npcs: rebuilt.npcs,
@@ -932,6 +953,10 @@ export async function addLocation(
     })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error creating location:', error.message ?? error);
+    throw error;
+  }
   return newLocation;
 }
 
@@ -958,7 +983,7 @@ export async function updateLocation(
   };
 
   const rebuilt = rebuildCampaignLinks({ ...campaign, locations });
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({
       npcs: rebuilt.npcs,
@@ -967,6 +992,10 @@ export async function updateLocation(
     })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error updating location:', error.message ?? error);
+    throw error;
+  }
   return locations[locationIndex];
 }
 
@@ -985,7 +1014,7 @@ export async function deleteLocation(
   if (filtered.length === locations.length) return false;
 
   const rebuilt = rebuildCampaignLinks({ ...campaign, locations: filtered });
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({
       npcs: rebuilt.npcs,
@@ -994,6 +1023,10 @@ export async function deleteLocation(
     })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error deleting location:', error.message ?? error);
+    throw error;
+  }
   return true;
 }
 
@@ -1021,7 +1054,7 @@ export async function addQuest(
 
   const quests = [...(campaign.quests ?? []), newQuest];
   const rebuilt = rebuildCampaignLinks({ ...campaign, quests });
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({
       npcs: rebuilt.npcs,
@@ -1030,6 +1063,10 @@ export async function addQuest(
     })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error creating quest:', error.message ?? error);
+    throw error;
+  }
   return newQuest;
 }
 
@@ -1056,7 +1093,7 @@ export async function updateQuest(
   };
 
   const rebuilt = rebuildCampaignLinks({ ...campaign, quests });
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({
       npcs: rebuilt.npcs,
@@ -1065,6 +1102,10 @@ export async function updateQuest(
     })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error updating quest:', error.message ?? error);
+    throw error;
+  }
   return quests[questIndex];
 }
 
@@ -1083,7 +1124,7 @@ export async function deleteQuest(
   if (filtered.length === quests.length) return false;
 
   const rebuilt = rebuildCampaignLinks({ ...campaign, quests: filtered });
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({
       npcs: rebuilt.npcs,
@@ -1092,6 +1133,10 @@ export async function deleteQuest(
     })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error deleting quest:', error.message ?? error);
+    throw error;
+  }
   return true;
 }
 
@@ -1113,7 +1158,7 @@ export async function saveCampaign(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined;
-    console.error('Error saving campaign:', error);
+    console.error('Error saving campaign:', error.message ?? error);
     throw error;
   }
 
@@ -1143,11 +1188,15 @@ export async function addStoryThread(
   };
 
   const storyThreads = [...(campaign.storyThreads ?? []), newThread];
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({ story_threads: storyThreads })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error creating story thread:', error.message ?? error);
+    throw error;
+  }
   return newThread;
 }
 
@@ -1173,11 +1222,15 @@ export async function updateStoryThread(
     updatedAt: now,
   };
 
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({ story_threads: storyThreads })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error updating story thread:', error.message ?? error);
+    throw error;
+  }
   return storyThreads[threadIndex];
 }
 
@@ -1195,11 +1248,15 @@ export async function deleteStoryThread(
   const filtered = storyThreads.filter(t => t.id !== threadId);
   if (filtered.length === storyThreads.length) return false;
 
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({ story_threads: filtered })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error deleting story thread:', error.message ?? error);
+    throw error;
+  }
   return true;
 }
 
@@ -1226,11 +1283,15 @@ export async function addOrganization(
   };
 
   const organizations = [...(campaign.organizations ?? []), newOrganization];
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({ organizations })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error creating organization:', error.message ?? error);
+    throw error;
+  }
   return newOrganization;
 }
 
@@ -1258,11 +1319,15 @@ export async function updateOrganization(
     updatedAt: now,
   };
 
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({ organizations })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error updating organization:', error.message ?? error);
+    throw error;
+  }
   return organizations[organizationIndex];
 }
 
@@ -1280,11 +1345,15 @@ export async function deleteOrganization(
   const filtered = organizations.filter(o => o.id !== organizationId);
   if (filtered.length === organizations.length) return false;
 
-  await supabase
+  const { error } = await supabase
     .from('campaigns')
     .update({ organizations: filtered })
     .eq('id', campaignId)
     .is('deleted_at', null);
+  if (error) {
+    console.error('Error deleting organization:', error.message ?? error);
+    throw error;
+  }
   return true;
 }
 
@@ -1310,7 +1379,7 @@ async function updateCampaignBattles(
     .is('deleted_at', null);
 
   if (error) {
-    console.error('Error updating campaign battles:', error);
+    console.error('Error updating campaign battles:', error.message ?? error);
     throw error;
   }
 }
@@ -1425,7 +1494,7 @@ export async function listStandaloneBattles(): Promise<
     .order('updated_at', { ascending: false });
 
   if (error) {
-    console.error('Error listing standalone battles:', error);
+    console.error('Error listing standalone battles:', error.message ?? error);
     throw error;
   }
 
@@ -1449,14 +1518,17 @@ export async function getStandaloneBattle(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined;
-    console.error('Error fetching standalone battle:', error);
+    console.error('Error fetching standalone battle:', error.message ?? error);
     throw error;
   }
 
   const rawState = (data as StandaloneBattleRow).state ?? {};
   const parsed = BattleStateSchema.safeParse(rawState);
   if (!parsed.success) {
-    console.error('Failed to parse standalone battle state:', parsed.error);
+    console.error(
+      'Failed to parse standalone battle state:',
+      parsed.error.message
+    );
     return undefined;
   }
 
@@ -1493,7 +1565,7 @@ export async function createStandaloneBattle(
     .single();
 
   if (error) {
-    console.error('Error creating standalone battle:', error);
+    console.error('Error creating standalone battle:', error.message ?? error);
     throw error;
   }
 
@@ -1524,14 +1596,17 @@ export async function updateStandaloneBattle(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined;
-    console.error('Error updating standalone battle:', error);
+    console.error('Error updating standalone battle:', error.message ?? error);
     throw error;
   }
 
   const rawState = (data as StandaloneBattleRow).state ?? {};
   const parsed = BattleStateSchema.safeParse(rawState);
   if (!parsed.success) {
-    console.error('Failed to parse standalone battle state:', parsed.error);
+    console.error(
+      'Failed to parse standalone battle state:',
+      parsed.error.message
+    );
     return undefined;
   }
 
@@ -1554,7 +1629,7 @@ export async function deleteStandaloneBattle(
     .is('deleted_at', null);
 
   if (error) {
-    console.error('Error deleting standalone battle:', error);
+    console.error('Error deleting standalone battle:', error.message ?? error);
     throw error;
   }
 

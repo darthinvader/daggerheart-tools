@@ -35,6 +35,13 @@ class MockAudio {
     this.handlers.set(event, list);
   }
 
+  removeEventListener(event: string, handler: (...args: unknown[]) => void) {
+    const list = this.handlers.get(event) ?? [];
+    const idx = list.indexOf(handler);
+    if (idx !== -1) list.splice(idx, 1);
+    this.handlers.set(event, list);
+  }
+
   /** Helper to fire a registered event in tests */
   _fireEvent(event: string) {
     const list = this.handlers.get(event) ?? [];

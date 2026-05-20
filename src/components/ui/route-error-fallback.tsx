@@ -11,7 +11,7 @@ interface RouteErrorFallbackProps {
  * Displays a user-friendly error message with a reload action.
  */
 export function RouteErrorFallback({ error }: RouteErrorFallbackProps) {
-  console.error('[RouteError]', error);
+  console.error('[RouteError]', error instanceof Error ? error.message : error);
 
   return (
     <div

@@ -86,7 +86,14 @@ export function useCampaignManagement({
       }),
     onSuccess: async () => {
       setInviteCode('');
-      await queryClient.invalidateQueries({ queryKey: campaignKeys.all });
+      try {
+        await queryClient.invalidateQueries({ queryKey: campaignKeys.all });
+      } catch (error) {
+        console.error(
+          'Failed to invalidate campaign queries after join:',
+          error instanceof Error ? error.message : error
+        );
+      }
     },
   });
 
@@ -97,10 +104,20 @@ export function useCampaignManagement({
         characterId,
       }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: campaignKeys.all });
+      try {
+        await queryClient.invalidateQueries({ queryKey: campaignKeys.all });
+      } catch (error) {
+        console.error(
+          'Failed to invalidate campaign queries after unlink:',
+          error instanceof Error ? error.message : error
+        );
+      }
     },
     onError: err => {
-      console.error('[UnlinkCampaign]', err);
+      console.error(
+        '[UnlinkCampaign]',
+        err instanceof Error ? err.message : err
+      );
       toast.error('Failed to unlink from campaign');
     },
   });

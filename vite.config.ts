@@ -1,8 +1,9 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
+import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
-import reactBabel from '@vitejs/plugin-react';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import reactSwc from '@vitejs/plugin-react-swc';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig } from 'vitest/config';
@@ -16,11 +17,7 @@ export default defineConfig(({ mode }) => ({
     }),
     // SWC is ~20x faster for dev HMR; React Compiler only matters for production
     mode === 'production'
-      ? reactBabel({
-          babel: {
-            plugins: ['babel-plugin-react-compiler'],
-          },
-        })
+      ? [react(), babel({ presets: [reactCompilerPreset()] })]
       : reactSwc(),
     tailwindcss(),
     ...(process.env.ANALYZE
@@ -66,18 +63,23 @@ export default defineConfig(({ mode }) => ({
         chunkFileNames: 'assets/[name]-[hash].js',
         entryFileNames: 'assets/[name]-[hash].js',
         // Manual chunk splitting for better caching
-        manualChunks: {
-          react: ['react', 'react-dom'],
-          router: ['@tanstack/react-router'],
-          query: ['@tanstack/react-query'],
-          supabase: ['@supabase/supabase-js'],
-          zod: ['zod'],
-          icons: ['lucide-react'],
-          radix: ['radix-ui'],
+        manualChunks: (id: string) => {
+          const chunkMap: Record<string, string[]> = {
+            react: ['react', 'react-dom'],
+            router: ['@tanstack/react-router'],
+            query: ['@tanstack/react-query'],
+            supabase: ['@supabase/supabase-js'],
+            zod: ['zod'],
+            icons: ['lucide-react'],
+            radix: ['radix-ui'],
+          };
+          for (const [chunkName, modules] of Object.entries(chunkMap)) {
+            if (modules.some(m => id.includes(m))) return chunkName;
+          }
+          return undefined;
         },
       },
       treeshake: {
-        preset: 'recommended',
         moduleSideEffects: 'no-external',
       },
     },

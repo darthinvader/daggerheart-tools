@@ -141,9 +141,11 @@ export function HomebrewList({
 
   const handleAddToCollection = useCallback(
     async (collectionId: string) => {
+      const targetId = collectionDialog.target?.id;
+      if (!targetId) return;
       await addToCollection.mutateAsync({
         collectionId,
-        homebrewId: collectionDialog.target!.id,
+        homebrewId: targetId,
       });
     },
     [addToCollection, collectionDialog.target]
@@ -151,8 +153,10 @@ export function HomebrewList({
 
   const handleLinkToCampaign = useCallback(
     async (campaignId: string) => {
+      const targetId = campaignDialog.target?.id;
+      if (!targetId) return;
       await linkToCampaign.mutateAsync({
-        homebrewId: campaignDialog.target!.id,
+        homebrewId: targetId,
         campaignId,
       });
     },
@@ -161,8 +165,10 @@ export function HomebrewList({
 
   const handleLinkToCharacter = useCallback(
     async (characterId: string) => {
+      const targetId = characterDialog.target?.id;
+      if (!targetId) return;
       await linkToCharacter.mutateAsync({
-        homebrewId: characterDialog.target!.id,
+        homebrewId: targetId,
         characterId,
       });
     },

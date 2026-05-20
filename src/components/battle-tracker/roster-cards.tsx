@@ -630,10 +630,13 @@ function useAdversaryRollState({
   // Refs to store interval IDs for cleanup
   const attackIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const damageIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isMountedRef = useRef(true);
 
   // Cleanup intervals on unmount
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       if (attackIntervalRef.current) clearInterval(attackIntervalRef.current);
       if (damageIntervalRef.current) clearInterval(damageIntervalRef.current);
     };
@@ -648,6 +651,11 @@ function useAdversaryRollState({
 
     let count = 0;
     damageIntervalRef.current = setInterval(() => {
+      if (!isMountedRef.current) {
+        clearInterval(damageIntervalRef.current!);
+        damageIntervalRef.current = null;
+        return;
+      }
       setDamageRoll(
         buildDamageRollResult(diceCount, diceSides, damageBonus, diceFormula)
       );
@@ -685,6 +693,11 @@ function useAdversaryRollState({
 
     let count = 0;
     attackIntervalRef.current = setInterval(() => {
+      if (!isMountedRef.current) {
+        clearInterval(attackIntervalRef.current!);
+        attackIntervalRef.current = null;
+        return;
+      }
       setAttackRoll(
         buildAttackRollResult(attackModDice, attackMod, attackModStr)
       );

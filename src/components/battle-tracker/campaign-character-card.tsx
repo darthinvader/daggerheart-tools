@@ -189,7 +189,12 @@ export function CampaignCharacterCard({
 }: CampaignCharacterCardProps) {
   const { data: character, isLoading: isLoadingDetails } = useQuery({
     queryKey: ['character-preview', player.characterId],
-    queryFn: () => fetchCharacter(player.characterId!),
+    queryFn: () => {
+      if (!player.characterId) {
+        throw new Error('Missing characterId');
+      }
+      return fetchCharacter(player.characterId);
+    },
     enabled: Boolean(player.characterId),
     staleTime: 0,
   });

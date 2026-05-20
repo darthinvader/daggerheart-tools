@@ -200,7 +200,9 @@ function SavedEncountersPage() {
   });
 
   const handleCreateBattle = () => {
-    createBattleMutation.mutate(newBattleName);
+    if (!createBattleMutation.isPending) {
+      createBattleMutation.mutate(newBattleName);
+    }
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {

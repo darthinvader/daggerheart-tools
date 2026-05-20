@@ -120,11 +120,16 @@ function useInitialBattleLoad({
     if (battleToLoad) {
       loadBattleState(battleToLoad);
       if (battleToLoad.id !== initialBattleId) {
-        void navigate({
+        navigate({
           to: '/gm/campaigns/$id/battle',
           params: { id: campaignId },
           search: { battleId: battleToLoad.id, tab: 'gm-tools' },
           replace: true,
+        }).catch(error => {
+          console.error(
+            'Navigation to battle failed:',
+            error instanceof Error ? error.message : error
+          );
         });
       }
     } else {

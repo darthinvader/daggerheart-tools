@@ -42,7 +42,7 @@ import {
 } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
-export const Route = createFileRoute('/' as const)({
+export const Route = createFileRoute('/')({
   component: Index,
 });
 

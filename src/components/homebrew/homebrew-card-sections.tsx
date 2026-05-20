@@ -317,9 +317,9 @@ export function CardBadges({
           {tag}
         </Badge>
       ))}
-      {(tags?.length ?? 0) > 2 && (
+      {tags && tags.length > 2 && (
         <span className="text-muted-foreground text-xs">
-          +{tags!.length - 2} more
+          +{tags.length - 2} more
         </span>
       )}
     </div>

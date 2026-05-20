@@ -8,9 +8,17 @@ import { fetchCharacter } from '@/lib/api/characters';
 import { characterQueryKeys, queryClient } from '@/lib/api/query-client';
 
 const CharacterSheet = lazy(() =>
-  import('@/components/character-sheet').then(m => ({
-    default: m.CharacterSheet,
-  }))
+  import('@/components/character-sheet')
+    .then(m => ({
+      default: m.CharacterSheet,
+    }))
+    .catch(() => ({
+      default: () => (
+        <div className="p-8 text-center text-red-500">
+          Failed to load character sheet. Please refresh the page.
+        </div>
+      ),
+    }))
 );
 
 const characterTabValues = [

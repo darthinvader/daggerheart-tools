@@ -125,7 +125,10 @@ export function useCampaignBattleState({
         campaignBattleRef.current?.markClean();
         await refreshCampaignState(campaignId, setCampaign);
       } catch (error) {
-        console.error('Failed to save battle:', error);
+        console.error(
+          'Failed to save battle:',
+          error instanceof Error ? error.message : error
+        );
         toast.error('Failed to save battle state');
       } finally {
         setIsSaving(false);

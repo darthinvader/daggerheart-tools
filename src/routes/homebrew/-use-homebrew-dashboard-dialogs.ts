@@ -27,6 +27,7 @@ interface UseHomebrewDashboardDialogsOptions {
       updates: {
         content: HomebrewContent['content'];
         name: string;
+        description?: string;
         visibility: HomebrewVisibility;
       };
     }) => Promise<unknown>;
@@ -69,6 +70,7 @@ export function useHomebrewDashboardDialogs({
     }) => {
       const typedFormData = payload.content as {
         name: string;
+        description?: string;
       } & HomebrewContent['content'];
       if (editingItem) {
         await updateMutation.mutateAsync({
@@ -76,6 +78,7 @@ export function useHomebrewDashboardDialogs({
           updates: {
             content: typedFormData,
             name: typedFormData.name,
+            description: typedFormData.description ?? '',
             visibility: payload.visibility,
           },
         });
@@ -84,7 +87,7 @@ export function useHomebrewDashboardDialogs({
           contentType: selectedType,
           content: typedFormData,
           name: typedFormData.name,
-          description: '',
+          description: typedFormData.description ?? '',
           tags: [],
           visibility: payload.visibility,
           campaignLinks: [],

@@ -8,7 +8,7 @@ import {
   Save,
   Settings,
 } from 'lucide-react';
-import { useMemo, useRef } from 'react';
+import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -380,10 +380,9 @@ export function CampaignHeader({
   onCalendarToggle,
   onShopToggle,
 }: CampaignHeaderProps) {
-  // eslint-disable-next-line react-hooks/purity -- Date.now() in ref init is safe for relative time display
-  const nowRef = useRef(Date.now());
+  const [now] = useState(() => Date.now());
 
-  const lastPlayedLabel = useMemo(() => {
+  const lastPlayedLabel = (() => {
     const sessions = campaign.sessions ?? [];
     const timestamps = sessions
       .map(s => s.date)
@@ -394,11 +393,11 @@ export function CampaignHeader({
     if (timestamps.length === 0) return null;
 
     const diffDays = Math.floor(
-      (nowRef.current - Math.max(...timestamps)) / (1000 * 60 * 60 * 24)
+      (now - Math.max(...timestamps)) / (1000 * 60 * 60 * 24)
     );
 
     return computeRelativeTimeLabel(diffDays);
-  }, [campaign.sessions]);
+  })();
 
   const currentPhase = campaign.phase ?? 'act-1';
 

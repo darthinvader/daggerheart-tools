@@ -74,10 +74,10 @@ export function hydrateAncestry(
       ? getAncestryByName(secondaryFrom)
       : undefined;
 
-    setAncestry({
-      mode: 'mixed',
+    const mixedPayload = {
+      mode: 'mixed' as const,
       mixedAncestry: {
-        name: ancestryDetails.mixed.name || ancestryName,
+        name: ancestryDetails.mixed?.name || ancestryName,
         parentAncestries: [primaryFrom, secondaryFrom].filter(Boolean),
         primaryFeature: primaryAncestry?.primaryFeature ?? {
           name: '',
@@ -90,16 +90,24 @@ export function hydrateAncestry(
           type: 'secondary' as const,
         },
       },
-    } as never);
+    };
+    if (mixedPayload.mode !== 'mixed') {
+      throw new Error('Invalid ancestry payload mode');
+    }
+    setAncestry(mixedPayload as never);
   } else if (
     ancestryName &&
     ancestryDetails?.type === 'homebrew' &&
     ancestryDetails.homebrew
   ) {
-    setAncestry({
-      mode: 'homebrew',
+    const homebrewAncestryPayload = {
+      mode: 'homebrew' as const,
       homebrew: ancestryDetails.homebrew,
-    } as never);
+    };
+    if (homebrewAncestryPayload.mode !== 'homebrew') {
+      throw new Error('Invalid ancestry payload mode');
+    }
+    setAncestry(homebrewAncestryPayload as never);
   } else if (ancestryName) {
     const fullAncestry = getAncestryByName(ancestryName);
     if (fullAncestry) {
@@ -127,10 +135,14 @@ export function hydrateCommunity(
     communityDetails?.type === 'homebrew' &&
     communityDetails.homebrew
   ) {
-    setCommunity({
-      mode: 'homebrew',
+    const homebrewCommunityPayload = {
+      mode: 'homebrew' as const,
       homebrew: communityDetails.homebrew,
-    } as never);
+    };
+    if (homebrewCommunityPayload.mode !== 'homebrew') {
+      throw new Error('Invalid community payload mode');
+    }
+    setCommunity(homebrewCommunityPayload as never);
   } else if (communityName) {
     const fullCommunity = getCommunityByName(communityName);
     if (fullCommunity) {
@@ -166,14 +178,18 @@ export function hydrateClassSelection(
       domains = [...new Set(allDomains)];
     }
 
-    setClassSelection({
+    const classPayload = {
       mode: serverData.classDraft.mode || 'standard',
       className: serverData.classDraft.className,
       subclassName: serverData.classDraft.subclassName || '',
       domains,
       isHomebrew,
       homebrewClass,
-    } as never);
+    };
+    if (!classPayload.className) {
+      throw new Error('Invalid class selection: missing className');
+    }
+    setClassSelection(classPayload as never);
   } else {
     setClassSelection(null);
   }
@@ -234,6 +250,9 @@ export function hydrateInventory(
     })
   );
 
+  if (!Array.isArray(inventoryItems)) {
+    throw new Error('Invalid inventory data: expected array');
+  }
   setInventory({
     items: inventoryItems as unknown as InventoryItemEntry[],
     maxSlots: serverData.inventory?.maxItems ?? 50,
@@ -285,6 +304,9 @@ export function hydrateEquipment(
     homebrewWheelchair: eq?.homebrewWheelchair || DEFAULT_HOMEBREW_WHEELCHAIR,
     customSlots: eq?.customSlots || [],
   };
+  if (typeof equipment !== 'object' || !equipment) {
+    throw new Error('Invalid equipment data');
+  }
   setEquipment(equipment as never);
 }
 
@@ -347,6 +369,13 @@ export function hydrateTraits(
   setTraits: CharacterStateHook['setTraits']
 ): void {
   if (serverData.traits && Object.keys(serverData.traits).length > 0) {
+    if (
+      !serverData.traits ||
+      typeof serverData.traits !== 'object' ||
+      Array.isArray(serverData.traits)
+    ) {
+      throw new Error('Invalid traits data');
+    }
     setTraits(
       serverData.traits as unknown as import('@/components/traits').TraitsState
     );
@@ -436,10 +465,14 @@ export function hydrateCharacterState(
 
   hydrateThresholds(serverData, charState.setThresholds);
 
-  charState.setLoadout({
+  const loadoutPayload = {
     activeCards: serverData.domains?.loadout || [],
     vaultCards: serverData.domains?.vault || [],
-  } as never);
+  };
+  if (!Array.isArray(loadoutPayload.activeCards)) {
+    throw new Error('Invalid loadout data');
+  }
+  charState.setLoadout(loadoutPayload as never);
 
   hydrateInventory(serverData, charState.setInventory);
   hydrateEquipment(serverData, charState.setEquipment);

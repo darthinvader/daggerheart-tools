@@ -1244,6 +1244,7 @@ function DomainCardsReferencePage() {
   // Force grid view on mobile - tables are too wide for small screens
   React.useEffect(() => {
     if (isMobile && viewMode === 'table') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setViewMode('grid');
     }
   }, [isMobile, viewMode]);

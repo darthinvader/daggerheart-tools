@@ -35,6 +35,8 @@ export function getOptionsForTier(tier: ReturnType<typeof getTierForLevel>) {
       return LEVEL_UP_OPTIONS.TIER_3;
     case '8-10':
       return LEVEL_UP_OPTIONS.TIER_4;
+    default:
+      throw new Error(`Unknown tier: ${tier}`);
   }
 }
 
@@ -86,9 +88,10 @@ export function classifyDamage(
   const { major, severe } = thresholds;
   if (!Number.isFinite(hit)) return 1;
   const critEnabled = opts?.critical === true;
-  const ds = Number.isFinite(opts?.doubleSevereOverride as number)
-    ? Math.max(0, opts!.doubleSevereOverride as number)
-    : Math.max(0, severe * 2);
+  const ds =
+    opts && Number.isFinite(opts.doubleSevereOverride)
+      ? Math.max(0, opts.doubleSevereOverride ?? 0)
+      : Math.max(0, severe * 2);
   if (critEnabled && hit >= ds) return 4;
   if (hit < Math.max(0, major)) return 1;
   if (hit < Math.max(0, severe)) return 2;

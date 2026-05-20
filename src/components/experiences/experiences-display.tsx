@@ -1,5 +1,5 @@
 import { BookOpen, Plus, Trash2 } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { EXPERIENCE_SUGGESTIONS } from '@/components/identity-editor/trait-suggestions';
 import { EditableSection } from '@/components/shared/editable-section';
@@ -94,7 +94,16 @@ export function ExperiencesEditor({
 }: ExperiencesEditorProps) {
   const [newName, setNewName] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const items = experiences?.items ?? [];
+
+  useEffect(() => {
+    return () => {
+      if (blurTimeoutRef.current) {
+        clearTimeout(blurTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const filteredSuggestions = EXPERIENCE_SUGGESTIONS.filter(
     s =>
@@ -139,7 +148,12 @@ export function ExperiencesEditor({
               setShowSuggestions(true);
             }}
             onFocus={() => setShowSuggestions(true)}
-            onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+            onBlur={() => {
+              blurTimeoutRef.current = setTimeout(
+                () => setShowSuggestions(false),
+                200
+              );
+            }}
             onKeyDown={e => e.key === 'Enter' && addExperience()}
           />
           {showSuggestions && filteredSuggestions.length > 0 && (

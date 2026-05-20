@@ -6,46 +6,46 @@ import type { LevelUpResult } from '@/components/level-up';
 
 // Lazy-load all tabs — only the active tab is rendered so the rest don't need to be in the initial bundle
 const QuickViewTab = lazy(() =>
-  import('@/components/quick-view/quick-view-tab').then(m => ({
-    default: m.QuickViewTab,
-  }))
+  import('@/components/quick-view/quick-view-tab')
+    .then(m => ({ default: m.QuickViewTab }))
+    .catch(() => ({ default: () => <TabLoadError name="Quick View" /> }))
 );
 const OverviewTab = lazy(() =>
-  import('@/components/demo/tabs/overview-tab').then(m => ({
-    default: m.OverviewTab,
-  }))
+  import('@/components/demo/tabs/overview-tab')
+    .then(m => ({ default: m.OverviewTab }))
+    .catch(() => ({ default: () => <TabLoadError name="Overview" /> }))
 );
 const IdentityTab = lazy(() =>
-  import('@/components/demo/tabs/identity-tab').then(m => ({
-    default: m.IdentityTab,
-  }))
+  import('@/components/demo/tabs/identity-tab')
+    .then(m => ({ default: m.IdentityTab }))
+    .catch(() => ({ default: () => <TabLoadError name="Identity" /> }))
 );
 const CombatTab = lazy(() =>
-  import('@/components/demo/tabs/combat-tab').then(m => ({
-    default: m.CombatTab,
-  }))
+  import('@/components/demo/tabs/combat-tab')
+    .then(m => ({ default: m.CombatTab }))
+    .catch(() => ({ default: () => <TabLoadError name="Combat" /> }))
 );
 const ItemsTab = lazy(() =>
-  import('@/components/demo/tabs/items-tab').then(m => ({
-    default: m.ItemsTab,
-  }))
+  import('@/components/demo/tabs/items-tab')
+    .then(m => ({ default: m.ItemsTab }))
+    .catch(() => ({ default: () => <TabLoadError name="Items" /> }))
 );
 const SessionTab = lazy(() =>
-  import('@/components/demo/tabs/session-tab').then(m => ({
-    default: m.SessionTab,
-  }))
+  import('@/components/demo/tabs/session-tab')
+    .then(m => ({ default: m.SessionTab }))
+    .catch(() => ({ default: () => <TabLoadError name="Session" /> }))
 );
 
 // Lazy-load heavy modals — only opened on user action
 const LevelUpModal = lazy(() =>
-  import('@/components/level-up/level-up-modal').then(m => ({
-    default: m.LevelUpModal,
-  }))
+  import('@/components/level-up/level-up-modal')
+    .then(m => ({ default: m.LevelUpModal }))
+    .catch(() => ({ default: () => <ModalLoadError name="Level Up" /> }))
 );
 const CharacterOnboardingWizard = lazy(() =>
-  import('@/components/character-onboarding/character-onboarding-wizard').then(
-    m => ({ default: m.CharacterOnboardingWizard })
-  )
+  import('@/components/character-onboarding/character-onboarding-wizard')
+    .then(m => ({ default: m.CharacterOnboardingWizard }))
+    .catch(() => ({ default: () => <ModalLoadError name="Onboarding" /> }))
 );
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -71,6 +71,26 @@ import { ResponsiveTabsList } from './responsive-tabs';
 import type { CharacterSheetHandlers, CharacterSheetState } from './types.ts';
 import { UndoRedoFab } from './undo-redo-fab';
 import { useHasCompanionFeature } from './use-character-sheet-api';
+
+/** Fallback UI shown when a tab chunk fails to load */
+function TabLoadError({ name }: { name: string }) {
+  return (
+    <div className="p-8 text-center text-red-500">
+      <p className="font-medium">Failed to load {name} tab</p>
+      <p className="text-sm">Please refresh the page and try again.</p>
+    </div>
+  );
+}
+
+/** Fallback UI shown when a modal chunk fails to load */
+function ModalLoadError({ name }: { name: string }) {
+  return (
+    <div className="p-8 text-center text-red-500">
+      <p className="font-medium">Failed to load {name}</p>
+      <p className="text-sm">Please refresh the page and try again.</p>
+    </div>
+  );
+}
 
 const PRIMARY_TABS = [
   { value: 'quick', label: 'Quick', icon: <Zap className="size-4" /> },

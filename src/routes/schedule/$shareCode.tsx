@@ -480,8 +480,10 @@ function ScheduleVotePage() {
 
   // Load poll
   useEffect(() => {
+    let cancelled = false;
     getSchedulingPollByShareCode(shareCode)
       .then(data => {
+        if (cancelled) return;
         if (data) {
           setPoll(data);
           // Pre-populate staged votes from existing votes
@@ -493,8 +495,15 @@ function ScheduleVotePage() {
           setNotFound(true);
         }
       })
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!cancelled) setNotFound(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [shareCode, currentUserId]);
 
   const slotSummaries = useMemo(
@@ -536,17 +545,30 @@ function ScheduleVotePage() {
     }
 
     setSubmitting(true);
+    let voteSuccess = false;
     try {
       await submitSchedulingVote(shareCode, playerName.trim(), votes);
       toast.success('Availability submitted!');
       setHasLocalChanges(false);
-      // Reload to see updated counts
-      const updated = await getSchedulingPollByShareCode(shareCode);
-      if (updated) setPoll(updated);
+      voteSuccess = true;
     } catch {
       toast.error('Failed to submit votes');
     } finally {
       setSubmitting(false);
+    }
+
+    // Reload to see updated counts — handle failure separately so UI doesn't mislead
+    if (voteSuccess) {
+      try {
+        const updated = await getSchedulingPollByShareCode(shareCode);
+        if (updated) setPoll(updated);
+      } catch (error) {
+        console.error(
+          'Failed to reload poll after vote:',
+          error instanceof Error ? error.message : error
+        );
+        toast.error('Vote saved, but failed to refresh results');
+      }
     }
   }, [poll, currentUserId, playerName, stagedVotes, shareCode]);
 

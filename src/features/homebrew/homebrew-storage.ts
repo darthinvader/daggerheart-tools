@@ -6,16 +6,17 @@
  */
 
 import { getAuthenticatedUser } from '@/lib/auth';
-import type {
-  HomebrewCollection,
-  HomebrewCollectionItem,
-  HomebrewComment,
-  HomebrewContent,
-  HomebrewContentRow,
-  HomebrewContentType,
-  HomebrewVisibility,
+import {
+  type HomebrewCollection,
+  type HomebrewCollectionItem,
+  type HomebrewComment,
+  type HomebrewContent,
+  type HomebrewContentRow,
+  HomebrewContentSchema,
+  type HomebrewContentType,
+  type HomebrewVisibility,
+  rowToHomebrewContent,
 } from '@/lib/schemas/homebrew';
-import { rowToHomebrewContent } from '@/lib/schemas/homebrew';
 import { supabase } from '@/lib/supabase';
 
 // =====================================================================================
@@ -78,6 +79,36 @@ export async function createHomebrewContent(
 ): Promise<HomebrewContent> {
   const user = await getAuthenticatedUser();
 
+  // Validate content shape before persisting
+  const validation = HomebrewContentSchema.safeParse({
+    id: '00000000-0000-0000-0000-000000000000',
+    ownerId: user.id,
+    contentType: content.contentType,
+    visibility: content.visibility ?? 'private',
+    name: content.name ?? 'Untitled',
+    description: content.description ?? '',
+    tags: content.tags ?? [],
+    forkedFrom: content.forkedFrom ?? null,
+    campaignLinks: content.campaignLinks ?? [],
+    forkCount: 0,
+    viewCount: 0,
+    starCount: 0,
+    commentCount: 0,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    content: content.content ?? {},
+  });
+
+  if (!validation.success) {
+    console.error(
+      'Homebrew content validation failed:',
+      validation.error.message
+    );
+    throw new Error(
+      `Invalid homebrew content: ${validation.error.issues[0]?.message ?? 'unknown error'}`
+    );
+  }
+
   const row: Partial<HomebrewContentRow> = {
     content_type: content.contentType,
     owner_id: user.id,
@@ -97,7 +128,7 @@ export async function createHomebrewContent(
     .single();
 
   if (error) {
-    console.error('Error creating homebrew content:', error);
+    console.error('Error creating homebrew content:', error.message ?? error);
     throw error;
   }
 
@@ -119,7 +150,7 @@ export async function getHomebrewContent(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined;
-    console.error('Error getting homebrew content:', error);
+    console.error('Error getting homebrew content:', error.message ?? error);
     throw error;
   }
 
@@ -143,6 +174,35 @@ export async function updateHomebrewContent(
     >
   >
 ): Promise<HomebrewContent | undefined> {
+  // Validate updated content if present
+  if (updates.content) {
+    const validation = HomebrewContentSchema.safeParse({
+      id: '00000000-0000-0000-0000-000000000000',
+      ownerId: '00000000-0000-0000-0000-000000000000',
+      contentType: updates.contentType ?? 'adversary',
+      visibility: updates.visibility ?? 'private',
+      name: updates.name ?? 'Untitled',
+      description: updates.description ?? '',
+      tags: updates.tags ?? [],
+      forkCount: 0,
+      viewCount: 0,
+      starCount: 0,
+      commentCount: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      content: updates.content,
+    });
+    if (!validation.success) {
+      console.error(
+        'Homebrew update validation failed:',
+        validation.error.message
+      );
+      throw new Error(
+        `Invalid homebrew update: ${validation.error.issues[0]?.message ?? 'unknown error'}`
+      );
+    }
+  }
+
   const row: Partial<HomebrewContentRow> = {};
 
   if (updates.contentType) row.content_type = updates.contentType;
@@ -163,7 +223,7 @@ export async function updateHomebrewContent(
 
   if (error) {
     if (error.code === 'PGRST116') return undefined;
-    console.error('Error updating homebrew content:', error);
+    console.error('Error updating homebrew content:', error.message ?? error);
     throw error;
   }
 
@@ -179,7 +239,7 @@ export async function deleteHomebrewContent(id: string): Promise<boolean> {
   });
 
   if (error) {
-    console.error('Error deleting homebrew content:', error);
+    console.error('Error deleting homebrew content:', error.message ?? error);
     throw error;
   }
 
@@ -198,7 +258,10 @@ export async function permanentlyDeleteHomebrewContent(
     .eq('id', id);
 
   if (error) {
-    console.error('Error permanently deleting homebrew content:', error);
+    console.error(
+      'Error permanently deleting homebrew content:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -218,7 +281,7 @@ export async function emptyRecycleBin(): Promise<boolean> {
     .not('deleted_at', 'is', null);
 
   if (error) {
-    console.error('Error emptying recycle bin:', error);
+    console.error('Error emptying recycle bin:', error.message ?? error);
     throw error;
   }
 
@@ -235,7 +298,7 @@ export async function restoreHomebrewContent(id: string): Promise<boolean> {
     .eq('id', id);
 
   if (error) {
-    console.error('Error restoring homebrew content:', error);
+    console.error('Error restoring homebrew content:', error.message ?? error);
     throw error;
   }
 
@@ -271,7 +334,10 @@ export async function listDeletedHomebrewContent(
     .range(offset, offset + limit - 1);
 
   if (error) {
-    console.error('Error listing deleted homebrew content:', error);
+    console.error(
+      'Error listing deleted homebrew content:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -336,7 +402,7 @@ export async function listMyHomebrewContent(
   const { data, error, count } = await query;
 
   if (error) {
-    console.error('Error listing my homebrew content:', error);
+    console.error('Error listing my homebrew content:', error.message ?? error);
     throw error;
   }
 
@@ -368,7 +434,10 @@ export async function listStarredHomebrewContent(): Promise<HomebrewListResult> 
     .returns<Array<{ homebrew_content: HomebrewContentRow | null }>>();
 
   if (error) {
-    console.error('Error listing starred homebrew content:', error);
+    console.error(
+      'Error listing starred homebrew content:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -424,7 +493,10 @@ export async function listPublicHomebrewContent(
   const { data, error, count } = await query;
 
   if (error) {
-    console.error('Error listing public homebrew content:', error);
+    console.error(
+      'Error listing public homebrew content:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -461,7 +533,10 @@ export async function listCampaignHomebrewContent(
   });
 
   if (error) {
-    console.error('Error listing campaign homebrew content:', error);
+    console.error(
+      'Error listing campaign homebrew content:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -521,7 +596,7 @@ export async function forkHomebrewContent(
   });
 
   if (error) {
-    console.error('Error forking homebrew content:', error);
+    console.error('Error forking homebrew content:', error.message ?? error);
     throw error;
   }
 
@@ -547,7 +622,10 @@ export async function linkHomebrewToCampaign(
   });
 
   if (error) {
-    console.error('Error linking homebrew to campaign:', error);
+    console.error(
+      'Error linking homebrew to campaign:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -567,7 +645,10 @@ export async function unlinkHomebrewFromCampaign(
   });
 
   if (error) {
-    console.error('Error unlinking homebrew from campaign:', error);
+    console.error(
+      'Error unlinking homebrew from campaign:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -588,7 +669,10 @@ export async function linkHomebrewToCharacter(
   });
 
   if (error) {
-    console.error('Error linking homebrew to character:', error);
+    console.error(
+      'Error linking homebrew to character:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -605,7 +689,10 @@ export async function unlinkHomebrewFromCharacter(
   });
 
   if (error) {
-    console.error('Error unlinking homebrew from character:', error);
+    console.error(
+      'Error unlinking homebrew from character:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -663,7 +750,10 @@ export async function getHomebrewContentBatch(
     .is('deleted_at', null);
 
   if (error) {
-    console.error('Error getting homebrew content batch:', error);
+    console.error(
+      'Error getting homebrew content batch:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -746,7 +836,7 @@ export async function getMyHomebrewStats(): Promise<{
     .is('deleted_at', null);
 
   if (error) {
-    console.error('Error getting homebrew stats:', error);
+    console.error('Error getting homebrew stats:', error.message ?? error);
     throw error;
   }
 
@@ -853,7 +943,7 @@ export async function listMyHomebrewStars(
 
   const { data, error } = await query;
   if (error) {
-    console.error('Error listing homebrew stars:', error);
+    console.error('Error listing homebrew stars:', error.message ?? error);
     throw error;
   }
 
@@ -868,7 +958,7 @@ export async function addHomebrewStar(homebrewId: string): Promise<void> {
     .insert({ homebrew_id: homebrewId, user_id: user.id });
 
   if (error && error.code !== '23505') {
-    console.error('Error adding homebrew star:', error);
+    console.error('Error adding homebrew star:', error.message ?? error);
     throw error;
   }
 }
@@ -883,7 +973,7 @@ export async function removeHomebrewStar(homebrewId: string): Promise<void> {
     .eq('user_id', user.id);
 
   if (error) {
-    console.error('Error removing homebrew star:', error);
+    console.error('Error removing homebrew star:', error.message ?? error);
     throw error;
   }
 }
@@ -898,7 +988,10 @@ export async function listMyHomebrewCollections(): Promise<
     .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('Error listing homebrew collections:', error);
+    console.error(
+      'Error listing homebrew collections:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -918,7 +1011,10 @@ export async function createHomebrewCollection(
     .single();
 
   if (error) {
-    console.error('Error creating homebrew collection:', error);
+    console.error(
+      'Error creating homebrew collection:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -932,7 +1028,10 @@ export async function deleteHomebrewCollection(id: string): Promise<boolean> {
     .eq('id', id);
 
   if (error) {
-    console.error('Error deleting homebrew collection:', error);
+    console.error(
+      'Error deleting homebrew collection:',
+      error.message ?? error
+    );
     throw error;
   }
 
@@ -951,7 +1050,10 @@ export async function getOrCreateQuicklist(): Promise<HomebrewCollection> {
     .maybeSingle();
 
   if (fetchError) {
-    console.error('Error fetching quicklist:', fetchError);
+    console.error(
+      'Error fetching quicklist:',
+      fetchError.message ?? fetchError
+    );
     throw fetchError;
   }
 
@@ -969,7 +1071,7 @@ export async function getOrCreateQuicklist(): Promise<HomebrewCollection> {
     .single();
 
   if (error) {
-    console.error('Error creating quicklist:', error);
+    console.error('Error creating quicklist:', error.message ?? error);
     throw error;
   }
 
@@ -993,7 +1095,7 @@ export async function addHomebrewToCollection(
     .single();
 
   if (error) {
-    console.error('Error adding item to collection:', error);
+    console.error('Error adding item to collection:', error.message ?? error);
     throw error;
   }
 
@@ -1011,7 +1113,10 @@ export async function removeHomebrewFromCollection(
     .eq('homebrew_id', homebrewId);
 
   if (error) {
-    console.error('Error removing item from collection:', error);
+    console.error(
+      'Error removing item from collection:',
+      error.message ?? error
+    );
     throw error;
   }
 }
@@ -1025,7 +1130,7 @@ export async function listCollectionItems(
     .eq('collection_id', collectionId);
 
   if (error) {
-    console.error('Error listing collection items:', error);
+    console.error('Error listing collection items:', error.message ?? error);
     throw error;
   }
 
@@ -1043,7 +1148,7 @@ export async function listHomebrewComments(
     .order('created_at', { ascending: true });
 
   if (error) {
-    console.error('Error listing homebrew comments:', error);
+    console.error('Error listing homebrew comments:', error.message ?? error);
     throw error;
   }
 
@@ -1067,7 +1172,7 @@ export async function addHomebrewComment(
     .single();
 
   if (error) {
-    console.error('Error adding homebrew comment:', error);
+    console.error('Error adding homebrew comment:', error.message ?? error);
     throw error;
   }
 
@@ -1081,7 +1186,7 @@ export async function deleteHomebrewComment(commentId: string): Promise<void> {
     .eq('id', commentId);
 
   if (error) {
-    console.error('Error deleting homebrew comment:', error);
+    console.error('Error deleting homebrew comment:', error.message ?? error);
     throw error;
   }
 }

@@ -8,7 +8,7 @@ import {
   Shield,
   Sword,
 } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -606,6 +606,15 @@ export default function LootGenerator() {
   const [category, setCategory] = useState<Category>('mixed');
   const [results, setResults] = useState<GeneratedItem[]>([]);
   const [copied, setCopied] = useState(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleGenerate = useCallback(() => {
     const clamped = Math.max(1, Math.min(5, count));
@@ -617,7 +626,8 @@ export default function LootGenerator() {
     if (results.length === 0) return;
     await copyToClipboard(formatLootText(results), 'Loot copied to clipboard!');
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000);
   }, [results]);
 
   return (

@@ -1,5 +1,5 @@
 import type { AnyFieldApi } from '@tanstack/react-form';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { FormField } from '@/components/shared';
 import { Input } from '@/components/ui/input';
@@ -31,6 +31,15 @@ export function SelectableTraitField({
 }: SelectableTraitFieldProps) {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [inputValue, setInputValue] = useState('');
+  const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (blurTimeoutRef.current) {
+        clearTimeout(blurTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return (
     <form.Field name={name}>
@@ -72,7 +81,10 @@ export function SelectableTraitField({
                 onFocus={() => setShowSuggestions(true)}
                 onBlur={() => {
                   field.handleBlur();
-                  setTimeout(() => setShowSuggestions(false), 200);
+                  blurTimeoutRef.current = setTimeout(
+                    () => setShowSuggestions(false),
+                    200
+                  );
                 }}
               />
               {showSuggestions && filteredSuggestions.length > 0 && (

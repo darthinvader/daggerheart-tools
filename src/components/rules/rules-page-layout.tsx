@@ -145,7 +145,7 @@ export function RulesPageLayout({ page }: { page: RulesPage }) {
           {page.description}
         </p>
         {page.quickFacts && page.quickFacts.length > 0 && (
-          <div className="max-sm:scrollbar-none mt-6 flex justify-center gap-2 overflow-x-auto pb-2 max-sm:-mx-4 max-sm:justify-start max-sm:px-4">
+          <div className="mt-6 flex justify-center gap-2 overflow-x-auto pb-2 max-sm:-mx-4 max-sm:scrollbar-none max-sm:justify-start max-sm:px-4">
             {page.quickFacts.map(fact => (
               <SmartTooltip
                 key={fact.label}

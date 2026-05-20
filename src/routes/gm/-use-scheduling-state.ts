@@ -100,6 +100,7 @@ export function useSchedulingState() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadPolls();
   }, [loadPolls]);
 

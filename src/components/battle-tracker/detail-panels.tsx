@@ -249,7 +249,7 @@ function WeaponCard({
         </TooltipTrigger>
         <TooltipContent side="left" className="max-w-xs">
           <div className="space-y-1">
-            {weapon.features!.map((feature, idx) => (
+            {weapon.features?.map((feature, idx) => (
               <p key={idx} className="text-sm">
                 {feature}
               </p>
