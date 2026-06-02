@@ -119,14 +119,21 @@ export function rollDuality(
   let advantageDie: number | undefined;
   let disadvantageDie: number | undefined;
 
-  // Per SRD Page 30: Advantage adds a d6, Disadvantage subtracts a d6
-  // If both, they cancel out
+  // Per SRD: Advantage = roll an extra Hope d12, keep the higher.
+  // Disadvantage = roll an extra Fear d12, keep the lower Hope result.
+  // If both, they cancel out.
   if (options?.advantage && !options?.disadvantage) {
-    advantageDie = randomInt(1, 6);
-    total += advantageDie;
+    const extraHope = randomInt(1, 12);
+    advantageDie = extraHope;
+    // Replace total: use the higher Hope die
+    const keptHope = Math.max(hopeDie, extraHope);
+    total = keptHope + fearDie + modifier;
   } else if (options?.disadvantage && !options?.advantage) {
-    disadvantageDie = randomInt(1, 6);
-    total -= disadvantageDie;
+    const extraFear = randomInt(1, 12);
+    disadvantageDie = extraFear;
+    // Replace total: use the lower Hope die (effectively keeping the original d12 Hope)
+    const keptHope = Math.min(hopeDie, extraFear);
+    total = keptHope + fearDie + modifier;
   }
 
   let effectDieResult: EffectDieResult | undefined;
@@ -193,13 +200,14 @@ export function resolveDualityRoll(
     };
   }
 
-  // Failure — GM always gains Fear
+  // Failure — check which die is higher
+  const isHopeHigher = roll.hopeDie > roll.fearDie;
   return {
     ...roll,
     difficulty,
-    outcome: 'failure_with_fear',
-    hopeGenerated: 0,
-    fearGenerated: 1,
+    outcome: isHopeHigher ? 'failure_with_hope' : 'failure_with_fear',
+    hopeGenerated: isHopeHigher ? 1 : 0,
+    fearGenerated: isHopeHigher ? 0 : 1,
     clearsStress: false,
   };
 }

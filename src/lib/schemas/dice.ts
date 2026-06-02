@@ -12,6 +12,7 @@ export const DualityOutcomeEnum = z.enum([
   'critical_success',
   'success_with_hope',
   'success_with_fear',
+  'failure_with_hope',
   'failure_with_fear',
 ]);
 export type DualityOutcome = z.infer<typeof DualityOutcomeEnum>;
