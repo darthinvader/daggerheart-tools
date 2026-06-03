@@ -90,39 +90,60 @@ export function SessionCardHeader({
 }: SessionCardHeaderProps) {
   const status = session.status ?? 'planned';
   const statusConfig = SESSION_STATUS_CONFIG[status];
+  const accentColor =
+    status === 'completed'
+      ? 'border-l-green-500'
+      : status === 'in-progress'
+        ? 'border-l-amber-500'
+        : 'border-l-blue-400';
+
   return (
-    <CardHeader className="bg-muted/30 py-3">
-      <div className="flex items-center justify-between">
+    <CardHeader
+      className={`border-l-4 ${accentColor} bg-muted/20 hover:bg-muted/40 py-3 transition-colors`}
+    >
+      <div className="flex items-center justify-between gap-2">
         <CollapsibleTrigger asChild>
           <Button variant="ghost" className="h-auto flex-1 justify-start p-0">
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-full font-bold">
+              <div
+                className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold ${statusConfig.className.replace('border-', 'bg-').replace('text-', 'bg-').replace('700', '100').replace('50', '100')}`}
+              >
                 {session.sessionNumber}
               </div>
               <div className="text-left">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">{session.title}</span>
+                <div className="font-semibold">{session.title}</div>
+                <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-2 text-sm">
+                  {session.date && (
+                    <span className="flex items-center gap-1">
+                      <Calendar className="h-3 w-3" />
+                      {session.date}
+                    </span>
+                  )}
+                  <Badge
+                    variant="outline"
+                    className={`text-[10px] font-medium ${statusConfig.className}`}
+                  >
+                    {statusConfig.label}
+                  </Badge>
+                  {(session.npcsInvolved?.length ?? 0) > 0 && (
+                    <span className="text-xs">
+                      {session.npcsInvolved?.length} NPCs
+                    </span>
+                  )}
+                  {(session.locationIds?.length ?? 0) > 0 && (
+                    <span className="text-xs">
+                      {session.locationIds?.length} locations
+                    </span>
+                  )}
                 </div>
-                {session.date && (
-                  <div className="text-muted-foreground mt-1 flex items-center gap-1 text-xs">
-                    <Calendar className="h-3 w-3" />
-                    {session.date}
-                  </div>
-                )}
-                <Badge
-                  variant="outline"
-                  className={`mt-1 text-xs ${statusConfig.className}`}
-                >
-                  {statusConfig.label}
-                </Badge>
               </div>
               <ChevronDown
-                className={`ml-2 h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                className={`text-muted-foreground ml-auto h-4 w-4 flex-shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
               />
             </div>
           </Button>
         </CollapsibleTrigger>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-shrink-0 items-center gap-1">
           {onGenerateRecap && (session.summary?.length ?? 0) < 20 && (
             <TooltipProvider>
               <Tooltip>
@@ -206,11 +227,11 @@ export function SessionBasicInfoSection({
   onDateChange,
 }: SessionBasicInfoSectionProps) {
   return (
-    <>
+    <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <Scroll className="h-3 w-3" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <Scroll className="h-3.5 w-3.5" />
             Session Title
           </Label>
           <Input
@@ -220,9 +241,9 @@ export function SessionBasicInfoSection({
             placeholder="Session title..."
           />
         </div>
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <Calendar className="h-3 w-3" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <Calendar className="h-3.5 w-3.5" />
             Date Played
           </Label>
           <Input
@@ -252,9 +273,9 @@ export function SessionBasicInfoSection({
         </CollapsibleContent>
       </Collapsible>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Sparkles className="h-3 w-3 text-amber-500" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Sparkles className="h-3.5 w-3.5 text-amber-500" />
           Session Summary
         </Label>
         <Textarea
@@ -265,7 +286,7 @@ export function SessionBasicInfoSection({
           placeholder="What happened during this session..."
         />
       </div>
-    </>
+    </div>
   );
 }
 

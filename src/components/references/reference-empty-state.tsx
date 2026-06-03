@@ -1,4 +1,4 @@
-import { Package, Search } from 'lucide-react';
+import { Package, Search, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -32,32 +32,39 @@ export function ReferenceEmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center py-12 text-center',
+        'flex flex-col items-center justify-center py-16 text-center',
         className
       )}
       role="status"
       aria-live="polite"
     >
-      <div className="bg-muted/50 mb-4 rounded-full p-4">
-        <IconComponent className="text-muted-foreground size-8" />
+      <div className="bg-muted/50 mb-6 rounded-2xl border-2 border-dashed p-6">
+        <div className="relative">
+          <IconComponent className="text-muted-foreground size-10" />
+          <Sparkles className="text-primary/40 absolute -top-2 -right-3 size-5 rotate-12" />
+        </div>
       </div>
-      <h3 className="text-foreground mb-2 text-lg font-semibold">
+      <h3 className="text-foreground mb-2 text-xl font-semibold">
         No {itemType} found
       </h3>
-      <p className="text-muted-foreground mb-1 max-w-sm text-sm">
-        No {itemType} matches your current filters.
+      <p className="text-muted-foreground mb-1 max-w-sm text-sm leading-relaxed">
+        We couldn&apos;t find any {itemType} matching your current filters.
+      </p>
+      <p className="text-muted-foreground/70 mb-6 max-w-sm text-xs leading-relaxed">
+        Try adjusting your search or clearing some filters to see more results.
       </p>
       {tip && (
-        <p className="text-muted-foreground/80 mb-4 max-w-sm text-xs italic">
+        <p className="text-muted-foreground/80 mb-6 max-w-sm text-xs italic">
           Tip: {tip}
         </p>
       )}
       <Button
         variant="outline"
         onClick={onClearFilters}
-        className="mt-2"
         size="sm"
+        className="gap-2"
       >
+        <Sparkles className="size-3.5" />
         Clear all filters
       </Button>
     </div>

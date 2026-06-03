@@ -41,7 +41,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { CampaignOrganization } from '@/lib/schemas/campaign';
-
+import { EntityAvatar } from './entity-avatar';
 import { EntityBadgeList, RemovableBadge } from './entity-modals';
 import { TagInputSection } from './entity-tag-input';
 
@@ -72,26 +72,44 @@ export function OrganizationCardHeader({
   onOpenDeleteModal,
 }: CardHeaderSectionProps) {
   const TypeIcon = typeInfo?.Icon ?? Building2;
+  const accentColor = typeInfo?.color
+    ? typeInfo.color
+        .split(' ')[0]
+        .replace('bg-', 'border-l-')
+        .replace('/20', '-500')
+    : 'border-l-gray-400';
 
   return (
-    <CardHeader className="bg-muted/30 py-3">
-      <div className="flex items-center justify-between">
+    <CardHeader
+      className={`border-l-4 ${accentColor} bg-muted/20 hover:bg-muted/40 py-3 transition-colors`}
+    >
+      <div className="flex items-center justify-between gap-2">
         <CollapsibleTrigger asChild>
           <Button variant="ghost" className="h-auto flex-1 justify-start p-0">
             <div className="flex items-center gap-3">
-              <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${typeInfo?.color ?? 'bg-gray-500/20'}`}
-              >
-                <TypeIcon className="h-5 w-5" />
-              </div>
+              <EntityAvatar
+                name={localOrg.name}
+                colorClass={
+                  typeInfo?.color
+                    ? `${typeInfo.color.replace('text-', 'bg-').replace('500', '100').replace('600', '100')} ${typeInfo.color}`
+                    : 'bg-primary/10 text-primary'
+                }
+                icon={<TypeIcon className="h-5 w-5" />}
+              />
               <div className="text-left">
-                <div className="font-medium">{localOrg.name}</div>
-                <div className="text-muted-foreground text-sm">
-                  {typeInfo?.label ?? 'Organization'}
+                <div className="font-semibold">{localOrg.name}</div>
+                <div className="text-muted-foreground mt-0.5 flex items-center gap-2 text-sm">
+                  <span>{typeInfo?.label ?? 'Organization'}</span>
+                  {(localOrg.keyMemberIds?.length ?? 0) > 0 && (
+                    <span>• {localOrg.keyMemberIds?.length} members</span>
+                  )}
+                  {(localOrg.questIds?.length ?? 0) > 0 && (
+                    <span>• {localOrg.questIds?.length} quests</span>
+                  )}
                 </div>
               </div>
               <ChevronDown
-                className={`ml-2 h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                className={`text-muted-foreground ml-auto h-4 w-4 flex-shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
               />
             </div>
           </Button>
@@ -103,7 +121,7 @@ export function OrganizationCardHeader({
                 variant="ghost"
                 size="icon"
                 aria-label="Delete"
-                className="text-destructive hover:bg-destructive/10 h-8 w-8"
+                className="text-destructive hover:bg-destructive/10 h-8 w-8 flex-shrink-0"
                 onClick={e => {
                   e.stopPropagation();
                   onOpenDeleteModal();
@@ -136,11 +154,11 @@ export function OrganizationBasicInfoSection({
   handleTypeChange,
 }: BasicInfoSectionProps) {
   return (
-    <>
+    <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <Building2 className="h-3 w-3 text-blue-500" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <Building2 className="h-3.5 w-3.5 text-blue-500" />
             Name
           </Label>
           <Input
@@ -150,8 +168,8 @@ export function OrganizationBasicInfoSection({
             placeholder="Organization name..."
           />
         </div>
-        <div className="space-y-2">
-          <Label className="text-xs">Type</Label>
+        <div className="space-y-1.5">
+          <Label className="text-sm font-medium">Type</Label>
           <Select
             value={localOrg.type}
             onValueChange={value => handleTypeChange(value as OrganizationType)}
@@ -173,8 +191,8 @@ export function OrganizationBasicInfoSection({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label className="text-xs">Description</Label>
+      <div className="space-y-1.5">
+        <Label className="text-sm font-medium">Description</Label>
         <Textarea
           value={localOrg.description}
           onChange={e => handleTextChange('description', e.target.value)}
@@ -184,9 +202,9 @@ export function OrganizationBasicInfoSection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Target className="h-3 w-3 text-amber-500" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Target className="h-3.5 w-3.5 text-amber-500" />
           Goals & Objectives
         </Label>
         <Textarea
@@ -198,9 +216,9 @@ export function OrganizationBasicInfoSection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Key className="h-3 w-3 text-purple-500" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Key className="h-3.5 w-3.5 text-purple-500" />
           Secrets (GM Only)
         </Label>
         <Textarea
@@ -211,7 +229,7 @@ export function OrganizationBasicInfoSection({
           rows={2}
         />
       </div>
-    </>
+    </div>
   );
 }
 

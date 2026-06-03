@@ -52,6 +52,13 @@ import {
   ResponsiveSheetTitle,
 } from '@/components/ui/responsive-sheet';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { SheetContentSkeleton } from '@/components/ui/skeleton';
 import {
   Tooltip,
@@ -291,57 +298,69 @@ function EnvironmentsHeader({
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2">
-              <select
+              <Select
                 value={tierFilter}
-                onChange={e =>
-                  onTierFilterChange(
-                    e.target.value as Environment['tier'] | 'all'
-                  )
+                onValueChange={v =>
+                  onTierFilterChange(v as Environment['tier'] | 'all')
                 }
-                className="bg-background h-8 rounded-md border px-2 text-sm"
-                aria-label="Filter by tier"
               >
-                <option value="all">All tiers</option>
-                {TIERS.map(tier => (
-                  <option key={tier} value={tier}>
-                    {tierLabels[tier]} Tier {tier}
-                  </option>
-                ))}
-              </select>
-              <select
+                <SelectTrigger
+                  className="h-8 w-auto text-xs"
+                  aria-label="Filter by tier"
+                >
+                  <SelectValue placeholder="All tiers" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All tiers</SelectItem>
+                  {TIERS.map(tier => (
+                    <SelectItem key={tier} value={tier}>
+                      {tierLabels[tier]} Tier {tier}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
                 value={typeFilter}
-                onChange={e =>
-                  onTypeFilterChange(
-                    e.target.value as Environment['type'] | 'all'
-                  )
+                onValueChange={v =>
+                  onTypeFilterChange(v as Environment['type'] | 'all')
                 }
-                className="bg-background h-8 rounded-md border px-2 text-sm"
-                aria-label="Filter by type"
               >
-                <option value="all">All types</option>
-                {typeOrder.map(type => (
-                  <option key={type} value={type}>
-                    {typeLabels[type]} {type}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  className="h-8 w-auto text-xs"
+                  aria-label="Filter by type"
+                >
+                  <SelectValue placeholder="All types" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All types</SelectItem>
+                  {typeOrder.map(type => (
+                    <SelectItem key={type} value={type}>
+                      {typeLabels[type]} {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="bg-border h-6 w-px" />
 
             <div className="flex items-center gap-1">
-              <select
+              <Select
                 value={sortBy}
-                onChange={e =>
-                  onSortByChange(e.target.value as EnvironmentSortKey)
-                }
-                className="bg-background h-8 rounded-md border px-2 text-sm"
-                aria-label="Sort environments"
+                onValueChange={v => onSortByChange(v as EnvironmentSortKey)}
               >
-                <option value="name">Name</option>
-                <option value="tier">Tier</option>
-                <option value="type">Type</option>
-              </select>
+                <SelectTrigger
+                  className="h-8 w-auto text-xs"
+                  aria-label="Sort environments"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name">Name</SelectItem>
+                  <SelectItem value="tier">Tier</SelectItem>
+                  <SelectItem value="type">Type</SelectItem>
+                </SelectContent>
+              </Select>
               <Button
                 variant="ghost"
                 size="icon"

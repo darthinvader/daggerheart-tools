@@ -26,6 +26,13 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Sheet,
   SheetContent,
   SheetHeader,
@@ -431,15 +438,19 @@ function AncestriesHeader({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <Select
               value={sortBy}
-              onChange={e => onSortByChange(e.target.value as AncestrySortKey)}
-              className="bg-background h-8 rounded-md border px-2 text-sm"
+              onValueChange={v => onSortByChange(v as AncestrySortKey)}
             >
-              <option value="name">Name</option>
-              <option value="primary">Primary Feature</option>
-              <option value="secondary">Secondary Feature</option>
-            </select>
+              <SelectTrigger className="h-8 w-auto text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="name">Name</SelectItem>
+                <SelectItem value="primary">Primary Feature</SelectItem>
+                <SelectItem value="secondary">Secondary Feature</SelectItem>
+              </SelectContent>
+            </Select>
             <Button
               variant="ghost"
               size="icon"

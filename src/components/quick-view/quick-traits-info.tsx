@@ -28,13 +28,48 @@ interface QuickTraitsInfoProps {
   className?: string;
 }
 
-const TRAIT_CONFIG: { name: string; icon: LucideIcon; accent: string }[] = [
-  { name: 'Agility', icon: Footprints, accent: 'quick-trait-agility' },
-  { name: 'Strength', icon: Activity, accent: 'quick-trait-strength' },
-  { name: 'Finesse', icon: Crosshair, accent: 'quick-trait-finesse' },
-  { name: 'Instinct', icon: Eye, accent: 'quick-trait-instinct' },
-  { name: 'Presence', icon: Sparkles, accent: 'quick-trait-presence' },
-  { name: 'Knowledge', icon: Library, accent: 'quick-trait-knowledge' },
+const TRAIT_CONFIG: {
+  name: string;
+  icon: LucideIcon;
+  accent: string;
+  accentBg: string;
+}[] = [
+  {
+    name: 'Agility',
+    icon: Footprints,
+    accent: 'text-emerald-600 dark:text-emerald-400',
+    accentBg: 'bg-emerald-500/15',
+  },
+  {
+    name: 'Strength',
+    icon: Activity,
+    accent: 'text-red-600 dark:text-red-400',
+    accentBg: 'bg-red-500/15',
+  },
+  {
+    name: 'Finesse',
+    icon: Crosshair,
+    accent: 'text-purple-600 dark:text-purple-400',
+    accentBg: 'bg-purple-500/15',
+  },
+  {
+    name: 'Instinct',
+    icon: Eye,
+    accent: 'text-amber-600 dark:text-amber-400',
+    accentBg: 'bg-amber-500/15',
+  },
+  {
+    name: 'Presence',
+    icon: Sparkles,
+    accent: 'text-pink-600 dark:text-pink-400',
+    accentBg: 'bg-pink-500/15',
+  },
+  {
+    name: 'Knowledge',
+    icon: Library,
+    accent: 'text-blue-600 dark:text-blue-400',
+    accentBg: 'bg-blue-500/15',
+  },
 ];
 
 export function QuickTraitsInfo({
@@ -44,27 +79,44 @@ export function QuickTraitsInfo({
 }: QuickTraitsInfoProps) {
   return (
     <div className={cn('quick-traits-grid', className)}>
-      {TRAIT_CONFIG.map(({ name, icon: Icon, accent }) => {
+      {TRAIT_CONFIG.map(({ name, icon: Icon, accent, accentBg }) => {
         const trait = traits[name as keyof TraitsState];
         const equipMod = equipmentModifiers?.[name as CharacterTrait] ?? 0;
         const total = trait.value + trait.bonus + equipMod;
         const modifier = total >= 0 ? `+${total}` : `${total}`;
         const hasEquipMod = equipMod !== 0;
         const hasBonus = trait.bonus !== 0 || hasEquipMod;
+        const isPositive = total > 0;
+        const isNegative = total < 0;
 
         return (
           <div
             key={name}
             className={cn(
-              'quick-trait-cell',
-              accent,
-              trait.marked && 'quick-trait-marked'
+              'quick-trait-cell group',
+              trait.marked && 'quick-trait-marked',
+              isPositive && 'border-emerald-200 dark:border-emerald-900',
+              isNegative && 'border-red-200 dark:border-red-900'
             )}
           >
-            <div className="quick-trait-icon-wrap">
+            <div
+              className={cn(
+                'quick-trait-icon-wrap transition-colors',
+                accentBg,
+                accent
+              )}
+            >
               <Icon className="size-3.5 sm:size-4" />
             </div>
-            <span className="quick-trait-value">{modifier}</span>
+            <span
+              className={cn(
+                'quick-trait-value',
+                isPositive && 'text-emerald-600 dark:text-emerald-400',
+                isNegative && 'text-red-600 dark:text-red-400'
+              )}
+            >
+              {modifier}
+            </span>
             <span className="quick-trait-name">{name}</span>
             <span className="quick-trait-roll-hint">d12 {modifier}</span>
             {hasBonus && (
@@ -75,7 +127,7 @@ export function QuickTraitsInfo({
                 {hasEquipMod && (
                   <span
                     className={
-                      equipMod < 0 ? 'text-destructive' : 'text-green-500'
+                      equipMod < 0 ? 'text-destructive' : 'text-emerald-500'
                     }
                   >
                     {equipMod >= 0 ? '+' : ''}

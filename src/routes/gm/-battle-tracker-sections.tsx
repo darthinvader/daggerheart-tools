@@ -11,8 +11,9 @@ import {
   Play,
   Plus,
   Save,
+  Shield,
+  Skull,
   Square,
-  Swords,
   User,
   Wand2,
 } from 'lucide-react';
@@ -82,12 +83,21 @@ export type DialogActions = ReturnType<
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const STATUS_COLORS: Record<string, string> = {
-  planning: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  planning:
+    'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border-sky-300',
   active:
-    'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+    'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 border-green-300',
   paused:
-    'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-  completed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
+    'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-300',
+  completed:
+    'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300 border-gray-300',
+};
+
+export const STATUS_ICONS: Record<string, React.ReactNode> = {
+  planning: <Shield className="size-3" />,
+  active: <Play className="size-3" />,
+  paused: <Pause className="size-3" />,
+  completed: <Square className="size-3" />,
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -111,8 +121,10 @@ function BattleStatusControls({
 }: BattleStatusControlsProps) {
   if (status === 'planning') {
     return (
-      <Button size="sm" variant="default" onClick={onStart}>
-        <Play className="mr-1.5 size-4" /> Start
+      <Button size="sm" variant="default" onClick={onStart} className="gap-1.5">
+        <Play className="size-4" />
+        <span className="hidden sm:inline">Start Battle</span>
+        <span className="sm:hidden">Start</span>
       </Button>
     );
   }
@@ -120,11 +132,21 @@ function BattleStatusControls({
   if (status === 'active') {
     return (
       <>
-        <Button size="sm" variant="outline" onClick={onPause}>
-          <Pause className="mr-1.5 size-4" /> Pause
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onPause}
+          className="gap-1.5"
+        >
+          <Pause className="size-4" /> Pause
         </Button>
-        <Button size="sm" variant="destructive" onClick={onEnd}>
-          <Square className="mr-1.5 size-4" /> End
+        <Button
+          size="sm"
+          variant="destructive"
+          onClick={onEnd}
+          className="gap-1.5"
+        >
+          <Square className="size-4" /> End
         </Button>
       </>
     );
@@ -133,11 +155,21 @@ function BattleStatusControls({
   if (status === 'paused') {
     return (
       <>
-        <Button size="sm" variant="default" onClick={onStart}>
-          <Play className="mr-1.5 size-4" /> Resume
+        <Button
+          size="sm"
+          variant="default"
+          onClick={onStart}
+          className="gap-1.5"
+        >
+          <Play className="size-4" /> Resume
         </Button>
-        <Button size="sm" variant="destructive" onClick={onEnd}>
-          <Square className="mr-1.5 size-4" /> End
+        <Button
+          size="sm"
+          variant="destructive"
+          onClick={onEnd}
+          className="gap-1.5"
+        >
+          <Square className="size-4" /> End
         </Button>
       </>
     );
@@ -145,8 +177,13 @@ function BattleStatusControls({
 
   if (status === 'completed') {
     return (
-      <Button size="sm" variant="outline" onClick={onNewBattle}>
-        <Plus className="mr-1.5 size-4" /> New Battle
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={onNewBattle}
+        className="gap-1.5"
+      >
+        <Plus className="size-4" /> New Battle
       </Button>
     );
   }
@@ -193,31 +230,40 @@ export function BattleHeader({
 }: BattleHeaderProps) {
   return (
     <div className="mb-6 space-y-4">
+      {/* Top row: back link + title + status */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-          <Button variant="ghost" size="sm" asChild className="w-fit">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="sm" asChild className="h-8 w-fit">
             <Link to="/gm/saved-encounters">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Saved Encounters
+              <ArrowLeft className="mr-1 size-4" />
+              <span className="hidden sm:inline">Encounters</span>
             </Link>
           </Button>
+
           <div className="flex items-center gap-2">
             <Input
               value={battleName}
               onChange={e => onBattleNameChange(e.target.value)}
-              className="h-8 w-48 text-sm font-medium"
+              className="h-8 w-44 border-0 bg-transparent px-0 text-lg font-bold shadow-none focus-visible:ring-0 sm:w-56"
               placeholder="Battle name..."
             />
-            <Badge className={STATUS_COLORS[battleStatus]}>
+            <Badge
+              variant="outline"
+              className={`h-6 gap-1 border px-2 text-xs font-medium capitalize ${STATUS_COLORS[battleStatus]}`}
+            >
+              {STATUS_ICONS[battleStatus]}
               {battleStatus}
             </Badge>
             {activeBattleId && (
-              <span className="text-muted-foreground text-xs">Saved</span>
+              <span className="text-muted-foreground hidden text-xs sm:inline">
+                Saved
+              </span>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {/* Battle controls */}
+        <div className="flex flex-wrap items-center gap-2">
           <BattleStatusControls
             status={battleStatus}
             onStart={onStart}
@@ -226,14 +272,19 @@ export function BattleHeader({
             onNewBattle={onNewBattle}
           />
 
+          <div className="border-border hidden h-6 border-l sm:block" />
+
           <Button
             size="sm"
             variant="outline"
             onClick={onSave}
             disabled={isSaving}
+            className="gap-1.5"
           >
-            <Save className="mr-1.5 size-4" />
-            {isSaving ? 'Saving...' : 'Save'}
+            <Save className="size-4" />
+            <span className="hidden sm:inline">
+              {isSaving ? 'Saving...' : 'Save'}
+            </span>
           </Button>
 
           {campaigns.length > 0 && (
@@ -242,24 +293,45 @@ export function BattleHeader({
               size="sm"
               onClick={onLinkClick}
               disabled={isLinking}
+              className="hidden gap-1.5 sm:flex"
             >
-              <LinkIcon className="mr-1.5 size-4" />
-              Link to Campaign
+              <LinkIcon className="size-4" />
+              Link
             </Button>
           )}
-
-          <div className="border-border flex gap-2 border-l pl-2">
-            <Button size="sm" variant="outline" onClick={onAddCharacterClick}>
-              <User className="mr-1.5 size-4" /> Character
-            </Button>
-            <Button size="sm" variant="outline" onClick={onAddAdversaryClick}>
-              <Swords className="mr-1.5 size-4" /> Adversary
-            </Button>
-            <Button size="sm" onClick={onFightBuilderClick} className="gap-1">
-              <Wand2 className="size-4" /> Fight Builder
-            </Button>
-          </div>
         </div>
+      </div>
+
+      {/* Bottom row: Add entity buttons */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-muted-foreground hidden text-xs font-medium sm:inline">
+          Add to roster:
+        </span>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onAddCharacterClick}
+          className="gap-1.5"
+        >
+          <User className="size-4" />
+          <span className="hidden sm:inline">Character</span>
+          <span className="sm:hidden">PC</span>
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onAddAdversaryClick}
+          className="gap-1.5"
+        >
+          <Skull className="size-4" />
+          <span className="hidden sm:inline">Adversary</span>
+          <span className="sm:hidden">Enemy</span>
+        </Button>
+        <Button size="sm" onClick={onFightBuilderClick} className="gap-1.5">
+          <Wand2 className="size-4" />
+          <span className="hidden sm:inline">Fight Builder</span>
+          <span className="sm:hidden">Builder</span>
+        </Button>
       </div>
     </div>
   );
@@ -274,6 +346,8 @@ interface RosterGridProps {
   rosterActions: RosterActions;
   onEditAdversary: (adversary: AdversaryTracker) => void;
   onSpendFear?: (cost: number, featureName: string) => void;
+  onAddCharacterClick?: () => void;
+  onAddAdversaryClick?: () => void;
   DetailSidebarComponent: React.ComponentType<{
     item: RosterState['selectedItem'];
     spotlight: RosterState['spotlight'];
@@ -302,15 +376,23 @@ export function RosterGrid({
   rosterActions,
   onEditAdversary,
   onSpendFear,
+  onAddCharacterClick,
+  onAddAdversaryClick,
   DetailSidebarComponent,
 }: RosterGridProps) {
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_1fr_minmax(320px,400px)]">
+    <div className="grid gap-4 lg:grid-cols-[1fr_1fr_minmax(300px,380px)]">
       <RosterColumn
         title="Characters"
-        icon={<User className="size-4" />}
+        icon={<User className="size-4 text-blue-500" />}
         count={rosterState.characters.length}
-        emptyText="No characters added"
+        emptyText="No characters in battle"
+        emptyAction={
+          onAddCharacterClick
+            ? { label: 'Add Character', onClick: onAddCharacterClick }
+            : undefined
+        }
+        headerClassName="from-blue-500/5 to-background"
       >
         {rosterState.characters.map(character => (
           <CharacterCard
@@ -335,9 +417,15 @@ export function RosterGrid({
 
       <RosterColumn
         title="Adversaries"
-        icon={<Swords className="size-4" />}
+        icon={<Skull className="size-4 text-red-500" />}
         count={rosterState.adversaries.length}
-        emptyText="No adversaries added"
+        emptyText="No adversaries in battle"
+        emptyAction={
+          onAddAdversaryClick
+            ? { label: 'Add Adversary', onClick: onAddAdversaryClick }
+            : undefined
+        }
+        headerClassName="from-red-500/5 to-background"
       >
         {rosterState.adversaries.map(adversary => (
           <AdversaryCard

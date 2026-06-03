@@ -5,6 +5,7 @@
  */
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import {
+  ArrowLeft,
   Beaker,
   BookOpen,
   GitFork,
@@ -24,11 +25,13 @@ import { useAuth } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import type { HomebrewContentType } from '@/lib/schemas/homebrew';
+import { cn } from '@/lib/utils';
 
 import { useCreateHomebrewState } from './-use-create-homebrew-state';
 
@@ -183,6 +186,13 @@ function CreateHomebrew() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
+        <button
+          onClick={() => navigate({ to: '/homebrew' })}
+          className="text-muted-foreground hover:text-foreground mb-4 flex items-center gap-1 text-sm transition-colors"
+        >
+          <ArrowLeft className="size-4" />
+          Back to Homebrew
+        </button>
         <span className="text-2xl font-bold">
           {forkSource ? (
             <GitFork className="mr-2 inline-block size-6 text-green-500" />
@@ -191,7 +201,7 @@ function CreateHomebrew() {
           )}
           {forkSource ? 'Fork Homebrew' : 'Create Homebrew'}
         </span>
-        <p className="text-muted-foreground text-lg">
+        <p className="text-muted-foreground mt-2 text-lg">
           {forkSource
             ? `Create your own version of "${forkSource.name}"`
             : 'Choose a content type to start creating'}
@@ -205,22 +215,36 @@ function CreateHomebrew() {
             ({ type, label, description, icon: Icon, color, bgColor }) => (
               <Card
                 key={type}
-                className={`cursor-pointer border-2 border-transparent transition-all hover:scale-[1.02] hover:shadow-md ${bgColor}`}
+                className={cn(
+                  'group cursor-pointer border-2 border-transparent transition-all duration-200',
+                  'hover:border-primary/20 hover:scale-[1.02] hover:shadow-lg',
+                  bgColor
+                )}
                 onClick={() => handleTypeSelect(type)}
               >
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-3">
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-3 text-base">
                     <div
-                      className={`flex size-10 items-center justify-center rounded-lg ${bgColor}`}
+                      className={cn(
+                        'flex size-12 items-center justify-center rounded-xl',
+                        'bg-background/60 ring-1 ring-black/5',
+                        'transition-transform group-hover:scale-110'
+                      )}
                     >
-                      <Icon className={`size-5 ${color}`} />
+                      <Icon className={cn('size-6', color)} />
                     </div>
-                    {label}
+                    <span className="font-semibold">{label}</span>
                   </CardTitle>
-                  <CardDescription className="mt-1">
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-sm leading-relaxed">
                     {description}
                   </CardDescription>
-                </CardHeader>
+                  <div className="mt-3 flex items-center gap-1 text-xs font-medium opacity-0 transition-opacity group-hover:opacity-100">
+                    <Plus className="size-3" />
+                    Click to create
+                  </div>
+                </CardContent>
               </Card>
             )
           )}

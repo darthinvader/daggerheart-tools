@@ -50,6 +50,13 @@ import {
   ResponsiveSheetTitle,
 } from '@/components/ui/responsive-sheet';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { SheetContentSkeleton } from '@/components/ui/skeleton';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { GM_MOVE_CATEGORIES, GM_MOVES, type GMMove } from '@/lib/data/gm-moves';
@@ -205,36 +212,46 @@ function GMMovesHeader({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <Select
               value={categoryFilter}
-              onChange={e =>
-                onCategoryFilterChange(
-                  e.target.value as GMMove['category'] | 'all'
-                )
+              onValueChange={v =>
+                onCategoryFilterChange(v as GMMove['category'] | 'all')
               }
-              className="bg-background h-8 rounded-md border px-2 text-sm"
-              aria-label="Filter by category"
             >
-              <option value="all">All categories</option>
-              {categoryOrder.map(cat => (
-                <option key={cat} value={cat}>
-                  {categoryLabels[cat]} Moves
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                className="h-8 w-auto text-xs"
+                aria-label="Filter by category"
+              >
+                <SelectValue placeholder="All categories" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All categories</SelectItem>
+                {categoryOrder.map(cat => (
+                  <SelectItem key={cat} value={cat}>
+                    {categoryLabels[cat]} Moves
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
             <div className="bg-border h-6 w-px" />
 
             <div className="flex items-center gap-1">
-              <select
+              <Select
                 value={sortBy}
-                onChange={e => onSortByChange(e.target.value as GMMoveSortKey)}
-                className="bg-background h-8 rounded-md border px-2 text-sm"
-                aria-label="Sort moves"
+                onValueChange={v => onSortByChange(v as GMMoveSortKey)}
               >
-                <option value="name">Name</option>
-                <option value="category">Category</option>
-              </select>
+                <SelectTrigger
+                  className="h-8 w-auto text-xs"
+                  aria-label="Sort moves"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name">Name</SelectItem>
+                  <SelectItem value="category">Category</SelectItem>
+                </SelectContent>
+              </Select>
               <Button
                 variant="ghost"
                 size="icon"

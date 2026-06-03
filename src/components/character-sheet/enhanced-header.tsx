@@ -37,6 +37,13 @@ const tierColors: Record<number, string> = {
   4: 'bg-tier-4',
 };
 
+const tierGlow: Record<number, string> = {
+  1: 'shadow-[0_0_20px_-4px_var(--tier-1)]',
+  2: 'shadow-[0_0_20px_-4px_var(--tier-2)]',
+  3: 'shadow-[0_0_20px_-4px_var(--tier-3)]',
+  4: 'shadow-[0_0_20px_-4px_var(--tier-4)]',
+};
+
 const tierLabels: Record<number, string> = {
   1: 'Adventurer',
   2: 'Veteran',
@@ -55,6 +62,7 @@ const tierIcons: Record<number, typeof Shield> = {
 
 function LevelBadge({ level, tier }: { level: number; tier: number }) {
   const bg = tierColors[tier] ?? tierColors[1];
+  const glow = tierGlow[tier] ?? tierGlow[1];
   const TierIcon = tierIcons[tier] ?? Shield;
 
   return (
@@ -65,17 +73,28 @@ function LevelBadge({ level, tier }: { level: number; tier: number }) {
         {/* Ambient glow behind badge */}
         <div
           className={cn(
-            'absolute inset-0 rounded-xl opacity-40 blur-md transition-opacity group-hover:opacity-60',
+            'absolute inset-0 rounded-2xl opacity-30 blur-lg transition-opacity duration-500 group-hover:opacity-50',
             bg
           )}
         />
-        <div className={cn('level-badge relative text-white', bg)}>{level}</div>
         <div
-          className={cn('level-badge-tier-label text-white', bg, 'opacity-90')}
+          className={cn(
+            'level-badge relative flex flex-col items-center justify-center text-white',
+            bg,
+            glow
+          )}
         >
-          <span className="flex items-center gap-0.5">
-            <TierIcon className="size-2" />T{tier}
-          </span>
+          <span className="text-lg leading-none font-bold">{level}</span>
+        </div>
+        <div
+          className={cn(
+            'level-badge-tier-label flex items-center gap-0.5 text-white',
+            bg,
+            'opacity-95'
+          )}
+        >
+          <TierIcon className="size-2.5" />
+          <span>T{tier}</span>
         </div>
       </div>
     </SmartTooltip>
@@ -91,7 +110,7 @@ function SaveIndicator({
 }) {
   if (isSaving) {
     return (
-      <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
+      <div className="bg-muted text-muted-foreground flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs">
         <Loader2 className="size-3.5 animate-spin" />
         <span className="hidden sm:inline">Saving…</span>
       </div>
@@ -101,7 +120,7 @@ function SaveIndicator({
   if (lastSaved) {
     return (
       <SmartTooltip content={`Last saved: ${lastSaved.toLocaleTimeString()}`}>
-        <div className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
+        <div className="flex items-center gap-1.5 rounded-full bg-green-500/10 px-2.5 py-1 text-xs text-green-600 dark:text-green-400">
           <Cloud className="size-3.5" />
           <span className="hidden sm:inline">Saved</span>
         </div>
@@ -110,7 +129,7 @@ function SaveIndicator({
   }
 
   return (
-    <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
+    <div className="bg-muted text-muted-foreground flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs">
       <CloudOff className="size-3.5" />
       <span className="hidden sm:inline">Not saved</span>
     </div>
@@ -135,7 +154,7 @@ export function EnhancedCharacterHeader({
   return (
     <div
       className={cn(
-        `character-header tier-accent-${tier} animate-fade-up space-y-3`,
+        `character-header tier-accent-${tier} animate-fade-up space-y-4`,
         cssClassName
       )}
     >
@@ -144,7 +163,7 @@ export function EnhancedCharacterHeader({
 
       {/* Top bar: Back + Save + Campaign */}
       <div className="relative flex items-center justify-between">
-        <Button variant="ghost" size="sm" asChild className="h-8 gap-1 px-2">
+        <Button variant="ghost" size="sm" asChild className="h-8 gap-1.5 px-2">
           <Link to="/character">
             <ArrowLeft className="size-4" />
             <span className="hidden sm:inline">Characters</span>
@@ -155,7 +174,7 @@ export function EnhancedCharacterHeader({
           {settingsSection}
           {!readOnly && undoControls}
           {readOnly ? (
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-muted-foreground text-xs">
               Read-only
             </Badge>
           ) : (
@@ -165,10 +184,10 @@ export function EnhancedCharacterHeader({
       </div>
 
       {/* Character identity section */}
-      <div className="relative flex items-center gap-3 sm:gap-4">
+      <div className="relative flex items-center gap-3 sm:gap-5">
         <LevelBadge level={level} tier={tier} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl lg:text-3xl">
               {characterName || 'Untitled Character'}
             </h1>
@@ -182,12 +201,18 @@ export function EnhancedCharacterHeader({
               </Badge>
             )}
           </div>
-          <p className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-xs sm:text-sm">
+          <p className="text-muted-foreground mt-1 flex items-center gap-2 text-xs sm:text-sm">
             <span
-              className="inline-block size-1.5 rounded-full"
-              style={{ background: `var(--tier-${tier})` }}
+              className="ring-offset-background inline-block size-2 rounded-full ring-2 ring-offset-1"
+              style={{
+                background: `var(--tier-${tier})`,
+              }}
             />
-            {tierLabels[tier] ?? 'Adventurer'} · Level {level}
+            <span className="font-medium">
+              {tierLabels[tier] ?? 'Adventurer'}
+            </span>
+            <span className="text-muted-foreground/50">·</span>
+            <span>Level {level}</span>
           </p>
         </div>
       </div>

@@ -56,6 +56,7 @@ import type {
   NPCRole,
 } from '@/lib/schemas/campaign';
 
+import { EntityAvatar } from './entity-avatar';
 import { DeleteConfirmDialog } from './entity-card-utils';
 import {
   LocationPickerModal,
@@ -130,32 +131,50 @@ export function NPCCardHeader({
   dispositionInfo,
   onOpenDeleteModal,
 }: HeaderSectionProps) {
+  const accentColor = statusInfo?.color
+    ? statusInfo.color
+        .split(' ')[0]
+        .replace('bg-', 'border-l-')
+        .replace('/20', '-500')
+    : 'border-l-gray-400';
+
   return (
-    <CardHeader className="bg-muted/30 py-3">
-      <div className="flex items-center justify-between">
+    <CardHeader
+      className={`border-l-4 ${accentColor} bg-muted/20 hover:bg-muted/40 py-3 transition-colors`}
+    >
+      <div className="flex items-center justify-between gap-2">
         <CollapsibleTrigger asChild>
           <Button variant="ghost" className="h-auto flex-1 justify-start p-0">
             <div className="flex items-center gap-3">
-              <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${statusInfo?.color ?? 'bg-gray-500/20'}`}
-              >
-                <User className="h-5 w-5" />
-              </div>
+              <EntityAvatar
+                name={localNPC.name}
+                colorClass={
+                  statusInfo?.color
+                    ? `${statusInfo.color.replace('text-', 'bg-').replace('500', '100').replace('600', '100').replace('700', '100')} ${statusInfo.color}`
+                    : 'bg-primary/10 text-primary'
+                }
+              />
               <div className="text-left">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">{localNPC.name}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold">{localNPC.name}</span>
                   {localNPC.titleRole && (
                     <span className="text-muted-foreground text-sm">
-                      — {localNPC.titleRole}
+                      {localNPC.titleRole}
                     </span>
                   )}
                 </div>
-                <div className="mt-1 flex items-center gap-2">
-                  <Badge className={statusInfo?.color ?? ''}>
-                    {localNPC.status}
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <Badge
+                    variant="outline"
+                    className={`text-[10px] font-medium ${statusInfo?.color ?? ''}`}
+                  >
+                    {statusInfo?.label ?? localNPC.status}
                   </Badge>
                   {dispositionInfo && (
-                    <Badge className={dispositionInfo.color}>
+                    <Badge
+                      variant="outline"
+                      className={`text-[10px] font-medium ${dispositionInfo.color}`}
+                    >
                       {dispositionInfo.label}
                     </Badge>
                   )}
@@ -164,10 +183,15 @@ export function NPCCardHeader({
                       {localNPC.faction}
                     </span>
                   )}
+                  {localNPC.role && localNPC.role !== 'neutral' && (
+                    <Badge variant="secondary" className="text-[10px]">
+                      {localNPC.role}
+                    </Badge>
+                  )}
                 </div>
               </div>
               <ChevronDown
-                className={`ml-2 h-4 w-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+                className={`text-muted-foreground ml-auto h-4 w-4 flex-shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
               />
             </div>
           </Button>
@@ -179,7 +203,7 @@ export function NPCCardHeader({
                 variant="ghost"
                 size="icon"
                 aria-label="Delete"
-                className="text-destructive hover:bg-destructive/10 h-8 w-8"
+                className="text-destructive hover:bg-destructive/10 h-8 w-8 flex-shrink-0"
                 onClick={e => {
                   e.stopPropagation();
                   onOpenDeleteModal();
@@ -218,11 +242,11 @@ export function NPCBasicInfoSection({
   handleDispositionChange,
 }: BasicInfoSectionProps) {
   return (
-    <>
+    <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <User className="h-3 w-3 text-blue-500" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <User className="h-3.5 w-3.5 text-blue-500" />
             Name
           </Label>
           <Input
@@ -232,9 +256,9 @@ export function NPCBasicInfoSection({
             placeholder="Character name..."
           />
         </div>
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <Shield className="h-3 w-3 text-purple-500" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <Shield className="h-3.5 w-3.5 text-purple-500" />
             Title / Role
           </Label>
           <Input
@@ -247,9 +271,9 @@ export function NPCBasicInfoSection({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <Sparkles className="h-3 w-3 text-green-500" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <Sparkles className="h-3.5 w-3.5 text-green-500" />
             Status
           </Label>
           <Select
@@ -270,10 +294,10 @@ export function NPCBasicInfoSection({
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <Users className="h-3 w-3 text-cyan-500" />
-            Faction / Group (Legacy)
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <Users className="h-3.5 w-3.5 text-cyan-500" />
+            Faction / Group
           </Label>
           <Input
             value={localNPC.faction}
@@ -285,9 +309,9 @@ export function NPCBasicInfoSection({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <Heart className="h-3 w-3 text-rose-500" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <Heart className="h-3.5 w-3.5 text-rose-500" />
             Disposition Toward Party
           </Label>
           <Select
@@ -329,7 +353,7 @@ export function NPCBasicInfoSection({
           </Select>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -349,10 +373,10 @@ export function NPCDescriptionFieldsSection({
   handleBlur,
 }: DescriptionFieldsSectionProps) {
   return (
-    <>
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <FileText className="h-3 w-3 text-slate-500" />
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <FileText className="h-3.5 w-3.5 text-slate-500" />
           Description
         </Label>
         <Textarea
@@ -364,9 +388,9 @@ export function NPCDescriptionFieldsSection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Heart className="h-3 w-3 text-red-500" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Heart className="h-3.5 w-3.5 text-red-500" />
           Motive — What does this NPC want?
         </Label>
         <Textarea
@@ -378,9 +402,9 @@ export function NPCDescriptionFieldsSection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Brain className="h-3 w-3 text-pink-500" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Brain className="h-3.5 w-3.5 text-pink-500" />
           Personality
         </Label>
         <Textarea
@@ -392,9 +416,9 @@ export function NPCDescriptionFieldsSection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Scroll className="h-3 w-3 text-amber-500" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Scroll className="h-3.5 w-3.5 text-amber-500" />
           Background / History
         </Label>
         <Textarea
@@ -406,9 +430,9 @@ export function NPCDescriptionFieldsSection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Key className="h-3 w-3 text-amber-600" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Key className="h-3.5 w-3.5 text-amber-600" />
           Secrets (GM Only)
         </Label>
         <Textarea
@@ -419,7 +443,7 @@ export function NPCDescriptionFieldsSection({
           rows={2}
         />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -439,8 +463,8 @@ export function NPCNotesSection({
   handleBlur,
 }: NotesSectionProps) {
   return (
-    <div className="space-y-2">
-      <Label className="text-xs">Additional Notes</Label>
+    <div className="space-y-1.5">
+      <Label className="text-sm font-medium">Additional Notes</Label>
       <Textarea
         value={localNPC.notes}
         onChange={e => handleTextChange('notes', e.target.value)}
@@ -983,7 +1007,7 @@ export function NPCModalsSection({
       {/* Delete Confirmation Dialog */}
       <DeleteConfirmDialog
         open={modals.deleteConfirm}
-        onOpenChange={open => setModalOpen('deleteConfirm', open)}
+        onOpenChange={(open: boolean) => setModalOpen('deleteConfirm', open)}
         entityType="Character"
         entityName={localNPC.name}
         onDelete={onDelete}

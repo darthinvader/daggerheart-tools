@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -165,8 +166,11 @@ export function EditableQuests({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={() => setAddDialogOpen(true)} className="flex-1">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Button
+          onClick={() => setAddDialogOpen(true)}
+          className="w-full sm:w-auto"
+        >
           <Plus className="mr-2 h-4 w-4" />
           Add Quest
         </Button>
@@ -174,73 +178,94 @@ export function EditableQuests({
           <Input
             value={searchQuery}
             onChange={event => setSearchQuery(event.target.value)}
-            placeholder="Search..."
-            className="pl-10"
+            placeholder="Search quests..."
+            className="pr-8 pl-9"
           />
           <Target className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 h-4 w-4 -translate-y-1/2"
+            >
+              ×
+            </button>
+          )}
         </div>
-        <Select
-          value={statusFilter ?? 'all'}
-          onValueChange={v =>
-            setStatusFilter(v === 'all' ? null : (v as CampaignQuest['status']))
-          }
-        >
-          <SelectTrigger className="w-32">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            {QUEST_STATUS_OPTIONS.map(option => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          value={typeFilter ?? 'all'}
-          onValueChange={v =>
-            setTypeFilter(v === 'all' ? null : (v as CampaignQuest['type']))
-          }
-        >
-          <SelectTrigger className="w-32">
-            <SelectValue placeholder="Type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            {QUEST_TYPE_OPTIONS.map(option => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex gap-2">
+          <Select
+            value={statusFilter ?? 'all'}
+            onValueChange={v =>
+              setStatusFilter(
+                v === 'all' ? null : (v as CampaignQuest['status'])
+              )
+            }
+          >
+            <SelectTrigger className="w-full sm:w-32">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              {QUEST_STATUS_OPTIONS.map(option => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={typeFilter ?? 'all'}
+            onValueChange={v =>
+              setTypeFilter(v === 'all' ? null : (v as CampaignQuest['type']))
+            }
+          >
+            <SelectTrigger className="w-full sm:w-32">
+              <SelectValue placeholder="Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              {QUEST_TYPE_OPTIONS.map(option => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {quests.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="py-12 text-center">
-            <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-              <Target className="text-muted-foreground h-6 w-6" />
-            </div>
-            <h3 className="mb-2 font-medium">No quests created yet</h3>
-            <p className="text-muted-foreground mx-auto mb-4 max-w-sm text-sm">
-              Track your story threads — main storylines, side quests, rumors,
-              and plot hooks. Link NPCs and locations involved to keep
-              everything connected.
-            </p>
-            <Button onClick={() => setAddDialogOpen(true)} variant="outline">
-              <Plus className="mr-2 h-4 w-4" />
-              Add First Quest
-            </Button>
+          <CardContent className="py-12">
+            <EmptyState
+              icon={Target}
+              title="No quests created yet"
+              description="Track your story threads — main storylines, side quests, rumors, and plot hooks. Link NPCs and locations involved to keep everything connected."
+              action={{
+                label: 'Add First Quest',
+                onClick: () => setAddDialogOpen(true),
+                variant: 'outline',
+              }}
+            />
           </CardContent>
         </Card>
       ) : sortedQuests.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-sm">
-              No results match your search or filters
-            </p>
+          <CardContent className="py-12">
+            <EmptyState
+              icon={Target}
+              title="No quests found"
+              description="Try adjusting your search or filters to find what you're looking for."
+              action={{
+                label: 'Clear Filters',
+                onClick: () => {
+                  setSearchQuery('');
+                  setStatusFilter(null);
+                  setTypeFilter(null);
+                },
+                variant: 'outline',
+              }}
+            />
           </CardContent>
         </Card>
       ) : (
@@ -472,7 +497,7 @@ function QuestCard({
 
   return (
     <>
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden transition-shadow hover:shadow-md">
         <Collapsible open={isExpanded} onOpenChange={onToggle}>
           <QuestCardHeader
             quest={localQuest}

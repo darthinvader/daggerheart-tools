@@ -40,31 +40,32 @@ function EmptyState({
   isAuthenticated: boolean;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
-      <div className="bg-primary/10 mb-4 flex size-16 items-center justify-center rounded-full">
-        <User className="text-primary size-8" />
+    <div className="bg-card/50 flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-16 text-center sm:py-20">
+      <div className="bg-primary/10 ring-primary/10 mb-5 flex size-20 items-center justify-center rounded-2xl ring-1">
+        <User className="text-primary size-10" />
       </div>
-      <h2 className="mb-2 text-xl font-semibold">No Characters Yet</h2>
+      <h2 className="mb-2 text-2xl font-bold tracking-tight">
+        No Characters Yet
+      </h2>
+      <p className="text-muted-foreground mb-8 max-w-sm text-sm leading-relaxed">
+        {isAuthenticated
+          ? 'Create your first hero and embark on an epic adventure in the world of Daggerheart.'
+          : 'Sign in to create and save your characters. Your journey awaits.'}
+      </p>
       {isAuthenticated ? (
-        <>
-          <p className="text-muted-foreground mb-6 max-w-md">
-            Create your first character to begin your adventure in Daggerheart.
-          </p>
-          <Button onClick={onCreateNew} size="lg">
-            <Plus className="mr-2 size-5" />
-            Create Your First Character
-          </Button>
-        </>
+        <Button
+          onClick={onCreateNew}
+          size="lg"
+          className="h-12 px-8 text-base shadow-sm"
+        >
+          <Plus className="mr-2 size-5" />
+          Create Your First Character
+        </Button>
       ) : (
-        <>
-          <p className="text-muted-foreground mb-3 max-w-md">
-            You are not logged in. Sign in to create and save characters.
-          </p>
-          <Button size="lg" disabled>
-            <Plus className="mr-2 size-5" />
-            Create Your First Character
-          </Button>
-        </>
+        <Button size="lg" disabled className="h-12 px-8 text-base">
+          <Plus className="mr-2 size-5" />
+          Create Your First Character
+        </Button>
       )}
     </div>
   );
@@ -74,15 +75,15 @@ function CharactersLoading() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8 flex items-center gap-3">
-        <div className="bg-muted size-12 animate-pulse rounded-xl" />
+        <div className="skeleton-wave size-12 rounded-xl" />
         <div className="space-y-2">
-          <div className="bg-muted h-8 w-48 animate-pulse rounded" />
-          <div className="bg-muted h-5 w-64 animate-pulse rounded" />
+          <div className="skeleton-wave h-8 w-48 rounded-lg" />
+          <div className="skeleton-wave h-5 w-64 rounded-lg" />
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3].map(i => (
-          <div key={i} className="bg-muted h-40 animate-pulse rounded-lg" />
+          <div key={i} className="skeleton-wave h-32 rounded-xl sm:h-36" />
         ))}
       </div>
     </div>

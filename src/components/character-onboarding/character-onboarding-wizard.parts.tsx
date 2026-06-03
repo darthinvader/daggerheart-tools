@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { Check, Circle } from 'lucide-react';
+import { Check, ChevronRight, type LucideIcon } from 'lucide-react';
 import type { ChangeEvent, MutableRefObject, ReactNode } from 'react';
 import {
   type Dispatch,
@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
+
 import { AncestrySelector } from '@/components/ancestry-selector';
 import { ClassSelector } from '@/components/class-selector';
 import { CommunitySelector } from '@/components/community-selector';
@@ -61,8 +62,22 @@ export interface WizardStep {
   id: OnboardingStepId;
   title: string;
   description: string;
+  icon: LucideIcon;
+  category: 'identity' | 'combat' | 'magic';
   content: ReactNode;
 }
+
+const STEP_ICONS: Record<OnboardingStepId, LucideIcon> = {
+  class: Check,
+  companion: Check,
+  ancestry: Check,
+  community: Check,
+  traits: Check,
+  identity: Check,
+  experiences: Check,
+  equipment: Check,
+  domains: Check,
+};
 
 const STEP_HINTS: Record<OnboardingStepId, string> = {
   class: 'Choose a class and subclass to continue.',
@@ -76,6 +91,8 @@ const STEP_HINTS: Record<OnboardingStepId, string> = {
   equipment: 'Select your starting weapons and armor.',
   domains: 'Select two level 1 domain cards.',
 };
+
+/* ── Step Components ────────────────────────────────────────────── */
 
 function ClassStep({
   classDraft,
@@ -413,7 +430,9 @@ export function buildWizardSteps({
       id: 'class',
       title: 'Choose Class & Subclass',
       description:
-        'Select a class and subclass to define your character’s core abilities.',
+        "Select a class and subclass to define your character's core abilities.",
+      icon: STEP_ICONS.class,
+      category: 'identity',
       content: (
         <ClassStep
           classDraft={classDraft}
@@ -427,6 +446,8 @@ export function buildWizardSteps({
       id: 'companion',
       title: 'Name Your Companion',
       description: 'Give your Beastbound companion a name.',
+      icon: STEP_ICONS.companion,
+      category: 'identity',
       content: <CompanionStep state={state} handlers={handlers} />,
     },
     {
@@ -434,6 +455,8 @@ export function buildWizardSteps({
       title: 'Choose Ancestry',
       description:
         'Select your ancestry or craft a mixed or homebrew heritage.',
+      icon: STEP_ICONS.ancestry,
+      category: 'identity',
       content: (
         <AncestryStep
           state={state}
@@ -447,6 +470,8 @@ export function buildWizardSteps({
       title: 'Choose Community',
       description:
         "Select the community that shaped your character's upbringing.",
+      icon: STEP_ICONS.community,
+      category: 'identity',
       content: (
         <CommunityStep
           state={state}
@@ -460,6 +485,8 @@ export function buildWizardSteps({
       title: 'Assign Traits',
       description:
         'Distribute your trait modifiers. At creation, assign +2, +1, +1, +0, +0, and -1.',
+      icon: STEP_ICONS.traits,
+      category: 'combat',
       content: <TraitsStep state={state} handlers={handlers} />,
     },
     {
@@ -467,6 +494,8 @@ export function buildWizardSteps({
       title: 'Identity & Background',
       description:
         'Add your name, background, and any connections you already know.',
+      icon: STEP_ICONS.identity,
+      category: 'identity',
       content: (
         <IdentityStep
           state={state}
@@ -479,6 +508,8 @@ export function buildWizardSteps({
       id: 'experiences',
       title: 'Create Experiences',
       description: 'Add at least two experiences that start at +2 each.',
+      icon: STEP_ICONS.experiences,
+      category: 'combat',
       content: <ExperiencesStep state={state} handlers={handlers} />,
     },
     {
@@ -486,6 +517,8 @@ export function buildWizardSteps({
       title: 'Starting Equipment',
       description:
         'Choose tier 1 weapons and armor, then add your starting inventory items.',
+      icon: STEP_ICONS.equipment,
+      category: 'combat',
       content: <EquipmentStep state={state} handlers={handlers} />,
     },
     {
@@ -493,6 +526,8 @@ export function buildWizardSteps({
       title: 'Choose Domain Cards',
       description:
         'Select at least two level 1 domain cards from your class domains.',
+      icon: STEP_ICONS.domains,
+      category: 'magic',
       content: (
         <DomainsStep
           state={state}
@@ -508,6 +543,8 @@ export function buildWizardSteps({
     : baseSteps.filter(step => step.id !== 'companion');
 }
 
+/* ── Header ─────────────────────────────────────────────────────── */
+
 export function WizardHeader({
   currentStep,
   stepIndex,
@@ -519,9 +556,22 @@ export function WizardHeader({
   totalSteps: number;
   isComplete: boolean;
 }) {
+  const progressPercent = ((stepIndex + 1) / totalSteps) * 100;
+
   return (
-    <DialogHeader className="border-b p-3 sm:p-6">
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+    <DialogHeader className="border-b p-4 sm:p-6">
+      {/* Progress bar */}
+      <div className="bg-muted mb-3 h-1 w-full overflow-hidden rounded-full">
+        <div
+          className="bg-primary h-full rounded-full transition-all duration-500 ease-out"
+          style={{ width: `${progressPercent}%` }}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-lg">
+          <currentStep.icon className="text-primary size-4" />
+        </div>
         <DialogTitle className="text-base sm:text-lg">
           New Character Setup
         </DialogTitle>
@@ -541,6 +591,8 @@ export function WizardHeader({
   );
 }
 
+/* ── Body ───────────────────────────────────────────────────────── */
+
 export function WizardBody({
   currentStep,
   isComplete,
@@ -549,9 +601,9 @@ export function WizardBody({
   isComplete: boolean;
 }) {
   return (
-    <div className="min-h-0 overflow-y-auto p-3 sm:p-6">
-      <div className="mb-3 space-y-0.5 sm:mb-4 sm:space-y-1">
-        <h2 className="text-base font-semibold sm:text-lg">
+    <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
+      <div className="mb-4 space-y-1 sm:mb-6">
+        <h2 className="text-lg font-semibold sm:text-xl">
           {currentStep.title}
         </h2>
         {!isComplete && currentStep.id !== 'identity' && (
@@ -565,6 +617,8 @@ export function WizardBody({
   );
 }
 
+/* ── Sidebar ────────────────────────────────────────────────────── */
+
 export function WizardSidebar({
   steps,
   stepIndex,
@@ -576,40 +630,96 @@ export function WizardSidebar({
   completion: Record<OnboardingStepId, boolean>;
   onGoToStep: (index: number) => void;
 }) {
+  const categories = [
+    { key: 'identity' as const, label: 'Identity' },
+    { key: 'combat' as const, label: 'Combat' },
+    { key: 'magic' as const, label: 'Magic' },
+  ];
+
   return (
-    <ScrollArea className="bg-muted/30 hidden w-80 border-l md:block">
-      <div className="space-y-1 p-4">
-        <h3 className="text-muted-foreground mb-3 text-sm font-semibold">
-          Progress
-        </h3>
-        {steps.map((step, index) => {
-          const isComplete = completion[step.id];
-          const isCurrent = index === stepIndex;
+    <ScrollArea className="bg-muted/20 hidden w-80 border-l md:block">
+      <div className="space-y-4 p-4">
+        <div>
+          <h3 className="text-muted-foreground mb-3 text-sm font-semibold">
+            Progress
+          </h3>
+          <div className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
+            <div
+              className="bg-primary h-full rounded-full transition-all duration-500"
+              style={{
+                width: `${
+                  (steps.filter(s => completion[s.id]).length / steps.length) *
+                  100
+                }%`,
+              }}
+            />
+          </div>
+          <p className="text-muted-foreground mt-1.5 text-xs">
+            {steps.filter(s => completion[s.id]).length} of {steps.length} steps
+            complete
+          </p>
+        </div>
+
+        {categories.map(category => {
+          const categorySteps = steps.filter(s => s.category === category.key);
+          if (categorySteps.length === 0) return null;
 
           return (
-            <button
-              key={step.id}
-              type="button"
-              onClick={() => onGoToStep(index)}
-              className={cn(
-                'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors',
-                isCurrent && 'bg-primary/10 text-primary font-medium',
-                !isCurrent && 'hover:bg-muted'
-              )}
-            >
-              {isComplete ? (
-                <Check className="h-4 w-4 shrink-0 text-green-500" />
-              ) : (
-                <Circle className="text-muted-foreground h-4 w-4 shrink-0" />
-              )}
-              <span className="truncate">{step.title}</span>
-            </button>
+            <div key={category.key}>
+              <h4 className="text-muted-foreground mb-1.5 text-[10px] font-bold tracking-wider uppercase">
+                {category.label}
+              </h4>
+              <div className="space-y-0.5">
+                {categorySteps.map(step => {
+                  const index = steps.findIndex(s => s.id === step.id);
+                  const isComplete = completion[step.id];
+                  const isCurrent = index === stepIndex;
+
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => onGoToStep(index)}
+                      className={cn(
+                        'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-all',
+                        isCurrent &&
+                          'bg-primary/10 text-primary font-medium shadow-sm',
+                        !isCurrent && 'hover:bg-muted'
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold transition-colors',
+                          isComplete
+                            ? 'bg-green-500 text-white'
+                            : isCurrent
+                              ? 'bg-primary text-primary-foreground'
+                              : 'border-muted-foreground/30 text-muted-foreground border'
+                        )}
+                      >
+                        {isComplete ? (
+                          <Check className="size-3" strokeWidth={3} />
+                        ) : (
+                          index + 1
+                        )}
+                      </div>
+                      <span className="truncate">{step.title}</span>
+                      {isCurrent && (
+                        <ChevronRight className="ml-auto size-3.5 shrink-0 opacity-50" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
       </div>
     </ScrollArea>
   );
 }
+
+/* ── Footer ─────────────────────────────────────────────────────── */
 
 export function WizardFooter({
   stepIndex,
@@ -635,22 +745,26 @@ export function WizardFooter({
   onFinish: () => void;
 }) {
   return (
-    <DialogFooter className="border-t p-2 sm:p-4">
+    <DialogFooter className="border-t p-3 sm:p-4">
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-2">
           <Button
             variant="ghost"
             onClick={onSkipWizard}
             size="sm"
-            className="text-xs sm:text-sm"
+            className="text-muted-foreground text-xs sm:text-sm"
           >
             Skip Setup
           </Button>
         </div>
-        <div className="text-destructive text-xs sm:text-sm">
-          {stepError ?? ''}
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
+
+        {stepError && (
+          <div className="rounded-lg bg-red-500/5 px-3 py-1.5 text-xs text-red-600 sm:text-sm dark:text-red-400">
+            {stepError}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {stepIndex > 0 && (
             <Button
               variant="outline"
@@ -663,10 +777,10 @@ export function WizardFooter({
           )}
           {!isLastStep && (
             <Button
-              variant="outline"
+              variant="ghost"
               onClick={onSkipStep}
               size="sm"
-              className="text-xs sm:text-sm"
+              className="text-muted-foreground text-xs sm:text-sm"
             >
               Skip Step
             </Button>
@@ -701,6 +815,8 @@ export function WizardFooter({
     </DialogFooter>
   );
 }
+
+/* ── State Logic ────────────────────────────────────────────────── */
 
 function resolveNextStep({
   currentStepId,
@@ -809,30 +925,120 @@ export function useWizardState({
     () => getFirstIncompleteStepId(state),
     [state]
   );
-  const steps = useMemo<WizardStep[]>(
-    () =>
-      // eslint-disable-next-line react-hooks/refs
-      buildWizardSteps({
-        classDraft,
-        handlers,
-        state,
-        identityFormRef,
-        classCompleteRef,
-        setClassCanProceed,
-        isBeastbound,
-        campaignId,
-      }),
+  const steps: WizardStep[] = (
     [
-      classDraft,
-      handlers,
-      state,
-      identityFormRef,
-      classCompleteRef,
-      setClassCanProceed,
-      isBeastbound,
-      campaignId,
-    ]
-  );
+      {
+        id: 'class' as const,
+        title: 'Choose Class & Subclass',
+        description:
+          "Select a class and subclass to define your character's core abilities.",
+        icon: STEP_ICONS.class,
+        category: 'identity' as const,
+        content: (
+          <ClassStep
+            classDraft={classDraft}
+            handlers={handlers}
+            classCompleteRef={classCompleteRef}
+            setClassCanProceed={setClassCanProceed}
+          />
+        ),
+      },
+      {
+        id: 'companion' as const,
+        title: 'Name Your Companion',
+        description: 'Give your Beastbound companion a name.',
+        icon: STEP_ICONS.companion,
+        category: 'identity' as const,
+        content: <CompanionStep state={state} handlers={handlers} />,
+      },
+      {
+        id: 'ancestry' as const,
+        title: 'Choose Ancestry',
+        description:
+          'Select your ancestry or craft a mixed or homebrew heritage.',
+        icon: STEP_ICONS.ancestry,
+        category: 'identity' as const,
+        content: (
+          <AncestryStep
+            state={state}
+            handlers={handlers}
+            campaignId={campaignId}
+          />
+        ),
+      },
+      {
+        id: 'community' as const,
+        title: 'Choose Community',
+        description:
+          "Select the community that shaped your character's upbringing.",
+        icon: STEP_ICONS.community,
+        category: 'identity' as const,
+        content: (
+          <CommunityStep
+            state={state}
+            handlers={handlers}
+            campaignId={campaignId}
+          />
+        ),
+      },
+      {
+        id: 'traits' as const,
+        title: 'Assign Traits',
+        description:
+          'Distribute your trait modifiers. At creation, assign +2, +1, +1, +0, +0, and -1.',
+        icon: STEP_ICONS.traits,
+        category: 'combat' as const,
+        content: <TraitsStep state={state} handlers={handlers} />,
+      },
+      {
+        id: 'identity' as const,
+        title: 'Identity & Background',
+        description:
+          'Add your name, background, and any connections you already know.',
+        icon: STEP_ICONS.identity,
+        category: 'identity' as const,
+        content: (
+          <IdentityStep
+            state={state}
+            handlers={handlers}
+            identityFormRef={identityFormRef}
+          />
+        ),
+      },
+      {
+        id: 'experiences' as const,
+        title: 'Create Experiences',
+        description: 'Add at least two experiences that start at +2 each.',
+        icon: STEP_ICONS.experiences,
+        category: 'combat' as const,
+        content: <ExperiencesStep state={state} handlers={handlers} />,
+      },
+      {
+        id: 'equipment' as const,
+        title: 'Starting Equipment',
+        description:
+          'Choose tier 1 weapons and armor, then add your starting inventory items.',
+        icon: STEP_ICONS.equipment,
+        category: 'combat' as const,
+        content: <EquipmentStep state={state} handlers={handlers} />,
+      },
+      {
+        id: 'domains' as const,
+        title: 'Choose Domain Cards',
+        description:
+          'Select at least two level 1 domain cards from your class domains.',
+        icon: STEP_ICONS.domains,
+        category: 'magic' as const,
+        content: (
+          <DomainsStep
+            state={state}
+            handlers={handlers}
+            campaignId={campaignId}
+          />
+        ),
+      },
+    ] as WizardStep[]
+  ).filter(step => isBeastbound || step.id !== 'companion');
 
   const stepIndex = useMemo(
     () => resolveStepIndex(manualStepIndex, steps, firstIncomplete),

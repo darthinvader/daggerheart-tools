@@ -45,27 +45,40 @@ function TrackHeader({
   track,
   categoryColor,
   CategoryIcon,
+  isPlaying,
 }: {
   track: SoundboardTrack;
   categoryColor: string;
   CategoryIcon: typeof Music;
+  isPlaying: boolean;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <CategoryIcon className={cn('size-4 shrink-0', categoryColor)} />
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">
-        {track.name}
-      </span>
-      <Badge variant="outline" className="shrink-0 text-[10px]">
-        {SOURCE_LABELS[track.source] ?? track.source}
-      </Badge>
+    <div className="flex items-center gap-2.5">
+      <div
+        className={cn(
+          'flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors',
+          isPlaying ? 'bg-primary/10' : 'bg-muted'
+        )}
+      >
+        <CategoryIcon
+          className={cn('size-4', isPlaying ? 'text-primary' : categoryColor)}
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <span className="block truncate text-sm leading-tight font-semibold">
+          {track.name}
+        </span>
+        <span className="text-muted-foreground text-[11px]">
+          {SOURCE_LABELS[track.source] ?? track.source}
+        </span>
+      </div>
       <Tooltip>
         <TooltipTrigger asChild>
           <a
             href={track.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-foreground shrink-0"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-7 shrink-0 items-center justify-center rounded-md transition-colors"
             aria-label={`Open ${track.name} in new tab`}
           >
             <ExternalLink className="size-3.5" />
@@ -87,23 +100,46 @@ function TrackProgressBar({
   onSeek: (value: number[]) => void;
 }) {
   if (!progress.duration) return null;
+  const pct = (progress.currentTime / progress.duration) * 100;
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-muted-foreground w-10 text-right text-[10px] tabular-nums">
-        {formatTime(progress.currentTime)}
-      </span>
-      <Slider
-        value={[progress.currentTime]}
-        min={0}
-        max={progress.duration}
-        step={0.5}
-        onValueChange={onSeek}
-        className="flex-1"
-        aria-label={`Seek ${trackName}`}
-      />
-      <span className="text-muted-foreground w-10 text-[10px] tabular-nums">
-        {formatTime(progress.duration)}
-      </span>
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-2">
+        <span className="text-muted-foreground w-10 text-right text-[10px] tabular-nums">
+          {formatTime(progress.currentTime)}
+        </span>
+        <Slider
+          value={[progress.currentTime]}
+          min={0}
+          max={progress.duration}
+          step={0.5}
+          onValueChange={onSeek}
+          className="flex-1"
+          aria-label={`Seek ${trackName}`}
+        />
+        <span className="text-muted-foreground w-10 text-[10px] tabular-nums">
+          {formatTime(progress.duration)}
+        </span>
+      </div>
+      {/* Mini waveform visualization */}
+      <div className="flex h-6 items-end gap-px px-10">
+        {Array.from({ length: 40 }).map((_, i) => {
+          const barPct = (i / 40) * 100;
+          const isActive = barPct <= pct;
+          // Deterministic pseudo-random height based on index
+          const pseudoRandom = ((i * 9301 + 49297) % 233280) / 233280;
+          const height = 20 + Math.sin(i * 0.8) * 15 + pseudoRandom * 20;
+          return (
+            <div
+              key={i}
+              className={cn(
+                'flex-1 rounded-sm transition-colors duration-300',
+                isActive ? 'bg-primary/60' : 'bg-muted'
+              )}
+              style={{ height: `${height}%` }}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -143,24 +179,24 @@ function PlaybackButtons({
   onStop: (trackId: string) => void;
 }) {
   return (
-    <>
+    <div className="flex items-center gap-1">
       {!isPlaying && !isPaused && (
         <Button
           size="icon"
-          variant="ghost"
-          className="size-8"
+          variant="default"
+          className="size-9 rounded-lg"
           onClick={() => onPlay(track)}
           aria-label={`Play ${track.name}`}
         >
-          <Play className="size-4" />
+          <Play className="size-4 fill-current" />
         </Button>
       )}
 
       {isPlaying && !isEmbed && (
         <Button
           size="icon"
-          variant="ghost"
-          className="size-8"
+          variant="outline"
+          className="size-9 rounded-lg"
           onClick={() => onPause(track.id)}
           aria-label={`Pause ${track.name}`}
         >
@@ -171,12 +207,12 @@ function PlaybackButtons({
       {isPaused && (
         <Button
           size="icon"
-          variant="ghost"
-          className="size-8"
+          variant="default"
+          className="size-9 rounded-lg"
           onClick={() => onResume(track.id)}
           aria-label={`Resume ${track.name}`}
         >
-          <Play className="size-4" />
+          <Play className="size-4 fill-current" />
         </Button>
       )}
 
@@ -184,14 +220,14 @@ function PlaybackButtons({
         <Button
           size="icon"
           variant="ghost"
-          className="size-8"
+          className="text-muted-foreground hover:text-destructive size-9 rounded-lg"
           onClick={() => onStop(track.id)}
           aria-label={`Stop ${track.name}`}
         >
           <Square className="size-3.5" />
         </Button>
       )}
-    </>
+    </div>
   );
 }
 
@@ -208,8 +244,8 @@ function VolumeControls({
 }) {
   if (!isDirect) return null;
   return (
-    <>
-      <Volume2 className="text-muted-foreground ml-1 size-3.5 shrink-0" />
+    <div className="flex items-center gap-2">
+      <Volume2 className="text-muted-foreground size-3.5 shrink-0" />
       <Slider
         value={[track.volume]}
         min={0}
@@ -217,13 +253,13 @@ function VolumeControls({
         step={0.05}
         onValueChange={onValueChange}
         onValueCommit={onValueCommit}
-        className="w-24"
+        className="w-20 sm:w-24"
         aria-label={`Volume for ${track.name}`}
       />
-      <span className="text-muted-foreground w-8 text-right text-[10px]">
-        {Math.round(track.volume * 100)}%
+      <span className="text-muted-foreground w-7 text-right text-[10px] tabular-nums">
+        {Math.round(track.volume * 100)}
       </span>
-    </>
+    </div>
   );
 }
 
@@ -288,7 +324,7 @@ function DeleteButton({
     <Button
       size="icon"
       variant="ghost"
-      className="text-destructive/70 hover:text-destructive ml-auto size-7"
+      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 ml-auto size-8 rounded-lg"
       onClick={() => onDelete(track.id)}
       aria-label={`Delete ${track.name}`}
     >
@@ -384,16 +420,18 @@ export default function TrackCard({
   return (
     <Card
       className={cn(
-        'transition-all',
-        isPlaying && 'ring-primary/40 ring-2',
-        isPaused && 'ring-muted-foreground/20 ring-1'
+        'group transition-all duration-200',
+        isPlaying && 'ring-primary/30 shadow-md ring-2',
+        isPaused && 'ring-muted-foreground/15 ring-1',
+        !active && 'hover:shadow-sm'
       )}
     >
-      <CardContent className="flex flex-col gap-3 py-3">
+      <CardContent className="flex flex-col gap-3 py-4">
         <TrackHeader
           track={track}
           categoryColor={cat.color}
           CategoryIcon={CategoryIcon}
+          isPlaying={isPlaying}
         />
 
         {/* Progress bar — direct tracks only, visible when active */}
@@ -405,7 +443,7 @@ export default function TrackCard({
           />
         )}
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <PlaybackButtons
             track={track}
             isPlaying={isPlaying}
@@ -417,17 +455,19 @@ export default function TrackCard({
             onResume={onResume}
             onStop={onStop}
           />
-          <VolumeControls
-            track={track}
-            isDirect={isDirect}
-            onValueChange={handleVolumeChange}
-            onValueCommit={handleVolumeCommit}
-          />
-          <LoopToggle
-            track={track}
-            isDirect={isDirect}
-            onToggle={handleLoopToggle}
-          />
+          <div className="flex flex-1 items-center gap-2">
+            <VolumeControls
+              track={track}
+              isDirect={isDirect}
+              onValueChange={handleVolumeChange}
+              onValueCommit={handleVolumeCommit}
+            />
+            <LoopToggle
+              track={track}
+              isDirect={isDirect}
+              onToggle={handleLoopToggle}
+            />
+          </div>
           <EmbedIndicator isEmbed={isEmbed} active={active} />
           <DeleteButton track={track} onDelete={onDelete} />
         </div>

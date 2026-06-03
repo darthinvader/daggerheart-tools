@@ -7,6 +7,7 @@ import {
   Loader2,
   Save,
   Settings,
+  Swords,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -170,10 +171,10 @@ function CampaignSettingsPopover({
         <Button
           variant="ghost"
           size="icon"
-          className="text-muted-foreground h-8 w-8"
+          className="text-muted-foreground size-8"
           aria-label="Campaign settings"
         >
-          <Settings className="h-4 w-4" />
+          <Settings className="size-4" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-56 text-sm" align="end">
@@ -220,10 +221,10 @@ function KeyboardShortcutsPopover() {
         <Button
           variant="ghost"
           size="icon"
-          className="text-muted-foreground h-8 w-8"
+          className="text-muted-foreground size-8"
           aria-label="Keyboard shortcuts"
         >
-          <Keyboard className="h-4 w-4" />
+          <Keyboard className="size-4" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-56 text-sm" align="end">
@@ -247,8 +248,8 @@ function ExportDropdown({ campaign }: { campaign: Campaign }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">
-          <Download className="mr-2 h-4 w-4" />
+        <Button variant="outline" size="sm">
+          <Download className="mr-2 size-4" />
           Export
         </Button>
       </DropdownMenuTrigger>
@@ -277,8 +278,8 @@ function SaveButton({
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button onClick={onSave} disabled={!hasChanges || saving}>
-            <Save className="mr-2 h-4 w-4" />
+          <Button onClick={onSave} disabled={!hasChanges || saving} size="sm">
+            <Save className="mr-2 size-4" />
             {saving ? 'Saving...' : 'Save Changes'}
             <kbd className="bg-muted text-muted-foreground ml-2 hidden rounded px-1.5 py-0.5 text-[10px] font-medium sm:inline">
               Ctrl+S
@@ -302,17 +303,17 @@ function InviteCodeSection({
 }) {
   return (
     <div className="mt-2 flex items-center gap-2">
-      <Badge variant="outline" className="font-mono">
+      <Badge variant="outline" className="font-mono text-xs">
         {inviteCode}
       </Badge>
       <Button
         variant="ghost"
         size="icon"
-        className="h-6 w-6"
+        className="size-6"
         onClick={onCopyInviteCode}
         aria-label="Copy invite code"
       >
-        <Copy className="h-3 w-3" />
+        <Copy className="size-3" />
       </Button>
       <span className="text-muted-foreground text-xs">Invite Code</span>
     </div>
@@ -326,22 +327,28 @@ function CampaignStats({
   campaign: Campaign;
   lastPlayedLabel: string | null;
 }) {
+  const stats = [
+    { value: campaign.sessions?.length ?? 0, label: 'sessions' },
+    { value: campaign.npcs?.length ?? 0, label: 'NPCs' },
+    { value: campaign.locations?.length ?? 0, label: 'locations' },
+    { value: campaign.quests?.length ?? 0, label: 'quests' },
+    { value: campaign.players?.length ?? 0, label: 'players' },
+  ];
+
   return (
-    <div className="text-muted-foreground flex flex-wrap gap-3 pl-1 text-xs">
-      <span>{campaign.sessions?.length ?? 0} sessions</span>
-      <span>·</span>
-      <span>{campaign.npcs?.length ?? 0} NPCs</span>
-      <span>·</span>
-      <span>{campaign.locations?.length ?? 0} locations</span>
-      <span>·</span>
-      <span>{campaign.quests?.length ?? 0} quests</span>
-      <span>·</span>
-      <span>{campaign.players?.length ?? 0} players</span>
+    <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 pl-1 text-xs">
+      {stats.map((stat, i) => (
+        <span key={stat.label} className="inline-flex items-center gap-1">
+          {i > 0 && <span className="text-muted-foreground/50 mr-1">·</span>}
+          <span className="text-foreground font-medium">{stat.value}</span>{' '}
+          {stat.label}
+        </span>
+      ))}
       {lastPlayedLabel && (
-        <>
-          <span>·</span>
-          <span>Last session: {lastPlayedLabel}</span>
-        </>
+        <span className="inline-flex items-center gap-1">
+          <span className="text-muted-foreground/50 mr-1">·</span>
+          Last session: {lastPlayedLabel}
+        </span>
       )}
     </div>
   );
@@ -402,69 +409,81 @@ export function CampaignHeader({
   const currentPhase = campaign.phase ?? 'act-1';
 
   return (
-    <div className="mb-6 flex items-start justify-between">
-      <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mb-2 -ml-3"
-          onClick={onBack}
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Campaigns
-        </Button>
-        <div className="flex items-center gap-3 pl-1">
-          <Input
-            value={campaign.name}
-            onChange={e => onNameChange(e.target.value)}
-            onBlur={onNameBlur}
-            aria-label="Campaign name"
-            className="focus-visible:border-input focus-visible:bg-background h-auto border-transparent bg-transparent p-0 text-2xl font-bold focus-visible:px-2"
-          />
-          {/* Save status indicator */}
-          <SaveStatusIndicator saveStatus={saveStatus} />
-          {/* Campaign phase indicator */}
-          <Select
-            value={currentPhase}
-            onValueChange={v => onPhaseChange?.(v as CampaignPhase)}
-          >
-            <SelectTrigger
-              className={`h-6 w-auto gap-1 rounded-full border px-2 text-xs font-medium ${PHASE_CONFIG[currentPhase].color}`}
-              aria-label="Campaign phase"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(PHASE_CONFIG).map(([value, { label }]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {/* Screen reader announcement for save status */}
-          <span className="sr-only" aria-live="polite" role="status">
-            {SAVE_STATUS_TOOLTIP[saveStatus]}
-          </span>
-        </div>
-        <CampaignStats campaign={campaign} lastPlayedLabel={lastPlayedLabel} />
-        {campaign.inviteCode && (
-          <InviteCodeSection
-            inviteCode={campaign.inviteCode}
-            onCopyInviteCode={onCopyInviteCode}
-          />
-        )}
+    <div className="from-card via-card to-muted/30 relative mb-6 overflow-hidden rounded-2xl border bg-gradient-to-br p-5 shadow-sm">
+      {/* Subtle decorative background */}
+      <div className="pointer-events-none absolute top-0 right-0 size-32 opacity-[0.04]">
+        <Swords className="size-full" />
       </div>
-      <div className="flex items-center gap-2">
-        <CampaignSettingsPopover
-          campaign={campaign}
-          onBeastFeastToggle={onBeastFeastToggle}
-          onCalendarToggle={onCalendarToggle}
-          onShopToggle={onShopToggle}
-        />
-        <KeyboardShortcutsPopover />
-        <ExportDropdown campaign={campaign} />
-        <SaveButton saving={saving} hasChanges={hasChanges} onSave={onSave} />
+
+      <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:text-foreground mb-2 -ml-3"
+            onClick={onBack}
+          >
+            <ArrowLeft className="mr-2 size-4" />
+            Back to Campaigns
+          </Button>
+          <div className="flex flex-wrap items-center gap-3 pl-1">
+            <Input
+              value={campaign.name}
+              onChange={e => onNameChange(e.target.value)}
+              onBlur={onNameBlur}
+              aria-label="Campaign name"
+              className="focus-visible:border-input focus-visible:bg-background h-auto w-auto max-w-md min-w-0 border-transparent bg-transparent p-0 text-2xl font-bold focus-visible:px-2"
+            />
+            {/* Save status indicator */}
+            <SaveStatusIndicator saveStatus={saveStatus} />
+            {/* Campaign phase indicator */}
+            <Select
+              value={currentPhase}
+              onValueChange={v => onPhaseChange?.(v as CampaignPhase)}
+            >
+              <SelectTrigger
+                className={`h-7 w-auto gap-1 rounded-full border px-2.5 text-xs font-medium ${PHASE_CONFIG[currentPhase].color}`}
+                aria-label="Campaign phase"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(PHASE_CONFIG).map(([value, { label }]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {/* Screen reader announcement for save status */}
+            <span className="sr-only" aria-live="polite" role="status">
+              {SAVE_STATUS_TOOLTIP[saveStatus]}
+            </span>
+          </div>
+          <div className="mt-2">
+            <CampaignStats
+              campaign={campaign}
+              lastPlayedLabel={lastPlayedLabel}
+            />
+          </div>
+          {campaign.inviteCode && (
+            <InviteCodeSection
+              inviteCode={campaign.inviteCode}
+              onCopyInviteCode={onCopyInviteCode}
+            />
+          )}
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          <CampaignSettingsPopover
+            campaign={campaign}
+            onBeastFeastToggle={onBeastFeastToggle}
+            onCalendarToggle={onCalendarToggle}
+            onShopToggle={onShopToggle}
+          />
+          <KeyboardShortcutsPopover />
+          <ExportDropdown campaign={campaign} />
+          <SaveButton saving={saving} hasChanges={hasChanges} onSave={onSave} />
+        </div>
       </div>
     </div>
   );

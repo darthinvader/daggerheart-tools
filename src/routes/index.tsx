@@ -5,6 +5,7 @@
 // - Social proof stats
 // - Bold typography with gradients
 // - Interactive hover states with glow effects
+// - Accessibility-first with reduced-motion support
 
 import { createFileRoute, Link } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
@@ -13,6 +14,7 @@ import {
   Backpack,
   Beaker,
   BookOpen,
+  CheckCircle2,
   Crown,
   Dices,
   FolderOpen,
@@ -72,12 +74,15 @@ interface ReferenceCategory {
   count?: string;
 }
 
-// Stats for social proof
 interface StatItem {
   value: string;
   label: string;
   icon: LucideIcon;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Data
+// ─────────────────────────────────────────────────────────────────────────────
 
 const stats: StatItem[] = [
   { value: '9', label: 'Classes', icon: Shield },
@@ -85,10 +90,6 @@ const stats: StatItem[] = [
   { value: '189', label: 'Domain Cards', icon: Sparkles },
   { value: '100+', label: 'Equipment', icon: Sword },
 ];
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Data
-// ─────────────────────────────────────────────────────────────────────────────
 
 const featureSections: FeatureSection[] = [
   {
@@ -292,7 +293,6 @@ const referenceCategories: ReferenceCategory[] = [
 // Components
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Reusable floating decorations for visual interest
 function FloatingDecorations({
   variant = 'default',
 }: {
@@ -376,12 +376,12 @@ function FloatingDecorations({
 
 function HeroSection() {
   return (
-    <section className="relative overflow-hidden px-4 pt-12 pb-16 md:pt-16 md:pb-20">
+    <section className="relative overflow-hidden px-4 pt-10 pb-14 sm:pt-14 sm:pb-18 md:pt-16 md:pb-20">
       {/* Animated background with multiple gradient orbs */}
       <div className="absolute inset-0 -z-10">
-        <div className="from-primary/25 via-primary/15 absolute top-0 left-1/4 h-[500px] w-[500px] -translate-x-1/2 animate-pulse rounded-full bg-radial to-transparent blur-3xl" />
-        <div className="absolute right-1/4 bottom-10 h-[400px] w-[400px] translate-x-1/2 animate-pulse rounded-full bg-radial from-violet-500/20 via-purple-500/10 to-transparent blur-3xl [animation-delay:1s]" />
-        <div className="absolute top-1/3 left-1/2 h-[350px] w-[350px] -translate-x-1/2 animate-pulse rounded-full bg-radial from-amber-500/15 to-transparent blur-3xl [animation-delay:2s]" />
+        <div className="from-primary/25 via-primary/15 absolute top-0 left-1/4 h-[400px] w-[400px] -translate-x-1/2 animate-pulse rounded-full bg-radial to-transparent blur-3xl sm:h-[500px] sm:w-[500px]" />
+        <div className="absolute right-1/4 bottom-10 h-[300px] w-[300px] translate-x-1/2 animate-pulse rounded-full bg-radial from-violet-500/20 via-purple-500/10 to-transparent blur-3xl [animation-delay:1s] sm:h-[400px] sm:w-[400px]" />
+        <div className="absolute top-1/3 left-1/2 h-[280px] w-[280px] -translate-x-1/2 animate-pulse rounded-full bg-radial from-amber-500/15 to-transparent blur-3xl [animation-delay:2s] sm:h-[350px] sm:w-[350px]" />
 
         {/* Subtle grid pattern */}
         <div
@@ -401,16 +401,16 @@ function HeroSection() {
         {/* Badge with glow */}
         <Badge
           variant="secondary"
-          className="border-primary/20 shadow-primary/10 mb-6 gap-2 px-4 py-1.5 text-sm font-medium shadow-lg"
+          className="border-primary/20 shadow-primary/10 mb-5 gap-2 px-4 py-1.5 text-sm font-medium shadow-lg sm:mb-6"
         >
           <Zap className="size-3.5 text-amber-500" />
           The Complete Daggerheart Companion
         </Badge>
 
-        {/* Main headline with gradient - BOLDER */}
-        <div className="mb-4 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-          <div className="from-primary via-primary shadow-primary/30 rounded-2xl bg-gradient-to-br to-violet-600 p-3 shadow-xl sm:p-4">
-            <Dices className="size-10 text-white sm:size-12 md:size-14" />
+        {/* Main headline with gradient */}
+        <div className="mb-3 flex flex-col items-center justify-center gap-3 sm:mb-4 sm:flex-row sm:gap-4">
+          <div className="from-primary via-primary shadow-primary/30 rounded-2xl bg-gradient-to-br to-violet-600 p-2.5 shadow-xl sm:p-4">
+            <Dices className="size-8 text-white sm:size-12 md:size-14" />
           </div>
           <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
             <span className="from-primary bg-gradient-to-r via-violet-500 to-purple-600 bg-clip-text text-transparent">
@@ -422,13 +422,13 @@ function HeroSection() {
         </div>
 
         {/* Subheadline - story-driven with emphasis */}
-        <p className="text-muted-foreground mb-4 max-w-xl text-lg font-medium sm:text-xl">
+        <p className="text-muted-foreground mb-3 max-w-xl text-lg font-medium sm:mb-4 sm:text-xl">
           Build your hero. Run epic campaigns.{' '}
           <span className="from-primary bg-gradient-to-r to-violet-600 bg-clip-text font-bold text-transparent">
             Everything you need in one place.
           </span>
         </p>
-        <p className="text-muted-foreground/70 mb-8 text-sm">
+        <p className="text-muted-foreground/70 mb-6 text-sm sm:mb-8">
           New to Daggerheart?{' '}
           <Link
             to="/rules"
@@ -439,51 +439,55 @@ function HeroSection() {
           to get started.
         </p>
 
-        {/* Dual-path CTAs - LARGER with more visual impact */}
-        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:gap-6">
+        {/* Dual-path CTAs */}
+        <div className="mb-8 flex w-full max-w-lg flex-col gap-3 sm:mb-10 sm:flex-row sm:gap-4">
           {/* Player Path */}
-          <Link to="/character/new" className="group">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-blue-500/20 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-violet-500/10 px-6 py-5 transition-all duration-300 hover:scale-[1.03] hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/20 dark:from-blue-500/20 dark:to-violet-500/20">
+          <Link to="/character/new" className="group flex-1">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-blue-500/20 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-violet-500/10 px-5 py-4 transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/20 sm:px-6 sm:py-5 dark:from-blue-500/20 dark:to-violet-500/20">
               {/* Shimmer effect on hover */}
               <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-              <div className="relative flex items-center gap-4">
-                <div className="rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 p-3 shadow-lg shadow-blue-500/30">
-                  <Users className="size-7 text-white" />
+              <div className="relative flex items-center gap-3 sm:gap-4">
+                <div className="rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 p-2.5 shadow-lg shadow-blue-500/30 sm:p-3">
+                  <Users className="size-6 text-white sm:size-7" />
                 </div>
-                <div className="text-left">
-                  <div className="text-xl font-bold">I&apos;m a Player</div>
-                  <div className="text-muted-foreground text-sm">
+                <div className="min-w-0 flex-1 text-left">
+                  <div className="text-lg font-bold sm:text-xl">
+                    I&apos;m a Player
+                  </div>
+                  <div className="text-muted-foreground text-xs sm:text-sm">
                     Create & manage characters
                   </div>
                 </div>
-                <ArrowRight className="text-muted-foreground ml-2 size-6 transition-all duration-300 group-hover:translate-x-1 group-hover:text-blue-500" />
+                <ArrowRight className="text-muted-foreground size-5 shrink-0 transition-all duration-300 group-hover:translate-x-1 group-hover:text-blue-500 sm:size-6" />
               </div>
             </div>
           </Link>
 
           {/* GM Path */}
-          <Link to="/gm" className="group">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-rose-500/10 px-6 py-5 transition-all duration-300 hover:scale-[1.03] hover:border-amber-500/40 hover:shadow-2xl hover:shadow-amber-500/20 dark:from-amber-500/20 dark:to-rose-500/20">
+          <Link to="/gm" className="group flex-1">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-rose-500/10 px-5 py-4 transition-all duration-300 hover:scale-[1.02] hover:border-amber-500/40 hover:shadow-2xl hover:shadow-amber-500/20 sm:px-6 sm:py-5 dark:from-amber-500/20 dark:to-rose-500/20">
               {/* Shimmer effect on hover */}
               <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-              <div className="relative flex items-center gap-4">
-                <div className="rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 p-3 shadow-lg shadow-amber-500/30">
-                  <Crown className="size-7 text-white" />
+              <div className="relative flex items-center gap-3 sm:gap-4">
+                <div className="rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 p-2.5 shadow-lg shadow-amber-500/30 sm:p-3">
+                  <Crown className="size-6 text-white sm:size-7" />
                 </div>
-                <div className="text-left">
-                  <div className="text-xl font-bold">I&apos;m a GM</div>
-                  <div className="text-muted-foreground text-sm">
+                <div className="min-w-0 flex-1 text-left">
+                  <div className="text-lg font-bold sm:text-xl">
+                    I&apos;m a GM
+                  </div>
+                  <div className="text-muted-foreground text-xs sm:text-sm">
                     Run campaigns & battles
                   </div>
                 </div>
-                <ArrowRight className="text-muted-foreground ml-2 size-6 transition-all duration-300 group-hover:translate-x-1 group-hover:text-amber-500" />
+                <ArrowRight className="text-muted-foreground size-5 shrink-0 transition-all duration-300 group-hover:translate-x-1 group-hover:text-amber-500 sm:size-6" />
               </div>
             </div>
           </Link>
         </div>
 
-        {/* Social proof stats - with better visual treatment */}
-        <div className="bg-muted/50 flex flex-wrap items-center justify-center gap-6 rounded-2xl border px-6 py-4 shadow-inner sm:gap-8">
+        {/* Social proof stats */}
+        <div className="bg-muted/50 flex flex-wrap items-center justify-center gap-4 rounded-2xl border px-5 py-4 shadow-inner sm:gap-8 sm:px-6">
           {stats.map((stat, idx) => {
             const Icon = stat.icon;
             return (
@@ -492,15 +496,15 @@ function HeroSection() {
                   <Icon className="text-primary size-4" />
                 </div>
                 <div>
-                  <span className="text-foreground text-xl font-bold">
+                  <span className="text-foreground text-lg font-bold sm:text-xl">
                     {stat.value}
                   </span>
-                  <span className="text-muted-foreground ml-1.5 text-sm">
+                  <span className="text-muted-foreground ml-1.5 text-xs sm:text-sm">
                     {stat.label}
                   </span>
                 </div>
                 {idx < stats.length - 1 && (
-                  <span className="text-border ml-3 hidden sm:inline">•</span>
+                  <span className="text-border ml-2 hidden sm:inline">•</span>
                 )}
               </div>
             );
@@ -513,7 +517,7 @@ function HeroSection() {
 
 function FeaturesSection() {
   return (
-    <section className="relative overflow-hidden px-4 py-16">
+    <section className="relative overflow-hidden px-4 py-14 sm:py-16">
       {/* Subtle background */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-blue-500/5" />
@@ -523,7 +527,7 @@ function FeaturesSection() {
       <FloatingDecorations variant="alt" />
 
       <div className="relative z-10 container mx-auto">
-        <div className="mb-10">
+        <div className="mb-8 sm:mb-10">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
             Everything You Need
           </h2>
@@ -575,24 +579,30 @@ function FeaturesSection() {
                         <Icon className={cn('size-5', section.iconColor)} />
                       </div>
                       <div>
-                        <CardTitle className="group-hover:text-primary text-base transition-colors">
+                        <CardTitle className="group-hover:text-primary text-base transition-colors sm:text-lg">
                           {section.title}
                         </CardTitle>
-                        <CardDescription className="mt-0.5 text-xs leading-relaxed">
+                        <CardDescription className="mt-0.5 text-xs leading-relaxed sm:text-sm">
                           {section.description}
                         </CardDescription>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent className="relative pt-0">
-                    <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
-                      {section.features.map((feature, idx) => (
+                    <ul className="grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs sm:text-sm">
+                      {section.features.map((feature, fidx) => (
                         <li
-                          key={idx}
-                          className="text-muted-foreground group-hover:text-foreground/80 flex items-center gap-1 transition-colors"
+                          key={fidx}
+                          className="text-muted-foreground group-hover:text-foreground/80 flex items-center gap-1.5 transition-colors"
                         >
-                          <ArrowRight className="text-primary/60 size-2.5 shrink-0" />
-                          <span className="truncate">{feature.text}</span>
+                          <ArrowRight className="text-primary/60 size-3 shrink-0" />
+                          {feature.to ? (
+                            <span className="truncate hover:underline">
+                              {feature.text}
+                            </span>
+                          ) : (
+                            <span className="truncate">{feature.text}</span>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -609,9 +619,9 @@ function FeaturesSection() {
 
 function ReferencesSection() {
   return (
-    <section className="bg-muted/30 relative overflow-hidden px-4 py-16">
+    <section className="bg-muted/30 relative overflow-hidden px-4 py-14 sm:py-16">
       <div className="relative z-10 container mx-auto">
-        <div className="mb-10">
+        <div className="mb-8 sm:mb-10">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
             Reference Guide
           </h2>
@@ -620,7 +630,7 @@ function ReferencesSection() {
           </p>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible md:grid-cols-3 lg:grid-cols-9">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-9">
           {referenceCategories.map((category, idx) => {
             const Icon = category.icon;
             return (
@@ -628,7 +638,7 @@ function ReferencesSection() {
                 key={category.to}
                 to={category.to}
                 className={cn(
-                  'group animate-fade-up block min-w-[120px] sm:min-w-0',
+                  'group animate-fade-up block',
                   `stagger-${(idx % 6) + 1}`
                 )}
               >
@@ -673,7 +683,7 @@ function ReferencesSection() {
           })}
         </div>
 
-        <div className="mt-8 flex items-center justify-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8">
           <Button asChild variant="outline" className="gap-2">
             <Link to="/references">
               Browse All
@@ -692,9 +702,96 @@ function ReferencesSection() {
   );
 }
 
+function QuickStartSection() {
+  const steps = [
+    {
+      step: '1',
+      title: 'Create Your Character',
+      description:
+        'Use the guided wizard to build your hero in minutes. Choose class, ancestry, and domain cards.',
+      icon: Users,
+      to: '/character/new',
+      color: 'bg-blue-500',
+    },
+    {
+      step: '2',
+      title: 'Join a Campaign',
+      description:
+        "Accept an invite from your GM or browse open campaigns. Attach your character and you're ready.",
+      icon: Crown,
+      to: '/campaigns/join',
+      color: 'bg-amber-500',
+    },
+    {
+      step: '3',
+      title: 'Play & Track',
+      description:
+        'Manage HP, stress, hope, and abilities during sessions. Everything syncs in real-time.',
+      icon: Swords,
+      to: '/character',
+      color: 'bg-red-500',
+    },
+  ];
+
+  return (
+    <section className="relative overflow-hidden px-4 py-14 sm:py-16">
+      <div className="absolute inset-0 -z-10">
+        <div className="via-primary/[0.02] absolute inset-0 bg-gradient-to-b from-transparent to-transparent" />
+      </div>
+
+      <div className="container mx-auto">
+        <div className="mb-8 text-center sm:mb-10">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
+            Get Started in 3 Steps
+          </h2>
+          <p className="text-muted-foreground mt-2 text-sm sm:text-base">
+            From zero to hero in under five minutes
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          {steps.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.step}
+                to={item.to}
+                className={cn(
+                  'group animate-fade-up block',
+                  `stagger-${idx + 1}`
+                )}
+              >
+                <div className="bg-card relative h-full rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:p-6">
+                  <div className="mb-4 flex items-center gap-3">
+                    <div
+                      className={cn(
+                        'flex size-10 items-center justify-center rounded-xl text-white shadow-lg',
+                        item.color
+                      )}
+                    >
+                      <Icon className="size-5" />
+                    </div>
+                    <span className="text-muted-foreground text-2xl font-black">
+                      {item.step}
+                    </span>
+                  </div>
+                  <h3 className="mb-1.5 text-lg font-bold">{item.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function CTASection() {
   return (
-    <section className="relative overflow-hidden px-4 py-20 text-center">
+    <section className="relative overflow-hidden px-4 py-16 text-center sm:py-20">
       {/* Subtle gradient background */}
       <div className="absolute inset-0 -z-10">
         <div className="from-primary/10 absolute inset-0 bg-gradient-to-t via-violet-500/5 to-transparent" />
@@ -705,15 +802,15 @@ function CTASection() {
 
       <div className="relative z-10 container mx-auto max-w-2xl">
         <h2 className="mb-4 text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-          Sign in to save your progress
+          Ready to roll the dice?
         </h2>
 
-        <p className="text-muted-foreground mx-auto mb-8 max-w-md text-base">
+        <p className="text-muted-foreground mx-auto mb-8 max-w-md text-base sm:text-lg">
           Sync characters across devices, manage campaigns, and access your
           content from anywhere. Free and always will be.
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           <Button
             asChild
             size="lg"
@@ -721,7 +818,7 @@ function CTASection() {
           >
             <Link to="/login">
               <Sparkles className="size-5" />
-              Sign In
+              Sign In Free
               <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
             </Link>
           </Button>
@@ -733,9 +830,20 @@ function CTASection() {
           </Button>
         </div>
 
-        <p className="text-muted-foreground/60 mt-10 text-sm">
-          Free • Open Source • Fan-made with love
-        </p>
+        <div className="text-muted-foreground mt-8 flex flex-wrap items-center justify-center gap-4 text-xs">
+          <span className="inline-flex items-center gap-1">
+            <CheckCircle2 className="text-success size-3.5" />
+            Free forever
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <CheckCircle2 className="text-success size-3.5" />
+            No credit card
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <CheckCircle2 className="text-success size-3.5" />
+            Open source
+          </span>
+        </div>
       </div>
     </section>
   );
@@ -763,6 +871,8 @@ function Index() {
       <FeaturesSection />
       <SectionDivider />
       <ReferencesSection />
+      <SectionDivider />
+      <QuickStartSection />
       <SectionDivider />
       <CTASection />
     </div>

@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useUndoShortcuts } from '@/lib/undo';
 
 import { CharacterSheetLayout } from './character-sheet-layout';
@@ -21,15 +20,15 @@ function LoadingSkeleton() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-8 w-24" />
+        <div className="skeleton-wave h-8 w-48 rounded-lg" />
+        <div className="skeleton-wave h-8 w-24 rounded-lg" />
       </div>
-      <Skeleton className="h-12 w-full" />
+      <div className="skeleton-wave h-12 w-full rounded-lg" />
       <div className="grid gap-4 md:grid-cols-2">
-        <Skeleton className="h-64 w-full" />
-        <Skeleton className="h-64 w-full" />
+        <div className="skeleton-wave h-64 w-full rounded-xl" />
+        <div className="skeleton-wave h-64 w-full rounded-xl" />
       </div>
-      <Skeleton className="h-48 w-full" />
+      <div className="skeleton-wave h-48 w-full rounded-xl" />
     </div>
   );
 }

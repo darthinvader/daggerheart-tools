@@ -7,6 +7,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -171,20 +172,20 @@ export function EditableMechanics({
   return (
     <div className="space-y-3">
       {mechanics.length === 0 ? (
-        <div className="py-8 text-center">
-          <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-            <Wrench className="text-muted-foreground h-6 w-6" />
-          </div>
-          <h3 className="mb-2 font-medium">No mechanics yet</h3>
-          <p className="text-muted-foreground mx-auto mb-4 max-w-sm text-sm">
-            House rules, custom moves, or unique systems for this campaign. Keep
-            players informed!
-          </p>
-          <Button variant="outline" onClick={addMechanic}>
-            <Plus className="mr-2 h-4 w-4" />
-            Add First Mechanic
-          </Button>
-        </div>
+        <Card className="border-dashed">
+          <CardContent className="py-12">
+            <EmptyState
+              icon={Wrench}
+              title="No mechanics yet"
+              description="House rules, custom moves, or unique systems for this campaign. Keep players informed!"
+              action={{
+                label: 'Add First Mechanic',
+                onClick: addMechanic,
+                variant: 'outline',
+              }}
+            />
+          </CardContent>
+        </Card>
       ) : (
         mechanics.map(mechanic => (
           <MechanicCard

@@ -46,7 +46,8 @@ function TabsTrigger({
         // Inactive state: muted text, no background
         'text-muted-foreground bg-transparent',
         // Active state: primary background with contrasting text, icons, and shadow
-        'data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:[&_svg]:text-primary-foreground data-[state=active]:shadow-sm',
+        'hover:bg-muted-foreground/10 hover:text-foreground',
+        'data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:[&_svg]:text-primary-foreground data-[state=active]:scale-[1.02] data-[state=active]:shadow-sm data-[state=active]:transition-transform',
         className
       )}
       {...props}

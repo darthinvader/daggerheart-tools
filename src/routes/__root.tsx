@@ -52,38 +52,39 @@ export const Route = createRootRoute({
         <Outlet />
       </main>
       <Toaster position="bottom-right" richColors closeButton />
-      <footer className="text-muted-foreground border-t px-4 py-6 text-center text-xs">
-        <p>
-          Fan-made tool for friends. I&apos;m a small creator and don&apos;t
-          want to infringe on Daggerheart copyrights. For official info, visit{' '}
-          <a
-            href="https://www.daggerheart.com"
-            className="text-foreground underline underline-offset-4"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            daggerheart.com
-          </a>
-          .
-        </p>
-        <p className="mt-2">
-          Built by{' '}
-          <a
-            href="https://github.com/darthinvader"
-            className="text-foreground underline underline-offset-4"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            darthinvader
-          </a>
-          {' · '}
-          <a
-            href="mailto:psaradakisj@gmail.com"
-            className="text-foreground underline underline-offset-4"
-          >
-            psaradakisj@gmail.com
-          </a>
-        </p>
+      <footer className="bg-muted/30 border-t px-4 py-8 text-center text-xs">
+        <div className="container mx-auto max-w-2xl">
+          <p className="text-muted-foreground leading-relaxed">
+            Fan-made tool for friends. Not affiliated with Darrington Press or
+            Daggerheart. For official info, visit{' '}
+            <a
+              href="https://www.daggerheart.com"
+              className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              daggerheart.com
+            </a>
+          </p>
+          <div className="text-muted-foreground/70 mt-3 flex items-center justify-center gap-3">
+            <span>Built by</span>
+            <a
+              href="https://github.com/darthinvader"
+              className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              darthinvader
+            </a>
+            <span>·</span>
+            <a
+              href="mailto:psaradakisj@gmail.com"
+              className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
+            >
+              Contact
+            </a>
+          </div>
+        </div>
       </footer>
     </AriaLiveAnnouncer>
   ),

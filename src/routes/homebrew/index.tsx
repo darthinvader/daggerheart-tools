@@ -121,16 +121,17 @@ function DashboardHeader({ onCreateNew }: { onCreateNew: () => void }) {
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <span className="text-2xl font-bold">
-          <Beaker className="text-primary mr-2 inline-block size-6" />
+        <span className="text-2xl font-bold tracking-tight">
+          <Beaker className="text-primary mr-2 inline-block size-7" />
           My Homebrew
         </span>
-        <p className="text-muted-foreground mt-2">
+        <p className="text-muted-foreground mt-2 text-base leading-relaxed">
           Create and manage your custom Daggerheart content
         </p>
       </div>
-      <Button size="lg" onClick={onCreateNew}>
-        <Plus className="mr-2 size-5" /> Create New
+      <Button size="lg" onClick={onCreateNew} className="gap-2 rounded-lg">
+        <Plus className="size-5" />
+        Create New
       </Button>
     </div>
   );

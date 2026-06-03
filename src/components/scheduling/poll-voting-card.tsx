@@ -7,14 +7,14 @@ import {
   Check,
   HelpCircle,
   Save,
-  Star,
+  // Star removed — unused
+  Trophy,
   X,
 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import {
   Tooltip,
   TooltipContent,
@@ -29,6 +29,7 @@ import type {
   PollVoteValue,
   SchedulingPoll,
 } from '@/lib/schemas';
+import { cn } from '@/lib/utils';
 
 interface PollVotingCardProps {
   poll: SchedulingPoll;
@@ -220,18 +221,21 @@ function GMConfirmButton({
 
 function SlotHeader({ slot, isBest }: { slot: PollSlot; isBest: boolean }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {isBest && (
-        <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+        <span className="flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600">
+          <Trophy className="h-3 w-3" />
+          Best Choice
+        </span>
       )}
-      <span className="text-sm font-medium">
+      <span className="text-sm font-semibold">
         {formatSlotDate(slot.startTime)}
       </span>
       <span className="text-muted-foreground text-xs">
         {formatSlotTime(slot.startTime)} – {formatSlotTime(slot.endTime)}
       </span>
       {slot.label && (
-        <Badge variant="secondary" className="text-xs">
+        <Badge variant="secondary" className="rounded-md text-[11px]">
           {slot.label}
         </Badge>
       )}
@@ -255,7 +259,7 @@ function VoteButtons({
   onConfirmSlot: (slotId: string) => Promise<void>;
 }) {
   return (
-    <div className="flex gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
       {VOTE_OPTIONS.map(opt => {
         const Icon = opt.icon;
         const isActive = stagedVotes.get(slot.id) === opt.value;
@@ -263,14 +267,18 @@ function VoteButtons({
           <Button
             key={opt.value}
             type="button"
-            variant="outline"
+            variant={isActive ? 'default' : 'outline'}
             size="sm"
-            className={`gap-1 text-xs ${isActive ? opt.activeClassName : ''}`}
+            className={cn(
+              'gap-1.5 rounded-lg text-xs transition-all',
+              isActive && opt.activeClassName,
+              !isActive && opt.className
+            )}
             onClick={() => onVote(slot.id, opt.value)}
             aria-pressed={isActive}
             aria-label={`${opt.label} for ${formatSlotDateShort(slot.startTime)}`}
           >
-            <Icon className="h-3 w-3" />
+            <Icon className="h-3.5 w-3.5" />
             {opt.label}
           </Button>
         );
@@ -304,24 +312,42 @@ function SlotCard({
   const progressPct =
     totalPlayers > 0 ? Math.round((summary.available / totalPlayers) * 100) : 0;
 
-  const borderClass = isBest
-    ? 'border-green-200 bg-green-50/50 dark:border-green-800 dark:bg-green-950/30'
-    : '';
+  const hasVoted = stagedVotes.has(slot.id);
 
   return (
-    <div className={`rounded-lg border p-3 ${borderClass}`}>
+    <div
+      className={cn(
+        'rounded-xl border p-4 transition-all',
+        isBest
+          ? 'border-green-300 bg-green-50/60 shadow-sm dark:border-green-700 dark:bg-green-950/20'
+          : 'bg-card',
+        hasVoted && !isBest && 'border-primary/30 ring-primary/10 ring-1'
+      )}
+    >
       {/* Slot header */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <SlotHeader slot={slot} isBest={isBest} />
         <VoteCounts summary={summary} />
       </div>
 
-      {/* Progress bar */}
-      <Progress
-        value={progressPct}
-        className="mb-2 h-1.5"
-        aria-label={`${progressPct}% available`}
-      />
+      {/* Availability bar */}
+      <div className="mb-3 space-y-1">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="text-muted-foreground">
+            {summary.available} of {totalPlayers} available
+          </span>
+          <span className="font-medium text-green-600">{progressPct}%</span>
+        </div>
+        <div className="bg-muted h-2 overflow-hidden rounded-full">
+          <div
+            className={cn(
+              'h-full rounded-full transition-all',
+              isBest ? 'bg-green-500' : 'bg-primary'
+            )}
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      </div>
 
       {/* Vote buttons for current user */}
       <VoteButtons

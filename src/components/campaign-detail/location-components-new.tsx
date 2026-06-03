@@ -13,6 +13,7 @@ import { type ReactNode, useDeferredValue, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -208,8 +209,11 @@ export function EditableLocations({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={() => setAddDialogOpen(true)} className="flex-1">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Button
+          onClick={() => setAddDialogOpen(true)}
+          className="w-full sm:w-auto"
+        >
           <Plus className="mr-2 h-4 w-4" />
           Add Location
         </Button>
@@ -217,10 +221,19 @@ export function EditableLocations({
           <Input
             value={searchQuery}
             onChange={event => setSearchQuery(event.target.value)}
-            placeholder="Search..."
-            className="pl-10"
+            placeholder="Search locations..."
+            className="pr-8 pl-9"
           />
           <MapIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 h-4 w-4 -translate-y-1/2"
+            >
+              ×
+            </button>
+          )}
         </div>
         <Select
           value={typeFilter ?? 'all'}
@@ -230,7 +243,7 @@ export function EditableLocations({
             )
           }
         >
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder="Filter by type" />
           </SelectTrigger>
           <SelectContent>
@@ -246,28 +259,35 @@ export function EditableLocations({
 
       {locations.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="py-12 text-center">
-            <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-              <MapIcon className="text-muted-foreground h-6 w-6" />
-            </div>
-            <h3 className="mb-2 font-medium">No locations created yet</h3>
-            <p className="text-muted-foreground mx-auto mb-4 max-w-sm text-sm">
-              Build out your world with cities, dungeons, taverns, and
-              landmarks. Link NPCs and quests to each location so you always
-              know what's happening where.
-            </p>
-            <Button onClick={() => setAddDialogOpen(true)} variant="outline">
-              <Plus className="mr-2 h-4 w-4" />
-              Add First Location
-            </Button>
+          <CardContent className="py-12">
+            <EmptyState
+              icon={MapIcon}
+              title="No locations created yet"
+              description="Build out your world with cities, dungeons, taverns, and landmarks. Link NPCs and quests to each location so you always know what's happening where."
+              action={{
+                label: 'Add First Location',
+                onClick: () => setAddDialogOpen(true),
+                variant: 'outline',
+              }}
+            />
           </CardContent>
         </Card>
       ) : sortedLocations.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-sm">
-              No results match your search or filters
-            </p>
+          <CardContent className="py-12">
+            <EmptyState
+              icon={MapIcon}
+              title="No locations found"
+              description="Try adjusting your search or filters to find what you're looking for."
+              action={{
+                label: 'Clear Filters',
+                onClick: () => {
+                  setSearchQuery('');
+                  setTypeFilter(null);
+                },
+                variant: 'outline',
+              }}
+            />
           </CardContent>
         </Card>
       ) : (
@@ -553,7 +573,7 @@ function LocationCard({
 
   return (
     <>
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden transition-shadow hover:shadow-md">
         <Collapsible open={isExpanded} onOpenChange={onToggle}>
           <LocationCardHeader
             location={localLocation}

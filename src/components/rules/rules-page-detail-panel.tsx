@@ -72,14 +72,14 @@ function SectionBlock({
 }) {
   const { icon: Icon, bg, border, text, iconBg } = sectionThemes[theme];
   return (
-    <div className={cn('rounded-xl border p-4', bg, border)}>
+    <div className={cn('rounded-xl border-l-4 p-4', bg, border)}>
       <div className="mb-3 flex items-center gap-2">
         <div className={cn('rounded-lg p-1.5', iconBg)}>
           <Icon className={cn('size-4', text)} />
         </div>
         <h3 className={cn('text-sm font-semibold', text)}>{title}</h3>
       </div>
-      <ul className="space-y-2 text-sm">
+      <ul className="space-y-2.5 text-sm leading-relaxed">
         {items.map(item => (
           <li key={item} className="flex items-start gap-2">
             <ChevronRight
@@ -104,7 +104,7 @@ function TipsAlert({ tips }: { tips: string[] }) {
         <span className="font-semibold">Pro Tip</span>
       </AlertTitle>
       <AlertDescription className="mt-3">
-        <ul className="space-y-2 text-sm">
+        <ul className="space-y-2.5 text-sm leading-relaxed">
           {tips.map(tip => (
             <li
               key={tip}
@@ -131,7 +131,7 @@ function CautionsAlert({ cautions }: { cautions: string[] }) {
         <span className="font-semibold">Heads Up</span>
       </AlertTitle>
       <AlertDescription className="mt-3">
-        <ul className="space-y-2 text-sm">
+        <ul className="space-y-2.5 text-sm leading-relaxed">
           {cautions.map(note => (
             <li
               key={note}
@@ -172,8 +172,8 @@ function SectionContent({
   section: RulesPage['sections'][number];
 }) {
   return (
-    <div className="space-y-4">
-      <div className="border-border/50 bg-muted/30 relative rounded-xl border p-4">
+    <div className="space-y-5">
+      <div className="border-border/50 bg-muted/30 relative rounded-xl border p-5">
         <BookOpen className="text-muted-foreground/40 absolute top-3 right-3 size-5" />
         <p className="text-muted-foreground pr-8 text-sm leading-relaxed italic">
           {section.summary}

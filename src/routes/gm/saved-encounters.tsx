@@ -1,7 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { FolderOpen, Play, Plus, Swords, Trash2 } from 'lucide-react';
-import { type KeyboardEvent, useState } from 'react';
+import {
+  Calendar,
+  Clock,
+  FolderOpen,
+  Play,
+  Plus,
+  Swords,
+  Trash2,
+} from 'lucide-react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import {
@@ -32,16 +40,26 @@ import {
   type StandaloneBattleSummary,
 } from '@/features/campaigns/campaign-storage';
 import { listCampaigns } from '@/features/campaigns/campaign-storage';
+import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/gm/saved-encounters')({
   component: SavedEncountersPage,
 });
 
+const STATUS_STYLES: Record<string, string> = {
+  planning: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+  active:
+    'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
+  paused:
+    'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+  completed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300',
+};
+
 function EncounterLoadingSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="space-y-2">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="bg-muted h-16 animate-pulse rounded-lg" />
+        <div key={i} className="bg-muted h-20 animate-pulse rounded-xl" />
       ))}
     </div>
   );
@@ -56,19 +74,43 @@ function StandaloneEncounterItem({
   battle,
   onDelete,
 }: StandaloneEncounterItemProps) {
+  const [now] = useState(() => Date.now());
+  const updatedDate = new Date(battle.updatedAt);
+  const isRecent = useMemo(
+    () => now - updatedDate.getTime() < 24 * 60 * 60 * 1000,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [now, battle.updatedAt]
+  );
+
   return (
-    <div className="group hover:bg-muted/50 flex items-center justify-between rounded-lg border p-3 transition-colors">
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{battle.name}</p>
-        <p className="text-muted-foreground text-xs">
-          Updated {new Date(battle.updatedAt).toLocaleString()}
-        </p>
+    <div className="group hover:bg-muted/50 flex items-center gap-3 rounded-xl border p-3 transition-all hover:shadow-sm">
+      <div className="bg-primary/5 flex size-10 shrink-0 items-center justify-center rounded-lg">
+        <Swords className="size-5 text-red-500" />
       </div>
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" asChild>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <p className="truncate font-semibold">{battle.name}</p>
+          {isRecent && (
+            <Badge variant="outline" className="h-5 text-[10px]">
+              Today
+            </Badge>
+          )}
+        </div>
+        <div className="text-muted-foreground mt-0.5 flex items-center gap-2 text-xs">
+          <span className="flex items-center gap-1">
+            <Clock className="size-3" />
+            {updatedDate.toLocaleDateString()}
+          </span>
+          {/* Character/adversary counts not available on StandaloneBattleSummary */}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <Button variant="outline" size="sm" asChild className="gap-1.5">
           <Link to="/gm/battle-tracker" search={{ battleId: battle.id }}>
-            <Play className="mr-1 h-4 w-4" />
-            Open
+            <Play className="size-3.5" />
+            <span className="hidden sm:inline">Open</span>
           </Link>
         </Button>
         <AlertDialog>
@@ -79,14 +121,14 @@ function StandaloneEncounterItem({
               className="text-destructive opacity-0 group-hover:opacity-100"
               aria-label="Delete"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="size-4" />
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Delete Encounter</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete this encounter. This action cannot
+                This will permanently delete "{battle.name}". This action cannot
                 be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -115,24 +157,35 @@ interface CampaignEncounterItemProps {
 
 function CampaignEncounterItem({ battle }: CampaignEncounterItemProps) {
   return (
-    <div className="group hover:bg-muted/50 flex items-center justify-between rounded-lg border p-3 transition-colors">
+    <div className="group hover:bg-muted/50 flex items-center gap-3 rounded-xl border p-3 transition-all hover:shadow-sm">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
+        <FolderOpen className="size-5 text-blue-500" />
+      </div>
+
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate font-medium">{battle.name}</p>
-          <Badge variant="outline" className="text-xs">
+          <p className="truncate font-semibold">{battle.name}</p>
+          <Badge
+            variant="outline"
+            className={cn('h-5 text-[10px]', STATUS_STYLES[battle.status])}
+          >
             {battle.status}
           </Badge>
         </div>
-        <p className="text-muted-foreground text-xs">{battle.campaignName}</p>
+        <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-xs">
+          <Calendar className="size-3" />
+          {battle.campaignName}
+        </p>
       </div>
-      <Button variant="outline" size="sm" asChild>
+
+      <Button variant="outline" size="sm" asChild className="gap-1.5">
         <Link
           to="/gm/campaigns/$id/battle"
           params={{ id: battle.campaignId }}
           search={{ tab: 'gm-tools', battleId: battle.id }}
         >
-          <Play className="mr-1 h-4 w-4" />
-          Open
+          <Play className="size-3.5" />
+          <span className="hidden sm:inline">Open</span>
         </Link>
       </Button>
     </div>
@@ -219,24 +272,28 @@ function SavedEncountersPage() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
       {/* Header */}
       <div className="mb-8">
-        <span className="text-2xl font-bold">
-          <Swords className="mr-2 inline-block size-6 text-red-500" />
-          Combat Encounters
-        </span>
-        <p className="text-muted-foreground mt-2">
-          Manage your combat encounters for one-off sessions or campaigns
-        </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-red-500/10">
+            <Swords className="size-6 text-red-500" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold">Combat Encounters</h1>
+            <p className="text-muted-foreground text-sm">
+              Manage your combat encounters for one-off sessions or campaigns
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         {/* Standalone Encounters */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Swords className="h-5 w-5 text-red-500" />
+          <CardHeader className="to-background bg-gradient-to-r from-red-500/5">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Swords className="size-5 text-red-500" />
               Standalone Encounters
             </CardTitle>
             <CardDescription>
@@ -251,13 +308,17 @@ function SavedEncountersPage() {
                 value={newBattleName}
                 onChange={e => setNewBattleName(e.target.value)}
                 onKeyDown={handleKeyDown}
+                className="h-10"
               />
               <Button
                 onClick={handleCreateBattle}
                 disabled={createBattleMutation.isPending}
+                className="h-10 gap-1.5"
               >
-                <Plus className="mr-1 h-4 w-4" />
-                {createBattleMutation.isPending ? 'Creating...' : 'Create'}
+                <Plus className="size-4" />
+                <span className="hidden sm:inline">
+                  {createBattleMutation.isPending ? 'Creating...' : 'Create'}
+                </span>
               </Button>
             </div>
 
@@ -265,8 +326,14 @@ function SavedEncountersPage() {
             {isLoadingStandalone ? (
               <EncounterLoadingSkeleton />
             ) : standaloneBattles.length === 0 ? (
-              <div className="text-muted-foreground py-4 text-center text-sm">
-                No standalone encounters yet. Create one above!
+              <div className="border-muted-foreground/15 bg-muted/20 flex flex-col items-center rounded-xl border-2 border-dashed py-10 text-center">
+                <Swords className="text-muted-foreground mb-3 size-10 opacity-30" />
+                <p className="text-muted-foreground text-sm font-medium">
+                  No standalone encounters yet
+                </p>
+                <p className="text-muted-foreground mt-1 text-xs">
+                  Create one above to get started
+                </p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -284,9 +351,9 @@ function SavedEncountersPage() {
 
         {/* Campaign Encounters */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FolderOpen className="h-5 w-5 text-blue-500" />
+          <CardHeader className="to-background bg-gradient-to-r from-blue-500/5">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <FolderOpen className="size-5 text-blue-500" />
               Campaign Encounters
             </CardTitle>
             <CardDescription>
@@ -297,13 +364,17 @@ function SavedEncountersPage() {
             {isLoadingCampaigns ? (
               <EncounterLoadingSkeleton count={2} />
             ) : campaignBattles.length === 0 ? (
-              <div className="space-y-4">
-                <p className="text-muted-foreground text-center text-sm">
-                  No campaign encounters yet.
+              <div className="border-muted-foreground/15 bg-muted/20 flex flex-col items-center rounded-xl border-2 border-dashed py-10 text-center">
+                <FolderOpen className="text-muted-foreground mb-3 size-10 opacity-30" />
+                <p className="text-muted-foreground text-sm font-medium">
+                  No campaign encounters yet
                 </p>
-                <Button variant="outline" className="w-full" asChild>
+                <p className="text-muted-foreground mt-1 text-xs">
+                  Create encounters from within a campaign
+                </p>
+                <Button variant="outline" className="mt-4 gap-1.5" asChild>
                   <Link to="/gm/campaigns">
-                    <FolderOpen className="mr-2 h-4 w-4" />
+                    <FolderOpen className="size-4" />
                     View Campaigns
                   </Link>
                 </Button>

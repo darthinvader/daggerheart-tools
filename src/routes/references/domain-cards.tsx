@@ -51,6 +51,13 @@ import {
   ResponsiveSheetHeader,
   ResponsiveSheetTitle,
 } from '@/components/ui/responsive-sheet';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { SheetContentSkeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -705,23 +712,20 @@ function DomainCardsToolbar({
       <div className="flex flex-wrap items-center gap-2">
         {/* Sort controls */}
         <div className="flex items-center gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <select
-                value={sortBy}
-                onChange={e =>
-                  onSortByChange(e.target.value as DomainCardSortKey)
-                }
-                className="bg-background h-8 cursor-pointer rounded-md border px-2 text-sm"
-              >
-                <option value="name">Name</option>
-                <option value="domain">Domain</option>
-                <option value="type">Type</option>
-                <option value="level">Level</option>
-              </select>
-            </TooltipTrigger>
-            <TooltipContent>Sort by</TooltipContent>
-          </Tooltip>
+          <Select
+            value={sortBy}
+            onValueChange={v => onSortByChange(v as DomainCardSortKey)}
+          >
+            <SelectTrigger className="h-8 w-auto text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="name">Name</SelectItem>
+              <SelectItem value="domain">Domain</SelectItem>
+              <SelectItem value="type">Type</SelectItem>
+              <SelectItem value="level">Level</SelectItem>
+            </SelectContent>
+          </Select>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

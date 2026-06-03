@@ -21,6 +21,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -32,7 +33,6 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { StoryThread } from '@/lib/schemas/campaign';
-
 import { useStoryThreadEntityHandlers } from './use-story-thread-entity-handlers';
 
 // =====================================================================================
@@ -264,18 +264,17 @@ export function EditableStoryThreads({
 
       {storyThreads.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="py-12 text-center">
-            <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-              <Sparkles className="text-muted-foreground h-6 w-6" />
-            </div>
-            <h3 className="mb-2 font-medium">No story threads yet</h3>
-            <p className="text-muted-foreground mb-4 text-sm">
-              Track foreshadowing and plot development arcs
-            </p>
-            <Button onClick={handleAddStoryThread} variant="outline">
-              <Plus className="mr-2 h-4 w-4" />
-              Add First Story Thread
-            </Button>
+          <CardContent className="py-12">
+            <EmptyState
+              icon={Sparkles}
+              title="No story threads yet"
+              description="Track foreshadowing and plot development arcs across sessions."
+              action={{
+                label: 'Add First Story Thread',
+                onClick: handleAddStoryThread,
+                variant: 'outline',
+              }}
+            />
           </CardContent>
         </Card>
       ) : (

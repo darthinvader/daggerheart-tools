@@ -48,6 +48,13 @@ import {
   ResponsiveSheetHeader,
   ResponsiveSheetTitle,
 } from '@/components/ui/responsive-sheet';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { SheetContentSkeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -881,22 +888,19 @@ const InventoryGridSections = React.memo(function InventoryGridSections({
         <div className="flex flex-wrap items-center gap-2">
           {/* Sort controls */}
           <div className="flex items-center gap-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <select
-                  value={sortBy}
-                  onChange={e =>
-                    onSortByChange(e.target.value as InventorySortKey)
-                  }
-                  className="bg-background h-8 cursor-pointer rounded-md border px-2 text-sm"
-                >
-                  <option value="name">Name</option>
-                  <option value="type">Type</option>
-                  <option value="rarity">Rarity</option>
-                </select>
-              </TooltipTrigger>
-              <TooltipContent>Sort by</TooltipContent>
-            </Tooltip>
+            <Select
+              value={sortBy}
+              onValueChange={v => onSortByChange(v as InventorySortKey)}
+            >
+              <SelectTrigger className="h-8 w-auto text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="name">Name</SelectItem>
+                <SelectItem value="type">Type</SelectItem>
+                <SelectItem value="rarity">Rarity</SelectItem>
+              </SelectContent>
+            </Select>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

@@ -1,4 +1,12 @@
-import { History, Info, Sparkles, Swords, TreePine, User } from 'lucide-react';
+import {
+  History,
+  Info,
+  MousePointerClick,
+  Sparkles,
+  Swords,
+  TreePine,
+  User,
+} from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +26,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 import { SelectedItemDetails } from './detail-panels';
 import { RollHistoryPanel } from './roll-history-panel';
@@ -125,22 +134,22 @@ export function DetailSidebar({
   };
 
   return (
-    <Card className="border-muted-foreground/20 flex h-[calc(100vh-200px)] min-h-125 flex-col border-2">
-      <CardHeader className="from-muted/50 to-background flex-none border-b bg-gradient-to-r py-3">
+    <Card className="border-muted-foreground/15 flex h-[calc(100vh-220px)] min-h-[28rem] flex-col overflow-hidden shadow-sm">
+      <CardHeader className="from-muted/40 to-background flex-none border-b bg-gradient-to-r py-3">
         <div className="flex items-center gap-2">
           <Info className="text-primary size-4 shrink-0 self-center" />
-          <CardTitle className="text-base">Details</CardTitle>
-          <Badge variant="outline" className="ml-auto text-[10px]">
+          <CardTitle className="text-sm">Details</CardTitle>
+          <Badge variant="outline" className="ml-auto text-[10px] tabular-nums">
             Round {currentRound}
           </Badge>
         </div>
-        <CardDescription>
+        <CardDescription className="text-xs">
           Select an item to view full information
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1 overflow-hidden p-0">
         <Tabs defaultValue="details" className="flex h-full flex-col">
-          <TabsList className="mx-4 mt-2 grid w-auto grid-cols-3">
+          <TabsList className="mx-3 mt-2 grid w-auto grid-cols-3">
             <TabsTrigger value="details" className="text-xs">
               Details
             </TabsTrigger>
@@ -154,7 +163,7 @@ export function DetailSidebar({
 
           <TabsContent value="details" className="mt-0 flex-1 overflow-hidden">
             <ScrollArea className="h-full">
-              <div className="space-y-4 p-4">
+              <div className="space-y-4 p-3">
                 <SpotlightSection
                   spotlight={spotlight}
                   spotlightHistory={spotlightHistory}
@@ -178,7 +187,7 @@ export function DetailSidebar({
 
           <TabsContent value="history" className="mt-0 flex-1 overflow-hidden">
             <ScrollArea className="h-full">
-              <div className="space-y-6 p-4">
+              <div className="space-y-6 p-3">
                 <SpotlightHistoryTimeline
                   history={spotlightHistoryTimeline}
                   currentRound={currentRound}
@@ -198,7 +207,7 @@ export function DetailSidebar({
 
           <TabsContent value="cards" className="mt-0 flex-1 overflow-hidden">
             <ScrollArea className="h-full">
-              <div className="p-4">
+              <div className="p-3">
                 <CardsTabPanel
                   item={item}
                   onMoveToLoadout={handleMoveToLoadout}
@@ -234,6 +243,12 @@ function SpotlightSection({
     ),
   };
 
+  const kindBgColors: Record<string, string> = {
+    character: 'from-blue-500/10 to-cyan-500/10 border-blue-400/40',
+    adversary: 'from-red-500/10 to-orange-500/10 border-red-400/40',
+    environment: 'from-emerald-500/10 to-teal-500/10 border-emerald-400/40',
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -253,7 +268,13 @@ function SpotlightSection({
         )}
       </div>
       {spotlight ? (
-        <div className="rounded-lg border-2 border-amber-400/50 bg-gradient-to-r from-amber-500/10 to-yellow-500/10 p-3">
+        <div
+          className={cn(
+            'rounded-xl border-2 bg-gradient-to-r p-3',
+            kindBgColors[spotlight.kind] ??
+              'border-amber-400/50 from-amber-500/10 to-yellow-500/10'
+          )}
+        >
           <div className="flex items-center gap-2">
             {kindIcons[spotlight.kind]}
             <span className="font-semibold text-amber-700 dark:text-amber-400">
@@ -265,9 +286,12 @@ function SpotlightSection({
           </p>
         </div>
       ) : (
-        <div className="border-muted-foreground/30 bg-muted/30 rounded-lg border-2 border-dashed p-3 text-center">
-          <p className="text-muted-foreground text-xs">No spotlight set</p>
-          <p className="text-muted-foreground mt-1 text-[10px]">
+        <div className="border-muted-foreground/20 bg-muted/20 flex flex-col items-center rounded-xl border-2 border-dashed py-5 text-center">
+          <MousePointerClick className="text-muted-foreground mb-2 size-6 opacity-40" />
+          <p className="text-muted-foreground text-xs font-medium">
+            No spotlight set
+          </p>
+          <p className="text-muted-foreground mt-0.5 text-[10px]">
             Click the ★ button on any item
           </p>
         </div>
@@ -308,15 +332,20 @@ function SpotlightSection({
 function EmptyState({
   title,
   description,
+  icon: Icon,
 }: {
   title: string;
   description: string;
+  icon?: typeof Info;
 }) {
+  const IconComp = Icon ?? Info;
   return (
-    <div className="text-muted-foreground py-8 text-center">
-      <Info className="mx-auto mb-2 size-8 opacity-50" />
-      <p className="text-sm">{title}</p>
-      <p className="mt-1 text-xs">{description}</p>
+    <div className="flex flex-col items-center py-8 text-center">
+      <div className="bg-muted mb-3 flex size-12 items-center justify-center rounded-full">
+        <IconComp className="text-muted-foreground size-6 opacity-50" />
+      </div>
+      <p className="text-muted-foreground text-sm font-medium">{title}</p>
+      <p className="text-muted-foreground mt-1 text-xs">{description}</p>
     </div>
   );
 }
@@ -342,7 +371,8 @@ function ItemDetailSection({
     return (
       <EmptyState
         title="Select an item from the roster"
-        description="Click on a character, adversary, or environment"
+        description="Click on a character, adversary, or environment to view details"
+        icon={MousePointerClick}
       />
     );
   }

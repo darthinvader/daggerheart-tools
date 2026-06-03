@@ -3,7 +3,6 @@ import { lazy, Suspense, useCallback } from 'react';
 import { z } from 'zod';
 
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
-import { Skeleton } from '@/components/ui/skeleton';
 import { fetchCharacter } from '@/lib/api/characters';
 import { characterQueryKeys, queryClient } from '@/lib/api/query-client';
 
@@ -40,13 +39,13 @@ function CharacterSheetSkeleton() {
   return (
     <div className="container mx-auto space-y-6 py-8">
       <div className="flex items-center justify-between">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-8 w-24" />
+        <div className="skeleton-wave h-8 w-48 rounded-lg" />
+        <div className="skeleton-wave h-8 w-24 rounded-lg" />
       </div>
-      <Skeleton className="h-12 w-full" />
+      <div className="skeleton-wave h-12 w-full rounded-lg" />
       <div className="grid gap-4 md:grid-cols-2">
-        <Skeleton className="h-64 w-full" />
-        <Skeleton className="h-64 w-full" />
+        <div className="skeleton-wave h-64 w-full rounded-xl" />
+        <div className="skeleton-wave h-64 w-full rounded-xl" />
       </div>
     </div>
   );

@@ -171,11 +171,18 @@ function initDamageRoll(adversary: AdversaryTracker): DamageRollResult | null {
 
 // ============== Style Constants ==============
 
-const TIER_COLORS: Record<string, string> = {
-  '1': 'bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30',
-  '2': 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30',
-  '3': 'bg-orange-500/20 text-orange-700 dark:text-orange-400 border-orange-500/30',
-  '4': 'bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30',
+const TIER_BORDER_COLORS: Record<string, string> = {
+  '1': 'border-l-emerald-500',
+  '2': 'border-l-yellow-500',
+  '3': 'border-l-orange-500',
+  '4': 'border-l-red-500',
+};
+
+const TIER_BG_COLORS: Record<string, string> = {
+  '1': 'bg-emerald-500/10',
+  '2': 'bg-yellow-500/10',
+  '3': 'bg-orange-500/10',
+  '4': 'bg-red-500/10',
 };
 
 const ROLE_ICONS: Record<string, string> = {
@@ -221,12 +228,12 @@ function AttackRollDisplay({ result }: { result: AttackRollResult }) {
       <TooltipTrigger asChild>
         <div
           className={cn(
-            'min-w-10 rounded px-1.5 py-0.5 text-center font-mono text-xs font-bold transition-all',
-            result.roll === 20 && 'animate-pulse bg-green-500 text-white',
-            result.roll === 1 && 'animate-pulse bg-red-500 text-white',
+            'flex h-7 min-w-[2.5rem] items-center justify-center rounded-md px-1.5 font-mono text-xs font-bold transition-all',
+            result.roll === 20 && 'bg-green-500 text-white',
+            result.roll === 1 && 'bg-red-500 text-white',
             result.roll !== 20 &&
               result.roll !== 1 &&
-              'bg-primary/20 text-primary'
+              'bg-primary/15 text-primary'
           )}
         >
           {result.total}
@@ -253,7 +260,7 @@ function DamageRollDisplay({ result }: { result: DamageRollResult }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <div className="min-w-10 rounded bg-orange-500/20 px-1.5 py-0.5 text-center font-mono text-xs font-bold text-orange-600 transition-all dark:text-orange-400">
+        <div className="flex h-7 min-w-[2.5rem] items-center justify-center rounded-md bg-orange-500/15 px-1.5 font-mono text-xs font-bold text-orange-600 transition-all dark:text-orange-400">
           {result.total}
         </div>
       </TooltipTrigger>
@@ -276,9 +283,9 @@ function DamageRollDisplay({ result }: { result: DamageRollResult }) {
 // ============== Feature Item Display ==============
 
 const FEATURE_TYPE_STYLES: Record<string, string> = {
-  Passive: 'bg-gray-500/20 text-gray-600 dark:text-gray-400',
-  Action: 'bg-green-500/20 text-green-600 dark:text-green-400',
-  Reaction: 'bg-blue-500/20 text-blue-600 dark:text-blue-400',
+  Passive: 'bg-gray-500/15 text-gray-600 dark:text-gray-400',
+  Action: 'bg-green-500/15 text-green-600 dark:text-green-400',
+  Reaction: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
 };
 
 function FeatureItem({
@@ -308,22 +315,22 @@ function FeatureItem({
       <div className="flex items-center gap-1.5">
         <span
           className={cn(
-            'rounded px-1 text-[10px] font-medium',
+            'rounded px-1 py-0.5 text-[10px] font-semibold tracking-wide uppercase',
             type
               ? FEATURE_TYPE_STYLES[type]
-              : 'bg-purple-500/20 text-purple-600 dark:text-purple-400'
+              : 'bg-purple-500/15 text-purple-600 dark:text-purple-400'
           )}
         >
           {type || 'Feature'}
         </span>
         <span className="font-semibold">{name}</span>
         {fearCost > 0 && (
-          <span className="rounded bg-purple-600/20 px-1 text-[10px] font-medium text-purple-500">
+          <span className="rounded bg-purple-600/15 px-1.5 py-0.5 text-[10px] font-medium text-purple-500">
             💀 {fearCost}
           </span>
         )}
         {isCustom && (
-          <span className="rounded bg-blue-500/20 px-1 text-[10px] font-medium text-blue-600 dark:text-blue-400">
+          <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400">
             Custom
           </span>
         )}
@@ -353,7 +360,10 @@ function StatBadge({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge variant="outline" className={cn('h-5 text-xs', className)}>
+        <Badge
+          variant="outline"
+          className={cn('h-5 gap-0.5 text-xs', className)}
+        >
           {icon}
           {value}
         </Badge>
@@ -400,12 +410,12 @@ function ThresholdsDisplay({
       <TooltipTrigger asChild>
         <div
           className={cn(
-            'text-muted-foreground flex items-center gap-1',
+            'text-muted-foreground flex items-center gap-1 text-xs',
             hasOverride && 'text-blue-600 dark:text-blue-400'
           )}
         >
-          <Shield className="size-3 text-blue-500" />
-          <span>Thresholds:</span>
+          <Shield className="size-3 shrink-0 text-blue-500" />
+          <span className="hidden sm:inline">Thresholds:</span>
           <span className="text-yellow-600 dark:text-yellow-400">
             {isString ? thresholds : formatValue(thresholds.major)}
           </span>
@@ -493,93 +503,111 @@ export const CharacterCard = memo(function CharacterCard({
   return (
     <div
       className={cn(
-        'group relative rounded-lg border border-blue-500/30 bg-blue-500/5 p-3 transition-all',
-        isSelected && 'ring-primary ring-2',
-        isSpotlight && 'shadow-lg ring-2 shadow-amber-400/20 ring-amber-400'
+        'group bg-card relative overflow-hidden rounded-xl border p-3 transition-all duration-200',
+        'hover:border-blue-500/30 hover:shadow-md',
+        'border-l-4 border-l-blue-500',
+        isSelected && 'ring-primary shadow-md ring-2',
+        isSpotlight && 'shadow-lg ring-2 shadow-amber-400/10 ring-amber-400'
       )}
     >
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <button
-          onClick={handleSelectClick}
-          className="min-w-0 flex-1 text-left"
-        >
-          <div className="flex items-center gap-1.5">
-            <span className="text-sm">{isReadOnly ? '👤' : '🧙'}</span>
-            <p className="truncate font-semibold">{character.name}</p>
-            {isReadOnly && (
-              <Badge variant="secondary" className="ml-1 text-[10px]">
-                Live
-              </Badge>
-            )}
-          </div>
-          <div className="mt-0.5 flex items-center gap-1">
-            <StatBadge
-              icon={<Shield className="mr-0.5 size-3" />}
-              value={character.evasion ?? '—'}
-              tooltip="Evasion (Difficulty to hit)"
-            />
-            {character.armorScore !== undefined && character.armorScore > 0 && (
+      {/* Spotlight glow overlay */}
+      {isSpotlight && (
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-400/5 to-transparent" />
+      )}
+
+      <div className="relative">
+        <div className="mb-2.5 flex items-start justify-between gap-2">
+          <button
+            onClick={handleSelectClick}
+            className="min-w-0 flex-1 text-left"
+          >
+            <div className="flex items-center gap-2">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-blue-500/15 text-sm">
+                {isReadOnly ? '👤' : '🧙'}
+              </div>
+              <p className="truncate font-semibold">{character.name}</p>
+              {isReadOnly && (
+                <Badge variant="secondary" className="text-[10px]">
+                  Live
+                </Badge>
+              )}
+              {isSpotlight && (
+                <Badge className="border-amber-400/50 bg-amber-500/15 text-[10px] text-amber-600 dark:text-amber-400">
+                  <Sparkles className="mr-0.5 size-3" />
+                  Spotlight
+                </Badge>
+              )}
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1">
               <StatBadge
-                icon={<Shield className="mr-0.5 size-3" />}
-                value={
-                  character.armorSlots
-                    ? `${character.armorSlots.current}/${character.armorSlots.max}`
-                    : character.armorScore
-                }
-                tooltip="Armor Slots (Current / Max)"
-                className="border-yellow-500/50 text-yellow-600 dark:text-yellow-400"
+                icon={<Shield className="size-3" />}
+                value={character.evasion ?? '—'}
+                tooltip="Evasion (Difficulty to hit)"
               />
-            )}
-            {character.thresholds && (
-              <StatBadge
-                icon={<Crosshair className="mr-0.5 size-3" />}
-                value={
-                  <>
-                    {character.thresholds.major}/{character.thresholds.severe}
-                    {useMassiveThreshold &&
-                      character.thresholds.massive &&
-                      `/${character.thresholds.massive}`}
-                  </>
-                }
-                tooltip={`Thresholds (Major / Severe${useMassiveThreshold ? ' / Massive' : ''})`}
-                className="border-orange-500/50 text-orange-600 dark:text-orange-400"
-              />
-            )}
-            {character.hope && (
-              <StatBadge
-                icon={<Star className="mr-0.5 size-3" />}
-                value={`${character.hope.current}/${character.hope.max}`}
-                tooltip="Hope (Current / Max)"
-                className="border-amber-500/50 text-amber-600 dark:text-amber-400"
-              />
-            )}
-          </div>
-        </button>
-        <CardActions
-          isSpotlight={isSpotlight}
-          onSpotlight={handleSpotlightClick}
-          onRemove={handleRemoveClick}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <StatMini
-          label="HP"
-          value={character.hp.current}
-          max={character.hp.max}
-          colorClass="text-red-600 dark:text-red-400"
-          icon={<Heart className="size-3" />}
-          readOnly={isReadOnly}
-          onChange={handleHpChange}
-        />
-        <StatMini
-          label="Stress"
-          value={character.stress.current}
-          max={character.stress.max}
-          colorClass="text-purple-600 dark:text-purple-400"
-          icon={<Zap className="size-3" />}
-          readOnly={isReadOnly}
-          onChange={handleStressChange}
-        />
+              {character.armorScore !== undefined &&
+                character.armorScore > 0 && (
+                  <StatBadge
+                    icon={<Shield className="size-3" />}
+                    value={
+                      character.armorSlots
+                        ? `${character.armorSlots.current}/${character.armorSlots.max}`
+                        : character.armorScore
+                    }
+                    tooltip="Armor Slots (Current / Max)"
+                    className="border-yellow-500/40 text-yellow-600 dark:text-yellow-400"
+                  />
+                )}
+              {character.thresholds && (
+                <StatBadge
+                  icon={<Crosshair className="size-3" />}
+                  value={
+                    <>
+                      {character.thresholds.major}/{character.thresholds.severe}
+                      {useMassiveThreshold &&
+                        character.thresholds.massive &&
+                        `/${character.thresholds.massive}`}
+                    </>
+                  }
+                  tooltip={`Thresholds (Major / Severe${useMassiveThreshold ? ' / Massive' : ''})`}
+                  className="border-orange-500/40 text-orange-600 dark:text-orange-400"
+                />
+              )}
+              {character.hope && (
+                <StatBadge
+                  icon={<Star className="size-3" />}
+                  value={`${character.hope.current}/${character.hope.max}`}
+                  tooltip="Hope (Current / Max)"
+                  className="border-amber-500/40 text-amber-600 dark:text-amber-400"
+                />
+              )}
+            </div>
+          </button>
+          <CardActions
+            isSpotlight={isSpotlight}
+            onSpotlight={handleSpotlightClick}
+            onRemove={handleRemoveClick}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <StatMini
+            label="HP"
+            value={character.hp.current}
+            max={character.hp.max}
+            colorClass="text-red-600 dark:text-red-400"
+            icon={<Heart className="size-3" />}
+            readOnly={isReadOnly}
+            onChange={handleHpChange}
+          />
+          <StatMini
+            label="Stress"
+            value={character.stress.current}
+            max={character.stress.max}
+            colorClass="text-purple-600 dark:text-purple-400"
+            icon={<Zap className="size-3" />}
+            readOnly={isReadOnly}
+            onChange={handleStressChange}
+          />
+        </div>
       </div>
     </div>
   );
@@ -760,16 +788,28 @@ function AdversaryHeader({
   const isStringThresholds = typeof effectiveThresholds === 'string';
 
   return (
-    <div className="mb-2 flex items-start justify-between gap-2">
+    <div className="mb-2.5 flex items-start justify-between gap-2">
       <button onClick={onSelect} className="min-w-0 flex-1 text-left">
-        <div className="flex items-center gap-1.5">
-          <span className="text-sm" title={source.role}>
+        <div className="flex items-center gap-2">
+          <div
+            className={cn(
+              'flex size-7 shrink-0 items-center justify-center rounded-md text-sm',
+              TIER_BG_COLORS[source.tier] ?? 'bg-muted'
+            )}
+            title={source.role}
+          >
             {ROLE_ICONS[source.role] ?? '⚔️'}
-          </span>
+          </div>
           <p className="truncate font-semibold">{source.name}</p>
+          {isSpotlight && (
+            <Badge className="border-amber-400/50 bg-amber-500/15 text-[10px] text-amber-600 dark:text-amber-400">
+              <Sparkles className="mr-0.5 size-3" />
+              Spotlight
+            </Badge>
+          )}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-1">
-          <Badge variant="outline" className="h-5 text-xs">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+          <Badge variant="outline" className="h-5 gap-0.5 text-xs">
             T{source.tier} {source.role}
           </Badge>
           <Tooltip>
@@ -777,15 +817,15 @@ function AdversaryHeader({
               <Badge
                 variant="outline"
                 className={cn(
-                  'h-5 text-xs',
+                  'h-5 gap-0.5 text-xs',
                   hasDifficultyOverride &&
-                    'bg-blue-500/20 text-blue-600 dark:text-blue-400'
+                    'bg-blue-500/15 text-blue-600 dark:text-blue-400'
                 )}
               >
-                <Crosshair className="mr-0.5 size-3" />
+                <Crosshair className="size-3" />
                 {effectiveDifficulty}
                 {hasDifficultyOverride && (
-                  <span className="ml-0.5 text-[10px]">*</span>
+                  <span className="text-[10px]">*</span>
                 )}
               </Badge>
             </TooltipTrigger>
@@ -799,16 +839,16 @@ function AdversaryHeader({
               <Badge
                 variant="outline"
                 className={cn(
-                  'h-5 border-orange-500/50 text-xs text-orange-600 dark:text-orange-400',
-                  hasThresholdsOverride && 'bg-blue-500/20'
+                  'h-5 gap-0.5 border-orange-500/40 text-xs text-orange-600 dark:text-orange-400',
+                  hasThresholdsOverride && 'bg-blue-500/15'
                 )}
               >
-                <Shield className="mr-0.5 size-3" />
+                <Shield className="size-3" />
                 {isStringThresholds
                   ? effectiveThresholds
                   : `${formatThreshold(effectiveThresholds.major)}/${formatThreshold(effectiveThresholds.severe)}${useMassiveThreshold && effectiveThresholds.massive != null ? `/${formatThreshold(effectiveThresholds.massive)}` : ''}`}
                 {hasThresholdsOverride && (
-                  <span className="ml-0.5 text-[10px]">*</span>
+                  <span className="text-[10px]">*</span>
                 )}
               </Badge>
             </TooltipTrigger>
@@ -840,7 +880,7 @@ function AdversaryStatsRow({
   onChange: (id: string, fn: (a: AdversaryTracker) => AdversaryTracker) => void;
 }) {
   return (
-    <div className="mb-2 grid grid-cols-2 gap-2">
+    <div className="mb-2.5 grid grid-cols-2 gap-2">
       <StatMini
         label="HP"
         value={adversary.hp.current}
@@ -899,7 +939,7 @@ function AdversaryAttackBar({
   attackMod: number;
 }) {
   return (
-    <div className="bg-muted/50 mb-2 space-y-1 rounded-md p-1.5 text-xs">
+    <div className="bg-muted/20 mb-2.5 space-y-1.5 rounded-lg border p-2 text-xs">
       <div className="flex items-center justify-between gap-2">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -914,14 +954,6 @@ function AdversaryAttackBar({
                 {effectiveAttack.name}
               </span>
               {hasAttackOverride && <span className="text-[10px]">*</span>}
-              <span className="shrink-0">·</span>
-              <span className="shrink-0">{effectiveAttack.modifier}</span>
-              <span className="shrink-0">·</span>
-              <span className="shrink-0">{effectiveAttack.range}</span>
-              <span className="shrink-0">·</span>
-              <span className="shrink-0 text-red-600 dark:text-red-400">
-                {effectiveAttack.damage}
-              </span>
             </div>
           </TooltipTrigger>
           <TooltipContent>
@@ -933,7 +965,29 @@ function AdversaryAttackBar({
           </TooltipContent>
         </Tooltip>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="text-muted-foreground hidden sm:inline">
+            {effectiveAttack.modifier}
+          </span>
+          <span className="text-muted-foreground hidden sm:inline">·</span>
+          <span className="text-muted-foreground hidden sm:inline">
+            {effectiveAttack.range}
+          </span>
+          <span className="text-muted-foreground hidden sm:inline">·</span>
+          <span className="shrink-0 font-medium text-red-600 dark:text-red-400">
+            {effectiveAttack.damage}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <ThresholdsDisplay
+          thresholds={effectiveThresholds}
+          hasOverride={hasThresholdsOverride}
+          useMassive={useMassiveThreshold}
+        />
+
+        <div className="flex shrink-0 items-center gap-1">
           {attackRoll && !isRolling && (
             <AttackRollDisplay result={attackRoll} />
           )}
@@ -942,7 +996,7 @@ function AdversaryAttackBar({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 w-6 p-0"
+                className="hover:bg-primary/10 h-7 w-7 p-0"
                 onClick={rollAttackAction}
                 disabled={isRolling}
               >
@@ -968,7 +1022,7 @@ function AdversaryAttackBar({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 w-6 p-0"
+                className="h-7 w-7 p-0 hover:bg-orange-500/10"
                 onClick={rollDamageAction}
                 disabled={isDamageRolling}
               >
@@ -986,11 +1040,6 @@ function AdversaryAttackBar({
           </Tooltip>
         </div>
       </div>
-      <ThresholdsDisplay
-        thresholds={effectiveThresholds}
-        hasOverride={hasThresholdsOverride}
-        useMassive={useMassiveThreshold}
-      />
     </div>
   );
 }
@@ -1008,7 +1057,7 @@ function AdversaryFeaturesTooltip({
       <TooltipTrigger asChild>
         <div
           className={cn(
-            'mb-2 cursor-help rounded-md border border-purple-500/20 bg-purple-500/10 p-1.5 text-xs',
+            'mb-2 cursor-help rounded-lg border border-purple-500/15 bg-purple-500/5 p-2 text-xs',
             hasOverride && 'border-blue-500/30'
           )}
         >
@@ -1018,8 +1067,8 @@ function AdversaryFeaturesTooltip({
             {hasOverride && (
               <span className="text-[10px] text-blue-400">*</span>
             )}
-            <span className="text-muted-foreground ml-1">
-              · hover for details
+            <span className="text-muted-foreground ml-1 text-[10px]">
+              hover for details
             </span>
           </div>
         </div>
@@ -1061,11 +1110,11 @@ function AdversaryActionFooter({
       <div className="mt-2 flex items-center">
         <Button
           size="sm"
-          variant={hasActedThisRound ? 'secondary' : 'outline'}
+          variant={hasActedThisRound ? 'default' : 'outline'}
           className={cn(
-            'h-7 gap-1.5 text-xs',
+            'h-7 gap-1.5 text-xs transition-all',
             hasActedThisRound &&
-              'border-green-500/50 bg-green-500/20 text-green-700 dark:text-green-400'
+              'border-green-500/50 bg-green-500/15 text-green-700 hover:bg-green-500/25 hover:text-green-800 dark:text-green-400'
           )}
           onClick={onToggleActed}
         >
@@ -1154,56 +1203,76 @@ export const AdversaryCard = memo(function AdversaryCard({
     [adversary.id, onChange]
   );
 
+  const tierBorder = TIER_BORDER_COLORS[source.tier] ?? 'border-l-gray-500';
+
   return (
     <div
       className={cn(
-        'group relative rounded-lg border p-3 transition-all',
-        TIER_COLORS[source.tier] ?? 'border-border',
-        isSelected && 'ring-primary ring-2',
-        isSpotlight && 'shadow-lg ring-2 shadow-amber-400/20 ring-amber-400',
-        adversary.hasActedThisRound && 'opacity-50'
+        'group bg-card relative overflow-hidden rounded-xl border p-3 transition-all duration-200',
+        'hover:shadow-md',
+        'border-l-4',
+        tierBorder,
+        isSelected && 'ring-primary shadow-md ring-2',
+        isSpotlight && 'shadow-lg ring-2 shadow-amber-400/10 ring-amber-400',
+        adversary.hasActedThisRound && 'opacity-60 grayscale-[0.3]'
       )}
     >
-      <AdversaryHeader
-        source={source}
-        isSpotlight={isSpotlight}
-        effectiveDifficulty={effectiveDifficulty}
-        hasDifficultyOverride={hasDifficultyOverride}
-        effectiveThresholds={effectiveThresholds}
-        hasThresholdsOverride={hasThresholdsOverride}
-        useMassiveThreshold={useMassiveThreshold}
-        onSelect={handleSelectClick}
-        onSpotlight={handleSpotlightClick}
-        onRemove={handleRemoveClick}
-        onEdit={onEdit ? handleEditClick : undefined}
-      />
-      <AdversaryStatsRow adversary={adversary} onChange={onChange} />
-      <AdversaryAttackBar
-        effectiveAttack={effectiveAttack}
-        hasAttackOverride={hasAttackOverride}
-        hasThresholdsOverride={hasThresholdsOverride}
-        effectiveThresholds={effectiveThresholds}
-        useMassiveThreshold={useMassiveThreshold}
-        attackRoll={rollState.attackRoll}
-        damageRoll={rollState.damageRoll}
-        isRolling={rollState.isRolling}
-        isDamageRolling={rollState.isDamageRolling}
-        rollAttackAction={rollState.rollAttackAction}
-        rollDamageAction={rollState.rollDamageAction}
-        attackMod={rollState.attackMod}
-      />
-      <AdversaryFeaturesTooltip
-        features={effectiveFeatures}
-        hasOverride={hasFeaturesOverride}
-      />
-      <AdversaryActionFooter
-        countdown={countdown}
-        countdownEnabled={adversary.countdownEnabled ?? false}
-        hasActedThisRound={adversary.hasActedThisRound ?? false}
-        onCountdownChange={handleCountdownChange}
-        onCountdownEnabledChange={handleCountdownEnabledChange}
-        onToggleActed={handleToggleActed}
-      />
+      {/* Spotlight glow overlay */}
+      {isSpotlight && (
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-400/5 to-transparent" />
+      )}
+
+      {/* Acted overlay checkmark */}
+      {adversary.hasActedThisRound && (
+        <div className="pointer-events-none absolute top-3 right-3">
+          <div className="flex size-8 items-center justify-center rounded-full bg-green-500/20">
+            <Check className="size-5 text-green-500" />
+          </div>
+        </div>
+      )}
+
+      <div className="relative">
+        <AdversaryHeader
+          source={source}
+          isSpotlight={isSpotlight}
+          effectiveDifficulty={effectiveDifficulty}
+          hasDifficultyOverride={hasDifficultyOverride}
+          effectiveThresholds={effectiveThresholds}
+          hasThresholdsOverride={hasThresholdsOverride}
+          useMassiveThreshold={useMassiveThreshold}
+          onSelect={handleSelectClick}
+          onSpotlight={handleSpotlightClick}
+          onRemove={handleRemoveClick}
+          onEdit={onEdit ? handleEditClick : undefined}
+        />
+        <AdversaryStatsRow adversary={adversary} onChange={onChange} />
+        <AdversaryAttackBar
+          effectiveAttack={effectiveAttack}
+          hasAttackOverride={hasAttackOverride}
+          hasThresholdsOverride={hasThresholdsOverride}
+          effectiveThresholds={effectiveThresholds}
+          useMassiveThreshold={useMassiveThreshold}
+          attackRoll={rollState.attackRoll}
+          damageRoll={rollState.damageRoll}
+          isRolling={rollState.isRolling}
+          isDamageRolling={rollState.isDamageRolling}
+          rollAttackAction={rollState.rollAttackAction}
+          rollDamageAction={rollState.rollDamageAction}
+          attackMod={rollState.attackMod}
+        />
+        <AdversaryFeaturesTooltip
+          features={effectiveFeatures}
+          hasOverride={hasFeaturesOverride}
+        />
+        <AdversaryActionFooter
+          countdown={countdown}
+          countdownEnabled={adversary.countdownEnabled ?? false}
+          hasActedThisRound={adversary.hasActedThisRound ?? false}
+          onCountdownChange={handleCountdownChange}
+          onCountdownEnabledChange={handleCountdownEnabledChange}
+          onToggleActed={handleToggleActed}
+        />
+      </div>
     </div>
   );
 });
@@ -1248,74 +1317,90 @@ export const EnvironmentCard = memo(function EnvironmentCard({
   return (
     <div
       className={cn(
-        'group relative rounded-lg border p-3 transition-all',
-        TIER_COLORS[source.tier] ?? 'border-border',
-        isSelected && 'ring-primary ring-2',
-        isSpotlight && 'shadow-lg ring-2 shadow-amber-400/20 ring-amber-400'
+        'group bg-card relative overflow-hidden rounded-xl border p-3 transition-all duration-200',
+        'hover:shadow-md',
+        'border-l-4 border-l-emerald-500',
+        isSelected && 'ring-primary shadow-md ring-2',
+        isSpotlight && 'shadow-lg ring-2 shadow-amber-400/10 ring-amber-400'
       )}
     >
-      {/* Header */}
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <button onClick={onSelect} className="min-w-0 flex-1 text-left">
-          <div className="flex items-center gap-1.5">
-            <span className="text-sm" title={source.type}>
-              {TYPE_ICONS[source.type] ?? <TreePine className="size-3" />}
-            </span>
-            <p className="truncate font-semibold">{source.name}</p>
-          </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-1">
-            <Badge variant="outline" className="h-5 text-xs">
-              T{source.tier}
-            </Badge>
-            <Badge variant="outline" className="h-5 text-xs">
-              <MapPin className="mr-0.5 size-3" />
-              {source.type}
-            </Badge>
-          </div>
-        </button>
-        <CardActions
-          isSpotlight={isSpotlight}
-          onSpotlight={onSpotlight}
-          onRemove={onRemove}
-          onEdit={onEdit}
-        />
-      </div>
+      {/* Spotlight glow overlay */}
+      {isSpotlight && (
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-400/5 to-transparent" />
+      )}
 
-      {/* Features & Impulses Summary */}
-      <div className="bg-muted/50 mb-2 space-y-1 rounded-md p-1.5 text-xs">
-        <div className="text-muted-foreground flex items-center gap-1">
-          <Zap className="size-3 text-purple-500" />
-          <span className="text-foreground font-medium">
-            {activeFeatures}/{environment.features.length}
-          </span>
-          <span>features active</span>
-        </div>
-        {source.impulses && source.impulses.length > 0 && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="text-muted-foreground flex items-center gap-1 truncate">
-                <Sparkles className="size-3 shrink-0 text-amber-500" />
-                <span className="truncate">
-                  {source.impulses.slice(0, 2).join(', ')}
-                </span>
-                {source.impulses.length > 2 && (
-                  <span>+{source.impulses.length - 2}</span>
+      <div className="relative">
+        {/* Header */}
+        <div className="mb-2.5 flex items-start justify-between gap-2">
+          <button onClick={onSelect} className="min-w-0 flex-1 text-left">
+            <div className="flex items-center gap-2">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-sm">
+                {TYPE_ICONS[source.type] ?? (
+                  <TreePine className="size-4 text-emerald-600 dark:text-emerald-400" />
                 )}
               </div>
-            </TooltipTrigger>
-            <TooltipContent>
-              Impulses: {source.impulses.join(', ')}
-            </TooltipContent>
-          </Tooltip>
-        )}
-      </div>
+              <p className="truncate font-semibold">{source.name}</p>
+              {isSpotlight && (
+                <Badge className="border-amber-400/50 bg-amber-500/15 text-[10px] text-amber-600 dark:text-amber-400">
+                  <Sparkles className="mr-0.5 size-3" />
+                  Spotlight
+                </Badge>
+              )}
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1">
+              <Badge variant="outline" className="h-5 text-xs">
+                T{source.tier}
+              </Badge>
+              <Badge variant="outline" className="h-5 gap-0.5 text-xs">
+                <MapPin className="size-3" />
+                {source.type}
+              </Badge>
+            </div>
+          </button>
+          <CardActions
+            isSpotlight={isSpotlight}
+            onSpotlight={onSpotlight}
+            onRemove={onRemove}
+            onEdit={onEdit}
+          />
+        </div>
 
-      <CountdownControl
-        value={countdown}
-        enabled={environment.countdownEnabled ?? false}
-        onChange={handleCountdownChange}
-        onEnabledChange={handleCountdownEnabledChange}
-      />
+        {/* Features & Impulses Summary */}
+        <div className="bg-muted/20 mb-2.5 space-y-1 rounded-lg border p-2 text-xs">
+          <div className="text-muted-foreground flex items-center gap-1.5">
+            <Zap className="size-3 shrink-0 text-purple-500" />
+            <span className="text-foreground font-medium">
+              {activeFeatures}/{environment.features.length}
+            </span>
+            <span>features active</span>
+          </div>
+          {source.impulses && source.impulses.length > 0 && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="text-muted-foreground flex items-center gap-1.5 truncate">
+                  <Sparkles className="size-3 shrink-0 text-amber-500" />
+                  <span className="truncate">
+                    {source.impulses.slice(0, 2).join(', ')}
+                  </span>
+                  {source.impulses.length > 2 && (
+                    <span>+{source.impulses.length - 2}</span>
+                  )}
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>
+                Impulses: {source.impulses.join(', ')}
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </div>
+
+        <CountdownControl
+          value={countdown}
+          enabled={environment.countdownEnabled ?? false}
+          onChange={handleCountdownChange}
+          onEnabledChange={handleCountdownEnabledChange}
+        />
+      </div>
     </div>
   );
 });
@@ -1332,42 +1417,40 @@ function CardActions({
   onEdit?: () => void;
 }) {
   return (
-    <div className="flex gap-1">
-      {isSpotlight && (
-        <Badge variant="secondary" className="text-xs">
-          ★
-        </Badge>
-      )}
+    <div className="flex items-center gap-0.5">
       <Button
         size="icon"
         variant="ghost"
-        className={cn('size-6', isSpotlight && 'text-amber-500')}
+        className={cn(
+          'size-7 hover:bg-amber-500/10',
+          isSpotlight && 'text-amber-500'
+        )}
         onClick={onSpotlight}
         title="Set spotlight"
         aria-label="Set spotlight"
       >
-        <Sparkles className="size-3" />
+        <Sparkles className="size-3.5" />
       </Button>
       {onEdit && (
         <Button
           size="icon"
           variant="ghost"
-          className="size-6"
+          className="hover:bg-muted size-7"
           onClick={onEdit}
           title="Edit"
           aria-label="Edit"
         >
-          <Pencil className="size-3" />
+          <Pencil className="size-3.5" />
         </Button>
       )}
       <Button
         size="icon"
         variant="ghost"
-        className="text-destructive size-6"
+        className="hover:bg-destructive/10 hover:text-destructive size-7"
         onClick={onRemove}
         aria-label="Remove"
       >
-        <X className="size-3" />
+        <X className="size-3.5" />
       </Button>
     </div>
   );

@@ -48,6 +48,7 @@ import {
   getContentTypeLabel,
   getVisibilityLabel,
 } from '@/lib/schemas/homebrew';
+import { cn } from '@/lib/utils';
 
 // =====================================================================================
 // Constants
@@ -172,7 +173,7 @@ export function CardActionsMenu({
             <Button
               variant="ghost"
               size="icon"
-              className="opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+              className="hover:bg-muted size-8 opacity-100 transition-all sm:opacity-0 sm:group-hover:opacity-100"
             >
               <MoreVertical className="size-4" />
             </Button>
@@ -182,7 +183,7 @@ export function CardActionsMenu({
           <p>More actions for this homebrew</p>
         </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-56" sideOffset={4}>
         {onView && (
           <DropdownMenuItem onClick={onView}>
             <Eye className="mr-2 size-4" />
@@ -299,27 +300,31 @@ export function CardBadges({
   const TypeIcon = config.icon as React.ComponentType<{ className?: string }>;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       <Badge
         variant="secondary"
-        className={`gap-1 ${config.bgColor} ${config.color}`}
+        className={`gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${config.bgColor} ${config.color}`}
       >
         <TypeIcon className="size-3" />
         {getContentTypeLabel(contentType)}
       </Badge>
-      <Badge variant="outline" className="gap-1">
+      <Badge variant="outline" className="gap-1 rounded-md px-2 py-0.5 text-xs">
         <VisibilityIcon visibility={visibility} />
         {getVisibilityLabel(visibility)}
       </Badge>
 
-      {tags?.slice(0, 2).map(tag => (
-        <Badge key={tag} variant="outline" className="text-xs">
+      {tags?.slice(0, 3).map(tag => (
+        <Badge
+          key={tag}
+          variant="outline"
+          className="rounded-md px-2 py-0.5 text-[11px] font-normal"
+        >
           {tag}
         </Badge>
       ))}
-      {tags && tags.length > 2 && (
-        <span className="text-muted-foreground text-xs">
-          +{tags.length - 2} more
+      {tags && tags.length > 3 && (
+        <span className="text-muted-foreground text-[11px]">
+          +{tags.length - 3}
         </span>
       )}
     </div>
@@ -352,55 +357,62 @@ export function CardStats({
   onToggleStar,
 }: CardStatsProps) {
   return (
-    <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-4 text-xs">
-      <div className="flex items-center gap-2">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={onToggleStar}
-              disabled={!canInteract || !onToggleStar}
-              aria-pressed={isStarred}
-            >
-              <Star
-                className={
-                  isStarred
-                    ? 'size-4 fill-amber-500 text-amber-500'
-                    : 'text-muted-foreground size-4'
-                }
-              />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="max-w-xs">
-            <p className="font-medium">
-              {isStarred ? 'Remove from Quicklist' : 'Add to Quicklist'}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {isStarred
-                ? 'Remove this homebrew from your quicklist for fast access.'
-                : 'Star this homebrew to add it to your quicklist for fast access during play.'}
-            </p>
-          </TooltipContent>
-        </Tooltip>
-        <span className="text-xs font-medium">{starCount}</span>
-      </div>
+    <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-3 text-xs">
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className="flex cursor-default items-center gap-1">
-            <MessageSquare className="size-3" /> {commentCount}
-          </span>
+          <button
+            type="button"
+            onClick={onToggleStar}
+            disabled={!canInteract || !onToggleStar}
+            aria-pressed={isStarred}
+            className="flex items-center gap-1 rounded-full bg-amber-500/5 px-2 py-1 transition-colors hover:bg-amber-500/10 disabled:opacity-50"
+          >
+            <Star
+              className={cn(
+                'size-3.5 transition-colors',
+                isStarred
+                  ? 'fill-amber-500 text-amber-500'
+                  : 'text-muted-foreground'
+              )}
+            />
+            <span
+              className={cn(
+                'text-xs font-medium',
+                isStarred && 'text-amber-600'
+              )}
+            >
+              {starCount}
+            </span>
+          </button>
         </TooltipTrigger>
-        <TooltipContent side="bottom">
-          <p>Comments and feedback from the community</p>
+        <TooltipContent side="bottom" className="max-w-xs">
+          <p className="font-medium">
+            {isStarred ? 'Remove from Quicklist' : 'Add to Quicklist'}
+          </p>
+          <p className="text-muted-foreground text-xs">
+            {isStarred
+              ? 'Remove this homebrew from your quicklist for fast access.'
+              : 'Star this homebrew to add it to your quicklist for fast access during play.'}
+          </p>
         </TooltipContent>
       </Tooltip>
+
+      {commentCount > 0 && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="bg-muted/50 flex items-center gap-1 rounded-full px-2 py-1">
+              <MessageSquare className="size-3" /> {commentCount}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p>Comments and feedback from the community</p>
+          </TooltipContent>
+        </Tooltip>
+      )}
       {viewCount !== undefined && viewCount > 0 && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="flex cursor-default items-center gap-1">
+            <span className="bg-muted/50 flex items-center gap-1 rounded-full px-2 py-1">
               <Eye className="size-3" /> {viewCount}
             </span>
           </TooltipTrigger>
@@ -412,7 +424,7 @@ export function CardStats({
       {forkCount !== undefined && forkCount > 0 && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="flex cursor-default items-center gap-1">
+            <span className="bg-muted/50 flex items-center gap-1 rounded-full px-2 py-1">
               <GitFork className="size-3" /> {forkCount}
             </span>
           </TooltipTrigger>
@@ -424,9 +436,8 @@ export function CardStats({
       {campaignLinksCount !== undefined && campaignLinksCount > 0 && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="flex cursor-default items-center gap-1">
-              <Link2 className="size-3" /> {campaignLinksCount} campaign
-              {campaignLinksCount > 1 ? 's' : ''}
+            <span className="bg-muted/50 flex items-center gap-1 rounded-full px-2 py-1">
+              <Link2 className="size-3" /> {campaignLinksCount}
             </span>
           </TooltipTrigger>
           <TooltipContent side="bottom">

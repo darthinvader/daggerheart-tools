@@ -1,7 +1,9 @@
 // Main Soundboard Panel — manages track library, playback, presets, and embedded players.
 
 import {
+  ListMusic,
   Music,
+  Pause,
   Search,
   StopCircle,
   Volume2,
@@ -35,6 +37,7 @@ import type {
   SoundboardTrack,
   TrackCategory,
 } from '@/lib/schemas/soundboard';
+import { cn } from '@/lib/utils';
 import AddTrackDialog from './add-track-dialog';
 import EmbedPlayer from './embed-player';
 import { formatTime } from './format-time';
@@ -366,13 +369,15 @@ export default function SoundboardPanel() {
 
     if (tracks.length === 0) {
       return (
-        <div className="flex flex-col items-center gap-3 py-12 text-center">
-          <Music className="text-muted-foreground size-12" />
-          <div>
-            <p className="font-medium">No tracks yet</p>
-            <p className="text-muted-foreground text-sm">
+        <div className="flex flex-col items-center gap-4 py-16 text-center">
+          <div className="bg-primary/5 ring-primary/10 flex size-20 items-center justify-center rounded-2xl ring-1">
+            <ListMusic className="text-primary/60 size-10" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-lg font-semibold">No tracks yet</p>
+            <p className="text-muted-foreground max-w-sm text-sm leading-relaxed">
               Add YouTube links, SoundCloud tracks, or direct audio URLs to
-              build your soundboard.
+              build your session soundboard.
             </p>
           </div>
           <AddTrackDialog onAdd={handleAddTrack} />
@@ -381,9 +386,22 @@ export default function SoundboardPanel() {
     }
 
     return (
-      <p className="text-muted-foreground py-6 text-center text-sm">
-        No tracks match your search.
-      </p>
+      <div className="flex flex-col items-center gap-3 py-12 text-center">
+        <Search className="text-muted-foreground size-8" />
+        <p className="text-muted-foreground text-sm">
+          No tracks match your search.
+        </p>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setSearchQuery('');
+            setFilter('all');
+          }}
+        >
+          Clear filters
+        </Button>
+      </div>
     );
   };
 
@@ -403,7 +421,7 @@ export default function SoundboardPanel() {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="bg-card flex flex-wrap items-center gap-3 rounded-xl border p-3 shadow-sm">
         {/* Master volume */}
         <div className="flex items-center gap-2">
           <Tooltip>
@@ -412,7 +430,7 @@ export default function SoundboardPanel() {
                 onClick={() =>
                   player.setMasterVolume(player.masterVolume > 0 ? 0 : 1)
                 }
-                className="text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors"
                 aria-label="Toggle master mute"
               >
                 {player.masterVolume > 0 ? (
@@ -430,13 +448,15 @@ export default function SoundboardPanel() {
             max={1}
             step={0.05}
             onValueChange={v => player.setMasterVolume(v[0])}
-            className="w-24"
+            className="w-28"
             aria-label="Master volume"
           />
-          <span className="text-muted-foreground w-8 text-xs">
+          <span className="text-muted-foreground w-9 text-xs tabular-nums">
             {Math.round(player.masterVolume * 100)}%
           </span>
         </div>
+
+        <div className="bg-border h-6 w-px" />
 
         {/* Stop all */}
         {player.playingCount > 0 && (
@@ -445,8 +465,9 @@ export default function SoundboardPanel() {
             variant="destructive"
             onClick={handleStopAll}
             aria-label="Stop all tracks"
+            className="gap-1.5 rounded-lg"
           >
-            <StopCircle className="mr-1 size-4" />
+            <StopCircle className="size-4" />
             Stop All
           </Button>
         )}
@@ -467,44 +488,63 @@ export default function SoundboardPanel() {
       {/* Search + category filter */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative max-w-xs flex-1">
-          <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+          <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
             placeholder="Search tracks…"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="pl-8"
+            className="pr-8 pl-9"
             aria-label="Search tracks"
           />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 size-4 -translate-y-1/2"
+              aria-label="Clear search"
+            >
+              ×
+            </button>
+          )}
         </div>
-        <div className="flex gap-1">
+        <div className="flex gap-1.5">
           {CATEGORY_FILTERS.map(cat => (
-            <Button
+            <button
               key={cat.value}
-              size="sm"
-              variant={filter === cat.value ? 'default' : 'outline'}
               onClick={() => setFilter(cat.value)}
               aria-label={`Filter by ${cat.label}`}
+              className={cn(
+                'flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-all',
+                filter === cat.value
+                  ? 'bg-primary text-primary-foreground border-transparent'
+                  : 'border-border bg-background hover:bg-muted'
+              )}
             >
               {cat.icon}
-              <span className="ml-1 hidden sm:inline">{cat.label}</span>
-            </Button>
+              <span className="hidden sm:inline">{cat.label}</span>
+            </button>
           ))}
         </div>
       </div>
 
       {/* Active playing count badge */}
       {(player.playingCount > 0 || embedTracks.size > 0) && (
-        <Badge variant="secondary">
-          🎵 {player.playingCount + embedTracks.size} track
-          {player.playingCount + embedTracks.size !== 1 ? 's' : ''} playing
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge
+            variant="secondary"
+            className="gap-1.5 rounded-lg px-3 py-1 text-xs"
+          >
+            <Pause className="size-3" />
+            {player.playingCount + embedTracks.size} track
+            {player.playingCount + embedTracks.size !== 1 ? 's' : ''} playing
+          </Badge>
+        </div>
       )}
 
       {/* Now-playing mini bar */}
       {player.playingCount > 0 && (
-        <div className="bg-muted/50 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2">
-          <span className="text-muted-foreground text-xs font-medium">
-            Now Playing:
+        <div className="bg-muted/30 flex flex-wrap items-center gap-2 rounded-xl border px-4 py-3">
+          <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+            Now Playing
           </span>
           {tracks
             .filter(t => player.isPlaying(t.id) || player.isPaused(t.id))
@@ -514,11 +554,11 @@ export default function SoundboardPanel() {
                 <Badge
                   key={t.id}
                   variant={player.isPaused(t.id) ? 'outline' : 'default'}
-                  className="gap-1 text-xs"
+                  className="gap-1.5 rounded-md text-xs"
                 >
                   {t.name}
                   {prog.duration > 0 && (
-                    <span className="opacity-70">
+                    <span className="tabular-nums opacity-70">
                       {formatTime(prog.currentTime)}/{formatTime(prog.duration)}
                     </span>
                   )}

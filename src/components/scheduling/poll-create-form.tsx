@@ -1,6 +1,6 @@
 // Form for creating a new scheduling poll with time slots
 
-import { Plus, Trash2, X } from 'lucide-react';
+import { Clock, Plus, Trash2, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -52,9 +52,9 @@ function TimeSlotRow({
   }, [slot.id, onRemove]);
 
   return (
-    <div className="bg-muted/50 flex flex-wrap items-end gap-2 rounded-md border p-3">
-      <div className="min-w-35 flex-1 space-y-1">
-        <Label className="text-xs" htmlFor={`slot-date-${idx}`}>
+    <div className="bg-muted/30 hover:bg-muted/50 flex flex-wrap items-end gap-2 rounded-xl border p-3 transition-colors">
+      <div className="min-w-[140px] flex-1 space-y-1.5">
+        <Label className="text-xs font-medium" htmlFor={`slot-date-${idx}`}>
           Date
         </Label>
         <Input
@@ -63,10 +63,11 @@ function TimeSlotRow({
           value={slot.date}
           onChange={handleFieldChange('date')}
           required
+          className="h-9"
         />
       </div>
-      <div className="min-w-28 space-y-1">
-        <Label className="text-xs" htmlFor={`slot-start-${idx}`}>
+      <div className="min-w-[100px] space-y-1.5">
+        <Label className="text-xs font-medium" htmlFor={`slot-start-${idx}`}>
           Start
         </Label>
         <Input
@@ -75,10 +76,11 @@ function TimeSlotRow({
           value={slot.startTime}
           onChange={handleFieldChange('startTime')}
           required
+          className="h-9"
         />
       </div>
-      <div className="min-w-28 space-y-1">
-        <Label className="text-xs" htmlFor={`slot-end-${idx}`}>
+      <div className="min-w-[100px] space-y-1.5">
+        <Label className="text-xs font-medium" htmlFor={`slot-end-${idx}`}>
           End
         </Label>
         <Input
@@ -87,31 +89,36 @@ function TimeSlotRow({
           value={slot.endTime}
           onChange={handleFieldChange('endTime')}
           required
+          className="h-9"
         />
       </div>
-      <div className="min-w-30 flex-1 space-y-1">
-        <Label className="text-xs" htmlFor={`slot-label-${idx}`}>
-          Label
+      <div className="min-w-[120px] flex-1 space-y-1.5">
+        <Label className="text-xs font-medium" htmlFor={`slot-label-${idx}`}>
+          Label{' '}
+          <span className="text-muted-foreground font-normal">(optional)</span>
         </Label>
         <Input
           id={`slot-label-${idx}`}
           value={slot.label}
           onChange={handleFieldChange('label')}
-          placeholder="optional"
+          placeholder="e.g. Session 5"
+          className="h-9"
         />
       </div>
-      {canRemove && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 shrink-0"
-          onClick={handleRemove}
-          aria-label={`Remove slot ${idx + 1}`}
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </Button>
-      )}
+      <div className="flex items-center gap-1">
+        {canRemove && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground hover:text-destructive h-8 w-8 shrink-0"
+            onClick={handleRemove}
+            aria-label={`Remove slot ${idx + 1}`}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
@@ -233,9 +240,23 @@ export function PollCreateForm({ onSubmit, onCancel }: PollCreateFormProps) {
         />
       </div>
 
-      <div className="space-y-2">
-        <Label>Time Slots</Label>
-        <div className="space-y-3">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <Label className="flex items-center gap-2">
+            <Clock className="text-muted-foreground size-4" />
+            Time Slots
+            <span className="text-muted-foreground text-xs font-normal">
+              ({slots.length})
+            </span>
+          </Label>
+          {slots.length >= 2 && (
+            <span className="text-muted-foreground text-xs">
+              {slots.filter(s => s.date && s.startTime && s.endTime).length}{' '}
+              valid
+            </span>
+          )}
+        </div>
+        <div className="space-y-2">
           {slots.map((slot, idx) => (
             <TimeSlotRow
               key={slot.id}
@@ -253,26 +274,25 @@ export function PollCreateForm({ onSubmit, onCancel }: PollCreateFormProps) {
             variant="outline"
             size="sm"
             onClick={addSlot}
-            className="mt-2 gap-1"
+            className="gap-1.5 rounded-lg"
           >
-            <Plus className="h-3.5 w-3.5" />
-            Add Slot
+            <Plus className="h-4 w-4" />
+            Add Another Slot
           </Button>
         )}
       </div>
 
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={creating}>
+      <div className="flex gap-2 pt-2">
+        <Button type="submit" disabled={creating} className="gap-2">
           {creating ? 'Creating...' : 'Create Poll'}
         </Button>
         <Button
           type="button"
           variant="ghost"
-          size="sm"
           onClick={onCancel}
           className="gap-1"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-4 w-4" />
           Cancel
         </Button>
       </div>

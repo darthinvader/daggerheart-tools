@@ -27,7 +27,7 @@ export function AuthForm({ defaultMode = 'login', onSuccess }: AuthFormProps) {
   const [mode, setMode] = useState<AuthMode>(defaultMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -39,14 +39,19 @@ export function AuthForm({ defaultMode = 'login', onSuccess }: AuthFormProps) {
       e.preventDefault();
       setError(null);
       setMessage(null);
+      setEmailError(null);
 
-      const validationError = validateCredentials(
-        mode,
-        password,
-        confirmPassword
-      );
+      const validationError = validateCredentials(mode, email, password);
       if (validationError) {
-        setError(validationError);
+        // Check if it's an email-specific error
+        if (
+          validationError.includes('email') ||
+          validationError.includes('Email')
+        ) {
+          setEmailError(validationError);
+        } else {
+          setError(validationError);
+        }
         return;
       }
 
@@ -80,7 +85,7 @@ export function AuthForm({ defaultMode = 'login', onSuccess }: AuthFormProps) {
         setLoading(false);
       }
     },
-    [confirmPassword, email, mode, onSuccess, password, signIn, signUp]
+    [email, mode, onSuccess, password, signIn, signUp]
   );
 
   const handleGoogleSignIn = useCallback(async () => {
@@ -108,22 +113,22 @@ export function AuthForm({ defaultMode = 'login', onSuccess }: AuthFormProps) {
     setMode(mode === 'login' ? 'signup' : 'login');
     setError(null);
     setMessage(null);
+    setEmailError(null);
   }, [mode]);
 
   return (
-    <Card className="w-full max-w-md">
+    <Card className="w-full max-w-md border shadow-lg">
       <AuthHeader mode={mode} />
-      <CardContent>
+      <CardContent className="space-y-4">
         <form onSubmit={handleSubmit} className="space-y-4">
           <AuthFields
             mode={mode}
             email={email}
             password={password}
-            confirmPassword={confirmPassword}
             loading={loading}
+            emailError={emailError}
             onEmailChange={setEmail}
             onPasswordChange={setPassword}
-            onConfirmPasswordChange={setConfirmPassword}
           />
           <AuthMessages error={error} message={message} />
           <AuthSubmitButton mode={mode} loading={loading} />

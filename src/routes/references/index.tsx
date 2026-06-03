@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardDescription,
@@ -28,6 +29,7 @@ import {
 } from '@/lib/data/equipment';
 import { GM_MOVES } from '@/lib/data/gm-moves';
 import {
+  ArrowRight,
   Backpack,
   Compass,
   Home,
@@ -38,6 +40,7 @@ import {
   TreePine,
   Users,
 } from '@/lib/icons';
+import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/references/')({
   component: ReferencesIndexPage,
@@ -175,15 +178,24 @@ function ReferencesIndexPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {referenceCategories.map(category => (
           <Link key={category.to} to={category.to} className="group">
-            <Card className="group-hover:border-primary/50 h-full overflow-hidden transition-all hover:shadow-xl">
-              <div className={`h-1.5 bg-gradient-to-r ${category.gradient}`} />
-              <CardHeader>
+            <Card className="group-hover:border-primary/40 relative h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl">
+              <div className={`h-2 bg-gradient-to-r ${category.gradient}`} />
+              <div
+                className={cn(
+                  'pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100',
+                  'from-primary/5 bg-gradient-to-br via-transparent to-transparent'
+                )}
+              />
+              <CardHeader className="relative">
                 <div className="flex items-start gap-4">
                   <div
-                    className={`shrink-0 rounded-xl p-3 ${category.tint} transition-transform group-hover:scale-110`}
+                    className={cn(
+                      'ring-border/50 shrink-0 rounded-xl p-3 shadow-sm ring-1 transition-all duration-300 group-hover:scale-110',
+                      category.tint
+                    )}
                   >
                     <category.icon className="size-6" />
                   </div>
@@ -191,14 +203,23 @@ function ReferencesIndexPage() {
                     <CardTitle className="group-hover:text-primary text-xl transition-colors">
                       {category.title}
                     </CardTitle>
-                    <CardDescription className="mt-1 text-sm leading-relaxed">
+                    <CardDescription className="mt-1 line-clamp-2 text-sm leading-relaxed">
                       {category.description}
                     </CardDescription>
-                    {category.itemCount != null && (
-                      <span className="text-muted-foreground text-xs">
-                        {category.itemCount} items
+                    <div className="mt-3 flex items-center gap-2">
+                      {category.itemCount != null && (
+                        <Badge
+                          variant="secondary"
+                          className="text-xs font-medium"
+                        >
+                          {category.itemCount} items
+                        </Badge>
+                      )}
+                      <span className="text-primary/60 flex items-center gap-1 text-xs font-medium opacity-0 transition-opacity group-hover:opacity-100">
+                        Browse
+                        <ArrowRight className="size-3.5" />
                       </span>
-                    )}
+                    </div>
                   </div>
                 </div>
               </CardHeader>

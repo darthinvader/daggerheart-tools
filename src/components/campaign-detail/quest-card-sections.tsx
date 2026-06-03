@@ -48,6 +48,7 @@ import type {
   QuestNPCInvolvement,
   SessionNote,
 } from '@/lib/schemas/campaign';
+import { EntityAvatar } from './entity-avatar';
 import { DeleteConfirmDialog, type NPCPickerResult } from './entity-card-utils';
 import {
   LocationPickerModal,
@@ -174,21 +175,39 @@ export function QuestCardHeader({
     p => p.value === quest.priority
   );
 
+  const accentColor = typeInfo?.color
+    ? typeInfo.color
+        .split(' ')[0]
+        .replace('bg-', 'border-l-')
+        .replace('/20', '-500')
+    : 'border-l-amber-500';
+
   return (
-    <CardHeader className="bg-muted/30 py-3">
-      <div className="flex items-center justify-between">
+    <CardHeader
+      className={`border-l-4 ${accentColor} bg-muted/20 hover:bg-muted/40 py-3 transition-colors`}
+    >
+      <div className="flex items-center justify-between gap-2">
         <CollapsibleTrigger asChild>
           <Button variant="ghost" className="h-auto flex-1 justify-start p-0">
             <div className="flex items-center gap-3">
-              <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${typeInfo?.color ?? 'bg-gray-500/20'}`}
-              >
-                <Target className={`h-5 w-5 ${priorityInfo?.color ?? ''}`} />
-              </div>
+              <EntityAvatar
+                name={quest.title}
+                colorClass={
+                  typeInfo?.color
+                    ? `${typeInfo.color.replace('text-', 'bg-').replace('500', '100').replace('600', '100')} ${typeInfo.color}`
+                    : 'bg-primary/10 text-primary'
+                }
+                icon={
+                  <Target className={`h-5 w-5 ${priorityInfo?.color ?? ''}`} />
+                }
+              />
               <div className="text-left">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">{quest.title}</span>
-                  <Badge variant="outline" className={statusInfo?.color ?? ''}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold">{quest.title}</span>
+                  <Badge
+                    variant="outline"
+                    className={`text-[10px] font-medium ${statusInfo?.color ?? ''}`}
+                  >
                     {statusInfo?.icon && (
                       <statusInfo.icon className="mr-1 h-3 w-3" />
                     )}
@@ -197,26 +216,30 @@ export function QuestCardHeader({
                   {priorityInfo && priorityInfo.value !== 'medium' && (
                     <Badge
                       variant="outline"
-                      className={`text-xs ${priorityInfo.color}`}
+                      className={`text-[10px] font-medium ${priorityInfo.color}`}
                     >
                       {priorityInfo.label}
                     </Badge>
                   )}
                 </div>
-                <div className="text-muted-foreground text-sm">
-                  {typeInfo?.label ?? 'Quest'}
-                  {totalCount > 0 &&
-                    ` • ${completedCount}/${totalCount} objectives`}
+                <div className="text-muted-foreground mt-1 flex items-center gap-2 text-sm">
+                  <span>{typeInfo?.label ?? 'Quest'}</span>
+                  {totalCount > 0 && (
+                    <span className="flex items-center gap-1.5">
+                      <span>•</span>
+                      <Progress
+                        value={(completedCount / totalCount) * 100}
+                        className="h-1.5 w-16"
+                      />
+                      <span className="text-xs">
+                        {completedCount}/{totalCount}
+                      </span>
+                    </span>
+                  )}
                 </div>
-                {totalCount > 0 && (
-                  <Progress
-                    value={(completedCount / totalCount) * 100}
-                    className="mt-1 h-1.5 w-32"
-                  />
-                )}
               </div>
               <ChevronDown
-                className={`ml-2 h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                className={`text-muted-foreground ml-auto h-4 w-4 flex-shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
               />
             </div>
           </Button>
@@ -228,7 +251,7 @@ export function QuestCardHeader({
                 variant="ghost"
                 size="icon"
                 aria-label="Delete"
-                className="text-destructive hover:bg-destructive/10 h-8 w-8"
+                className="text-destructive hover:bg-destructive/10 h-8 w-8 flex-shrink-0"
                 onClick={e => {
                   e.stopPropagation();
                   onOpenDeleteModal();
@@ -270,11 +293,11 @@ export function QuestBasicInfoSection({
   onPriorityChange,
 }: QuestBasicInfoSectionProps) {
   return (
-    <>
+    <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <Scroll className="h-3 w-3 text-amber-500" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <Scroll className="h-3.5 w-3.5 text-amber-500" />
             Title
           </Label>
           <Input
@@ -285,8 +308,8 @@ export function QuestBasicInfoSection({
           />
         </div>
         <div className="grid grid-cols-3 gap-2">
-          <div className="space-y-2">
-            <Label className="text-xs">Type</Label>
+          <div className="space-y-1.5">
+            <Label className="text-sm font-medium">Type</Label>
             <Select
               value={quest.type}
               onValueChange={v => onTypeChange(v as CampaignQuest['type'])}
@@ -303,8 +326,8 @@ export function QuestBasicInfoSection({
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Status</Label>
+          <div className="space-y-1.5">
+            <Label className="text-sm font-medium">Status</Label>
             <Select
               value={quest.status}
               onValueChange={v => onStatusChange(v as CampaignQuest['status'])}
@@ -326,8 +349,8 @@ export function QuestBasicInfoSection({
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Priority</Label>
+          <div className="space-y-1.5">
+            <Label className="text-sm font-medium">Priority</Label>
             <Select
               value={quest.priority}
               onValueChange={v =>
@@ -349,8 +372,8 @@ export function QuestBasicInfoSection({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label className="text-xs">Description</Label>
+      <div className="space-y-1.5">
+        <Label className="text-sm font-medium">Description</Label>
         <Textarea
           value={quest.description}
           onChange={e => onTextChange('description', e.target.value)}
@@ -359,7 +382,7 @@ export function QuestBasicInfoSection({
           rows={3}
         />
       </div>
-    </>
+    </div>
   );
 }
 

@@ -8,10 +8,13 @@ import {
 import {
   CalendarCheck,
   CalendarPlus,
+  CheckCircle2,
   Clock,
-  Copy,
   ExternalLink,
+  Link2,
+  PauseCircle,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 
@@ -33,6 +36,7 @@ import {
 } from '@/features/scheduling/scheduling-helpers';
 import type { SchedulingVoteInput } from '@/features/scheduling/scheduling-storage';
 import type { SchedulingPoll } from '@/lib/schemas/scheduling';
+import { cn } from '@/lib/utils';
 
 import { useSchedulingState } from './-use-scheduling-state';
 
@@ -168,14 +172,16 @@ interface SchedulingEmptyStateProps {
 function SchedulingEmptyState({ onCreate }: SchedulingEmptyStateProps) {
   return (
     <Card className="border-dashed">
-      <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-        <CalendarCheck className="text-muted-foreground mb-4 h-12 w-12" />
-        <h3 className="mb-2 text-lg font-semibold">No scheduling polls yet</h3>
-        <p className="text-muted-foreground mb-4 max-w-md text-sm">
+      <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="bg-primary/5 mb-4 flex size-16 items-center justify-center rounded-2xl">
+          <CalendarCheck className="text-primary/60 h-8 w-8" />
+        </div>
+        <h3 className="mb-1 text-lg font-semibold">No scheduling polls yet</h3>
+        <p className="text-muted-foreground mb-6 max-w-sm text-sm leading-relaxed">
           Create a poll with time slots, then share the voting link with your
           players so they can mark their availability.
         </p>
-        <Button onClick={onCreate} className="gap-2">
+        <Button onClick={onCreate} className="gap-2" size="lg">
           <CalendarPlus className="h-4 w-4" />
           Create Your First Poll
         </Button>
@@ -252,13 +258,33 @@ interface PollCardProps {
   onDelete: () => Promise<void>;
 }
 
-const STATUS_BADGE: Record<
+const STATUS_CONFIG: Record<
   string,
-  { label: string; variant: 'default' | 'secondary' | 'outline' }
+  {
+    label: string;
+    variant: 'default' | 'secondary' | 'outline' | 'destructive';
+    icon: React.ElementType;
+    color: string;
+  }
 > = {
-  open: { label: 'Open', variant: 'default' },
-  confirmed: { label: 'Confirmed', variant: 'secondary' },
-  archived: { label: 'Archived', variant: 'outline' },
+  open: {
+    label: 'Open',
+    variant: 'default',
+    icon: PauseCircle,
+    color: 'text-blue-500',
+  },
+  confirmed: {
+    label: 'Confirmed',
+    variant: 'secondary',
+    icon: CheckCircle2,
+    color: 'text-green-500',
+  },
+  archived: {
+    label: 'Archived',
+    variant: 'outline',
+    icon: Clock,
+    color: 'text-muted-foreground',
+  },
 };
 
 function PollCard({
@@ -270,57 +296,59 @@ function PollCard({
   onArchive,
   onDelete,
 }: PollCardProps) {
-  const badge = STATUS_BADGE[poll.status] ?? STATUS_BADGE.open;
+  const status = STATUS_CONFIG[poll.status] ?? STATUS_CONFIG.open;
+  const StatusIcon = status.icon;
   const totalVoters = new Set(
     poll.slots.flatMap(s => s.votes.map(v => v.playerId))
   ).size;
 
   const slotSummaries = useMemo(() => computeSlotSummaries(poll), [poll]);
-
   const bestSlots = useMemo(() => computeBestSlots(poll), [poll]);
 
   const confirmedSlot = poll.confirmedSlotId
     ? poll.slots.find(s => s.id === poll.confirmedSlotId)
     : undefined;
 
-  // Dummy vote handler — GM dashboard is read-only for voting.
-  // Voting happens on the public share link page.
   const noopSubmitVotes = useCallback(async (_votes: SchedulingVoteInput[]) => {
     // GM can't vote from dashboard — use the share link
   }, []);
 
   return (
     <Card
-      className={
-        poll.status === 'confirmed'
-          ? 'border-green-200 dark:border-green-800'
-          : undefined
-      }
+      className={cn(
+        'overflow-hidden transition-all',
+        poll.status === 'confirmed' && 'border-green-300 dark:border-green-700'
+      )}
     >
-      <CardHeader className="cursor-pointer" onClick={onToggleExpand}>
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <CalendarCheck className="h-4 w-4 text-blue-500" />
-            {poll.title}
-            <Badge variant={badge.variant} className="text-xs">
-              {badge.label}
-            </Badge>
-          </CardTitle>
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground text-xs">
-              {totalVoters} voter{totalVoters !== 1 ? 's' : ''} ·{' '}
-              {poll.slots.length} slot{poll.slots.length !== 1 ? 's' : ''}
-            </span>
+      <CardHeader className="cursor-pointer pb-3" onClick={onToggleExpand}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-base leading-tight">
+              <StatusIcon className={cn('h-4 w-4', status.color)} />
+              <span className="truncate">{poll.title}</span>
+              <Badge
+                variant={status.variant}
+                className="shrink-0 rounded-md text-[10px]"
+              >
+                {status.label}
+              </Badge>
+            </CardTitle>
+            {poll.description && (
+              <CardDescription className="mt-1 text-sm">
+                {poll.description}
+              </CardDescription>
+            )}
+          </div>
+          <div className="text-muted-foreground flex shrink-0 items-center gap-1">
+            <Users className="h-3.5 w-3.5" />
+            <span className="text-xs font-medium">{totalVoters}</span>
           </div>
         </div>
-        {poll.description && (
-          <CardDescription>{poll.description}</CardDescription>
-        )}
 
         {/* Confirmed slot summary */}
         {confirmedSlot && (
-          <div className="mt-2 flex items-center gap-2 text-sm font-medium">
-            <Clock className="text-muted-foreground h-4 w-4" />
+          <div className="mt-3 flex items-center gap-2 rounded-lg bg-green-50/50 px-3 py-2 text-sm font-medium dark:bg-green-950/20">
+            <Clock className="h-4 w-4 text-green-500" />
             <span>
               {new Date(confirmedSlot.startTime).toLocaleDateString(undefined, {
                 weekday: 'short',
@@ -353,10 +381,10 @@ function PollCard({
               e.stopPropagation();
               onCopyLink();
             }}
-            className="gap-1"
+            className="gap-1.5 rounded-lg"
           >
-            <Copy className="h-3 w-3" />
-            Copy Voting Link
+            <Link2 className="h-3.5 w-3.5" />
+            Copy Link
           </Button>
           <Button
             variant="outline"
@@ -365,10 +393,10 @@ function PollCard({
               e.stopPropagation();
               window.open(`/schedule/${poll.shareCode}`, '_blank');
             }}
-            className="gap-1"
+            className="gap-1.5 rounded-lg"
           >
-            <ExternalLink className="h-3 w-3" />
-            Open Voting Page
+            <ExternalLink className="h-3.5 w-3.5" />
+            Open Vote Page
           </Button>
           {poll.status === 'open' && (
             <Button
@@ -378,7 +406,7 @@ function PollCard({
                 e.stopPropagation();
                 onArchive();
               }}
-              className="gap-1"
+              className="gap-1.5 rounded-lg"
             >
               Archive
             </Button>
@@ -390,16 +418,16 @@ function PollCard({
               e.stopPropagation();
               onDelete();
             }}
-            className="gap-1 text-red-500 hover:text-red-600"
+            className="gap-1.5 text-red-500 hover:bg-red-50 hover:text-red-600"
           >
-            <Trash2 className="h-3 w-3" />
+            <Trash2 className="h-3.5 w-3.5" />
             Delete
           </Button>
         </div>
 
         {/* Expanded view: detailed voting card */}
         {isExpanded && (
-          <div className="mt-4">
+          <div className="bg-muted/20 mt-4 rounded-xl border p-4">
             <PollVotingCard
               poll={poll}
               slotSummaries={slotSummaries}

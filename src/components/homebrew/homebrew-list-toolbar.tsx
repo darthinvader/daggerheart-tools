@@ -5,7 +5,6 @@
  */
 import { Beaker, Grid, List, Plus, Search, SortAsc } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -18,6 +17,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { HomebrewContentType } from '@/lib/schemas/homebrew';
+import { cn } from '@/lib/utils';
 
 import {
   type CategoryFilterConfig,
@@ -57,7 +57,7 @@ export function CategoryTabs({
 }: CategoryTabsProps) {
   return (
     <ScrollArea className="w-full whitespace-nowrap">
-      <div className="flex gap-1 pb-2">
+      <div className="flex gap-1.5 pb-2">
         {CONTENT_TYPES.map(type => {
           const config = CONTENT_TYPE_CONFIG[type];
           const Icon = config.icon;
@@ -65,24 +65,29 @@ export function CategoryTabs({
           const isActive = activeCategory === type;
 
           return (
-            <Button
+            <button
               key={type}
-              variant={isActive ? 'default' : 'outline'}
-              size="sm"
               onClick={() => onCategoryChange(type)}
-              className={`flex shrink-0 items-center gap-1.5 transition-all ${
-                isActive ? 'shadow-sm' : config.bgColor
-              }`}
+              className={cn(
+                'flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-all',
+                isActive
+                  ? 'bg-primary text-primary-foreground border-transparent shadow-sm'
+                  : `border-border bg-background hover:bg-muted ${config.color}`
+              )}
             >
-              <Icon className={`size-4 ${isActive ? '' : config.color}`} />
+              <Icon className={cn('size-4', isActive ? '' : config.color)} />
               <span className="hidden sm:inline">{config.label}</span>
-              <Badge
-                variant={isActive ? 'secondary' : 'outline'}
-                className="ml-1 text-xs"
+              <span
+                className={cn(
+                  'ml-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
+                  isActive
+                    ? 'bg-primary-foreground/20 text-primary-foreground'
+                    : 'bg-muted text-muted-foreground'
+                )}
               >
                 {count}
-              </Badge>
-            </Button>
+              </span>
+            </button>
           );
         })}
       </div>
@@ -129,8 +134,17 @@ export function FilterToolbar({
           value={search}
           onChange={e => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
-          className="pl-9"
+          className="pr-8 pl-9"
         />
+        {search && (
+          <button
+            onClick={() => onSearchChange('')}
+            className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 size-4 -translate-y-1/2"
+            aria-label="Clear search"
+          >
+            ×
+          </button>
+        )}
       </div>
 
       {/* Category-specific filters */}

@@ -2,6 +2,13 @@ import { ArrowDown, ArrowUp, ArrowUpDown, X } from 'lucide-react';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { TableHead } from '@/components/ui/table';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -65,7 +72,7 @@ interface SortControlProps<T extends string = string> {
 }
 
 /**
- * Sorting controls with direction toggle
+ * Sorting controls with direction toggle using shadcn Select
  */
 export function SortControl<T extends string = string>({
   options,
@@ -79,17 +86,18 @@ export function SortControl<T extends string = string>({
       <span className="text-muted-foreground hidden text-sm sm:inline">
         Sort:
       </span>
-      <select
-        value={value}
-        onChange={e => onChange(e.target.value as T)}
-        className="bg-background h-8 rounded-md border px-2 text-sm"
-      >
-        {options.map(opt => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+      <Select value={value} onValueChange={v => onChange(v as T)}>
+        <SelectTrigger className="h-8 w-auto min-w-[120px] text-xs">
+          <SelectValue placeholder="Sort by" />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map(opt => (
+            <SelectItem key={opt.value} value={opt.value}>
+              {opt.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <Button
         variant="outline"
         size="sm"

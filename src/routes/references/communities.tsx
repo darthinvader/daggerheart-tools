@@ -26,6 +26,13 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Sheet,
   SheetContent,
   SheetHeader,
@@ -416,14 +423,18 @@ function CommunitiesHeader({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <Select
               value={sortBy}
-              onChange={e => onSortByChange(e.target.value as CommunitySortKey)}
-              className="bg-background h-8 rounded-md border px-2 text-sm"
+              onValueChange={v => onSortByChange(v as CommunitySortKey)}
             >
-              <option value="name">Name</option>
-              <option value="feature">Feature</option>
-            </select>
+              <SelectTrigger className="h-8 w-auto text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="name">Name</SelectItem>
+                <SelectItem value="feature">Feature</SelectItem>
+              </SelectContent>
+            </Select>
             <Button
               variant="ghost"
               size="icon"

@@ -1,6 +1,6 @@
 // Dialog for adding a new audio track to the soundboard via URL.
 
-import { Plus } from 'lucide-react';
+import { Link2, Music, Plus, Tag } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -138,79 +138,113 @@ export default function AddTrackDialog({ onAdd }: AddTrackDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" aria-label="Add track">
-          <Plus className="mr-1 size-4" />
+        <Button size="sm" className="gap-1.5 rounded-lg" aria-label="Add track">
+          <Plus className="size-4" />
           Add Track
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add Audio Track</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Music className="text-primary size-5" />
+            Add Audio Track
+          </DialogTitle>
           <DialogDescription>
-            Paste a YouTube, SoundCloud, or direct audio URL (MP3, OGG, WAV).
-            CC0 / royalty-free sources recommended.
+            Paste a YouTube, SoundCloud, or direct audio URL. CC0 / royalty-free
+            sources recommended.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
+        <div className="space-y-5 py-2">
           <div className="space-y-2">
-            <Label htmlFor="track-name">Name</Label>
+            <Label htmlFor="track-name" className="text-sm font-medium">
+              Track Name
+            </Label>
             <Input
               id="track-name"
-              placeholder="Tavern Ambience"
+              placeholder="e.g. Tavern Ambience"
               value={name}
               onChange={e => setName(e.target.value)}
               maxLength={200}
+              className="h-10"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="track-url">URL</Label>
+            <Label htmlFor="track-url" className="text-sm font-medium">
+              <span className="flex items-center gap-1.5">
+                <Link2 className="size-3.5" />
+                Audio URL
+              </span>
+            </Label>
             <Input
               id="track-url"
               placeholder="https://youtube.com/watch?v=... or direct .mp3 link"
               value={url}
               onChange={handleUrlChange}
+              className="h-10"
             />
             {urlError && <p className="text-destructive text-xs">{urlError}</p>}
             <UrlHelpText />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="track-category">Category</Label>
-            <Select value={category} onValueChange={handleCategoryChange}>
-              <SelectTrigger id="track-category">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ambient">🌧️ Ambient</SelectItem>
-                <SelectItem value="music">🎵 Music</SelectItem>
-                <SelectItem value="sfx">⚡ SFX</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="track-category" className="text-sm font-medium">
+                Category
+              </Label>
+              <Select value={category} onValueChange={handleCategoryChange}>
+                <SelectTrigger id="track-category" className="h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ambient">Ambient</SelectItem>
+                  <SelectItem value="music">Music</SelectItem>
+                  <SelectItem value="sfx">SFX</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="track-tags" className="text-sm font-medium">
+                <span className="flex items-center gap-1.5">
+                  <Tag className="size-3.5" />
+                  Tags
+                </span>
+              </Label>
+              <Input
+                id="track-tags"
+                placeholder="tavern, rain, forest"
+                value={tags}
+                onChange={e => setTags(e.target.value)}
+                className="h-10"
+              />
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="track-tags">Tags (comma-separated)</Label>
-            <Input
-              id="track-tags"
-              placeholder="tavern, rain, forest"
-              value={tags}
-              onChange={e => setTags(e.target.value)}
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
+          <div className="bg-muted/30 flex items-center gap-3 rounded-lg border px-4 py-3">
             <Switch id="track-loop" checked={loop} onCheckedChange={setLoop} />
-            <Label htmlFor="track-loop">Loop by default</Label>
+            <div className="space-y-0.5">
+              <Label htmlFor="track-loop" className="text-sm font-medium">
+                Loop by default
+              </Label>
+              <p className="text-muted-foreground text-xs">
+                Automatically repeat this track when it finishes playing
+              </p>
+            </div>
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="gap-2">
           <Button variant="ghost" onClick={handleCancel}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={!name.trim() || !url.trim()}>
+          <Button
+            onClick={handleSubmit}
+            disabled={!name.trim() || !url.trim()}
+            className="gap-1.5"
+          >
+            <Plus className="size-4" />
             Add Track
           </Button>
         </DialogFooter>

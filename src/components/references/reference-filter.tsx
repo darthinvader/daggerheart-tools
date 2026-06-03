@@ -70,7 +70,7 @@ function FilterGroupComponent({
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <CollapsibleTrigger className="hover:text-primary hover:bg-muted/50 flex w-full items-center justify-between rounded-md px-2 py-1.5 text-sm font-medium transition-colors">
+      <CollapsibleTrigger className="hover:text-primary hover:bg-muted/50 flex w-full items-center justify-between rounded-md px-2 py-2 text-sm font-semibold transition-colors">
         <span>{group.label}</span>
         <ChevronDown
           className={cn(
@@ -80,25 +80,25 @@ function FilterGroupComponent({
         />
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="space-y-1.5 px-2 pt-1 pb-3">
+        <div className="space-y-0.5 px-2 pt-1 pb-3">
           {group.options.map(option => {
             const isChecked = selectedValues.has(option.value);
             return (
               <Tooltip key={option.value}>
                 <TooltipTrigger asChild>
-                  <label className="hover:text-primary hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-md px-2 py-2.5 text-sm transition-colors">
+                  <label className="hover:text-primary hover:bg-muted/50 flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-sm transition-colors">
                     <Checkbox
                       checked={isChecked}
                       onCheckedChange={checked =>
                         onFilterChange(option.value, checked === true)
                       }
-                      className="size-5"
+                      className="size-4"
                     />
                     <span className="flex-1 truncate">{option.label}</span>
                     {option.count !== undefined && (
                       <Badge
                         variant="secondary"
-                        className="px-1.5 py-0 text-xs"
+                        className="px-1.5 py-0 text-[10px] font-medium"
                       >
                         {option.count}
                       </Badge>
@@ -114,6 +114,62 @@ function FilterGroupComponent({
         </div>
       </CollapsibleContent>
     </Collapsible>
+  );
+}
+
+function ActiveFilterChips({
+  filterGroups,
+  filterState,
+  onFilterChange,
+  onClearFilters,
+}: {
+  filterGroups: FilterGroup[];
+  filterState: FilterState;
+  onFilterChange: (groupId: string, value: string) => void;
+  onClearFilters: () => void;
+}) {
+  const chips: Array<{ groupId: string; value: string; label: string }> = [];
+
+  for (const group of filterGroups) {
+    const selected = filterState.filters[group.id] ?? new Set();
+    for (const value of selected) {
+      const option = group.options.find(o => o.value === value);
+      if (option) {
+        chips.push({ groupId: group.id, value, label: option.label });
+      }
+    }
+  }
+
+  if (chips.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 pt-3">
+      <span className="text-muted-foreground text-xs font-medium">Active:</span>
+      {chips.map(chip => (
+        <Badge
+          key={`${chip.groupId}-${chip.value}`}
+          variant="outline"
+          className="gap-1 pr-1.5 text-xs"
+        >
+          {chip.label}
+          <button
+            onClick={() => onFilterChange(chip.groupId, chip.value)}
+            className="hover:bg-muted rounded-full p-0.5 transition-colors"
+            aria-label={`Remove ${chip.label} filter`}
+          >
+            <X className="size-3" />
+          </button>
+        </Badge>
+      ))}
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onClearFilters}
+        className="h-auto px-2 py-1 text-xs"
+      >
+        Clear all
+      </Button>
+    </div>
   );
 }
 
@@ -167,7 +223,7 @@ function FilterContent({
       )}
 
       {/* Results count and clear */}
-      <div className="bg-muted/30 flex shrink-0 items-center justify-between border-b px-3 py-2 text-sm">
+      <div className="bg-muted/30 flex shrink-0 items-center justify-between border-b px-3 py-2.5 text-sm">
         <span className="text-muted-foreground text-xs">
           {resultCount === totalCount ? (
             <>{totalCount} items</>
@@ -195,6 +251,18 @@ function FilterContent({
             </TooltipContent>
           </Tooltip>
         )}
+      </div>
+
+      {/* Active filter chips */}
+      <div className="shrink-0 border-b px-3 pb-3">
+        <ActiveFilterChips
+          filterGroups={filterGroups}
+          filterState={filterState}
+          onFilterChange={(groupId, value) =>
+            onFilterChange(groupId, value, false)
+          }
+          onClearFilters={onClearFilters}
+        />
       </div>
 
       {/* Filter groups - scrollable */}

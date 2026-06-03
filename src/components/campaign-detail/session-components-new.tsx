@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -28,7 +29,6 @@ import type {
   SessionNote,
   SessionNPCInvolvement,
 } from '@/lib/schemas/campaign';
-
 import {
   useEntityCardState,
   useModalState,
@@ -192,39 +192,56 @@ export function EditableSessions({
         </Alert>
       )}
 
-      <div className="flex gap-2">
-        <Button onClick={handleAddSession} className="flex-1">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Button onClick={handleAddSession} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           Add Session {nextSessionNumber}
         </Button>
-      </div>
-
-      <div className="relative">
-        <Input
-          value={searchQuery}
-          onChange={event => setSearchQuery(event.target.value)}
-          placeholder="Search..."
-          className="pl-10"
-        />
-        <Scroll className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+        <div className="relative flex-1">
+          <Input
+            value={searchQuery}
+            onChange={event => setSearchQuery(event.target.value)}
+            placeholder="Search sessions..."
+            className="pr-8 pl-9"
+          />
+          <Scroll className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 h-4 w-4 -translate-y-1/2"
+            >
+              ×
+            </button>
+          )}
+        </div>
       </div>
 
       {filteredSessions.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="py-12 text-center">
-            <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-              <Scroll className="text-muted-foreground h-6 w-6" />
-            </div>
-            <h3 className="mb-2 font-medium">No sessions recorded yet</h3>
-            <p className="text-muted-foreground mx-auto mb-4 max-w-sm text-sm">
-              Record what happens each session — key events, NPC interactions,
-              quest progress, and memorable moments. Great session notes make it
-              easy to pick up where you left off.
-            </p>
-            <Button onClick={handleAddSession} variant="outline">
-              <Plus className="mr-2 h-4 w-4" />
-              Add First Session
-            </Button>
+          <CardContent className="py-12">
+            <EmptyState
+              icon={Scroll}
+              title={
+                sessions.length === 0
+                  ? 'No sessions recorded yet'
+                  : 'No sessions found'
+              }
+              description={
+                sessions.length === 0
+                  ? 'Record what happens each session — key events, NPC interactions, quest progress, and memorable moments.'
+                  : "Try adjusting your search to find what you're looking for."
+              }
+              action={{
+                label:
+                  sessions.length === 0 ? 'Add First Session' : 'Clear Search',
+                onClick:
+                  sessions.length === 0
+                    ? handleAddSession
+                    : () => setSearchQuery(''),
+                variant: 'outline',
+              }}
+            />
           </CardContent>
         </Card>
       ) : (
@@ -466,7 +483,7 @@ function SessionCard({
 
   return (
     <>
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden transition-shadow hover:shadow-md">
         <Collapsible open={isExpanded} onOpenChange={onToggle}>
           <SessionCardHeader
             session={localSession}

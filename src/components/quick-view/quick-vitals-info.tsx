@@ -42,6 +42,7 @@ interface VitalBarProps {
   onChange?: (value: number) => void;
   barColorClass: string;
   textColorClass: string;
+  trackColorClass?: string;
 }
 
 function VitalBar({
@@ -52,14 +53,22 @@ function VitalBar({
   onChange,
   barColorClass,
   textColorClass,
+  trackColorClass = 'bg-muted',
 }: VitalBarProps) {
   const percent = max > 0 ? Math.min((current / max) * 100, 100) : 0;
+  const isLow = percent <= 25 && current > 0;
 
   return (
     <div className="quick-vital-bar">
       <div className="quick-vital-bar-header">
         <div className="quick-vital-bar-label">
-          <Icon className={cn('size-3.5', textColorClass)} />
+          <Icon
+            className={cn(
+              'size-3.5 transition-colors',
+              isLow && 'animate-pulse',
+              textColorClass
+            )}
+          />
           <span className="text-[11px] font-semibold tracking-wide uppercase">
             {label}
           </span>
@@ -81,9 +90,13 @@ function VitalBar({
           <span className="text-muted-foreground text-[10px]">/ {max}</span>
         </div>
       </div>
-      <div className="quick-vital-bar-track">
+      <div className={cn('quick-vital-bar-track', trackColorClass)}>
         <div
-          className={cn('quick-vital-bar-fill', barColorClass)}
+          className={cn(
+            'quick-vital-bar-fill transition-all duration-500',
+            barColorClass,
+            isLow && 'animate-pulse'
+          )}
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -101,9 +114,23 @@ function ScarItem({ scar }: { scar: Scar }) {
 
 function getHpColors(current: number, max: number) {
   const percent = max > 0 ? current / max : 1;
-  if (percent <= 0.25) return { bar: 'bg-red-500', text: 'text-red-500' };
-  if (percent <= 0.5) return { bar: 'bg-yellow-500', text: 'text-yellow-500' };
-  return { bar: 'bg-emerald-500', text: 'text-emerald-500' };
+  if (percent <= 0.25)
+    return {
+      bar: 'bg-red-500',
+      text: 'text-red-500',
+      track: 'bg-red-500/15',
+    };
+  if (percent <= 0.5)
+    return {
+      bar: 'bg-yellow-500',
+      text: 'text-yellow-500',
+      track: 'bg-yellow-500/15',
+    };
+  return {
+    bar: 'bg-emerald-500',
+    text: 'text-emerald-500',
+    track: 'bg-emerald-500/15',
+  };
 }
 
 interface CompanionHopeToggleProps {
@@ -122,16 +149,21 @@ function CompanionHopeToggle({
       type="button"
       onClick={onToggle}
       className={cn(
-        'mt-1.5 flex items-center gap-1 self-end text-[11px] transition-colors',
+        'mt-1.5 flex items-center gap-1.5 self-end rounded-lg px-2 py-1 text-[11px] transition-colors',
         filled
-          ? 'text-emerald-500'
-          : 'text-muted-foreground hover:text-emerald-500'
+          ? 'bg-emerald-500/10 text-emerald-600'
+          : 'text-muted-foreground hover:bg-muted hover:text-emerald-600'
       )}
       disabled={disabled}
     >
       <PawPrint className="size-3" />
       <span className="flex items-center gap-0.5">
-        Companion Hope: {filled ? <Check className="size-3" /> : <span>○</span>}
+        Companion Hope:{' '}
+        {filled ? (
+          <Check className="size-3" />
+        ) : (
+          <span className="opacity-50">○</span>
+        )}
       </span>
     </button>
   );
@@ -231,6 +263,7 @@ export function QuickVitalsInfo({
       onChange: onResourcesChange ? handleHpChange : undefined,
       barColorClass: hpColors.bar,
       textColorClass: hpColors.text,
+      trackColorClass: hpColors.track,
     },
     {
       label: 'Armor',
@@ -240,6 +273,7 @@ export function QuickVitalsInfo({
       onChange: onResourcesChange ? handleArmorChange : undefined,
       barColorClass: 'bg-blue-500',
       textColorClass: 'text-blue-400',
+      trackColorClass: 'bg-blue-500/15',
     },
     {
       label: 'Stress',
@@ -249,6 +283,7 @@ export function QuickVitalsInfo({
       onChange: onResourcesChange ? handleStressChange : undefined,
       barColorClass: 'bg-purple-500',
       textColorClass: 'text-purple-400',
+      trackColorClass: 'bg-purple-500/15',
     },
     {
       label: 'Hope',
@@ -258,6 +293,7 @@ export function QuickVitalsInfo({
       onChange: onHopeChange ? handleHopeChange : undefined,
       barColorClass: 'bg-amber-500',
       textColorClass: 'text-amber-400',
+      trackColorClass: 'bg-amber-500/15',
     },
   ];
 

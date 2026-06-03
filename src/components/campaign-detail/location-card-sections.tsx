@@ -41,7 +41,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { CampaignLocation } from '@/lib/schemas/campaign';
-
+import { EntityAvatar } from './entity-avatar';
 import { EntityBadgeList, RemovableBadge } from './entity-modals';
 import { TagInputSection } from './entity-tag-input';
 import { LOCATION_TYPE_OPTIONS } from './location-components-new';
@@ -67,25 +67,37 @@ export function LocationCardHeader({
   TypeIcon,
   typeColor,
 }: LocationCardHeaderProps) {
+  const accentColor = typeColor
+    ? typeColor.split(' ')[0].replace('bg-', 'border-l-').replace('/20', '-500')
+    : 'border-l-gray-400';
+
   return (
-    <CardHeader className="bg-muted/30 py-3">
-      <div className="flex items-center justify-between">
+    <CardHeader
+      className={`border-l-4 ${accentColor} bg-muted/20 hover:bg-muted/40 py-3 transition-colors`}
+    >
+      <div className="flex items-center justify-between gap-2">
         <CollapsibleTrigger asChild>
           <Button variant="ghost" className="h-auto flex-1 justify-start p-0">
             <div className="flex items-center gap-3">
-              <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${typeColor}`}
-              >
-                <TypeIcon className="h-5 w-5" />
-              </div>
+              <EntityAvatar
+                name={location.name}
+                colorClass={`${typeColor.replace('text-', 'bg-').replace('500', '100').replace('600', '100')} ${typeColor}`}
+                icon={<TypeIcon className="h-5 w-5" />}
+              />
               <div className="text-left">
-                <div className="font-medium">{location.name}</div>
-                <div className="text-muted-foreground text-sm capitalize">
-                  {location.type}
+                <div className="font-semibold">{location.name}</div>
+                <div className="text-muted-foreground mt-0.5 flex items-center gap-2 text-sm">
+                  <span className="capitalize">{location.type}</span>
+                  {(location.npcIds?.length ?? 0) > 0 && (
+                    <span>• {location.npcIds?.length} NPCs</span>
+                  )}
+                  {(location.questIds?.length ?? 0) > 0 && (
+                    <span>• {location.questIds?.length} quests</span>
+                  )}
                 </div>
               </div>
               <ChevronDown
-                className={`ml-2 h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                className={`text-muted-foreground ml-auto h-4 w-4 flex-shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
               />
             </div>
           </Button>
@@ -97,7 +109,7 @@ export function LocationCardHeader({
                 variant="ghost"
                 size="icon"
                 aria-label="Delete"
-                className="text-destructive hover:bg-destructive/10 h-8 w-8"
+                className="text-destructive hover:bg-destructive/10 h-8 w-8 flex-shrink-0"
                 onClick={e => {
                   e.stopPropagation();
                   onDeleteClick();
@@ -132,11 +144,11 @@ export function LocationBasicInfoSection({
   onTypeChange,
 }: LocationBasicInfoSectionProps) {
   return (
-    <>
+    <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2 text-xs">
-            <Map className="h-3 w-3 text-emerald-500" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-sm font-medium">
+            <Map className="h-3.5 w-3.5 text-emerald-500" />
             Name
           </Label>
           <Input
@@ -146,8 +158,8 @@ export function LocationBasicInfoSection({
             placeholder="Location name..."
           />
         </div>
-        <div className="space-y-2">
-          <Label className="text-xs">Type</Label>
+        <div className="space-y-1.5">
+          <Label className="text-sm font-medium">Type</Label>
           <Select
             value={location.type}
             onValueChange={value =>
@@ -171,8 +183,8 @@ export function LocationBasicInfoSection({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label className="text-xs">Description</Label>
+      <div className="space-y-1.5">
+        <Label className="text-sm font-medium">Description</Label>
         <Textarea
           value={location.description}
           onChange={e => onTextChange('description', e.target.value)}
@@ -181,7 +193,7 @@ export function LocationBasicInfoSection({
           rows={3}
         />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -201,10 +213,10 @@ export function LocationStateHistorySection({
   onBlur,
 }: LocationStateHistorySectionProps) {
   return (
-    <>
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Wind className="h-3 w-3 text-teal-500" />
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Wind className="h-3.5 w-3.5 text-teal-500" />
           Atmosphere
         </Label>
         <Input
@@ -215,9 +227,9 @@ export function LocationStateHistorySection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Sparkles className="h-3 w-3 text-blue-500" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Sparkles className="h-3.5 w-3.5 text-blue-500" />
           Current State
         </Label>
         <Textarea
@@ -229,9 +241,9 @@ export function LocationStateHistorySection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <History className="h-3 w-3 text-amber-500" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <History className="h-3.5 w-3.5 text-amber-500" />
           History & Lore
         </Label>
         <Textarea
@@ -243,9 +255,9 @@ export function LocationStateHistorySection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Key className="h-3 w-3 text-amber-600" />
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5 text-sm font-medium">
+          <Key className="h-3.5 w-3.5 text-amber-600" />
           Secrets (GM Only)
         </Label>
         <Textarea
@@ -256,7 +268,7 @@ export function LocationStateHistorySection({
           rows={2}
         />
       </div>
-    </>
+    </div>
   );
 }
 

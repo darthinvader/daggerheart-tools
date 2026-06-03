@@ -28,7 +28,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -41,6 +40,7 @@ import type {
   HomebrewContent,
   HomebrewContentType,
 } from '@/lib/schemas/homebrew';
+import { cn } from '@/lib/utils';
 
 import { CONTENT_TYPE_CONFIG } from './index';
 
@@ -59,69 +59,106 @@ interface TabCountsProps {
 }
 
 export function HomebrewTabsList({ counts }: { counts: TabCountsProps }) {
+  type TabConfig = {
+    value: string;
+    icon: typeof Package;
+    label: string;
+    count: number | null;
+    color: string;
+    hideZero?: boolean;
+    danger?: boolean;
+  };
+
+  const tabs: TabConfig[] = [
+    { value: 'all', icon: Package, label: 'All', count: counts.all, color: '' },
+    {
+      value: 'public',
+      icon: Globe,
+      label: 'Public',
+      count: counts.public,
+      color: 'text-green-500',
+    },
+    {
+      value: 'private',
+      icon: Lock,
+      label: 'Private',
+      count: counts.private,
+      color: 'text-amber-500',
+    },
+    {
+      value: 'quicklist',
+      icon: Star,
+      label: 'Quicklist',
+      count: counts.starred,
+      color: 'text-amber-500',
+      hideZero: true,
+    },
+    {
+      value: 'campaign',
+      icon: Users,
+      label: 'Linked',
+      count: counts.linked,
+      color: 'text-purple-500',
+      hideZero: true,
+    },
+    {
+      value: 'collections',
+      icon: Folder,
+      label: 'Collections',
+      count: counts.collections,
+      color: 'text-blue-500',
+      hideZero: true,
+    },
+    {
+      value: 'recycle-bin',
+      icon: Trash2,
+      label: 'Recycle Bin',
+      count: counts.deleted,
+      color: 'text-red-500',
+      hideZero: true,
+      danger: true,
+    },
+    {
+      value: 'official',
+      icon: BookOpen,
+      label: 'Official',
+      count: null,
+      color: 'text-indigo-500',
+    },
+  ];
+
   return (
-    <TabsList>
-      <TabsTrigger value="all" className="gap-2">
-        <Package className="size-4" />
-        <span className="hidden sm:inline">All</span>
-        <Badge className="ml-1 hidden bg-zinc-200 text-zinc-700 lg:inline-flex dark:bg-zinc-700 dark:text-zinc-200">
-          {counts.all}
-        </Badge>
-      </TabsTrigger>
-      <TabsTrigger value="public" className="gap-2">
-        <Globe className="size-4 text-green-500" />
-        <span className="hidden sm:inline">Public</span>
-        <Badge className="ml-1 hidden bg-zinc-200 text-zinc-700 lg:inline-flex dark:bg-zinc-700 dark:text-zinc-200">
-          {counts.public}
-        </Badge>
-      </TabsTrigger>
-      <TabsTrigger value="private" className="gap-2">
-        <Lock className="size-4 text-amber-500" />
-        <span className="hidden sm:inline">Private</span>
-        <Badge className="ml-1 hidden bg-zinc-200 text-zinc-700 lg:inline-flex dark:bg-zinc-700 dark:text-zinc-200">
-          {counts.private}
-        </Badge>
-      </TabsTrigger>
-      <TabsTrigger value="quicklist" className="gap-2">
-        <Star className="size-4 text-amber-500" />
-        <span className="hidden sm:inline">Quicklist</span>
-        {counts.starred > 0 && (
-          <Badge className="ml-1 hidden bg-zinc-200 text-zinc-700 lg:inline-flex dark:bg-zinc-700 dark:text-zinc-200">
-            {counts.starred}
-          </Badge>
-        )}
-      </TabsTrigger>
-      <TabsTrigger value="campaign" className="gap-2">
-        <Users className="size-4 text-purple-500" />
-        <span className="hidden sm:inline">Linked</span>
-        {counts.linked > 0 && (
-          <Badge className="ml-1 hidden bg-zinc-200 text-zinc-700 lg:inline-flex dark:bg-zinc-700 dark:text-zinc-200">
-            {counts.linked}
-          </Badge>
-        )}
-      </TabsTrigger>
-      <TabsTrigger value="collections" className="gap-2">
-        <Folder className="size-4 text-blue-500" />
-        <span className="hidden sm:inline">Collections</span>
-        {counts.collections > 0 && (
-          <Badge className="ml-1 hidden bg-zinc-200 text-zinc-700 lg:inline-flex dark:bg-zinc-700 dark:text-zinc-200">
-            {counts.collections}
-          </Badge>
-        )}
-      </TabsTrigger>
-      <TabsTrigger value="recycle-bin" className="gap-2">
-        <Trash2 className="size-4 text-red-500" />
-        <span className="hidden sm:inline">Recycle Bin</span>
-        {counts.deleted > 0 && (
-          <Badge className="ml-1 hidden bg-red-100 text-red-700 lg:inline-flex dark:bg-red-900 dark:text-red-200">
-            {counts.deleted}
-          </Badge>
-        )}
-      </TabsTrigger>
-      <TabsTrigger value="official" className="gap-2">
-        <BookOpen className="size-4 text-indigo-500" />
-        <span className="hidden sm:inline">Official</span>
-      </TabsTrigger>
+    <TabsList className="h-auto flex-wrap gap-1 bg-transparent p-0">
+      {tabs.map(tab => {
+        const Icon = tab.icon;
+        const showCount =
+          tab.count !== null && (!tab.hideZero || tab.count > 0);
+        return (
+          <TabsTrigger
+            key={tab.value}
+            value={tab.value}
+            className={cn(
+              'data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-1.5 rounded-lg border px-3 py-2 text-sm data-[state=active]:border-transparent data-[state=active]:shadow-sm',
+              'border-border bg-background'
+            )}
+          >
+            <Icon className={cn('size-4', tab.color)} />
+            <span className="hidden sm:inline">{tab.label}</span>
+            {showCount && (
+              <span
+                className={cn(
+                  'ml-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
+                  tab.danger
+                    ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
+                    : 'bg-muted text-muted-foreground'
+                )}
+              >
+                {tab.count}
+              </span>
+            )}
+          </TabsTrigger>
+        );
+      })}
     </TabsList>
   );
 }

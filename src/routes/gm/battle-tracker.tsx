@@ -155,6 +155,8 @@ function BattleTrackerPage() {
         rosterActions={rosterActions}
         onEditAdversary={setEditingAdversary}
         onSpendFear={handleSpendFear}
+        onAddCharacterClick={handleOpenAddCharacter}
+        onAddAdversaryClick={handleOpenAddAdversary}
         DetailSidebarComponent={DetailSidebar}
       />
 

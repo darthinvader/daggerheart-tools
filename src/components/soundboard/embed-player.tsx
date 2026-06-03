@@ -1,7 +1,7 @@
 // Embedded player for YouTube and SoundCloud tracks.
 // These sources can't use HTML5 Audio directly — they need iframe embeds.
 
-import { X } from 'lucide-react';
+import { Music, X } from 'lucide-react';
 import { useMemo } from 'react';
 import {
   soundcloudEmbedUrl,
@@ -49,13 +49,19 @@ export default function EmbedPlayer({
 
   return (
     <div
-      className={cn('relative overflow-hidden rounded-lg border', className)}
+      className={cn(
+        'relative overflow-hidden rounded-xl border shadow-sm',
+        className
+      )}
     >
-      <div className="bg-muted flex items-center justify-between px-3 py-1.5">
-        <span className="truncate text-xs font-medium">{trackName}</span>
+      <div className="bg-muted/80 flex items-center justify-between px-4 py-2 backdrop-blur-sm">
+        <div className="flex min-w-0 items-center gap-2">
+          <Music className="text-muted-foreground size-3.5 shrink-0" />
+          <span className="truncate text-xs font-semibold">{trackName}</span>
+        </div>
         <button
           onClick={onClose}
-          className="text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-6 shrink-0 items-center justify-center rounded-md transition-colors"
           aria-label={`Close ${trackName} player`}
         >
           <X className="size-3.5" />
@@ -66,10 +72,8 @@ export default function EmbedPlayer({
         title={trackName}
         allow="autoplay *; encrypted-media *; fullscreen *"
         allowFullScreen={false}
-        className={cn('w-full border-0', isYoutube ? 'aspect-video' : 'h-20')}
+        className={cn('w-full border-0', isYoutube ? 'aspect-video' : 'h-24')}
         referrerPolicy="no-referrer-when-downgrade"
-        // allow-same-origin and allow-popups removed for security —
-        // YouTube/SoundCloud embeds work without them
         sandbox="allow-scripts allow-presentation allow-forms"
       />
     </div>

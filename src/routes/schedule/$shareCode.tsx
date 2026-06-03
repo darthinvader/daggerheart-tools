@@ -11,7 +11,7 @@ import {
   Clock,
   HelpCircle,
   Save,
-  Star,
+  Trophy,
   X,
 } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
@@ -25,12 +25,10 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Progress } from '@/components/ui/progress';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import {
   Tooltip,
@@ -54,6 +52,7 @@ import type {
   PollVoteValue,
   SchedulingPoll,
 } from '@/lib/schemas/scheduling';
+import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/schedule/$shareCode')({
   component: ScheduleVotePage,
@@ -131,10 +130,10 @@ function PageContainer({
 function LoadingState() {
   return (
     <PageContainer>
-      <div className="bg-muted mb-4 h-8 w-64 animate-pulse rounded" />
+      <div className="bg-muted mb-6 h-10 w-72 animate-pulse rounded-xl" />
       <div className="space-y-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-muted h-20 animate-pulse rounded-lg" />
+          <div key={i} className="bg-muted h-24 animate-pulse rounded-xl" />
         ))}
       </div>
     </PageContainer>
@@ -144,10 +143,13 @@ function LoadingState() {
 function NotFoundState() {
   return (
     <PageContainer className="text-center">
-      <CalendarCheck className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
+      <div className="bg-muted mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl">
+        <CalendarCheck className="text-muted-foreground h-10 w-10" />
+      </div>
       <h1 className="mb-2 text-2xl font-bold">Poll Not Found</h1>
-      <p className="text-muted-foreground">
-        This scheduling poll doesn&apos;t exist or has been deleted.
+      <p className="text-muted-foreground mx-auto max-w-sm leading-relaxed">
+        This scheduling poll doesn&apos;t exist or has been deleted. Check the
+        link with your GM.
       </p>
     </PageContainer>
   );
@@ -156,12 +158,14 @@ function NotFoundState() {
 function LoginRequiredState({ title }: { title: string }) {
   return (
     <PageContainer className="text-center">
-      <CalendarCheck className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
+      <div className="bg-primary/5 mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl">
+        <CalendarCheck className="text-primary/60 h-10 w-10" />
+      </div>
       <h1 className="mb-2 text-2xl font-bold">{title}</h1>
-      <p className="text-muted-foreground mb-4">
+      <p className="text-muted-foreground mb-6">
         Please log in to vote on this scheduling poll.
       </p>
-      <Button asChild>
+      <Button asChild size="lg" className="gap-2 rounded-lg">
         <a href="/login">Log In</a>
       </Button>
     </PageContainer>
@@ -172,15 +176,15 @@ function ConfirmedState({ poll }: { poll: SchedulingPoll }) {
   const confirmedSlot = poll.slots.find(s => s.id === poll.confirmedSlotId);
   return (
     <PageContainer>
-      <Card className="border-green-200 dark:border-green-800">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Card className="overflow-hidden border-green-300 shadow-md dark:border-green-700">
+        <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 px-6 py-5">
+          <CardTitle className="flex items-center gap-2 text-lg">
             <CalendarCheck className="h-5 w-5 text-green-500" />
             Session Confirmed!
           </CardTitle>
-          <CardDescription>{poll.title}</CardDescription>
-        </CardHeader>
-        <CardContent>
+          <CardDescription className="mt-1">{poll.title}</CardDescription>
+        </div>
+        <CardContent className="pt-5">
           {confirmedSlot && <ConfirmedSlotDetails slot={confirmedSlot} />}
         </CardContent>
       </Card>
@@ -218,9 +222,11 @@ function ConfirmedSlotDetails({ slot }: { slot: PollSlot }) {
 function ArchivedState({ title }: { title: string }) {
   return (
     <PageContainer className="text-center">
-      <CalendarCheck className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
+      <div className="bg-muted mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl">
+        <CalendarCheck className="text-muted-foreground h-10 w-10" />
+      </div>
       <h1 className="mb-2 text-2xl font-bold">{title}</h1>
-      <p className="text-muted-foreground">
+      <p className="text-muted-foreground mx-auto max-w-sm leading-relaxed">
         This poll has been closed. No more votes are being accepted.
       </p>
     </PageContainer>
@@ -233,9 +239,9 @@ function ArchivedState({ title }: { title: string }) {
 
 function SlotTimeHeader({ slot, isBest }: { slot: PollSlot; isBest: boolean }) {
   return (
-    <div className="mb-3 flex items-center gap-2">
+    <div className="mb-3 flex flex-wrap items-center gap-2">
       <Clock className="text-muted-foreground h-4 w-4" />
-      <span className="text-sm font-medium">
+      <span className="text-sm font-semibold">
         {new Date(slot.startTime).toLocaleDateString(undefined, {
           weekday: 'short',
           month: 'short',
@@ -254,7 +260,7 @@ function SlotTimeHeader({ slot, isBest }: { slot: PollSlot; isBest: boolean }) {
         })}
       </span>
       {slot.label && (
-        <Badge variant="secondary" className="text-xs">
+        <Badge variant="secondary" className="rounded-md text-[11px]">
           {slot.label}
         </Badge>
       )}
@@ -262,7 +268,10 @@ function SlotTimeHeader({ slot, isBest }: { slot: PollSlot; isBest: boolean }) {
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger>
-              <Star className="h-4 w-4 text-amber-500" />
+              <span className="flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-600">
+                <Trophy className="h-3 w-3" />
+                Best
+              </span>
             </TooltipTrigger>
             <TooltipContent>Best slot so far</TooltipContent>
           </Tooltip>
@@ -304,30 +313,6 @@ function VoteButtons({
   );
 }
 
-function SlotSummaryBar({ summary }: { summary: SlotSummary }) {
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-muted-foreground">
-          {summary.available} available · {summary.maybe} maybe ·{' '}
-          {summary.unavailable} unavailable
-        </span>
-        {summary.meetsQuorum && (
-          <Badge variant="secondary" className="text-xs text-green-600">
-            Meets quorum
-          </Badge>
-        )}
-      </div>
-      {summary.total > 0 && (
-        <Progress
-          value={(summary.available / Math.max(summary.total, 1)) * 100}
-          className="h-1.5"
-        />
-      )}
-    </div>
-  );
-}
-
 function VoteBadge({ vote }: { vote: PollVote }) {
   const colorClass = VOTE_BADGE_STYLES[vote.value];
   const icon = VOTE_BADGE_ICONS[vote.value];
@@ -361,15 +346,45 @@ function VoteSlotCard({
   onVote: (slotId: string, value: PollVoteValue) => void;
 }) {
   const { slot } = summary;
-  const bestHighlight = isBest
-    ? 'border-green-300 bg-green-50/50 dark:border-green-700 dark:bg-green-950/20'
-    : '';
+  const totalVotes = summary.available + summary.maybe + summary.unavailable;
+  const availabilityPct =
+    totalVotes > 0 ? Math.round((summary.available / totalVotes) * 100) : 0;
 
   return (
-    <div className={`rounded-lg border p-4 ${bestHighlight}`}>
+    <div
+      className={cn(
+        'rounded-xl border p-4 transition-all',
+        isBest
+          ? 'border-green-300 bg-green-50/60 shadow-sm dark:border-green-700 dark:bg-green-950/20'
+          : 'bg-card',
+        currentVote && !isBest && 'border-primary/30'
+      )}
+    >
       <SlotTimeHeader slot={slot} isBest={isBest} />
       <VoteButtons slotId={slot.id} currentVote={currentVote} onVote={onVote} />
-      <SlotSummaryBar summary={summary} />
+
+      {/* Availability bar */}
+      <div className="mb-2 space-y-1">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="text-muted-foreground">
+            {summary.available} available · {summary.maybe} maybe ·{' '}
+            {summary.unavailable} unavailable
+          </span>
+          {summary.meetsQuorum && (
+            <span className="font-medium text-green-600">Quorum met</span>
+          )}
+        </div>
+        <div className="bg-muted h-2 overflow-hidden rounded-full">
+          <div
+            className={cn(
+              'h-full rounded-full transition-all',
+              isBest ? 'bg-green-500' : 'bg-primary'
+            )}
+            style={{ width: `${availabilityPct}%` }}
+          />
+        </div>
+      </div>
+
       <ExistingVotesList votes={slot.votes} />
     </div>
   );
@@ -402,43 +417,59 @@ function VotingInterface({
   submitting: boolean;
   hasLocalChanges: boolean;
 }) {
+  const votedCount = stagedVotes.size;
+
   return (
     <div className="container mx-auto max-w-2xl px-4 py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Card className="overflow-hidden border-0 shadow-lg">
+        <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 px-6 py-5">
+          <CardTitle className="flex items-center gap-2 text-lg">
             <CalendarCheck className="h-5 w-5 text-blue-500" />
             {poll.title}
           </CardTitle>
           {poll.description && (
-            <CardDescription>{poll.description}</CardDescription>
+            <CardDescription className="mt-1 text-sm">
+              {poll.description}
+            </CardDescription>
           )}
-        </CardHeader>
-        <CardContent className="space-y-6">
+        </div>
+        <CardContent className="space-y-6 pt-5">
           {/* Player name input */}
           <div className="space-y-2">
-            <Label htmlFor="player-name">Your Name</Label>
+            <Label htmlFor="player-name" className="text-sm font-medium">
+              Your Name
+            </Label>
             <Input
               id="player-name"
               value={playerName}
               onChange={e => onPlayerNameChange(e.target.value)}
               placeholder="Enter your name"
               required
+              className="h-10"
             />
           </div>
 
           {/* Time slots */}
           <div className="space-y-3">
-            <Label>When can you play?</Label>
-            {slotSummaries.map(summary => (
-              <VoteSlotCard
-                key={summary.slot.id}
-                summary={summary}
-                isBest={bestSlotIds.has(summary.slot.id)}
-                currentVote={stagedVotes.get(summary.slot.id)}
-                onVote={onVote}
-              />
-            ))}
+            <div className="flex items-center justify-between">
+              <Label className="text-sm font-medium">When can you play?</Label>
+              {votedCount > 0 && (
+                <span className="text-muted-foreground text-xs">
+                  {votedCount} of {slotSummaries.length} slots voted
+                </span>
+              )}
+            </div>
+            <div className="space-y-3">
+              {slotSummaries.map(summary => (
+                <VoteSlotCard
+                  key={summary.slot.id}
+                  summary={summary}
+                  isBest={bestSlotIds.has(summary.slot.id)}
+                  currentVote={stagedVotes.get(summary.slot.id)}
+                  onVote={onVote}
+                />
+              ))}
+            </div>
           </div>
 
           {/* Submit */}
@@ -446,9 +477,12 @@ function VotingInterface({
             onClick={onSubmit}
             disabled={submitting || !hasLocalChanges || !playerName.trim()}
             className="w-full gap-2"
+            size="lg"
           >
             <Save className="h-4 w-4" />
-            {submitting ? 'Submitting...' : 'Submit Availability'}
+            {submitting
+              ? 'Submitting...'
+              : `Submit Availability (${votedCount} slot${votedCount !== 1 ? 's' : ''})`}
           </Button>
         </CardContent>
       </Card>

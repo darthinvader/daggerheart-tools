@@ -1,7 +1,10 @@
+import { Heart, Shield, User, Zap } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -30,14 +33,25 @@ export function AddCharacterDialog({
 }: AddCharacterDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add Character</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <User className="size-5 text-blue-500" />
+            Add Character
+          </DialogTitle>
+          <DialogDescription>
+            Add a player character to the battle roster
+          </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
+
+        <div className="space-y-5 py-2">
+          {/* Name */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium">Name</Label>
+            <Label htmlFor="char-name" className="text-sm font-medium">
+              Character Name
+            </Label>
             <Input
+              id="char-name"
               value={characterDraft.name}
               onChange={event =>
                 onDraftChange({
@@ -45,13 +59,23 @@ export function AddCharacterDialog({
                   name: event.target.value,
                 })
               }
-              placeholder="Character name"
+              placeholder="Enter character name"
+              className="h-10"
             />
           </div>
+
+          {/* Stats Grid */}
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Evasion</Label>
+              <Label
+                htmlFor="char-evasion"
+                className="flex items-center gap-1.5 text-sm font-medium"
+              >
+                <Shield className="size-3.5 text-blue-500" />
+                Evasion
+              </Label>
               <Input
+                id="char-evasion"
                 type="number"
                 value={characterDraft.evasion}
                 onChange={event =>
@@ -60,11 +84,23 @@ export function AddCharacterDialog({
                     evasion: event.target.value,
                   })
                 }
+                className="h-10"
+                placeholder="10"
               />
+              <p className="text-muted-foreground text-[10px]">
+                Difficulty to hit
+              </p>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium">HP Max</Label>
+              <Label
+                htmlFor="char-hp"
+                className="flex items-center gap-1.5 text-sm font-medium"
+              >
+                <Heart className="size-3.5 text-red-500" />
+                HP Max
+              </Label>
               <Input
+                id="char-hp"
                 type="number"
                 value={characterDraft.hpMax}
                 onChange={event =>
@@ -73,11 +109,23 @@ export function AddCharacterDialog({
                     hpMax: event.target.value,
                   })
                 }
+                className="h-10"
+                placeholder="20"
               />
+              <p className="text-muted-foreground text-[10px]">
+                Maximum hit points
+              </p>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Stress Max</Label>
+              <Label
+                htmlFor="char-stress"
+                className="flex items-center gap-1.5 text-sm font-medium"
+              >
+                <Zap className="size-3.5 text-purple-500" />
+                Stress Max
+              </Label>
               <Input
+                id="char-stress"
                 type="number"
                 value={characterDraft.stressMax}
                 onChange={event =>
@@ -86,15 +134,24 @@ export function AddCharacterDialog({
                     stressMax: event.target.value,
                   })
                 }
+                className="h-10"
+                placeholder="10"
               />
+              <p className="text-muted-foreground text-[10px]">
+                Maximum stress
+              </p>
             </div>
           </div>
         </div>
-        <DialogFooter className="pt-4">
+
+        <DialogFooter className="gap-2 pt-2">
           <Button variant="outline" onClick={onCancel}>
             Cancel
           </Button>
-          <Button onClick={onAdd}>Add Character</Button>
+          <Button onClick={onAdd} className="gap-1.5">
+            <User className="size-4" />
+            Add Character
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

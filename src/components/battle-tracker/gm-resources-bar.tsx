@@ -115,11 +115,11 @@ function FearCounter({
         <TooltipTrigger asChild>
           <div
             className={cn(
-              'flex min-h-14 items-center gap-3 rounded-xl border-2 px-4 py-2 shadow-md transition-all',
+              'flex min-h-[3.25rem] items-center gap-3 rounded-xl border-2 px-3 py-2 shadow-sm transition-all',
               hasSubstantialFear
-                ? 'animate-glow-fear border-purple-500/60 bg-gradient-to-r from-purple-600/25 via-violet-500/20 to-purple-600/25 shadow-purple-500/20'
-                : 'border-purple-500/40 bg-gradient-to-r from-purple-500/15 to-violet-500/15',
-              isFull && 'border-purple-400 shadow-lg shadow-purple-500/30'
+                ? 'animate-glow-fear border-purple-500/60 bg-gradient-to-r from-purple-600/20 via-violet-500/15 to-purple-600/20 shadow-purple-500/15'
+                : 'border-purple-500/30 bg-gradient-to-r from-purple-500/10 to-violet-500/10',
+              isFull && 'border-purple-400 shadow-md shadow-purple-500/20'
             )}
           >
             {/* Icon and Label */}
@@ -127,7 +127,7 @@ function FearCounter({
               <div
                 className={cn(
                   'flex size-8 items-center justify-center rounded-lg',
-                  hasSubstantialFear ? 'bg-purple-500/30' : 'bg-purple-500/20'
+                  hasSubstantialFear ? 'bg-purple-500/25' : 'bg-purple-500/15'
                 )}
               >
                 <Skull
@@ -139,7 +139,7 @@ function FearCounter({
               </div>
               <span
                 className={cn(
-                  'text-base font-black tracking-wide',
+                  'hidden text-sm font-black tracking-wide md:inline',
                   hasSubstantialFear
                     ? 'text-purple-400'
                     : 'text-purple-600 dark:text-purple-400'
@@ -150,12 +150,12 @@ function FearCounter({
             </div>
 
             {/* Counter Controls */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Button
                 size="icon"
                 variant="outline"
                 className={cn(
-                  'size-8 border-2 border-purple-400/50 hover:border-purple-400 hover:bg-purple-500/30',
+                  'size-7 border-2 border-purple-400/40 hover:border-purple-400 hover:bg-purple-500/25',
                   !isEmpty && 'bg-purple-500/10'
                 )}
                 onClick={e => {
@@ -165,13 +165,13 @@ function FearCounter({
                 disabled={isEmpty}
                 aria-label="Decrease fear"
               >
-                <Minus className="size-4" />
+                <Minus className="size-3.5" />
               </Button>
 
-              <div className="flex min-w-[3rem] items-baseline justify-center gap-1">
+              <div className="flex min-w-[2.5rem] items-baseline justify-center gap-1">
                 <span
                   className={cn(
-                    'text-3xl font-black tabular-nums',
+                    'text-2xl font-black tabular-nums',
                     hasSubstantialFear
                       ? 'text-purple-300'
                       : 'text-purple-600 dark:text-purple-400',
@@ -186,7 +186,7 @@ function FearCounter({
                 size="icon"
                 variant="outline"
                 className={cn(
-                  'size-8 border-2 border-purple-400/50 hover:border-purple-400 hover:bg-purple-500/30',
+                  'size-7 border-2 border-purple-400/40 hover:border-purple-400 hover:bg-purple-500/25',
                   !isFull && 'bg-purple-500/10'
                 )}
                 onClick={e => {
@@ -196,7 +196,7 @@ function FearCounter({
                 disabled={isFull}
                 aria-label="Increase fear"
               >
-                <Plus className="size-4" />
+                <Plus className="size-3.5" />
               </Button>
             </div>
 
@@ -204,7 +204,7 @@ function FearCounter({
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 px-2 text-xs font-medium text-purple-500 hover:bg-purple-500/20 hover:text-purple-400"
+              className="hidden h-7 px-2 text-xs font-medium text-purple-500 hover:bg-purple-500/20 hover:text-purple-400 sm:inline-flex"
               onClick={e => {
                 e.stopPropagation();
                 onFearChange(characterCount);
@@ -272,10 +272,10 @@ function GmDieRoller({
   onRoll: () => void;
 }) {
   return (
-    <div className="flex min-h-13 items-center gap-2 rounded-lg border-2 border-blue-500/30 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 px-2.5 py-2">
-      <div className="flex items-center gap-1">
+    <div className="flex min-h-[3.25rem] items-center gap-2 rounded-xl border-2 border-blue-500/30 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 px-2.5 py-2">
+      <div className="flex items-center gap-1.5">
         <Dices className="size-4 text-blue-500" />
-        <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
+        <span className="hidden text-sm font-bold text-blue-600 md:inline dark:text-blue-400">
           GM Die
         </span>
       </div>
@@ -285,13 +285,23 @@ function GmDieRoller({
             <Button
               size="sm"
               variant="outline"
-              className={`h-7 min-w-12 border-blue-300 hover:bg-blue-500/20 ${isRolling ? 'animate-pulse' : ''}`}
+              className={cn(
+                'h-8 min-w-[3rem] border-blue-300 hover:bg-blue-500/20',
+                isRolling && 'animate-pulse'
+              )}
               onClick={onRoll}
               disabled={isRolling}
             >
               {gmDieResult !== null ? (
                 <span
-                  className={`text-base font-bold ${gmDieResult === 20 ? 'text-green-500' : gmDieResult === 1 ? 'text-red-500' : 'text-blue-600 dark:text-blue-400'}`}
+                  className={cn(
+                    'text-base font-bold',
+                    gmDieResult === 20
+                      ? 'text-green-500'
+                      : gmDieResult === 1
+                        ? 'text-red-500'
+                        : 'text-blue-600 dark:text-blue-400'
+                  )}
                 >
                   {gmDieResult}
                 </span>
@@ -323,12 +333,12 @@ function MassiveToggle({
   onUseMassiveThresholdChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex min-h-13 items-center gap-2 rounded-lg border-2 border-red-500/30 bg-gradient-to-r from-red-500/10 to-orange-500/10 px-2.5 py-2">
+    <div className="flex min-h-[3.25rem] items-center gap-2 rounded-xl border-2 border-red-500/30 bg-gradient-to-r from-red-500/10 to-orange-500/10 px-2.5 py-2">
       <div className="flex items-center gap-2">
         <Flame className="size-4 text-red-500" />
         <Label
           htmlFor="massive-toggle"
-          className="cursor-pointer text-sm font-bold text-red-600 dark:text-red-400"
+          className="hidden cursor-pointer text-sm font-bold text-red-600 md:inline dark:text-red-400"
         >
           Massive
         </Label>
@@ -349,10 +359,10 @@ function DifficultyReference() {
         <Button
           variant="outline"
           size="sm"
-          className="min-h-13 gap-1.5 rounded-lg border-2 border-sky-500/30 bg-gradient-to-r from-sky-500/10 to-cyan-500/10 px-2.5 text-sky-600 hover:bg-sky-500/20 hover:text-sky-700 dark:text-sky-400"
+          className="min-h-[3.25rem] gap-1.5 rounded-xl border-2 border-sky-500/30 bg-gradient-to-r from-sky-500/10 to-cyan-500/10 px-2.5 text-sky-600 hover:bg-sky-500/20 hover:text-sky-700 dark:text-sky-400"
         >
           <Gauge className="size-4" />
-          <span className="text-sm font-bold">Difficulty</span>
+          <span className="hidden text-sm font-bold md:inline">Difficulty</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-0" align="start">
@@ -426,7 +436,7 @@ function EnvironmentCountdownControl({
   return (
     <div
       className={cn(
-        'flex items-center gap-1 rounded border px-1.5 py-0.5 transition-all',
+        'flex items-center gap-1 rounded-lg border px-1.5 py-0.5 transition-all',
         countdownEnabled
           ? 'border-emerald-300/50 bg-emerald-500/10'
           : 'border-muted bg-muted/30 opacity-50',
@@ -527,11 +537,15 @@ function ActiveEnvironmentPanel({
 }) {
   return (
     <div
-      className={`flex min-h-13 items-center gap-2 rounded-lg border-2 border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 px-2.5 py-2 ${
+      className={cn(
+        'flex min-h-[3.25rem] items-center gap-2 rounded-xl border-2 border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 px-2.5 py-2',
         spotlight?.id === environment.id && spotlight.kind === 'environment'
           ? 'ring-2 ring-amber-400'
+          : '',
+        selection?.id === environment.id && selection.kind === 'environment'
+          ? 'ring-primary ring-2'
           : ''
-      } ${selection?.id === environment.id && selection.kind === 'environment' ? 'ring-primary ring-2' : ''}`}
+      )}
     >
       <button
         onClick={() => onSelectEnvironment(environment)}
@@ -541,7 +555,7 @@ function ActiveEnvironmentPanel({
           {ENVIRONMENT_TYPE_ICONS[environment.source.type] ?? '🌲'}
         </span>
         <div className="min-w-0">
-          <p className="max-w-30 truncate text-sm font-bold text-emerald-700 dark:text-emerald-400">
+          <p className="max-w-[7.5rem] truncate text-sm font-bold text-emerald-700 dark:text-emerald-400">
             {environment.source.name}
           </p>
           <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
@@ -584,10 +598,10 @@ function ActiveEnvironmentPanel({
               <Button
                 size="icon"
                 variant="ghost"
-                className="size-5 text-amber-500 hover:text-amber-600"
+                className="size-6 text-amber-500 hover:text-amber-600"
                 onClick={() => onSpotlightEnvironment(environment)}
               >
-                <Sparkles className="size-3" />
+                <Sparkles className="size-3.5" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Spotlight</TooltipContent>
@@ -596,18 +610,18 @@ function ActiveEnvironmentPanel({
         <Button
           size="icon"
           variant="ghost"
-          className="text-muted-foreground hover:text-foreground size-5"
+          className="text-muted-foreground hover:text-foreground size-6"
           onClick={() => onEditEnvironment(environment)}
         >
-          <Pencil className="size-3" />
+          <Pencil className="size-3.5" />
         </Button>
         <Button
           size="icon"
           variant="ghost"
-          className="text-muted-foreground hover:text-destructive size-5"
+          className="text-muted-foreground hover:text-destructive size-6"
           onClick={() => onRemoveEnvironment(environment)}
         >
-          <X className="size-3" />
+          <X className="size-3.5" />
         </Button>
       </div>
       <EnvironmentCountdownControl
@@ -625,13 +639,13 @@ function EmptyEnvironmentPanel({
 }) {
   return (
     <button
-      className="flex min-h-13 cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 to-teal-500/5 px-2.5 py-2 transition-colors hover:bg-emerald-500/10"
+      className="flex min-h-[3.25rem] cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 to-teal-500/5 px-2.5 py-2 transition-colors hover:bg-emerald-500/10"
       onClick={onAddEnvironment}
     >
       <div className="flex items-center gap-1">
         <Leaf className="size-4 text-emerald-500" />
-        <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-          Env
+        <span className="hidden text-sm font-bold text-emerald-600 md:inline dark:text-emerald-400">
+          Environment
         </span>
       </div>
       <Badge variant="outline" className="border-emerald-300 text-emerald-600">
@@ -683,10 +697,10 @@ function ActionTokenTracker({ characterCount }: { characterCount: number }) {
         <TooltipTrigger asChild>
           <div
             className={cn(
-              'flex min-h-14 items-center gap-3 rounded-xl border-2 px-4 py-2 shadow-md transition-all',
+              'flex min-h-[3.25rem] items-center gap-2 rounded-xl border-2 px-3 py-2 shadow-sm transition-all md:gap-3',
               allSpent
-                ? 'animate-pulse border-amber-500/60 bg-gradient-to-r from-amber-600/25 via-yellow-500/20 to-amber-600/25 shadow-amber-500/20'
-                : 'border-cyan-500/40 bg-gradient-to-r from-cyan-500/15 to-sky-500/15'
+                ? 'animate-pulse border-amber-500/60 bg-gradient-to-r from-amber-600/20 via-yellow-500/15 to-amber-600/20 shadow-amber-500/15'
+                : 'border-cyan-500/30 bg-gradient-to-r from-cyan-500/10 to-sky-500/10'
             )}
           >
             {/* Icon and Label */}
@@ -694,7 +708,7 @@ function ActionTokenTracker({ characterCount }: { characterCount: number }) {
               <div
                 className={cn(
                   'flex size-8 items-center justify-center rounded-lg',
-                  allSpent ? 'bg-amber-500/30' : 'bg-cyan-500/20'
+                  allSpent ? 'bg-amber-500/25' : 'bg-cyan-500/15'
                 )}
               >
                 <CircleDot
@@ -706,7 +720,7 @@ function ActionTokenTracker({ characterCount }: { characterCount: number }) {
               </div>
               <span
                 className={cn(
-                  'text-xs font-black tracking-wide',
+                  'hidden text-xs font-black tracking-wide md:inline',
                   allSpent
                     ? 'text-amber-400'
                     : 'text-cyan-600 dark:text-cyan-400'
@@ -717,7 +731,7 @@ function ActionTokenTracker({ characterCount }: { characterCount: number }) {
             </div>
 
             {/* Token Dots */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 md:gap-1.5">
               {effectiveTokens.map((spent, i) => (
                 <button
                   key={i}
@@ -726,14 +740,16 @@ function ActionTokenTracker({ characterCount }: { characterCount: number }) {
                     toggleToken(i);
                   }}
                   className={cn(
-                    'flex size-7 items-center justify-center rounded-full border-2 transition-all hover:scale-110',
+                    'flex size-6 items-center justify-center rounded-full border-2 transition-all hover:scale-110 md:size-7',
                     spent
-                      ? 'border-gray-500/50 bg-gray-500/20 text-gray-500'
-                      : 'border-cyan-400/60 bg-cyan-500/20 text-cyan-400 shadow-sm shadow-cyan-500/20'
+                      ? 'border-gray-500/40 bg-gray-500/15 text-gray-500'
+                      : 'border-cyan-400/50 bg-cyan-500/15 text-cyan-400 shadow-sm shadow-cyan-500/15'
                   )}
                   aria-label={`Action token ${i + 1}: ${spent ? 'spent' : 'available'}`}
                 >
-                  <CircleDot className={cn('size-4', spent && 'opacity-30')} />
+                  <CircleDot
+                    className={cn('size-3 md:size-4', spent && 'opacity-30')}
+                  />
                 </button>
               ))}
             </div>
@@ -741,7 +757,7 @@ function ActionTokenTracker({ characterCount }: { characterCount: number }) {
             {/* Count */}
             <span
               className={cn(
-                'text-xs font-bold tabular-nums',
+                'hidden text-xs font-bold tabular-nums md:inline',
                 allSpent ? 'text-amber-400' : 'text-cyan-600 dark:text-cyan-400'
               )}
             >
@@ -763,7 +779,7 @@ function ActionTokenTracker({ characterCount }: { characterCount: number }) {
               size="sm"
               variant="ghost"
               className={cn(
-                'h-7 gap-1 px-2 text-xs font-medium',
+                'hidden h-7 gap-1 px-2 text-xs font-medium sm:inline-flex',
                 allSpent
                   ? 'text-amber-400 hover:bg-amber-500/20 hover:text-amber-300'
                   : 'text-cyan-500 hover:bg-cyan-500/20 hover:text-cyan-400'
@@ -907,7 +923,7 @@ export function GMResourcesBar({
     adversaries.filter(a => a.countdownEnabled).length;
 
   return (
-    <Card className="border-muted-foreground/20 from-muted/30 via-background to-muted/30 mb-4 border-2 border-dashed bg-gradient-to-r">
+    <Card className="border-muted-foreground/15 from-muted/20 via-background to-muted/20 mb-4 border bg-gradient-to-r shadow-sm">
       <CardContent className="flex flex-wrap items-center justify-center gap-2 px-3 py-3">
         <FearCounter
           fearPool={fearPool}
@@ -947,12 +963,12 @@ export function GMResourcesBar({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-13 gap-1.5 rounded-lg border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-2.5 text-amber-600 hover:bg-amber-500/20 hover:text-amber-700 dark:text-amber-400"
+                className="min-h-[3.25rem] gap-1.5 rounded-xl border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-2.5 text-amber-600 hover:bg-amber-500/20 hover:text-amber-700 dark:text-amber-400"
                 onClick={onReduceAllCountdowns}
                 disabled={enabledCountdowns === 0}
               >
                 <Timer className="size-4" />
-                <span className="text-sm font-bold">Tick</span>
+                <span className="hidden text-sm font-bold md:inline">Tick</span>
                 <Badge
                   variant="secondary"
                   className="h-5 bg-amber-500/20 px-1.5 text-xs"
@@ -975,12 +991,12 @@ export function GMResourcesBar({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-13 gap-1.5 rounded-lg border-2 border-indigo-500/30 bg-gradient-to-r from-indigo-500/10 to-violet-500/10 px-2.5 text-indigo-600 hover:bg-indigo-500/20 hover:text-indigo-700 dark:text-indigo-400"
+                className="min-h-[3.25rem] gap-1.5 rounded-xl border-2 border-indigo-500/30 bg-gradient-to-r from-indigo-500/10 to-violet-500/10 px-2.5 text-indigo-600 hover:bg-indigo-500/20 hover:text-indigo-700 dark:text-indigo-400"
                 onClick={() => setIsPartyRestOpen(true)}
                 disabled={characterCount === 0}
               >
                 <Moon className="size-4" />
-                <span className="text-sm font-bold">Rest</span>
+                <span className="hidden text-sm font-bold md:inline">Rest</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>

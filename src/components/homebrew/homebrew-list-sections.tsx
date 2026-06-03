@@ -28,8 +28,13 @@ import { HomebrewCollectionDialog } from './homebrew-collection-dialog';
 
 export function HomebrewLoadingState() {
   return (
-    <div className="flex h-48 items-center justify-center">
-      <div className="text-muted-foreground animate-pulse">Loading...</div>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className="bg-muted/50 h-40 animate-pulse rounded-lg border"
+        />
+      ))}
     </div>
   );
 }
@@ -130,28 +135,32 @@ export function HomebrewEmptyStateSection({
 }: EmptyStateSectionProps) {
   const handleCreateClick = () => onCreate?.(activeCategory);
 
+  const isNoItems = categoryItemsCount === 0;
+
   return (
-    <div className="flex h-48 flex-col items-center justify-center gap-3 text-center">
-      <div className="bg-muted flex size-16 items-center justify-center rounded-full">
-        <Beaker className="text-muted-foreground size-8" />
+    <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
+      <div className="bg-primary/5 ring-primary/10 flex size-20 items-center justify-center rounded-2xl ring-1">
+        <Beaker className="text-primary/60 size-10" />
       </div>
-      <p className="text-muted-foreground">
-        {categoryItemsCount === 0
-          ? `No ${categoryLabel.toLowerCase()} yet.`
-          : 'No items match your filters.'}
-      </p>
-      {showCreateButton && onCreate && categoryItemsCount === 0 && (
-        <Button
-          onClick={handleCreateClick}
-          size="sm"
-          className="gap-1.5"
-          variant="outline"
-        >
+      <div className="space-y-1">
+        <p className="text-lg font-semibold">
+          {isNoItems
+            ? `No ${categoryLabel.toLowerCase()} yet`
+            : 'No matches found'}
+        </p>
+        <p className="text-muted-foreground max-w-xs text-sm leading-relaxed">
+          {isNoItems
+            ? `Start building your collection by creating your first ${activeCategory === 'domain_card' ? 'domain card' : getContentTypeLabel(activeCategory).toLowerCase()}.`
+            : "Try adjusting your search or filters to find what you're looking for."}
+        </p>
+      </div>
+      {showCreateButton && onCreate && isNoItems && (
+        <Button onClick={handleCreateClick} size="sm" className="gap-1.5">
           <Plus className="size-4" />
-          Create your first{' '}
+          Create{' '}
           {activeCategory === 'domain_card'
-            ? 'domain card'
-            : getContentTypeLabel(activeCategory).toLowerCase()}
+            ? 'Domain Card'
+            : getContentTypeLabel(activeCategory)}
         </Button>
       )}
     </div>

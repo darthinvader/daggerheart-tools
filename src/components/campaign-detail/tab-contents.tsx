@@ -96,175 +96,139 @@ export function OverviewTabContent({
 }: OverviewTabProps) {
   return (
     <TabsContent value="overview" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <MessageSquare className="h-4 w-4 text-blue-500" />
-            Campaign Pitch
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    A compelling 2-3 sentence hook to present to players. Think
-                    movie trailer pitch!
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            A brief introduction to present to your players
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            value={frame.pitch}
-            onChange={e => updateFrame({ pitch: e.target.value })}
-            onBlur={onBlur}
-            rows={4}
-            placeholder="Describe your campaign in a few sentences..."
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <MessageSquare className="h-4 w-4 text-blue-500" />
+          <h3 className="text-sm font-semibold">Campaign Pitch</h3>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="text-muted-foreground h-3.5 w-3.5 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs">
+                <p>
+                  A compelling 2-3 sentence hook to present to players. Think
+                  movie trailer pitch!
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <Textarea
+          value={frame.pitch}
+          onChange={e => updateFrame({ pitch: e.target.value })}
+          onBlur={onBlur}
+          rows={3}
+          placeholder="Describe your campaign in a few sentences..."
+        />
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Palette className="h-4 w-4 text-purple-500" />
-            Tone & Feel
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Keywords like "gritty", "heroic", "mysterious", or
-                    "whimsical" that set the mood.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Words that describe the campaign's atmosphere
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <TagInput
-            tags={frame.toneAndFeel}
-            onChange={tags => updateFrame({ toneAndFeel: tags })}
-            onBlur={onBlur}
-            suggestions={CAMPAIGN_TONE_OPTIONS}
-            placeholder="Add tone words..."
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Palette className="h-4 w-4 text-purple-500" />
+          <h3 className="text-sm font-semibold">Tone & Feel</h3>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="text-muted-foreground h-3.5 w-3.5 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs">
+                <p>
+                  Keywords like "gritty", "heroic", "mysterious", or "whimsical"
+                  that set the mood.
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <TagInput
+          tags={frame.toneAndFeel}
+          onChange={tags => updateFrame({ toneAndFeel: tags })}
+          onBlur={onBlur}
+          suggestions={CAMPAIGN_TONE_OPTIONS}
+          placeholder="Add tone words..."
+        />
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Target className="h-4 w-4 text-red-500" />
-            Themes
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Core ideas explored: redemption, sacrifice, found family,
-                    corruption, etc.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Central ideas and conflicts explored in the campaign
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <TagInput
-            tags={frame.themes}
-            onChange={tags => updateFrame({ themes: tags })}
-            onBlur={onBlur}
-            suggestions={CAMPAIGN_THEME_OPTIONS}
-            placeholder="Add themes..."
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Target className="h-4 w-4 text-red-500" />
+          <h3 className="text-sm font-semibold">Themes</h3>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="text-muted-foreground h-3.5 w-3.5 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs">
+                <p>
+                  Core ideas explored: redemption, sacrifice, found family,
+                  corruption, etc.
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <TagInput
+          tags={frame.themes}
+          onChange={tags => updateFrame({ themes: tags })}
+          onBlur={onBlur}
+          suggestions={CAMPAIGN_THEME_OPTIONS}
+          placeholder="Add themes..."
+        />
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Music className="h-4 w-4 text-amber-500" />
-            Touchstones
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Movies, books, games, or shows that inspired this campaign.
-                    Helps players understand the vibe!
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Media references that inspired the campaign
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <TagInput
-            tags={frame.touchstones}
-            onChange={tags => updateFrame({ touchstones: tags })}
-            onBlur={onBlur}
-            placeholder="Add movies, books, games..."
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Music className="h-4 w-4 text-amber-500" />
+          <h3 className="text-sm font-semibold">Touchstones</h3>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="text-muted-foreground h-3.5 w-3.5 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs">
+                <p>
+                  Movies, books, games, or shows that inspired this campaign.
+                  Helps players understand the vibe!
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <TagInput
+          tags={frame.touchstones}
+          onChange={tags => updateFrame({ touchstones: tags })}
+          onBlur={onBlur}
+          placeholder="Add movies, books, games..."
+        />
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Globe className="h-4 w-4 text-emerald-500" />
-            Overview
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    The world state, recent history, and current events that
-                    players should know.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Background information to share with players before character
-            creation
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            value={frame.overview}
-            onChange={e => updateFrame({ overview: e.target.value })}
-            onBlur={onBlur}
-            rows={6}
-            placeholder="Describe the setting, history, and current situation..."
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Globe className="h-4 w-4 text-emerald-500" />
+          <h3 className="text-sm font-semibold">Overview</h3>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="text-muted-foreground h-3.5 w-3.5 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs">
+                <p>
+                  The world state, recent history, and current events that
+                  players should know.
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <Textarea
+          value={frame.overview}
+          onChange={e => updateFrame({ overview: e.target.value })}
+          onBlur={onBlur}
+          rows={5}
+          placeholder="Describe the setting, history, and current situation..."
+        />
+      </div>
     </TabsContent>
   );
 }
@@ -538,58 +502,47 @@ function PrinciplesCards({ frame, updateFrame, onBlur }: WorldTabProps) {
 export function WorldTabContent({ frame, updateFrame, onBlur }: WorldTabProps) {
   return (
     <TabsContent value="world" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Scroll className="h-4 w-4 text-amber-500" />
-            World Lore
-          </CardTitle>
-          <CardDescription>
-            Ongoing world-building notes — history, factions, evolving lore
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            value={frame.worldNotes ?? ''}
-            onChange={e => updateFrame({ worldNotes: e.target.value })}
-            onBlur={onBlur}
-            rows={6}
-            placeholder="Record evolving world lore, history, faction developments, and other details that emerge during play..."
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Scroll className="h-4 w-4 text-amber-500" />
+          <h3 className="text-sm font-semibold">World Lore</h3>
+        </div>
+        <p className="text-muted-foreground text-xs">
+          Ongoing world-building notes — history, factions, evolving lore
+        </p>
+        <Textarea
+          value={frame.worldNotes ?? ''}
+          onChange={e => updateFrame({ worldNotes: e.target.value })}
+          onBlur={onBlur}
+          rows={5}
+          placeholder="Record evolving world lore, history, faction developments, and other details that emerge during play..."
+        />
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Sparkles className="h-4 w-4 text-violet-500" />
-            Setting Distinctions
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    What makes your world unique? Magic systems, technology,
-                    cultures, or cosmic forces that set it apart.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Unique elements that make your world special
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditableDistinctions
-            distinctions={frame.distinctions}
-            onChange={distinctions => updateFrame({ distinctions })}
-            onBlur={onBlur}
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-violet-500" />
+          <h3 className="text-sm font-semibold">Setting Distinctions</h3>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="text-muted-foreground h-3.5 w-3.5 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs">
+                <p>
+                  What makes your world unique? Magic systems, technology,
+                  cultures, or cosmic forces that set it apart.
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <EditableDistinctions
+          distinctions={frame.distinctions}
+          onChange={distinctions => updateFrame({ distinctions })}
+          onBlur={onBlur}
+        />
+      </div>
 
       <IncitingIncidentCard
         frame={frame}
@@ -619,37 +572,33 @@ export function MechanicsTabContent({
 }: MechanicsTabProps) {
   return (
     <TabsContent value="mechanics" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Cog className="h-4 w-4 text-slate-500" />
-            Custom Mechanics
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    House rules, custom moves, or unique systems for this
-                    campaign. Keep players informed!
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Special rules unique to this campaign
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditableMechanics
-            mechanics={frame.mechanics}
-            onChange={mechanics => updateFrame({ mechanics })}
-            onBlur={onBlur}
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Cog className="h-4 w-4 text-slate-500" />
+          <h3 className="text-sm font-semibold">Custom Mechanics</h3>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="text-muted-foreground h-3.5 w-3.5 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs">
+                <p>
+                  House rules, custom moves, or unique systems for this
+                  campaign. Keep players informed!
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <p className="text-muted-foreground text-xs">
+          Special rules unique to this campaign
+        </p>
+        <EditableMechanics
+          mechanics={frame.mechanics}
+          onChange={mechanics => updateFrame({ mechanics })}
+          onBlur={onBlur}
+        />
+      </div>
     </TabsContent>
   );
 }
@@ -686,48 +635,46 @@ export function SessionsTabContent({
   onOrganizationsChange,
 }: SessionsTabProps) {
   return (
-    <TabsContent value="sessions" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+    <TabsContent value="sessions" className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
             <Scroll className="h-4 w-4 text-amber-500" />
             Session Notes
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Record what happened each session: highlights, NPC
-                    interactions, quest progress, and memorable moments.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
+          </h3>
+          <p className="text-muted-foreground text-xs">
             Track what happens each session, key moments, and story progress
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditableSessions
-            sessions={sessions}
-            npcs={npcs}
-            locations={locations}
-            quests={quests}
-            organizations={organizations}
-            campaignId={campaignId}
-            onSaveStart={onSaveStart}
-            onPendingChange={onPendingChange}
-            onSessionsChange={onSessionsChange}
-            onNPCsChange={onNPCsChange}
-            onLocationsChange={onLocationsChange}
-            onQuestsChange={onQuestsChange}
-            onOrganizationsChange={onOrganizationsChange}
-          />
-        </CardContent>
-      </Card>
+          </p>
+        </div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
+            </TooltipTrigger>
+            <TooltipContent side="left" className="max-w-xs">
+              <p>
+                Record what happened each session: highlights, NPC interactions,
+                quest progress, and memorable moments.
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+      <EditableSessions
+        sessions={sessions}
+        npcs={npcs}
+        locations={locations}
+        quests={quests}
+        organizations={organizations}
+        campaignId={campaignId}
+        onSaveStart={onSaveStart}
+        onPendingChange={onPendingChange}
+        onSessionsChange={onSessionsChange}
+        onNPCsChange={onNPCsChange}
+        onLocationsChange={onLocationsChange}
+        onQuestsChange={onQuestsChange}
+        onOrganizationsChange={onOrganizationsChange}
+      />
     </TabsContent>
   );
 }
@@ -760,46 +707,44 @@ export function CharactersTabContent({
   onOrganizationsChange,
 }: CharactersTabProps) {
   return (
-    <TabsContent value="characters" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+    <TabsContent value="characters" className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
             <Users className="h-4 w-4 text-indigo-500" />
             Campaign Characters
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    All NPCs in your world: allies, villains, shopkeepers,
-                    rulers. Track their motivations and secrets!
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
+          </h3>
+          <p className="text-muted-foreground text-xs">
             NPCs, villains, allies, and other characters in your story
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditableNPCs
-            npcs={npcs}
-            locations={locations}
-            quests={quests}
-            sessions={sessions}
-            organizations={organizations}
-            campaignId={campaignId}
-            onSaveStart={onSaveStart}
-            onPendingChange={onPendingChange}
-            onNPCsChange={onNPCsChange}
-            onLocationsChange={onLocationsChange}
-            onOrganizationsChange={onOrganizationsChange}
-          />
-        </CardContent>
-      </Card>
+          </p>
+        </div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
+            </TooltipTrigger>
+            <TooltipContent side="left" className="max-w-xs">
+              <p>
+                All NPCs in your world: allies, villains, shopkeepers, rulers.
+                Track their motivations and secrets!
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+      <EditableNPCs
+        npcs={npcs}
+        locations={locations}
+        quests={quests}
+        sessions={sessions}
+        organizations={organizations}
+        campaignId={campaignId}
+        onSaveStart={onSaveStart}
+        onPendingChange={onPendingChange}
+        onNPCsChange={onNPCsChange}
+        onLocationsChange={onLocationsChange}
+        onOrganizationsChange={onOrganizationsChange}
+      />
     </TabsContent>
   );
 }
@@ -834,47 +779,45 @@ export function LocationsTabContent({
   onOrganizationsChange,
 }: LocationsTabProps) {
   return (
-    <TabsContent value="locations" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+    <TabsContent value="locations" className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
             <Map className="h-4 w-4 text-emerald-500" />
             Campaign Locations
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Cities, dungeons, taverns, and landmarks. Add points of
-                    interest to make locations come alive!
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
+          </h3>
+          <p className="text-muted-foreground text-xs">
             Cities, dungeons, and points of interest in your world
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditableLocations
-            locations={locations ?? []}
-            npcs={npcs}
-            quests={quests}
-            sessions={sessions}
-            organizations={organizations}
-            campaignId={campaignId}
-            onSaveStart={onSaveStart}
-            onPendingChange={onPendingChange}
-            onLocationsChange={onLocationsChange}
-            onNPCsChange={onNPCsChange}
-            onQuestsChange={onQuestsChange}
-            onOrganizationsChange={onOrganizationsChange}
-          />
-        </CardContent>
-      </Card>
+          </p>
+        </div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
+            </TooltipTrigger>
+            <TooltipContent side="left" className="max-w-xs">
+              <p>
+                Cities, dungeons, taverns, and landmarks. Add points of interest
+                to make locations come alive!
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+      <EditableLocations
+        locations={locations ?? []}
+        npcs={npcs}
+        quests={quests}
+        sessions={sessions}
+        organizations={organizations}
+        campaignId={campaignId}
+        onSaveStart={onSaveStart}
+        onPendingChange={onPendingChange}
+        onLocationsChange={onLocationsChange}
+        onNPCsChange={onNPCsChange}
+        onQuestsChange={onQuestsChange}
+        onOrganizationsChange={onOrganizationsChange}
+      />
     </TabsContent>
   );
 }
@@ -914,80 +857,80 @@ export function QuestsTabContent({
 }: QuestsTabProps) {
   return (
     <TabsContent value="quests" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Target className="h-4 w-4 text-red-500" />
-            Quests & Plot Hooks
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Track main storylines, side quests, rumors, and plot hooks.
-                    Link NPCs and locations involved!
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Main quests, side quests, and story threads
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditableQuests
-            quests={quests ?? []}
-            npcs={npcs}
-            locations={locations}
-            sessions={sessions}
-            organizations={organizations}
-            campaignId={campaignId}
-            onSaveStart={onSaveStart}
-            onPendingChange={onPendingChange}
-            onQuestsChange={onQuestsChange}
-            onNPCsChange={onNPCsChange}
-            onLocationsChange={onLocationsChange}
-            onOrganizationsChange={onOrganizationsChange}
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <Target className="h-4 w-4 text-red-500" />
+              Quests & Plot Hooks
+            </h3>
+            <p className="text-muted-foreground text-xs">
+              Main quests, side quests, and story threads
+            </p>
+          </div>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="left" className="max-w-xs">
+                <p>
+                  Track main storylines, side quests, rumors, and plot hooks.
+                  Link NPCs and locations involved!
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <EditableQuests
+          quests={quests ?? []}
+          npcs={npcs}
+          locations={locations}
+          sessions={sessions}
+          organizations={organizations}
+          campaignId={campaignId}
+          onSaveStart={onSaveStart}
+          onPendingChange={onPendingChange}
+          onQuestsChange={onQuestsChange}
+          onNPCsChange={onNPCsChange}
+          onLocationsChange={onLocationsChange}
+          onOrganizationsChange={onOrganizationsChange}
+        />
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Sparkles className="h-4 w-4 text-purple-500" />
-            Story Threads
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Narrative arcs that weave through your campaign. Track
-                    foreshadowing from seeding through to resolution.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Foreshadowing, plot arcs, and narrative threads
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditableStoryThreads
-            storyThreads={storyThreads ?? []}
-            campaignId={campaignId}
-            onSaveStart={onSaveStart}
-            onPendingChange={onPendingChange}
-            onStoryThreadsChange={onStoryThreadsChange}
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <Sparkles className="h-4 w-4 text-purple-500" />
+              Story Threads
+            </h3>
+            <p className="text-muted-foreground text-xs">
+              Foreshadowing, plot arcs, and narrative threads
+            </p>
+          </div>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="left" className="max-w-xs">
+                <p>
+                  Narrative arcs that weave through your campaign. Track
+                  foreshadowing from seeding through to resolution.
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <EditableStoryThreads
+          storyThreads={storyThreads ?? []}
+          campaignId={campaignId}
+          onSaveStart={onSaveStart}
+          onPendingChange={onPendingChange}
+          onStoryThreadsChange={onStoryThreadsChange}
+        />
+      </div>
     </TabsContent>
   );
 }
@@ -1020,46 +963,44 @@ export function OrganizationsTabContent({
   onQuestsChange,
 }: OrganizationsTabProps) {
   return (
-    <TabsContent value="organizations" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+    <TabsContent value="organizations" className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
             <Building2 className="h-4 w-4 text-purple-500" />
             Organizations & Factions
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Guilds, governments, cults, and factions. Track their goals,
-                    resources, and relationships!
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
+          </h3>
+          <p className="text-muted-foreground text-xs">
             Guilds, factions, governments, and other groups in your world
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditableOrganizations
-            organizations={organizations ?? []}
-            npcs={npcs}
-            locations={locations}
-            quests={quests}
-            campaignId={campaignId}
-            onSaveStart={onSaveStart}
-            onPendingChange={onPendingChange}
-            onOrganizationsChange={onOrganizationsChange}
-            onNPCsChange={onNPCsChange}
-            onLocationsChange={onLocationsChange}
-            onQuestsChange={onQuestsChange}
-          />
-        </CardContent>
-      </Card>
+          </p>
+        </div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
+            </TooltipTrigger>
+            <TooltipContent side="left" className="max-w-xs">
+              <p>
+                Guilds, governments, cults, and factions. Track their goals,
+                resources, and relationships!
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+      <EditableOrganizations
+        organizations={organizations ?? []}
+        npcs={npcs}
+        locations={locations}
+        quests={quests}
+        campaignId={campaignId}
+        onSaveStart={onSaveStart}
+        onPendingChange={onPendingChange}
+        onOrganizationsChange={onOrganizationsChange}
+        onNPCsChange={onNPCsChange}
+        onLocationsChange={onLocationsChange}
+        onQuestsChange={onQuestsChange}
+      />
     </TabsContent>
   );
 }

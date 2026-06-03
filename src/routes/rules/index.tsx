@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Search } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import * as React from 'react';
 
 import { RulesSectionIcons } from '@/components/rules/rules-section-icons';
@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { RULES_INDEX_CARDS, RULES_PAGES } from '@/lib/data/rules/rules-content';
 import { Scroll } from '@/lib/icons';
+import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/rules/')({
   component: RulesIndexPage,
@@ -62,20 +63,29 @@ function RulesIndexPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {filteredCards.map(card => (
           <Link key={card.to} to={card.to} className="group">
-            <Card className="group-hover:border-primary/50 h-full overflow-hidden transition-all hover:scale-[1.02] hover:shadow-xl">
+            <Card className="group-hover:border-primary/40 relative h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl">
               <div className={`h-2 bg-gradient-to-r ${card.gradient}`} />
-              <CardHeader>
+              <div
+                className={cn(
+                  'pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100',
+                  'from-primary/5 bg-gradient-to-br via-transparent to-transparent'
+                )}
+              />
+              <CardHeader className="relative">
                 <div className="flex items-start gap-4">
                   <div
-                    className={`shrink-0 rounded-xl p-3 ${card.tint} transition-transform group-hover:scale-110`}
+                    className={cn(
+                      'ring-border/50 shrink-0 rounded-xl p-3 shadow-sm ring-1 transition-all duration-300 group-hover:scale-110',
+                      card.tint
+                    )}
                   >
                     {(() => {
                       const IconComp = RulesSectionIcons[card.iconKey];
                       return IconComp ? (
-                        <IconComp className={`size-6 ${card.accent}`} />
+                        <IconComp className={cn('size-6', card.accent)} />
                       ) : null;
                     })()}
                   </div>
@@ -83,23 +93,29 @@ function RulesIndexPage() {
                     <CardTitle className="group-hover:text-primary text-xl transition-colors">
                       {card.title}
                     </CardTitle>
-                    <CardDescription className="mt-1 text-sm leading-relaxed">
+                    <CardDescription className="mt-1 line-clamp-2 text-sm leading-relaxed">
                       {card.description}
                     </CardDescription>
-                    {(() => {
-                      const pageKey = card.to.replace('/rules/', '');
-                      const page = RULES_PAGES[pageKey];
-                      if (!page) return null;
-                      return (
-                        <Badge
-                          variant="secondary"
-                          className="mt-2 text-xs font-medium"
-                        >
-                          {page.sections.length} section
-                          {page.sections.length !== 1 ? 's' : ''}
-                        </Badge>
-                      );
-                    })()}
+                    <div className="mt-3 flex items-center gap-2">
+                      {(() => {
+                        const pageKey = card.to.replace('/rules/', '');
+                        const page = RULES_PAGES[pageKey];
+                        if (!page) return null;
+                        return (
+                          <Badge
+                            variant="secondary"
+                            className="text-xs font-medium"
+                          >
+                            {page.sections.length} section
+                            {page.sections.length !== 1 ? 's' : ''}
+                          </Badge>
+                        );
+                      })()}
+                      <span className="text-primary/60 flex items-center gap-1 text-xs font-medium opacity-0 transition-opacity group-hover:opacity-100">
+                        Read
+                        <ArrowRight className="size-3.5" />
+                      </span>
+                    </div>
                   </div>
                 </div>
               </CardHeader>

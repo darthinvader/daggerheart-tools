@@ -3,7 +3,7 @@
  *
  * Display card for homebrew content with preview and actions.
  */
-import { GitFork } from 'lucide-react';
+import { GitFork, Sparkles } from 'lucide-react';
 
 import {
   Card,
@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import type { HomebrewContent } from '@/lib/schemas/homebrew';
+import { cn } from '@/lib/utils';
 
 import {
   CardActionsMenu,
@@ -64,27 +65,46 @@ export function HomebrewCard({
 
   return (
     <Card
-      className={`group relative border-l-4 transition-shadow hover:shadow-md ${config.borderColor}`}
+      className={cn(
+        'group relative overflow-hidden border-l-4 transition-all duration-200',
+        'hover:-translate-y-0.5 hover:shadow-lg',
+        config.borderColor
+      )}
     >
-      <CardHeader className="pb-2">
+      {/* Subtle top gradient bar */}
+      <div
+        className={cn(
+          'h-1 w-full opacity-60',
+          config.bgColor.replace('/10', '')
+        )}
+      />
+
+      <CardHeader className="pt-4 pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-1 gap-3">
             {/* Type Icon */}
             <div
-              className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${config.bgColor}`}
+              className={cn(
+                'flex size-11 shrink-0 items-center justify-center rounded-xl',
+                'ring-1 ring-black/5',
+                config.bgColor
+              )}
             >
-              <TypeIcon className={`size-5 ${config.color}`} />
+              <TypeIcon className={cn('size-5', config.color)} />
             </div>
             <div className="min-w-0 flex-1">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <span className="truncate">{content.name}</span>
+              <CardTitle className="flex items-center gap-2 text-base leading-tight">
+                <span className="truncate font-semibold">{content.name}</span>
                 {content.forkedFrom && (
-                  <span>
-                    <GitFork className="text-muted-foreground size-3 shrink-0" />
+                  <span className="shrink-0">
+                    <GitFork className="text-muted-foreground size-3.5" />
                   </span>
                 )}
+                {(content.starCount ?? 0) > 5 && (
+                  <Sparkles className="size-3.5 shrink-0 text-amber-500" />
+                )}
               </CardTitle>
-              <CardDescription className="mt-1 line-clamp-2">
+              <CardDescription className="mt-1 line-clamp-2 text-sm leading-relaxed">
                 {getDescription()}
               </CardDescription>
             </div>
@@ -104,7 +124,7 @@ export function HomebrewCard({
         </div>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="pt-0">
         <CardBadges
           contentType={content.contentType}
           visibility={content.visibility}

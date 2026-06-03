@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, ListTree } from 'lucide-react';
 import * as React from 'react';
 
 import { RulesPageDetailPanel } from '@/components/rules/rules-page-detail-panel';
@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import type { RulesPage } from '@/lib/data/rules/rules-content';
 import { RULES_INDEX_CARDS } from '@/lib/data/rules/rules-content';
@@ -32,7 +33,7 @@ function RulesSectionCard({
   const SectionIcon = RulesSectionIcons[section.iconKey];
   return (
     <Card
-      className="group border-border/50 hover:border-primary/50 relative cursor-pointer overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
+      className="group border-border/50 hover:border-primary/50 relative cursor-pointer overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
       onClick={onClick}
     >
       <div className={cn('h-1.5 bg-gradient-to-r', gradient)} />
@@ -54,10 +55,10 @@ function RulesSectionCard({
             {SectionIcon && <SectionIcon className="text-primary size-6" />}
           </div>
           <div className="min-w-0 flex-1">
-            <CardTitle className="group-hover:text-primary text-xl transition-colors">
+            <CardTitle className="group-hover:text-primary text-lg transition-colors">
               {section.title}
             </CardTitle>
-            <CardDescription className="mt-1 text-sm leading-relaxed">
+            <CardDescription className="mt-1 line-clamp-2 text-sm leading-relaxed">
               {section.summary}
             </CardDescription>
             <div className="text-primary/60 mt-2 flex items-center gap-1 text-xs font-medium sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
@@ -103,6 +104,47 @@ function RulesSectionCard({
   );
 }
 
+function TableOfContents({
+  sections,
+  activeSectionId,
+  onSelect,
+}: {
+  sections: RulesPage['sections'];
+  activeSectionId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <div className="bg-card sticky top-24 hidden rounded-xl border p-4 shadow-sm xl:block xl:w-64">
+      <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+        <ListTree className="text-primary size-4" />
+        On this page
+      </div>
+      <ScrollArea className="h-[calc(100vh-12rem)]">
+        <ul className="space-y-1">
+          {sections.map(section => {
+            const isActive = activeSectionId === section.id;
+            return (
+              <li key={section.id}>
+                <button
+                  onClick={() => onSelect(section.id)}
+                  className={cn(
+                    'w-full rounded-md px-2 py-1.5 text-left text-sm transition-colors',
+                    isActive
+                      ? 'bg-primary/10 text-primary font-medium'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  )}
+                >
+                  <span className="line-clamp-1">{section.title}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </ScrollArea>
+    </div>
+  );
+}
+
 export function RulesPageLayout({ page }: { page: RulesPage }) {
   const [activeSection, setActiveSection] = React.useState<
     RulesPage['sections'][number] | null
@@ -118,6 +160,14 @@ export function RulesPageLayout({ page }: { page: RulesPage }) {
     currentIndex < RULES_INDEX_CARDS.length - 1
       ? RULES_INDEX_CARDS[currentIndex + 1]
       : null;
+
+  const handleSelectSection = React.useCallback(
+    (sectionId: string) => {
+      const section = page.sections.find(s => s.id === sectionId);
+      if (section) setActiveSection(section);
+    },
+    [page.sections]
+  );
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -141,7 +191,7 @@ export function RulesPageLayout({ page }: { page: RulesPage }) {
           {PageIcon && <PageIcon className="mr-2 inline-block size-8" />}
           {page.title}
         </h1>
-        <p className="text-muted-foreground mx-auto mt-3 max-w-2xl text-lg">
+        <p className="text-muted-foreground mx-auto mt-3 max-w-2xl text-lg leading-relaxed">
           {page.description}
         </p>
         {page.quickFacts && page.quickFacts.length > 0 && (
@@ -162,7 +212,7 @@ export function RulesPageLayout({ page }: { page: RulesPage }) {
           </div>
         )}
       </div>
-      <div className="lg:flex lg:gap-6">
+      <div className="flex gap-8">
         <div className="grid flex-1 grid-cols-1 gap-6 md:grid-cols-2">
           {page.sections.map(section => (
             <RulesSectionCard
@@ -173,6 +223,11 @@ export function RulesPageLayout({ page }: { page: RulesPage }) {
             />
           ))}
         </div>
+        <TableOfContents
+          sections={page.sections}
+          activeSectionId={activeSection?.id ?? null}
+          onSelect={handleSelectSection}
+        />
         <RulesPageDetailPanel
           activeSection={activeSection}
           onClose={() => setActiveSection(null)}
@@ -200,7 +255,7 @@ export function RulesPageLayout({ page }: { page: RulesPage }) {
           >
             <span className="max-sm:sr-only">{nextCard.title}</span>
             <span className="sm:hidden">Next</span>
-            <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         ) : (
           <span />

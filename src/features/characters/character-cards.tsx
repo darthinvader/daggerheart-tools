@@ -1,25 +1,94 @@
 import { Link } from '@tanstack/react-router';
-import { Clock, Trash2, Undo2, User } from 'lucide-react';
+import {
+  Clock,
+  Shield,
+  Sparkles,
+  Sword,
+  Trash2,
+  Undo2,
+  User,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import type { CharacterSummary } from '@/lib/api/characters';
 import { cn } from '@/lib/utils';
 
-const CLASS_COLORS: Record<string, string> = {
-  bard: 'border-l-violet-500',
-  druid: 'border-l-green-500',
-  guardian: 'border-l-sky-500',
-  ranger: 'border-l-emerald-500',
-  rogue: 'border-l-slate-500',
-  seraph: 'border-l-amber-500',
-  sorcerer: 'border-l-red-500',
-  warrior: 'border-l-orange-500',
-  wizard: 'border-l-indigo-500',
+const CLASS_CONFIG: Record<
+  string,
+  { border: string; bg: string; text: string; icon: typeof Sword }
+> = {
+  bard: {
+    border: 'border-l-violet-500',
+    bg: 'bg-violet-500/15',
+    text: 'text-violet-600 dark:text-violet-400',
+    icon: Sparkles,
+  },
+  druid: {
+    border: 'border-l-green-500',
+    bg: 'bg-green-500/15',
+    text: 'text-green-600 dark:text-green-400',
+    icon: Shield,
+  },
+  guardian: {
+    border: 'border-l-sky-500',
+    bg: 'bg-sky-500/15',
+    text: 'text-sky-600 dark:text-sky-400',
+    icon: Shield,
+  },
+  ranger: {
+    border: 'border-l-emerald-500',
+    bg: 'bg-emerald-500/15',
+    text: 'text-emerald-600 dark:text-emerald-400',
+    icon: Sword,
+  },
+  rogue: {
+    border: 'border-l-slate-500',
+    bg: 'bg-slate-500/15',
+    text: 'text-slate-600 dark:text-slate-400',
+    icon: Sword,
+  },
+  seraph: {
+    border: 'border-l-amber-500',
+    bg: 'bg-amber-500/15',
+    text: 'text-amber-600 dark:text-amber-400',
+    icon: Sparkles,
+  },
+  sorcerer: {
+    border: 'border-l-red-500',
+    bg: 'bg-red-500/15',
+    text: 'text-red-600 dark:text-red-400',
+    icon: Sparkles,
+  },
+  warrior: {
+    border: 'border-l-orange-500',
+    bg: 'bg-orange-500/15',
+    text: 'text-orange-600 dark:text-orange-400',
+    icon: Sword,
+  },
+  wizard: {
+    border: 'border-l-indigo-500',
+    bg: 'bg-indigo-500/15',
+    text: 'text-indigo-600 dark:text-indigo-400',
+    icon: Sparkles,
+  },
 };
 
-function getClassBorderColor(className: string): string {
+function getClassConfig(className: string) {
   const key = className.toLowerCase();
-  return CLASS_COLORS[key] ?? 'border-l-primary';
+  return (
+    CLASS_CONFIG[key] ?? {
+      border: 'border-l-primary',
+      bg: 'bg-primary/15',
+      text: 'text-primary',
+      icon: User,
+    }
+  );
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 function formatRelativeTime(dateString: string | undefined): string | null {
@@ -47,54 +116,136 @@ export function CharacterCard({
   onDelete: (id: string) => void;
   isDeleting: boolean;
 }) {
-  const classBorder = getClassBorderColor(character.className);
+  const config = getClassConfig(character.className);
+  const ClassIcon = config.icon;
   const relativeTime = formatRelativeTime(character.updatedAt);
+  const initials = getInitials(character.name || '?');
 
   return (
     <div
       className={cn(
-        'bg-card border-border hover:border-primary/50 group relative rounded-lg border border-l-4 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg',
-        classBorder,
+        'group bg-card relative overflow-hidden rounded-xl border border-l-[5px] transition-all duration-300',
+        'hover:shadow-primary/5 focus-within:ring-primary/20 focus-within:ring-2 hover:-translate-y-1 hover:shadow-xl',
+        config.border,
         isDeleting && 'opacity-50'
       )}
     >
+      {/* Top accent bar background */}
+      <div
+        className={cn(
+          'absolute inset-x-0 top-0 h-1.5 opacity-60',
+          config.bg.replace('/15', '')
+        )}
+      />
+
       <Link
         to="/character/$characterId"
         params={{ characterId: character.id }}
         search={{ tab: 'quick' }}
-        className="block"
+        className="block rounded-xl p-4 outline-none sm:p-5"
       >
-        <div className="mb-2 flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="bg-primary/10 text-primary group-hover:bg-primary/20 flex h-10 w-10 items-center justify-center rounded-full transition-colors">
-              <User className="h-5 w-5" />
+        <div className="flex items-start gap-3 sm:gap-4">
+          {/* Avatar with initials */}
+          <div
+            className={cn(
+              'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-bold tracking-wide',
+              config.bg,
+              config.text
+            )}
+          >
+            {initials}
+          </div>
+
+          {/* Info */}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="truncate text-base font-semibold sm:text-lg">
+                  {character.name}
+                </h3>
+                <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs sm:text-sm">
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1',
+                      config.text
+                    )}
+                  >
+                    <ClassIcon className="size-3" />
+                    {character.className}
+                  </span>
+                  {character.subclass && (
+                    <>
+                      <span className="text-muted-foreground/50">·</span>
+                      <span>{character.subclass}</span>
+                    </>
+                  )}
+                </p>
+              </div>
+
+              {/* Level badge */}
+              <div className="flex shrink-0 flex-col items-center">
+                <span
+                  className={cn(
+                    'flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold',
+                    config.bg,
+                    config.text
+                  )}
+                >
+                  {character.level}
+                </span>
+                <span className="text-muted-foreground text-[10px] font-medium tracking-wider uppercase">
+                  Lvl
+                </span>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold sm:text-base">
-                {character.name}
-              </h3>
-              <p className="text-muted-foreground text-xs sm:text-sm">
-                Level {character.level} {character.ancestry}{' '}
-                {character.className}
-                {character.subclass && ` (${character.subclass})`}
-              </p>
+
+            {/* Meta row */}
+            <div className="text-muted-foreground mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+              {character.ancestry && (
+                <span className="bg-muted inline-flex items-center gap-1 rounded-full px-2 py-0.5">
+                  <User className="size-3" />
+                  {character.ancestry}
+                </span>
+              )}
+              {character.community && (
+                <span className="bg-muted inline-flex items-center gap-1 rounded-full px-2 py-0.5">
+                  <Shield className="size-3" />
+                  {character.community}
+                </span>
+              )}
+              {relativeTime && (
+                <span className="ml-auto inline-flex items-center gap-1">
+                  <Clock className="size-3" />
+                  {relativeTime}
+                </span>
+              )}
             </div>
           </div>
         </div>
-        <div className="text-muted-foreground flex items-center gap-3 text-xs">
-          {character.community && <span>Community: {character.community}</span>}
-          {relativeTime && (
-            <span className="ml-auto flex items-center gap-1">
-              <Clock className="size-3" />
-              {relativeTime}
-            </span>
-          )}
-        </div>
       </Link>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="text-destructive hover:text-destructive hover:bg-destructive/10 absolute top-2 right-2"
+
+      {/* Action buttons - visible on hover/focus (desktop only) */}
+      <div className="absolute top-3 right-3 hidden items-center gap-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100 sm:flex">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="bg-card/80 text-destructive hover:bg-destructive/10 h-8 w-8 backdrop-blur-sm"
+          onClick={e => {
+            e.preventDefault();
+            e.stopPropagation();
+            onDelete(character.id);
+          }}
+          disabled={isDeleting}
+          aria-label="Delete character"
+        >
+          <Trash2 className="size-4" />
+        </Button>
+      </div>
+
+      {/* Mobile-friendly always-visible delete (small touch target) */}
+      <button
+        type="button"
+        className="text-muted-foreground/60 hover:bg-destructive/10 hover:text-destructive absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-lg transition-colors active:scale-95 sm:hidden"
         onClick={e => {
           e.preventDefault();
           e.stopPropagation();
@@ -103,8 +254,8 @@ export function CharacterCard({
         disabled={isDeleting}
         aria-label="Delete character"
       >
-        <Trash2 className="h-4 w-4" />
-      </Button>
+        <Trash2 className="size-4" />
+      </button>
     </div>
   );
 }
@@ -122,39 +273,47 @@ export function RecycleBinCard({
   isRestoring: boolean;
   isDeleting: boolean;
 }) {
+  const config = getClassConfig(character.className);
+  const initials = getInitials(character.name || '?');
   const isPending = isRestoring || isDeleting;
+
   return (
     <div
       className={cn(
-        'bg-muted/40 border-border rounded-lg border p-4',
+        'bg-muted/30 relative overflow-hidden rounded-xl border border-dashed p-4 transition-all sm:p-5',
         isPending && 'opacity-50'
       )}
     >
-      <div className="mb-2 flex items-center gap-3">
-        <div className="bg-muted text-muted-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
-          <User className="h-5 w-5" />
+      <div className="flex items-start gap-3 sm:gap-4">
+        <div
+          className={cn(
+            'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xs font-bold opacity-50',
+            config.bg,
+            config.text
+          )}
+        >
+          {initials}
         </div>
-        <div className="min-w-0">
-          <h3 className="text-muted-foreground truncate font-semibold">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-muted-foreground truncate text-sm font-semibold">
             {character.name}
           </h3>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground mt-0.5 text-xs">
             Level {character.level} {character.ancestry} {character.className}
             {character.subclass && ` (${character.subclass})`}
           </p>
         </div>
       </div>
-      <div className="text-muted-foreground text-xs">
-        {character.community && <span>Community: {character.community}</span>}
-      </div>
-      <div className="mt-3 flex items-center justify-end gap-1 border-t pt-3">
+
+      <div className="mt-3 flex items-center justify-end gap-2 border-t border-dashed pt-3">
         <Button
           variant="outline"
           size="sm"
           onClick={() => onRestore(character.id)}
           disabled={isPending}
+          className="h-8 text-xs"
         >
-          <Undo2 className="mr-1 h-4 w-4" />
+          <Undo2 className="mr-1.5 size-3.5" />
           Restore
         </Button>
         <Button
@@ -165,7 +324,7 @@ export function RecycleBinCard({
           disabled={isPending}
           aria-label="Permanently delete"
         >
-          <Trash2 className="h-4 w-4" />
+          <Trash2 className="size-4" />
         </Button>
       </div>
     </div>

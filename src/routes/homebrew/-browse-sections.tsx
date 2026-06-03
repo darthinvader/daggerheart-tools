@@ -52,17 +52,18 @@ export function BrowseHeaderSection({
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <span className="text-2xl font-bold">
-          <Globe className="mr-2 inline-block size-6 text-green-500" />
+        <span className="text-2xl font-bold tracking-tight">
+          <Globe className="mr-2 inline-block size-7 text-green-500" />
           Browse Community Homebrew
         </span>
-        <p className="text-muted-foreground mt-2">
+        <p className="text-muted-foreground mt-2 text-base leading-relaxed">
           Discover and fork community-created content for your campaigns
         </p>
       </div>
       {isLoggedIn && (
-        <Button size="lg" onClick={onCreateClick}>
-          <Plus className="mr-2 size-5" /> Create Public
+        <Button size="lg" onClick={onCreateClick} className="gap-2 rounded-lg">
+          <Plus className="size-5" />
+          Create Public
         </Button>
       )}
     </div>
@@ -79,21 +80,21 @@ interface ForkInfoCardProps {
 
 export function ForkInfoCard({ onDismiss }: ForkInfoCardProps) {
   return (
-    <Card className="relative mb-6 border-green-500/20 bg-gradient-to-r from-green-500/5 to-green-500/10">
+    <Card className="relative mb-6 overflow-hidden border-green-200/50 bg-gradient-to-r from-green-500/5 to-emerald-500/10 dark:border-green-800/50">
       <Button
         variant="ghost"
         size="icon"
-        className="absolute top-2 right-2 size-7"
+        className="absolute top-3 right-3 size-8 rounded-full"
         onClick={onDismiss}
       >
         <X className="size-4" />
       </Button>
-      <CardHeader className="pr-10 pb-4">
-        <CardTitle className="flex items-center gap-2 text-lg">
+      <CardHeader className="pr-12 pb-4">
+        <CardTitle className="flex items-center gap-2 text-base">
           <GitFork className="size-5 text-green-500" />
           How Forking Works
         </CardTitle>
-        <CardDescription className="text-base">
+        <CardDescription className="text-sm leading-relaxed">
           When you fork homebrew content, you create your own editable copy that
           you can customize and use in your campaigns. The original creator gets
           credit and the fork count increases.
@@ -149,7 +150,7 @@ export function BrowseFilterCard({
   return (
     <Card>
       <CardHeader className="pb-4">
-        <div className="flex flex-col gap-4 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row">
           {/* Search */}
           <div className="relative flex-1">
             <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
@@ -157,8 +158,17 @@ export function BrowseFilterCard({
               placeholder="Search homebrew..."
               value={searchQuery}
               onChange={e => onSearchChange(e.target.value)}
-              className="pl-9"
+              className="pr-8 pl-9"
             />
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 size-4 -translate-y-1/2"
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            )}
           </div>
 
           {/* Type Filter */}
@@ -233,21 +243,30 @@ export function ResultsInfoBar({
   onClearFilters,
 }: ResultsInfoBarProps) {
   return (
-    <div className="text-muted-foreground flex items-center gap-2">
-      <Beaker className="size-4" />
-      <span>
-        {totalCount > 0 ? (
-          <>
-            Showing {displayedCount} of {totalCount} items
-          </>
-        ) : isLoading ? (
-          'Loading...'
-        ) : (
-          'No items found'
-        )}
-      </span>
+    <div className="flex items-center gap-3">
+      <div className="text-muted-foreground flex items-center gap-2 text-sm">
+        <Beaker className="size-4" />
+        <span>
+          {totalCount > 0 ? (
+            <>
+              Showing <span className="font-medium">{displayedCount}</span> of{' '}
+              <span className="font-medium">{totalCount}</span> items
+            </>
+          ) : isLoading ? (
+            'Loading...'
+          ) : (
+            'No items found'
+          )}
+        </span>
+      </div>
       {hasActiveFilters && (
-        <Button variant="ghost" size="sm" onClick={onClearFilters}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onClearFilters}
+          className="h-7 gap-1 text-xs"
+        >
+          <X className="size-3" />
           Clear filters
         </Button>
       )}
