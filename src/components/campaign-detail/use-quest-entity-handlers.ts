@@ -37,35 +37,38 @@ export function useQuestEntityHandlers({
   onOrganizationsChange,
 }: UseQuestEntityHandlersProps) {
   // Quest CRUD
-  const handleAddQuest = useCallback(async () => {
-    onSaveStart();
-    await addQuest(campaignId, {
-      title: 'New Quest',
-      type: 'side',
-      status: 'available',
-      priority: 'medium',
-      description: '',
-      objectives: [],
-      rewards: [],
-      foreshadowing: '',
-      consequences: '',
-      notes: '',
-      npcsInvolved: [],
-      charactersInvolved: [],
-      locationIds: [],
-      organizationIds: [],
-      sessionIds: [],
-      giver: '',
-      location: '',
-      relatedNpcs: [],
-      relatedNpcsCustom: [],
-      relatedLocations: [],
-      relatedLocationsCustom: [],
-      sessionAppearances: [],
-      tags: [],
-    });
-    onQuestsChange();
-  }, [campaignId, onSaveStart, onQuestsChange]);
+  const handleAddQuest = useCallback(
+    async (title?: string) => {
+      onSaveStart();
+      await addQuest(campaignId, {
+        title: title?.trim() || 'New Quest',
+        type: 'side',
+        status: 'available',
+        priority: 'medium',
+        description: '',
+        objectives: [],
+        rewards: [],
+        foreshadowing: '',
+        consequences: '',
+        notes: '',
+        npcsInvolved: [],
+        charactersInvolved: [],
+        locationIds: [],
+        organizationIds: [],
+        sessionIds: [],
+        giver: '',
+        location: '',
+        relatedNpcs: [],
+        relatedNpcsCustom: [],
+        relatedLocations: [],
+        relatedLocationsCustom: [],
+        sessionAppearances: [],
+        tags: [],
+      });
+      onQuestsChange();
+    },
+    [campaignId, onSaveStart, onQuestsChange]
+  );
 
   const handleUpdateQuest = useCallback(
     async (

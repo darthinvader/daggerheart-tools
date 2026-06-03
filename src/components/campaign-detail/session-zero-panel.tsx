@@ -885,9 +885,14 @@ export function SessionZeroPanel({
   onBlur,
 }: SessionZeroPanelProps) {
   const data = sessionZero ?? createEmptySessionZero();
-  const [openSections, setOpenSections] = useState<Set<string>>(
-    new Set(['cats', 'safety', 'checklist'])
-  );
+  const [openSections, setOpenSections] = useState<Set<string>>(() => {
+    const hasCompletedSteps = Object.values(data.completedSteps).some(Boolean);
+    return new Set([
+      'cats',
+      'safety',
+      ...(hasCompletedSteps ? ['checklist'] : []),
+    ]);
+  });
 
   const toggleSection = useCallback((section: string) => {
     setOpenSections(prev => {

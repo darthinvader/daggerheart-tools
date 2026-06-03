@@ -17,6 +17,7 @@ import { Route as HomebrewRouteImport } from './routes/homebrew'
 import { Route as GmRouteImport } from './routes/gm'
 import { Route as CharacterRouteImport } from './routes/character'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ScheduleIndexRouteImport } from './routes/schedule/index'
 import { Route as RulesIndexRouteImport } from './routes/rules/index'
 import { Route as ReferencesIndexRouteImport } from './routes/references/index'
 import { Route as HomebrewIndexRouteImport } from './routes/homebrew/index'
@@ -94,6 +95,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ScheduleIndexRoute = ScheduleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ScheduleRoute,
 } as any)
 const RulesIndexRoute = RulesIndexRouteImport.update({
   id: '/',
@@ -325,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/homebrew/': typeof HomebrewIndexRoute
   '/references/': typeof ReferencesIndexRoute
   '/rules/': typeof RulesIndexRoute
+  '/schedule/': typeof ScheduleIndexRoute
   '/character/view/$characterId': typeof CharacterViewCharacterIdRoute
   '/gm/campaigns/$id': typeof GmCampaignsIdRouteWithChildren
   '/gm/campaigns/new': typeof GmCampaignsNewRoute
@@ -334,7 +341,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/schedule': typeof ScheduleRouteWithChildren
   '/campaigns/join': typeof CampaignsJoinRoute
   '/character/$characterId': typeof CharacterCharacterIdRoute
   '/character/new': typeof CharacterNewRoute
@@ -366,6 +372,7 @@ export interface FileRoutesByTo {
   '/homebrew': typeof HomebrewIndexRoute
   '/references': typeof ReferencesIndexRoute
   '/rules': typeof RulesIndexRoute
+  '/schedule': typeof ScheduleIndexRoute
   '/character/view/$characterId': typeof CharacterViewCharacterIdRoute
   '/gm/campaigns/$id': typeof GmCampaignsIdRouteWithChildren
   '/gm/campaigns/new': typeof GmCampaignsNewRoute
@@ -414,6 +421,7 @@ export interface FileRoutesById {
   '/homebrew/': typeof HomebrewIndexRoute
   '/references/': typeof ReferencesIndexRoute
   '/rules/': typeof RulesIndexRoute
+  '/schedule/': typeof ScheduleIndexRoute
   '/character/view/$characterId': typeof CharacterViewCharacterIdRoute
   '/gm/campaigns/$id': typeof GmCampaignsIdRouteWithChildren
   '/gm/campaigns/new': typeof GmCampaignsNewRoute
@@ -463,6 +471,7 @@ export interface FileRouteTypes {
     | '/homebrew/'
     | '/references/'
     | '/rules/'
+    | '/schedule/'
     | '/character/view/$characterId'
     | '/gm/campaigns/$id'
     | '/gm/campaigns/new'
@@ -472,7 +481,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
-    | '/schedule'
     | '/campaigns/join'
     | '/character/$characterId'
     | '/character/new'
@@ -504,6 +512,7 @@ export interface FileRouteTypes {
     | '/homebrew'
     | '/references'
     | '/rules'
+    | '/schedule'
     | '/character/view/$characterId'
     | '/gm/campaigns/$id'
     | '/gm/campaigns/new'
@@ -551,6 +560,7 @@ export interface FileRouteTypes {
     | '/homebrew/'
     | '/references/'
     | '/rules/'
+    | '/schedule/'
     | '/character/view/$characterId'
     | '/gm/campaigns/$id'
     | '/gm/campaigns/new'
@@ -627,6 +637,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/schedule/': {
+      id: '/schedule/'
+      path: '/'
+      fullPath: '/schedule/'
+      preLoaderRoute: typeof ScheduleIndexRouteImport
+      parentRoute: typeof ScheduleRoute
     }
     '/rules/': {
       id: '/rules/'
@@ -1028,10 +1045,12 @@ const RulesRouteWithChildren = RulesRoute._addFileChildren(RulesRouteChildren)
 
 interface ScheduleRouteChildren {
   ScheduleShareCodeRoute: typeof ScheduleShareCodeRoute
+  ScheduleIndexRoute: typeof ScheduleIndexRoute
 }
 
 const ScheduleRouteChildren: ScheduleRouteChildren = {
   ScheduleShareCodeRoute: ScheduleShareCodeRoute,
+  ScheduleIndexRoute: ScheduleIndexRoute,
 }
 
 const ScheduleRouteWithChildren = ScheduleRoute._addFileChildren(

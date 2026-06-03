@@ -55,6 +55,7 @@ import {
   OrganizationSessionAppearancesSection,
   type OrganizationTypeOption,
 } from './organization-card-sections';
+import { QuickAddDialog } from './quick-add-dialog';
 import { useOrganizationCardHandlers } from './use-organization-card-handlers';
 import { useOrganizationEntityHandlers } from './use-organization-entity-handlers';
 
@@ -160,6 +161,7 @@ export function EditableOrganizations({
   const [typeFilter, setTypeFilter] = useState<OrganizationType | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const deferredSearchQuery = useDeferredValue(searchQuery);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   // Entity CRUD handlers (extracted hook)
   const {
@@ -203,7 +205,7 @@ export function EditableOrganizations({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={handleAddOrganization} className="flex-1">
+        <Button onClick={() => setAddDialogOpen(true)} className="flex-1">
           <Plus className="mr-2 h-4 w-4" />
           Add Organization
         </Button>
@@ -211,7 +213,7 @@ export function EditableOrganizations({
           <Input
             value={searchQuery}
             onChange={event => setSearchQuery(event.target.value)}
-            placeholder="Search organizations..."
+            placeholder="Search..."
             className="pl-10"
           />
           <Building2 className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
@@ -248,7 +250,7 @@ export function EditableOrganizations({
               your world. Track their goals, resources, and relationships with
               the party.
             </p>
-            <Button onClick={handleAddOrganization} variant="outline">
+            <Button onClick={() => setAddDialogOpen(true)} variant="outline">
               <Plus className="mr-2 h-4 w-4" />
               Add First Organization
             </Button>
@@ -292,6 +294,15 @@ export function EditableOrganizations({
           />
         ))
       )}
+
+      <QuickAddDialog
+        open={addDialogOpen}
+        onOpenChange={setAddDialogOpen}
+        title="Add New Organization"
+        label="Add Organization"
+        placeholder="Enter organization name..."
+        onConfirm={handleAddOrganization}
+      />
     </div>
   );
 }

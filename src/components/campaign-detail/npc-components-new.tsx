@@ -50,6 +50,7 @@ import {
   NPCRoleSection,
   type NPCStatusOption,
 } from './npc-card-sections';
+import { QuickAddDialog } from './quick-add-dialog';
 import { useNPCCardHandlers } from './use-npc-card-handlers';
 import { useNPCEntityHandlers } from './use-npc-entity-handlers';
 
@@ -119,6 +120,7 @@ export function EditableNPCs({
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const deferredSearchQuery = useDeferredValue(searchQuery);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   // Entity CRUD handlers (extracted hook)
   const {
@@ -164,7 +166,7 @@ export function EditableNPCs({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={handleAddNPC} className="flex-1">
+        <Button onClick={() => setAddDialogOpen(true)} className="flex-1">
           <Plus className="mr-2 h-4 w-4" />
           Add Character
         </Button>
@@ -172,7 +174,7 @@ export function EditableNPCs({
           <Input
             value={searchQuery}
             onChange={event => setSearchQuery(event.target.value)}
-            placeholder="Search characters..."
+            placeholder="Search..."
             className="pl-10"
           />
           <User className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
@@ -209,7 +211,7 @@ export function EditableNPCs({
               shopkeepers, quest givers, and more. Each character needs a name,
               description, and motive to bring them to life.
             </p>
-            <Button onClick={handleAddNPC} variant="outline">
+            <Button onClick={() => setAddDialogOpen(true)} variant="outline">
               <Plus className="mr-2 h-4 w-4" />
               Add First Character
             </Button>
@@ -247,6 +249,15 @@ export function EditableNPCs({
           />
         ))
       )}
+
+      <QuickAddDialog
+        open={addDialogOpen}
+        onOpenChange={setAddDialogOpen}
+        title="Add New Character"
+        label="Add Character"
+        placeholder="Enter character name..."
+        onConfirm={handleAddNPC}
+      />
     </div>
   );
 }

@@ -6,21 +6,11 @@
  * - Success with Fear: Advance by 1
  * - Failure: May not advance (or advance enemy countdown)
  */
-export type RollResult =
-  | 'critical_success'
-  | 'success_with_hope'
-  | 'success_with_fear'
-  | 'failure';
+import type { DualityOutcome } from '@/lib/schemas/dice';
+import { DUALITY_ADVANCEMENT } from '@/lib/schemas/dice';
 
-/**
- * Advancement amounts based on roll results (Daggerheart rulebook)
- */
-export const ROLL_RESULT_ADVANCEMENT: Record<RollResult, number> = {
-  critical_success: 3,
-  success_with_hope: 2,
-  success_with_fear: 1,
-  failure: 0,
-};
+export type RollResult = DualityOutcome;
+export const ROLL_RESULT_ADVANCEMENT = DUALITY_ADVANCEMENT;
 
 /**
  * Behavior when countdown reaches completion

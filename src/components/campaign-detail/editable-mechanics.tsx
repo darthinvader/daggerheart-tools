@@ -1,4 +1,4 @@
-import { ChevronDown, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { ChevronDown, Plus, Sparkles, Trash2, Wrench, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -170,22 +170,43 @@ export function EditableMechanics({
 
   return (
     <div className="space-y-3">
-      {mechanics.map(mechanic => (
-        <MechanicCard
-          key={mechanic.id}
-          mechanic={mechanic}
-          onUpdate={updates => updateMechanic(mechanic.id, updates)}
-          onRemove={() => removeMechanic(mechanic.id)}
-          onAddRule={() => addRule(mechanic.id)}
-          onUpdateRule={(index, value) => updateRule(mechanic.id, index, value)}
-          onRemoveRule={index => removeRule(mechanic.id, index)}
-          onBlur={onBlur}
-        />
-      ))}
-      <Button variant="outline" onClick={addMechanic} className="w-full">
-        <Plus className="mr-2 h-4 w-4" />
-        Add Mechanic
-      </Button>
+      {mechanics.length === 0 ? (
+        <div className="py-8 text-center">
+          <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
+            <Wrench className="text-muted-foreground h-6 w-6" />
+          </div>
+          <h3 className="mb-2 font-medium">No mechanics yet</h3>
+          <p className="text-muted-foreground mx-auto mb-4 max-w-sm text-sm">
+            House rules, custom moves, or unique systems for this campaign. Keep
+            players informed!
+          </p>
+          <Button variant="outline" onClick={addMechanic}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add First Mechanic
+          </Button>
+        </div>
+      ) : (
+        mechanics.map(mechanic => (
+          <MechanicCard
+            key={mechanic.id}
+            mechanic={mechanic}
+            onUpdate={updates => updateMechanic(mechanic.id, updates)}
+            onRemove={() => removeMechanic(mechanic.id)}
+            onAddRule={() => addRule(mechanic.id)}
+            onUpdateRule={(index, value) =>
+              updateRule(mechanic.id, index, value)
+            }
+            onRemoveRule={index => removeRule(mechanic.id, index)}
+            onBlur={onBlur}
+          />
+        ))
+      )}
+      {mechanics.length > 0 && (
+        <Button variant="outline" onClick={addMechanic} className="w-full">
+          <Plus className="mr-2 h-4 w-4" />
+          Add Mechanic
+        </Button>
+      )}
     </div>
   );
 }

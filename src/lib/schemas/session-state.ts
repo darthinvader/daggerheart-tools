@@ -72,12 +72,9 @@ export const CharacterNotesSchema = z.object({
  * - Success with Fear: Advance by 1
  * - Failure: May not advance
  */
-export const RollResultSchema = z.enum([
-  'critical_success',
-  'success_with_hope',
-  'success_with_fear',
-  'failure',
-]);
+import { DualityOutcomeEnum } from './dice';
+export const RollResultSchema = DualityOutcomeEnum;
+export type RollResult = import('./dice').DualityOutcome;
 
 /**
  * Behavior when countdown reaches completion

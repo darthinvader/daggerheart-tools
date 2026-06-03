@@ -17,6 +17,15 @@ export const DualityOutcomeEnum = z.enum([
 ]);
 export type DualityOutcome = z.infer<typeof DualityOutcomeEnum>;
 
+/** Countdown advancement per outcome (canonical source) */
+export const DUALITY_ADVANCEMENT: Record<DualityOutcome, number> = {
+  critical_success: 4,
+  success_with_hope: 3,
+  success_with_fear: 2,
+  failure_with_hope: 0,
+  failure_with_fear: 1,
+};
+
 /** Validates single dice notation strings like "1d8", "2d6", "3d10" */
 export const DiceNotationSchema = z.string().regex(/^\d+d\d+$/, {
   message: 'Invalid dice notation. Expected format: NdS (e.g., "2d6")',

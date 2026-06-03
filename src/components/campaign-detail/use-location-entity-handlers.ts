@@ -35,29 +35,32 @@ export function useLocationEntityHandlers({
   onQuestsChange,
   onOrganizationsChange,
 }: UseLocationEntityHandlersOptions) {
-  const handleAddLocation = useCallback(async () => {
-    onSaveStart();
-    await addLocation(campaignId, {
-      name: 'New Location',
-      type: 'other',
-      description: '',
-      historyLore: '',
-      secrets: '',
-      currentState: '',
-      connectedLocations: [],
-      npcIds: [],
-      npcsPresentCustom: [],
-      organizationIds: [],
-      questIds: [],
-      questsAvailableCustom: [],
-      sessionAppearances: [],
-      pointsOfInterest: [],
-      tags: [],
-      notes: '',
-      atmosphere: '',
-    });
-    onLocationsChange();
-  }, [campaignId, onSaveStart, onLocationsChange]);
+  const handleAddLocation = useCallback(
+    async (name?: string) => {
+      onSaveStart();
+      await addLocation(campaignId, {
+        name: name?.trim() || 'New Location',
+        type: 'other',
+        description: '',
+        historyLore: '',
+        secrets: '',
+        currentState: '',
+        connectedLocations: [],
+        npcIds: [],
+        npcsPresentCustom: [],
+        organizationIds: [],
+        questIds: [],
+        questsAvailableCustom: [],
+        sessionAppearances: [],
+        pointsOfInterest: [],
+        tags: [],
+        notes: '',
+        atmosphere: '',
+      });
+      onLocationsChange();
+    },
+    [campaignId, onSaveStart, onLocationsChange]
+  );
 
   const handleUpdateLocation = useCallback(
     async (

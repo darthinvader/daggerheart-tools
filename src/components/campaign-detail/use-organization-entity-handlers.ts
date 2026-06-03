@@ -37,28 +37,31 @@ export function useOrganizationEntityHandlers({
   onQuestsChange,
 }: UseOrganizationEntityHandlersProps) {
   // Organization CRUD
-  const handleAddOrganization = useCallback(async () => {
-    onSaveStart();
-    await addOrganization(campaignId, {
-      name: 'New Organization',
-      type: 'other',
-      description: '',
-      goalsObjectives: '',
-      secrets: '',
-      keyMemberIds: [],
-      allyNpcIds: [],
-      enemyNpcIds: [],
-      allyOrganizationIds: [],
-      enemyOrganizationIds: [],
-      headquartersId: undefined,
-      questIds: [],
-      locationIds: [],
-      sessionIds: [],
-      tags: [],
-      notes: '',
-    });
-    onOrganizationsChange();
-  }, [campaignId, onSaveStart, onOrganizationsChange]);
+  const handleAddOrganization = useCallback(
+    async (name?: string) => {
+      onSaveStart();
+      await addOrganization(campaignId, {
+        name: name?.trim() || 'New Organization',
+        type: 'other',
+        description: '',
+        goalsObjectives: '',
+        secrets: '',
+        keyMemberIds: [],
+        allyNpcIds: [],
+        enemyNpcIds: [],
+        allyOrganizationIds: [],
+        enemyOrganizationIds: [],
+        headquartersId: undefined,
+        questIds: [],
+        locationIds: [],
+        sessionIds: [],
+        tags: [],
+        notes: '',
+      });
+      onOrganizationsChange();
+    },
+    [campaignId, onSaveStart, onOrganizationsChange]
+  );
 
   const handleUpdateOrganization = useCallback(
     async (

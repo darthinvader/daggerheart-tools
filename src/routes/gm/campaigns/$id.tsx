@@ -1005,7 +1005,6 @@ function CampaignTabs({
           onAddNPC={onAddNPC}
           onAddLocation={onAddLocation}
           onAddQuest={onAddQuest}
-          onNavigateToTab={setActiveTab}
           onChecklistChange={onChecklistChange}
           onDeleteBattle={onDeleteBattle}
         />

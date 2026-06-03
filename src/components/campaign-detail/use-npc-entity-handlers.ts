@@ -32,35 +32,38 @@ export function useNPCEntityHandlers({
   onLocationsChange,
   onOrganizationsChange,
 }: UseNPCEntityHandlersOptions) {
-  const handleAddNPC = useCallback(async () => {
-    onSaveStart();
-    await addNPC(campaignId, {
-      name: 'New Character',
-      titleRole: '',
-      description: '',
-      personality: '',
-      motivation: '',
-      backgroundHistory: '',
-      secrets: '',
-      connections: [],
-      locationIds: [],
-      organizationIds: [],
-      allyNpcIds: [],
-      enemyNpcIds: [],
-      allyOrganizationIds: [],
-      enemyOrganizationIds: [],
-      status: 'active',
-      faction: '',
-      notes: '',
-      sessionAppearances: [],
-      questAppearances: [],
-      tags: [],
-      role: 'neutral',
-      features: [],
-      disposition: 'neutral',
-    });
-    onNPCsChange();
-  }, [campaignId, onSaveStart, onNPCsChange]);
+  const handleAddNPC = useCallback(
+    async (name?: string) => {
+      onSaveStart();
+      await addNPC(campaignId, {
+        name: name?.trim() || 'New Character',
+        titleRole: '',
+        description: '',
+        personality: '',
+        motivation: '',
+        backgroundHistory: '',
+        secrets: '',
+        connections: [],
+        locationIds: [],
+        organizationIds: [],
+        allyNpcIds: [],
+        enemyNpcIds: [],
+        allyOrganizationIds: [],
+        enemyOrganizationIds: [],
+        status: 'active',
+        faction: '',
+        notes: '',
+        sessionAppearances: [],
+        questAppearances: [],
+        tags: [],
+        role: 'neutral',
+        features: [],
+        disposition: 'neutral',
+      });
+      onNPCsChange();
+    },
+    [campaignId, onSaveStart, onNPCsChange]
+  );
 
   const handleUpdateNPC = useCallback(
     async (

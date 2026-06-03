@@ -214,8 +214,8 @@ h1 {
   --card-foreground: oklch(0.985 0.001 106.423);
   --popover: oklch(0.22 0.02 255);
   --popover-foreground: oklch(0.985 0.001 106.423);
-  --primary: oklch(0.72 0.15 235);
-  --primary-foreground: oklch(0.22 0.02 255);
+  --primary: oklch(0.82 0.18 235);
+  --primary-foreground: oklch(0.15 0.02 255);
   --secondary: oklch(0.4 0.06 235);
   --secondary-foreground: oklch(0.95 0.01 235);
   --muted: oklch(0.28 0.01 235);

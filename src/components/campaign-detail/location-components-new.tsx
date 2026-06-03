@@ -51,6 +51,7 @@ import {
   LocationSessionAppearancesSection,
   LocationStateHistorySection,
 } from './location-card-sections';
+import { QuickAddDialog } from './quick-add-dialog';
 import { useLocationCardHandlers } from './use-location-card-handlers';
 import { useLocationEntityHandlers } from './use-location-entity-handlers';
 import { usePOIHandlers } from './use-poi-handlers';
@@ -166,6 +167,7 @@ export function EditableLocations({
   );
   const [searchQuery, setSearchQuery] = useState('');
   const deferredSearchQuery = useDeferredValue(searchQuery);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   // Entity CRUD handlers (extracted hook)
   const {
@@ -207,7 +209,7 @@ export function EditableLocations({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={handleAddLocation} className="flex-1">
+        <Button onClick={() => setAddDialogOpen(true)} className="flex-1">
           <Plus className="mr-2 h-4 w-4" />
           Add Location
         </Button>
@@ -215,7 +217,7 @@ export function EditableLocations({
           <Input
             value={searchQuery}
             onChange={event => setSearchQuery(event.target.value)}
-            placeholder="Search locations..."
+            placeholder="Search..."
             className="pl-10"
           />
           <MapIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
@@ -254,7 +256,7 @@ export function EditableLocations({
               landmarks. Link NPCs and quests to each location so you always
               know what's happening where.
             </p>
-            <Button onClick={handleAddLocation} variant="outline">
+            <Button onClick={() => setAddDialogOpen(true)} variant="outline">
               <Plus className="mr-2 h-4 w-4" />
               Add First Location
             </Button>
@@ -291,6 +293,15 @@ export function EditableLocations({
           />
         ))
       )}
+
+      <QuickAddDialog
+        open={addDialogOpen}
+        onOpenChange={setAddDialogOpen}
+        title="Add New Location"
+        label="Add Location"
+        placeholder="Enter location name..."
+        onConfirm={handleAddLocation}
+      />
     </div>
   );
 }

@@ -85,6 +85,12 @@ const OUTCOME_CONFIG: Record<
       'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300',
     icon: Swords,
   },
+  failure_with_hope: {
+    label: 'Failure with Hope',
+    className:
+      'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+    icon: Sparkles,
+  },
   failure_with_fear: {
     label: 'Failure with Fear',
     className: 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300',

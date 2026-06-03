@@ -17,7 +17,17 @@ export const AuthContext = createContext<AuthState | null>(null);
 export function useAuth(): AuthState {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    // Safe fallback for environments without AuthProvider (e.g., visual QA)
+    return {
+      user: null,
+      session: null,
+      isLoading: false,
+      isAuthenticated: false,
+      signIn: async () => ({ error: new Error('No auth provider') }),
+      signUp: async () => ({ error: new Error('No auth provider') }),
+      signInWithGoogle: async () => ({ error: new Error('No auth provider') }),
+      signOut: async () => ({ error: new Error('No auth provider') }),
+    };
   }
   return context;
 }

@@ -106,3 +106,7 @@ db.json
 docs/
 
 prompts/
+
+# Visual QA output
+visual-qa/
+

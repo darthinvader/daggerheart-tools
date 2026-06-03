@@ -1093,7 +1093,6 @@ interface GMToolsTabProps {
   ) => void | Promise<void>;
   onAddLocation: (name: string) => void | Promise<void>;
   onAddQuest: (title: string) => void | Promise<void>;
-  onNavigateToTab: (tab: string) => void;
   onChecklistChange: (items: ChecklistItem[]) => void;
   onDeleteBattle: (battleId: string) => void | Promise<void>;
 }
@@ -1106,7 +1105,6 @@ export function GMToolsTabContent({
   onAddNPC,
   onAddLocation,
   onAddQuest,
-  onNavigateToTab,
   onChecklistChange,
   onDeleteBattle,
 }: GMToolsTabProps) {
@@ -1119,7 +1117,6 @@ export function GMToolsTabContent({
         onAddNPC={onAddNPC}
         onAddLocation={onAddLocation}
         onAddQuest={onAddQuest}
-        onNavigateToTab={onNavigateToTab}
         checklistItems={
           sessionPrepChecklist?.length
             ? sessionPrepChecklist

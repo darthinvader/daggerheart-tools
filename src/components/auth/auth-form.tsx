@@ -13,6 +13,7 @@ import {
 } from './auth-form-parts';
 import {
   type AuthMode,
+  mapAuthError,
   submitAuthRequest,
   validateCredentials,
 } from './auth-form-utils';
@@ -67,6 +68,14 @@ export function AuthForm({ defaultMode = 'login', onSuccess }: AuthFormProps) {
         if (result.success) {
           onSuccess?.();
         }
+      } catch (err) {
+        setError(
+          mapAuthError(
+            err instanceof Error
+              ? err.message
+              : 'Something went wrong. Please try again.'
+          )
+        );
       } finally {
         setLoading(false);
       }
@@ -80,8 +89,16 @@ export function AuthForm({ defaultMode = 'login', onSuccess }: AuthFormProps) {
     try {
       const { error: googleError } = await signInWithGoogle();
       if (googleError) {
-        setError(googleError.message);
+        setError(mapAuthError(googleError.message));
       }
+    } catch (err) {
+      setError(
+        mapAuthError(
+          err instanceof Error
+            ? err.message
+            : 'Something went wrong. Please try again.'
+        )
+      );
     } finally {
       setLoading(false);
     }

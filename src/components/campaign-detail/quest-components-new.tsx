@@ -59,6 +59,7 @@ import {
   QuestSessionAppearancesSection,
   QuestStorySection,
 } from './quest-card-sections';
+import { QuickAddDialog } from './quick-add-dialog';
 import { useQuestCardInputHandlers } from './use-quest-card-input-handlers';
 import { useQuestEntityHandlers } from './use-quest-entity-handlers';
 
@@ -108,6 +109,7 @@ export function EditableQuests({
   );
   const [searchQuery, setSearchQuery] = useState('');
   const deferredSearchQuery = useDeferredValue(searchQuery);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   // Entity CRUD handlers (extracted hook)
   const {
@@ -164,7 +166,7 @@ export function EditableQuests({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={handleAddQuest} className="flex-1">
+        <Button onClick={() => setAddDialogOpen(true)} className="flex-1">
           <Plus className="mr-2 h-4 w-4" />
           Add Quest
         </Button>
@@ -172,7 +174,7 @@ export function EditableQuests({
           <Input
             value={searchQuery}
             onChange={event => setSearchQuery(event.target.value)}
-            placeholder="Search quests..."
+            placeholder="Search..."
             className="pl-10"
           />
           <Target className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
@@ -227,7 +229,7 @@ export function EditableQuests({
               and plot hooks. Link NPCs and locations involved to keep
               everything connected.
             </p>
-            <Button onClick={handleAddQuest} variant="outline">
+            <Button onClick={() => setAddDialogOpen(true)} variant="outline">
               <Plus className="mr-2 h-4 w-4" />
               Add First Quest
             </Button>
@@ -264,6 +266,15 @@ export function EditableQuests({
           />
         ))
       )}
+
+      <QuickAddDialog
+        open={addDialogOpen}
+        onOpenChange={setAddDialogOpen}
+        title="Add New Quest"
+        label="Add Quest"
+        placeholder="Enter quest title..."
+        onConfirm={handleAddQuest}
+      />
     </div>
   );
 }

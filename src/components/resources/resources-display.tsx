@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { applyStressWithOverflow } from '@/lib/mechanics';
 import { cn } from '@/lib/utils';
 
 import { ResourcesDetailedDisplay } from './resources-detailed-display';
@@ -146,6 +147,22 @@ function useResourcesDisplayState(
     (key: keyof ResourcesState, current: number) => {
       const existingResource = resources[key];
       if (!existingResource || typeof existingResource === 'boolean') return;
+      if (key === 'stress') {
+        // Per SRD: Stress overflow becomes HP damage
+        const result = applyStressWithOverflow(
+          resources.stress.current,
+          resources.stress.max,
+          resources.hp.current,
+          current
+        );
+        onChange?.({
+          ...resources,
+          stress: { ...resources.stress, current: result.newStress },
+          hp: { ...resources.hp, current: result.newHp },
+        });
+        if (result.newHp <= 0) onTriggerDeathMove?.();
+        return;
+      }
       onChange?.({ ...resources, [key]: { ...existingResource, current } });
       if (key === 'hp' && current <= 0) onTriggerDeathMove?.();
     },
