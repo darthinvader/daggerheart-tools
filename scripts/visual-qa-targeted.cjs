@@ -45,7 +45,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       const res = await fetch(url);
       if (res.status === 200) return true;
     } catch {}
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise(r => setTimeout(r, 500));
   }
   throw new Error(`Server ${url} did not start within ${timeoutMs}ms`);
 }
@@ -65,11 +65,32 @@ const MOCK_CHARACTERS = [
       calling: 'Scholar',
       connections: [],
     },
-    class_draft: { mode: 'standard', className: 'Wizard', subclassName: 'Chronomancer' },
+    class_draft: {
+      mode: 'standard',
+      className: 'Wizard',
+      subclassName: 'Chronomancer',
+    },
     domains: { loadout: [], vault: [], creationComplete: true },
-    equipment: { primaryWeapon: null, secondaryWeapon: null, armor: null, items: [], consumables: {} },
-    inventory: { slots: [], maxItems: 50, currentWeight: 0, unlimitedSlots: false, unlimitedQuantity: false },
-    progression: { currentLevel: 5, currentTier: '2-4', availablePoints: 2, spentOptions: {} },
+    equipment: {
+      primaryWeapon: null,
+      secondaryWeapon: null,
+      armor: null,
+      items: [],
+      consumables: {},
+    },
+    inventory: {
+      slots: [],
+      maxItems: 50,
+      currentWeight: 0,
+      unlimitedSlots: false,
+      unlimitedQuantity: false,
+    },
+    progression: {
+      currentLevel: 5,
+      currentTier: '2-4',
+      availablePoints: 2,
+      spentOptions: {},
+    },
     resources: {
       hp: { current: 45, max: 50 },
       stress: { current: 3, max: 10 },
@@ -77,7 +98,14 @@ const MOCK_CHARACTERS = [
       hope: { current: 5, max: 5 },
       proficiency: 6,
       armorScore: { current: 0, max: 0 },
-      gold: { handfuls: 2, bags: 0, chests: 0, coins: 0, showCoins: false, displayDenomination: 'handfuls' },
+      gold: {
+        handfuls: 2,
+        bags: 0,
+        chests: 0,
+        coins: 0,
+        showCoins: false,
+        displayDenomination: 'handfuls',
+      },
       autoCalculateHp: true,
       autoCalculateEvasion: true,
       autoCalculateArmorScore: true,
@@ -113,10 +141,21 @@ const MOCK_CHARACTERS = [
     downtime_activities: [],
     quick_view: {
       sections: {
-        traits: true, vitals: true, coreScores: true, thresholds: true,
-        ancestry: true, community: true, class: true, gold: true,
-        conditions: true, companion: true, experiences: true,
-        equipment: true, loadout: true, inventory: true, beastform: true,
+        traits: true,
+        vitals: true,
+        coreScores: true,
+        thresholds: true,
+        ancestry: true,
+        community: true,
+        class: true,
+        gold: true,
+        conditions: true,
+        companion: true,
+        experiences: true,
+        equipment: true,
+        loadout: true,
+        inventory: true,
+        beastform: true,
       },
     },
     is_new_character: false,
@@ -167,16 +206,50 @@ const MOCK_CAMPAIGNS = [
       },
     ],
     npcs: [
-      { id: 'npc-001', campaign_id: MOCK_CAMPAIGN_ID, name: 'Valthor the Black', role: 'Antagonist', description: 'A fallen paladin.', tags: [], createdAt: isoDate(-60), updatedAt: isoDate(-60) },
+      {
+        id: 'npc-001',
+        campaign_id: MOCK_CAMPAIGN_ID,
+        name: 'Valthor the Black',
+        role: 'Antagonist',
+        description: 'A fallen paladin.',
+        tags: [],
+        createdAt: isoDate(-60),
+        updatedAt: isoDate(-60),
+      },
     ],
     locations: [
-      { id: 'loc-001', campaign_id: MOCK_CAMPAIGN_ID, name: 'Crystal Spire', description: 'The tallest spire.', tags: [], createdAt: isoDate(-60), updatedAt: isoDate(-60) },
+      {
+        id: 'loc-001',
+        campaign_id: MOCK_CAMPAIGN_ID,
+        name: 'Crystal Spire',
+        description: 'The tallest spire.',
+        tags: [],
+        createdAt: isoDate(-60),
+        updatedAt: isoDate(-60),
+      },
     ],
     quests: [
-      { id: 'quest-001', campaign_id: MOCK_CAMPAIGN_ID, title: 'Find the Lost Artifact', description: 'Recover the Scepter of Dawn.', status: 'active', tags: [], createdAt: isoDate(-60), updatedAt: isoDate(-60) },
+      {
+        id: 'quest-001',
+        campaign_id: MOCK_CAMPAIGN_ID,
+        title: 'Find the Lost Artifact',
+        description: 'Recover the Scepter of Dawn.',
+        status: 'active',
+        tags: [],
+        createdAt: isoDate(-60),
+        updatedAt: isoDate(-60),
+      },
     ],
     organizations: [
-      { id: 'org-001', campaign_id: MOCK_CAMPAIGN_ID, name: 'The Silver Order', description: 'A guild of monster hunters.', tags: [], createdAt: isoDate(-60), updatedAt: isoDate(-60) },
+      {
+        id: 'org-001',
+        campaign_id: MOCK_CAMPAIGN_ID,
+        name: 'The Silver Order',
+        description: 'A guild of monster hunters.',
+        tags: [],
+        createdAt: isoDate(-60),
+        updatedAt: isoDate(-60),
+      },
     ],
     session_zero_responses: [],
     homebrew_content: [],
@@ -195,8 +268,24 @@ const MOCK_BATTLES = [
     turn: 2,
     active: true,
     participants: [
-      { id: 'p1', name: 'Eldrin', type: 'character', hp: { current: 45, max: 50 }, initiative: 18, evasion: 14, conditions: [] },
-      { id: 'p2', name: 'Goblin Scout', type: 'adversary', hp: { current: 12, max: 12 }, initiative: 14, evasion: 12, conditions: [] },
+      {
+        id: 'p1',
+        name: 'Eldrin',
+        type: 'character',
+        hp: { current: 45, max: 50 },
+        initiative: 18,
+        evasion: 14,
+        conditions: [],
+      },
+      {
+        id: 'p2',
+        name: 'Goblin Scout',
+        type: 'adversary',
+        hp: { current: 12, max: 12 },
+        initiative: 14,
+        evasion: 12,
+        conditions: [],
+      },
     ],
     created_at: isoDate(-1),
     updated_at: isoDate(-1),
@@ -209,7 +298,13 @@ const MOCK_HOMEBREW = [
     user_id: MOCK_USER_ID,
     name: 'Shadow Blade',
     type: 'adversary',
-    content: { name: 'Shadow Blade', tier: 2, domain: 'Arcana', hp: 30, attack: 'Shadow Strike' },
+    content: {
+      name: 'Shadow Blade',
+      tier: 2,
+      domain: 'Arcana',
+      hp: 30,
+      attack: 'Shadow Strike',
+    },
     is_public: true,
     created_at: isoDate(-30),
     updated_at: isoDate(-30),
@@ -266,44 +361,51 @@ const FAKE_SESSION = {
 // ─── Mock Setup ──────────────────────────────────────────────────────────────
 
 async function setupAllMocks(page) {
-  await page.evaluate(({ key, sessionJson, mockDb }) => {
-    localStorage.setItem(key, sessionJson);
+  await page.evaluate(
+    ({ key, sessionJson, mockDb }) => {
+      localStorage.setItem(key, sessionJson);
 
-    const origFetch = window.fetch;
-    window.fetch = async function (input, init) {
-      const url = typeof input === 'string' ? input : input.url;
-      const method = (init?.method || 'GET').toUpperCase();
+      const origFetch = window.fetch;
+      window.fetch = async function (input, init) {
+        const url = typeof input === 'string' ? input : input.url;
+        const method = (init?.method || 'GET').toUpperCase();
 
-      if (url.includes('/rest/v1/')) {
-        const path = new URL(url, window.location.origin).pathname;
-        const qs = new URL(url, window.location.origin).searchParams;
-        const tableMatch = path.match(/\/rest\/v1\/([^?/]+)/);
-        const table = tableMatch ? tableMatch[1] : '';
+        if (url.includes('/rest/v1/')) {
+          const path = new URL(url, window.location.origin).pathname;
+          const qs = new URL(url, window.location.origin).searchParams;
+          const tableMatch = path.match(/\/rest\/v1\/([^?/]+)/);
+          const table = tableMatch ? tableMatch[1] : '';
 
-        let data = mockDb[table] || [];
+          let data = mockDb[table] || [];
 
-        const eqCol = qs.get('select');
-        if (eqCol && eqCol.includes('*')) {
-          // Select all
+          const eqCol = qs.get('select');
+          if (eqCol && eqCol.includes('*')) {
+            // Select all
+          }
+
+          const single = method !== 'GET' || qs.get('limit') === '1';
+          if (single && data.length > 0) data = data[0];
+          if (Array.isArray(data) && data.length === 0) data = [];
+
+          return new Response(JSON.stringify(data), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
         }
 
-        const single = method !== 'GET' || qs.get('limit') === '1';
-        if (single && data.length > 0) data = data[0];
-        if (Array.isArray(data) && data.length === 0) data = [];
-
-        return new Response(JSON.stringify(data), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
-      }
-
-      return origFetch.call(this, input, init);
-    };
-  }, { key: STORAGE_KEY, sessionJson: JSON.stringify(FAKE_SESSION), mockDb: MOCK_DB });
+        return origFetch.call(this, input, init);
+      };
+    },
+    {
+      key: STORAGE_KEY,
+      sessionJson: JSON.stringify(FAKE_SESSION),
+      mockDb: MOCK_DB,
+    }
+  );
 }
 
 async function setupTheme(page, theme) {
-  await page.evaluate((t) => {
+  await page.evaluate(t => {
     localStorage.setItem('vite-ui-theme', t.storageValue);
     document.documentElement.classList.remove('dark', 'light');
     if (t.class) document.documentElement.classList.add(t.class);
@@ -312,10 +414,12 @@ async function setupTheme(page, theme) {
 
 async function forceAllContentVisible(page) {
   await page.evaluate(async () => {
-    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     const scrollables = Array.from(
-      document.querySelectorAll('.overflow-y-auto, .overflow-auto, [data-radix-scroll-area-viewport]')
+      document.querySelectorAll(
+        '.overflow-y-auto, .overflow-auto, [data-radix-scroll-area-viewport]'
+      )
     );
     for (const el of scrollables) {
       const maxScroll = el.scrollHeight - el.clientHeight;
@@ -328,7 +432,8 @@ async function forceAllContentVisible(page) {
       await delay(40);
     }
 
-    const bodyHeight = document.body.scrollHeight || document.documentElement.scrollHeight;
+    const bodyHeight =
+      document.body.scrollHeight || document.documentElement.scrollHeight;
     const winStep = Math.max(window.innerHeight / 2, 300);
     for (let y = 0; y < bodyHeight; y += winStep) {
       window.scrollTo(0, y);
@@ -339,7 +444,10 @@ async function forceAllContentVisible(page) {
     const allEls = document.querySelectorAll('*');
     for (const el of allEls) {
       const style = window.getComputedStyle(el);
-      if (style.contentVisibility === 'auto' || el.style.contentVisibility === 'auto') {
+      if (
+        style.contentVisibility === 'auto' ||
+        el.style.contentVisibility === 'auto'
+      ) {
         el.style.contentVisibility = 'visible';
       }
     }
@@ -366,7 +474,10 @@ async function runScenario(browser, scenario, outputDir, results) {
   const page = await context.newPage();
 
   try {
-    await page.goto(`${PREVIEW_URL}${route.path}`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto(`${PREVIEW_URL}${route.path}`, {
+      waitUntil: 'networkidle',
+      timeout: 30000,
+    });
 
     if (route.isAuth) {
       await setupAllMocks(page);
@@ -383,7 +494,8 @@ async function runScenario(browser, scenario, outputDir, results) {
 
       try {
         if (!action.keepModal) {
-          const dialogExists = await page.locator('[role="dialog"]').count() > 0;
+          const dialogExists =
+            (await page.locator('[role="dialog"]').count()) > 0;
           if (dialogExists) {
             await page.keyboard.press('Escape');
             await page.waitForTimeout(300);
@@ -397,7 +509,9 @@ async function runScenario(browser, scenario, outputDir, results) {
             await el.click({ timeout: 5000 });
             await page.waitForTimeout(action.wait || 500);
           } else {
-            console.log(`    ⚠️  ${name}: "${action.click}" not visible, skipping`);
+            console.log(
+              `    ⚠️  ${name}: "${action.click}" not visible, skipping`
+            );
             continue;
           }
         }
@@ -420,7 +534,8 @@ async function runScenario(browser, scenario, outputDir, results) {
         }
 
         if (action.click && !action.keepModal) {
-          const dialogExists = await page.locator('[role="dialog"]').count() > 0;
+          const dialogExists =
+            (await page.locator('[role="dialog"]').count()) > 0;
           if (dialogExists) {
             await page.keyboard.press('Escape');
             await page.waitForTimeout(300);
@@ -429,21 +544,41 @@ async function runScenario(browser, scenario, outputDir, results) {
 
         const fileName = `${name}__${theme.name}__${viewport.name}__${stepLabel}.png`;
         const filePath = path.join(outputDir, fileName);
-        await page.screenshot({ path: filePath, fullPage: action.fullPage !== false });
+        await page.screenshot({
+          path: filePath,
+          fullPage: action.fullPage !== false,
+        });
 
         const stats = fs.statSync(filePath);
         results.push({
-          name, route: route.name, path: route.path, theme: theme.name,
-          viewport: viewport.name, label: stepLabel, fileName, filePath,
-          size: stats.size, isBlank: stats.size < 5000, passed: stats.size >= 5000,
+          name,
+          route: route.name,
+          path: route.path,
+          theme: theme.name,
+          viewport: viewport.name,
+          label: stepLabel,
+          fileName,
+          filePath,
+          size: stats.size,
+          isBlank: stats.size < 5000,
+          passed: stats.size >= 5000,
         });
         console.log(`  ✓ ${fileName} (${(stats.size / 1024).toFixed(1)} KB)`);
       } catch (err) {
         console.error(`  ✗ ${name} ${stepLabel}: ${err.message}`);
         results.push({
-          name, route: route.name, path: route.path, theme: theme.name,
-          viewport: viewport.name, label: stepLabel, fileName: `${name}__${stepLabel}.png`,
-          filePath: null, size: 0, isBlank: true, passed: false, error: err.message,
+          name,
+          route: route.name,
+          path: route.path,
+          theme: theme.name,
+          viewport: viewport.name,
+          label: stepLabel,
+          fileName: `${name}__${stepLabel}.png`,
+          filePath: null,
+          size: 0,
+          isBlank: true,
+          passed: false,
+          error: err.message,
         });
       }
     }
@@ -473,9 +608,11 @@ function buildTargetedScenarios() {
   const MOBILE = [VIEWPORTS[0]];
 
   // ── SIGNUP FIXES ──
-  add('login-toggle-signup',
+  add(
+    'login-toggle-signup',
     { name: 'login', path: '/login', isAuth: false },
-    D, T,
+    D,
+    T,
     [
       { name: 'initial', wait: 600 },
       { name: 'click-signup-link', click: 'text=Sign up', wait: 800 },
@@ -483,13 +620,23 @@ function buildTargetedScenarios() {
     ]
   );
 
-  add('login-wrong-password',
+  add(
+    'login-wrong-password',
     { name: 'login', path: '/login', isAuth: false },
-    D, L,
+    D,
+    L,
     [
       { name: 'initial', wait: 600 },
-      { name: 'type-email', type: { selector: 'input[type="email"]', text: 'wrong@example.com' }, wait: 300 },
-      { name: 'type-password', type: { selector: 'input[type="password"]', text: 'wrongpassword' }, wait: 300 },
+      {
+        name: 'type-email',
+        type: { selector: 'input[type="email"]', text: 'wrong@example.com' },
+        wait: 300,
+      },
+      {
+        name: 'type-password',
+        type: { selector: 'input[type="password"]', text: 'wrongpassword' },
+        wait: 300,
+      },
       { name: 'submit-click', click: 'text=Sign In', wait: 1000 },
     ]
   );
@@ -511,9 +658,15 @@ function buildTargetedScenarios() {
   ];
 
   for (const { tab, label } of TAB_TESTS) {
-    add(`campaign-tab-${tab}`,
-      { name: 'gm-campaign-detail', path: `/gm/campaigns/${MOCK_CAMPAIGN_ID}?tab=${tab}`, isAuth: true },
-      D, L,
+    add(
+      `campaign-tab-${tab}`,
+      {
+        name: 'gm-campaign-detail',
+        path: `/gm/campaigns/${MOCK_CAMPAIGN_ID}?tab=${tab}`,
+        isAuth: true,
+      },
+      D,
+      L,
       [
         { name: 'initial', wait: 1200 },
         { name: 'scroll-tab', scroll: true, wait: 500 },
@@ -530,32 +683,63 @@ function buildTargetedScenarios() {
   ];
 
   for (const { tab, label } of ADD_TESTS) {
-    add(`campaign-add-${tab}`,
-      { name: 'gm-campaign-detail', path: `/gm/campaigns/${MOCK_CAMPAIGN_ID}?tab=${tab}`, isAuth: true },
-      D, L,
+    add(
+      `campaign-add-${tab}`,
+      {
+        name: 'gm-campaign-detail',
+        path: `/gm/campaigns/${MOCK_CAMPAIGN_ID}?tab=${tab}`,
+        isAuth: true,
+      },
+      D,
+      L,
       [
         { name: 'initial', wait: 1200 },
-        { name: 'click-add', click: 'button:has-text("Add"), button:has-text("New")', wait: 800, keepModal: true },
+        {
+          name: 'click-add',
+          click: 'button:has-text("Add"), button:has-text("New")',
+          wait: 800,
+          keepModal: true,
+        },
         { name: 'screenshot-add-modal', wait: 600 },
       ]
     );
   }
 
   // ── MOBILE CAMPAIGN TABS ──
-  add('mobile-campaign-detail-tabs',
-    { name: 'gm-campaign-detail', path: `/gm/campaigns/${MOCK_CAMPAIGN_ID}?tab=overview`, isAuth: true },
-    MOBILE, L,
+  add(
+    'mobile-campaign-detail-tabs',
+    {
+      name: 'gm-campaign-detail',
+      path: `/gm/campaigns/${MOCK_CAMPAIGN_ID}?tab=overview`,
+      isAuth: true,
+    },
+    MOBILE,
+    L,
     [
       { name: 'initial', wait: 1200 },
-      { name: 'click-world-tab', click: '[data-slot="tabs-list"] button:has-text("World")', wait: 800 },
-      { name: 'click-mechanics-tab', click: '[data-slot="tabs-list"] button:has-text("Mechanics")', wait: 800 },
+      {
+        name: 'click-world-tab',
+        click: '[data-slot="tabs-list"] button:has-text("World")',
+        wait: 800,
+      },
+      {
+        name: 'click-mechanics-tab',
+        click: '[data-slot="tabs-list"] button:has-text("Mechanics")',
+        wait: 800,
+      },
     ]
   );
 
   // ── CHARACTER SHEET (sanity check that auth mock still works) ──
-  add('char-sheet-overview',
-    { name: 'character-view', path: `/character/${MOCK_CHAR_ID}`, isAuth: true },
-    D, L,
+  add(
+    'char-sheet-overview',
+    {
+      name: 'character-view',
+      path: `/character/${MOCK_CHAR_ID}`,
+      isAuth: true,
+    },
+    D,
+    L,
     [
       { name: 'initial', wait: 1200 },
       { name: 'scroll-sheet', scroll: true, wait: 500 },
@@ -568,8 +752,8 @@ function buildTargetedScenarios() {
 // ─── Report Generator ────────────────────────────────────────────────────────
 
 function generateReport(outputDir, results) {
-  const passed = results.filter((r) => r.passed).length;
-  const failed = results.filter((r) => !r.passed).length;
+  const passed = results.filter(r => r.passed).length;
+  const failed = results.filter(r => !r.passed).length;
   const html = `<!DOCTYPE html>
 <html>
 <head>
@@ -598,14 +782,18 @@ function generateReport(outputDir, results) {
   <span class="fail">Failed: ${failed}</span>
 </div>
 <div class="grid">
-${results.map((r) => `
+${results
+  .map(
+    r => `
   <div class="card">
     <div class="meta">${r.name} — ${r.theme} — ${r.viewport}</div>
     <div><span class="badge ${r.passed ? 'badge-pass' : 'badge-fail'}">${r.passed ? 'PASS' : 'FAIL'}</span>
     ${r.size ? ` — ${(r.size / 1024).toFixed(1)} KB` : ''}</div>
     ${r.filePath ? `<img src="${path.basename(r.filePath)}" loading="lazy" />` : '<div style="color:#dc2626;padding:2rem;text-align:center;">ERROR: ' + (r.error || 'blank') + '</div>'}
   </div>
-`).join('')}
+`
+  )
+  .join('')}
 </div>
 </body>
 </html>`;
@@ -626,24 +814,36 @@ async function run() {
   });
 
   await new Promise((resolve, reject) => {
-    build.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`Build failed: ${code}`))));
+    build.on('close', code =>
+      code === 0 ? resolve() : reject(new Error(`Build failed: ${code}`))
+    );
   });
 
   console.log('🚀 Starting preview server...');
-  const server = spawn('npx', ['vite', 'preview', '--port', String(PREVIEW_PORT)], {
-    stdio: 'pipe',
-    shell: true,
-    cwd: process.cwd(),
-  });
+  const server = spawn(
+    'npx',
+    ['vite', 'preview', '--port', String(PREVIEW_PORT)],
+    {
+      stdio: 'pipe',
+      shell: true,
+      cwd: process.cwd(),
+    }
+  );
 
   try {
     await waitForServer(PREVIEW_URL);
     console.log(`✅ Server ready at ${PREVIEW_URL}\n`);
 
-    const runDir = path.join(OUTPUT_ROOT, `targeted-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+    const runDir = path.join(
+      OUTPUT_ROOT,
+      `targeted-${new Date().toISOString().replace(/[:.]/g, '-')}`
+    );
     ensureDir(runDir);
 
-    const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/chromium' });
+    const browser = await chromium.launch({
+      headless: true,
+      executablePath: '/usr/bin/chromium',
+    });
     const scenarios = buildTargetedScenarios();
     console.log(`🎯 Running ${scenarios.length} targeted scenarios...\n`);
 
@@ -660,10 +860,12 @@ async function run() {
     generateReport(runDir, results);
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);
-    const passedCount = results.filter((r) => r.passed).length;
-    const blankCount = results.filter((r) => r.isBlank).length;
+    const passedCount = results.filter(r => r.passed).length;
+    const blankCount = results.filter(r => r.isBlank).length;
     console.log(`\n✅ Done in ${duration}s`);
-    console.log(`   Total: ${results.length}, Passed: ${passedCount}, Blank: ${blankCount}`);
+    console.log(
+      `   Total: ${results.length}, Passed: ${passedCount}, Blank: ${blankCount}`
+    );
     console.log(`   Output: ${runDir}`);
 
     if (blankCount > 0) {
@@ -675,7 +877,7 @@ async function run() {
   }
 }
 
-run().catch((err) => {
+run().catch(err => {
   console.error('Fatal error:', err);
   process.exit(1);
 });

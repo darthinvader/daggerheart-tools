@@ -46,14 +46,7 @@ export const Route = createFileRoute('/gm/saved-encounters')({
   component: SavedEncountersPage,
 });
 
-const STATUS_STYLES: Record<string, string> = {
-  planning: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
-  active:
-    'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-  paused:
-    'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-  completed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300',
-};
+import { BATTLE_STATUS_COLORS } from '@/lib/battle-status-config';
 
 function EncounterLoadingSkeleton({ count = 3 }: { count?: number }) {
   return (
@@ -167,7 +160,10 @@ function CampaignEncounterItem({ battle }: CampaignEncounterItemProps) {
           <p className="truncate font-semibold">{battle.name}</p>
           <Badge
             variant="outline"
-            className={cn('h-5 text-[10px]', STATUS_STYLES[battle.status])}
+            className={cn(
+              'h-5 text-[10px]',
+              BATTLE_STATUS_COLORS[battle.status]
+            )}
           >
             {battle.status}
           </Badge>

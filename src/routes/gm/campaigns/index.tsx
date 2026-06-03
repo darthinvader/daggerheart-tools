@@ -56,6 +56,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { Campaign } from '@/lib/schemas/campaign';
+import { formatRelativeTime } from '@/lib/utils/date';
+import { getInitials } from '@/lib/utils/string';
 import {
   type TrashedCampaign,
   useCampaignsListState,
@@ -118,21 +120,6 @@ const STATUS_CONFIG: Record<
   },
 };
 
-function formatRelativeTime(dateString: string): string {
-  const now = Date.now();
-  const then = new Date(dateString).getTime();
-  const diffMs = now - then;
-  const diffMins = Math.floor(diffMs / 60_000);
-  const diffHours = Math.floor(diffMs / 3_600_000);
-  const diffDays = Math.floor(diffMs / 86_400_000);
-
-  if (diffMins < 1) return 'just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 30) return `${diffDays}d ago`;
-  return new Date(dateString).toLocaleDateString();
-}
-
 function formatDeletedDate(dateStr: string) {
   const date = new Date(dateStr);
   const now = new Date();
@@ -142,15 +129,6 @@ function formatDeletedDate(dateStr: string) {
   if (diffDays === 1) return 'Yesterday';
   if (diffDays < 7) return `${diffDays} days ago`;
   return date.toLocaleDateString();
-}
-
-function getCampaignInitials(name: string): string {
-  return name
-    .split(' ')
-    .map(w => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
 }
 
 interface CampaignCardProps {
@@ -222,7 +200,7 @@ function CampaignCard({ campaign, onDelete }: CampaignCardProps) {
             <div
               className={`flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${avatarColors[colorIndex]}`}
             >
-              {getCampaignInitials(campaign.name)}
+              {getInitials(campaign.name)}
             </div>
             <div className="min-w-0">
               <CardTitle className="truncate text-base">

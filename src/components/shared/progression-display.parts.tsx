@@ -31,27 +31,58 @@ interface ProgressionDisplayProps {
   readOnly?: boolean;
 }
 
-const TIER_COLORS: Record<string, string> = {
-  '1': 'text-green-600 border-green-500/30 bg-green-500/10',
-  '2-4': 'text-blue-600 border-blue-500/30 bg-blue-500/10',
-  '5-7': 'text-purple-600 border-purple-500/30 bg-purple-500/10',
-  '8-10': 'text-amber-600 border-amber-500/30 bg-amber-500/10',
+interface TierConfig {
+  color: string;
+  icon: LucideIcon;
+  name: string;
+  number: number;
+}
+
+const TIER_CONFIG: Record<string, TierConfig> = {
+  '1': {
+    color: 'text-green-600 border-green-500/30 bg-green-500/10',
+    icon: Sprout,
+    name: 'Novice',
+    number: 1,
+  },
+  '2-4': {
+    color: 'text-blue-600 border-blue-500/30 bg-blue-500/10',
+    icon: Sword,
+    name: 'Adventurer',
+    number: 2,
+  },
+  '5-7': {
+    color: 'text-purple-600 border-purple-500/30 bg-purple-500/10',
+    icon: Flame,
+    name: 'Veteran',
+    number: 3,
+  },
+  '8-10': {
+    color: 'text-amber-600 border-amber-500/30 bg-amber-500/10',
+    icon: Crown,
+    name: 'Legend',
+    number: 4,
+  },
 };
 
+const TIER_COLORS: Record<string, string> = {
+  '1': TIER_CONFIG['1'].color,
+  '2-4': TIER_CONFIG['2-4'].color,
+  '5-7': TIER_CONFIG['5-7'].color,
+  '8-10': TIER_CONFIG['8-10'].color,
+};
 const TIER_ICONS: Record<string, LucideIcon> = {
   '1': Sprout,
   '2-4': Sword,
   '5-7': Flame,
   '8-10': Crown,
 };
-
 const TIER_NAMES: Record<string, string> = {
   '1': 'Novice',
   '2-4': 'Adventurer',
   '5-7': 'Veteran',
   '8-10': 'Legend',
 };
-
 const TIER_NUMBERS: Record<string, number> = {
   '1': 1,
   '2-4': 2,

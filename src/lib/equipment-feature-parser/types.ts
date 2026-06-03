@@ -3,14 +3,8 @@
  * These types define the structure of parsed stat effects from equipment features.
  */
 
-/** Character traits that can be modified by equipment */
-export type CharacterTrait =
-  | 'Agility'
-  | 'Strength'
-  | 'Finesse'
-  | 'Instinct'
-  | 'Presence'
-  | 'Knowledge';
+import type { CharacterTrait } from '@/lib/character-stats-engine/types';
+export type { CharacterTrait };
 
 /** All stats that can be modified by equipment features */
 export type ModifiableStat =

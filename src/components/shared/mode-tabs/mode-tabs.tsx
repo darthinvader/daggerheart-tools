@@ -24,6 +24,8 @@ export function ModeTabs<T extends string>({
 }: ModeTabsProps<T>) {
   return (
     <div
+      role="tablist"
+      aria-label="View mode"
       className={cn(
         'bg-muted flex gap-1 overflow-x-auto rounded-lg p-1',
         className
@@ -33,6 +35,8 @@ export function ModeTabs<T extends string>({
         <button
           key={value}
           type="button"
+          role="tab"
+          aria-selected={activeMode === value}
           onClick={() => onModeChange(value)}
           className={cn(
             'flex flex-1 items-center justify-center gap-2 rounded-md px-2 py-2 text-sm font-medium transition-all sm:px-4',

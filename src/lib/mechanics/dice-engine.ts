@@ -78,12 +78,8 @@ export function rollMultiEffectDie(notation: string): EffectDieResult {
 
   for (const part of parts) {
     const trimmed = part.trim();
-    if (trimmed.includes('d')) {
-      const { count, sides } = parseDiceNotation(trimmed);
-      const result = rollDice(sides, count);
-      allRolls.push(...result.rolls);
-      total += result.total;
-    } else {
+    // Flat modifier: early continue
+    if (!trimmed.includes('d')) {
       const flat = Number(trimmed);
       if (Number.isNaN(flat)) {
         throw new Error(
@@ -92,7 +88,12 @@ export function rollMultiEffectDie(notation: string): EffectDieResult {
       }
       allRolls.push(flat);
       total += flat;
+      continue;
     }
+    const { count, sides } = parseDiceNotation(trimmed);
+    const result = rollDice(sides, count);
+    allRolls.push(...result.rolls);
+    total += result.total;
   }
 
   return { notation, rolls: allRolls, total };

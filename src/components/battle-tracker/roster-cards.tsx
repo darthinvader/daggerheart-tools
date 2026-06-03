@@ -660,6 +660,26 @@ function useAdversaryRollState({
   const damageIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isMountedRef = useRef(true);
 
+  // Refs for roll parameters to prevent stale closures in setInterval
+  const diceCountRef = useRef(diceCount);
+  const diceSidesRef = useRef(diceSides);
+  const damageBonusRef = useRef(damageBonus);
+  const diceFormulaRef = useRef(diceFormula);
+  const attackModDiceRef = useRef(attackModDice);
+  const attackModRef = useRef(attackMod);
+  const attackModStrRef = useRef(attackModStr);
+
+  // Keep refs in sync on every render (intentional, no deps needed)
+  useEffect(() => {
+    diceCountRef.current = diceCount;
+    diceSidesRef.current = diceSides;
+    damageBonusRef.current = damageBonus;
+    diceFormulaRef.current = diceFormula;
+    attackModDiceRef.current = attackModDice;
+    attackModRef.current = attackMod;
+    attackModStrRef.current = attackModStr;
+  });
+
   // Cleanup intervals on unmount
   useEffect(() => {
     isMountedRef.current = true;
@@ -685,17 +705,22 @@ function useAdversaryRollState({
         return;
       }
       setDamageRoll(
-        buildDamageRollResult(diceCount, diceSides, damageBonus, diceFormula)
+        buildDamageRollResult(
+          diceCountRef.current,
+          diceSidesRef.current,
+          damageBonusRef.current,
+          diceFormulaRef.current
+        )
       );
       count++;
       if (count >= 6) {
         clearInterval(damageIntervalRef.current!);
         damageIntervalRef.current = null;
         const finalResult = buildDamageRollResult(
-          diceCount,
-          diceSides,
-          damageBonus,
-          diceFormula
+          diceCountRef.current,
+          diceSidesRef.current,
+          damageBonusRef.current,
+          diceFormulaRef.current
         );
         setDamageRoll(finalResult);
         setIsDamageRolling(false);
@@ -710,7 +735,7 @@ function useAdversaryRollState({
         }));
       }
     }, 60);
-  }, [diceCount, diceSides, damageBonus, diceFormula, adversary.id, onChange]);
+  }, [adversary.id, onChange]);
 
   const rollAttackAction = useCallback(() => {
     // Clear any existing interval
@@ -727,16 +752,20 @@ function useAdversaryRollState({
         return;
       }
       setAttackRoll(
-        buildAttackRollResult(attackModDice, attackMod, attackModStr)
+        buildAttackRollResult(
+          attackModDiceRef.current,
+          attackModRef.current,
+          attackModStrRef.current
+        )
       );
       count++;
       if (count >= 6) {
         clearInterval(attackIntervalRef.current!);
         attackIntervalRef.current = null;
         const result = buildAttackRollResult(
-          attackModDice,
-          attackMod,
-          attackModStr
+          attackModDiceRef.current,
+          attackModRef.current,
+          attackModStrRef.current
         );
         setAttackRoll(result);
         setIsRolling(false);
@@ -746,7 +775,7 @@ function useAdversaryRollState({
         }));
       }
     }, 60);
-  }, [attackModDice, attackMod, attackModStr, adversary.id, onChange]);
+  }, [adversary.id, onChange]);
 
   return {
     attackMod,

@@ -38,45 +38,220 @@ const THEMES = [
 const PUBLIC_ROUTES = [
   { name: 'home', path: '/', srdChecks: [] },
   { name: 'login', path: '/login', srdChecks: ['Sign In', 'Email'] },
-  { name: 'references', path: '/references', srdChecks: ['References', 'Ancestry', 'Class'] },
-  { name: 'references-ancestries', path: '/references/ancestries', srdChecks: ['Ancestry', 'Clank', 'Drakona', 'Dwarf', 'Elf', 'Faerie', 'Faun', 'Firbolg', 'Fungril', 'Galapa', 'Giant', 'Goblin', 'Halfling', 'Human', 'Infernis', 'Katari', 'Orc', 'Simiah'] },
-  { name: 'references-classes', path: '/references/classes', srdChecks: ['Class', 'Bard', 'Druid', 'Guardian', 'Ranger', 'Rogue', 'Seraph', 'Sorcerer', 'Warrior', 'Wizard'] },
-  { name: 'references-communities', path: '/references/communities', srdChecks: ['Community', 'Highborne', 'Loreborne', 'Orderborne', 'Ridgeborne', 'Seaborne', 'Slyborne', 'Underborne', 'Wanderborne', 'Wildborne'] },
-  { name: 'references-domain-cards', path: '/references/domain-cards', srdChecks: ['Domain', 'Arcana', 'Blade', 'Bone', 'Codex', 'Grace', 'Midnight', 'Sage', 'Splendor', 'Valour'] },
-  { name: 'references-equipment', path: '/references/equipment', srdChecks: ['Equipment', 'Weapon', 'Armor'] },
-  { name: 'references-environments', path: '/references/environments', srdChecks: ['Environment', 'Aquatic', 'Arctic', 'Cave', 'Desert', 'Forest', 'Grassland', 'Industrial', 'Mountain', 'Roadside', 'Ruins', 'Swamp', 'Urban', 'Volcanic'] },
-  { name: 'references-adversaries', path: '/references/adversaries', srdChecks: ['Adversary', 'Tier', 'Difficulty', 'HP', 'Stress'] },
-  { name: 'references-gm-moves', path: '/references/gm-moves', srdChecks: ['GM Move', 'Fear', 'Hard Move', 'Soft Move'] },
-  { name: 'references-inventory', path: '/references/inventory', srdChecks: ['Inventory', 'Item', 'Consumable'] },
-  { name: 'rules', path: '/rules', srdChecks: ['Rules', 'Character Creation', 'Core Mechanics', 'Combat'] },
-  { name: 'rules-character-creation', path: '/rules/character-creation', srdChecks: ['Character Creation', 'Class', 'Ancestry', 'Community'] },
-  { name: 'rules-core-mechanics', path: '/rules/core-mechanics', srdChecks: ['Core Mechanics', 'Hope', 'Fear', 'd12'] },
-  { name: 'rules-combat', path: '/rules/combat', srdChecks: ['Combat', 'Turn', 'Action', 'Reaction', 'Spotlight'] },
-  { name: 'rules-downtime-advancement', path: '/rules/downtime-advancement', srdChecks: ['Downtime', 'Advancement', 'Level', 'Experience'] },
-  { name: 'rules-campaign-frames', path: '/rules/campaign-frames', srdChecks: ['Campaign Frame', 'Adventure', 'Session'] },
-  { name: 'rules-adversaries-environments', path: '/rules/adversaries-environments', srdChecks: ['Adversary', 'Environment', 'Tier', 'Difficulty'] },
-  { name: 'rules-gm-guide', path: '/rules/gm-guide', srdChecks: ['GM', 'Guide', 'Fear', 'Move'] },
-  { name: 'homebrew', path: '/homebrew', srdChecks: ['Homebrew', 'Create', 'Community'] },
-  { name: 'homebrew-browse', path: '/homebrew/browse', srdChecks: ['Browse', 'Homebrew'] },
+  {
+    name: 'references',
+    path: '/references',
+    srdChecks: ['References', 'Ancestry', 'Class'],
+  },
+  {
+    name: 'references-ancestries',
+    path: '/references/ancestries',
+    srdChecks: [
+      'Ancestry',
+      'Clank',
+      'Drakona',
+      'Dwarf',
+      'Elf',
+      'Faerie',
+      'Faun',
+      'Firbolg',
+      'Fungril',
+      'Galapa',
+      'Giant',
+      'Goblin',
+      'Halfling',
+      'Human',
+      'Infernis',
+      'Katari',
+      'Orc',
+      'Simiah',
+    ],
+  },
+  {
+    name: 'references-classes',
+    path: '/references/classes',
+    srdChecks: [
+      'Class',
+      'Bard',
+      'Druid',
+      'Guardian',
+      'Ranger',
+      'Rogue',
+      'Seraph',
+      'Sorcerer',
+      'Warrior',
+      'Wizard',
+    ],
+  },
+  {
+    name: 'references-communities',
+    path: '/references/communities',
+    srdChecks: [
+      'Community',
+      'Highborne',
+      'Loreborne',
+      'Orderborne',
+      'Ridgeborne',
+      'Seaborne',
+      'Slyborne',
+      'Underborne',
+      'Wanderborne',
+      'Wildborne',
+    ],
+  },
+  {
+    name: 'references-domain-cards',
+    path: '/references/domain-cards',
+    srdChecks: [
+      'Domain',
+      'Arcana',
+      'Blade',
+      'Bone',
+      'Codex',
+      'Grace',
+      'Midnight',
+      'Sage',
+      'Splendor',
+      'Valour',
+    ],
+  },
+  {
+    name: 'references-equipment',
+    path: '/references/equipment',
+    srdChecks: ['Equipment', 'Weapon', 'Armor'],
+  },
+  {
+    name: 'references-environments',
+    path: '/references/environments',
+    srdChecks: [
+      'Environment',
+      'Aquatic',
+      'Arctic',
+      'Cave',
+      'Desert',
+      'Forest',
+      'Grassland',
+      'Industrial',
+      'Mountain',
+      'Roadside',
+      'Ruins',
+      'Swamp',
+      'Urban',
+      'Volcanic',
+    ],
+  },
+  {
+    name: 'references-adversaries',
+    path: '/references/adversaries',
+    srdChecks: ['Adversary', 'Tier', 'Difficulty', 'HP', 'Stress'],
+  },
+  {
+    name: 'references-gm-moves',
+    path: '/references/gm-moves',
+    srdChecks: ['GM Move', 'Fear', 'Hard Move', 'Soft Move'],
+  },
+  {
+    name: 'references-inventory',
+    path: '/references/inventory',
+    srdChecks: ['Inventory', 'Item', 'Consumable'],
+  },
+  {
+    name: 'rules',
+    path: '/rules',
+    srdChecks: ['Rules', 'Character Creation', 'Core Mechanics', 'Combat'],
+  },
+  {
+    name: 'rules-character-creation',
+    path: '/rules/character-creation',
+    srdChecks: ['Character Creation', 'Class', 'Ancestry', 'Community'],
+  },
+  {
+    name: 'rules-core-mechanics',
+    path: '/rules/core-mechanics',
+    srdChecks: ['Core Mechanics', 'Hope', 'Fear', 'd12'],
+  },
+  {
+    name: 'rules-combat',
+    path: '/rules/combat',
+    srdChecks: ['Combat', 'Turn', 'Action', 'Reaction', 'Spotlight'],
+  },
+  {
+    name: 'rules-downtime-advancement',
+    path: '/rules/downtime-advancement',
+    srdChecks: ['Downtime', 'Advancement', 'Level', 'Experience'],
+  },
+  {
+    name: 'rules-campaign-frames',
+    path: '/rules/campaign-frames',
+    srdChecks: ['Campaign Frame', 'Adventure', 'Session'],
+  },
+  {
+    name: 'rules-adversaries-environments',
+    path: '/rules/adversaries-environments',
+    srdChecks: ['Adversary', 'Environment', 'Tier', 'Difficulty'],
+  },
+  {
+    name: 'rules-gm-guide',
+    path: '/rules/gm-guide',
+    srdChecks: ['GM', 'Guide', 'Fear', 'Move'],
+  },
+  {
+    name: 'homebrew',
+    path: '/homebrew',
+    srdChecks: ['Homebrew', 'Create', 'Community'],
+  },
+  {
+    name: 'homebrew-browse',
+    path: '/homebrew/browse',
+    srdChecks: ['Browse', 'Homebrew'],
+  },
   { name: 'schedule', path: '/schedule', srdChecks: ['Schedule', 'Session'] },
 ];
 
 /** Routes that REQUIRE authentication — we mock auth to capture these */
 const AUTH_ROUTES = [
   { name: 'character', path: '/character', srdChecks: [] },
-  { name: 'character-new', path: '/character/new', srdChecks: ['Create', 'Character', 'Class'] },
+  {
+    name: 'character-new',
+    path: '/character/new',
+    srdChecks: ['Create', 'Character', 'Class'],
+  },
   { name: 'gm', path: '/gm', srdChecks: ['GM', 'Dashboard', 'Tool'] },
-  { name: 'gm-battle-tracker', path: '/gm/battle-tracker', srdChecks: ['Battle', 'Tracker', 'Encounter'] },
-  { name: 'gm-campaigns', path: '/gm/campaigns', srdChecks: ['Campaign', 'Manage'] },
-  { name: 'gm-scheduling', path: '/gm/scheduling', srdChecks: ['Schedule', 'Poll'] },
-  { name: 'gm-soundboard', path: '/gm/soundboard', srdChecks: ['Sound', 'Music', 'Ambience'] },
-  { name: 'gm-saved-encounters', path: '/gm/saved-encounters', srdChecks: ['Encounter', 'Saved'] },
+  {
+    name: 'gm-battle-tracker',
+    path: '/gm/battle-tracker',
+    srdChecks: ['Battle', 'Tracker', 'Encounter'],
+  },
+  {
+    name: 'gm-campaigns',
+    path: '/gm/campaigns',
+    srdChecks: ['Campaign', 'Manage'],
+  },
+  {
+    name: 'gm-scheduling',
+    path: '/gm/scheduling',
+    srdChecks: ['Schedule', 'Poll'],
+  },
+  {
+    name: 'gm-soundboard',
+    path: '/gm/soundboard',
+    srdChecks: ['Sound', 'Music', 'Ambience'],
+  },
+  {
+    name: 'gm-saved-encounters',
+    path: '/gm/saved-encounters',
+    srdChecks: ['Encounter', 'Saved'],
+  },
 ];
 
 // Redirect routes (expect login page)
 const REDIRECT_ROUTES = [
   { name: 'character-redirect', path: '/character', expectRedirect: '/login' },
-  { name: 'character-new-redirect', path: '/character/new', expectRedirect: '/login' },
+  {
+    name: 'character-new-redirect',
+    path: '/character/new',
+    expectRedirect: '/login',
+  },
   { name: 'gm-redirect', path: '/gm', expectRedirect: '/login' },
 ];
 
@@ -88,7 +263,7 @@ function ensureDir(dir) {
 
 function timestampDir() {
   const now = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = n => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
 }
 
@@ -101,15 +276,16 @@ async function waitForServer(url, timeoutMs = 30000) {
     } catch {
       // ignore
     }
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise(r => setTimeout(r, 500));
   }
   throw new Error(`Server ${url} did not start within ${timeoutMs}ms`);
 }
 
 async function scrollToBottom(page) {
   await page.evaluate(async () => {
-    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-    const height = document.body.scrollHeight || document.documentElement.scrollHeight;
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const height =
+      document.body.scrollHeight || document.documentElement.scrollHeight;
     const step = Math.max(window.innerHeight / 2, 300);
     for (let y = 0; y < height; y += step) {
       window.scrollTo(0, y);
@@ -117,10 +293,10 @@ async function scrollToBottom(page) {
     }
     window.scrollTo(0, 0);
     // Force content-visibility elements to render
-    document.querySelectorAll('[style*="content-visibility"]').forEach((el) => {
+    document.querySelectorAll('[style*="content-visibility"]').forEach(el => {
       el.style.contentVisibility = 'visible';
     });
-    document.querySelectorAll('[style*="contentVisibility"]').forEach((el) => {
+    document.querySelectorAll('[style*="contentVisibility"]').forEach(el => {
       el.style.contentVisibility = 'visible';
     });
   });
@@ -129,8 +305,10 @@ async function scrollToBottom(page) {
 async function forceVirtualizedRender(page) {
   // Additional scroll for virtualized lists
   await page.evaluate(async () => {
-    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-    const lists = document.querySelectorAll('[data-virtualized], [data-radix-scroll-area-viewport], [style*="overflow"]');
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const lists = document.querySelectorAll(
+      '[data-virtualized], [data-radix-scroll-area-viewport], [style*="overflow"]'
+    );
     for (const list of lists) {
       list.scrollTop = list.scrollHeight;
       await delay(100);
@@ -161,7 +339,16 @@ const FAKE_USER = {
 
 const FAKE_ACCESS_TOKEN =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' +
-  Buffer.from(JSON.stringify({ sub: FAKE_USER.id, aud: 'authenticated', role: 'authenticated', email: FAKE_USER.email, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 86400 })).toString('base64') +
+  Buffer.from(
+    JSON.stringify({
+      sub: FAKE_USER.id,
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: FAKE_USER.email,
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 86400,
+    })
+  ).toString('base64') +
   '.fake-signature';
 
 const FAKE_SESSION = {
@@ -177,38 +364,41 @@ const STORAGE_KEY = 'sb-example-auth-token';
 
 async function setupAuthMock(page) {
   // Inject auth mock before page scripts run
-  await page.addInitScript(({ key, sessionJson }) => {
-    const session = JSON.parse(sessionJson);
-    // Override localStorage before page scripts run
-    const origGetItem = Storage.prototype.getItem;
-    Storage.prototype.getItem = function (k) {
-      if (k === key) return JSON.stringify(session);
-      return origGetItem.call(this, k);
-    };
+  await page.addInitScript(
+    ({ key, sessionJson }) => {
+      const session = JSON.parse(sessionJson);
+      // Override localStorage before page scripts run
+      const origGetItem = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (k) {
+        if (k === key) return JSON.stringify(session);
+        return origGetItem.call(this, k);
+      };
 
-    // Also intercept fetch for Supabase auth endpoints
-    const origFetch = window.fetch;
-    window.fetch = async function (input, init) {
-      const url = typeof input === 'string' ? input : input.url;
-      if (url.includes('/auth/v1/user')) {
-        return new Response(JSON.stringify(session.user), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      if (url.includes('/auth/v1/token?grant_type=refresh_token')) {
-        return new Response(JSON.stringify({ session, user: session.user }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      return origFetch.call(this, input, init);
-    };
-  }, { key: STORAGE_KEY, sessionJson: JSON.stringify(FAKE_SESSION) });
+      // Also intercept fetch for Supabase auth endpoints
+      const origFetch = window.fetch;
+      window.fetch = async function (input, init) {
+        const url = typeof input === 'string' ? input : input.url;
+        if (url.includes('/auth/v1/user')) {
+          return new Response(JSON.stringify(session.user), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (url.includes('/auth/v1/token?grant_type=refresh_token')) {
+          return new Response(JSON.stringify({ session, user: session.user }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return origFetch.call(this, input, init);
+      };
+    },
+    { key: STORAGE_KEY, sessionJson: JSON.stringify(FAKE_SESSION) }
+  );
 }
 
 async function setupTheme(page, theme) {
-  await page.evaluate((t) => {
+  await page.evaluate(t => {
     localStorage.setItem('vite-ui-theme', t.storageValue);
     document.documentElement.classList.remove('dark', 'light');
     if (t.class) document.documentElement.classList.add(t.class);
@@ -243,7 +433,10 @@ async function captureScreenshot(browser, task, outputDir, results) {
 
     // Navigate
     const url = `${PREVIEW_URL}${route.path}`;
-    const resp = await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+    const resp = await page.goto(url, {
+      waitUntil: 'networkidle',
+      timeout: 30000,
+    });
 
     // Move mouse away from interactive elements
     await page.mouse.move(viewport.width - 1, viewport.height - 1);
@@ -285,12 +478,14 @@ async function captureScreenshot(browser, task, outputDir, results) {
       size: stats.size,
       isBlank,
       validations,
-      passed: !isBlank && validations.every((v) => v.found),
+      passed: !isBlank && validations.every(v => v.found),
     });
 
     console.log(`  ✓ ${fileName} (${(stats.size / 1024).toFixed(1)} KB)`);
   } catch (err) {
-    console.error(`  ✗ ${route.name}__${theme.name}__${viewport.name}: ${err.message}`);
+    console.error(
+      `  ✗ ${route.name}__${theme.name}__${viewport.name}: ${err.message}`
+    );
     results.push({
       route: route.name,
       path: route.path,
@@ -314,16 +509,22 @@ async function captureScreenshot(browser, task, outputDir, results) {
 
 function generateReport(outputDir, results) {
   const total = results.length;
-  const passed = results.filter((r) => r.passed).length;
+  const passed = results.filter(r => r.passed).length;
   const failed = total - passed;
-  const blankScreens = results.filter((r) => r.isBlank).length;
+  const blankScreens = results.filter(r => r.isBlank).length;
 
   const rows = results
-    .map((r) => {
-      const statusColor = r.passed ? '#22c55e' : r.isBlank ? '#ef4444' : '#f59e0b';
+    .map(r => {
+      const statusColor = r.passed
+        ? '#22c55e'
+        : r.isBlank
+          ? '#ef4444'
+          : '#f59e0b';
       const statusText = r.passed ? 'PASS' : r.isBlank ? 'BLANK' : 'WARN';
       const validationSummary = r.validations
-        ? r.validations.map((v) => (v.found ? `✓ ${v.term}` : `✗ ${v.term}`)).join(', ')
+        ? r.validations
+            .map(v => (v.found ? `✓ ${v.term}` : `✗ ${v.term}`))
+            .join(', ')
         : '';
 
       return `
@@ -391,24 +592,37 @@ async function run() {
   ensureDir(runDir);
 
   console.log('🔧 Building project...');
-  const buildProc = spawn('npx', ['pnpm@latest', 'build'], { stdio: 'inherit' });
+  const buildProc = spawn('npx', ['pnpm@latest', 'build'], {
+    stdio: 'inherit',
+  });
   await new Promise((resolve, reject) => {
-    buildProc.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`Build failed with code ${code}`))));
+    buildProc.on('close', code =>
+      code === 0
+        ? resolve()
+        : reject(new Error(`Build failed with code ${code}`))
+    );
   });
 
   console.log('🚀 Starting preview server...');
-  const server = spawn('npx', ['pnpm@latest', 'exec', 'vite', 'preview', '--port', String(PREVIEW_PORT)], {
-    stdio: 'pipe',
-    detached: false,
-  });
-  server.stdout.on('data', (d) => process.stdout.write(d));
-  server.stderr.on('data', (d) => process.stderr.write(d));
+  const server = spawn(
+    'npx',
+    ['pnpm@latest', 'exec', 'vite', 'preview', '--port', String(PREVIEW_PORT)],
+    {
+      stdio: 'pipe',
+      detached: false,
+    }
+  );
+  server.stdout.on('data', d => process.stdout.write(d));
+  server.stderr.on('data', d => process.stderr.write(d));
 
   try {
     await waitForServer(PREVIEW_URL, 30000);
     console.log(`✅ Server ready at ${PREVIEW_URL}\n`);
 
-    const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/chromium' });
+    const browser = await chromium.launch({
+      headless: true,
+      executablePath: '/usr/bin/chromium',
+    });
 
     // Build task queue: every route × every theme × every viewport
     const tasks = [];
@@ -436,7 +650,9 @@ async function run() {
     }
 
     const totalTasks = tasks.length;
-    console.log(`📸 Capturing ${totalTasks} screenshots (${PUBLIC_ROUTES.length} public + ${AUTH_ROUTES.length} auth routes, ${THEMES.length} themes, ${VIEWPORTS.length} viewports)\n`);
+    console.log(
+      `📸 Capturing ${totalTasks} screenshots (${PUBLIC_ROUTES.length} public + ${AUTH_ROUTES.length} auth routes, ${THEMES.length} themes, ${VIEWPORTS.length} viewports)\n`
+    );
 
     const results = [];
     let completed = 0;
@@ -453,7 +669,10 @@ async function run() {
       }
     }
 
-    const workers = Array.from({ length: Math.min(CONCURRENCY, totalTasks) }, () => worker());
+    const workers = Array.from(
+      { length: Math.min(CONCURRENCY, totalTasks) },
+      () => worker()
+    );
     await Promise.all(workers);
 
     await browser.close();
@@ -462,16 +681,20 @@ async function run() {
     generateReport(runDir, results);
 
     // Summary
-    const passed = results.filter((r) => r.passed).length;
-    const blank = results.filter((r) => r.isBlank).length;
+    const passed = results.filter(r => r.passed).length;
+    const blank = results.filter(r => r.isBlank).length;
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);
     console.log(`\n✅ Done in ${duration}s`);
-    console.log(`   Total: ${totalTasks}, Passed: ${passed}, Failed: ${totalTasks - passed}, Blank: ${blank}`);
+    console.log(
+      `   Total: ${totalTasks}, Passed: ${passed}, Failed: ${totalTasks - passed}, Blank: ${blank}`
+    );
     console.log(`   Output: ${runDir}`);
 
     // Exit with error if any blank screenshots
     if (blank > 0) {
-      console.log(`\n⚠️  ${blank} blank screenshots detected — review report.html`);
+      console.log(
+        `\n⚠️  ${blank} blank screenshots detected — review report.html`
+      );
       process.exitCode = 1;
     }
   } finally {
@@ -479,7 +702,7 @@ async function run() {
   }
 }
 
-run().catch((err) => {
+run().catch(err => {
   console.error('Fatal error:', err);
   process.exit(1);
 });

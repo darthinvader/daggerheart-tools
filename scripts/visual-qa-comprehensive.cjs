@@ -54,7 +54,10 @@ const PUBLIC_ROUTES = [
   { name: 'rules-combat', path: '/rules/combat' },
   { name: 'rules-downtime-advancement', path: '/rules/downtime-advancement' },
   { name: 'rules-campaign-frames', path: '/rules/campaign-frames' },
-  { name: 'rules-adversaries-environments', path: '/rules/adversaries-environments' },
+  {
+    name: 'rules-adversaries-environments',
+    path: '/rules/adversaries-environments',
+  },
   { name: 'rules-gm-guide', path: '/rules/gm-guide' },
   { name: 'homebrew', path: '/homebrew' },
   { name: 'homebrew-browse', path: '/homebrew/browse' },
@@ -86,7 +89,7 @@ function ensureDir(dir) {
 
 function timestampDir() {
   const now = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = n => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
 }
 
@@ -99,7 +102,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     } catch {
       // ignore
     }
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise(r => setTimeout(r, 500));
   }
   throw new Error(`Server ${url} did not start within ${timeoutMs}ms`);
 }
@@ -108,11 +111,13 @@ async function waitForServer(url, timeoutMs = 30000) {
 
 async function forceAllContentVisible(page) {
   await page.evaluate(async () => {
-    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     // 1. Find ALL scrollable containers (not just window)
     const scrollables = Array.from(
-      document.querySelectorAll('.overflow-y-auto, .overflow-auto, [data-radix-scroll-area-viewport]')
+      document.querySelectorAll(
+        '.overflow-y-auto, .overflow-auto, [data-radix-scroll-area-viewport]'
+      )
     );
 
     // 2. Scroll each container to bottom and back
@@ -128,7 +133,8 @@ async function forceAllContentVisible(page) {
     }
 
     // 3. Also scroll the main window
-    const bodyHeight = document.body.scrollHeight || document.documentElement.scrollHeight;
+    const bodyHeight =
+      document.body.scrollHeight || document.documentElement.scrollHeight;
     const winStep = Math.max(window.innerHeight / 2, 300);
     for (let y = 0; y < bodyHeight; y += winStep) {
       window.scrollTo(0, y);
@@ -141,7 +147,10 @@ async function forceAllContentVisible(page) {
     const allEls = document.querySelectorAll('*');
     for (const el of allEls) {
       const style = window.getComputedStyle(el);
-      if (style.contentVisibility === 'auto' || el.style.contentVisibility === 'auto') {
+      if (
+        style.contentVisibility === 'auto' ||
+        el.style.contentVisibility === 'auto'
+      ) {
         el.style.contentVisibility = 'visible';
       }
     }
@@ -178,7 +187,16 @@ const FAKE_USER = {
 
 const FAKE_ACCESS_TOKEN =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' +
-  Buffer.from(JSON.stringify({ sub: FAKE_USER.id, aud: 'authenticated', role: 'authenticated', email: FAKE_USER.email, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 86400 })).toString('base64') +
+  Buffer.from(
+    JSON.stringify({
+      sub: FAKE_USER.id,
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: FAKE_USER.email,
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 86400,
+    })
+  ).toString('base64') +
   '.fake-signature';
 
 const FAKE_SESSION = {
@@ -193,35 +211,38 @@ const FAKE_SESSION = {
 const STORAGE_KEY = 'sb-example-auth-token';
 
 async function setupAuthMock(page) {
-  await page.addInitScript(({ key, sessionJson }) => {
-    const session = JSON.parse(sessionJson);
-    const origGetItem = Storage.prototype.getItem;
-    Storage.prototype.getItem = function (k) {
-      if (k === key) return JSON.stringify(session);
-      return origGetItem.call(this, k);
-    };
-    const origFetch = window.fetch;
-    window.fetch = async function (input, init) {
-      const url = typeof input === 'string' ? input : input.url;
-      if (url.includes('/auth/v1/user')) {
-        return new Response(JSON.stringify(session.user), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      if (url.includes('/auth/v1/token?grant_type=refresh_token')) {
-        return new Response(JSON.stringify({ session, user: session.user }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      return origFetch.call(this, input, init);
-    };
-  }, { key: STORAGE_KEY, sessionJson: JSON.stringify(FAKE_SESSION) });
+  await page.addInitScript(
+    ({ key, sessionJson }) => {
+      const session = JSON.parse(sessionJson);
+      const origGetItem = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (k) {
+        if (k === key) return JSON.stringify(session);
+        return origGetItem.call(this, k);
+      };
+      const origFetch = window.fetch;
+      window.fetch = async function (input, init) {
+        const url = typeof input === 'string' ? input : input.url;
+        if (url.includes('/auth/v1/user')) {
+          return new Response(JSON.stringify(session.user), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (url.includes('/auth/v1/token?grant_type=refresh_token')) {
+          return new Response(JSON.stringify({ session, user: session.user }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return origFetch.call(this, input, init);
+      };
+    },
+    { key: STORAGE_KEY, sessionJson: JSON.stringify(FAKE_SESSION) }
+  );
 }
 
 async function setupTheme(page, theme) {
-  await page.evaluate((t) => {
+  await page.evaluate(t => {
     localStorage.setItem('vite-ui-theme', t.storageValue);
     document.documentElement.classList.remove('dark', 'light');
     if (t.class) document.documentElement.classList.add(t.class);
@@ -277,7 +298,9 @@ async function capturePage(browser, task, outputDir, results) {
     await context.close();
     return page; // return for scenarios that need the page
   } catch (err) {
-    console.error(`  ✗ ${route.name}__${theme.name}__${viewport.name}: ${err.message}`);
+    console.error(
+      `  ✗ ${route.name}__${theme.name}__${viewport.name}: ${err.message}`
+    );
     results.push({
       route: route.name,
       path: route.path,
@@ -306,7 +329,10 @@ async function runScenario(browser, scenario, outputDir, results) {
   try {
     if (route.isAuth) await setupAuthMock(page);
 
-    await page.goto(`${PREVIEW_URL}${route.path}`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto(`${PREVIEW_URL}${route.path}`, {
+      waitUntil: 'networkidle',
+      timeout: 30000,
+    });
     await setupTheme(page, theme);
     await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForTimeout(600);
@@ -323,7 +349,9 @@ async function runScenario(browser, scenario, outputDir, results) {
             await el.click({ timeout: 5000 });
             await page.waitForTimeout(action.wait || 400);
           } else {
-            console.log(`    ⚠️  ${name}: "${action.click}" not visible, skipping`);
+            console.log(
+              `    ⚠️  ${name}: "${action.click}" not visible, skipping`
+            );
             continue;
           }
         }
@@ -350,7 +378,10 @@ async function runScenario(browser, scenario, outputDir, results) {
 
         const fileName = `${route.name}__${theme.name}__${viewport.name}__${stepLabel}.png`;
         const filePath = path.join(outputDir, fileName);
-        await page.screenshot({ path: filePath, fullPage: action.fullPage !== false });
+        await page.screenshot({
+          path: filePath,
+          fullPage: action.fullPage !== false,
+        });
 
         const stats = fs.statSync(filePath);
         results.push({
@@ -400,7 +431,11 @@ function buildScenarios() {
     [
       { name: 'initial' },
       { name: 'click-bard', click: 'text=Bard', wait: 600 },
-      { name: 'click-show-features', click: 'text=Show All Features', wait: 600 },
+      {
+        name: 'click-show-features',
+        click: 'text=Show All Features',
+        wait: 600,
+      },
     ]
   );
 
@@ -426,9 +461,17 @@ function buildScenarios() {
     [
       { name: 'initial' },
       { name: 'focus-email', click: 'input[type="email"]', wait: 300 },
-      { name: 'type-email', type: { selector: 'input[type="email"]', text: 'qa@daggerheart.tools' }, wait: 300 },
+      {
+        name: 'type-email',
+        type: { selector: 'input[type="email"]', text: 'qa@daggerheart.tools' },
+        wait: 300,
+      },
       { name: 'focus-password', click: 'input[type="password"]', wait: 300 },
-      { name: 'type-password', type: { selector: 'input[type="password"]', text: 'TestPassword123!' }, wait: 300 },
+      {
+        name: 'type-password',
+        type: { selector: 'input[type="password"]', text: 'TestPassword123!' },
+        wait: 300,
+      },
       { name: 'submit-click', click: 'button:has-text("Sign In")', wait: 600 },
     ]
   );
@@ -436,7 +479,11 @@ function buildScenarios() {
   // ── References — Domain Cards filters ──
   add(
     'domain-cards-filters',
-    { name: 'references-domain-cards', path: '/references/domain-cards', isAuth: false },
+    {
+      name: 'references-domain-cards',
+      path: '/references/domain-cards',
+      isAuth: false,
+    },
     [VIEWPORTS[2]],
     [THEMES[0], THEMES[1]],
     [
@@ -450,12 +497,24 @@ function buildScenarios() {
   // ── References — Equipment search ──
   add(
     'equipment-search',
-    { name: 'references-equipment', path: '/references/equipment', isAuth: false },
+    {
+      name: 'references-equipment',
+      path: '/references/equipment',
+      isAuth: false,
+    },
     [VIEWPORTS[2]],
     [THEMES[0]],
     [
       { name: 'initial' },
-      { name: 'type-search', type: { selector: 'input[placeholder*="Search"], input[placeholder*="search"]', text: 'sword' }, wait: 800 },
+      {
+        name: 'type-search',
+        type: {
+          selector:
+            'input[placeholder*="Search"], input[placeholder*="search"]',
+          text: 'sword',
+        },
+        wait: 800,
+      },
     ]
   );
 
@@ -467,8 +526,16 @@ function buildScenarios() {
     [THEMES[0]],
     [
       { name: 'initial' },
-      { name: 'click-character-btn', click: 'button:has-text("Character")', wait: 600 },
-      { name: 'click-adversary-btn', click: 'button:has-text("Adversary")', wait: 600 },
+      {
+        name: 'click-character-btn',
+        click: 'button:has-text("Character")',
+        wait: 600,
+      },
+      {
+        name: 'click-adversary-btn',
+        click: 'button:has-text("Adversary")',
+        wait: 600,
+      },
     ]
   );
 
@@ -478,9 +545,7 @@ function buildScenarios() {
     { name: 'gm-soundboard', path: '/gm/soundboard', isAuth: true },
     [VIEWPORTS[2]],
     [THEMES[0]],
-    [
-      { name: 'initial' },
-    ]
+    [{ name: 'initial' }]
   );
 
   // ── Homebrew ──
@@ -489,9 +554,7 @@ function buildScenarios() {
     { name: 'homebrew', path: '/homebrew', isAuth: true },
     [VIEWPORTS[2]],
     [THEMES[0]],
-    [
-      { name: 'initial' },
-    ]
+    [{ name: 'initial' }]
   );
 
   // ── Mobile Nav ──
@@ -502,20 +565,26 @@ function buildScenarios() {
     [THEMES[0]],
     [
       { name: 'initial' },
-      { name: 'click-hamburger', click: 'button[aria-label*="menu"], button[aria-label*="Menu"], [data-mobile-menu-trigger]', wait: 500 },
+      {
+        name: 'click-hamburger',
+        click:
+          'button[aria-label*="menu"], button[aria-label*="Menu"], [data-mobile-menu-trigger]',
+        wait: 500,
+      },
     ]
   );
 
   // ── References — Ancestries mobile scroll ──
   add(
     'ancestries-mobile-scroll',
-    { name: 'references-ancestries', path: '/references/ancestries', isAuth: false },
+    {
+      name: 'references-ancestries',
+      path: '/references/ancestries',
+      isAuth: false,
+    },
     [VIEWPORTS[0]],
     [THEMES[0]],
-    [
-      { name: 'initial' },
-      { name: 'scroll-bottom', scroll: true, wait: 500 },
-    ]
+    [{ name: 'initial' }, { name: 'scroll-bottom', scroll: true, wait: 500 }]
   );
 
   // ── GM Campaigns ──
@@ -524,9 +593,7 @@ function buildScenarios() {
     { name: 'gm-campaigns', path: '/gm/campaigns', isAuth: true },
     [VIEWPORTS[2]],
     [THEMES[0]],
-    [
-      { name: 'initial' },
-    ]
+    [{ name: 'initial' }]
   );
 
   return scenarios;
@@ -536,9 +603,9 @@ function buildScenarios() {
 
 function generateReport(outputDir, results) {
   const total = results.length;
-  const passed = results.filter((r) => r.passed).length;
-  const blank = results.filter((r) => r.isBlank).length;
-  const errors = results.filter((r) => r.error).length;
+  const passed = results.filter(r => r.passed).length;
+  const blank = results.filter(r => r.isBlank).length;
+  const errors = results.filter(r => r.error).length;
 
   // Group by route
   const byRoute = {};
@@ -551,9 +618,16 @@ function generateReport(outputDir, results) {
   for (const [routeName, items] of Object.entries(byRoute)) {
     rows += `<tr><td colspan="7" style="background:#1a1a1a;padding:8px 12px;font-weight:bold;color:#fff;">${routeName} (${items.length})</td></tr>`;
     for (const r of items) {
-      const statusColor = r.passed ? '#22c55e' : r.isBlank ? '#ef4444' : '#f59e0b';
+      const statusColor = r.passed
+        ? '#22c55e'
+        : r.isBlank
+          ? '#ef4444'
+          : '#f59e0b';
       const statusText = r.passed ? 'PASS' : r.isBlank ? 'BLANK' : 'WARN';
-      const labelText = r.label && r.label !== 'static' ? `<span style="color:#888;">${r.label}</span>` : '';
+      const labelText =
+        r.label && r.label !== 'static'
+          ? `<span style="color:#888;">${r.label}</span>`
+          : '';
       rows += `
         <tr>
           <td style="padding:6px 8px;border-bottom:1px solid #222;">${r.theme}</td>
@@ -619,24 +693,37 @@ async function run() {
   ensureDir(runDir);
 
   console.log('🔧 Building project...');
-  const buildProc = spawn('npx', ['pnpm@latest', 'build'], { stdio: 'inherit' });
+  const buildProc = spawn('npx', ['pnpm@latest', 'build'], {
+    stdio: 'inherit',
+  });
   await new Promise((resolve, reject) => {
-    buildProc.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`Build failed with code ${code}`))));
+    buildProc.on('close', code =>
+      code === 0
+        ? resolve()
+        : reject(new Error(`Build failed with code ${code}`))
+    );
   });
 
   console.log('🚀 Starting preview server...');
-  const server = spawn('npx', ['pnpm@latest', 'exec', 'vite', 'preview', '--port', String(PREVIEW_PORT)], {
-    stdio: 'pipe',
-    detached: false,
-  });
-  server.stdout.on('data', (d) => process.stdout.write(d));
-  server.stderr.on('data', (d) => process.stderr.write(d));
+  const server = spawn(
+    'npx',
+    ['pnpm@latest', 'exec', 'vite', 'preview', '--port', String(PREVIEW_PORT)],
+    {
+      stdio: 'pipe',
+      detached: false,
+    }
+  );
+  server.stdout.on('data', d => process.stdout.write(d));
+  server.stderr.on('data', d => process.stderr.write(d));
 
   try {
     await waitForServer(PREVIEW_URL, 30000);
     console.log(`✅ Server ready at ${PREVIEW_URL}\n`);
 
-    const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/chromium' });
+    const browser = await chromium.launch({
+      headless: true,
+      executablePath: '/usr/bin/chromium',
+    });
 
     // ── Static Capture Tasks ──
     const staticTasks = [];
@@ -664,7 +751,9 @@ async function run() {
 
     const scenarioTasks = buildScenarios();
     const totalTasks = staticTasks.length + scenarioTasks.length;
-    console.log(`📸 Capturing ${staticTasks.length} static + ${scenarioTasks.length} scenario = ${totalTasks} total screenshots\n`);
+    console.log(
+      `📸 Capturing ${staticTasks.length} static + ${scenarioTasks.length} scenario = ${totalTasks} total screenshots\n`
+    );
 
     const results = [];
     let completed = 0;
@@ -694,8 +783,18 @@ async function run() {
     }
 
     const workers = [
-      ...Array.from({ length: Math.min(CONCURRENCY, staticTasks.length + scenarioTasks.length) }, () => staticWorker()),
-      ...Array.from({ length: Math.min(2, scenarioTasks.length) }, () => scenarioWorker()),
+      ...Array.from(
+        {
+          length: Math.min(
+            CONCURRENCY,
+            staticTasks.length + scenarioTasks.length
+          ),
+        },
+        () => staticWorker()
+      ),
+      ...Array.from({ length: Math.min(2, scenarioTasks.length) }, () =>
+        scenarioWorker()
+      ),
     ];
     await Promise.all(workers);
 
@@ -703,14 +802,18 @@ async function run() {
     generateReport(runDir, results);
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);
-    const passedCount = results.filter((r) => r.passed).length;
-    const blankCount = results.filter((r) => r.isBlank).length;
+    const passedCount = results.filter(r => r.passed).length;
+    const blankCount = results.filter(r => r.isBlank).length;
     console.log(`\n✅ Done in ${duration}s`);
-    console.log(`   Total: ${results.length}, Passed: ${passedCount}, Blank: ${blankCount}`);
+    console.log(
+      `   Total: ${results.length}, Passed: ${passedCount}, Blank: ${blankCount}`
+    );
     console.log(`   Output: ${runDir}`);
 
     if (blankCount > 0) {
-      console.log(`\n⚠️  ${blankCount} blank screenshots detected — review report.html`);
+      console.log(
+        `\n⚠️  ${blankCount} blank screenshots detected — review report.html`
+      );
       process.exitCode = 1;
     }
   } finally {
@@ -718,7 +821,7 @@ async function run() {
   }
 }
 
-run().catch((err) => {
+run().catch(err => {
   console.error('Fatal error:', err);
   process.exit(1);
 });

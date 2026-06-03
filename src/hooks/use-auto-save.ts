@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
+import { useLatestRef } from '@/hooks/use-latest-ref';
+
 const AUTO_SAVE_DELAY = 1000;
 
 interface UseAutoSaveOptions<T> {
@@ -28,16 +30,9 @@ export function useAutoSave<T>({
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingDataRef = useRef<T | null>(null);
   const isMountedRef = useRef(true);
-  const onSaveRef = useRef(onSave);
-  const onSaveStartRef = useRef(onSaveStart);
-  const onPendingChangeRef = useRef(onPendingChange);
-
-  // Keep stable references
-  useEffect(() => {
-    onSaveRef.current = onSave;
-    onSaveStartRef.current = onSaveStart;
-    onPendingChangeRef.current = onPendingChange;
-  });
+  const onSaveRef = useLatestRef(onSave);
+  const onSaveStartRef = useLatestRef(onSaveStart);
+  const onPendingChangeRef = useLatestRef(onPendingChange);
 
   // Track changes and schedule auto-save
   const scheduleAutoSave = useCallback(

@@ -113,31 +113,35 @@ export interface ExtendedAutoCalculateContext {
   equipmentFeatureModifiers: AggregatedEquipmentStats;
 }
 
-/**
- * Build an extended auto-calculate context from class selection and equipment.
- */
-export function buildAutoCalculateContext(
-  classStats: { hp: number; evasion: number },
+export interface BuildAutoCalculateContextParams {
+  classStats: { hp: number; evasion: number };
   armorStats: {
     score: number;
     evasionMod: number;
     major: number;
     severe: number;
-  },
-  level: number,
-  tier: number,
-  equipment: EquipmentState
+  };
+  level: number;
+  tier: number;
+  equipment: EquipmentState;
+}
+
+/**
+ * Build an extended auto-calculate context from class selection and equipment.
+ */
+export function buildAutoCalculateContext(
+  params: BuildAutoCalculateContextParams
 ): ExtendedAutoCalculateContext {
   return {
-    classHp: classStats.hp,
-    classTier: tier,
-    classEvasion: classStats.evasion,
-    level,
-    armorScore: armorStats.score,
-    armorEvasionModifier: armorStats.evasionMod,
-    armorThresholdsMajor: armorStats.major,
-    armorThresholdsSevere: armorStats.severe,
-    equipmentFeatureModifiers: getEquipmentFeatureModifiers(equipment),
+    classHp: params.classStats.hp,
+    classTier: params.tier,
+    classEvasion: params.classStats.evasion,
+    level: params.level,
+    armorScore: params.armorStats.score,
+    armorEvasionModifier: params.armorStats.evasionMod,
+    armorThresholdsMajor: params.armorStats.major,
+    armorThresholdsSevere: params.armorStats.severe,
+    equipmentFeatureModifiers: getEquipmentFeatureModifiers(params.equipment),
   };
 }
 

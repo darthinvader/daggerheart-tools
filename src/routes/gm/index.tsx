@@ -4,7 +4,6 @@ import {
   Link,
 } from '@tanstack/react-router';
 import {
-  Activity,
   BookOpen,
   ChevronRight,
   Clock,
@@ -14,11 +13,9 @@ import {
   FolderPlus,
   MapPin,
   Music,
-  Scroll,
   Sparkles,
   Swords,
   Target,
-  TrendingUp,
   User,
   Users,
 } from 'lucide-react';
@@ -35,6 +32,10 @@ import {
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listCampaigns } from '@/features/campaigns/campaign-storage';
+import {
+  CAMPAIGN_STATUS_COLORS,
+  CAMPAIGN_STATUS_ICONS,
+} from '@/lib/campaign-status-config';
 import type { Campaign } from '@/lib/schemas/campaign';
 
 export const Route = createFileRoute('/gm/')({
@@ -58,20 +59,6 @@ function formatRelativeTime(dateString: string): string {
   if (diffDays < 30) return `${diffDays}d ago`;
   return new Date(dateString).toLocaleDateString();
 }
-
-const STATUS_COLORS: Record<string, string> = {
-  active: 'bg-green-500/10 text-green-600 dark:text-green-400',
-  draft: 'bg-zinc-500/10 text-zinc-500 dark:text-zinc-400',
-  paused: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  completed: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-};
-
-const STATUS_ICONS: Record<string, React.ReactNode> = {
-  active: <Activity className="size-3" />,
-  draft: <Scroll className="size-3" />,
-  paused: <Clock className="size-3" />,
-  completed: <TrendingUp className="size-3" />,
-};
 
 function StatCard({
   icon,
@@ -436,9 +423,9 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
           </div>
           <div className="ml-2 flex shrink-0 items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLORS[campaign.status] ?? STATUS_COLORS.draft}`}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${CAMPAIGN_STATUS_COLORS[campaign.status] ?? CAMPAIGN_STATUS_COLORS.draft}`}
             >
-              {STATUS_ICONS[campaign.status]}
+              {CAMPAIGN_STATUS_ICONS[campaign.status]}
               <span className="capitalize">{campaign.status}</span>
             </span>
             <span className="text-muted-foreground hidden items-center gap-1 text-xs whitespace-nowrap sm:flex">

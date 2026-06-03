@@ -420,6 +420,10 @@ function SidebarGroupAction({
   asChild = false,
   ...props
 }: React.ComponentProps<'button'> & { asChild?: boolean }) {
+  // Ensure icon-only buttons have accessible labels
+  if (!asChild && !props['aria-label'] && !props['aria-labelledby']) {
+    props['aria-label'] = 'Group action';
+  }
   const Comp = asChild ? SlotPrimitive.Slot : 'button';
 
   return (

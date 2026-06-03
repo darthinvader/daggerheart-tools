@@ -810,14 +810,14 @@ function collectBeastformSources(
   if (!form) return;
 
   const mods = buildBeastformModifiers(beastform);
+  let hasTraits = false;
   const traitMods: Partial<ModifierTraits> = {};
   for (const trait of TRAITS) {
     if (mods.traits[trait] !== 0) {
       traitMods[trait] = mods.traits[trait];
+      hasTraits = true;
     }
   }
-
-  const hasTraits = Object.keys(traitMods).length > 0;
   const hasEvasion = mods.evasion !== 0;
 
   if (!hasTraits && !hasEvasion) return;

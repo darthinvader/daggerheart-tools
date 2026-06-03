@@ -37,8 +37,11 @@ export function dayIndexToDate(
   const totalDays = getTotalDaysInYear(definition);
   if (totalDays === 0) return { year: 0, monthIndex: 0, dayOfMonth: 0 };
 
-  const year = Math.floor(dayIndex / totalDays);
-  let remaining = dayIndex % totalDays;
+  // Normalize negative dayIndex (e.g., "previous day" from day 0)
+  const normalized =
+    dayIndex < 0 ? ((dayIndex % totalDays) + totalDays) % totalDays : dayIndex;
+  const year = Math.floor(normalized / totalDays);
+  let remaining = normalized % totalDays;
 
   for (let i = 0; i < definition.months.length; i++) {
     if (remaining < definition.months[i].days) {
@@ -89,7 +92,9 @@ export function getWeekdayName(
 ): string {
   const len = definition.weekdays.length;
   if (len === 0) return '';
-  return definition.weekdays[dayIndex % len];
+  // Safe modulo: handles negative dayIndex without out-of-bounds access
+  const idx = ((dayIndex % len) + len) % len;
+  return definition.weekdays[idx];
 }
 
 /**
