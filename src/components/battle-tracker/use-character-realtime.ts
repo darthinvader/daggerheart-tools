@@ -10,7 +10,7 @@ import type { CharacterTracker } from './types';
 import { characterRecordToTracker } from './utils';
 
 // Debug flag - set to true to see realtime logs in console
-const DEBUG_REALTIME = import.meta.env.DEV;
+const DEBUG_REALTIME = process.env.NODE_ENV === 'development';
 
 function log(...args: unknown[]) {
   if (DEBUG_REALTIME) {

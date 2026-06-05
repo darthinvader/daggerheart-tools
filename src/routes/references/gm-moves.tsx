@@ -191,7 +191,7 @@ function GMMovesHeader({
           </div>
         </div>
 
-        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
           <div className="relative min-w-[200px] flex-1">
             <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
             <Input
@@ -351,11 +351,11 @@ const GMMoveCard = React.memo(function GMMoveCard({
 
   return (
     <Card
-      className="reference-card card-grid-item hover:border-primary/50 group h-full cursor-pointer overflow-hidden transition-all hover:shadow-xl"
+      className="reference-card card-grid-item hover:border-primary/50 group cursor-pointer overflow-hidden transition-all hover:shadow-xl"
       onClick={onClick}
     >
       <div className="h-1.5 bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500" />
-      <CardHeader className={compact ? 'pb-2' : 'pb-3'}>
+      <CardHeader className={compact ? 'px-3 py-2 pb-1' : 'px-3 py-2 pb-2'}>
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle className={compact ? 'text-base' : 'text-lg'}>
             {move.name}
@@ -366,14 +366,18 @@ const GMMoveCard = React.memo(function GMMoveCard({
           </Badge>
         </div>
       </CardHeader>
-      <CardContent className={compact ? 'space-y-3 pt-0' : 'space-y-4'}>
+      <CardContent
+        className={
+          compact ? 'space-y-2 px-3 py-1.5 pt-0' : 'space-y-2 px-3 py-2'
+        }
+      >
         <CardDescription
           className={compact ? 'text-xs' : 'line-clamp-3 text-sm'}
         >
           {move.description}
         </CardDescription>
 
-        <div className="bg-muted/40 rounded-lg border p-3 text-xs">
+        <div className="bg-muted/40 rounded-lg border p-2 text-xs">
           <div className="text-muted-foreground mb-2 text-[10px] font-semibold tracking-wide uppercase">
             When to Use
           </div>
@@ -406,7 +410,7 @@ const GMMovesGrid = React.memo(function GMMovesGrid({
 }) {
   if (isMobile) {
     return (
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 items-start gap-3">
         {items.map(move => (
           <GMMoveCard
             key={move.name}
@@ -419,7 +423,7 @@ const GMMovesGrid = React.memo(function GMMovesGrid({
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
       {items.map(move => (
         <GMMoveCard
           key={move.name}

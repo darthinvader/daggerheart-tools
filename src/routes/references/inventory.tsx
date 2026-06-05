@@ -301,14 +301,14 @@ const ItemCard = React.memo(function ItemCard({
 
   return (
     <Card
-      className={`reference-card card-grid-item hover:border-primary/50 h-full cursor-pointer transition-all hover:shadow-lg ${inCompare ? 'ring-primary ring-2' : ''}`}
+      className={`reference-card card-grid-item hover:border-primary/50 cursor-pointer transition-all hover:shadow-lg ${inCompare ? 'ring-primary ring-2' : ''}`}
       onClick={onClick}
     >
       <div className={`h-1.5 bg-gradient-to-r ${gradient}`} />
-      <CardHeader className="pb-2">
+      <CardHeader className="px-3 py-2 pb-1">
         <div className="flex items-start justify-between gap-2">
           <CardTitle
-            className="line-clamp-2 text-base leading-tight"
+            className="line-clamp-2 text-sm leading-tight"
             title={item.data.name}
           >
             {item.data.name}
@@ -319,7 +319,7 @@ const ItemCard = React.memo(function ItemCard({
           />
         </div>
         {/* All badges on one line */}
-        <div className="mt-2 flex flex-wrap items-center gap-1">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1">
           <Tooltip>
             <TooltipTrigger asChild>
               <Badge variant="outline" className="cursor-help py-0 text-xs">
@@ -340,22 +340,7 @@ const ItemCard = React.memo(function ItemCard({
           </Tooltip>
         </div>
       </CardHeader>
-      <CardContent className="pt-0">
-        <div className="border-muted border-t pt-2">
-          {'features' in item.data &&
-            Array.isArray(item.data.features) &&
-            item.data.features.length > 0 && (
-              <p className="text-muted-foreground line-clamp-2 text-xs">
-                {item.data.features[0].description}
-              </p>
-            )}
-          {'effect' in item.data && typeof item.data.effect === 'string' && (
-            <p className="text-muted-foreground line-clamp-2 text-xs">
-              {item.data.effect}
-            </p>
-          )}
-        </div>
-      </CardContent>
+      <CardContent className="px-3 py-1.5 pt-0" />
     </Card>
   );
 });
@@ -779,12 +764,12 @@ function CategorySection({
   return (
     <Collapsible open={isExpanded} onOpenChange={onToggle}>
       <CollapsibleTrigger asChild>
-        <button className="hover:bg-muted/50 bg-card flex w-full items-center justify-between rounded-lg border p-3 transition-colors">
+        <button className="hover:bg-muted/50 bg-card flex w-full items-center justify-between rounded-lg border px-3 py-2 transition-colors">
           <div className="flex items-center gap-3">
             <span
               className={`inline-block h-3 w-3 rounded-full bg-gradient-to-r ${gradient}`}
             />
-            <h2 className="text-lg font-semibold">
+            <h2 className="text-sm font-semibold">
               {categoryLabels[category]}s
             </h2>
             <Badge variant="secondary">{items.length}</Badge>
@@ -796,8 +781,8 @@ function CategorySection({
           )}
         </button>
       </CollapsibleTrigger>
-      <CollapsibleContent className="pt-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <CollapsibleContent className="pt-3">
+        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((item, idx) => (
             <ItemCard
               key={`${item.data.name}-${idx}`}
@@ -860,7 +845,7 @@ const InventoryGridSections = React.memo(function InventoryGridSections({
   return (
     <div className="space-y-4">
       {/* Toolbar with search, sort, view, and expand/collapse controls */}
-      <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+      <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
         {/* Left side: Search */}
         {!isMobile && (
           <div className="relative max-w-xs min-w-[200px] flex-1">

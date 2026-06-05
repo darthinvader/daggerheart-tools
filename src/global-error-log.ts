@@ -4,7 +4,8 @@
 if (typeof window !== 'undefined') {
   const w = window as unknown as { __APP_ERRORS__?: unknown[] };
   w.__APP_ERRORS__ = w.__APP_ERRORS__ || [];
-  const isDev = import.meta.env.DEV;
+
+  const isDev = process.env.NODE_ENV === 'development';
 
   const sanitize = (ev: unknown): unknown => {
     if (isDev) return ev;

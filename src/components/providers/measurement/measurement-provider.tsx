@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 
+import { browserStorage } from '@/lib/ssr-safe';
 import type { MeasurementUnit } from '@/lib/types/measurement';
 
 import {
@@ -17,12 +18,12 @@ interface MeasurementProviderProps {
 export function MeasurementProvider({ children }: MeasurementProviderProps) {
   const [unit, setUnitState] = useState<MeasurementUnit>(
     () =>
-      (localStorage.getItem(STORAGE_KEY) as MeasurementUnit | null) ??
+      (browserStorage.getItem(STORAGE_KEY) as MeasurementUnit | null) ??
       DEFAULT_UNIT
   );
 
   const setUnit = useCallback((u: MeasurementUnit) => {
-    localStorage.setItem(STORAGE_KEY, u);
+    browserStorage.setItem(STORAGE_KEY, u);
     setUnitState(u);
   }, []);
 

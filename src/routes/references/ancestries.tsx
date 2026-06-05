@@ -92,11 +92,11 @@ function AncestryCard({
   if (compact) {
     return (
       <Card
-        className="hover:border-primary/50 h-full cursor-pointer transition-all hover:shadow-lg"
+        className="hover:border-primary/50 cursor-pointer transition-all hover:shadow-lg"
         onClick={onClick}
       >
         <div className={`h-1.5 bg-gradient-to-r ${gradient}`} />
-        <CardHeader className="pb-2">
+        <CardHeader className="px-3 py-2 pb-1">
           <CardTitle className="text-lg">{ancestry.name}</CardTitle>
           <div className="text-muted-foreground flex gap-2 text-xs">
             <span>{ancestry.heightRange}</span>
@@ -104,7 +104,7 @@ function AncestryCard({
             <span>{ancestry.lifespan}</span>
           </div>
         </CardHeader>
-        <CardContent className="pt-0">
+        <CardContent className="space-y-1 px-3 py-1.5 pt-0">
           <div className="flex flex-wrap gap-1">
             <Badge
               variant="outline"
@@ -126,11 +126,11 @@ function AncestryCard({
 
   return (
     <Card
-      className="h-full cursor-pointer overflow-hidden transition-all hover:shadow-lg"
+      className="cursor-pointer overflow-hidden transition-all hover:shadow-lg"
       onClick={onClick}
     >
       <div className={`h-1.5 bg-gradient-to-r ${gradient}`} />
-      <CardHeader>
+      <CardHeader className="px-3 py-2">
         <div className="flex items-start justify-between gap-3">
           <CardTitle className="text-2xl">{ancestry.name}</CardTitle>
           <div className="flex shrink-0 flex-col gap-1 text-right">
@@ -161,8 +161,8 @@ function AncestryCard({
           {ancestry.description}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="bg-card rounded-lg border p-3">
+      <CardContent className="space-y-2 px-3 py-2">
+        <div className="bg-card rounded-lg border p-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
@@ -188,7 +188,7 @@ function AncestryCard({
         </div>
 
         <div className="space-y-3">
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2">
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
@@ -207,7 +207,7 @@ function AncestryCard({
             </p>
           </div>
 
-          <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-3">
+          <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-2">
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/20 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-cyan-700 uppercase dark:text-cyan-300">
@@ -418,7 +418,7 @@ function AncestriesHeader({
           </div>
         </div>
 
-        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
           <div className="relative min-w-[200px] flex-1">
             <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
             <Input
@@ -486,7 +486,7 @@ function AncestriesGrid({
 }) {
   if (isMobile) {
     return (
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 items-start gap-3">
         {items.map(ancestry => (
           <AncestryCard
             key={ancestry.name}
@@ -499,7 +499,7 @@ function AncestriesGrid({
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
       {items.map(ancestry => (
         <AncestryCard
           key={ancestry.name}

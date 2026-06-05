@@ -13,6 +13,7 @@ import type {
   HomebrewContentType,
   HomebrewVisibility,
 } from '@/lib/schemas/homebrew';
+import { browserStorage } from '@/lib/ssr-safe';
 
 interface UseBrowseHomebrewStateOptions {
   userId?: string;
@@ -46,7 +47,7 @@ export function useBrowseHomebrewState({
   );
   const [sortBy, setSortBy] = useState<'recent' | 'forks' | 'name'>('recent');
   const [showForkInfo, setShowForkInfo] = useState(() => {
-    return localStorage.getItem('hideForkInfo') !== 'true';
+    return browserStorage.getItem('hideForkInfo') !== 'true';
   });
 
   // Data fetching
@@ -155,7 +156,7 @@ export function useBrowseHomebrewState({
 
   const handleDismissForkInfo = useCallback(() => {
     setShowForkInfo(false);
-    localStorage.setItem('hideForkInfo', 'true');
+    browserStorage.setItem('hideForkInfo', 'true');
   }, []);
 
   const handleClearFilters = useCallback(() => {

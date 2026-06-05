@@ -178,7 +178,7 @@ function ReferencesIndexPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {referenceCategories.map(category => (
           <Link key={category.to} to={category.to} className="group">
             <Card className="group-hover:border-primary/40 relative h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl">
@@ -189,7 +189,7 @@ function ReferencesIndexPage() {
                   'from-primary/5 bg-gradient-to-br via-transparent to-transparent'
                 )}
               />
-              <CardHeader className="relative">
+              <CardHeader className="relative py-4">
                 <div className="flex items-start gap-4">
                   <div
                     className={cn(
@@ -197,13 +197,13 @@ function ReferencesIndexPage() {
                       category.tint
                     )}
                   >
-                    <category.icon className="size-6" />
+                    <category.icon className="size-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <CardTitle className="group-hover:text-primary text-xl transition-colors">
+                    <CardTitle className="group-hover:text-primary text-base transition-colors">
                       {category.title}
                     </CardTitle>
-                    <CardDescription className="mt-1 line-clamp-2 text-sm leading-relaxed">
+                    <CardDescription className="mt-1 line-clamp-2 text-xs leading-relaxed">
                       {category.description}
                     </CardDescription>
                     <div className="mt-3 flex items-center gap-2">

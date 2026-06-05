@@ -56,11 +56,15 @@ export function useCampaignManagement({
   }, [campaigns, characterId]);
 
   const activeCampaign = useMemo(() => {
-    if (!campaigns) return campaign;
+    if (!campaigns) return campaign ?? undefined;
     if (selectedCampaignId) {
-      return campaigns.find(c => c.id === selectedCampaignId) ?? campaign;
+      return (
+        campaigns.find(c => c.id === selectedCampaignId) ??
+        campaign ??
+        undefined
+      );
     }
-    return campaign;
+    return campaign ?? undefined;
   }, [campaigns, campaign, selectedCampaignId]);
 
   const playerName = useMemo(() => {

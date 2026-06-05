@@ -371,7 +371,7 @@ function EquipmentWeaponSummary({
   const featureChips = getNonModifierFeatures(data.features);
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1">
       {/* Main stats section */}
       <div className="flex flex-wrap gap-1">
         <Tooltip>
@@ -401,7 +401,7 @@ function EquipmentWeaponSummary({
       </div>
 
       {/* Range & burden section with separator */}
-      <div className="border-muted flex flex-wrap gap-1 border-t pt-2">
+      <div className="border-muted flex flex-wrap gap-1 border-t pt-1">
         <Tooltip>
           <TooltipTrigger asChild>
             <Badge variant="secondary" className="cursor-help py-0 text-xs">
@@ -422,12 +422,12 @@ function EquipmentWeaponSummary({
 
       {/* Feature modifiers with separator if present */}
       {modifiers.length > 0 && (
-        <div className="border-muted border-t pt-2">
+        <div className="border-muted border-t pt-1">
           <EquipmentFeatureBadges modifiers={modifiers} />
         </div>
       )}
       {featureChips.length > 0 && (
-        <div className="border-muted border-t pt-2">
+        <div className="border-muted border-t pt-1">
           <EquipmentFeatureChips features={featureChips} />
         </div>
       )}
@@ -445,12 +445,12 @@ function EquipmentArmorSummary({
   const featureChips = getNonModifierFeatures(data.features);
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1">
       {/* Armor & Evasion stats */}
-      <div className="grid grid-cols-2 gap-2 text-sm">
+      <div className="grid grid-cols-2 gap-1.5 text-sm">
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="bg-muted/50 hover:bg-muted/70 cursor-help rounded p-2 text-center transition-colors">
+            <div className="bg-muted/50 hover:bg-muted/70 cursor-help rounded p-1.5 text-center transition-colors">
               <div className="text-muted-foreground text-xs">Armor</div>
               <div className="font-bold">{data.baseScore}</div>
             </div>
@@ -459,7 +459,7 @@ function EquipmentArmorSummary({
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="bg-muted/50 hover:bg-muted/70 cursor-help rounded p-2 text-center transition-colors">
+            <div className="bg-muted/50 hover:bg-muted/70 cursor-help rounded p-1.5 text-center transition-colors">
               <div className="text-muted-foreground text-xs">Evasion</div>
               <div className="font-bold">
                 {data.evasionModifier >= 0 ? '+' : ''}
@@ -472,7 +472,7 @@ function EquipmentArmorSummary({
       </div>
 
       {/* Thresholds with separator */}
-      <div className="border-muted flex gap-1.5 border-t pt-2 text-xs">
+      <div className="border-muted flex gap-1.5 border-t pt-1 text-xs">
         <Tooltip>
           <TooltipTrigger asChild>
             <Badge
@@ -499,12 +499,12 @@ function EquipmentArmorSummary({
 
       {/* Feature modifiers with separator if present */}
       {modifiers.length > 0 && (
-        <div className="border-muted border-t pt-2">
+        <div className="border-muted border-t pt-1">
           <EquipmentFeatureBadges modifiers={modifiers} />
         </div>
       )}
       {featureChips.length > 0 && (
-        <div className="border-muted border-t pt-2">
+        <div className="border-muted border-t pt-1">
           <EquipmentFeatureChips features={featureChips} />
         </div>
       )}
@@ -686,17 +686,17 @@ const EquipmentCard = React.memo(function EquipmentCard({
 
   return (
     <Card
-      className={`reference-card card-grid-item hover:border-primary/50 h-full cursor-pointer overflow-hidden transition-all hover:shadow-lg ${inCompare ? 'ring-primary ring-2' : ''}`}
+      className={`reference-card card-grid-item hover:border-primary/50 cursor-pointer overflow-hidden transition-all hover:shadow-lg ${inCompare ? 'ring-primary ring-2' : ''}`}
       onClick={onClick}
       style={{
         // Browser-native content visibility virtualization
         contentVisibility: 'auto',
-        containIntrinsicSize: '0 280px',
+        containIntrinsicSize: '0 200px',
       }}
     >
       {/* Tier indicator bar */}
       <div className={`h-1.5 ${tierDotColors[data.tier]}`} />
-      <CardHeader className="pb-2">
+      <CardHeader className="px-3 py-2 pb-1">
         <div className="flex items-start justify-between gap-2">
           <CardTitle
             className="line-clamp-2 text-base leading-tight"
@@ -724,7 +724,7 @@ const EquipmentCard = React.memo(function EquipmentCard({
                 : `Combat Wheelchair • ${(data as CombatWheelchair).frameType}`}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-2 pt-0">
+      <CardContent className="px-3 py-1.5 pt-0">
         {isWeapon && (
           <EquipmentWeaponSummary
             data={data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair}
@@ -1328,37 +1328,6 @@ function EquipmentHeader({
   );
 }
 
-function TierGroup({
-  tier,
-  items,
-  onSelectItem,
-}: {
-  tier: string;
-  items: EquipmentItem[];
-  onSelectItem: (item: EquipmentItem) => void;
-}) {
-  return (
-    <div>
-      <h3 className="text-muted-foreground mb-3 flex items-center gap-2 text-sm font-medium">
-        <span
-          className={`inline-block h-2 w-2 rounded-full ${tierDotColors[tier]}`}
-        />
-        Tier {tier}
-        <span className="text-muted-foreground/60">({items.length})</span>
-      </h3>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {items.map((item, idx) => (
-          <EquipmentCard
-            key={`${item.data.name}-${idx}`}
-            item={item}
-            onClick={() => onSelectItem(item)}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function CategorySection({
   category,
   items,
@@ -1373,28 +1342,26 @@ function CategorySection({
   onSelectItem: (item: EquipmentItem) => void;
 }) {
   const categoryLabel = getCategoryLabel(category);
-  const byTier = groupItemsByTier(items);
   const ExpandIcon = isExpanded ? ChevronDown : ChevronRight;
 
   return (
     <Collapsible open={isExpanded} onOpenChange={onToggle}>
       <CollapsibleTrigger asChild>
-        <button className="hover:bg-muted/50 bg-card flex w-full items-center justify-between rounded-lg border p-3 transition-colors">
+        <button className="hover:bg-muted/50 bg-card flex w-full items-center justify-between rounded-lg border px-3 py-2 transition-colors">
           <div className="flex items-center gap-3">
-            <h2 className="text-lg font-semibold">{categoryLabel}</h2>
+            <h2 className="text-sm font-semibold">{categoryLabel}</h2>
             <Badge variant="secondary">{items.length}</Badge>
           </div>
           <ExpandIcon className="text-muted-foreground size-5" />
         </button>
       </CollapsibleTrigger>
-      <CollapsibleContent className="pt-4">
-        <div className="space-y-6">
-          {getSortedTierEntries(byTier).map(([tier, tierItems]) => (
-            <TierGroup
-              key={tier}
-              tier={tier}
-              items={tierItems}
-              onSelectItem={onSelectItem}
+      <CollapsibleContent className="pt-3">
+        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {items.map((item, idx) => (
+            <EquipmentCard
+              key={`${item.data.name}-${idx}`}
+              item={item}
+              onClick={() => onSelectItem(item)}
             />
           ))}
         </div>
@@ -1444,7 +1411,7 @@ const EquipmentGridSections = React.memo(function EquipmentGridSections({
   return (
     <div className="space-y-4">
       {/* Toolbar with search, sort, view, and expand/collapse controls */}
-      <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+      <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
         {/* Left side: Search */}
         {!isMobile && (
           <div className="relative max-w-xs min-w-[200px] flex-1">

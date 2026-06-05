@@ -39,7 +39,7 @@ import {
 } from '@/components/references';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Collapsible,
   CollapsibleContent,
@@ -276,10 +276,10 @@ const DomainCardCard = React.memo(function DomainCardCard({
 
   return (
     <Card
-      className={`reference-card card-grid-item h-full cursor-pointer border-l-4 transition-all hover:shadow-lg ${domainColor.border} overflow-hidden ${inCompare ? 'ring-primary ring-2' : ''}`}
+      className={`reference-card card-grid-item cursor-pointer border-l-4 transition-all hover:shadow-lg ${domainColor.border} overflow-hidden ${inCompare ? 'ring-primary ring-2' : ''}`}
       onClick={onClick}
     >
-      <CardHeader className="pb-2">
+      <CardHeader className="px-3 py-2 pb-1">
         <div className="flex items-start justify-between gap-2">
           <CardTitle
             className="line-clamp-2 text-base leading-tight"
@@ -326,17 +326,9 @@ const DomainCardCard = React.memo(function DomainCardCard({
             </TooltipTrigger>
             <TooltipContent>Domain: {card.domain}</TooltipContent>
           </Tooltip>
-        </div>
-        {/* Costs row with separator */}
-        <div className="border-muted mt-2 border-t pt-2">
           <CardCostBadges costs={costs} compact />
         </div>
       </CardHeader>
-      <CardContent className="pt-0">
-        <p className="text-muted-foreground line-clamp-2 text-sm">
-          {card.description}
-        </p>
-      </CardContent>
     </Card>
   );
 });
@@ -684,7 +676,7 @@ function DomainCardsToolbar({
   const SortDirIcon = sortDir === 'asc' ? ArrowUp : ArrowDown;
 
   return (
-    <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+    <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
       {/* Left side: Search */}
       {!isMobile && (
         <div className="relative max-w-xs min-w-[200px] flex-1">
@@ -843,19 +835,19 @@ function DomainGridSection({
   return (
     <Collapsible open={isExpanded} onOpenChange={onToggle}>
       <CollapsibleTrigger asChild>
-        <button className="hover:bg-muted/50 bg-card flex w-full items-center justify-between rounded-lg border p-3 transition-colors">
+        <button className="hover:bg-muted/50 bg-card flex w-full items-center justify-between rounded-lg border px-3 py-2 transition-colors">
           <div className="flex items-center gap-3">
             <span
               className={`inline-block h-3 w-3 rounded-full bg-gradient-to-r ${domainColor.gradient}`}
             />
-            <h2 className="text-lg font-semibold">{domain}</h2>
+            <h2 className="text-sm font-semibold">{domain}</h2>
             <Badge variant="secondary">{cards.length}</Badge>
           </div>
           <ChevronIcon className="text-muted-foreground size-5" />
         </button>
       </CollapsibleTrigger>
-      <CollapsibleContent className="pt-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <CollapsibleContent className="pt-3">
+        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {cards.map(card => (
             <DomainCardCard
               key={`${card.domain}-${card.name}`}

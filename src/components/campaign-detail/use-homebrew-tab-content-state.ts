@@ -20,6 +20,7 @@ import type {
   HomebrewContentType,
   HomebrewVisibility,
 } from '@/lib/schemas/homebrew';
+import { browserStorage } from '@/lib/ssr-safe';
 
 import { useHomebrewCollectionState } from './use-homebrew-collection-state';
 
@@ -125,7 +126,7 @@ export function useHomebrewTabContentState(campaignId: string) {
   const [dialog, dispatch] = useReducer(dialogReducer, initialDialogState);
   const [innerTab, setInnerTab] = useState<InnerTab>('linked');
   const [showCampaignInfo, setShowCampaignInfo] = useState(() => {
-    return localStorage.getItem('hideCampaignHomebrewInfo') !== 'true';
+    return browserStorage.getItem('hideCampaignHomebrewInfo') !== 'true';
   });
 
   // Handlers
@@ -205,7 +206,7 @@ export function useHomebrewTabContentState(campaignId: string) {
 
   const handleHideCampaignInfo = useCallback(() => {
     setShowCampaignInfo(false);
-    localStorage.setItem('hideCampaignHomebrewInfo', 'true');
+    browserStorage.setItem('hideCampaignHomebrewInfo', 'true');
   }, []);
 
   const handleFormOpenChange = useCallback((open: boolean) => {

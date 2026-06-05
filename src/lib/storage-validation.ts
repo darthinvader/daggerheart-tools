@@ -1,8 +1,10 @@
 /**
  * Safe localStorage read with Zod schema validation.
- * Returns parsed value or fallback on any error (missing, corrupt, invalid).
+ * Returns parsed value or fallback on any error (missing, corrupt, invalid, SSR).
  */
 import { z, type ZodSchema } from 'zod';
+
+import { browserStorage } from '@/lib/ssr-safe';
 
 /**
  * Read and validate a localStorage value against a Zod schema.
@@ -14,7 +16,7 @@ export function safeStorageGet<T>(
   fallback: T
 ): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = browserStorage.getItem(key);
     if (raw === null) return fallback;
     const parsed = JSON.parse(raw);
     const result = schema.safeParse(parsed);
@@ -26,17 +28,16 @@ export function safeStorageGet<T>(
 
 /**
  * Generic schema for a stored value that could be any JSON.
- * Use for migration/validation of legacy data.
  */
 export const anyJsonSchema = z.unknown() as ZodSchema<unknown>;
 
 /**
  * Safe localStorage write with JSON serialization.
- * Silently ignores write errors (quota exceeded, etc.).
+ * Silently ignores write errors (quota exceeded, SSR, etc.).
  */
 export function safeStorageSet(key: string, value: unknown): void {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    browserStorage.setItem(key, JSON.stringify(value));
   } catch {
     // Storage quota exceeded or disabled — silently fail
   }
@@ -47,7 +48,7 @@ export function safeStorageSet(key: string, value: unknown): void {
  */
 export function safeStorageRemove(key: string): void {
   try {
-    localStorage.removeItem(key);
+    browserStorage.removeItem(key);
   } catch {
     // Silently fail
   }

@@ -140,17 +140,17 @@ function CommunityCard({
   if (compact) {
     return (
       <Card
-        className="hover:border-primary/50 h-full cursor-pointer overflow-hidden transition-all hover:shadow-lg"
+        className="hover:border-primary/50 cursor-pointer overflow-hidden transition-all hover:shadow-lg"
         onClick={onClick}
       >
         <div className={`h-1.5 bg-gradient-to-r ${gradient}`} />
-        <CardHeader className="pb-2">
+        <CardHeader className="px-3 py-2 pb-1">
           <CardTitle className="truncate text-lg">{community.name}</CardTitle>
           <CardDescription className="mt-1 line-clamp-2 text-xs">
             {community.description}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-2 pt-0">
+        <CardContent className="space-y-1 px-3 py-1.5 pt-0">
           {/* Feature highlight */}
           <div className={`rounded p-2 ${accent.bg} border ${accent.border}`}>
             <div className="mb-1 flex items-center gap-1.5">
@@ -192,18 +192,18 @@ function CommunityCard({
 
   return (
     <Card
-      className="h-full cursor-pointer overflow-hidden transition-all hover:shadow-lg"
+      className="cursor-pointer overflow-hidden transition-all hover:shadow-lg"
       onClick={onClick}
     >
       <div className={`h-3 bg-gradient-to-r ${gradient}`} />
-      <CardHeader>
+      <CardHeader className="px-3 py-2">
         <CardTitle className="text-2xl">{community.name}</CardTitle>
         <CardDescription className="mt-2 text-sm leading-relaxed">
           {community.description}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="bg-card rounded-lg border p-3">
+      <CardContent className="space-y-2 px-3 py-2">
+        <div className="bg-card rounded-lg border p-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
@@ -228,7 +228,7 @@ function CommunityCard({
           </div>
         </div>
 
-        <div className={`rounded-lg border p-4 ${accent.bg} ${accent.border}`}>
+        <div className={`rounded-lg border p-2 ${accent.bg} ${accent.border}`}>
           <Tooltip>
             <TooltipTrigger asChild>
               <div
@@ -403,7 +403,7 @@ function CommunitiesHeader({
           </div>
         </div>
 
-        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
           <div className="relative min-w-[200px] flex-1">
             <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
             <Input
@@ -470,7 +470,7 @@ function CommunitiesGrid({
 }) {
   if (isMobile) {
     return (
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 items-start gap-3">
         {items.map(community => (
           <CommunityCard
             key={community.name}
@@ -483,7 +483,7 @@ function CommunitiesGrid({
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
       {items.map(community => (
         <CommunityCard
           key={community.name}

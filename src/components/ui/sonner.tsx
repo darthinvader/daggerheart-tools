@@ -19,7 +19,8 @@ function Toaster({ ...props }: ToasterProps) {
   // Resolve 'system' theme to actual dark/light value for Sonner
   const resolvedTheme: 'dark' | 'light' =
     theme === 'system'
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches
         ? 'dark'
         : 'light'
       : theme;

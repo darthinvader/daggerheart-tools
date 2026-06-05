@@ -443,7 +443,7 @@ function HeroSection() {
         <div className="mb-8 flex w-full max-w-lg flex-col gap-3 sm:mb-10 sm:flex-row sm:gap-4">
           {/* Player Path */}
           <Link to="/character/new" className="group flex-1">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-blue-500/20 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-violet-500/10 px-5 py-4 transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/20 sm:px-6 sm:py-5 dark:from-blue-500/20 dark:to-violet-500/20">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-blue-500/20 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-violet-500/10 px-4 py-3 transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/20 sm:px-5 sm:py-3 dark:from-blue-500/20 dark:to-violet-500/20">
               {/* Shimmer effect on hover */}
               <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
               <div className="relative flex items-center gap-3 sm:gap-4">
@@ -465,7 +465,7 @@ function HeroSection() {
 
           {/* GM Path */}
           <Link to="/gm" className="group flex-1">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-rose-500/10 px-5 py-4 transition-all duration-300 hover:scale-[1.02] hover:border-amber-500/40 hover:shadow-2xl hover:shadow-amber-500/20 sm:px-6 sm:py-5 dark:from-amber-500/20 dark:to-rose-500/20">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-rose-500/10 px-4 py-3 transition-all duration-300 hover:scale-[1.02] hover:border-amber-500/40 hover:shadow-2xl hover:shadow-amber-500/20 sm:px-5 sm:py-3 dark:from-amber-500/20 dark:to-rose-500/20">
               {/* Shimmer effect on hover */}
               <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
               <div className="relative flex items-center gap-3 sm:gap-4">

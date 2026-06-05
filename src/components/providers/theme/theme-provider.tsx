@@ -6,6 +6,8 @@ import {
   useState,
 } from 'react';
 
+import { browserStorage } from '@/lib/ssr-safe';
+
 import {
   type AccentTheme,
   type Theme,
@@ -33,11 +35,12 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+    () => (browserStorage.getItem(storageKey) as Theme) || defaultTheme
   );
 
   const [accentTheme, setAccentThemeRaw] = useState<AccentTheme>(
-    () => (localStorage.getItem(ACCENT_STORAGE_KEY) as AccentTheme) || 'classic'
+    () =>
+      (browserStorage.getItem(ACCENT_STORAGE_KEY) as AccentTheme) || 'classic'
   );
 
   useEffect(() => {
@@ -66,14 +69,14 @@ export function ThemeProvider({
 
   const handleSetTheme = useCallback(
     (t: Theme) => {
-      localStorage.setItem(storageKey, t);
+      browserStorage.setItem(storageKey, t);
       setTheme(t);
     },
     [storageKey]
   );
 
   const handleSetAccentTheme = useCallback((accent: AccentTheme) => {
-    localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+    browserStorage.setItem(ACCENT_STORAGE_KEY, accent);
     setAccentThemeRaw(accent);
   }, []);
 

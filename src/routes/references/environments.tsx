@@ -276,7 +276,7 @@ function EnvironmentsHeader({
           </div>
         </div>
 
-        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
           <div className="relative min-w-50 flex-1">
             <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
             <Input
@@ -397,7 +397,7 @@ const EnvironmentsGrid = React.memo(function EnvironmentsGrid({
 }) {
   if (isMobile) {
     return (
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 items-start gap-3">
         {items.map(environment => (
           <EnvironmentCard
             key={environment.name}
@@ -410,7 +410,7 @@ const EnvironmentsGrid = React.memo(function EnvironmentsGrid({
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
       {items.map(environment => (
         <EnvironmentCard
           key={environment.name}
@@ -493,11 +493,11 @@ const EnvironmentCard = React.memo(function EnvironmentCard({
 
   return (
     <Card
-      className="reference-card card-grid-item hover:border-primary/50 group h-full cursor-pointer overflow-hidden transition-all hover:shadow-xl"
+      className="reference-card card-grid-item hover:border-primary/50 group cursor-pointer overflow-hidden transition-all hover:shadow-xl"
       onClick={onClick}
     >
       <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500" />
-      <CardHeader className={compact ? 'pb-2' : 'pb-3'}>
+      <CardHeader className={compact ? 'px-3 py-2 pb-1' : 'px-3 py-2 pb-2'}>
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle className={compact ? 'text-base' : 'text-xl'}>
             <TreePine className="mr-2 inline-block size-4" />
@@ -518,8 +518,12 @@ const EnvironmentCard = React.memo(function EnvironmentCard({
           </Tooltip>
         </div>
       </CardHeader>
-      <CardContent className={compact ? 'space-y-3 pt-0' : 'space-y-4'}>
-        <div className="bg-card space-y-2 rounded-lg border p-3">
+      <CardContent
+        className={
+          compact ? 'space-y-2 px-3 py-1.5 pt-0' : 'space-y-2 px-3 py-2'
+        }
+      >
+        <div className="bg-card space-y-2 rounded-lg border p-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
@@ -536,7 +540,7 @@ const EnvironmentCard = React.memo(function EnvironmentCard({
           </CardDescription>
         </div>
 
-        <div className="bg-muted/40 text-muted-foreground grid grid-cols-2 gap-2 rounded-lg border p-3 text-xs">
+        <div className="bg-muted/40 text-muted-foreground grid grid-cols-2 gap-2 rounded-lg border p-2 text-xs">
           <div className="col-span-2">
             <Tooltip>
               <TooltipTrigger asChild>
@@ -580,7 +584,7 @@ const EnvironmentCard = React.memo(function EnvironmentCard({
         </div>
 
         {environment.impulses.length > 0 && (
-          <div className="bg-card space-y-2 rounded-lg border p-3 text-xs">
+          <div className="bg-card space-y-2 rounded-lg border p-2 text-xs">
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
@@ -603,7 +607,7 @@ const EnvironmentCard = React.memo(function EnvironmentCard({
         )}
 
         {environment.features.length > 0 && (
-          <div className="bg-card space-y-2 rounded-lg border p-3 text-xs">
+          <div className="bg-card space-y-2 rounded-lg border p-2 text-xs">
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">

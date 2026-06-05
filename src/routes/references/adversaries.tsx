@@ -45,7 +45,6 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -416,7 +415,7 @@ const AdversariesGrid = React.memo(function AdversariesGrid({
 }) {
   if (isMobile) {
     return (
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 items-start gap-3">
         {items.map(adversary => (
           <AdversaryCard
             key={adversary.name}
@@ -429,7 +428,7 @@ const AdversariesGrid = React.memo(function AdversariesGrid({
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
       {items.map(adversary => (
         <AdversaryCard
           key={adversary.name}
@@ -529,18 +528,18 @@ const AdversaryCard = React.memo(function AdversaryCard({
 
   return (
     <Card
-      className="reference-card card-grid-item hover:border-primary/50 group h-full cursor-pointer overflow-hidden transition-all hover:shadow-xl"
+      className="reference-card card-grid-item hover:border-primary/50 group cursor-pointer overflow-hidden transition-all hover:shadow-xl"
       onClick={onClick}
     >
       <div className="h-1.5 bg-gradient-to-r from-red-500 via-rose-500 to-orange-500" />
-      <CardHeader className={compact ? 'pb-2' : 'pb-3'}>
-        <div className="flex flex-wrap items-center gap-2">
-          <CardTitle className={compact ? 'text-base' : 'text-xl'}>
-            <Skull className="mr-2 inline-block size-4" />
+      <CardHeader className="pb-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <CardTitle className="text-base">
+            <Skull className="mr-1.5 inline-block size-3.5 text-red-500" />
             {adversary.name}
           </CardTitle>
           <Badge variant="outline" className={`text-xs ${tierBadge}`}>
-            <TierIcon tier={adversary.tier} /> Tier {adversary.tier}
+            <TierIcon tier={adversary.tier} /> T{adversary.tier}
           </Badge>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -553,166 +552,56 @@ const AdversaryCard = React.memo(function AdversaryCard({
             </TooltipContent>
           </Tooltip>
         </div>
-      </CardHeader>
-      <CardContent className={compact ? 'space-y-3 pt-0' : 'space-y-4'}>
-        <div className="bg-card space-y-2 rounded-lg border p-3">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="flex items-center gap-2 text-[10px] font-semibold tracking-wide uppercase">
-                <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-rose-700 dark:text-rose-300">
-                  <Skull className="size-3" />
-                  Overview
-                </span>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              Quick summary of the adversary.
-            </TooltipContent>
-          </Tooltip>
-          <CardDescription className={compact ? 'text-xs' : 'text-sm'}>
+        {adversary.description && (
+          <p className="text-muted-foreground mt-0.5 line-clamp-1 text-xs">
             {adversary.description}
-          </CardDescription>
-        </div>
-
-        <div className="bg-muted/40 text-muted-foreground grid grid-cols-2 gap-2 rounded-lg border p-3 text-xs">
-          <div className="col-span-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-                  <Target className="size-3" />
-                  Core Stats
-                </div>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                Core combat stats and thresholds.
-              </TooltipContent>
-            </Tooltip>
-          </div>
-          <div>
-            <TooltipLabel
-              label="Difficulty"
-              labelIcon={Target}
-              tooltip="Target number to meet or beat on rolls against this adversary."
-              className="font-semibold"
-            />{' '}
-            {adversary.difficulty}
-          </div>
-          <div>
-            <TooltipLabel
-              label="Thresholds"
-              labelIcon={Layers}
-              tooltip="Major/Severe/Massive damage thresholds. Massive is typically double Severe if not listed."
-              className="font-semibold"
-            />{' '}
-            {formatThresholds(adversary.thresholds)}
-          </div>
-          <div>
-            <TooltipLabel
-              label="HP"
-              labelIcon={Heart}
-              tooltip="Hit Points tracked for defeating this adversary."
-              className="font-semibold"
-            />{' '}
-            {adversary.hp}
-          </div>
-          <div>
-            <TooltipLabel
-              label="Stress"
-              labelIcon={AlertTriangle}
-              tooltip="Stress track used for special actions and reactions."
-              className="font-semibold"
-            />{' '}
-            {adversary.stress}
-          </div>
-        </div>
-
-        <div className="bg-card space-y-2 rounded-lg border p-3 text-xs">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-red-700 uppercase dark:text-red-300">
-                <Swords className="size-3" />
-                Attack
-              </div>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              Attack modifier, name, range, and damage.
-            </TooltipContent>
-          </Tooltip>
-          <div className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
-            Attack Profile
-          </div>
-          <div className="text-xs">
-            <span className="text-foreground font-semibold">
-              {adversary.attack.modifier} {adversary.attack.name}
-            </span>
-            <span className="text-muted-foreground"> · </span>
-            <span>{adversary.attack.range}</span>
-            <span className="text-muted-foreground"> · </span>
-            <span>{adversary.attack.damage}</span>
-          </div>
-        </div>
-
-        <div className="bg-card space-y-2 rounded-lg border p-3">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="inline-flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-blue-700 uppercase dark:text-blue-300">
-                <Compass className="size-3" />
-                Behavior
-              </div>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              How this adversary behaves in encounters.
-            </TooltipContent>
-          </Tooltip>
-          <div className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
-            Motives & Tactics
-          </div>
-          <p className="text-muted-foreground text-xs">
-            {adversary.motivesAndTactics}
           </p>
+        )}
+      </CardHeader>
+      <CardContent className="space-y-1.5 pt-0 pb-3">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="cursor-help">D {adversary.difficulty}</span>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={4}>Difficulty</TooltipContent>
+          </Tooltip>
+          <span className="text-border">·</span>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="cursor-help">HP {adversary.hp}</span>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={4}>Hit Points</TooltipContent>
+          </Tooltip>
+          <span className="text-border">·</span>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="cursor-help">S {adversary.stress}</span>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={4}>Stress</TooltipContent>
+          </Tooltip>
+          <span className="text-border">·</span>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="cursor-help">
+                T {formatThresholds(adversary.thresholds)}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={4}>
+              Thresholds (Major/Severe/Massive)
+            </TooltipContent>
+          </Tooltip>
         </div>
 
-        {adversary.experiences.length > 0 && (
-          <div className="bg-card space-y-2 rounded-lg border p-3 text-xs">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="inline-flex items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-violet-700 uppercase dark:text-violet-300">
-                  <Brain className="size-3" />
-                  Experiences
-                </div>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                Training or background bonuses.
-              </TooltipContent>
-            </Tooltip>
-            <ul className="text-muted-foreground list-disc space-y-1 pl-4">
-              {adversary.experiences.map((experience, idx) => (
-                <li key={idx}>{formatExperience(experience)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {adversary.features.length > 0 && (
-          <div className="bg-card space-y-2 rounded-lg border p-3 text-xs">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
-                  <Sparkles className="size-3" />
-                  Features
-                </div>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                Special actions, reactions, or passives.
-              </TooltipContent>
-            </Tooltip>
-            <ul className="text-muted-foreground list-disc space-y-1 pl-4">
-              {adversary.features.map((feature, idx) => (
-                <li key={idx}>{formatFeature(feature)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <div className="text-xs">
+          <span className="font-semibold">
+            {adversary.attack.modifier} {adversary.attack.name}
+          </span>
+          <span className="text-muted-foreground">
+            {' '}
+            · {adversary.attack.range} · {adversary.attack.damage}
+          </span>
+        </div>
       </CardContent>
     </Card>
   );
