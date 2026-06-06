@@ -279,58 +279,95 @@ function getItemSubtitle(item: InventoryItem): string {
 
 // ─── Copy text generator ───
 
+function formatUtilityText(u: UtilityItem): string {
+  let text = `Tier ${u.tier} · ${u.usageType}\n`;
+  if (u.charges) text += `Charges: ${u.charges}\n`;
+  if (u.rechargePeriod)
+    text += `Recharge: ${u.rechargePeriod.replace('_', ' ')}\n`;
+  text += u.features.map(f => `${f.name}: ${f.description}`).join('\n');
+  return text;
+}
+
+function formatConsumableText(c: Consumable): string {
+  let text = '';
+  if (c.duration) text += `Duration: ${c.duration}\n`;
+  text += `${c.effect}`;
+  if (c.features.length > 0) {
+    text += `\n${c.features.map(f => `${f.name}: ${f.description}`).join('\n')}`;
+  }
+  return text;
+}
+
+function formatPotionText(p: Potion): string {
+  let text = `${p.potionType}\n`;
+  if (p.duration) text += `Duration: ${p.duration}\n`;
+  text += `${p.effect}`;
+  return text;
+}
+
+function formatRelicText(r: Relic): string {
+  let text = '';
+  if (r.traitBonus) text += `+${r.traitBonus.bonus} ${r.traitBonus.trait}\n`;
+  if (r.experienceBonus)
+    text += `+${r.experienceBonus.bonus} ${r.experienceBonus.experience}\n`;
+  text += r.features.map(f => `${f.name}: ${f.description}`).join('\n');
+  text += `\n${r.exclusivity}`;
+  return text;
+}
+
+function formatWeaponModText(m: WeaponModification): string {
+  let text = `${m.modificationType}\n`;
+  if (m.traitChange)
+    text += `Trait Change: ${m.traitChange.trait} - ${m.traitChange.description}\n`;
+  if (m.featureAdded)
+    text += `${m.featureAdded.name}: ${m.featureAdded.description}\n`;
+  text += m.features.map(f => `${f.name}: ${f.description}`).join('\n');
+  return text;
+}
+
+function formatArmorModText(m: ArmorModification): string {
+  let text = `${m.modificationType}\n`;
+  if (m.featureAdded)
+    text += `${m.featureAdded.name}: ${m.featureAdded.description}\n`;
+  text += m.features.map(f => `${f.name}: ${f.description}`).join('\n');
+  return text;
+}
+
+function formatRecipeText(r: Recipe): string {
+  let text = `Creates: ${r.craftedItem}\n`;
+  if (r.materials.length > 0)
+    text += `Materials:\n${r.materials.map(m => `- ${m}`).join('\n')}\n`;
+  text += `${r.instructions}`;
+  if (r.downtimeRequired) text += '\nRequires Downtime';
+  return text;
+}
+
 function getItemCopyText(item: InventoryItem): string {
   const { type, data } = item;
   let text = `${data.name}\n${categoryLabels[type]} · ${data.rarity}\n`;
 
-  if (type === 'utility') {
-    const u = data as UtilityItem;
-    text += `Tier ${u.tier} · ${u.usageType}\n`;
-    if (u.charges) text += `Charges: ${u.charges}\n`;
-    if (u.rechargePeriod)
-      text += `Recharge: ${u.rechargePeriod.replace('_', ' ')}\n`;
-    text += u.features.map(f => `${f.name}: ${f.description}`).join('\n');
-  } else if (type === 'consumable') {
-    const c = data as Consumable;
-    if (c.duration) text += `Duration: ${c.duration}\n`;
-    text += `${c.effect}`;
-    if (c.features.length > 0) {
-      text +=
-        `\n${  c.features.map(f => `${f.name}: ${f.description}`).join('\n')}`;
-    }
-  } else if (type === 'potion') {
-    const p = data as Potion;
-    text += `${p.potionType}\n`;
-    if (p.duration) text += `Duration: ${p.duration}\n`;
-    text += `${p.effect}`;
-  } else if (type === 'relic') {
-    const r = data as Relic;
-    if (r.traitBonus) text += `+${r.traitBonus.bonus} ${r.traitBonus.trait}\n`;
-    if (r.experienceBonus)
-      text += `+${r.experienceBonus.bonus} ${r.experienceBonus.experience}\n`;
-    text += r.features.map(f => `${f.name}: ${f.description}`).join('\n');
-    text += `\n${r.exclusivity}`;
-  } else if (type === 'weapon-mod') {
-    const m = data as WeaponModification;
-    text += `${m.modificationType}\n`;
-    if (m.traitChange)
-      text += `Trait Change: ${m.traitChange.trait} - ${m.traitChange.description}\n`;
-    if (m.featureAdded)
-      text += `${m.featureAdded.name}: ${m.featureAdded.description}\n`;
-    text += m.features.map(f => `${f.name}: ${f.description}`).join('\n');
-  } else if (type === 'armor-mod') {
-    const m = data as ArmorModification;
-    text += `${m.modificationType}\n`;
-    if (m.featureAdded)
-      text += `${m.featureAdded.name}: ${m.featureAdded.description}\n`;
-    text += m.features.map(f => `${f.name}: ${f.description}`).join('\n');
-  } else if (type === 'recipe') {
-    const r = data as Recipe;
-    text += `Creates: ${r.craftedItem}\n`;
-    if (r.materials.length > 0)
-      text += `Materials:\n${r.materials.map(m => `- ${m}`).join('\n')}\n`;
-    text += `${r.instructions}`;
-    if (r.downtimeRequired) text += '\nRequires Downtime';
+  switch (type) {
+    case 'utility':
+      text += formatUtilityText(data as UtilityItem);
+      break;
+    case 'consumable':
+      text += formatConsumableText(data as Consumable);
+      break;
+    case 'potion':
+      text += formatPotionText(data as Potion);
+      break;
+    case 'relic':
+      text += formatRelicText(data as Relic);
+      break;
+    case 'weapon-mod':
+      text += formatWeaponModText(data as WeaponModification);
+      break;
+    case 'armor-mod':
+      text += formatArmorModText(data as ArmorModification);
+      break;
+    case 'recipe':
+      text += formatRecipeText(data as Recipe);
+      break;
   }
 
   return text;

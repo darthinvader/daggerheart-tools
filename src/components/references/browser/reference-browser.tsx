@@ -53,6 +53,365 @@ interface ReferenceBrowserProps<T> {
   detailHeader?: (item: T) => React.ReactNode;
 }
 
+// ─── Hooks ───
+
+function useBrowserKeyboardShortcuts(
+  searchQuery: string,
+  setSearchQuery: (q: string) => void,
+  searchInputRef: React.RefObject<HTMLInputElement | null>
+) {
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement;
+        if (
+          target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable
+        ) {
+          return;
+        }
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+      if (e.key === 'Escape') {
+        const target = e.target as HTMLElement;
+        if (target.tagName === 'INPUT') {
+          if (searchQuery) {
+            setSearchQuery('');
+          } else {
+            (target as HTMLInputElement).blur();
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [searchQuery, setSearchQuery, searchInputRef]);
+}
+
+function useBrowserAutoSelect<T>(
+  items: T[],
+  isMobile: boolean,
+  selectedId: string | null,
+  getItemId: (item: T) => string,
+  selectItem: (item: T) => void
+) {
+  React.useEffect(() => {
+    if (isMobile) return;
+    if (items.length === 0) return;
+    if (selectedId && items.some(item => getItemId(item) === selectedId)) {
+      return;
+    }
+    selectItem(items[0]);
+  }, [items, isMobile, selectedId, getItemId, selectItem]);
+}
+
+function useBrowserHandlers<T>(
+  getItemId: (item: T) => string,
+  getItemName: ((item: T) => string) | undefined,
+  selectedId: string | null,
+  isMobile: boolean,
+  selectItem: (item: T) => void,
+  clearSelection: () => void,
+  recordView: (id: string, name: string) => void,
+  setMobileDetailOpen: (open: boolean) => void
+) {
+  const handleSelect = React.useCallback(
+    (item: T) => {
+      const id = getItemId(item);
+      if (selectedId === id) {
+        if (isMobile) {
+          clearSelection();
+          setMobileDetailOpen(false);
+        }
+      } else {
+        selectItem(item);
+        recordView(id, getItemName?.(item) ?? id);
+        if (isMobile) {
+          setMobileDetailOpen(true);
+        }
+      }
+    },
+    [
+      selectedId,
+      getItemId,
+      getItemName,
+      selectItem,
+      clearSelection,
+      isMobile,
+      recordView,
+      setMobileDetailOpen,
+    ]
+  );
+
+  const handleCloseDetail = React.useCallback(() => {
+    clearSelection();
+    setMobileDetailOpen(false);
+  }, [clearSelection, setMobileDetailOpen]);
+
+  return { handleSelect, handleCloseDetail };
+}
+
+// ─── Sub-components ───
+
+interface DetailPanelProps<T> {
+  item: T;
+  getItemId: (item: T) => string;
+  detailTitle?: (item: T) => React.ReactNode;
+  detailSubtitle?: (item: T) => React.ReactNode;
+  renderDetail: (item: T) => React.ReactNode;
+  detailFooter?: (item: T) => React.ReactNode;
+  detailHeader?: (item: T) => React.ReactNode;
+  copyText?: string;
+  onClose: () => void;
+}
+
+function BrowserDesktopDetailPanel<T>({
+  item,
+  getItemId,
+  detailTitle,
+  detailSubtitle,
+  renderDetail,
+  detailFooter,
+  detailHeader,
+  copyText,
+  onClose,
+}: DetailPanelProps<T>) {
+  return (
+    <BrowserDetailPanel
+      title={detailTitle?.(item) ?? getItemId(item)}
+      subtitle={detailSubtitle?.(item)}
+      onClose={onClose}
+      showClose={false}
+      copyText={copyText}
+      copyLabel="Copy stats"
+      headerActions={detailHeader?.(item)}
+    >
+      {renderDetail(item)}
+      {detailFooter?.(item) && (
+        <div className="mt-4 border-t pt-4">{detailFooter(item)}</div>
+      )}
+    </BrowserDetailPanel>
+  );
+}
+
+function BrowserMobileDetailDrawer<T>({
+  item,
+  open,
+  onOpenChange,
+  getItemId,
+  detailTitle,
+  detailSubtitle,
+  renderDetail,
+  detailFooter,
+  detailHeader,
+  copyText,
+}: DetailPanelProps<T> & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent className="max-h-[92vh]">
+        <DrawerHeader className="flex flex-row items-start justify-between gap-3 border-b pb-3">
+          <div className="min-w-0 flex-1">
+            <DrawerTitle className="text-left text-base">
+              {detailTitle?.(item) ?? getItemId(item)}
+            </DrawerTitle>
+            {detailSubtitle?.(item) && (
+              <p className="text-muted-foreground text-left text-xs">
+                {detailSubtitle(item)}
+              </p>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {copyText && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                onClick={() => {
+                  void copyToClipboard(copyText, 'Copied to clipboard');
+                }}
+                title="Copy stats"
+              >
+                <Copy className="size-3.5" />
+              </Button>
+            )}
+            {detailHeader?.(item)}
+          </div>
+        </DrawerHeader>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+          {renderDetail(item)}
+          {detailFooter?.(item) && (
+            <div className="mt-4 border-t pt-4">{detailFooter(item)}</div>
+          )}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+interface FilterDrawerProps {
+  chips: FilterChip[];
+  hasActiveFilters: boolean;
+  onToggle: (id: string) => void;
+  onClear: () => void;
+}
+
+function MobileFilterDrawer({
+  chips,
+  hasActiveFilters,
+  onToggle,
+  onClear,
+}: FilterDrawerProps) {
+  return (
+    <Drawer>
+      <DrawerTrigger asChild>
+        <Button variant="outline" size="icon" className="size-9 shrink-0">
+          <SlidersHorizontal className="size-4" />
+        </Button>
+      </DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader className="pb-2">
+          <DrawerTitle>Filters</DrawerTitle>
+        </DrawerHeader>
+        <div className="px-4 pb-6">
+          <div className="flex flex-wrap gap-2">
+            {chips.map(chip => (
+              <button
+                key={chip.id}
+                onClick={() => onToggle(chip.id)}
+                className={cn(
+                  'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                  chip.active
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground'
+                )}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+          {hasActiveFilters && (
+            <Button variant="ghost" className="mt-4 w-full" onClick={onClear}>
+              Clear all filters
+            </Button>
+          )}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+interface TopBarProps {
+  searchQuery: string;
+  setSearchQuery: (q: string) => void;
+  searchInputRef: React.RefObject<HTMLInputElement | null>;
+  deferredQuery: string;
+  isMobile: boolean;
+  filterChips: FilterChip[];
+  hasActiveFilters: boolean;
+  activeFilterCount: number;
+  onFilterToggle?: (id: string) => void;
+  onClear: () => void;
+  listHeader?: React.ReactNode;
+  displayCount: number;
+  displayTotal: number;
+  title?: string;
+}
+
+function BrowserTopBar({
+  searchQuery,
+  setSearchQuery,
+  searchInputRef,
+  deferredQuery,
+  isMobile,
+  filterChips,
+  hasActiveFilters,
+  activeFilterCount,
+  onFilterToggle,
+  onClear,
+  listHeader,
+  displayCount,
+  displayTotal,
+  title,
+}: TopBarProps) {
+  const isFiltered = displayCount < displayTotal;
+  return (
+    <div className="shrink-0 border-b">
+      {/* Search row */}
+      <div className="flex items-center gap-2 px-3 py-2.5">
+        <div className="relative flex-1">
+          <Search className="text-muted-foreground/60 absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+          <Input
+            ref={searchInputRef}
+            placeholder="Search... (press / to focus)"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="h-9 pl-9 text-sm"
+          />
+          {deferredQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-lg leading-none transition-colors"
+              aria-label="Clear search"
+            >
+              ×
+            </button>
+          )}
+        </div>
+
+        {/* Mobile filter drawer trigger */}
+        {isMobile && filterChips.length > 0 && (
+          <MobileFilterDrawer
+            chips={filterChips}
+            hasActiveFilters={hasActiveFilters}
+            onToggle={id => onFilterToggle?.(id)}
+            onClear={onClear}
+          />
+        )}
+      </div>
+
+      {/* Filter chips (desktop) */}
+      {!isMobile && filterChips.length > 0 && (
+        <FilterChipBar
+          chips={filterChips}
+          onToggle={id => onFilterToggle?.(id)}
+          onClear={onClear}
+          activeCount={activeFilterCount}
+          hasSearch={deferredQuery.length > 0}
+        />
+      )}
+
+      {/* List header (sort controls, etc.) */}
+      {listHeader && <div className="border-t px-3 py-2">{listHeader}</div>}
+
+      {/* Result count */}
+      <div className="border-t px-3 py-1.5">
+        <p className="text-muted-foreground/70 text-[11px]">
+          {isFiltered ? (
+            <>
+              <span className="text-foreground font-semibold">
+                {displayCount}
+              </span>
+              {' of '}
+              {displayTotal} {title ?? 'items'}
+            </>
+          ) : (
+            <>
+              {displayCount} {title ?? 'items'}
+            </>
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main component ───
+
 /**
  * Main reference browser shell component.
  *
@@ -90,7 +449,7 @@ export function ReferenceBrowser<T>({
   const isMobile = useIsMobile();
   const [mobileDetailOpen, setMobileDetailOpen] = React.useState(false);
 
-  const { selectedId, selectedItem, selectItem, selectById, clearSelection } =
+  const { selectedId, selectedItem, selectItem, clearSelection } =
     useBrowserSelection({ items, getItemId });
 
   const { recordView } = useRecentItems(routeName);
@@ -106,37 +465,8 @@ export function ReferenceBrowser<T>({
     externalOnSearchChange ?? internalFilter.setSearchQuery;
   const searchInputRef = React.useRef<HTMLInputElement>(null);
 
-  // Keyboard shortcuts
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      // / focuses search
-      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const target = e.target as HTMLElement;
-        if (
-          target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable
-        ) {
-          return;
-        }
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-      // Esc clears search and filters
-      if (e.key === 'Escape') {
-        const target = e.target as HTMLElement;
-        if (target.tagName === 'INPUT') {
-          if (searchQuery) {
-            setSearchQuery('');
-          } else {
-            (target as HTMLInputElement).blur();
-          }
-        }
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [searchQuery, setSearchQuery]);
+  useBrowserKeyboardShortcuts(searchQuery, setSearchQuery, searchInputRef);
+
   const deferredQuery =
     externalSearchQuery !== undefined
       ? externalSearchQuery
@@ -149,55 +479,21 @@ export function ReferenceBrowser<T>({
     externalOnSearchChange?.('');
   };
 
-  // Auto-select first item on desktop when appropriate
-  React.useEffect(() => {
-    if (isMobile) return;
-    if (items.length === 0) return;
+  useBrowserAutoSelect(items, isMobile, selectedId, getItemId, selectItem);
 
-    // If current selection is still valid, keep it
-    if (selectedId && items.some(item => getItemId(item) === selectedId)) {
-      return;
-    }
-
-    // Otherwise select first item
-    selectItem(items[0]);
-  }, [items, isMobile, selectedId, getItemId, selectItem]);
-
-  const handleSelect = React.useCallback(
-    (item: T) => {
-      const id = getItemId(item);
-      if (selectedId === id) {
-        if (isMobile) {
-          clearSelection();
-          setMobileDetailOpen(false);
-        }
-      } else {
-        selectItem(item);
-        recordView(id, getItemName?.(item) ?? id);
-        if (isMobile) {
-          setMobileDetailOpen(true);
-        }
-      }
-    },
-    [
-      selectedId,
-      getItemId,
-      getItemName,
-      selectItem,
-      clearSelection,
-      isMobile,
-      recordView,
-    ]
+  const { handleSelect, handleCloseDetail } = useBrowserHandlers(
+    getItemId,
+    getItemName,
+    selectedId,
+    isMobile,
+    selectItem,
+    clearSelection,
+    recordView,
+    setMobileDetailOpen
   );
-
-  const handleCloseDetail = React.useCallback(() => {
-    clearSelection();
-    setMobileDetailOpen(false);
-  }, [clearSelection]);
 
   const displayCount = itemCount ?? items.length;
   const displayTotal = totalCount ?? items.length;
-  const isFiltered = displayCount < displayTotal;
 
   const selectedCopyText =
     selectedItem && renderDetailCopyText
@@ -208,111 +504,22 @@ export function ReferenceBrowser<T>({
     <div
       className={cn('flex min-h-0 flex-1 flex-col overflow-hidden', className)}
     >
-      {/* Top bar: search + filters */}
-      <div className="shrink-0 border-b">
-        {/* Search row */}
-        <div className="flex items-center gap-2 px-3 py-2.5">
-          <div className="relative flex-1">
-            <Search className="text-muted-foreground/60 absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-            <Input
-              ref={searchInputRef}
-              placeholder="Search... (press / to focus)"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="h-9 pl-9 text-sm"
-            />
-            {deferredQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-lg leading-none transition-colors"
-                aria-label="Clear search"
-              >
-                ×
-              </button>
-            )}
-          </div>
-
-          {/* Mobile filter drawer trigger */}
-          {isMobile && filterChips.length > 0 && (
-            <Drawer>
-              <DrawerTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-9 shrink-0"
-                >
-                  <SlidersHorizontal className="size-4" />
-                </Button>
-              </DrawerTrigger>
-              <DrawerContent>
-                <DrawerHeader className="pb-2">
-                  <DrawerTitle>Filters</DrawerTitle>
-                </DrawerHeader>
-                <div className="px-4 pb-6">
-                  <div className="flex flex-wrap gap-2">
-                    {filterChips.map(chip => (
-                      <button
-                        key={chip.id}
-                        onClick={() => onFilterToggle?.(chip.id)}
-                        className={cn(
-                          'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                          chip.active
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted text-muted-foreground'
-                        )}
-                      >
-                        {chip.label}
-                      </button>
-                    ))}
-                  </div>
-                  {hasActiveFilters && (
-                    <Button
-                      variant="ghost"
-                      className="mt-4 w-full"
-                      onClick={clearAll}
-                    >
-                      Clear all filters
-                    </Button>
-                  )}
-                </div>
-              </DrawerContent>
-            </Drawer>
-          )}
-        </div>
-
-        {/* Filter chips (desktop) */}
-        {!isMobile && filterChips.length > 0 && (
-          <FilterChipBar
-            chips={filterChips}
-            onToggle={id => onFilterToggle?.(id)}
-            onClear={clearAll}
-            activeCount={activeFilterCount}
-            hasSearch={deferredQuery.length > 0}
-          />
-        )}
-
-        {/* List header (sort controls, etc.) */}
-        {listHeader && <div className="border-t px-3 py-2">{listHeader}</div>}
-
-        {/* Result count */}
-        <div className="border-t px-3 py-1.5">
-          <p className="text-muted-foreground/70 text-[11px]">
-            {isFiltered ? (
-              <>
-                <span className="text-foreground font-semibold">
-                  {displayCount}
-                </span>
-                {' of '}
-                {displayTotal} {title ?? 'items'}
-              </>
-            ) : (
-              <>
-                {displayCount} {title ?? 'items'}
-              </>
-            )}
-          </p>
-        </div>
-      </div>
+      <BrowserTopBar
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        searchInputRef={searchInputRef}
+        deferredQuery={deferredQuery}
+        isMobile={isMobile}
+        filterChips={filterChips}
+        hasActiveFilters={hasActiveFilters}
+        activeFilterCount={activeFilterCount}
+        onFilterToggle={onFilterToggle}
+        onClear={clearAll}
+        listHeader={listHeader}
+        displayCount={displayCount}
+        displayTotal={displayTotal}
+        title={title}
+      />
 
       {/* Main content area */}
       <div className="flex min-h-0 flex-1">
@@ -339,24 +546,17 @@ export function ReferenceBrowser<T>({
         {!isMobile && (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {selectedItem ? (
-              <BrowserDetailPanel
-                title={detailTitle?.(selectedItem) ?? getItemId(selectedItem)}
-                subtitle={detailSubtitle?.(selectedItem)}
-                onClose={handleCloseDetail}
-                showClose={false}
+              <BrowserDesktopDetailPanel
+                item={selectedItem}
+                getItemId={getItemId}
+                detailTitle={detailTitle}
+                detailSubtitle={detailSubtitle}
+                renderDetail={renderDetail}
+                detailFooter={detailFooter}
+                detailHeader={detailHeader}
                 copyText={selectedCopyText}
-                copyLabel="Copy stats"
-                headerActions={
-                  selectedItem ? detailHeader?.(selectedItem) : undefined
-                }
-              >
-                {renderDetail(selectedItem)}
-                {detailFooter?.(selectedItem) && (
-                  <div className="mt-4 border-t pt-4">
-                    {detailFooter(selectedItem)}
-                  </div>
-                )}
-              </BrowserDetailPanel>
+                onClose={handleCloseDetail}
+              />
             ) : (
               <EmptyDetailState title={title} />
             )}
@@ -366,55 +566,25 @@ export function ReferenceBrowser<T>({
 
       {/* Mobile detail drawer */}
       {isMobile && selectedItem && (
-        <Drawer open={mobileDetailOpen} onOpenChange={setMobileDetailOpen}>
-          <DrawerContent className="max-h-[92vh]">
-            <DrawerHeader className="flex flex-row items-start justify-between gap-3 border-b pb-3">
-              <div className="min-w-0 flex-1">
-                <DrawerTitle className="text-left text-base">
-                  {detailTitle?.(selectedItem) ?? getItemId(selectedItem)}
-                </DrawerTitle>
-                {detailSubtitle?.(selectedItem) && (
-                  <p className="text-muted-foreground text-left text-xs">
-                    {detailSubtitle(selectedItem)}
-                  </p>
-                )}
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                {selectedCopyText && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    onClick={() => {
-                      void copyToClipboard(
-                        selectedCopyText,
-                        'Copied to clipboard'
-                      );
-                    }}
-                    title="Copy stats"
-                  >
-                    <Copy className="size-3.5" />
-                  </Button>
-                )}
-                {selectedItem && detailHeader?.(selectedItem)}
-              </div>
-            </DrawerHeader>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-              {renderDetail(selectedItem)}
-              {detailFooter?.(selectedItem) && (
-                <div className="mt-4 border-t pt-4">
-                  {detailFooter(selectedItem)}
-                </div>
-              )}
-            </div>
-          </DrawerContent>
-        </Drawer>
+        <BrowserMobileDetailDrawer
+          item={selectedItem}
+          open={mobileDetailOpen}
+          onOpenChange={setMobileDetailOpen}
+          getItemId={getItemId}
+          detailTitle={detailTitle}
+          detailSubtitle={detailSubtitle}
+          renderDetail={renderDetail}
+          detailFooter={detailFooter}
+          detailHeader={detailHeader}
+          copyText={selectedCopyText}
+          onClose={handleCloseDetail}
+        />
       )}
     </div>
   );
 }
 
-function EmptyDetailState({ title }: { title?: string }) {
+function EmptyDetailState({ title: _title }: { title?: string }) {
   return (
     <div className="text-muted-foreground/60 flex flex-1 flex-col items-center justify-center gap-3 p-8">
       <Search className="size-10 opacity-20" />

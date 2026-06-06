@@ -101,6 +101,15 @@ export default tseslint.config([
       'perfectionist/sort-named-exports': ['warn', { type: 'natural' }],
     },
   },
+  // TanStack Router route files legitimately define local components alongside
+  // the exported `Route` constant. The react-refresh plugin flags these as
+  // non-component files, which is a false-positive for file-based routing.
+  {
+    files: ['src/routes/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
   {
     files: ['**/*.test.{ts,tsx}', '**/__tests__/**/*.{ts,tsx}'],
     plugins: {

@@ -63,13 +63,6 @@ type EquipmentItem =
 
 // ─── Color mappings ───
 
-const tierDotColors: Record<string, string> = {
-  '1': 'bg-emerald-500',
-  '2': 'bg-blue-500',
-  '3': 'bg-purple-500',
-  '4': 'bg-amber-500',
-};
-
 const traitColors: Record<string, string> = {
   Agility:
     'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/30',
@@ -301,6 +294,19 @@ function buildFilterState(activeFilters: Set<string>): FilterState {
   return state;
 }
 
+function matchesWeaponFilters(
+  item: EquipmentItem,
+  filters: ReturnType<typeof buildFilterState>
+): boolean {
+  if (item.type === 'armor') return false;
+  const w = item.data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
+  if (filters.trait.size > 0 && !filters.trait.has(w.trait)) return false;
+  if (filters.damageType.size > 0 && !filters.damageType.has(w.damage.type))
+    return false;
+  if (filters.range.size > 0 && !filters.range.has(w.range)) return false;
+  return true;
+}
+
 function filterItems(
   items: EquipmentItem[],
   search: string,
@@ -309,27 +315,17 @@ function filterItems(
   const searchLower = search.toLowerCase();
   const filters = buildFilterState(activeFilters);
   return items.filter(item => {
-    if (search && !item.data.name.toLowerCase().includes(searchLower))
+    if (searchLower && !item.data.name.toLowerCase().includes(searchLower))
       return false;
     if (filters.category.size > 0 && !filters.category.has(item.type))
       return false;
     if (filters.tier.size > 0 && !filters.tier.has(item.data.tier))
       return false;
-    if (filters.trait.size > 0) {
-      if (item.type === 'armor') return false;
-      const w = item.data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
-      if (!filters.trait.has(w.trait)) return false;
-    }
-    if (filters.damageType.size > 0) {
-      if (item.type === 'armor') return false;
-      const w = item.data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
-      if (!filters.damageType.has(w.damage.type)) return false;
-    }
-    if (filters.range.size > 0) {
-      if (item.type === 'armor') return false;
-      const w = item.data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
-      if (!filters.range.has(w.range)) return false;
-    }
+    const hasWeaponFilter =
+      filters.trait.size > 0 ||
+      filters.damageType.size > 0 ||
+      filters.range.size > 0;
+    if (hasWeaponFilter && !matchesWeaponFilters(item, filters)) return false;
     return true;
   });
 }

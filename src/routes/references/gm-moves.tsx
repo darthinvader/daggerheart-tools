@@ -4,7 +4,7 @@ import {
   createFileRoute,
   type ErrorComponentProps,
 } from '@tanstack/react-router';
-import { Compass, Lightbulb, Target, Zap } from 'lucide-react';
+import { Compass } from 'lucide-react';
 import * as React from 'react';
 import { z } from 'zod';
 
@@ -52,12 +52,6 @@ const categoryColors: Record<GMMove['category'], string> = {
   hard: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/40',
 };
 
-const categoryIcons: Record<GMMove['category'], React.ReactNode> = {
-  soft: <Lightbulb className="size-3" />,
-  medium: <Target className="size-3" />,
-  hard: <Zap className="size-3" />,
-};
-
 const categoryLabels: Record<GMMove['category'], string> = {
   soft: 'Soft',
   medium: 'Medium',
@@ -91,7 +85,6 @@ function getGMMoveSearchText(move: GMMove) {
 // ─── Detail ───
 
 function GMMoveDetail({ move }: { move: GMMove }) {
-  const catColor = categoryColors[move.category];
   const catLabel = categoryLabels[move.category];
 
   return (
