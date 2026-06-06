@@ -1,75 +1,23 @@
-// Inventory reference page with page-specific detail components
+// Inventory reference page — Browser pattern
+// Compact list + detail panel. No cards, no sidebar, no collapsibles.
 
 import { createFileRoute } from '@tanstack/react-router';
-import {
-  ArrowDown,
-  ArrowUp,
-  ChevronDown,
-  ChevronRight,
-  Grid3X3,
-  List,
-  Search,
-  X,
-} from 'lucide-react';
+import { Backpack } from 'lucide-react';
 import * as React from 'react';
+import { z } from 'zod';
 
 import {
-  BackToTop,
-  CompareDrawer,
-  CompareProvider,
-  CompareToggleButton,
-  type ComparisonItem,
-  DetailCloseButton,
-  type FilterGroup,
-  KeyboardHint,
-  ReferenceEmptyState,
-  ReferenceFilter,
-  ReferencePageSkeleton,
-  ResultsCounter,
-  SortableTableHead,
-  useCompare,
-  useDeferredItems,
-  useDeferredLoad,
-  useDeferredSheetContent,
-  useFilterState,
-  useKeyboardNavigation,
-} from '@/components/references';
+  CompactListItem,
+  ReferencePage,
+  type ReferencePageConfig,
+} from '@/components/references/browser';
+import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
-import {
-  ResponsiveSheet,
-  ResponsiveSheetContent,
-  ResponsiveSheetHeader,
-  ResponsiveSheetTitle,
-} from '@/components/ui/responsive-sheet';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { SheetContentSkeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useIsMobile } from '@/hooks/use-mobile';
 import {
   ALL_ARMOR_MODIFICATIONS,
   ALL_CONSUMABLES,
@@ -79,7 +27,6 @@ import {
   ALL_UTILITY_ITEMS,
   ALL_WEAPON_MODIFICATIONS,
 } from '@/lib/data/equipment';
-import { Backpack } from '@/lib/icons';
 import type {
   ArmorModification,
   Consumable,
@@ -89,13 +36,20 @@ import type {
   UtilityItem,
   WeaponModification,
 } from '@/lib/schemas/equipment';
-import { useCategoryExpandState } from './-use-category-expand-state';
 
 export const Route = createFileRoute('/references/inventory')({
-  component: InventoryPageWrapper,
+  component: InventoryReferencePage,
+  validateSearch: search =>
+    z
+      .object({
+        q: z.string().optional().catch(undefined),
+        sort: z.enum(['name', 'type', 'rarity']).optional().catch(undefined),
+        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
+        f: z.string().optional().catch(undefined),
+      })
+      .parse(search),
 });
 
-// Unified item type
 type InventoryItem =
   | { type: 'utility'; data: UtilityItem }
   | { type: 'consumable'; data: Consumable }
@@ -105,7 +59,8 @@ type InventoryItem =
   | { type: 'armor-mod'; data: ArmorModification }
   | { type: 'recipe'; data: Recipe };
 
-// Rarity colors
+// ─── Color mappings ───
+
 const rarityColors: Record<
   string,
   { bg: string; text: string; border: string }
@@ -138,7 +93,6 @@ const defaultRarityColor = {
   border: 'border-gray-500/30',
 };
 
-// Category colors
 const categoryGradients: Record<string, string> = {
   utility: 'from-cyan-500 to-blue-600',
   consumable: 'from-green-500 to-emerald-600',
@@ -159,7 +113,18 @@ const categoryLabels: Record<string, string> = {
   recipe: 'Recipe',
 };
 
-// Build all items array
+const categoryColorStripe: Record<string, string> = {
+  utility: 'bg-cyan-500',
+  consumable: 'bg-green-500',
+  potion: 'bg-pink-500',
+  relic: 'bg-amber-400',
+  'weapon-mod': 'bg-red-500',
+  'armor-mod': 'bg-slate-500',
+  recipe: 'bg-purple-500',
+};
+
+// ─── Helpers ───
+
 function getAllItems(): InventoryItem[] {
   const items: InventoryItem[] = [];
   for (const i of ALL_UTILITY_ITEMS) items.push({ type: 'utility', data: i });
@@ -174,105 +139,49 @@ function getAllItems(): InventoryItem[] {
   return items;
 }
 
-function buildFilterGroups(items: InventoryItem[]): FilterGroup[] {
-  const categoryCounts: Record<string, number> = {};
-  const rarityCounts: Record<string, number> = {};
+function getInventoryId(item: InventoryItem): string {
+  return `${item.type}-${item.data.name}`;
+}
 
-  for (const item of items) {
-    categoryCounts[item.type] = (categoryCounts[item.type] ?? 0) + 1;
-    const rarity = item.data.rarity;
-    rarityCounts[rarity] = (rarityCounts[rarity] ?? 0) + 1;
-  }
+function getInventoryName(item: InventoryItem): string {
+  return item.data.name;
+}
 
-  return [
-    {
-      id: 'category',
-      label: 'Category',
-      defaultOpen: true,
-      options: [
-        {
-          value: 'utility',
-          label: 'Utility Items',
-          count: categoryCounts['utility'] ?? 0,
-        },
-        {
-          value: 'consumable',
-          label: 'Consumables',
-          count: categoryCounts['consumable'] ?? 0,
-        },
-        {
-          value: 'potion',
-          label: 'Potions',
-          count: categoryCounts['potion'] ?? 0,
-        },
-        {
-          value: 'relic',
-          label: 'Relics',
-          count: categoryCounts['relic'] ?? 0,
-        },
-        {
-          value: 'weapon-mod',
-          label: 'Weapon Mods',
-          count: categoryCounts['weapon-mod'] ?? 0,
-        },
-        {
-          value: 'armor-mod',
-          label: 'Armor Mods',
-          count: categoryCounts['armor-mod'] ?? 0,
-        },
-        {
-          value: 'recipe',
-          label: 'Recipes',
-          count: categoryCounts['recipe'] ?? 0,
-        },
-      ],
-    },
-    {
-      id: 'rarity',
-      label: 'Rarity',
-      defaultOpen: true,
-      options: ['Common', 'Uncommon', 'Rare', 'Legendary']
-        .filter(r => rarityCounts[r] > 0)
-        .map(r => ({
-          value: r,
-          label: r,
-          count: rarityCounts[r],
-        })),
-    },
-  ];
+// ─── Filtering ───
+
+interface FilterState {
+  category: Set<string>;
+  rarity: Set<string>;
 }
 
 function filterItems(
   items: InventoryItem[],
   search: string,
-  filters: Record<string, Set<string>>
+  filters: FilterState
 ): InventoryItem[] {
+  const searchLower = search.toLowerCase();
   return items.filter(item => {
-    if (search) {
-      const searchLower = search.toLowerCase();
-      if (!item.data.name.toLowerCase().includes(searchLower)) {
-        // Check features/effect
-        let matches = false;
-        if ('features' in item.data && Array.isArray(item.data.features)) {
-          matches = item.data.features.some(
-            f =>
-              f.name.toLowerCase().includes(searchLower) ||
-              f.description.toLowerCase().includes(searchLower)
-          );
-        }
-        if ('effect' in item.data && typeof item.data.effect === 'string') {
-          matches =
-            matches || item.data.effect.toLowerCase().includes(searchLower);
-        }
-        if (!matches) return false;
+    if (search && !item.data.name.toLowerCase().includes(searchLower)) {
+      let matches = false;
+      if ('features' in item.data && Array.isArray(item.data.features)) {
+        matches = item.data.features.some(
+          f =>
+            f.name.toLowerCase().includes(searchLower) ||
+            f.description.toLowerCase().includes(searchLower)
+        );
       }
+      if ('effect' in item.data && typeof item.data.effect === 'string') {
+        matches =
+          matches || item.data.effect.toLowerCase().includes(searchLower);
+      }
+      if (!matches) return false;
     }
 
-    if (filters.category?.size > 0 && !filters.category.has(item.type)) {
+    if (filters.category.size > 0 && !filters.category.has(item.type)) {
       return false;
     }
 
-    if (filters.rarity?.size > 0 && !filters.rarity.has(item.data.rarity)) {
+    if (filters.rarity.size > 0 && !filters.rarity.has(item.data.rarity)) {
       return false;
     }
 
@@ -280,131 +189,162 @@ function filterItems(
   });
 }
 
-// Helper to get unique inventory ID for comparison
-function getInventoryId(item: InventoryItem): string {
-  return `${item.type}-${item.data.name}`;
+// ─── Sorting ───
+
+type SortKey = 'name' | 'type' | 'rarity';
+
+const SORTERS: Record<SortKey, (a: InventoryItem, b: InventoryItem) => number> =
+  {
+    name: (a, b) => a.data.name.localeCompare(b.data.name),
+    type: (a, b) => {
+      const c = a.type.localeCompare(b.type);
+      return c === 0 ? a.data.name.localeCompare(b.data.name) : c;
+    },
+    rarity: (a, b) => {
+      const c = (a.data.rarity || '').localeCompare(b.data.rarity || '');
+      return c === 0 ? a.data.name.localeCompare(b.data.name) : c;
+    },
+  };
+
+// ─── Grouping ───
+
+function groupItems(items: InventoryItem[]) {
+  const groups: Record<string, InventoryItem[]> = {
+    utility: [],
+    consumable: [],
+    potion: [],
+    relic: [],
+    'weapon-mod': [],
+    'armor-mod': [],
+    recipe: [],
+  };
+  for (const item of items) groups[item.type].push(item);
+  return groups;
 }
 
-// Memoized card component for performance
-const ItemCard = React.memo(function ItemCard({
-  item,
-  onClick,
-}: {
-  item: InventoryItem;
-  onClick: () => void;
-}) {
-  const { isInCompare } = useCompare();
-  const gradient = categoryGradients[item.type] ?? 'from-gray-500 to-slate-600';
-  const rarityColor = rarityColors[item.data.rarity] ?? defaultRarityColor;
-  const itemId = getInventoryId(item);
-  const inCompare = isInCompare(itemId);
+const categoryOrder = [
+  'utility',
+  'consumable',
+  'potion',
+  'relic',
+  'weapon-mod',
+  'armor-mod',
+  'recipe',
+];
 
-  return (
-    <Card
-      className={`reference-card card-grid-item hover:border-primary/50 cursor-pointer transition-all hover:shadow-lg ${inCompare ? 'ring-primary ring-2' : ''}`}
-      onClick={onClick}
-    >
-      <div className={`h-1.5 bg-gradient-to-r ${gradient}`} />
-      <CardHeader className="px-3 py-2 pb-1">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle
-            className="line-clamp-2 text-sm leading-tight"
-            title={item.data.name}
-          >
-            {item.data.name}
-          </CardTitle>
-          <CompareToggleButton
-            item={{ id: itemId, name: item.data.name, data: item }}
-            size="sm"
-          />
-        </div>
-        {/* All badges on one line */}
-        <div className="mt-1.5 flex flex-wrap items-center gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge variant="outline" className="cursor-help py-0 text-xs">
-                {categoryLabels[item.type]}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent>Item category</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge
-                className={`cursor-help py-0 text-xs ${rarityColor.bg} ${rarityColor.text} ${rarityColor.border}`}
-              >
-                {item.data.rarity}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent>Item rarity</TooltipContent>
-          </Tooltip>
-        </div>
-      </CardHeader>
-      <CardContent className="px-3 py-1.5 pt-0" />
-    </Card>
-  );
-});
+function getCategoryLabel(category: string) {
+  return `${categoryLabels[category]}s`;
+}
 
-// Memoized table row component for performance
-const ItemTableRow = React.memo(function ItemTableRow({
-  item,
-  onClick,
-}: {
-  item: InventoryItem;
-  onClick: () => void;
-}) {
-  const { isInCompare } = useCompare();
-  const rarityColor = rarityColors[item.data.rarity] ?? defaultRarityColor;
-  const itemId = getInventoryId(item);
-  const inCompare = isInCompare(itemId);
+// ─── List item subtitle generator ───
 
-  return (
-    <TableRow
-      className={`reference-card hover:bg-muted/50 cursor-pointer ${inCompare ? 'bg-primary/10' : ''}`}
-      onClick={onClick}
-    >
-      <TableCell className="font-medium">
-        <div className="flex items-center gap-2">
-          <CompareToggleButton
-            item={{ id: itemId, name: item.data.name, data: item }}
-            size="sm"
-          />
-          {item.data.name}
-        </div>
-      </TableCell>
-      <TableCell>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge variant="outline" className="cursor-help">
-              {categoryLabels[item.type]}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent>Item category</TooltipContent>
-        </Tooltip>
-      </TableCell>
-      <TableCell>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge
-              className={`cursor-help ${rarityColor.bg} ${rarityColor.text} ${rarityColor.border}`}
-            >
-              {item.data.rarity}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent>Item rarity</TooltipContent>
-        </Tooltip>
-      </TableCell>
-    </TableRow>
-  );
-});
+function getItemSubtitle(item: InventoryItem): string {
+  const { type, data } = item;
+  if (type === 'utility') {
+    const u = data as UtilityItem;
+    return `Tier ${u.tier} · ${u.usageType}`;
+  }
+  if (type === 'consumable') {
+    const c = data as Consumable;
+    return c.effect;
+  }
+  if (type === 'potion') {
+    const p = data as Potion;
+    return p.effect;
+  }
+  if (type === 'relic') {
+    const r = data as Relic;
+    if (r.traitBonus) {
+      return `+${r.traitBonus.bonus} ${r.traitBonus.trait}`;
+    }
+    if (r.experienceBonus) {
+      return `+${r.experienceBonus.bonus} ${r.experienceBonus.experience}`;
+    }
+    return r.exclusivity;
+  }
+  if (type === 'weapon-mod') {
+    const m = data as WeaponModification;
+    return m.modificationType;
+  }
+  if (type === 'armor-mod') {
+    const m = data as ArmorModification;
+    return m.modificationType;
+  }
+  if (type === 'recipe') {
+    const r = data as Recipe;
+    return `Creates: ${r.craftedItem}`;
+  }
+  return '';
+}
+
+// ─── Copy text generator ───
+
+function getItemCopyText(item: InventoryItem): string {
+  const { type, data } = item;
+  let text = `${data.name}\n${categoryLabels[type]} · ${data.rarity}\n`;
+
+  if (type === 'utility') {
+    const u = data as UtilityItem;
+    text += `Tier ${u.tier} · ${u.usageType}\n`;
+    if (u.charges) text += `Charges: ${u.charges}\n`;
+    if (u.rechargePeriod)
+      text += `Recharge: ${u.rechargePeriod.replace('_', ' ')}\n`;
+    text += u.features.map(f => `${f.name}: ${f.description}`).join('\n');
+  } else if (type === 'consumable') {
+    const c = data as Consumable;
+    if (c.duration) text += `Duration: ${c.duration}\n`;
+    text += `${c.effect}`;
+    if (c.features.length > 0) {
+      text +=
+        `\n${  c.features.map(f => `${f.name}: ${f.description}`).join('\n')}`;
+    }
+  } else if (type === 'potion') {
+    const p = data as Potion;
+    text += `${p.potionType}\n`;
+    if (p.duration) text += `Duration: ${p.duration}\n`;
+    text += `${p.effect}`;
+  } else if (type === 'relic') {
+    const r = data as Relic;
+    if (r.traitBonus) text += `+${r.traitBonus.bonus} ${r.traitBonus.trait}\n`;
+    if (r.experienceBonus)
+      text += `+${r.experienceBonus.bonus} ${r.experienceBonus.experience}\n`;
+    text += r.features.map(f => `${f.name}: ${f.description}`).join('\n');
+    text += `\n${r.exclusivity}`;
+  } else if (type === 'weapon-mod') {
+    const m = data as WeaponModification;
+    text += `${m.modificationType}\n`;
+    if (m.traitChange)
+      text += `Trait Change: ${m.traitChange.trait} - ${m.traitChange.description}\n`;
+    if (m.featureAdded)
+      text += `${m.featureAdded.name}: ${m.featureAdded.description}\n`;
+    text += m.features.map(f => `${f.name}: ${f.description}`).join('\n');
+  } else if (type === 'armor-mod') {
+    const m = data as ArmorModification;
+    text += `${m.modificationType}\n`;
+    if (m.featureAdded)
+      text += `${m.featureAdded.name}: ${m.featureAdded.description}\n`;
+    text += m.features.map(f => `${f.name}: ${f.description}`).join('\n');
+  } else if (type === 'recipe') {
+    const r = data as Recipe;
+    text += `Creates: ${r.craftedItem}\n`;
+    if (r.materials.length > 0)
+      text += `Materials:\n${r.materials.map(m => `- ${m}`).join('\n')}\n`;
+    text += `${r.instructions}`;
+    if (r.downtimeRequired) text += '\nRequires Downtime';
+  }
+
+  return text;
+}
+
+// ─── Detail Components ───
 
 function ItemDetail({ item }: { item: InventoryItem }) {
   const gradient = categoryGradients[item.type] ?? 'from-gray-500 to-slate-600';
 
   return (
-    <div className="space-y-4">
-      <div className={`-mx-4 -mt-4 bg-gradient-to-r p-6 ${gradient}`}>
-        <div className="rounded-xl bg-black/30 p-4">
+    <div className="space-y-6">
+      <div className={`mb-4 rounded-xl bg-gradient-to-r p-5 ${gradient}`}>
+        <div className="rounded-lg bg-black/30 p-4">
           <h2 className="text-xl font-bold text-white drop-shadow">
             {item.data.name}
           </h2>
@@ -419,7 +359,6 @@ function ItemDetail({ item }: { item: InventoryItem }) {
         </div>
       </div>
 
-      {/* Type-specific details */}
       {item.type === 'utility' && (
         <UtilityDetail item={item.data as UtilityItem} />
       )}
@@ -442,7 +381,7 @@ function ItemDetail({ item }: { item: InventoryItem }) {
 function UtilityDetail({ item }: { item: UtilityItem }) {
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="bg-card flex flex-wrap gap-2 rounded-lg border p-4">
         <Badge variant="outline">Tier {item.tier}</Badge>
         <Badge variant="outline">{item.usageType}</Badge>
         {item.charges && (
@@ -462,12 +401,28 @@ function UtilityDetail({ item }: { item: UtilityItem }) {
           </Badge>
         )}
       </div>
-      {item.features.map((feature, idx) => (
-        <div key={idx} className="bg-muted/50 rounded-lg border p-3">
-          <div className="text-primary font-medium">{feature.name}</div>
-          <p className="text-muted-foreground text-sm">{feature.description}</p>
+      <div className="bg-card rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-3 inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-cyan-700 uppercase dark:text-cyan-300">
+              Features
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            Special abilities or properties of this utility item.
+          </TooltipContent>
+        </Tooltip>
+        <div className="space-y-2">
+          {item.features.map((feature, idx) => (
+            <div key={idx} className="bg-muted/50 rounded-lg border p-3">
+              <div className="text-primary font-medium">{feature.name}</div>
+              <p className="text-muted-foreground text-sm">
+                {feature.description}
+              </p>
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
     </>
   );
 }
@@ -476,20 +431,47 @@ function ConsumableDetail({ item }: { item: Consumable }) {
   return (
     <>
       {item.duration && (
-        <Badge variant="outline">Duration: {item.duration}</Badge>
+        <div className="bg-card flex flex-wrap gap-2 rounded-lg border p-4">
+          <Badge variant="outline">Duration: {item.duration}</Badge>
+        </div>
       )}
-      <div className="bg-muted/50 rounded-lg border p-3">
+      <div className="bg-card rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-3 inline-flex items-center gap-1 rounded-full border border-green-500/30 bg-green-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-green-700 uppercase dark:text-green-300">
+              Effect
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            The consumable&apos;s primary effect.
+          </TooltipContent>
+        </Tooltip>
         <p className="text-sm">{item.effect}</p>
       </div>
-      {item.features.length > 0 &&
-        item.features.map((feature, idx) => (
-          <div key={idx} className="bg-muted/30 rounded-lg border p-3">
-            <div className="text-primary font-medium">{feature.name}</div>
-            <p className="text-muted-foreground text-sm">
-              {feature.description}
-            </p>
+      {item.features.length > 0 && (
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="mb-3 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
+                Features
+              </div>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={6}>
+              Additional features or modifiers.
+            </TooltipContent>
+          </Tooltip>
+          <div className="space-y-2">
+            {item.features.map((feature, idx) => (
+              <div key={idx} className="bg-muted/30 rounded-lg border p-3">
+                <div className="text-primary font-medium">{feature.name}</div>
+                <p className="text-muted-foreground text-sm">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
+      )}
     </>
   );
 }
@@ -497,7 +479,7 @@ function ConsumableDetail({ item }: { item: Consumable }) {
 function PotionDetail({ potion }: { potion: Potion }) {
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="bg-card flex flex-wrap gap-2 rounded-lg border p-4">
         <Badge
           variant="outline"
           className="bg-pink-500/10 text-pink-700 dark:text-pink-400"
@@ -508,7 +490,17 @@ function PotionDetail({ potion }: { potion: Potion }) {
           <Badge variant="outline">Duration: {potion.duration}</Badge>
         )}
       </div>
-      <div className="bg-muted/50 rounded-lg border p-3">
+      <div className="bg-card rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-3 inline-flex items-center gap-1 rounded-full border border-pink-500/30 bg-pink-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-pink-700 uppercase dark:text-pink-300">
+              Effect
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            The potion&apos;s primary effect.
+          </TooltipContent>
+        </Tooltip>
         <p className="text-sm">{potion.effect}</p>
       </div>
     </>
@@ -518,7 +510,7 @@ function PotionDetail({ potion }: { potion: Potion }) {
 function RelicDetail({ relic }: { relic: Relic }) {
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="bg-card flex flex-wrap gap-2 rounded-lg border p-4">
         {relic.traitBonus && (
           <Badge
             variant="outline"
@@ -536,15 +528,43 @@ function RelicDetail({ relic }: { relic: Relic }) {
           </Badge>
         )}
       </div>
-      {relic.features.map((feature, idx) => (
-        <div key={idx} className="bg-muted/50 rounded-lg border p-3">
-          <div className="text-primary font-medium">{feature.name}</div>
-          <p className="text-muted-foreground text-sm">{feature.description}</p>
+      <div className="bg-card rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-3 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
+              Features
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            Special abilities granted by this relic.
+          </TooltipContent>
+        </Tooltip>
+        <div className="space-y-2">
+          {relic.features.map((feature, idx) => (
+            <div key={idx} className="bg-muted/50 rounded-lg border p-3">
+              <div className="text-primary font-medium">{feature.name}</div>
+              <p className="text-muted-foreground text-sm">
+                {feature.description}
+              </p>
+            </div>
+          ))}
         </div>
-      ))}
-      <p className="text-muted-foreground text-xs italic">
-        {relic.exclusivity}
-      </p>
+      </div>
+      <div className="bg-card rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-slate-500/30 bg-slate-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-700 uppercase dark:text-slate-300">
+              Exclusivity
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            Availability and ownership restrictions.
+          </TooltipContent>
+        </Tooltip>
+        <p className="text-muted-foreground text-sm italic">
+          {relic.exclusivity}
+        </p>
+      </div>
     </>
   );
 }
@@ -552,14 +572,26 @@ function RelicDetail({ relic }: { relic: Relic }) {
 function WeaponModDetail({ mod }: { mod: WeaponModification }) {
   return (
     <>
-      <Badge variant="outline" className="capitalize">
-        {mod.modificationType}
-      </Badge>
+      <div className="bg-card flex flex-wrap gap-2 rounded-lg border p-4">
+        <Badge variant="outline" className="capitalize">
+          {mod.modificationType}
+        </Badge>
+      </div>
       {mod.traitChange && (
-        <div className="bg-muted/50 rounded-lg border p-3">
-          <div className="text-primary font-medium">Trait Change</div>
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-red-700 uppercase dark:text-red-300">
+                Trait Change
+              </div>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={6}>
+              How this modification alters a weapon trait.
+            </TooltipContent>
+          </Tooltip>
           <p className="text-muted-foreground text-sm">
-            {mod.traitChange.trait} - {mod.traitChange.description}
+            <span className="font-medium">{mod.traitChange.trait}</span> —{' '}
+            {mod.traitChange.description}
           </p>
         </div>
       )}
@@ -573,12 +605,30 @@ function WeaponModDetail({ mod }: { mod: WeaponModification }) {
           </p>
         </div>
       )}
-      {mod.features.map((feature, idx) => (
-        <div key={idx} className="bg-muted/30 rounded-lg border p-3">
-          <div className="text-primary font-medium">{feature.name}</div>
-          <p className="text-muted-foreground text-sm">{feature.description}</p>
+      {mod.features.length > 0 && (
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="mb-3 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
+                Features
+              </div>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={6}>
+              Additional features granted by this modification.
+            </TooltipContent>
+          </Tooltip>
+          <div className="space-y-2">
+            {mod.features.map((feature, idx) => (
+              <div key={idx} className="bg-muted/30 rounded-lg border p-3">
+                <div className="text-primary font-medium">{feature.name}</div>
+                <p className="text-muted-foreground text-sm">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
-      ))}
+      )}
     </>
   );
 }
@@ -586,9 +636,11 @@ function WeaponModDetail({ mod }: { mod: WeaponModification }) {
 function ArmorModDetail({ mod }: { mod: ArmorModification }) {
   return (
     <>
-      <Badge variant="outline" className="capitalize">
-        {mod.modificationType}
-      </Badge>
+      <div className="bg-card flex flex-wrap gap-2 rounded-lg border p-4">
+        <Badge variant="outline" className="capitalize">
+          {mod.modificationType}
+        </Badge>
+      </div>
       {mod.featureAdded && (
         <div className="bg-muted/50 rounded-lg border p-3">
           <div className="text-primary font-medium">
@@ -599,12 +651,30 @@ function ArmorModDetail({ mod }: { mod: ArmorModification }) {
           </p>
         </div>
       )}
-      {mod.features.map((feature, idx) => (
-        <div key={idx} className="bg-muted/30 rounded-lg border p-3">
-          <div className="text-primary font-medium">{feature.name}</div>
-          <p className="text-muted-foreground text-sm">{feature.description}</p>
+      {mod.features.length > 0 && (
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="mb-3 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
+                Features
+              </div>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={6}>
+              Additional features granted by this modification.
+            </TooltipContent>
+          </Tooltip>
+          <div className="space-y-2">
+            {mod.features.map((feature, idx) => (
+              <div key={idx} className="bg-muted/30 rounded-lg border p-3">
+                <div className="text-primary font-medium">{feature.name}</div>
+                <p className="text-muted-foreground text-sm">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
-      ))}
+      )}
     </>
   );
 }
@@ -612,748 +682,227 @@ function ArmorModDetail({ mod }: { mod: ArmorModification }) {
 function RecipeDetail({ recipe }: { recipe: Recipe }) {
   return (
     <>
-      <div className="rounded-lg border border-purple-500/30 bg-purple-500/10 p-3">
-        <div className="font-medium text-purple-700 dark:text-purple-400">
-          Creates
-        </div>
+      <div className="rounded-lg border border-purple-500/30 bg-purple-500/10 p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-purple-500/30 bg-purple-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-purple-700 uppercase dark:text-purple-300">
+              Creates
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            The item produced by this recipe.
+          </TooltipContent>
+        </Tooltip>
         <p className="text-sm">{recipe.craftedItem}</p>
       </div>
       {recipe.materials.length > 0 && (
-        <div>
-          <h4 className="mb-2 font-medium">Materials</h4>
-          <ul className="text-muted-foreground list-inside list-disc text-sm">
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
+                Materials
+              </div>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={6}>
+              Ingredients required to craft this item.
+            </TooltipContent>
+          </Tooltip>
+          <ul className="text-muted-foreground list-inside list-disc space-y-1 text-sm">
             {recipe.materials.map((mat, idx) => (
               <li key={idx}>{mat}</li>
             ))}
           </ul>
         </div>
       )}
-      <div className="bg-muted/50 rounded-lg border p-3">
+      <div className="bg-card rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-3 inline-flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-blue-700 uppercase dark:text-blue-300">
+              Instructions
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            Steps to craft this item.
+          </TooltipContent>
+        </Tooltip>
         <p className="text-sm">{recipe.instructions}</p>
       </div>
       {recipe.downtimeRequired && (
-        <Badge
-          variant="outline"
-          className="bg-orange-500/10 text-orange-700 dark:text-orange-400"
-        >
-          Requires Downtime
-        </Badge>
+        <div className="bg-card flex flex-wrap gap-2 rounded-lg border p-4">
+          <Badge
+            variant="outline"
+            className="bg-orange-500/10 text-orange-700 dark:text-orange-400"
+          >
+            Requires Downtime
+          </Badge>
+        </div>
       )}
     </>
   );
 }
 
-type InventorySortKey = 'name' | 'type' | 'rarity';
+// ─── List Item Renderer ───
 
-// Stable loader function for useDeferredLoad
-const loadAllItems = () => getAllItems();
-
-const INVENTORY_SORTERS: Record<
-  InventorySortKey,
-  (a: InventoryItem, b: InventoryItem) => number
-> = {
-  name: (a, b) => a.data.name.localeCompare(b.data.name),
-  type: (a, b) => {
-    const cmp = a.type.localeCompare(b.type);
-    return cmp === 0 ? a.data.name.localeCompare(b.data.name) : cmp;
-  },
-  rarity: (a, b) => {
-    const cmp = (a.data.rarity || '').localeCompare(b.data.rarity || '');
-    return cmp === 0 ? a.data.name.localeCompare(b.data.name) : cmp;
-  },
-};
-
-const categoryOrder = [
-  'utility',
-  'consumable',
-  'potion',
-  'relic',
-  'weapon-mod',
-  'armor-mod',
-  'recipe',
-];
-
-function sortInventoryItems(
-  items: InventoryItem[],
-  sortBy: InventorySortKey,
-  sortDir: 'asc' | 'desc'
-) {
-  const sorted = [...items].sort(INVENTORY_SORTERS[sortBy]);
-  return sortDir === 'asc' ? sorted : sorted.reverse();
-}
-
-function groupInventoryItems(items: InventoryItem[]) {
-  const groups: Record<string, InventoryItem[]> = {};
-  for (const item of items) {
-    if (!groups[item.type]) groups[item.type] = [];
-    groups[item.type].push(item);
-  }
-  return groups;
-}
-
-type InventoryHeaderProps = {
-  isMobile: boolean;
-  filterGroups: FilterGroup[];
-  filterState: ReturnType<typeof useFilterState>['filterState'];
-  onSearchChange: ReturnType<typeof useFilterState>['onSearchChange'];
-  onFilterChange: ReturnType<typeof useFilterState>['onFilterChange'];
-  onClearFilters: ReturnType<typeof useFilterState>['onClearFilters'];
-  filteredCount: number;
-  totalCount: number;
-};
-
-function InventoryHeader({
-  isMobile,
-  filterGroups,
-  filterState,
-  onSearchChange,
-  onFilterChange,
-  onClearFilters,
-  filteredCount,
-  totalCount,
-}: InventoryHeaderProps) {
-  return (
-    <div className="bg-background shrink-0 border-b px-4 py-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-lg font-semibold">
-            <Backpack className="size-4 text-cyan-500" />
-            <span className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-transparent">
-              Inventory Items
-            </span>
-          </div>
-          <ResultsCounter
-            filtered={filteredCount}
-            total={totalCount}
-            label="items"
-          />
-        </div>
-        {/* Mobile filter button only */}
-        {isMobile && (
-          <ReferenceFilter
-            filterGroups={filterGroups}
-            filterState={filterState}
-            onSearchChange={onSearchChange}
-            onFilterChange={onFilterChange}
-            onClearFilters={onClearFilters}
-            resultCount={filteredCount}
-            totalCount={totalCount}
-            searchPlaceholder="Search inventory..."
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function CategorySection({
-  category,
-  items,
-  isExpanded,
-  onToggle,
-  onSelectItem,
+function InventoryListItem({
+  item,
+  isSelected,
+  onClick,
+  compareButton,
 }: {
-  category: string;
-  items: InventoryItem[];
-  isExpanded: boolean;
-  onToggle: () => void;
-  onSelectItem: (item: InventoryItem) => void;
+  item: InventoryItem;
+  isSelected: boolean;
+  onClick: () => void;
+  compareButton: React.ReactNode;
 }) {
-  const gradient = categoryGradients[category] ?? 'from-gray-500 to-slate-600';
+  const rarityColor = rarityColors[item.data.rarity] ?? defaultRarityColor;
 
   return (
-    <Collapsible open={isExpanded} onOpenChange={onToggle}>
-      <CollapsibleTrigger asChild>
-        <button className="hover:bg-muted/50 bg-card flex w-full items-center justify-between rounded-lg border px-3 py-2 transition-colors">
-          <div className="flex items-center gap-3">
-            <span
-              className={`inline-block h-3 w-3 rounded-full bg-gradient-to-r ${gradient}`}
-            />
-            <h2 className="text-sm font-semibold">
-              {categoryLabels[category]}s
-            </h2>
-            <Badge variant="secondary">{items.length}</Badge>
-          </div>
-          {isExpanded ? (
-            <ChevronDown className="text-muted-foreground size-5" />
-          ) : (
-            <ChevronRight className="text-muted-foreground size-5" />
-          )}
-        </button>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="pt-3">
-        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((item, idx) => (
-            <ItemCard
-              key={`${item.data.name}-${idx}`}
-              item={item}
-              onClick={() => onSelectItem(item)}
-            />
-          ))}
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+    <CompactListItem
+      id={getInventoryId(item)}
+      isSelected={isSelected}
+      onClick={onClick}
+      colorStripe={categoryColorStripe[item.type] ?? 'bg-gray-500'}
+      icon={<Backpack className="size-4" />}
+      title={item.data.name}
+      subtitle={getItemSubtitle(item)}
+      badges={[
+        <Badge key="cat" variant="outline" className="text-[10px]">
+          {categoryLabels[item.type]}
+        </Badge>,
+        <Badge
+          key="rarity"
+          variant="outline"
+          className={`text-[10px] ${rarityColor.bg} ${rarityColor.text} ${rarityColor.border}`}
+        >
+          {item.data.rarity}
+        </Badge>,
+      ]}
+      rightContent={compareButton}
+    />
   );
 }
 
-const InventoryGridSections = React.memo(function InventoryGridSections({
-  groupedItems,
-  onSelectItem,
-  filterState,
-  onSearchChange,
-  sortBy,
-  sortDir,
-  onSortByChange,
-  onSortDirChange,
-  viewMode,
-  onViewModeChange,
-  isMobile,
-}: {
-  groupedItems: Record<string, InventoryItem[]>;
-  onSelectItem: (item: InventoryItem) => void;
-  filterState: ReturnType<typeof useFilterState>['filterState'];
-  onSearchChange: (search: string) => void;
-  sortBy: InventorySortKey;
-  sortDir: 'asc' | 'desc';
-  onSortByChange: (value: InventorySortKey) => void;
-  onSortDirChange: (value: 'asc' | 'desc') => void;
-  viewMode: 'grid' | 'table';
-  onViewModeChange: (value: 'grid' | 'table') => void;
-  isMobile: boolean;
-}) {
-  const visibleCategories = categoryOrder.filter(
-    category => groupedItems[category]?.length > 0
-  );
+// ─── Page Config ───
 
-  // Use extracted hook for expand/collapse state
-  const {
-    toggleCategory,
-    expandAll,
-    collapseAll,
-    allExpanded,
-    allCollapsed,
-    isCategoryExpanded,
-  } = useCategoryExpandState(visibleCategories);
-
-  const SortIcon = sortDir === 'asc' ? ArrowUp : ArrowDown;
-  const sortDirLabel = sortDir === 'asc' ? 'Ascending' : 'Descending';
-  const handleToggleSortDir = React.useCallback(
-    () => onSortDirChange(sortDir === 'asc' ? 'desc' : 'asc'),
-    [sortDir, onSortDirChange]
-  );
-
-  return (
-    <div className="space-y-4">
-      {/* Toolbar with search, sort, view, and expand/collapse controls */}
-      <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
-        {/* Left side: Search */}
-        {!isMobile && (
-          <div className="relative max-w-xs min-w-[200px] flex-1">
-            <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search inventory..."
-              value={filterState.search}
-              onChange={e => onSearchChange(e.target.value)}
-              className="bg-background h-9 w-full rounded-md border pr-8 pl-9 text-sm transition-colors outline-none focus:ring-2 focus:ring-cyan-500/30"
-            />
-            {filterState.search && (
-              <button
-                onClick={() => onSearchChange('')}
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2 transition-colors"
-                aria-label="Clear search"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Right side: Sort, View, Expand/Collapse */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Sort controls */}
-          <div className="flex items-center gap-1">
-            <Select
-              value={sortBy}
-              onValueChange={v => onSortByChange(v as InventorySortKey)}
-            >
-              <SelectTrigger className="h-8 w-auto text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="name">Name</SelectItem>
-                <SelectItem value="type">Type</SelectItem>
-                <SelectItem value="rarity">Rarity</SelectItem>
-              </SelectContent>
-            </Select>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-8"
-                  onClick={handleToggleSortDir}
-                >
-                  <SortIcon className="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{sortDirLabel}</TooltipContent>
-            </Tooltip>
-          </div>
-
-          {/* Divider */}
-          <div className="bg-border h-6 w-px" />
-
-          {/* View mode toggle */}
-          {!isMobile && (
-            <>
-              <ToggleGroup
-                type="single"
-                value={viewMode}
-                onValueChange={v =>
-                  v && onViewModeChange(v as 'grid' | 'table')
-                }
-                className="gap-0"
-              >
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <ToggleGroupItem
-                      value="grid"
-                      aria-label="Grid view"
-                      className="size-8 rounded-r-none"
-                    >
-                      <Grid3X3 className="size-4" />
-                    </ToggleGroupItem>
-                  </TooltipTrigger>
-                  <TooltipContent>Grid view</TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <ToggleGroupItem
-                      value="table"
-                      aria-label="Table view"
-                      className="size-8 rounded-l-none"
-                    >
-                      <List className="size-4" />
-                    </ToggleGroupItem>
-                  </TooltipTrigger>
-                  <TooltipContent>Table view</TooltipContent>
-                </Tooltip>
-              </ToggleGroup>
-
-              {/* Divider */}
-              <div className="bg-border h-6 w-px" />
-            </>
-          )}
-
-          {/* Expand/Collapse controls */}
-          <div className="flex items-center gap-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={expandAll}
-                  disabled={allExpanded}
-                  className="h-8 px-2 text-xs"
-                >
-                  Expand
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Expand all categories</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={collapseAll}
-                  disabled={allCollapsed}
-                  className="h-8 px-2 text-xs"
-                >
-                  Collapse
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Collapse all categories</TooltipContent>
-            </Tooltip>
-          </div>
+const config: ReferencePageConfig<InventoryItem> = {
+  routePath: '/references/inventory',
+  routeName: 'inventory',
+  title: 'items',
+  items: getAllItems(),
+  getId: getInventoryId,
+  getName: getInventoryName,
+  sortOptions: [
+    { key: 'name', label: 'Name', sort: SORTERS.name },
+    { key: 'type', label: 'Type', sort: SORTERS.type },
+    { key: 'rarity', label: 'Rarity', sort: SORTERS.rarity },
+  ],
+  defaultSortKey: 'name',
+  filterConfig: {
+    generateChips: (_items, activeFilters) => [
+      {
+        id: 'cat:utility',
+        label: 'Utility Items',
+        active: activeFilters.has('cat:utility'),
+      },
+      {
+        id: 'cat:consumable',
+        label: 'Consumables',
+        active: activeFilters.has('cat:consumable'),
+      },
+      {
+        id: 'cat:potion',
+        label: 'Potions',
+        active: activeFilters.has('cat:potion'),
+      },
+      {
+        id: 'cat:relic',
+        label: 'Relics',
+        active: activeFilters.has('cat:relic'),
+      },
+      {
+        id: 'cat:weapon-mod',
+        label: 'Weapon Mods',
+        active: activeFilters.has('cat:weapon-mod'),
+      },
+      {
+        id: 'cat:armor-mod',
+        label: 'Armor Mods',
+        active: activeFilters.has('cat:armor-mod'),
+      },
+      {
+        id: 'cat:recipe',
+        label: 'Recipes',
+        active: activeFilters.has('cat:recipe'),
+      },
+      ...['Common', 'Uncommon', 'Rare', 'Legendary'].map(rarity => ({
+        id: `rarity:${rarity}`,
+        label: rarity,
+        active: activeFilters.has(`rarity:${rarity}`),
+      })),
+    ],
+    apply: (items, search, activeFilters) => {
+      const state: FilterState = { category: new Set(), rarity: new Set() };
+      for (const id of activeFilters) {
+        const [type, value] = id.split(':');
+        if (type === 'cat') state.category.add(value);
+        if (type === 'rarity') state.rarity.add(value);
+      }
+      return filterItems(items, search, state);
+    },
+  },
+  groupBy: items => {
+    const grouped = groupItems(items);
+    return categoryOrder
+      .map(key => ({
+        label: getCategoryLabel(key),
+        items: grouped[key],
+      }))
+      .filter(g => g.items.length > 0);
+  },
+  renderListItem: ({ item, isSelected, onClick, compareButton }) => (
+    <InventoryListItem
+      item={item}
+      isSelected={isSelected}
+      onClick={onClick}
+      compareButton={compareButton}
+    />
+  ),
+  renderDetail: item => <ItemDetail item={item} />,
+  detailTitle: item => item.data.name,
+  detailSubtitle: item => `${categoryLabels[item.type]} · ${item.data.rarity}`,
+  getCopyText: getItemCopyText,
+  getCompareItem: item => ({
+    id: getInventoryId(item),
+    name: item.data.name,
+    data: item,
+  }),
+  renderComparison: (items: ComparisonItem<InventoryItem>[]) => (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map(item => (
+        <div
+          key={item.id}
+          className="bg-card overflow-hidden rounded-lg border p-4"
+        >
+          <h3 className="mb-3 text-lg font-semibold">{item.name}</h3>
+          <ItemDetail item={item.data} />
         </div>
-      </div>
-
-      {visibleCategories.map(category => (
-        <CategorySection
-          key={category}
-          category={category}
-          items={groupedItems[category]}
-          isExpanded={isCategoryExpanded(category)}
-          onToggle={() => toggleCategory(category)}
-          onSelectItem={onSelectItem}
-        />
       ))}
     </div>
-  );
-});
-
-const InventoryTableView = React.memo(function InventoryTableView({
-  items,
-  sortBy,
-  sortDir,
-  onSort,
-  onSelectItem,
-}: {
-  items: InventoryItem[];
-  sortBy: InventorySortKey;
-  sortDir: 'asc' | 'desc';
-  onSort: (column: InventorySortKey) => void;
-  onSelectItem: (item: InventoryItem) => void;
-}) {
-  return (
-    <Table>
-      <TableHeader className="bg-background sticky top-0 z-10">
-        <TableRow>
-          <SortableTableHead
-            column="name"
-            label="Name"
-            currentSort={sortBy}
-            direction={sortDir}
-            onSort={onSort}
-          />
-          <SortableTableHead
-            column="type"
-            label="Category"
-            currentSort={sortBy}
-            direction={sortDir}
-            onSort={onSort}
-          />
-          <SortableTableHead
-            column="rarity"
-            label="Rarity"
-            currentSort={sortBy}
-            direction={sortDir}
-            onSort={onSort}
-          />
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {items.map((item, idx) => (
-          <ItemTableRow
-            key={`${item.data.name}-${idx}`}
-            item={item}
-            onClick={() => onSelectItem(item)}
-          />
-        ))}
-      </TableBody>
-    </Table>
-  );
-});
-
-function InventoryDetailSheet({
-  selectedItem,
-  onClose,
-}: {
-  selectedItem: InventoryItem | null;
-  onClose: () => void;
-}) {
-  // Defer rendering heavy content until sheet animation completes
-  const shouldRenderContent = useDeferredSheetContent(selectedItem !== null);
-
-  return (
-    <ResponsiveSheet
-      open={selectedItem !== null}
-      onOpenChange={open => !open && onClose()}
-    >
-      <ResponsiveSheetContent
-        side="right"
-        className="flex w-full flex-col p-0 sm:max-w-md"
-        hideCloseButton
-      >
-        {selectedItem && (
-          <>
-            <ResponsiveSheetHeader className="bg-background shrink-0 border-b p-4">
-              <ResponsiveSheetTitle className="flex items-center justify-between gap-2">
-                <span className="truncate">{selectedItem.data.name}</span>
-                <div className="flex shrink-0 items-center gap-2">
-                  <KeyboardHint />
-                  <DetailCloseButton onClose={onClose} />
-                </div>
-              </ResponsiveSheetTitle>
-            </ResponsiveSheetHeader>
-            <div className="scroll-container-optimized min-h-0 flex-1 overflow-y-auto p-4">
-              {shouldRenderContent ? (
-                <ItemDetail item={selectedItem} />
-              ) : (
-                <SheetContentSkeleton />
-              )}
-            </div>
-          </>
-        )}
-      </ResponsiveSheetContent>
-    </ResponsiveSheet>
-  );
-}
-
-function InventoryCompareDrawer() {
-  return (
-    <CompareDrawer
-      title="Compare Items"
-      renderComparison={(items: ComparisonItem<InventoryItem>[]) => (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map(item => (
-            <div
-              key={item.id}
-              className="bg-card overflow-hidden rounded-lg border p-4"
-            >
-              <h3 className="mb-3 text-lg font-semibold">{item.name}</h3>
-              <ItemDetail item={item.data} />
-            </div>
-          ))}
-        </div>
-      )}
-    />
-  );
-}
-
-type InventoryLayoutProps = {
-  isInitialLoading: boolean;
-  isMobile: boolean;
-  filterGroups: FilterGroup[];
-  filterState: ReturnType<typeof useFilterState>['filterState'];
-  onSearchChange: ReturnType<typeof useFilterState>['onSearchChange'];
-  onFilterChange: ReturnType<typeof useFilterState>['onFilterChange'];
-  onClearFilters: ReturnType<typeof useFilterState>['onClearFilters'];
-  filteredItems: InventoryItem[];
-  totalCount: number;
-  sortBy: InventorySortKey;
-  sortDir: 'asc' | 'desc';
-  onSortByChange: (value: InventorySortKey) => void;
-  onSortDirChange: (value: 'asc' | 'desc') => void;
-  viewMode: 'grid' | 'table';
-  onViewModeChange: (value: 'grid' | 'table') => void;
-  scrollRef: React.RefObject<HTMLDivElement | null>;
-  groupedItems: Record<string, InventoryItem[]>;
-  onSelectItem: (item: InventoryItem) => void;
-  selectedItem: InventoryItem | null;
-  onCloseItem: () => void;
-  onSort: (column: InventorySortKey) => void;
+  ),
+  compareTitle: 'Compare Items',
 };
 
-function InventoryLayout({
-  isInitialLoading,
-  isMobile,
-  filterGroups,
-  filterState,
-  onSearchChange,
-  onFilterChange,
-  onClearFilters,
-  filteredItems,
-  totalCount,
-  sortBy,
-  sortDir,
-  onSortByChange,
-  onSortDirChange,
-  viewMode,
-  onViewModeChange,
-  scrollRef,
-  groupedItems,
-  onSelectItem,
-  selectedItem,
-  onCloseItem,
-  onSort,
-}: InventoryLayoutProps) {
-  if (isInitialLoading) {
-    return <ReferencePageSkeleton showFilters={!isMobile} />;
-  }
-
-  return (
-    <div className="flex min-h-0 flex-1">
-      {!isMobile && (
-        <ReferenceFilter
-          filterGroups={filterGroups}
-          filterState={filterState}
-          onSearchChange={onSearchChange}
-          onFilterChange={onFilterChange}
-          onClearFilters={onClearFilters}
-          resultCount={filteredItems.length}
-          totalCount={totalCount}
-          searchPlaceholder="Search inventory..."
-          hideSearch
-        />
-      )}
-
-      <div className="flex min-h-0 flex-1 flex-col">
-        <InventoryHeader
-          isMobile={isMobile}
-          filterGroups={filterGroups}
-          filterState={filterState}
-          onSearchChange={onSearchChange}
-          onFilterChange={onFilterChange}
-          onClearFilters={onClearFilters}
-          filteredCount={filteredItems.length}
-          totalCount={totalCount}
-        />
-
-        <div
-          ref={scrollRef}
-          className="relative min-h-0 flex-1 overflow-y-auto"
-        >
-          <div className="p-4">
-            {viewMode === 'grid' ? (
-              <InventoryGridSections
-                groupedItems={groupedItems}
-                onSelectItem={onSelectItem}
-                filterState={filterState}
-                onSearchChange={onSearchChange}
-                sortBy={sortBy}
-                sortDir={sortDir}
-                onSortByChange={onSortByChange}
-                onSortDirChange={onSortDirChange}
-                viewMode={viewMode}
-                onViewModeChange={onViewModeChange}
-                isMobile={isMobile}
-              />
-            ) : (
-              <InventoryTableView
-                items={filteredItems}
-                sortBy={sortBy}
-                sortDir={sortDir}
-                onSort={onSort}
-                onSelectItem={onSelectItem}
-              />
-            )}
-
-            {filteredItems.length === 0 && (
-              <ReferenceEmptyState
-                itemType="inventory items"
-                onClearFilters={onClearFilters}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-
-      <BackToTop scrollRef={scrollRef} />
-
-      <InventoryDetailSheet selectedItem={selectedItem} onClose={onCloseItem} />
-
-      <InventoryCompareDrawer />
-    </div>
-  );
-}
+// ─── Main Page ───
 
 function InventoryReferencePage() {
-  const isMobile = useIsMobile();
-  const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [viewMode, setViewMode] = React.useState<'grid' | 'table'>('grid');
-  const [sortBy, setSortBy] = React.useState<InventorySortKey>('name');
-  const [sortDir, setSortDir] = React.useState<'asc' | 'desc'>('asc');
-  const [selectedItem, setSelectedItem] = React.useState<InventoryItem | null>(
-    null
-  );
-
-  // Force grid view on mobile - tables are too wide for small screens
-  React.useEffect(() => {
-    if (isMobile && viewMode === 'table') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setViewMode('grid');
-    }
-  }, [isMobile, viewMode]);
-
-  // Defer data loading until after initial paint
-  const { data: allItems, isLoading: isInitialLoading } =
-    useDeferredLoad(loadAllItems);
-
-  const filterGroups = React.useMemo(
-    () => (allItems ? buildFilterGroups(allItems) : []),
-    [allItems]
-  );
-
-  const { filterState, onSearchChange, onFilterChange, onClearFilters } =
-    useFilterState(filterGroups);
-
-  const filteredItems = React.useMemo(() => {
-    if (!allItems) return [];
-    const items = filterItems(
-      allItems,
-      filterState.search,
-      filterState.filters
-    );
-    return sortInventoryItems(items, sortBy, sortDir);
-  }, [allItems, filterState, sortBy, sortDir]);
-
-  // Use deferred rendering for smooth filtering on mobile
-  const { deferredItems } = useDeferredItems(filteredItems);
-
-  const groupedItems = React.useMemo(
-    () => groupInventoryItems(deferredItems),
-    [deferredItems]
-  );
-
-  // Build display-ordered items for keyboard navigation (matching grid display order)
-  const displayOrderedItems = React.useMemo(() => {
-    return categoryOrder
-      .filter(category => groupedItems[category]?.length > 0)
-      .flatMap(category => groupedItems[category]);
-  }, [groupedItems]);
-
-  // Keyboard navigation
-  useKeyboardNavigation({
-    items: viewMode === 'grid' ? displayOrderedItems : deferredItems,
-    selectedItem,
-    onSelect: setSelectedItem,
-    onClose: () => setSelectedItem(null),
-  });
-
-  const handleSortClick = React.useCallback(
-    (column: InventorySortKey) => {
-      if (sortBy === column) {
-        setSortDir(dir => (dir === 'asc' ? 'desc' : 'asc'));
-      } else {
-        setSortBy(column);
-        setSortDir('asc');
-      }
-    },
-    [sortBy]
-  );
-
-  const handleCloseItem = React.useCallback(() => {
-    React.startTransition(() => {
-      setSelectedItem(null);
-    });
-  }, []);
-
-  const totalCount = allItems?.length ?? 0;
-
+  const searchParams = Route.useSearch();
   return (
-    <InventoryLayout
-      isInitialLoading={isInitialLoading}
-      isMobile={isMobile}
-      filterGroups={filterGroups}
-      filterState={filterState}
-      onSearchChange={onSearchChange}
-      onFilterChange={onFilterChange}
-      onClearFilters={onClearFilters}
-      filteredItems={filteredItems}
-      totalCount={totalCount}
-      sortBy={sortBy}
-      sortDir={sortDir}
-      onSortByChange={setSortBy}
-      onSortDirChange={setSortDir}
-      viewMode={viewMode}
-      onViewModeChange={setViewMode}
-      scrollRef={scrollRef}
-      groupedItems={groupedItems}
-      onSelectItem={setSelectedItem}
-      selectedItem={selectedItem}
-      onCloseItem={handleCloseItem}
-      onSort={handleSortClick}
+    <ReferencePage
+      config={config}
+      initialSearchQuery={searchParams.q}
+      initialSortBy={searchParams.sort}
+      initialSortDir={searchParams.dir}
+      initialFilters={searchParams.f}
     />
-  );
-}
-
-function InventoryPageWrapper() {
-  return (
-    <CompareProvider maxItems={4}>
-      <InventoryReferencePage />
-    </CompareProvider>
   );
 }

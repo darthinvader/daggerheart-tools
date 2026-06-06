@@ -16,7 +16,6 @@ import {
   BookOpen,
   CheckCircle2,
   Crown,
-  Dices,
   FolderOpen,
   Heart,
   Leaf,
@@ -32,7 +31,7 @@ import {
   UsersRound,
   Zap,
 } from 'lucide-react';
-
+import { Logo } from '@/components/logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -368,7 +367,7 @@ function FloatingDecorations({
           c.c1
         )}
       >
-        <Dices className="size-5 md:size-6" />
+        <Sparkles className="size-5 md:size-6" />
       </div>
     </div>
   );
@@ -410,7 +409,9 @@ function HeroSection() {
         {/* Main headline with gradient */}
         <div className="mb-3 flex flex-col items-center justify-center gap-3 sm:mb-4 sm:flex-row sm:gap-4">
           <div className="from-primary via-primary shadow-primary/30 rounded-2xl bg-gradient-to-br to-violet-600 p-2.5 shadow-xl sm:p-4">
-            <Dices className="size-8 text-white sm:size-12 md:size-14" />
+            <Logo size={36} className="text-white sm:hidden" />
+            <Logo size={52} className="hidden text-white sm:block md:hidden" />
+            <Logo size={60} className="hidden text-white md:block" />
           </div>
           <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
             <span className="from-primary bg-gradient-to-r via-violet-500 to-purple-600 bg-clip-text text-transparent">
@@ -440,21 +441,21 @@ function HeroSection() {
         </p>
 
         {/* Dual-path CTAs */}
-        <div className="mb-8 flex w-full max-w-lg flex-col gap-3 sm:mb-10 sm:flex-row sm:gap-4">
+        <div className="mb-8 flex w-full max-w-2xl flex-col gap-3 sm:mb-10 sm:flex-row sm:gap-4">
           {/* Player Path */}
           <Link to="/character/new" className="group flex-1">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-blue-500/20 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-violet-500/10 px-4 py-3 transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/20 sm:px-5 sm:py-3 dark:from-blue-500/20 dark:to-violet-500/20">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-blue-500/20 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-violet-500/10 px-4 py-2.5 transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/20 sm:px-6 sm:py-3 dark:from-blue-500/20 dark:to-violet-500/20">
               {/* Shimmer effect on hover */}
               <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
               <div className="relative flex items-center gap-3 sm:gap-4">
-                <div className="rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 p-2.5 shadow-lg shadow-blue-500/30 sm:p-3">
-                  <Users className="size-6 text-white sm:size-7" />
+                <div className="rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 p-2 shadow-lg shadow-blue-500/30 sm:p-2.5">
+                  <Users className="size-5 text-white sm:size-6" />
                 </div>
                 <div className="min-w-0 flex-1 text-left">
-                  <div className="text-lg font-bold sm:text-xl">
+                  <div className="text-base font-bold sm:text-lg">
                     I&apos;m a Player
                   </div>
-                  <div className="text-muted-foreground text-xs sm:text-sm">
+                  <div className="text-muted-foreground text-xs whitespace-nowrap sm:text-sm">
                     Create & manage characters
                   </div>
                 </div>
@@ -465,18 +466,18 @@ function HeroSection() {
 
           {/* GM Path */}
           <Link to="/gm" className="group flex-1">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-rose-500/10 px-4 py-3 transition-all duration-300 hover:scale-[1.02] hover:border-amber-500/40 hover:shadow-2xl hover:shadow-amber-500/20 sm:px-5 sm:py-3 dark:from-amber-500/20 dark:to-rose-500/20">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-rose-500/10 px-4 py-2.5 transition-all duration-300 hover:scale-[1.02] hover:border-amber-500/40 hover:shadow-2xl hover:shadow-amber-500/20 sm:px-6 sm:py-3 dark:from-amber-500/20 dark:to-rose-500/20">
               {/* Shimmer effect on hover */}
               <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
               <div className="relative flex items-center gap-3 sm:gap-4">
-                <div className="rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 p-2.5 shadow-lg shadow-amber-500/30 sm:p-3">
-                  <Crown className="size-6 text-white sm:size-7" />
+                <div className="rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 p-2 shadow-lg shadow-amber-500/30 sm:p-2.5">
+                  <Crown className="size-5 text-white sm:size-6" />
                 </div>
                 <div className="min-w-0 flex-1 text-left">
-                  <div className="text-lg font-bold sm:text-xl">
+                  <div className="text-base font-bold sm:text-lg">
                     I&apos;m a GM
                   </div>
-                  <div className="text-muted-foreground text-xs sm:text-sm">
+                  <div className="text-muted-foreground text-xs whitespace-nowrap sm:text-sm">
                     Run campaigns & battles
                   </div>
                 </div>

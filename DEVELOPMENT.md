@@ -58,7 +58,7 @@ pnpm type-check      # Run TypeScript compiler checks
 
 ### Vitest
 
-- **Configuration**: Already configured in `vite.config.ts`
+- **Configuration**: Already configured in `vitest.config.ts`
 - **Features**:
   - Fast test execution
   - Coverage reporting

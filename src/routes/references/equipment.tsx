@@ -1,85 +1,28 @@
-/* eslint-disable complexity */
-// Equipment reference page with page-specific detail components
+// Equipment reference page — Browser pattern
+// Compact list + detail panel. No cards, no sidebar, no collapsibles.
 
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import {
-  ArrowDown,
-  ArrowUp,
-  ChevronDown,
-  ChevronRight,
-  Grid3X3,
-  List,
-  Search,
-  Sword,
-  X,
-} from 'lucide-react';
+import { createFileRoute } from '@tanstack/react-router';
+import { ChevronDown, ChevronRight, Shield, Sword } from 'lucide-react';
 import * as React from 'react';
 import { z } from 'zod';
 
 import {
-  BackToTop,
-  CompareDrawer,
-  CompareProvider,
-  CompareToggleButton,
-  type ComparisonItem,
-  DetailCloseButton,
-  type FilterGroup,
-  KeyboardHint,
-  ReferenceEmptyState,
-  ReferenceFilter,
-  ReferencePageSkeleton,
-  ResultsCounter,
-  SortableTableHead,
-  useCompare,
-  useDeferredItems,
-  useDeferredLoad,
-  useDeferredSheetContent,
-  useFilterState,
-  useKeyboardNavigation,
-} from '@/components/references';
+  CompactListItem,
+  ReferencePage,
+  type ReferencePageConfig,
+} from '@/components/references/browser';
+import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import {
-  ResponsiveSheet,
-  ResponsiveSheetContent,
-  ResponsiveSheetHeader,
-  ResponsiveSheetTitle,
-} from '@/components/ui/responsive-sheet';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { SheetContentSkeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useIsMobile } from '@/hooks/use-mobile';
 import {
   ALL_ARMOR,
   ALL_COMBAT_WHEELCHAIRS,
@@ -95,18 +38,21 @@ import type {
   StandardArmor,
 } from '@/lib/schemas/equipment';
 import { tierColors } from '@/lib/utils/tier-colors';
-import { useCategoryExpandState } from './-use-category-expand-state';
-
-const equipmentSearchSchema = z.object({
-  q: z.string().optional().catch(undefined),
-  view: z.enum(['grid', 'table']).optional().catch(undefined),
-  sort: z.enum(['name', 'tier', 'type', 'trait']).optional().catch(undefined),
-  dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-});
 
 export const Route = createFileRoute('/references/equipment')({
-  component: EquipmentPageWrapper,
-  validateSearch: search => equipmentSearchSchema.parse(search),
+  component: EquipmentReferencePage,
+  validateSearch: search =>
+    z
+      .object({
+        q: z.string().optional().catch(undefined),
+        sort: z
+          .enum(['name', 'tier', 'type', 'trait'])
+          .optional()
+          .catch(undefined),
+        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
+        f: z.string().optional().catch(undefined),
+      })
+      .parse(search),
 });
 
 type EquipmentItem =
@@ -115,7 +61,7 @@ type EquipmentItem =
   | { type: 'armor'; data: StandardArmor | SpecialArmor }
   | { type: 'wheelchair'; data: CombatWheelchair };
 
-// Color mappings
+// ─── Color mappings ───
 
 const tierDotColors: Record<string, string> = {
   '1': 'bg-emerald-500',
@@ -156,11 +102,28 @@ const equipmentTypeLabels: Record<EquipmentItem['type'], string> = {
   wheelchair: 'Combat Wheelchair',
 };
 
+const typeColorStripe: Record<EquipmentItem['type'], string> = {
+  primary: 'bg-red-500',
+  secondary: 'bg-blue-500',
+  armor: 'bg-slate-500',
+  wheelchair: 'bg-purple-500',
+};
+
+// ─── Helpers ───
+
 function formatDamage(damage: PrimaryWeapon['damage']): string {
   const { count, diceType, modifier, type } = damage;
   const modStr =
     modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
-  const typeStr = type === 'phy' ? 'physical' : 'magic';
+  const typeStr = type === 'phy' ? 'phys' : 'mag';
+  return `${count}d${diceType}${modStr} ${typeStr}`;
+}
+
+function formatDamageFull(damage: PrimaryWeapon['damage']): string {
+  const { count, diceType, modifier, type } = damage;
+  const modStr =
+    modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
+  const typeStr = type === 'phy' ? 'physical' : 'magical';
   return `${count}d${diceType}${modStr} ${typeStr}`;
 }
 
@@ -172,58 +135,45 @@ function formatExplicitModifier(
   modifiers: FeatureStatModifiers | undefined
 ): { modifier: string; isPositive: boolean } | null {
   if (!modifiers) return null;
-
   const parts: string[] = [];
   const values: number[] = [];
-
   const push = (value: number | undefined, label: string) => {
     if (typeof value !== 'number' || value === 0) return;
     const sign = value > 0 ? '+' : '−';
     parts.push(`${sign}${Math.abs(value)} ${label}`);
     values.push(value);
   };
-
-  push(modifiers.attackRolls, 'attack rolls');
-  push(modifiers.spellcastRolls, 'Spellcast rolls');
-  push(modifiers.armorScore, 'Armor Score');
-  push(modifiers.evasion, 'Evasion');
-  push(modifiers.proficiency, 'Proficiency');
-  push(modifiers.majorThreshold, 'Major damage threshold');
-  push(modifiers.severeThreshold, 'Severe damage threshold');
-
+  push(modifiers.attackRolls, 'attack');
+  push(modifiers.spellcastRolls, 'spellcast');
+  push(modifiers.armorScore, 'armor');
+  push(modifiers.evasion, 'evasion');
+  push(modifiers.proficiency, 'proficiency');
+  push(modifiers.majorThreshold, 'major');
+  push(modifiers.severeThreshold, 'severe');
   if (modifiers.traits) {
     for (const trait of MODIFIER_TRAIT_ORDER) {
       push(modifiers.traits[trait], trait);
     }
   }
-
   if (parts.length === 0) return null;
-  return {
-    modifier: parts.join('; '),
-    isPositive: values.every(value => value >= 0),
-  };
+  return { modifier: parts.join('; '), isPositive: values.every(v => v >= 0) };
 }
 
-/** Parse feature description to extract stat modifiers for display */
 function parseFeatureModifier(feature: BaseFeature): {
   modifier: string;
   isPositive: boolean;
 } | null {
   const explicit = formatExplicitModifier(feature.modifiers);
   if (explicit) return explicit;
-
-  // Match patterns like "+1 to Evasion", "−1 to Finesse", "+2 to attack rolls"
   const match = feature.description.match(
     /([+−-])(\d+)\s+to\s+(\w+(?:\s+\w+)?)/i
   );
   if (!match) return null;
   const [, sign, value, stat] = match;
   const isPositive = sign === '+';
-  const modifier = `${isPositive ? '+' : '−'}${value} ${stat}`;
-  return { modifier, isPositive };
+  return { modifier: `${isPositive ? '+' : '−'}${value} ${stat}`, isPositive };
 }
 
-/** Get all feature modifiers from an equipment item */
 function getFeatureModifiers(features: BaseFeature[] | undefined): Array<{
   name: string;
   modifier: string;
@@ -247,612 +197,281 @@ function getFeatureModifiers(features: BaseFeature[] | undefined): Array<{
 
 function getNonModifierFeatures(
   features: BaseFeature[] | undefined
-): FeatureSummary[] {
+): Array<{ name: string; description: string }> {
   if (!features) return [];
   const seen = new Set<string>();
   return features
-    .filter(feature => !parseFeatureModifier(feature))
-    .filter(feature => {
-      const key = feature.name.toLowerCase();
+    .filter(f => !parseFeatureModifier(f))
+    .filter(f => {
+      const key = f.name.toLowerCase();
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     })
-    .map(feature => ({
-      name: feature.name,
-      description: feature.description,
-    }));
+    .map(f => ({ name: f.name, description: f.description }));
 }
 
-type FeatureSummary = {
-  name: string;
-  description: string;
-};
-
-function EquipmentFeatureChips({
-  features,
-  className,
-}: {
-  features: FeatureSummary[];
-  className?: string;
-}) {
-  if (features.length === 0) return null;
-  const visible = features.slice(0, 2);
-  const remaining = features.slice(2);
-
-  return (
-    <div className={className ?? 'flex flex-wrap gap-1'}>
-      {visible.map(feature => (
-        <Tooltip key={feature.name}>
-          <TooltipTrigger asChild>
-            <Badge variant="secondary" className="cursor-help py-0 text-xs">
-              {feature.name}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs">
-            <p className="font-semibold">{feature.name}</p>
-            <p className="text-muted-foreground text-xs">
-              {feature.description}
-            </p>
-          </TooltipContent>
-        </Tooltip>
-      ))}
-      {remaining.length > 0 && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge variant="outline" className="cursor-help py-0 text-xs">
-              +{remaining.length}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs">
-            <p className="font-semibold">More features</p>
-            <ul className="text-muted-foreground mt-1 list-disc pl-4 text-xs">
-              {remaining.map(feature => (
-                <li key={feature.name}>{feature.name}</li>
-              ))}
-            </ul>
-          </TooltipContent>
-        </Tooltip>
-      )}
-    </div>
-  );
+function getEquipmentId(item: EquipmentItem): string {
+  return `${item.type}-${item.data.name}`;
 }
 
-type FeatureModifier = {
-  name: string;
-  modifier: string;
-  isPositive: boolean;
-  description: string;
-};
-
-function EquipmentFeatureBadges({
-  modifiers,
-  className,
-}: {
-  modifiers: FeatureModifier[];
-  className?: string;
-}) {
-  if (modifiers.length === 0) return null;
-  return (
-    <div className={className ?? 'flex flex-wrap gap-1'}>
-      {modifiers.map((modifier, idx) => (
-        <Tooltip key={idx}>
-          <TooltipTrigger asChild>
-            <Badge
-              variant="outline"
-              className={`cursor-help ${
-                modifier.isPositive
-                  ? 'border-green-500/50 bg-green-500/10 text-green-700 dark:text-green-400'
-                  : 'border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-400'
-              }`}
-            >
-              {modifier.modifier}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs">
-            <p className="font-semibold">{modifier.name}</p>
-            <p className="text-muted-foreground text-xs">
-              {modifier.description}
-            </p>
-          </TooltipContent>
-        </Tooltip>
-      ))}
-    </div>
-  );
-}
-
-function EquipmentWeaponSummary({
-  data,
-  modifiers,
-}: {
-  data: PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
-  modifiers: FeatureModifier[];
-}) {
-  const featureChips = getNonModifierFeatures(data.features);
-
-  return (
-    <div className="space-y-1">
-      {/* Main stats section */}
-      <div className="flex flex-wrap gap-1">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge
-              variant="outline"
-              className={`cursor-help ${traitColors[data.trait]}`}
-            >
-              {data.trait}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top">Attack trait: {data.trait}</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge
-              variant="outline"
-              className={`cursor-help ${damageTypeColors[data.damage.type]}`}
-            >
-              {formatDamage(data.damage)}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top">
-            {data.damage.type === 'phy' ? 'Physical' : 'Magic'} damage
-          </TooltipContent>
-        </Tooltip>
-      </div>
-
-      {/* Range & burden section with separator */}
-      <div className="border-muted flex flex-wrap gap-1 border-t pt-1">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge variant="secondary" className="cursor-help py-0 text-xs">
-              {data.range}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top">Weapon range</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge variant="secondary" className="cursor-help py-0 text-xs">
-              {data.burden}
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top">Burden/Encumbrance</TooltipContent>
-        </Tooltip>
-      </div>
-
-      {/* Feature modifiers with separator if present */}
-      {modifiers.length > 0 && (
-        <div className="border-muted border-t pt-1">
-          <EquipmentFeatureBadges modifiers={modifiers} />
-        </div>
-      )}
-      {featureChips.length > 0 && (
-        <div className="border-muted border-t pt-1">
-          <EquipmentFeatureChips features={featureChips} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function EquipmentArmorSummary({
-  data,
-  modifiers,
-}: {
-  data: StandardArmor | SpecialArmor;
-  modifiers: FeatureModifier[];
-}) {
-  const featureChips = getNonModifierFeatures(data.features);
-
-  return (
-    <div className="space-y-1">
-      {/* Armor & Evasion stats */}
-      <div className="grid grid-cols-2 gap-1.5 text-sm">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="bg-muted/50 hover:bg-muted/70 cursor-help rounded p-1.5 text-center transition-colors">
-              <div className="text-muted-foreground text-xs">Armor</div>
-              <div className="font-bold">{data.baseScore}</div>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="top">Base armor score</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="bg-muted/50 hover:bg-muted/70 cursor-help rounded p-1.5 text-center transition-colors">
-              <div className="text-muted-foreground text-xs">Evasion</div>
-              <div className="font-bold">
-                {data.evasionModifier >= 0 ? '+' : ''}
-                {data.evasionModifier}
-              </div>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="top">Evasion modifier</TooltipContent>
-        </Tooltip>
-      </div>
-
-      {/* Thresholds with separator */}
-      <div className="border-muted flex gap-1.5 border-t pt-1 text-xs">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge
-              variant="outline"
-              className="cursor-help border-amber-500/30 bg-amber-500/10 py-0 text-amber-700 dark:text-amber-400"
-            >
-              Major {data.baseThresholds.major}+
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top">Major damage threshold</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Badge
-              variant="outline"
-              className="cursor-help border-red-500/30 bg-red-500/10 py-0 text-red-700 dark:text-red-400"
-            >
-              Severe {data.baseThresholds.severe}+
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top">Severe damage threshold</TooltipContent>
-        </Tooltip>
-      </div>
-
-      {/* Feature modifiers with separator if present */}
-      {modifiers.length > 0 && (
-        <div className="border-muted border-t pt-1">
-          <EquipmentFeatureBadges modifiers={modifiers} />
-        </div>
-      )}
-      {featureChips.length > 0 && (
-        <div className="border-muted border-t pt-1">
-          <EquipmentFeatureChips features={featureChips} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-// Build filter groups
-const filterGroups: FilterGroup[] = [
-  {
-    id: 'category',
-    label: 'Category',
-    defaultOpen: true,
-    options: [
-      {
-        value: 'primary',
-        label: 'Primary Weapons',
-        count: ALL_PRIMARY_WEAPONS.length,
-      },
-      {
-        value: 'secondary',
-        label: 'Secondary Weapons',
-        count: ALL_SECONDARY_WEAPONS.length,
-      },
-      { value: 'armor', label: 'Armor', count: ALL_ARMOR.length },
-      {
-        value: 'wheelchair',
-        label: 'Combat Wheelchairs',
-        count: ALL_COMBAT_WHEELCHAIRS.length,
-      },
-    ],
-  },
-  {
-    id: 'tier',
-    label: 'Tier',
-    defaultOpen: true,
-    options: [
-      { value: '1', label: 'Tier 1' },
-      { value: '2', label: 'Tier 2' },
-      { value: '3', label: 'Tier 3' },
-      { value: '4', label: 'Tier 4' },
-    ],
-  },
-  {
-    id: 'trait',
-    label: 'Trait',
-    defaultOpen: false,
-    options: [
-      { value: 'Agility', label: 'Agility' },
-      { value: 'Strength', label: 'Strength' },
-      { value: 'Finesse', label: 'Finesse' },
-      { value: 'Instinct', label: 'Instinct' },
-      { value: 'Presence', label: 'Presence' },
-      { value: 'Knowledge', label: 'Knowledge' },
-    ],
-  },
-  {
-    id: 'damageType',
-    label: 'Damage Type',
-    defaultOpen: false,
-    options: [
-      { value: 'phy', label: 'Physical' },
-      { value: 'mag', label: 'Magic' },
-    ],
-  },
-  {
-    id: 'range',
-    label: 'Range',
-    defaultOpen: false,
-    options: [
-      { value: 'Melee', label: 'Melee' },
-      { value: 'Ranged', label: 'Ranged' },
-      { value: 'Very Close', label: 'Very Close' },
-      { value: 'Close', label: 'Close' },
-      { value: 'Far', label: 'Far' },
-      { value: 'Very Far', label: 'Very Far' },
-    ],
-  },
-];
-
-// Combine all items into a unified array for filtering
 function getAllItems(): EquipmentItem[] {
   const items: EquipmentItem[] = [];
-  for (const w of ALL_PRIMARY_WEAPONS) {
-    items.push({ type: 'primary', data: w });
-  }
-  for (const w of ALL_SECONDARY_WEAPONS) {
+  for (const w of ALL_PRIMARY_WEAPONS) items.push({ type: 'primary', data: w });
+  for (const w of ALL_SECONDARY_WEAPONS)
     items.push({ type: 'secondary', data: w });
-  }
-  for (const a of ALL_ARMOR) {
-    items.push({ type: 'armor', data: a });
-  }
-  for (const c of ALL_COMBAT_WHEELCHAIRS) {
+  for (const a of ALL_ARMOR) items.push({ type: 'armor', data: a });
+  for (const c of ALL_COMBAT_WHEELCHAIRS)
     items.push({ type: 'wheelchair', data: c });
-  }
   return items;
+}
+
+function getDetailCopyText(item: EquipmentItem): string {
+  const { type, data } = item;
+  const lines: string[] = [];
+  lines.push(data.name);
+
+  if (type === 'armor') {
+    const armor = data as StandardArmor | SpecialArmor;
+    const isStandard = 'isStandard' in armor && armor.isStandard;
+    lines.push(
+      `Armor · Tier ${armor.tier} · ${armor.armorType} ${isStandard ? '(Standard)' : '(Special)'}`
+    );
+    lines.push(
+      `Armor Score: ${armor.baseScore} · Evasion: ${armor.evasionModifier >= 0 ? '+' : ''}${armor.evasionModifier}`
+    );
+    lines.push(
+      `Major: ${armor.baseThresholds.major}+ · Severe: ${armor.baseThresholds.severe}+`
+    );
+  } else if (type === 'wheelchair') {
+    const w = data as CombatWheelchair;
+    lines.push(`Combat Wheelchair · Tier ${w.tier} · ${w.frameType}`);
+    lines.push(`Damage: ${formatDamageFull(w.damage)}`);
+    lines.push(`Range: ${w.range} · ${w.burden}`);
+  } else {
+    const w = data as PrimaryWeapon | SecondaryWeapon;
+    const typeLabel = equipmentTypeLabels[type];
+    lines.push(`${typeLabel} · Tier ${w.tier} · ${w.trait}`);
+    lines.push(`Damage: ${formatDamageFull(w.damage)}`);
+    lines.push(`Range: ${w.range} · ${w.burden}`);
+  }
+
+  const features = getNonModifierFeatures(data.features ?? []);
+  const mods = getFeatureModifiers(data.features ?? []);
+  const featureLines: string[] = [];
+  for (const mod of mods) {
+    featureLines.push(`${mod.name} (${mod.modifier})`);
+  }
+  for (const f of features) {
+    featureLines.push(f.name);
+  }
+  if (featureLines.length > 0) {
+    lines.push(`Features: ${featureLines.join(', ')}`);
+  }
+
+  return lines.join('\n');
+}
+
+// ─── Filtering ───
+
+interface FilterState {
+  category: Set<string>;
+  tier: Set<string>;
+  trait: Set<string>;
+  damageType: Set<string>;
+  range: Set<string>;
+}
+
+function buildFilterState(activeFilters: Set<string>): FilterState {
+  const state: FilterState = {
+    category: new Set(),
+    tier: new Set(),
+    trait: new Set(),
+    damageType: new Set(),
+    range: new Set(),
+  };
+  for (const id of activeFilters) {
+    const [type, value] = id.split(':');
+    if (type === 'cat') state.category.add(value);
+    if (type === 'tier') state.tier.add(value);
+    if (type === 'trait') state.trait.add(value);
+    if (type === 'damage') state.damageType.add(value);
+    if (type === 'range') state.range.add(value);
+  }
+  return state;
 }
 
 function filterItems(
   items: EquipmentItem[],
   search: string,
-  filters: Record<string, Set<string>>
+  activeFilters: Set<string>
 ): EquipmentItem[] {
+  const searchLower = search.toLowerCase();
+  const filters = buildFilterState(activeFilters);
   return items.filter(item => {
-    // Search filter
-    if (search) {
-      const searchLower = search.toLowerCase();
-      if (!item.data.name.toLowerCase().includes(searchLower)) {
-        return false;
-      }
-    }
-
-    // Category filter
-    if (filters.category.size > 0 && !filters.category.has(item.type)) {
+    if (search && !item.data.name.toLowerCase().includes(searchLower))
       return false;
-    }
-
-    // Tier filter
-    if (filters.tier.size > 0 && !filters.tier.has(item.data.tier)) {
+    if (filters.category.size > 0 && !filters.category.has(item.type))
       return false;
-    }
-
-    // Trait filter (armor doesn't have trait)
+    if (filters.tier.size > 0 && !filters.tier.has(item.data.tier))
+      return false;
     if (filters.trait.size > 0) {
       if (item.type === 'armor') return false;
-      const weaponItem = item.data as
-        | PrimaryWeapon
-        | SecondaryWeapon
-        | CombatWheelchair;
-      if (!filters.trait.has(weaponItem.trait)) return false;
+      const w = item.data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
+      if (!filters.trait.has(w.trait)) return false;
     }
-
-    // Damage type filter (armor doesn't have damage)
     if (filters.damageType.size > 0) {
       if (item.type === 'armor') return false;
-      const weaponItem = item.data as
-        | PrimaryWeapon
-        | SecondaryWeapon
-        | CombatWheelchair;
-      if (!filters.damageType.has(weaponItem.damage.type)) return false;
+      const w = item.data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
+      if (!filters.damageType.has(w.damage.type)) return false;
     }
-
-    // Range filter
     if (filters.range.size > 0) {
       if (item.type === 'armor') return false;
-      const weaponItem = item.data as
-        | PrimaryWeapon
-        | SecondaryWeapon
-        | CombatWheelchair;
-      if (!filters.range.has(weaponItem.range)) return false;
+      const w = item.data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
+      if (!filters.range.has(w.range)) return false;
     }
-
     return true;
   });
 }
 
-// Helper to get unique equipment ID for comparison
-function getEquipmentId(item: EquipmentItem): string {
-  return `${item.type}-${item.data.name}`;
+function generateFilterChips(
+  _items: EquipmentItem[],
+  activeFilters: Set<string>
+) {
+  const chips = [];
+  // Categories
+  chips.push(
+    {
+      id: 'cat:primary',
+      label: 'Primary Weapons',
+      active: activeFilters.has('cat:primary'),
+    },
+    {
+      id: 'cat:secondary',
+      label: 'Secondary Weapons',
+      active: activeFilters.has('cat:secondary'),
+    },
+    { id: 'cat:armor', label: 'Armor', active: activeFilters.has('cat:armor') },
+    {
+      id: 'cat:wheelchair',
+      label: 'Wheelchairs',
+      active: activeFilters.has('cat:wheelchair'),
+    }
+  );
+  // Tiers
+  chips.push(
+    { id: 'tier:1', label: 'Tier 1', active: activeFilters.has('tier:1') },
+    { id: 'tier:2', label: 'Tier 2', active: activeFilters.has('tier:2') },
+    { id: 'tier:3', label: 'Tier 3', active: activeFilters.has('tier:3') },
+    { id: 'tier:4', label: 'Tier 4', active: activeFilters.has('tier:4') }
+  );
+  // Traits
+  const traits = [
+    'Agility',
+    'Strength',
+    'Finesse',
+    'Instinct',
+    'Presence',
+    'Knowledge',
+  ];
+  for (const trait of traits) {
+    chips.push({
+      id: `trait:${trait}`,
+      label: trait,
+      active: activeFilters.has(`trait:${trait}`),
+    });
+  }
+  return chips;
 }
 
-// Compact card for grid view - memoized to prevent unnecessary re-renders
-// Uses content-visibility CSS for browser-native virtualization
-const EquipmentCard = React.memo(function EquipmentCard({
-  item,
-  onClick,
-}: {
-  item: EquipmentItem;
-  onClick: () => void;
-}) {
-  const { isInCompare } = useCompare();
+// ─── Sorting ───
+
+type SortKey = 'name' | 'tier' | 'type' | 'trait';
+
+const SORTERS: Record<SortKey, (a: EquipmentItem, b: EquipmentItem) => number> =
+  {
+    name: (a, b) => a.data.name.localeCompare(b.data.name),
+    tier: (a, b) => {
+      const c = a.data.tier.localeCompare(b.data.tier);
+      return c === 0 ? a.data.name.localeCompare(b.data.name) : c;
+    },
+    type: (a, b) => {
+      const c = a.type.localeCompare(b.type);
+      return c === 0 ? a.data.name.localeCompare(b.data.name) : c;
+    },
+    trait: (a, b) => {
+      const tA = 'trait' in a.data ? (a.data.trait ?? '') : '';
+      const tB = 'trait' in b.data ? (b.data.trait ?? '') : '';
+      const c = tA.localeCompare(tB);
+      return c === 0 ? a.data.name.localeCompare(b.data.name) : c;
+    },
+  };
+
+// ─── Grouping ───
+
+function groupItems(items: EquipmentItem[]) {
+  const groups: Record<string, EquipmentItem[]> = {
+    primary: [],
+    secondary: [],
+    armor: [],
+    wheelchair: [],
+  };
+  for (const item of items) groups[item.type].push(item);
+  const order: Array<keyof typeof groups> = [
+    'primary',
+    'secondary',
+    'armor',
+    'wheelchair',
+  ];
+  return order
+    .map(key => ({
+      label: getCategoryLabel(key),
+      items: groups[key],
+    }))
+    .filter(g => g.items.length > 0);
+}
+
+function getCategoryLabel(category: string) {
+  switch (category) {
+    case 'primary':
+      return 'Primary Weapons';
+    case 'secondary':
+      return 'Secondary Weapons';
+    case 'armor':
+      return 'Armor';
+    default:
+      return 'Combat Wheelchairs';
+  }
+}
+
+// ─── List item subtitle generator ───
+
+function getItemSubtitle(item: EquipmentItem): string {
   const { type, data } = item;
-  const isArmor = type === 'armor';
-  const isWeapon =
-    type === 'primary' || type === 'secondary' || type === 'wheelchair';
-  const itemId = getEquipmentId(item);
-  const inCompare = isInCompare(itemId);
-  const featureMods = getFeatureModifiers(data.features);
+  if (type === 'armor') {
+    const a = data as StandardArmor | SpecialArmor;
+    return `AS ${a.baseScore} · EV ${a.evasionModifier >= 0 ? '+' : ''}${a.evasionModifier}`;
+  }
+  const w = data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
+  return `${formatDamage(w.damage)} · ${w.trait} · ${w.range}`;
+}
 
-  return (
-    <Card
-      className={`reference-card card-grid-item hover:border-primary/50 cursor-pointer overflow-hidden transition-all hover:shadow-lg ${inCompare ? 'ring-primary ring-2' : ''}`}
-      onClick={onClick}
-      style={{
-        // Browser-native content visibility virtualization
-        contentVisibility: 'auto',
-        containIntrinsicSize: '0 200px',
-      }}
-    >
-      {/* Tier indicator bar */}
-      <div className={`h-1.5 ${tierDotColors[data.tier]}`} />
-      <CardHeader className="px-3 py-2 pb-1">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle
-            className="line-clamp-2 text-base leading-tight"
-            title={data.name}
-          >
-            {data.name}
-          </CardTitle>
-          <div className="flex shrink-0 items-center gap-1">
-            <CompareToggleButton
-              item={{ id: itemId, name: data.name, data: item }}
-              size="sm"
-            />
-            <Badge className={tierColors[data.tier]} variant="outline">
-              T{data.tier}
-            </Badge>
-          </div>
-        </div>
-        <CardDescription className="text-xs capitalize">
-          {type === 'primary'
-            ? 'Primary Weapon'
-            : type === 'secondary'
-              ? 'Secondary Weapon'
-              : type === 'armor'
-                ? (data as StandardArmor | SpecialArmor).armorType
-                : `Combat Wheelchair • ${(data as CombatWheelchair).frameType}`}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="px-3 py-1.5 pt-0">
-        {isWeapon && (
-          <EquipmentWeaponSummary
-            data={data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair}
-            modifiers={featureMods}
-          />
-        )}
-        {isArmor && (
-          <EquipmentArmorSummary
-            data={data as StandardArmor | SpecialArmor}
-            modifiers={featureMods}
-          />
-        )}
-      </CardContent>
-    </Card>
-  );
-});
+// ─── Detail Components (reused) ───
 
-// Table row component - memoized for performance with content-visibility
-const EquipmentTableRow = React.memo(function EquipmentTableRow({
-  item,
-  onClick,
-  style,
-}: {
-  item: EquipmentItem;
-  onClick: () => void;
-  style?: React.CSSProperties;
-}) {
-  const { isInCompare } = useCompare();
-  const { type, data } = item;
-  const isArmor = type === 'armor';
-  const itemId = getEquipmentId(item);
-  const inCompare = isInCompare(itemId);
-  const featureMods = getFeatureModifiers(data.features);
-
-  return (
-    <TableRow
-      className={`reference-card hover:bg-muted/50 cursor-pointer ${inCompare ? 'bg-primary/10' : ''}`}
-      onClick={onClick}
-      style={{
-        ...style,
-        // Browser-native content visibility virtualization
-        contentVisibility: 'auto',
-        containIntrinsicSize: '0 48px',
-      }}
-    >
-      {/* Name + compare button - always visible */}
-      <TableCell className="font-medium">
-        <div className="flex items-center gap-2">
-          <CompareToggleButton
-            item={{ id: itemId, name: data.name, data: item }}
-            size="sm"
-          />
-          <span className="truncate">{data.name}</span>
-        </div>
-      </TableCell>
-      {/* Tier */}
-      <TableCell className="hidden sm:table-cell">
-        <Badge className={tierColors[data.tier]} variant="outline">
-          T{data.tier}
-        </Badge>
-      </TableCell>
-      {/* Type - hidden on mobile */}
-      <TableCell className="hidden capitalize md:table-cell">
-        {type.replace('wheelchair', 'Wheelchair')}
-      </TableCell>
-      {/* Trait or Armor stats */}
-      <TableCell>
-        {!isArmor ? (
-          <Badge
-            variant="outline"
-            className={traitColors[(data as PrimaryWeapon).trait]}
-          >
-            {(data as PrimaryWeapon).trait}
-          </Badge>
-        ) : (
-          <span className="text-xs">
-            AS:{(data as StandardArmor).baseScore} EV:
-            {(data as StandardArmor).evasionModifier >= 0 ? '+' : ''}
-            {(data as StandardArmor).evasionModifier}
-          </span>
-        )}
-      </TableCell>
-      {/* Feature modifiers - compact display */}
-      <TableCell className="hidden lg:table-cell">
-        {featureMods.length > 0 ? (
-          <div className="flex flex-wrap gap-1">
-            {featureMods.map((m, i) => (
-              <Badge
-                key={i}
-                variant="outline"
-                className={`py-0 text-xs ${
-                  m.isPositive
-                    ? 'border-green-500/50 bg-green-500/10 text-green-700 dark:text-green-400'
-                    : 'border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-400'
-                }`}
-              >
-                {m.modifier}
-              </Badge>
-            ))}
-          </div>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        )}
-      </TableCell>
-    </TableRow>
-  );
-});
-
-/** Collapsible features list for detail view */
 function CollapsibleFeatureList({
   features,
 }: {
   features: Array<{ name: string; description: string }>;
 }) {
   const [isOpen, setIsOpen] = React.useState(true);
-
   if (!features || features.length === 0) return null;
-
-  // Get stat modifiers for quick display
   const mods = getFeatureModifiers(features);
-
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger asChild>
         <button className="bg-muted/30 hover:bg-muted/50 flex w-full items-center justify-between rounded-lg border p-3 transition-colors">
           <div className="flex items-center gap-2">
             <h3 className="font-semibold">Features ({features.length})</h3>
-            {/* Show modifiers summary when collapsed */}
             {!isOpen && mods.length > 0 && (
               <div className="flex gap-1">
                 {mods.map((m, i) => (
@@ -909,7 +528,6 @@ function CollapsibleFeatureList({
   );
 }
 
-// Detail panel header with gradient background
 function ItemDetailHeader({
   type,
   name,
@@ -923,10 +541,16 @@ function ItemDetailHeader({
 }) {
   const gradient = equipmentTypeGradients[type];
   const typeLabel = equipmentTypeLabels[type];
+  const secondaryTooltip =
+    type === 'armor'
+      ? 'Armor type'
+      : type === 'wheelchair'
+        ? 'Frame type'
+        : 'Weapon trait';
 
   return (
-    <div className={`-mx-4 -mt-4 bg-gradient-to-r p-6 ${gradient}`}>
-      <div className="rounded-xl bg-black/30 p-4">
+    <div className={`mb-4 rounded-xl bg-gradient-to-r p-5 ${gradient}`}>
+      <div className="rounded-lg bg-black/30 p-4">
         <h2 className="text-xl font-bold text-white drop-shadow">{name}</h2>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Tooltip>
@@ -935,7 +559,7 @@ function ItemDetailHeader({
                 {typeLabel}
               </Badge>
             </TooltipTrigger>
-            <TooltipContent>Equipment category</TooltipContent>
+            <TooltipContent side="bottom">Equipment category</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -943,7 +567,7 @@ function ItemDetailHeader({
                 Tier {tier}
               </Badge>
             </TooltipTrigger>
-            <TooltipContent>Equipment tier level</TooltipContent>
+            <TooltipContent side="bottom">Item tier</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -951,7 +575,7 @@ function ItemDetailHeader({
                 {secondaryBadge}
               </Badge>
             </TooltipTrigger>
-            <TooltipContent>Type specification</TooltipContent>
+            <TooltipContent side="bottom">{secondaryTooltip}</TooltipContent>
           </Tooltip>
         </div>
       </div>
@@ -959,7 +583,6 @@ function ItemDetailHeader({
   );
 }
 
-// Detail panel content - memoized to prevent re-renders during navigation
 const ItemDetail = React.memo(function ItemDetail({
   item,
 }: {
@@ -971,1067 +594,332 @@ const ItemDetail = React.memo(function ItemDetail({
     const armor = data as StandardArmor | SpecialArmor;
     const isStandard = 'isStandard' in armor && armor.isStandard;
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <ItemDetailHeader
           type={type}
           name={armor.name}
           tier={armor.tier}
           secondaryBadge={`${armor.armorType} ${isStandard ? '(Standard)' : '(Special)'}`}
         />
-
-        {/* Core stats section */}
-        <div className="bg-card rounded-lg border p-3">
-          <h4 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-            Core Stats
-          </h4>
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <h4 className="text-muted-foreground mb-2 cursor-help text-xs font-medium tracking-wide uppercase">
+                Quick Summary
+              </h4>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              Brief overview of item stats
+            </TooltipContent>
+          </Tooltip>
+          <p className="text-sm">
+            AS {armor.baseScore} · EV {armor.evasionModifier >= 0 ? '+' : ''}
+            {armor.evasionModifier} · {armor.armorType}
+          </p>
+        </div>
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <h4 className="text-muted-foreground mb-2 cursor-help text-xs font-medium tracking-wide uppercase">
+                Core Stats
+              </h4>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              Primary defensive statistics
+            </TooltipContent>
+          </Tooltip>
           <div className="grid grid-cols-2 gap-3">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="bg-muted/50 hover:bg-muted/70 cursor-help rounded-lg p-3 text-center transition-colors">
-                  <div className="text-muted-foreground text-xs">
-                    Armor Score
-                  </div>
-                  <div className="text-2xl font-bold">{armor.baseScore}</div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                Base armor score - reduces incoming damage
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="bg-muted/50 hover:bg-muted/70 cursor-help rounded-lg p-3 text-center transition-colors">
-                  <div className="text-muted-foreground text-xs">Evasion</div>
-                  <div className="text-2xl font-bold">
-                    {armor.evasionModifier >= 0 ? '+' : ''}
-                    {armor.evasionModifier}
-                  </div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                Evasion modifier - affects your ability to dodge attacks
-              </TooltipContent>
-            </Tooltip>
+            <div className="bg-muted/50 rounded p-4 text-center">
+              <div className="text-muted-foreground text-xs">Armor Score</div>
+              <div className="text-2xl font-bold">{armor.baseScore}</div>
+            </div>
+            <div className="bg-muted/50 rounded p-4 text-center">
+              <div className="text-muted-foreground text-xs">Evasion</div>
+              <div className="text-2xl font-bold">
+                {armor.evasionModifier >= 0 ? '+' : ''}
+                {armor.evasionModifier}
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Damage thresholds */}
-        <div className="bg-card rounded-lg border p-3">
-          <h4 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-            Damage Thresholds
-          </h4>
-          <div className="flex gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge
-                  variant="outline"
-                  className="cursor-help bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                >
-                  Major: {armor.baseThresholds.major}+
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>
-                Damage at or above this value counts as Major damage
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge
-                  variant="outline"
-                  className="cursor-help bg-red-500/10 text-red-700 dark:text-red-400"
-                >
-                  Severe: {armor.baseThresholds.severe}+
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>
-                Damage at or above this value counts as Severe damage
-              </TooltipContent>
-            </Tooltip>
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <h4 className="text-muted-foreground mb-2 cursor-help text-xs font-medium tracking-wide uppercase">
+                Damage Thresholds
+              </h4>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              Threshold values for Major and Severe damage
+            </TooltipContent>
+          </Tooltip>
+          <div className="flex flex-wrap gap-2">
+            <Badge
+              variant="outline"
+              className="bg-amber-500/10 text-amber-700 dark:text-amber-400"
+            >
+              Major: {armor.baseThresholds.major}+
+            </Badge>
+            <Badge
+              variant="outline"
+              className="bg-red-500/10 text-red-700 dark:text-red-400"
+            >
+              Severe: {armor.baseThresholds.severe}+
+            </Badge>
           </div>
         </div>
-
         <CollapsibleFeatureList features={armor.features ?? []} />
       </div>
     );
   }
 
   if (type === 'wheelchair') {
-    const wheelchair = data as CombatWheelchair;
+    const w = data as CombatWheelchair;
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <ItemDetailHeader
           type={type}
-          name={wheelchair.name}
-          tier={wheelchair.tier}
-          secondaryBadge={wheelchair.frameType}
+          name={w.name}
+          tier={w.tier}
+          secondaryBadge={w.frameType}
         />
-
-        {/* Combat properties */}
-        <div className="bg-card rounded-lg border p-3">
-          <h4 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-            Combat Properties
-          </h4>
-          <div className="flex flex-wrap gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge
-                  variant="outline"
-                  className={`cursor-help ${traitColors[wheelchair.trait]}`}
-                >
-                  {wheelchair.trait}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>
-                Attack trait used with this weapon
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge variant="outline" className="cursor-help">
-                  {wheelchair.range}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>Weapon range</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge variant="outline" className="cursor-help">
-                  {wheelchair.burden}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>Burden/Encumbrance level</TooltipContent>
-            </Tooltip>
-          </div>
-        </div>
-
-        {/* Damage section */}
-        <div className="bg-card rounded-lg border p-3">
-          <h4 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-            Damage
-          </h4>
+        <div className="bg-card rounded-lg border p-4">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Badge
-                className={`cursor-help text-base ${damageTypeColors[wheelchair.damage.type]}`}
-              >
-                {formatDamage(wheelchair.damage)}
-              </Badge>
+              <h4 className="text-muted-foreground mb-2 cursor-help text-xs font-medium tracking-wide uppercase">
+                Quick Summary
+              </h4>
             </TooltipTrigger>
-            <TooltipContent>
-              {wheelchair.damage.type === 'phy' ? 'Physical' : 'Magic'} damage
-              type
+            <TooltipContent side="top">
+              Brief overview of item stats
             </TooltipContent>
           </Tooltip>
+          <p className="text-sm">
+            {formatDamage(w.damage)} · {w.trait} · {w.range} · {w.burden}
+          </p>
         </div>
-
-        <CollapsibleFeatureList features={wheelchair.features ?? []} />
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <h4 className="text-muted-foreground mb-2 cursor-help text-xs font-medium tracking-wide uppercase">
+                Combat Properties
+              </h4>
+            </TooltipTrigger>
+            <TooltipContent side="top">Weapon combat attributes</TooltipContent>
+          </Tooltip>
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="outline" className={traitColors[w.trait]}>
+              {w.trait}
+            </Badge>
+            <Badge variant="outline">{w.range}</Badge>
+            <Badge variant="outline">{w.burden}</Badge>
+          </div>
+        </div>
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <h4 className="text-muted-foreground mb-2 cursor-help text-xs font-medium tracking-wide uppercase">
+                Damage
+              </h4>
+            </TooltipTrigger>
+            <TooltipContent side="top">Base weapon damage roll</TooltipContent>
+          </Tooltip>
+          <Badge className={`text-base ${damageTypeColors[w.damage.type]}`}>
+            {formatDamage(w.damage)}
+          </Badge>
+        </div>
+        <CollapsibleFeatureList features={w.features ?? []} />
       </div>
     );
   }
 
-  // Primary or Secondary weapon
-  const weapon = data as PrimaryWeapon | SecondaryWeapon;
+  const w = data as PrimaryWeapon | SecondaryWeapon;
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <ItemDetailHeader
         type={type}
-        name={weapon.name}
-        tier={weapon.tier}
-        secondaryBadge={weapon.trait}
+        name={w.name}
+        tier={w.tier}
+        secondaryBadge={w.trait}
       />
-
-      {/* Combat properties */}
-      <div className="bg-card rounded-lg border p-3">
-        <h4 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-          Combat Properties
-        </h4>
-        <div className="flex flex-wrap gap-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge
-                variant="outline"
-                className={`cursor-help ${traitColors[weapon.trait]}`}
-              >
-                {weapon.trait}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent>Attack trait used with this weapon</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge variant="outline" className="cursor-help">
-                {weapon.range}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent>Weapon range</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge variant="outline" className="cursor-help">
-                {weapon.burden}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent>Burden/Encumbrance level</TooltipContent>
-          </Tooltip>
-        </div>
-      </div>
-
-      {/* Damage section */}
-      <div className="bg-card rounded-lg border p-3">
-        <h4 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-          Damage
-        </h4>
+      <div className="bg-card rounded-lg border p-4">
         <Tooltip>
           <TooltipTrigger asChild>
-            <Badge
-              className={`cursor-help text-base ${damageTypeColors[weapon.damage.type]}`}
-            >
-              {formatDamage(weapon.damage)}
-            </Badge>
+            <h4 className="text-muted-foreground mb-2 cursor-help text-xs font-medium tracking-wide uppercase">
+              Quick Summary
+            </h4>
           </TooltipTrigger>
-          <TooltipContent>
-            {weapon.damage.type === 'phy' ? 'Physical' : 'Magic'} damage type
+          <TooltipContent side="top">
+            Brief overview of item stats
           </TooltipContent>
         </Tooltip>
+        <p className="text-sm">
+          {formatDamage(w.damage)} · {w.trait} · {w.range} · {w.burden}
+        </p>
       </div>
-
-      <CollapsibleFeatureList features={weapon.features ?? []} />
+      <div className="bg-card rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h4 className="text-muted-foreground mb-2 cursor-help text-xs font-medium tracking-wide uppercase">
+              Combat Properties
+            </h4>
+          </TooltipTrigger>
+          <TooltipContent side="top">Weapon combat attributes</TooltipContent>
+        </Tooltip>
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="outline" className={traitColors[w.trait]}>
+            {w.trait}
+          </Badge>
+          <Badge variant="outline">{w.range}</Badge>
+          <Badge variant="outline">{w.burden}</Badge>
+        </div>
+      </div>
+      <div className="bg-card rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h4 className="text-muted-foreground mb-2 cursor-help text-xs font-medium tracking-wide uppercase">
+              Damage
+            </h4>
+          </TooltipTrigger>
+          <TooltipContent side="top">Base weapon damage roll</TooltipContent>
+        </Tooltip>
+        <Badge className={`text-base ${damageTypeColors[w.damage.type]}`}>
+          {formatDamage(w.damage)}
+        </Badge>
+      </div>
+      <CollapsibleFeatureList features={w.features ?? []} />
     </div>
   );
 });
 
-type EquipmentSortKey = 'name' | 'tier' | 'type' | 'trait';
+// ─── List Item Renderer ───
 
-// Stable loader function for useDeferredLoad
-const loadAllItems = () => getAllItems();
-
-const EQUIPMENT_SORTERS: Record<
-  EquipmentSortKey,
-  (a: EquipmentItem, b: EquipmentItem) => number
-> = {
-  name: (a, b) => a.data.name.localeCompare(b.data.name),
-  tier: (a, b) => {
-    const cmp = a.data.tier.localeCompare(b.data.tier);
-    return cmp === 0 ? a.data.name.localeCompare(b.data.name) : cmp;
-  },
-  type: (a, b) => {
-    const cmp = a.type.localeCompare(b.type);
-    return cmp === 0 ? a.data.name.localeCompare(b.data.name) : cmp;
-  },
-  trait: (a, b) => {
-    const traitA = 'trait' in a.data ? (a.data.trait ?? '') : '';
-    const traitB = 'trait' in b.data ? (b.data.trait ?? '') : '';
-    const cmp = traitA.localeCompare(traitB);
-    return cmp === 0 ? a.data.name.localeCompare(b.data.name) : cmp;
-  },
-};
-
-function sortEquipmentItems(
-  items: EquipmentItem[],
-  sortBy: EquipmentSortKey,
-  sortDir: 'asc' | 'desc'
-) {
-  const sorted = [...items].sort(EQUIPMENT_SORTERS[sortBy]);
-  return sortDir === 'asc' ? sorted : sorted.reverse();
-}
-
-function groupEquipmentItems(items: EquipmentItem[]) {
-  const groups: Record<string, EquipmentItem[]> = {
-    primary: [],
-    secondary: [],
-    armor: [],
-    wheelchair: [],
-  };
-  for (const item of items) {
-    groups[item.type].push(item);
-  }
-  return groups;
-}
-
-function getCategoryLabel(category: string) {
-  switch (category) {
-    case 'primary':
-      return 'Primary Weapons';
-    case 'secondary':
-      return 'Secondary Weapons';
-    case 'armor':
-      return 'Armor';
-    default:
-      return 'Combat Wheelchairs';
-  }
-}
-
-function groupItemsByTier(items: EquipmentItem[]) {
-  return items.reduce(
-    (acc, item) => {
-      const tier = item.data.tier;
-      if (!acc[tier]) acc[tier] = [];
-      acc[tier].push(item);
-      return acc;
-    },
-    {} as Record<string, EquipmentItem[]>
-  );
-}
-
-function getSortedTierEntries(groups: Record<string, EquipmentItem[]>) {
-  return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
-}
-
-function EquipmentHeader({
-  isMobile,
-  filterState,
-  onSearchChange,
-  onFilterChange,
-  onClearFilters,
-  filteredCount,
-  totalCount,
+function EquipmentListItem({
+  item,
+  isSelected,
+  onClick,
+  compareButton,
 }: {
-  isMobile: boolean;
-  filterState: ReturnType<typeof useFilterState>['filterState'];
-  onSearchChange: ReturnType<typeof useFilterState>['onSearchChange'];
-  onFilterChange: ReturnType<typeof useFilterState>['onFilterChange'];
-  onClearFilters: ReturnType<typeof useFilterState>['onClearFilters'];
-  filteredCount: number;
-  totalCount: number;
+  item: EquipmentItem;
+  isSelected: boolean;
+  onClick: () => void;
+  compareButton: React.ReactNode;
 }) {
-  return (
-    <div className="bg-background shrink-0 border-b px-4 py-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-lg font-semibold">
-            <Sword className="size-4 text-amber-500" />
-            <span className="bg-gradient-to-r from-amber-500 to-orange-600 bg-clip-text text-transparent">
-              Equipment Reference
-            </span>
-          </div>
-          <ResultsCounter
-            filtered={filteredCount}
-            total={totalCount}
-            label="items"
-          />
-        </div>
-        {/* Mobile filter button only */}
-        {isMobile && (
-          <ReferenceFilter
-            filterGroups={filterGroups}
-            filterState={filterState}
-            onSearchChange={onSearchChange}
-            onFilterChange={onFilterChange}
-            onClearFilters={onClearFilters}
-            resultCount={filteredCount}
-            totalCount={totalCount}
-            searchPlaceholder="Search equipment..."
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function CategorySection({
-  category,
-  items,
-  isExpanded,
-  onToggle,
-  onSelectItem,
-}: {
-  category: string;
-  items: EquipmentItem[];
-  isExpanded: boolean;
-  onToggle: () => void;
-  onSelectItem: (item: EquipmentItem) => void;
-}) {
-  const categoryLabel = getCategoryLabel(category);
-  const ExpandIcon = isExpanded ? ChevronDown : ChevronRight;
+  const { type, data } = item;
+  const isWeapon =
+    type === 'primary' || type === 'secondary' || type === 'wheelchair';
 
   return (
-    <Collapsible open={isExpanded} onOpenChange={onToggle}>
-      <CollapsibleTrigger asChild>
-        <button className="hover:bg-muted/50 bg-card flex w-full items-center justify-between rounded-lg border px-3 py-2 transition-colors">
-          <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold">{categoryLabel}</h2>
-            <Badge variant="secondary">{items.length}</Badge>
-          </div>
-          <ExpandIcon className="text-muted-foreground size-5" />
-        </button>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="pt-3">
-        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((item, idx) => (
-            <EquipmentCard
-              key={`${item.data.name}-${idx}`}
-              item={item}
-              onClick={() => onSelectItem(item)}
-            />
-          ))}
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
-  );
-}
-
-// Memoized to prevent re-renders when sheet opens/closes
-const EquipmentGridSections = React.memo(function EquipmentGridSections({
-  groupedItems,
-  onSelectItem,
-  filterState,
-  onSearchChange,
-  sortBy,
-  sortDir,
-  onSortByChange,
-  onSortDirChange,
-  viewMode,
-  onViewModeChange,
-  isMobile,
-}: {
-  groupedItems: Record<string, EquipmentItem[]>;
-  onSelectItem: (item: EquipmentItem) => void;
-  filterState: ReturnType<typeof useFilterState>['filterState'];
-  onSearchChange: (search: string) => void;
-  sortBy: EquipmentSortKey;
-  sortDir: 'asc' | 'desc';
-  onSortByChange: (value: EquipmentSortKey) => void;
-  onSortDirChange: (value: 'asc' | 'desc') => void;
-  viewMode: 'grid' | 'table';
-  onViewModeChange: (value: 'grid' | 'table') => void;
-  isMobile: boolean;
-}) {
-  // Use extracted hook for expand/collapse state
-  const {
-    toggleCategory,
-    expandAll,
-    collapseAll,
-    allExpanded,
-    allCollapsed,
-    isCategoryExpanded,
-  } = useCategoryExpandState(Object.keys(groupedItems));
-
-  const SortDirIcon = sortDir === 'asc' ? ArrowUp : ArrowDown;
-
-  return (
-    <div className="space-y-4">
-      {/* Toolbar with search, sort, view, and expand/collapse controls */}
-      <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
-        {/* Left side: Search */}
-        {!isMobile && (
-          <div className="relative max-w-xs min-w-[200px] flex-1">
-            <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search equipment..."
-              value={filterState.search}
-              onChange={e => onSearchChange(e.target.value)}
-              className="bg-background h-9 w-full rounded-md border pr-8 pl-9 text-sm transition-colors outline-none focus:ring-2 focus:ring-amber-500/30"
-            />
-            {filterState.search && (
-              <button
-                onClick={() => onSearchChange('')}
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2 transition-colors"
-                aria-label="Clear search"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Right side: Sort, View, Expand/Collapse */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Sort controls */}
-          <div className="flex items-center gap-1">
-            <Select
-              value={sortBy}
-              onValueChange={v => onSortByChange(v as EquipmentSortKey)}
+    <CompactListItem
+      id={getEquipmentId(item)}
+      isSelected={isSelected}
+      onClick={onClick}
+      colorStripe={typeColorStripe[type]}
+      icon={
+        type === 'armor' ? (
+          <Shield className="size-4" />
+        ) : (
+          <Sword className="size-4" />
+        )
+      }
+      title={data.name}
+      subtitle={getItemSubtitle(item)}
+      badges={[
+        <Badge key="tier" className={tierColors[data.tier]} variant="outline">
+          T{data.tier}
+        </Badge>,
+      ]}
+      rightContent={
+        <div className="flex items-center gap-1.5">
+          {isWeapon && (
+            <Badge
+              variant="outline"
+              className={`shrink-0 text-[10px] ${
+                traitColors[
+                  (data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair)
+                    .trait
+                ]
+              }`}
             >
-              <SelectTrigger className="h-8 w-auto text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="name">Name</SelectItem>
-                <SelectItem value="tier">Tier</SelectItem>
-                <SelectItem value="type">Type</SelectItem>
-                <SelectItem value="trait">Trait</SelectItem>
-              </SelectContent>
-            </Select>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-8"
-                  onClick={() =>
-                    onSortDirChange(sortDir === 'asc' ? 'desc' : 'asc')
-                  }
-                >
-                  <SortDirIcon className="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                {sortDir === 'asc' ? 'Ascending' : 'Descending'}
-              </TooltipContent>
-            </Tooltip>
-          </div>
-
-          {/* Divider */}
-          <div className="bg-border h-6 w-px" />
-
-          {/* View mode toggle */}
-          {!isMobile && (
-            <>
-              <ToggleGroup
-                type="single"
-                value={viewMode}
-                onValueChange={v =>
-                  v && onViewModeChange(v as 'grid' | 'table')
-                }
-                className="gap-0"
-              >
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <ToggleGroupItem
-                      value="grid"
-                      aria-label="Grid view"
-                      className="size-8 rounded-r-none"
-                    >
-                      <Grid3X3 className="size-4" />
-                    </ToggleGroupItem>
-                  </TooltipTrigger>
-                  <TooltipContent>Grid view</TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <ToggleGroupItem
-                      value="table"
-                      aria-label="Table view"
-                      className="size-8 rounded-l-none"
-                    >
-                      <List className="size-4" />
-                    </ToggleGroupItem>
-                  </TooltipTrigger>
-                  <TooltipContent>Table view</TooltipContent>
-                </Tooltip>
-              </ToggleGroup>
-
-              {/* Divider */}
-              <div className="bg-border h-6 w-px" />
-            </>
+              {
+                (data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair)
+                  .trait
+              }
+            </Badge>
           )}
-
-          {/* Expand/Collapse controls */}
-          <div className="flex items-center gap-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={expandAll}
-                  disabled={allExpanded}
-                  className="h-8 px-2 text-xs"
-                >
-                  Expand
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Expand all categories</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={collapseAll}
-                  disabled={allCollapsed}
-                  className="h-8 px-2 text-xs"
-                >
-                  Collapse
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Collapse all categories</TooltipContent>
-            </Tooltip>
-          </div>
+          {compareButton}
         </div>
-      </div>
-
-      {Object.entries(groupedItems).map(([category, items]) => {
-        if (items.length === 0) return null;
-        return (
-          <CategorySection
-            key={category}
-            category={category}
-            items={items}
-            isExpanded={isCategoryExpanded(category)}
-            onToggle={() => toggleCategory(category)}
-            onSelectItem={onSelectItem}
-          />
-        );
-      })}
-    </div>
-  );
-});
-
-// Memoized to prevent re-renders when sheet opens/closes
-const EquipmentTableView = React.memo(function EquipmentTableView({
-  items,
-  sortBy,
-  sortDir,
-  onSort,
-  onSelectItem,
-}: {
-  items: EquipmentItem[];
-  sortBy: EquipmentSortKey;
-  sortDir: 'asc' | 'desc';
-  onSort: (column: EquipmentSortKey) => void;
-  onSelectItem: (item: EquipmentItem) => void;
-}) {
-  return (
-    <Table>
-      <TableHeader className="bg-background sticky top-0 z-10">
-        <TableRow>
-          <SortableTableHead
-            column="name"
-            label="Name"
-            currentSort={sortBy}
-            direction={sortDir}
-            onSort={onSort}
-          />
-          <SortableTableHead
-            column="tier"
-            label="Tier"
-            currentSort={sortBy}
-            direction={sortDir}
-            onSort={onSort}
-            className="hidden sm:table-cell"
-          />
-          <SortableTableHead
-            column="type"
-            label="Type"
-            currentSort={sortBy}
-            direction={sortDir}
-            onSort={onSort}
-            className="hidden md:table-cell"
-          />
-          <SortableTableHead
-            column="trait"
-            label="Trait/Stats"
-            currentSort={sortBy}
-            direction={sortDir}
-            onSort={onSort}
-          />
-          <TableHead className="hidden lg:table-cell">Modifiers</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {items.map((item, idx) => (
-          <EquipmentTableRow
-            key={`${item.data.name}-${idx}`}
-            item={item}
-            onClick={() => onSelectItem(item)}
-          />
-        ))}
-      </TableBody>
-    </Table>
-  );
-});
-
-function EquipmentDetailSheet({
-  selectedItem,
-  onClose,
-}: {
-  selectedItem: EquipmentItem | null;
-  onClose: () => void;
-}) {
-  // Defer rendering heavy content until sheet animation completes
-  const shouldRenderContent = useDeferredSheetContent(selectedItem !== null);
-
-  return (
-    <ResponsiveSheet
-      open={selectedItem !== null}
-      onOpenChange={open => !open && onClose()}
-    >
-      <ResponsiveSheetContent
-        side="right"
-        className="flex w-full flex-col p-0 sm:max-w-md"
-        hideCloseButton
-      >
-        {selectedItem && (
-          <>
-            <ResponsiveSheetHeader className="bg-background shrink-0 border-b p-4">
-              <ResponsiveSheetTitle className="flex items-center justify-between gap-2">
-                <span className="truncate">{selectedItem.data.name}</span>
-                <div className="flex shrink-0 items-center gap-2">
-                  <KeyboardHint />
-                  <DetailCloseButton onClose={onClose} />
-                </div>
-              </ResponsiveSheetTitle>
-            </ResponsiveSheetHeader>
-            <div className="scroll-container-optimized min-h-0 flex-1 overflow-y-auto p-4">
-              {shouldRenderContent ? (
-                <ItemDetail item={selectedItem} />
-              ) : (
-                <SheetContentSkeleton />
-              )}
-            </div>
-          </>
-        )}
-      </ResponsiveSheetContent>
-    </ResponsiveSheet>
-  );
-}
-
-function EquipmentCompareDrawer() {
-  return (
-    <CompareDrawer
-      title="Compare Equipment"
-      renderComparison={(items: ComparisonItem<EquipmentItem>[]) => (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map(item => (
-            <div
-              key={item.id}
-              className="bg-card overflow-hidden rounded-lg border p-4"
-            >
-              <h3 className="mb-3 text-lg font-semibold">{item.name}</h3>
-              <ItemDetail item={item.data} />
-            </div>
-          ))}
-        </div>
-      )}
+      }
     />
   );
 }
 
-type EquipmentLayoutProps = {
-  isInitialLoading: boolean;
-  isMobile: boolean;
-  filterState: ReturnType<typeof useFilterState>['filterState'];
-  onSearchChange: ReturnType<typeof useFilterState>['onSearchChange'];
-  onFilterChange: ReturnType<typeof useFilterState>['onFilterChange'];
-  onClearFilters: ReturnType<typeof useFilterState>['onClearFilters'];
-  filteredItems: EquipmentItem[];
-  totalCount: number;
-  sortBy: EquipmentSortKey;
-  sortDir: 'asc' | 'desc';
-  onSortByChange: (value: EquipmentSortKey) => void;
-  onSortDirChange: (value: 'asc' | 'desc') => void;
-  viewMode: 'grid' | 'table';
-  onViewModeChange: (value: 'grid' | 'table') => void;
-  scrollRef: React.RefObject<HTMLDivElement | null>;
-  groupedItems: Record<string, EquipmentItem[]>;
-  onSelectItem: (item: EquipmentItem) => void;
-  selectedItem: EquipmentItem | null;
-  onCloseItem: () => void;
-  onSort: (column: EquipmentSortKey) => void;
+// ─── Page Config ───
+
+const config: ReferencePageConfig<EquipmentItem> = {
+  routePath: '/references/equipment',
+  routeName: 'equipment',
+  title: 'equipment',
+  items: getAllItems(),
+  getId: getEquipmentId,
+  getName: item => item.data.name,
+  sortOptions: [
+    { key: 'name', label: 'Name', sort: SORTERS.name },
+    { key: 'tier', label: 'Tier', sort: SORTERS.tier },
+    { key: 'type', label: 'Type', sort: SORTERS.type },
+    { key: 'trait', label: 'Trait', sort: SORTERS.trait },
+  ],
+  defaultSortKey: 'name',
+  filterConfig: {
+    generateChips: generateFilterChips,
+    apply: filterItems,
+  },
+  groupBy: groupItems,
+  renderListItem: ({ item, isSelected, onClick, compareButton }) => (
+    <EquipmentListItem
+      item={item}
+      isSelected={isSelected}
+      onClick={onClick}
+      compareButton={compareButton}
+    />
+  ),
+  renderDetail: item => <ItemDetail item={item} />,
+  detailTitle: item => item.data.name,
+  detailSubtitle: item =>
+    `${equipmentTypeLabels[item.type]} · Tier ${item.data.tier}`,
+  getCopyText: getDetailCopyText,
+  getCompareItem: item => ({
+    id: getEquipmentId(item),
+    name: item.data.name,
+    data: item,
+  }),
+  renderComparison: (items: ComparisonItem<EquipmentItem>[]) => (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map(item => (
+        <div
+          key={item.id}
+          className="bg-card overflow-hidden rounded-lg border p-4"
+        >
+          <h3 className="mb-3 text-lg font-semibold">{item.name}</h3>
+          <ItemDetail item={item.data} />
+        </div>
+      ))}
+    </div>
+  ),
+  compareTitle: 'Compare Equipment',
 };
 
-function EquipmentLayout({
-  isInitialLoading,
-  isMobile,
-  filterState,
-  onSearchChange,
-  onFilterChange,
-  onClearFilters,
-  filteredItems,
-  totalCount,
-  sortBy,
-  sortDir,
-  onSortByChange,
-  onSortDirChange,
-  viewMode,
-  onViewModeChange,
-  scrollRef,
-  groupedItems,
-  onSelectItem,
-  selectedItem,
-  onCloseItem,
-  onSort,
-}: EquipmentLayoutProps) {
-  if (isInitialLoading) {
-    return <ReferencePageSkeleton showFilters={!isMobile} />;
-  }
-
-  return (
-    <div className="flex min-h-0 flex-1">
-      {!isMobile && (
-        <ReferenceFilter
-          filterGroups={filterGroups}
-          filterState={filterState}
-          onSearchChange={onSearchChange}
-          onFilterChange={onFilterChange}
-          onClearFilters={onClearFilters}
-          resultCount={filteredItems.length}
-          totalCount={totalCount}
-          searchPlaceholder="Search equipment..."
-          hideSearch
-        />
-      )}
-
-      <div className="flex min-h-0 flex-1 flex-col">
-        <EquipmentHeader
-          isMobile={isMobile}
-          filterState={filterState}
-          onSearchChange={onSearchChange}
-          onFilterChange={onFilterChange}
-          onClearFilters={onClearFilters}
-          filteredCount={filteredItems.length}
-          totalCount={totalCount}
-        />
-
-        <div
-          ref={scrollRef}
-          className="relative min-h-0 flex-1 overflow-y-auto"
-        >
-          <div className="p-4">
-            {viewMode === 'grid' ? (
-              <EquipmentGridSections
-                groupedItems={groupedItems}
-                onSelectItem={onSelectItem}
-                filterState={filterState}
-                onSearchChange={onSearchChange}
-                sortBy={sortBy}
-                sortDir={sortDir}
-                onSortByChange={onSortByChange}
-                onSortDirChange={onSortDirChange}
-                viewMode={viewMode}
-                onViewModeChange={onViewModeChange}
-                isMobile={isMobile}
-              />
-            ) : (
-              <EquipmentTableView
-                items={filteredItems}
-                sortBy={sortBy}
-                sortDir={sortDir}
-                onSort={onSort}
-                onSelectItem={onSelectItem}
-              />
-            )}
-
-            {filteredItems.length === 0 && (
-              <ReferenceEmptyState
-                itemType="equipment"
-                onClearFilters={onClearFilters}
-                tip="Try adjusting tier, category, or trait filters to find what you're looking for."
-              />
-            )}
-          </div>
-        </div>
-      </div>
-
-      <BackToTop scrollRef={scrollRef} />
-
-      <EquipmentDetailSheet selectedItem={selectedItem} onClose={onCloseItem} />
-
-      <EquipmentCompareDrawer />
-    </div>
-  );
-}
-
-function useEquipmentUrlSync({
-  viewMode,
-  sortBy,
-  sortDir,
-  searchText,
-  initialQuery,
-  isMobile,
-  onSearchChange,
-  setViewMode,
-}: {
-  viewMode: 'grid' | 'table';
-  sortBy: EquipmentSortKey;
-  sortDir: 'asc' | 'desc';
-  searchText: string;
-  initialQuery: string | undefined;
-  isMobile: boolean;
-  onSearchChange: (search: string) => void;
-  setViewMode: (mode: 'grid' | 'table') => void;
-}) {
-  const navigate = useNavigate();
-
-  // Force grid view on mobile - tables are too wide for small screens
-  React.useEffect(() => {
-    if (isMobile && viewMode === 'table') {
-      setViewMode('grid');
-    }
-  }, [isMobile, viewMode, setViewMode]);
-
-  // Initialize search text from URL on mount
-  const hasMounted = React.useRef(false);
-  React.useEffect(() => {
-    if (initialQuery) {
-      onSearchChange(initialQuery);
-    }
-    const raf = requestAnimationFrame(() => {
-      hasMounted.current = true;
-    });
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Sync view/sort/dir to URL immediately
-  React.useEffect(() => {
-    void navigate({
-      to: '/references/equipment',
-      search: prev => ({
-        ...prev,
-        view: viewMode === 'grid' ? undefined : viewMode,
-        sort: sortBy === 'name' ? undefined : sortBy,
-        dir: sortDir === 'asc' ? undefined : sortDir,
-      }),
-      replace: true,
-    });
-  }, [viewMode, sortBy, sortDir, navigate]);
-
-  // Debounced search text sync to URL
-  const searchTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-  React.useEffect(() => {
-    if (!hasMounted.current) return;
-    clearTimeout(searchTimerRef.current);
-    searchTimerRef.current = setTimeout(() => {
-      void navigate({
-        to: '/references/equipment',
-        search: prev => ({
-          ...prev,
-          q: searchText || undefined,
-        }),
-        replace: true,
-      });
-    }, 300);
-    return () => clearTimeout(searchTimerRef.current);
-    return () => clearTimeout(searchTimerRef.current);
-  }, [searchText, navigate]);
-}
+// ─── Main Page ───
 
 function EquipmentReferencePage() {
   const searchParams = Route.useSearch();
-  const isMobile = useIsMobile();
-  const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [viewMode, setViewMode] = React.useState<'grid' | 'table'>(
-    searchParams.view ?? 'grid'
-  );
-  const [sortBy, setSortBy] = React.useState<EquipmentSortKey>(
-    searchParams.sort ?? 'name'
-  );
-  const [sortDir, setSortDir] = React.useState<'asc' | 'desc'>(
-    searchParams.dir ?? 'asc'
-  );
-  const [selectedItem, setSelectedItem] = React.useState<EquipmentItem | null>(
-    null
-  );
-
-  // Defer data loading until after initial paint
-  const { data: allItems, isLoading: isInitialLoading } =
-    useDeferredLoad(loadAllItems);
-
-  const { filterState, onSearchChange, onFilterChange, onClearFilters } =
-    useFilterState(filterGroups);
-
-  useEquipmentUrlSync({
-    viewMode,
-    sortBy,
-    sortDir,
-    searchText: filterState.search,
-    initialQuery: searchParams.q,
-    isMobile,
-    onSearchChange,
-    setViewMode,
-  });
-
-  const filteredItems = React.useMemo(() => {
-    if (!allItems) return [];
-    const items = filterItems(
-      allItems,
-      filterState.search,
-      filterState.filters
-    );
-    return sortEquipmentItems(items, sortBy, sortDir);
-  }, [allItems, filterState, sortBy, sortDir]);
-
-  // Use deferred rendering for smooth filtering on mobile
-  const { deferredItems } = useDeferredItems(filteredItems);
-
-  const displayOrderedItems = React.useMemo(() => {
-    const groups = groupEquipmentItems(deferredItems);
-    const ordered: EquipmentItem[] = [];
-    const categoryOrder: Array<keyof typeof groups> = [
-      'primary',
-      'secondary',
-      'armor',
-      'wheelchair',
-    ];
-
-    for (const category of categoryOrder) {
-      const categoryItems = groups[category];
-      if (!categoryItems || categoryItems.length === 0) continue;
-      const byTier = groupItemsByTier(categoryItems);
-      for (const [, tierItems] of getSortedTierEntries(byTier)) {
-        ordered.push(...tierItems);
-      }
-    }
-
-    return ordered;
-  }, [deferredItems]);
-
-  // Enable keyboard navigation for detail panel
-  useKeyboardNavigation({
-    items: viewMode === 'grid' ? displayOrderedItems : deferredItems,
-    selectedItem,
-    onSelect: setSelectedItem,
-    onClose: () => setSelectedItem(null),
-  });
-
-  const groupedItems = React.useMemo(
-    () => groupEquipmentItems(deferredItems),
-    [deferredItems]
-  );
-
-  const handleSortClick = React.useCallback(
-    (column: EquipmentSortKey) => {
-      if (sortBy === column) {
-        setSortDir(dir => (dir === 'asc' ? 'desc' : 'asc'));
-      } else {
-        setSortBy(column);
-        setSortDir('asc');
-      }
-    },
-    [sortBy]
-  );
-
-  // Stable close callback to prevent re-renders
-  const handleCloseItem = React.useCallback(() => {
-    React.startTransition(() => {
-      setSelectedItem(null);
-    });
-  }, []);
-
-  const totalCount = allItems?.length ?? 0;
-
   return (
-    <EquipmentLayout
-      isInitialLoading={isInitialLoading}
-      isMobile={isMobile}
-      filterState={filterState}
-      onSearchChange={onSearchChange}
-      onFilterChange={onFilterChange}
-      onClearFilters={onClearFilters}
-      filteredItems={filteredItems}
-      totalCount={totalCount}
-      sortBy={sortBy}
-      sortDir={sortDir}
-      onSortByChange={setSortBy}
-      onSortDirChange={setSortDir}
-      viewMode={viewMode}
-      onViewModeChange={setViewMode}
-      scrollRef={scrollRef}
-      groupedItems={groupedItems}
-      onSelectItem={setSelectedItem}
-      selectedItem={selectedItem}
-      onCloseItem={handleCloseItem}
-      onSort={handleSortClick}
+    <ReferencePage
+      config={config}
+      initialSearchQuery={searchParams.q}
+      initialSortBy={searchParams.sort}
+      initialSortDir={searchParams.dir}
+      initialFilters={searchParams.f}
     />
-  );
-}
-
-function EquipmentPageWrapper() {
-  return (
-    <CompareProvider maxItems={4}>
-      <EquipmentReferencePage />
-    </CompareProvider>
   );
 }

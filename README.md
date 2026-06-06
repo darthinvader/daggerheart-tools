@@ -193,7 +193,7 @@ This project is deployed as a client-side SPA on Vercel.
 2. Install Command: `pnpm install --frozen-lockfile`
 3. Output Directory: `dist`
 
-The `vercel.json` handles SPA routing by rewriting all routes to `/index.html`.
+Vercel automatically handles Next.js routing; no SPA fallbacks are needed.
 
 ### Local Production Preview
 

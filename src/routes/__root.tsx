@@ -2,12 +2,14 @@ import {
   createRootRoute,
   type ErrorComponentProps,
   Outlet,
+  useRouterState,
 } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 
 import { AriaLiveAnnouncer } from '@/components/ui/aria-live-announcer';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { Toaster } from '@/components/ui/sonner';
+import { cn } from '@/lib/utils';
 
 const Navbar = lazy(() =>
   import('@/components/navbar/navbar').then(m => ({ default: m.Navbar }))
@@ -38,54 +40,75 @@ function SkipToContent() {
   );
 }
 
+function RootComponent() {
+  const pathname = useRouterState({ select: s => s.location.pathname });
+  const isReferencesRoute = pathname.startsWith('/references');
+
+  return (
+    <AriaLiveAnnouncer>
+      <div
+        className={cn(
+          'flex flex-col',
+          isReferencesRoute ? 'fixed inset-0 overflow-hidden' : 'min-h-svh'
+        )}
+      >
+        <SkipToContent />
+        <Suspense fallback={<NavbarSkeleton />}>
+          <Navbar />
+        </Suspense>
+        <main
+          id="main-content"
+          className={cn(
+            'flex min-h-0 flex-1 flex-col',
+            isReferencesRoute && 'overflow-hidden'
+          )}
+          tabIndex={-1}
+        >
+          <Outlet />
+        </main>
+        <Toaster position="bottom-right" richColors closeButton />
+        <footer className="bg-muted/40 border-border/60 border-t px-4 py-3 text-center text-xs">
+          <div className="container mx-auto max-w-2xl">
+            <p className="text-muted-foreground leading-relaxed">
+              Fan-made tool for friends. Not affiliated with Darrington Press or
+              Daggerheart. For official info, visit{' '}
+              <a
+                href="https://www.daggerheart.com"
+                className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                daggerheart.com
+              </a>
+            </p>
+            <div className="text-muted-foreground/70 mt-3 flex items-center justify-center gap-3">
+              <span>Built by</span>
+              <a
+                href="https://github.com/darthinvader"
+                className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                darthinvader
+              </a>
+              <span>·</span>
+              <a
+                href="mailto:psaradakisj@gmail.com"
+                className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
+              >
+                Contact
+              </a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </AriaLiveAnnouncer>
+  );
+}
+
 export const Route = createRootRoute({
   errorComponent: ({ error }: ErrorComponentProps) => (
     <RouteErrorFallback error={error} />
   ),
-  component: () => (
-    <AriaLiveAnnouncer>
-      <SkipToContent />
-      <Suspense fallback={<NavbarSkeleton />}>
-        <Navbar />
-      </Suspense>
-      <main id="main-content" className="flex-1" tabIndex={-1}>
-        <Outlet />
-      </main>
-      <Toaster position="bottom-right" richColors closeButton />
-      <footer className="bg-muted/30 border-t px-4 py-8 text-center text-xs">
-        <div className="container mx-auto max-w-2xl">
-          <p className="text-muted-foreground leading-relaxed">
-            Fan-made tool for friends. Not affiliated with Darrington Press or
-            Daggerheart. For official info, visit{' '}
-            <a
-              href="https://www.daggerheart.com"
-              className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              daggerheart.com
-            </a>
-          </p>
-          <div className="text-muted-foreground/70 mt-3 flex items-center justify-center gap-3">
-            <span>Built by</span>
-            <a
-              href="https://github.com/darthinvader"
-              className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              darthinvader
-            </a>
-            <span>·</span>
-            <a
-              href="mailto:psaradakisj@gmail.com"
-              className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
-            >
-              Contact
-            </a>
-          </div>
-        </div>
-      </footer>
-    </AriaLiveAnnouncer>
-  ),
+  component: RootComponent,
 });

@@ -2,6 +2,7 @@
 
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
+import * as React from 'react';
 
 import {
   AuthProvider,
@@ -12,22 +13,42 @@ import {
 import { queryClient } from '@/lib/api/query-client';
 import { routeTree } from '@/routeTree.gen';
 
-// Router is created at module level. Since the parent page.tsx uses
-// next/dynamic with ssr:false, this component only runs on the client.
-const router = createRouter({
-  routeTree,
-  defaultPreload: 'intent',
-  defaultPendingMs: 100,
-  defaultPendingMinMs: 200,
-});
+// In development, recreate the router on every mount so HMR changes to
+// route files are picked up without a full server restart.
+// In production, reuse the same router instance.
+function useAppRouter() {
+  const [router] = React.useState(() =>
+    createRouter({
+      routeTree,
+      defaultPreload: 'intent',
+      defaultPendingMs: 100,
+      defaultPendingMinMs: 200,
+    })
+  );
+
+  // Expose boot diagnostics in dev
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+       
+      console.info('[app] router boot', {
+        ts: Date.now(),
+        routes: Object.keys(router.routesById),
+      });
+    }
+  }, [router]);
+
+  return router;
+}
 
 declare module '@tanstack/react-router' {
   interface Register {
-    router: typeof router;
+    router: ReturnType<typeof createRouter>;
   }
 }
 
 export function SpaLayout() {
+  const router = useAppRouter();
+
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

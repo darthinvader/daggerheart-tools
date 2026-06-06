@@ -1,16 +1,17 @@
 import type { NextConfig } from 'next';
 
+const isDev = process.env.NODE_ENV === 'development';
+
 const nextConfig: NextConfig = {
   reactStrictMode: false,
   poweredByHeader: false,
 
-  output: 'standalone',
   distDir: '.next',
 
   // Enable gzip/brotli compression for all responses
   compress: true,
 
-  // Image optimization (unoptimized since SPA is client-only, but needed for config)
+  // Image optimization (unoptimized since SPA routes are client-only)
   images: {
     unoptimized: true,
   },
@@ -41,14 +42,34 @@ const nextConfig: NextConfig = {
 
   trailingSlash: false,
 
-  // Turbopack configuration
-  turbopack: {},
-
   // Source maps for production (helps Lighthouse + debugging)
   productionBrowserSourceMaps: true,
 
-  // Cache static assets for 1 year (fingerprinted by Next.js)
+  // In development, disable ALL caching so HMR and hot-reload work instantly.
+  // In production, cache static assets for 1 year (they are fingerprinted).
   async headers() {
+    if (isDev) {
+      return [
+        {
+          source: '/:path*',
+          headers: [
+            {
+              key: 'Cache-Control',
+              value: 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            },
+            {
+              key: 'Pragma',
+              value: 'no-cache',
+            },
+            {
+              key: 'Expires',
+              value: '0',
+            },
+          ],
+        },
+      ];
+    }
+
     return [
       {
         source: '/_next/static/(.*)',

@@ -2,104 +2,100 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 interface ReferencePageSkeletonProps {
-  /** Number of card skeletons to show */
-  cardCount?: number;
-  /** Show filter sidebar skeleton */
-  showFilters?: boolean;
+  /** Number of list row skeletons to show */
+  rowCount?: number;
+  /** Show detail panel skeleton (desktop only) */
+  showDetail?: boolean;
   /** Custom className for container */
   className?: string;
 }
 
 /**
- * Skeleton loading state for reference pages.
- * Matches the actual layout structure for seamless transitions.
+ * Skeleton loading state for reference browser pages.
+ * Matches the split-pane layout: list on left, detail on right.
  */
 export function ReferencePageSkeleton({
-  cardCount = 24,
-  showFilters = true,
+  rowCount = 16,
+  showDetail = true,
   className,
 }: ReferencePageSkeletonProps) {
   return (
-    <div className={cn('flex min-h-0 flex-1', className)}>
-      {/* Filter sidebar skeleton - desktop only */}
-      {showFilters && (
-        <aside className="bg-muted/30 hidden w-64 shrink-0 flex-col border-r lg:flex">
-          {/* Search skeleton */}
-          <div className="shrink-0 border-b p-4">
-            <Skeleton className="h-10 w-full" />
-          </div>
-          {/* Filter groups */}
-          <div className="min-h-0 flex-1 overflow-hidden p-4">
-            <div className="space-y-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="space-y-2">
-                  <Skeleton className="h-5 w-24" />
-                  <div className="space-y-1.5 pl-2">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-4 w-28" />
-                    <Skeleton className="h-4 w-36" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </aside>
-      )}
+    <div className={cn('flex h-full flex-col', className)}>
+      {/* Top bar skeleton */}
+      <div className="shrink-0 border-b">
+        <div className="flex items-center gap-2 px-3 py-2.5">
+          <Skeleton className="h-9 flex-1" />
+        </div>
+        {/* Filter chips skeleton */}
+        <div className="flex gap-1.5 px-3 py-2">
+          <Skeleton className="h-6 w-20 rounded-full" />
+          <Skeleton className="h-6 w-16 rounded-full" />
+          <Skeleton className="h-6 w-24 rounded-full" />
+          <Skeleton className="h-6 w-14 rounded-full" />
+          <Skeleton className="h-6 w-20 rounded-full" />
+        </div>
+        {/* Result count skeleton */}
+        <div className="border-t px-3 py-1.5">
+          <Skeleton className="h-3 w-24" />
+        </div>
+      </div>
 
       {/* Main content */}
-      <div className="flex min-h-0 flex-1 flex-col">
-        {/* Header skeleton */}
-        <div className="bg-background shrink-0 border-b p-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <Skeleton className="mb-2 h-8 w-48" />
-              <Skeleton className="h-4 w-32" />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Skeleton className="h-9 w-24" />
-              <Skeleton className="h-9 w-9" />
-              <Skeleton className="h-9 w-9" />
-            </div>
+      <div className="flex min-h-0 flex-1">
+        {/* List panel skeleton */}
+        <div className="border-border/60 flex w-[360px] shrink-0 flex-col overflow-hidden border-r xl:w-[400px]">
+          {/* Sticky header */}
+          <div className="px-3 py-2">
+            <Skeleton className="h-3 w-32" />
           </div>
-        </div>
-
-        {/* Content area skeleton */}
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          {/* Cards grid - responsive, fills available space */}
-          <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-            {Array.from({ length: cardCount }).map((_, i) => (
-              <CardSkeleton key={i} />
+          {/* List rows */}
+          <div className="flex flex-1 flex-col gap-0">
+            {Array.from({ length: rowCount }).map((_, i) => (
+              <ListRowSkeleton key={i} />
             ))}
           </div>
         </div>
+
+        {/* Detail panel skeleton (desktop) */}
+        {showDetail && (
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {/* Detail header */}
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-3">
+              <div className="min-w-0 flex-1 space-y-1">
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+              <div className="flex gap-1">
+                <Skeleton className="size-7" />
+                <Skeleton className="size-7" />
+              </div>
+            </div>
+            {/* Detail content */}
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+              {/* Gradient header card */}
+              <Skeleton className="h-32 w-full rounded-xl" />
+              {/* Content cards */}
+              <Skeleton className="h-20 w-full rounded-lg" />
+              <Skeleton className="h-24 w-full rounded-lg" />
+              <Skeleton className="h-16 w-full rounded-lg" />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-/**
- * Individual card skeleton for grid items
- */
-function CardSkeleton() {
+function ListRowSkeleton() {
   return (
-    <div className="border-border bg-card animate-pulse rounded-lg border p-4">
-      {/* Card header */}
-      <div className="mb-3 flex items-start justify-between">
-        <Skeleton className="h-5 w-3/4" />
-        <Skeleton className="h-5 w-12 rounded-full" />
-      </div>
-
-      {/* Card badges */}
-      <div className="mb-3 flex gap-2">
-        <Skeleton className="h-5 w-16 rounded-full" />
-        <Skeleton className="h-5 w-20 rounded-full" />
-      </div>
-
-      {/* Card content lines */}
-      <div className="space-y-2">
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-5/6" />
-        <Skeleton className="h-4 w-4/6" />
+    <div className="flex items-center gap-3 px-3 py-3">
+      <div className="bg-primary h-5 w-[3px] shrink-0 rounded-full" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-4 w-10 rounded-full" />
+        </div>
+        <Skeleton className="h-3 w-48" />
       </div>
     </div>
   );
@@ -140,6 +136,26 @@ export function ReferenceGridSkeleton({
       {Array.from({ length: count }).map((_, i) => (
         <CardSkeleton key={i} />
       ))}
+    </div>
+  );
+}
+
+function CardSkeleton() {
+  return (
+    <div className="border-border bg-card animate-pulse rounded-lg border p-4">
+      <div className="mb-3 flex items-start justify-between">
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-5 w-12 rounded-full" />
+      </div>
+      <div className="mb-3 flex gap-2">
+        <Skeleton className="h-5 w-16 rounded-full" />
+        <Skeleton className="h-5 w-20 rounded-full" />
+      </div>
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-5/6" />
+        <Skeleton className="h-4 w-4/6" />
+      </div>
     </div>
   );
 }

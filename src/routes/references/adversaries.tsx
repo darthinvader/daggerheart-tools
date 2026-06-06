@@ -1,12 +1,7 @@
-// Adversaries reference page with page-specific detail components
+// Adversaries reference page — Browser pattern
 
+import { createFileRoute } from '@tanstack/react-router';
 import {
-  createFileRoute,
-  type ErrorComponentProps,
-} from '@tanstack/react-router';
-import {
-  ArrowDown,
-  ArrowUp,
   Bug,
   Crown,
   Feather,
@@ -14,7 +9,6 @@ import {
   Glasses,
   type LucideIcon,
   Puzzle,
-  Search,
   Shield,
   Skull,
   Sparkles,
@@ -22,66 +16,51 @@ import {
   Star,
   Sword,
   Target,
-  X,
   Zap,
 } from 'lucide-react';
 import * as React from 'react';
+import { z } from 'zod';
 
+import { roleColors } from '@/components/homebrew/homebrew-list-config';
 import {
-  BackToTop,
-  DetailCloseButton,
-  KeyboardHint,
-  ReferenceEmptyState,
-  ReferencePageSkeleton,
-  ResultsCounter,
-  useDeferredItems,
-  useDeferredLoad,
-  useDeferredSheetContent,
-  useKeyboardNavigation,
-} from '@/components/references';
-import { TooltipLabel } from '@/components/shared/tooltip-label';
+  CompactListItem,
+  ReferencePage,
+  type ReferencePageConfig,
+} from '@/components/references/browser';
+import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import {
-  ResponsiveSheet,
-  ResponsiveSheetContent,
-  ResponsiveSheetHeader,
-  ResponsiveSheetTitle,
-} from '@/components/ui/responsive-sheet';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { SheetContentSkeleton } from '@/components/ui/skeleton';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { TIERS } from '@/lib/constants';
 import { ADVERSARIES } from '@/lib/data/adversaries';
-import {
-  AlertTriangle,
-  Brain,
-  Compass,
-  DynamicIcon,
-  getIcon,
-  Heart,
-  Layers,
-  Swords,
-} from '@/lib/icons';
+import { Brain, Compass, DynamicIcon, getIcon, Swords } from '@/lib/icons';
+import type { Adversary } from '@/lib/schemas/adversaries';
+import { tierColors } from '@/lib/utils/tier-colors';
+
+export const Route = createFileRoute('/references/adversaries')({
+  component: AdversariesReferencePage,
+  validateSearch: search =>
+    z
+      .object({
+        q: z.string().optional().catch(undefined),
+        sort: z.enum(['name', 'tier', 'role']).optional().catch(undefined),
+        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
+        f: z.string().optional().catch(undefined),
+      })
+      .parse(search),
+  pendingComponent: () => (
+    <div className="text-muted-foreground p-8 text-center">
+      Loading adversaries...
+    </div>
+  ),
+  errorComponent: ({ error }) => <RouteErrorFallback error={error} />,
+});
+
+type AdversaryItem = (typeof ADVERSARIES)[number];
 
 const AdversaryRoleIcons: Record<string, LucideIcon> = {
   Bruiser: Flame,
@@ -103,44 +82,29 @@ const AdversaryTierIcons: Record<string, LucideIcon> = {
   '3': Zap,
   '4': Skull,
 } as const;
-import { roleColors } from '@/components/homebrew/homebrew-list-config';
-import type { Adversary } from '@/lib/schemas/adversaries';
-import { tierColors } from '@/lib/utils/tier-colors';
-
-export const Route = createFileRoute('/references/adversaries')({
-  component: AdversariesReferencePage,
-  pendingComponent: () => <ReferencePageSkeleton showFilters={false} />,
-  errorComponent: ({ error }: ErrorComponentProps) => (
-    <RouteErrorFallback error={error} />
-  ),
-});
-
-type AdversaryItem = (typeof ADVERSARIES)[number];
 
 const defaultBadgeColor = 'bg-muted/50 text-foreground border-border';
 
-// Text labels for select options (can't use icons in <option> elements)
-const tierLabels: Record<Adversary['tier'], string> = {
-  '1': '[T1]',
-  '2': '[T2]',
-  '3': '[T3]',
-  '4': '[T4]',
+const roleDescriptions: Record<string, string> = {
+  Bruiser: 'Tough adversaries that deliver powerful attacks.',
+  Horde: 'Groups of identical creatures acting together as a single unit.',
+  Leader: 'Command and summon other adversaries.',
+  Minion: 'Easily dispatched but dangerous in numbers.',
+  Ranged:
+    'Fragile in close encounters but can attack from a distance for high damage.',
+  Skulk: 'Maneuver and exploit opportunities to ambush opponents.',
+  Social:
+    'Present challenges to overcome through conversation rather than combat.',
+  Solo: 'Formidable challenge to a whole party, with or without support.',
+  Standard:
+    'Rank-and-file adversaries representative of their fictional group.',
+  Support: 'Enhance allies and disrupt opponents.',
 };
 
-const roleLabels: Record<string, string> = {
-  Bruiser: '●',
-  Horde: '●',
-  Leader: '●',
-  Minion: '●',
-  Ranged: '●',
-  Skulk: '●',
-  Social: '●',
-  Solo: '●',
-  Standard: '●',
-  Support: '●',
-};
+function getRoleDescription(role: Adversary['role']) {
+  return roleDescriptions[role] ?? 'Adversary role.';
+}
 
-// Icon helper components for badges
 function RoleIcon({
   role,
   className = 'size-3 mr-1',
@@ -163,329 +127,7 @@ function TierIcon({
   return <DynamicIcon icon={icon} className={className} />;
 }
 
-const roleDescriptions: Record<string, string> = {
-  Bruiser: 'Tough adversaries that deliver powerful attacks.',
-  Horde: 'Groups of identical creatures acting together as a single unit.',
-  Leader: 'Command and summon other adversaries.',
-  Minion: 'Easily dispatched but dangerous in numbers.',
-  Ranged:
-    'Fragile in close encounters but can attack from a distance for high damage.',
-  Skulk: 'Maneuver and exploit opportunities to ambush opponents.',
-  Social:
-    'Present challenges to overcome through conversation rather than combat.',
-  Solo: 'Formidable challenge to a whole party, with or without support.',
-  Standard:
-    'Rank-and-file adversaries representative of their fictional group.',
-  Support: 'Enhance allies and disrupt opponents.',
-};
-
-function getRoleDescription(role: Adversary['role']) {
-  return roleDescriptions[role] ?? 'Adversary role.';
-}
-
-const loadAllAdversaries = () => [...ADVERSARIES];
-
-type AdversarySortKey = 'name' | 'tier' | 'role';
-
-const ADVERSARY_SORTERS: Record<
-  AdversarySortKey,
-  (a: AdversaryItem, b: AdversaryItem) => number
-> = {
-  name: (a, b) => a.name.localeCompare(b.name),
-  tier: (a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier),
-  role: (a, b) => a.role.localeCompare(b.role),
-};
-
-function getAdversarySearchText(adversary: AdversaryItem) {
-  const experiences = adversary.experiences
-    .map(exp => formatExperience(exp).toLowerCase())
-    .join(' ');
-  const features = adversary.features
-    .map(feature => formatFeature(feature).toLowerCase())
-    .join(' ');
-  return [
-    adversary.name,
-    adversary.description,
-    adversary.motivesAndTactics,
-    adversary.role,
-    adversary.attack.name,
-    experiences,
-    features,
-  ]
-    .join(' ')
-    .toLowerCase();
-}
-
-function filterAdversaries(
-  items: AdversaryItem[],
-  search: string,
-  tierFilter: Adversary['tier'] | 'all',
-  roleFilter: Adversary['role'] | 'all'
-) {
-  return items.filter(adversary => {
-    if (tierFilter !== 'all' && adversary.tier !== tierFilter) return false;
-    if (roleFilter !== 'all' && adversary.role !== roleFilter) return false;
-    if (!search) return true;
-    return getAdversarySearchText(adversary).includes(search.toLowerCase());
-  });
-}
-
-function sortAdversaries(
-  items: AdversaryItem[],
-  sortBy: AdversarySortKey,
-  sortDir: 'asc' | 'desc'
-) {
-  const sorted = [...items].sort(ADVERSARY_SORTERS[sortBy]);
-  return sortDir === 'asc' ? sorted : sorted.reverse();
-}
-
-type AdversariesHeaderProps = {
-  filteredCount: number;
-  totalCount: number;
-  tierFilter: Adversary['tier'] | 'all';
-  roleFilter: Adversary['role'] | 'all';
-  sortBy: AdversarySortKey;
-  sortDir: 'asc' | 'desc';
-  search: string;
-  onTierFilterChange: (value: Adversary['tier'] | 'all') => void;
-  onRoleFilterChange: (value: Adversary['role'] | 'all') => void;
-  onSortByChange: (value: AdversarySortKey) => void;
-  onSortDirChange: (value: 'asc' | 'desc') => void;
-  onSearchChange: (value: string) => void;
-  onClearSearch: () => void;
-};
-
-function AdversariesHeader({
-  filteredCount,
-  totalCount,
-  tierFilter,
-  roleFilter,
-  sortBy,
-  sortDir,
-  search,
-  onTierFilterChange,
-  onRoleFilterChange,
-  onSortByChange,
-  onSortDirChange,
-  onSearchChange,
-  onClearSearch,
-}: AdversariesHeaderProps) {
-  const sortedRoleKeys = React.useMemo(
-    () => Object.keys(roleColors).sort((a, b) => a.localeCompare(b)),
-    []
-  );
-
-  return (
-    <div className="bg-background shrink-0 border-b px-4 py-3">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-lg font-semibold">
-              <Skull className="size-4 text-red-500" />
-              <span className="bg-gradient-to-r from-red-500 to-rose-600 bg-clip-text text-transparent">
-                Adversaries Reference
-              </span>
-            </div>
-            <ResultsCounter
-              filtered={filteredCount}
-              total={totalCount}
-              label="adversaries"
-            />
-          </div>
-        </div>
-
-        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-          <div className="relative min-w-[200px] flex-1">
-            <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-            <Input
-              placeholder="Search adversaries..."
-              value={search}
-              onChange={e => onSearchChange(e.target.value)}
-              className="h-9 pr-9 pl-9"
-            />
-            {search && (
-              <button
-                onClick={onClearSearch}
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
-                aria-label="Clear search"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2">
-              <Select
-                value={tierFilter}
-                onValueChange={v =>
-                  onTierFilterChange(v as Adversary['tier'] | 'all')
-                }
-              >
-                <SelectTrigger
-                  className="h-8 w-auto text-xs"
-                  aria-label="Filter by tier"
-                >
-                  <SelectValue placeholder="All tiers" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All tiers</SelectItem>
-                  {TIERS.map(tier => (
-                    <SelectItem key={tier} value={tier}>
-                      {tierLabels[tier]} Tier {tier}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select
-                value={roleFilter}
-                onValueChange={v =>
-                  onRoleFilterChange(v as Adversary['role'] | 'all')
-                }
-              >
-                <SelectTrigger
-                  className="h-8 w-auto text-xs"
-                  aria-label="Filter by role"
-                >
-                  <SelectValue placeholder="All roles" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All roles</SelectItem>
-                  {sortedRoleKeys.map(role => (
-                    <SelectItem key={role} value={role}>
-                      {roleLabels[role] ?? '●'} {role}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="bg-border h-6 w-px" />
-
-            <div className="flex items-center gap-1">
-              <Select
-                value={sortBy}
-                onValueChange={v => onSortByChange(v as AdversarySortKey)}
-              >
-                <SelectTrigger
-                  className="h-8 w-auto text-xs"
-                  aria-label="Sort adversaries"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="name">Name</SelectItem>
-                  <SelectItem value="tier">Tier</SelectItem>
-                  <SelectItem value="role">Role</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={() =>
-                  onSortDirChange(sortDir === 'asc' ? 'desc' : 'asc')
-                }
-                aria-label={
-                  sortDir === 'asc' ? 'Sort descending' : 'Sort ascending'
-                }
-              >
-                {sortDir === 'asc' ? (
-                  <ArrowUp className="size-4" />
-                ) : (
-                  <ArrowDown className="size-4" />
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const AdversariesGrid = React.memo(function AdversariesGrid({
-  items,
-  isMobile,
-  onSelect,
-}: {
-  items: AdversaryItem[];
-  isMobile: boolean;
-  onSelect: (adversary: AdversaryItem) => void;
-}) {
-  if (isMobile) {
-    return (
-      <div className="grid grid-cols-1 items-start gap-3">
-        {items.map(adversary => (
-          <AdversaryCard
-            key={adversary.name}
-            adversary={adversary}
-            compact
-            onClick={() => onSelect(adversary)}
-          />
-        ))}
-      </div>
-    );
-  }
-  return (
-    <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
-      {items.map(adversary => (
-        <AdversaryCard
-          key={adversary.name}
-          adversary={adversary}
-          onClick={() => onSelect(adversary)}
-        />
-      ))}
-    </div>
-  );
-});
-
-function AdversaryDetailSheet({
-  selectedAdversary,
-  onClose,
-}: {
-  selectedAdversary: AdversaryItem | null;
-  onClose: () => void;
-}) {
-  // Defer rendering heavy content until sheet animation completes
-  const shouldRenderContent = useDeferredSheetContent(
-    selectedAdversary !== null
-  );
-
-  return (
-    <ResponsiveSheet
-      open={selectedAdversary !== null}
-      onOpenChange={open => !open && onClose()}
-    >
-      <ResponsiveSheetContent
-        side="right"
-        className="flex w-full flex-col p-0 sm:max-w-lg"
-        hideCloseButton
-      >
-        {selectedAdversary && (
-          <>
-            <ResponsiveSheetHeader className="bg-background shrink-0 border-b p-4">
-              <ResponsiveSheetTitle className="flex items-center justify-between gap-2">
-                <span className="truncate">{selectedAdversary.name}</span>
-                <div className="flex shrink-0 items-center gap-2">
-                  <KeyboardHint />
-                  <DetailCloseButton onClose={onClose} />
-                </div>
-              </ResponsiveSheetTitle>
-            </ResponsiveSheetHeader>
-            <div className="scroll-container-optimized min-h-0 flex-1 overflow-y-auto p-4">
-              {shouldRenderContent ? (
-                <AdversaryDetail adversary={selectedAdversary} />
-              ) : (
-                <SheetContentSkeleton />
-              )}
-            </div>
-          </>
-        )}
-      </ResponsiveSheetContent>
-    </ResponsiveSheet>
-  );
-}
+// ─── Helpers ───
 
 function formatThresholds(thresholds: Adversary['thresholds']) {
   if (typeof thresholds === 'string') return thresholds;
@@ -513,104 +155,95 @@ function formatFeature(feature: Adversary['features'][number]) {
   return `${feature.name} — ${type}${feature.description}`;
 }
 
-// Memoized card component for performance
-const AdversaryCard = React.memo(function AdversaryCard({
-  adversary,
-  compact = false,
-  onClick,
-}: {
-  adversary: AdversaryItem;
-  compact?: boolean;
-  onClick: () => void;
-}) {
-  const tierBadge = tierColors[adversary.tier] ?? defaultBadgeColor;
-  const roleBadge = roleColors[adversary.role] ?? defaultBadgeColor;
+function getAdversarySearchText(adversary: AdversaryItem) {
+  const experiences = adversary.experiences
+    .map(exp => formatExperience(exp).toLowerCase())
+    .join(' ');
+  const features = adversary.features
+    .map(feature => formatFeature(feature).toLowerCase())
+    .join(' ');
+  return [
+    adversary.name,
+    adversary.description,
+    adversary.motivesAndTactics,
+    adversary.role,
+    adversary.attack.name,
+    experiences,
+    features,
+  ]
+    .join(' ')
+    .toLowerCase();
+}
 
-  return (
-    <Card
-      className="reference-card card-grid-item hover:border-primary/50 group cursor-pointer overflow-hidden transition-all hover:shadow-xl"
-      onClick={onClick}
-    >
-      <div className="h-1.5 bg-gradient-to-r from-red-500 via-rose-500 to-orange-500" />
-      <CardHeader className="pb-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <CardTitle className="text-base">
-            <Skull className="mr-1.5 inline-block size-3.5 text-red-500" />
-            {adversary.name}
-          </CardTitle>
-          <Badge variant="outline" className={`text-xs ${tierBadge}`}>
-            <TierIcon tier={adversary.tier} /> T{adversary.tier}
-          </Badge>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge variant="outline" className={`text-xs ${roleBadge}`}>
-                <RoleIcon role={adversary.role} /> {adversary.role}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              {getRoleDescription(adversary.role)}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-        {adversary.description && (
-          <p className="text-muted-foreground mt-0.5 line-clamp-1 text-xs">
-            {adversary.description}
-          </p>
-        )}
-      </CardHeader>
-      <CardContent className="space-y-1.5 pt-0 pb-3">
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="cursor-help">D {adversary.difficulty}</span>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={4}>Difficulty</TooltipContent>
-          </Tooltip>
-          <span className="text-border">·</span>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="cursor-help">HP {adversary.hp}</span>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={4}>Hit Points</TooltipContent>
-          </Tooltip>
-          <span className="text-border">·</span>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="cursor-help">S {adversary.stress}</span>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={4}>Stress</TooltipContent>
-          </Tooltip>
-          <span className="text-border">·</span>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="cursor-help">
-                T {formatThresholds(adversary.thresholds)}
-              </span>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={4}>
-              Thresholds (Major/Severe/Massive)
-            </TooltipContent>
-          </Tooltip>
-        </div>
+function getAdversaryId(adversary: AdversaryItem): string {
+  return adversary.name;
+}
 
-        <div className="text-xs">
-          <span className="font-semibold">
-            {adversary.attack.modifier} {adversary.attack.name}
-          </span>
-          <span className="text-muted-foreground">
-            {' '}
-            · {adversary.attack.range} · {adversary.attack.damage}
-          </span>
-        </div>
-      </CardContent>
-    </Card>
+function getAdversaryCopyText(adversary: AdversaryItem): string {
+  const lines: string[] = [];
+  lines.push(adversary.name);
+  lines.push(`Tier ${adversary.tier} · ${adversary.role}`);
+  lines.push('');
+  lines.push(adversary.description);
+  if (adversary.motivesAndTactics) {
+    lines.push('');
+    lines.push(`Motives & Tactics: ${adversary.motivesAndTactics}`);
+  }
+  lines.push('');
+  lines.push(`Difficulty: ${adversary.difficulty}`);
+  lines.push(`Thresholds: ${formatThresholds(adversary.thresholds)}`);
+  lines.push(`HP: ${adversary.hp}`);
+  lines.push(`Stress: ${adversary.stress}`);
+  lines.push('');
+  lines.push(
+    `Attack: ${adversary.attack.modifier} ${adversary.attack.name} · ${adversary.attack.range} · ${adversary.attack.damage}`
   );
-});
+  if (adversary.experiences.length > 0) {
+    lines.push('');
+    lines.push('Experiences:');
+    for (const exp of adversary.experiences) {
+      lines.push(`- ${formatExperience(exp)}`);
+    }
+  }
+  if (adversary.features.length > 0) {
+    lines.push('');
+    lines.push('Features:');
+    for (const feature of adversary.features) {
+      lines.push(`- ${formatFeature(feature)}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+// ─── Filtering ───
+
+function filterAdversaries(
+  items: AdversaryItem[],
+  search: string,
+  activeFilters: Set<string>
+) {
+  const activeTiers = new Set<string>();
+  const activeRoles = new Set<string>();
+  for (const id of activeFilters) {
+    const [type, value] = id.split(':');
+    if (type === 'tier') activeTiers.add(value);
+    if (type === 'role') activeRoles.add(value);
+  }
+
+  return items.filter(adversary => {
+    if (activeTiers.size > 0 && !activeTiers.has(adversary.tier)) return false;
+    if (activeRoles.size > 0 && !activeRoles.has(adversary.role)) return false;
+    if (!search) return true;
+    return getAdversarySearchText(adversary).includes(search.toLowerCase());
+  });
+}
+
+// ─── Detail Components ───
 
 function AdversaryDetailHeader({ adversary }: { adversary: AdversaryItem }) {
   return (
-    <div className="-mx-4 -mt-4 bg-gradient-to-r from-red-600 via-rose-600 to-orange-600 p-6">
-      <div className="rounded-xl bg-black/30 p-4">
+    <div className="mb-4 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-orange-600 p-5">
+      <div className="rounded-lg bg-black/30 p-4">
         <h2 className="text-2xl font-semibold text-white drop-shadow">
           <Skull className="mr-2 inline-block size-7" />
           {adversary.name}
@@ -639,7 +272,7 @@ function AdversaryDetailHeader({ adversary }: { adversary: AdversaryItem }) {
 
 function AdversaryStatsGrid({ adversary }: { adversary: AdversaryItem }) {
   return (
-    <div className="bg-card grid grid-cols-2 gap-4 rounded-lg border p-4 text-sm">
+    <div className="bg-card grid w-full grid-cols-2 gap-4 rounded-lg border p-4 text-sm">
       <div className="col-span-2">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -649,45 +282,22 @@ function AdversaryStatsGrid({ adversary }: { adversary: AdversaryItem }) {
             </div>
           </TooltipTrigger>
           <TooltipContent sideOffset={6}>
-            Core combat stats and thresholds.
+            Difficulty, thresholds, hit points, and stress.
           </TooltipContent>
         </Tooltip>
       </div>
       <div>
-        <TooltipLabel
-          label="Difficulty"
-          labelIcon={Target}
-          tooltip="Target number to meet or beat on rolls against this adversary."
-          className="font-semibold"
-        />{' '}
-        {adversary.difficulty}
+        <span className="font-semibold">Difficulty</span> {adversary.difficulty}
       </div>
       <div>
-        <TooltipLabel
-          label="Thresholds"
-          labelIcon={Layers}
-          tooltip="Major/Severe/Massive damage thresholds. Massive is typically double Severe if not listed."
-          className="font-semibold"
-        />{' '}
+        <span className="font-semibold">Thresholds</span>{' '}
         {formatThresholds(adversary.thresholds)}
       </div>
       <div>
-        <TooltipLabel
-          label="HP"
-          labelIcon={Heart}
-          tooltip="Hit Points tracked for defeating this adversary."
-          className="font-semibold"
-        />{' '}
-        {adversary.hp}
+        <span className="font-semibold">HP</span> {adversary.hp}
       </div>
       <div>
-        <TooltipLabel
-          label="Stress"
-          labelIcon={AlertTriangle}
-          tooltip="Stress track used for special actions and reactions."
-          className="font-semibold"
-        />{' '}
-        {adversary.stress}
+        <span className="font-semibold">Stress</span> {adversary.stress}
       </div>
     </div>
   );
@@ -695,8 +305,8 @@ function AdversaryStatsGrid({ adversary }: { adversary: AdversaryItem }) {
 
 function AdversaryAttackPanel({ adversary }: { adversary: AdversaryItem }) {
   return (
-    <div className="rounded-lg border border-red-500/30 bg-gradient-to-r from-red-500/10 to-rose-500/10 p-4">
-      <div className="mb-2 flex items-center gap-2">
+    <div className="w-full rounded-lg border border-red-500/30 bg-gradient-to-r from-red-500/10 to-rose-500/10 p-4">
+      <div className="mb-2">
         <Tooltip>
           <TooltipTrigger asChild>
             <div className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-red-700 uppercase dark:text-red-300">
@@ -705,19 +315,14 @@ function AdversaryAttackPanel({ adversary }: { adversary: AdversaryItem }) {
             </div>
           </TooltipTrigger>
           <TooltipContent sideOffset={6}>
-            Attack modifier, name, range, and damage.
+            Primary attack modifier, range, and damage.
           </TooltipContent>
         </Tooltip>
       </div>
       <p className="text-sm">
-        <TooltipLabel
-          label="ATK"
-          labelIcon={Swords}
-          tooltip="Attack modifier, name, range, and damage type (phy/mag)."
-          className="font-semibold"
-        />{' '}
-        {adversary.attack.modifier} {adversary.attack.name} ·{' '}
-        {adversary.attack.range} · {adversary.attack.damage}
+        <span className="font-semibold">ATK</span> {adversary.attack.modifier}{' '}
+        {adversary.attack.name} · {adversary.attack.range} ·{' '}
+        {adversary.attack.damage}
       </p>
     </div>
   );
@@ -726,7 +331,7 @@ function AdversaryAttackPanel({ adversary }: { adversary: AdversaryItem }) {
 function AdversaryExperiences({ adversary }: { adversary: AdversaryItem }) {
   if (adversary.experiences.length === 0) return null;
   return (
-    <div className="bg-card rounded-lg border p-4">
+    <div className="bg-card w-full rounded-lg border p-4">
       <div className="mb-3">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -736,7 +341,7 @@ function AdversaryExperiences({ adversary }: { adversary: AdversaryItem }) {
             </div>
           </TooltipTrigger>
           <TooltipContent sideOffset={6}>
-            Training or background bonuses that add to rolls.
+            Specialized skills and bonuses this adversary brings.
           </TooltipContent>
         </Tooltip>
       </div>
@@ -752,7 +357,7 @@ function AdversaryExperiences({ adversary }: { adversary: AdversaryItem }) {
 function AdversaryFeatures({ adversary }: { adversary: AdversaryItem }) {
   if (adversary.features.length === 0) return null;
   return (
-    <div className="bg-card rounded-lg border p-4">
+    <div className="bg-card w-full rounded-lg border p-4">
       <div className="mb-3">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -762,7 +367,7 @@ function AdversaryFeatures({ adversary }: { adversary: AdversaryItem }) {
             </div>
           </TooltipTrigger>
           <TooltipContent sideOffset={6}>
-            Special actions, reactions, or passive abilities.
+            Special abilities, traits, and behaviors.
           </TooltipContent>
         </Tooltip>
       </div>
@@ -777,152 +382,205 @@ function AdversaryFeatures({ adversary }: { adversary: AdversaryItem }) {
 
 function AdversaryDetail({ adversary }: { adversary: AdversaryItem }) {
   return (
-    <div className="space-y-6">
+    <div className="w-full space-y-5">
       <AdversaryDetailHeader adversary={adversary} />
-
-      <div className="bg-card space-y-2 rounded-lg border p-4">
-        <div className="mb-1">
-          <div className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300">
-            <Skull className="size-3" />
-            Overview
-          </div>
-        </div>
+      <div className="bg-card w-full space-y-2 rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300">
+              <Skull className="size-3" />
+              Overview
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            General description and summary.
+          </TooltipContent>
+        </Tooltip>
         <p className="text-muted-foreground text-sm">{adversary.description}</p>
       </div>
-
-      <div className="bg-card space-y-2 rounded-lg border p-4">
-        <div className="mb-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="inline-flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-blue-700 uppercase dark:text-blue-300">
-                <Compass className="size-3" />
-                Motives & Tactics
-              </div>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              Guidance for how this adversary behaves and prioritizes targets.
-            </TooltipContent>
-          </Tooltip>
-        </div>
+      <div className="bg-card w-full space-y-2 rounded-lg border p-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-blue-700 uppercase dark:text-blue-300">
+              <Compass className="size-3" />
+              Motives & Tactics
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            How this adversary behaves and what drives it.
+          </TooltipContent>
+        </Tooltip>
         <p className="text-muted-foreground text-sm">
           {adversary.motivesAndTactics}
         </p>
       </div>
-
       <AdversaryStatsGrid adversary={adversary} />
-
       <AdversaryAttackPanel adversary={adversary} />
-
       <AdversaryExperiences adversary={adversary} />
-
       <AdversaryFeatures adversary={adversary} />
     </div>
   );
 }
 
-function AdversariesReferencePage() {
-  const isMobile = useIsMobile();
-  const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [search, setSearch] = React.useState('');
-  const [tierFilter, setTierFilter] = React.useState<Adversary['tier'] | 'all'>(
-    'all'
-  );
-  const [roleFilter, setRoleFilter] = React.useState<Adversary['role'] | 'all'>(
-    'all'
-  );
-  const [sortBy, setSortBy] = React.useState<AdversarySortKey>('name');
-  const [sortDir, setSortDir] = React.useState<'asc' | 'desc'>('asc');
-  const [selectedAdversary, setSelectedAdversary] =
-    React.useState<AdversaryItem | null>(null);
+// ─── List Item ───
 
-  const handleCloseItem = React.useCallback(() => {
-    React.startTransition(() => {
-      setSelectedAdversary(null);
-    });
-  }, []);
-
-  const { data: allAdversaries, isLoading: isInitialLoading } =
-    useDeferredLoad(loadAllAdversaries);
-
-  const totalCount = allAdversaries?.length ?? 0;
-
-  const filteredAdversaries = React.useMemo(() => {
-    if (!allAdversaries) return [];
-    const filtered = filterAdversaries(
-      allAdversaries,
-      search,
-      tierFilter,
-      roleFilter
-    );
-    return sortAdversaries(filtered, sortBy, sortDir);
-  }, [allAdversaries, tierFilter, roleFilter, search, sortBy, sortDir]);
-
-  const { deferredItems: deferredAdversaries, isPending: isFiltering } =
-    useDeferredItems(filteredAdversaries);
-
-  useKeyboardNavigation({
-    items: deferredAdversaries,
-    selectedItem: selectedAdversary,
-    onSelect: setSelectedAdversary,
-    onClose: handleCloseItem,
-  });
-
-  if (isInitialLoading) {
-    return <ReferencePageSkeleton showFilters={false} />;
-  }
+function AdversaryListItem({
+  adversary,
+  isSelected,
+  onClick,
+  compareButton,
+}: {
+  adversary: AdversaryItem;
+  isSelected: boolean;
+  onClick: () => void;
+  compareButton: React.ReactNode;
+}) {
+  const tierBadge = tierColors[adversary.tier] ?? defaultBadgeColor;
+  const roleBadge = roleColors[adversary.role] ?? defaultBadgeColor;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <AdversariesHeader
-        filteredCount={filteredAdversaries.length}
-        totalCount={totalCount}
-        tierFilter={tierFilter}
-        roleFilter={roleFilter}
-        sortBy={sortBy}
-        sortDir={sortDir}
-        search={search}
-        onTierFilterChange={setTierFilter}
-        onRoleFilterChange={setRoleFilter}
-        onSortByChange={setSortBy}
-        onSortDirChange={setSortDir}
-        onSearchChange={setSearch}
-        onClearSearch={() => setSearch('')}
-      />
+    <CompactListItem
+      id={getAdversaryId(adversary)}
+      isSelected={isSelected}
+      onClick={onClick}
+      colorStripe="bg-red-500"
+      icon={<Skull className="size-4 text-red-500" />}
+      title={adversary.name}
+      subtitle={`D ${adversary.difficulty} · HP ${adversary.hp} · S ${adversary.stress} · ${adversary.attack.modifier} ${adversary.attack.name}`}
+      badges={[
+        <Badge
+          key="t"
+          variant="outline"
+          className={`shrink-0 text-[10px] ${tierBadge}`}
+        >
+          T{adversary.tier}
+        </Badge>,
+        <Badge
+          key="r"
+          variant="outline"
+          className={`shrink-0 text-[10px] ${roleBadge}`}
+        >
+          {adversary.role}
+        </Badge>,
+      ]}
+      rightContent={compareButton}
+    />
+  );
+}
 
-      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto">
-        {isFiltering && (
-          <div className="bg-background/60 absolute inset-0 z-10 flex items-start justify-center pt-20 backdrop-blur-[1px]">
-            <div className="bg-background rounded-lg border p-4 shadow-lg">
-              <div className="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-            </div>
-          </div>
-        )}
-        <div className="p-4">
-          <AdversariesGrid
-            items={deferredAdversaries}
-            isMobile={isMobile}
-            onSelect={setSelectedAdversary}
-          />
+// ─── Page Config ───
 
-          {deferredAdversaries.length === 0 && !isFiltering && (
-            <ReferenceEmptyState
-              itemType="adversaries"
-              onClearFilters={() => {
-                setSearch('');
-                setTierFilter('all');
-                setRoleFilter('all');
-              }}
-            />
-          )}
+const config: ReferencePageConfig<AdversaryItem> = {
+  routePath: '/references/adversaries',
+  routeName: 'adversaries',
+  title: 'adversaries',
+  items: ADVERSARIES,
+  getId: getAdversaryId,
+  getName: item => item.name,
+  sortOptions: [
+    {
+      key: 'name',
+      label: 'Name',
+      sort: (a, b) => a.name.localeCompare(b.name),
+    },
+    {
+      key: 'tier',
+      label: 'Tier',
+      sort: (a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier),
+    },
+    {
+      key: 'role',
+      label: 'Role',
+      sort: (a, b) => a.role.localeCompare(b.role),
+    },
+  ],
+  defaultSortKey: 'name',
+  filterConfig: {
+    generateChips: (_items, activeFilters) => {
+      const chips = [];
+      for (const tier of TIERS) {
+        chips.push({
+          id: `tier:${tier}`,
+          label: `Tier ${tier}`,
+          active: activeFilters.has(`tier:${tier}`),
+        });
+      }
+      const roles = [
+        'Bruiser',
+        'Horde',
+        'Leader',
+        'Minion',
+        'Ranged',
+        'Skulk',
+        'Social',
+        'Solo',
+        'Standard',
+        'Support',
+      ];
+      for (const role of roles) {
+        chips.push({
+          id: `role:${role}`,
+          label: role,
+          active: activeFilters.has(`role:${role}`),
+        });
+      }
+      return chips;
+    },
+    apply: (items, search, activeFilters) =>
+      filterAdversaries(items, search, activeFilters),
+  },
+  groupBy: items => {
+    const groups: Record<string, AdversaryItem[]> = {};
+    for (const item of items) {
+      const key = `Tier ${item.tier}`;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(item);
+    }
+    const order = ['Tier 1', 'Tier 2', 'Tier 3', 'Tier 4'];
+    return order
+      .map(key => ({ label: key, items: groups[key] ?? [] }))
+      .filter(g => g.items.length > 0);
+  },
+  renderListItem: ({ item, isSelected, onClick, compareButton }) => (
+    <AdversaryListItem
+      adversary={item}
+      isSelected={isSelected}
+      onClick={onClick}
+      compareButton={compareButton}
+    />
+  ),
+  renderDetail: item => <AdversaryDetail adversary={item} />,
+  detailTitle: item => item.name,
+  detailSubtitle: item => `Tier ${item.tier} · ${item.role}`,
+  getCopyText: getAdversaryCopyText,
+  getCompareItem: item => ({
+    id: getAdversaryId(item),
+    name: item.name,
+    data: item,
+  }),
+  renderComparison: (items: ComparisonItem<AdversaryItem>[]) => (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map(item => (
+        <div key={item.id} className="min-w-0">
+          <AdversaryDetail adversary={item.data} />
         </div>
-      </div>
-
-      <BackToTop scrollRef={scrollRef} />
-
-      <AdversaryDetailSheet
-        selectedAdversary={selectedAdversary}
-        onClose={handleCloseItem}
-      />
+      ))}
     </div>
+  ),
+  compareTitle: 'Compare Adversaries',
+};
+
+// ─── Main Page ───
+
+function AdversariesReferencePage() {
+  const searchParams = Route.useSearch();
+  return (
+    <ReferencePage
+      config={config}
+      initialSearchQuery={searchParams.q}
+      initialSortBy={searchParams.sort}
+      initialSortDir={searchParams.dir}
+      initialFilters={searchParams.f}
+    />
   );
 }

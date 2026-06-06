@@ -12,7 +12,7 @@ The app is built **mobile-first** with responsive design, bottom drawers, touch-
 
 - **Language**: TypeScript (strict mode)
 - **Framework**: React 19 (functional components + hooks)
-- **Build tool**: Vite 7
+- **Build tool**: Next.js 16 (dev server + production build)
 - **Router**: TanStack Router (file-based routing, code splitting)
 - **Styling**: Tailwind CSS v4 with utility-first patterns
 - **Backend / Auth**: Supabase (PostgreSQL + Row Level Security + Auth)
@@ -35,7 +35,7 @@ The app is built **mobile-first** with responsive design, bottom drawers, touch-
 | Icons                   | `lucide-react`                                                                                                                          |
 | Validation              | Zod v4                                                                                                                                  |
 | Backend                 | Supabase JS client (`@supabase/supabase-js`)                                                                                            |
-| Build / Dev             | Vite 7, `@vitejs/plugin-react-swc` (dev), `@vitejs/plugin-react` + `babel-plugin-react-compiler` (production)                           |
+| Build / Dev             | Next.js 16 with webpack (`next dev`, `next build`)                                                                                      |
 | Test Runner             | Vitest 4 with jsdom, `@testing-library/react`, `@testing-library/jest-dom`                                                              |
 | Linting                 | ESLint 9 flat config, `typescript-eslint`, plus plugins for React, hooks, accessibility, regexp, sonarjs, perfectionist, unused imports |
 | Formatting              | Prettier 3 + `prettier-plugin-tailwindcss`                                                                                              |
@@ -87,7 +87,7 @@ src/
 │   ├── schedule/         # Session scheduling routes
 │   └── ...
 ├── utils/                # Additional utilities (search, etc.)
-├── main.tsx              # Application entry point
+├── index.css             # Global styles + Tailwind imports
 ├── index.css             # Global styles + Tailwind imports
 ├── routeTree.gen.ts      # Auto-generated route tree (do not edit manually)
 └── global-error-log.ts   # Global error / unhandled rejection capture
@@ -109,29 +109,29 @@ src/
 
 All commands use **pnpm**.
 
-| Command               | Description                                                   |
-| --------------------- | ------------------------------------------------------------- |
-| `pnpm dev`            | Start Vite dev server (host exposed on LAN, port 5173)        |
-| `pnpm build`          | Type-check (`tsc -b`) then build production bundle to `dist/` |
-| `pnpm preview`        | Preview the production build locally (port 4173)              |
-| `pnpm preview:build`  | Build + preview in one command                                |
-| `pnpm type-check`     | Run TypeScript compiler in no-emit mode                       |
-| `pnpm test`           | Run Vitest tests once (`--run`)                               |
-| `pnpm test:ui`        | Run Vitest with interactive UI                                |
-| `pnpm test:coverage`  | Run tests with V8 coverage report                             |
-| `pnpm lint`           | Run ESLint across the project                                 |
-| `pnpm lint:fix`       | Auto-fix ESLint issues                                        |
-| `pnpm format`         | Format all files with Prettier                                |
-| `pnpm format:check`   | Check formatting without writing                              |
-| `pnpm routes:gen`     | Generate TanStack Router route tree manually                  |
-| `pnpm routes:watch`   | Watch mode for route generation                               |
-| `pnpm analyze:bundle` | Build with Rollup visualizer (`ANALYZE=true`)                 |
-| `pnpm analyze:deps`   | Check for circular dependencies with `madge`                  |
-| `pnpm analyze:unused` | Find unused exports with `knip`                               |
-| `pnpm analyze:size`   | Build and run `size-limit` (limit: 500 KB for JS assets)      |
-| `pnpm complexity`     | Run custom complexity report script                           |
-| `pnpm spell`          | Run `cspell` on source files                                  |
-| `pnpm depcruise`      | Run `dependency-cruiser` to detect circular deps / orphans    |
+| Command               | Description                                                |
+| --------------------- | ---------------------------------------------------------- |
+| `pnpm dev`            | Start Next.js dev server (port 5173)                       |
+| `pnpm build`          | Build production bundle to `.next/`                        |
+| `pnpm preview`        | Preview the production build locally (port 5173)           |
+| `pnpm preview:build`  | Build + preview in one command                             |
+| `pnpm type-check`     | Run TypeScript compiler in no-emit mode                    |
+| `pnpm test`           | Run Vitest tests once (`--run`)                            |
+| `pnpm test:ui`        | Run Vitest with interactive UI                             |
+| `pnpm test:coverage`  | Run tests with V8 coverage report                          |
+| `pnpm lint`           | Run ESLint across the project                              |
+| `pnpm lint:fix`       | Auto-fix ESLint issues                                     |
+| `pnpm format`         | Format all files with Prettier                             |
+| `pnpm format:check`   | Check formatting without writing                           |
+| `pnpm routes:gen`     | Generate TanStack Router route tree manually               |
+| `pnpm routes:watch`   | Watch mode for route generation                            |
+| `pnpm analyze:bundle` | Build with Rollup visualizer (`ANALYZE=true`)              |
+| `pnpm analyze:deps`   | Check for circular dependencies with `madge`               |
+| `pnpm analyze:unused` | Find unused exports with `knip`                            |
+| `pnpm analyze:size`   | Build and run `size-limit` (limit: 500 KB for JS assets)   |
+| `pnpm complexity`     | Run custom complexity report script                        |
+| `pnpm spell`          | Run `cspell` on source files                               |
+| `pnpm depcruise`      | Run `dependency-cruiser` to detect circular deps / orphans |
 
 There is also a convenience script at `scripts/check.sh` that runs type-check, format-check, lint, and tests sequentially.
 
@@ -231,7 +231,7 @@ The app uses **TanStack Router** with **file-based routing**.
 - `src/routes/__root.tsx` is the root layout (contains Navbar, Toaster, skip-to-content link, error boundaries).
 - `src/routeTree.gen.ts` is auto-generated — **do not edit it manually**.
 - After adding or renaming route files, run `pnpm routes:gen` (or keep `pnpm routes:watch` running in dev).
-- Router config in `src/main.tsx` sets:
+- Router config in `app/[[...slug]]/spa-layout.tsx` sets:
   - `defaultPreload: 'intent'`
   - `defaultPendingMs: 100`
   - `defaultPendingMinMs: 200`
@@ -275,14 +275,13 @@ These are the **only** runtime secrets. No server-side code runs in this repo.
 
 ## Deployment
 
-The project is deployed as a **static SPA** on **Vercel**.
+The project is a **Next.js app** that wraps a **TanStack Router SPA**.
 
-- **Build command**: `pnpm build`
-- **Install command**: `pnpm install --frozen-lockfile`
-- **Output directory**: `dist`
-- **SPA routing**: `vercel.json` rewrites all non-asset paths to `/index.html`.
-
-No Docker, SSR, or edge functions are used.
+- Next.js provides the dev server (`pnpm dev` → `next dev -p 5173 --webpack`) and build pipeline
+- The `app/[[...slug]]/` catch-all route renders the SPA client-side only (`ssr: false` via `next/dynamic`)
+- TanStack Router handles all client-side routing via `src/routes/`
+- **Build command**: `pnpm build` → `next build --webpack`
+- **Output directory**: `.next`
 
 ---
 
@@ -336,11 +335,12 @@ Recommended settings are checked in under `.vscode/`:
 
 ## Notes for Agents
 
-1. **Do not assume backend code exists in this repo** — the backend is Supabase. Any new tables, RLS policies, or functions should be added via SQL migration files in `supabase/migrations/`.
-2. **Keep `src/lib/` dependency-free from UI layers** — it should not import React components or route definitions. This keeps the dependency graph clean and ensures `dependency-cruiser` stays happy.
-3. **Prefer `@/` imports** over deep relative paths (`../../../`) whenever possible.
-4. **Add tests for business logic** in `tests/`; use `@testing-library/react` for component tests.
-5. **Update `routeTree.gen.ts`** by running `pnpm routes:gen` after changing files in `src/routes/`.
-6. **Run `pnpm check.sh`** (or the individual quality commands) before finishing a significant change.
-7. **Mobile-first**: when building new UI, assume a narrow viewport first. Use drawers (`vaul`) for editing flows and ensure touch targets are large.
-8. **Do not use `any` unnecessarily** — it triggers an ESLint warning. Use proper types or `unknown`.
+1. **This is a Next.js project wrapping a TanStack Router SPA** — `pnpm dev` starts Next.js on port 5173. The SPA is loaded via `app/[[...slug]]/client-wrapper.tsx` with `ssr: false`.
+2. **Do not assume backend code exists in this repo** — the backend is Supabase. Any new tables, RLS policies, or functions should be added via SQL migration files in `supabase/migrations/`.
+3. **Keep `src/lib/` dependency-free from UI layers** — it should not import React components or route definitions. This keeps the dependency graph clean and ensures `dependency-cruiser` stays happy.
+4. **Prefer `@/` imports** over deep relative paths (`../../../`) whenever possible.
+5. **Add tests for business logic** in `tests/`; use `@testing-library/react` for component tests.
+6. **Update `routeTree.gen.ts`** by running `pnpm routes:gen` after changing files in `src/routes/`.
+7. **Run `pnpm check.sh`** (or the individual quality commands) before finishing a significant change.
+8. **Mobile-first**: when building new UI, assume a narrow viewport first. Use drawers (`vaul`) for editing flows and ensure touch targets are large.
+9. **Do not use `any` unnecessarily** — it triggers an ESLint warning. Use proper types or `unknown`.

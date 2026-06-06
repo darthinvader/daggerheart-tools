@@ -1,106 +1,38 @@
-// Environments reference page with page-specific detail components
+// Environments reference page — Browser pattern
 
-import {
-  createFileRoute,
-  type ErrorComponentProps,
-} from '@tanstack/react-router';
-import {
-  ArrowDown,
-  ArrowUp,
-  Clapperboard,
-  Compass,
-  Flame,
-  Footprints,
-  Leaf,
-  type LucideIcon,
-  Puzzle,
-  Search,
-  Speech,
-  Sprout,
-  X,
-  Zap,
-} from 'lucide-react';
+import { createFileRoute } from '@tanstack/react-router';
+import { Compass, TreePine } from 'lucide-react';
 import * as React from 'react';
+import { z } from 'zod';
 
 import {
-  BackToTop,
-  DetailCloseButton,
-  KeyboardHint,
-  ReferenceEmptyState,
-  ReferencePageSkeleton,
-  ResultsCounter,
-  useDeferredItems,
-  useDeferredLoad,
-  useDeferredSheetContent,
-  useKeyboardNavigation,
-} from '@/components/references';
-import { TooltipLabel } from '@/components/shared/tooltip-label';
+  CompactListItem,
+  ReferencePage,
+  type ReferencePageConfig,
+} from '@/components/references/browser';
+import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import {
-  ResponsiveSheet,
-  ResponsiveSheetContent,
-  ResponsiveSheetHeader,
-  ResponsiveSheetTitle,
-} from '@/components/ui/responsive-sheet';
-import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { SheetContentSkeleton } from '@/components/ui/skeleton';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { TIERS } from '@/lib/constants';
 import { ENVIRONMENTS } from '@/lib/data/environments';
-import {
-  Brain,
-  DynamicIcon,
-  getIcon,
-  Sparkles,
-  Swords,
-  Target,
-  TreePine,
-} from '@/lib/icons';
-
-const EnvironmentTierIcons: Record<string, LucideIcon> = {
-  '1': Sprout,
-  '2': Leaf,
-  '3': Flame,
-  '4': Zap,
-} as const;
-
-const EnvironmentTypeIcons: Record<string, LucideIcon> = {
-  Exploration: Compass,
-  Event: Clapperboard,
-  Social: Speech,
-  Traversal: Footprints,
-  default: Puzzle,
-} as const;
 import type { Environment } from '@/lib/schemas/environments';
 import { tierColors } from '@/lib/utils/tier-colors';
 
 export const Route = createFileRoute('/references/environments')({
   component: EnvironmentsReferencePage,
-  pendingComponent: () => <ReferencePageSkeleton showFilters={false} />,
-  errorComponent: ({ error }: ErrorComponentProps) => (
-    <RouteErrorFallback error={error} />
-  ),
+  validateSearch: search =>
+    z
+      .object({
+        q: z.string().optional().catch(undefined),
+        sort: z.enum(['name', 'tier', 'type']).optional().catch(undefined),
+        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
+        f: z.string().optional().catch(undefined),
+      })
+      .parse(search),
 });
 
 type EnvironmentItem = (typeof ENVIRONMENTS)[number];
@@ -123,67 +55,19 @@ const typeColors: Record<Environment['type'], string> = {
 
 const defaultBadgeColor = 'bg-muted/50 text-foreground border-border';
 
-// Text labels for select options (can't use icons in <option> elements)
-const tierLabels: Record<Environment['tier'], string> = {
-  '1': '[T1]',
-  '2': '[T2]',
-  '3': '[T3]',
-  '4': '[T4]',
-};
-
-const typeLabels: Record<Environment['type'], string> = {
-  Exploration: '●',
-  Event: '●',
-  Social: '●',
-  Traversal: '●',
-};
-
-// Icon helper components for badges
-function TierIcon({
-  tier,
-  className = 'size-3 mr-1',
-}: {
-  tier: string;
-  className?: string;
-}) {
-  const icon = getIcon(EnvironmentTierIcons, tier);
-  return <DynamicIcon icon={icon} className={className} />;
+function formatFeature(feature: Environment['features'][number]) {
+  if (typeof feature === 'string') return feature;
+  const type = feature.type ? `${feature.type}: ` : '';
+  return `${feature.name} — ${type}${feature.description}`;
 }
 
-function TypeIcon({
-  type,
-  className = 'size-3 mr-1',
-}: {
-  type: string;
-  className?: string;
-}) {
-  const icon = getIcon(EnvironmentTypeIcons, type, 'default');
-  return <DynamicIcon icon={icon} className={className} />;
+function formatDifficulty(difficulty: Environment['difficulty']) {
+  return typeof difficulty === 'number' ? difficulty : difficulty;
 }
 
-const typeDescriptions: Record<Environment['type'], string> = {
-  Exploration: 'Discovery-focused scenes and investigation play.',
-  Event: 'High-impact moments and scene-defining turns.',
-  Social: 'Negotiation, tension, and social stakes.',
-  Traversal: 'Movement, obstacles, and hazardous paths.',
-};
-
-function getTypeDescription(type: Environment['type']) {
-  return typeDescriptions[type] ?? 'Environment type.';
+function getEnvironmentId(environment: EnvironmentItem): string {
+  return environment.name;
 }
-
-const loadAllEnvironments = () => [...ENVIRONMENTS];
-
-type EnvironmentSortKey = 'name' | 'tier' | 'type';
-
-const ENVIRONMENT_SORTERS: Record<
-  EnvironmentSortKey,
-  (a: EnvironmentItem, b: EnvironmentItem) => number
-> = {
-  name: (a, b) => a.name.localeCompare(b.name),
-  tier: (a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier),
-  type: (a, b) => a.type.localeCompare(b.type),
-};
 
 function getEnvironmentSearchText(environment: EnvironmentItem) {
   const impulses = environment.impulses.join(' ').toLowerCase();
@@ -203,529 +87,93 @@ function getEnvironmentSearchText(environment: EnvironmentItem) {
     .toLowerCase();
 }
 
-function filterEnvironments(
-  items: EnvironmentItem[],
-  search: string,
-  tierFilter: Environment['tier'] | 'all',
-  typeFilter: Environment['type'] | 'all'
-) {
-  return items.filter(environment => {
-    if (tierFilter !== 'all' && environment.tier !== tierFilter) return false;
-    if (typeFilter !== 'all' && environment.type !== typeFilter) return false;
-    if (!search) return true;
-    return getEnvironmentSearchText(environment).includes(search.toLowerCase());
-  });
-}
-
-function sortEnvironments(
-  items: EnvironmentItem[],
-  sortBy: EnvironmentSortKey,
-  sortDir: 'asc' | 'desc'
-) {
-  const sorted = [...items].sort(ENVIRONMENT_SORTERS[sortBy]);
-  return sortDir === 'asc' ? sorted : sorted.reverse();
-}
-
-type EnvironmentsHeaderProps = {
-  filteredCount: number;
-  totalCount: number;
-  tierFilter: Environment['tier'] | 'all';
-  typeFilter: Environment['type'] | 'all';
-  sortBy: EnvironmentSortKey;
-  sortDir: 'asc' | 'desc';
-  search: string;
-  onTierFilterChange: (value: Environment['tier'] | 'all') => void;
-  onTypeFilterChange: (value: Environment['type'] | 'all') => void;
-  onSortByChange: (value: EnvironmentSortKey) => void;
-  onSortDirChange: (value: 'asc' | 'desc') => void;
-  onSearchChange: (value: string) => void;
-  onClearSearch: () => void;
-};
-
-function EnvironmentsHeader({
-  filteredCount,
-  totalCount,
-  tierFilter,
-  typeFilter,
-  sortBy,
-  sortDir,
-  search,
-  onTierFilterChange,
-  onTypeFilterChange,
-  onSortByChange,
-  onSortDirChange,
-  onSearchChange,
-  onClearSearch,
-}: EnvironmentsHeaderProps) {
-  return (
-    <div className="bg-background shrink-0 border-b px-4 py-3">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-lg font-semibold">
-              <TreePine className="size-4 text-emerald-500" />
-              <span className="bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 bg-clip-text text-transparent">
-                Environments Reference
-              </span>
-            </div>
-            <ResultsCounter
-              filtered={filteredCount}
-              total={totalCount}
-              label="environments"
-            />
-          </div>
-        </div>
-
-        <div className="bg-muted/30 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
-          <div className="relative min-w-50 flex-1">
-            <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-            <Input
-              placeholder="Search environments..."
-              value={search}
-              onChange={e => onSearchChange(e.target.value)}
-              className="h-9 pr-9 pl-9"
-            />
-            {search && (
-              <button
-                onClick={onClearSearch}
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
-                aria-label="Clear search"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2">
-              <Select
-                value={tierFilter}
-                onValueChange={v =>
-                  onTierFilterChange(v as Environment['tier'] | 'all')
-                }
-              >
-                <SelectTrigger
-                  className="h-8 w-auto text-xs"
-                  aria-label="Filter by tier"
-                >
-                  <SelectValue placeholder="All tiers" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All tiers</SelectItem>
-                  {TIERS.map(tier => (
-                    <SelectItem key={tier} value={tier}>
-                      {tierLabels[tier]} Tier {tier}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select
-                value={typeFilter}
-                onValueChange={v =>
-                  onTypeFilterChange(v as Environment['type'] | 'all')
-                }
-              >
-                <SelectTrigger
-                  className="h-8 w-auto text-xs"
-                  aria-label="Filter by type"
-                >
-                  <SelectValue placeholder="All types" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All types</SelectItem>
-                  {typeOrder.map(type => (
-                    <SelectItem key={type} value={type}>
-                      {typeLabels[type]} {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="bg-border h-6 w-px" />
-
-            <div className="flex items-center gap-1">
-              <Select
-                value={sortBy}
-                onValueChange={v => onSortByChange(v as EnvironmentSortKey)}
-              >
-                <SelectTrigger
-                  className="h-8 w-auto text-xs"
-                  aria-label="Sort environments"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="name">Name</SelectItem>
-                  <SelectItem value="tier">Tier</SelectItem>
-                  <SelectItem value="type">Type</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={() =>
-                  onSortDirChange(sortDir === 'asc' ? 'desc' : 'asc')
-                }
-                aria-label={
-                  sortDir === 'asc' ? 'Sort descending' : 'Sort ascending'
-                }
-              >
-                {sortDir === 'asc' ? (
-                  <ArrowUp className="size-4" />
-                ) : (
-                  <ArrowDown className="size-4" />
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const EnvironmentsGrid = React.memo(function EnvironmentsGrid({
-  items,
-  isMobile,
-  onSelect,
-}: {
-  items: EnvironmentItem[];
-  isMobile: boolean;
-  onSelect: (environment: EnvironmentItem) => void;
-}) {
-  if (isMobile) {
-    return (
-      <div className="grid grid-cols-1 items-start gap-3">
-        {items.map(environment => (
-          <EnvironmentCard
-            key={environment.name}
-            environment={environment}
-            compact
-            onClick={() => onSelect(environment)}
-          />
-        ))}
-      </div>
-    );
-  }
-  return (
-    <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
-      {items.map(environment => (
-        <EnvironmentCard
-          key={environment.name}
-          environment={environment}
-          onClick={() => onSelect(environment)}
-        />
-      ))}
-    </div>
-  );
-});
-
-function EnvironmentDetailSheet({
-  selectedEnvironment,
-  onClose,
-}: {
-  selectedEnvironment: EnvironmentItem | null;
-  onClose: () => void;
-}) {
-  const shouldRenderContent = useDeferredSheetContent(
-    selectedEnvironment !== null
-  );
-
-  return (
-    <ResponsiveSheet
-      open={selectedEnvironment !== null}
-      onOpenChange={open => !open && onClose()}
-    >
-      <ResponsiveSheetContent
-        side="right"
-        className="flex w-full flex-col p-0 sm:max-w-lg"
-        hideCloseButton
-      >
-        {selectedEnvironment && (
-          <>
-            <ResponsiveSheetHeader className="bg-background shrink-0 border-b p-4">
-              <ResponsiveSheetTitle className="flex items-center justify-between gap-2">
-                <span className="truncate">{selectedEnvironment.name}</span>
-                <div className="flex shrink-0 items-center gap-2">
-                  <KeyboardHint />
-                  <DetailCloseButton onClose={onClose} />
-                </div>
-              </ResponsiveSheetTitle>
-            </ResponsiveSheetHeader>
-            <div className="scroll-container-optimized min-h-0 flex-1 overflow-y-auto p-4">
-              {shouldRenderContent ? (
-                <EnvironmentDetail environment={selectedEnvironment} />
-              ) : (
-                <SheetContentSkeleton />
-              )}
-            </div>
-          </>
-        )}
-      </ResponsiveSheetContent>
-    </ResponsiveSheet>
-  );
-}
-
-function formatDifficulty(difficulty: Environment['difficulty']) {
-  return typeof difficulty === 'number' ? difficulty : difficulty;
-}
-
-function formatFeature(feature: Environment['features'][number]) {
-  if (typeof feature === 'string') return feature;
-  const type = feature.type ? `${feature.type}: ` : '';
-  return `${feature.name} — ${type}${feature.description}`;
-}
-
-// Memoized card component for performance
-const EnvironmentCard = React.memo(function EnvironmentCard({
-  environment,
-  compact = false,
-  onClick,
-}: {
-  environment: EnvironmentItem;
-  compact?: boolean;
-  onClick: () => void;
-}) {
-  const tierBadge = tierColors[environment.tier] ?? defaultBadgeColor;
-  const typeBadge = typeColors[environment.type] ?? defaultBadgeColor;
-
-  return (
-    <Card
-      className="reference-card card-grid-item hover:border-primary/50 group cursor-pointer overflow-hidden transition-all hover:shadow-xl"
-      onClick={onClick}
-    >
-      <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500" />
-      <CardHeader className={compact ? 'px-3 py-2 pb-1' : 'px-3 py-2 pb-2'}>
-        <div className="flex flex-wrap items-center gap-2">
-          <CardTitle className={compact ? 'text-base' : 'text-xl'}>
-            <TreePine className="mr-2 inline-block size-4" />
-            {environment.name}
-          </CardTitle>
-          <Badge variant="outline" className={`text-xs ${tierBadge}`}>
-            <TierIcon tier={environment.tier} /> Tier {environment.tier}
-          </Badge>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge variant="outline" className={`text-xs ${typeBadge}`}>
-                <TypeIcon type={environment.type} /> {environment.type}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              {getTypeDescription(environment.type)}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      </CardHeader>
-      <CardContent
-        className={
-          compact ? 'space-y-2 px-3 py-1.5 pt-0' : 'space-y-2 px-3 py-2'
-        }
-      >
-        <div className="bg-card space-y-2 rounded-lg border p-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-                <TreePine className="size-3" />
-                Overview
-              </div>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              Quick summary of the environment.
-            </TooltipContent>
-          </Tooltip>
-          <CardDescription className={compact ? 'text-xs' : 'text-sm'}>
-            {environment.description}
-          </CardDescription>
-        </div>
-
-        <div className="bg-muted/40 text-muted-foreground grid grid-cols-2 gap-2 rounded-lg border p-2 text-xs">
-          <div className="col-span-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-sky-700 uppercase dark:text-sky-300">
-                  <Target className="size-3" />
-                  Scene Stats
-                </div>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                Core scene difficulty and counts.
-              </TooltipContent>
-            </Tooltip>
-          </div>
-          <div>
-            <TooltipLabel
-              label="Difficulty"
-              labelIcon={Target}
-              tooltip="Target number to meet or beat in this environment."
-              className="font-semibold"
-            />{' '}
-            {formatDifficulty(environment.difficulty)}
-          </div>
-          <div>
-            <TooltipLabel
-              label="Impulses"
-              labelIcon={Brain}
-              tooltip="Narrative goals or behaviors the environment pushes toward."
-              className="font-semibold"
-            />{' '}
-            {environment.impulses.length}
-          </div>
-          <div>
-            <TooltipLabel
-              label="Features"
-              labelIcon={Sparkles}
-              tooltip="Actions, reactions, or passive effects for the scene."
-              className="font-semibold"
-            />{' '}
-            {environment.features.length}
-          </div>
-        </div>
-
-        {environment.impulses.length > 0 && (
-          <div className="bg-card space-y-2 rounded-lg border p-2 text-xs">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-                  <Brain className="size-3" />
-                  Impulses
-                </div>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                Narrative goals or behaviors this environment drives.
-              </TooltipContent>
-            </Tooltip>
-            <ul className="text-muted-foreground list-disc space-y-1 pl-4">
-              {environment.impulses
-                .slice(0, compact ? 2 : 3)
-                .map((impulse, idx) => (
-                  <li key={idx}>{impulse}</li>
-                ))}
-            </ul>
-          </div>
-        )}
-
-        {environment.features.length > 0 && (
-          <div className="bg-card space-y-2 rounded-lg border p-2 text-xs">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
-                  <Sparkles className="size-3" />
-                  Features
-                </div>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                Actions, reactions, or passive effects for the scene.
-              </TooltipContent>
-            </Tooltip>
-            <ul className="text-muted-foreground list-disc space-y-1 pl-4">
-              {environment.features
-                .slice(0, compact ? 2 : 3)
-                .map((feature, idx) => (
-                  <li key={idx}>{formatFeature(feature)}</li>
-                ))}
-            </ul>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
-});
+// ─── Detail ───
 
 function EnvironmentDetail({ environment }: { environment: EnvironmentItem }) {
   return (
     <div className="space-y-6">
-      <div className="-mx-4 -mt-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 p-6">
-        <div className="rounded-xl bg-black/30 p-4">
+      <div className="mb-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 p-5">
+        <div className="rounded-lg bg-black/30 p-4">
           <h2 className="text-2xl font-semibold text-white drop-shadow">
-            <TreePine className="mr-2 inline-block size-7" />
+            <TreePine className="mr-2 inline-block size-6" />
             {environment.name}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <Badge className="border-slate-900/40 bg-slate-900/80 text-white">
-              <TierIcon tier={environment.tier} className="mr-1 size-4" /> Tier{' '}
-              {environment.tier}
+              Tier {environment.tier}
             </Badge>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge className="border-slate-900/40 bg-slate-900/80 text-white">
-                  <TypeIcon type={environment.type} className="mr-1 size-4" />{' '}
-                  {environment.type}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                {getTypeDescription(environment.type)}
-              </TooltipContent>
-            </Tooltip>
+            <Badge className={`border-slate-900/40 bg-slate-900/80 text-white`}>
+              {environment.type}
+            </Badge>
           </div>
         </div>
       </div>
 
       <div className="bg-card space-y-2 rounded-lg border p-4">
-        <div className="mb-1">
-          <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-            <TreePine className="size-3" />
-            Overview
-          </div>
-        </div>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300">
+              Overview
+            </div>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={6}>
+            General scene description and summary.
+          </TooltipContent>
+        </Tooltip>
         <p className="text-muted-foreground text-sm">
           {environment.description}
         </p>
       </div>
 
-      <div className="bg-card space-y-2 rounded-lg border p-4">
-        <div className="mb-1">
+      <div className="bg-card grid grid-cols-2 gap-4 rounded-lg border p-4 text-sm">
+        <div className="col-span-2">
           <Tooltip>
             <TooltipTrigger asChild>
-              <div className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-sky-700 uppercase dark:text-sky-300">
-                <Target className="size-3" />
+              <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
+                <Compass className="size-3" />
                 Scene Stats
               </div>
             </TooltipTrigger>
             <TooltipContent sideOffset={6}>
-              Key scene difficulty and type.
+              Difficulty, impulse count, and potential adversaries.
             </TooltipContent>
           </Tooltip>
         </div>
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <TooltipLabel
-              label="Difficulty"
-              labelIcon={Target}
-              tooltip="Target number to meet or beat in this environment."
-              className="font-semibold"
-            />{' '}
-            {formatDifficulty(environment.difficulty)}
-          </div>
-          <div>
-            <TooltipLabel
-              label="Type"
-              labelIcon={Compass}
-              tooltip="Scene style this environment supports most naturally."
-              className="font-semibold"
-            />{' '}
-            {environment.type}
-          </div>
+        <div>
+          <span className="font-semibold">Difficulty</span>{' '}
+          {formatDifficulty(environment.difficulty)}
         </div>
+        <div>
+          <span className="font-semibold">Impulses</span>{' '}
+          {environment.impulses.length}
+        </div>
+        {environment.potentialAdversaries.length > 0 && (
+          <div className="col-span-2">
+            <span className="font-semibold">Potential Adversaries</span>
+            <div className="mt-1 flex flex-wrap gap-1">
+              {environment.potentialAdversaries.map((a, i) => (
+                <Badge key={i} variant="outline" className="text-xs">
+                  {a}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {environment.impulses.length > 0 && (
-        <div className="bg-card space-y-2 rounded-lg border p-4">
-          <div className="mb-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-                  <Brain className="size-3" />
-                  Impulses
-                </div>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                Narrative goals or behaviors the environment pushes toward.
-              </TooltipContent>
-            </Tooltip>
-          </div>
-          <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-violet-700 uppercase dark:text-violet-300">
+                Impulses
+              </div>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={6}>
+              Scene-driving impulses and behaviors.
+            </TooltipContent>
+          </Tooltip>
+          <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
             {environment.impulses.map((impulse, idx) => (
               <li key={idx}>{impulse}</li>
             ))}
@@ -733,44 +181,18 @@ function EnvironmentDetail({ environment }: { environment: EnvironmentItem }) {
         </div>
       )}
 
-      {environment.potentialAdversaries.length > 0 && (
-        <div className="bg-card space-y-2 rounded-lg border p-4">
-          <div className="mb-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300">
-                  <Swords className="size-3" />
-                  Potential Adversaries
-                </div>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                Common adversaries that appear in this environment.
-              </TooltipContent>
-            </Tooltip>
-          </div>
-          <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
-            {environment.potentialAdversaries.map((entry, idx) => (
-              <li key={idx}>{entry}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {environment.features.length > 0 && (
-        <div className="bg-card space-y-2 rounded-lg border p-4">
-          <div className="mb-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
-                  <Sparkles className="size-3" />
-                  Features
-                </div>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6}>
-                Actions, reactions, or passive effects for the scene.
-              </TooltipContent>
-            </Tooltip>
-          </div>
+        <div className="bg-card rounded-lg border p-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
+                Features
+              </div>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={6}>
+              Special mechanics and scene features.
+            </TooltipContent>
+          </Tooltip>
           <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
             {environment.features.map((feature, idx) => (
               <li key={idx}>{formatFeature(feature)}</li>
@@ -782,109 +204,208 @@ function EnvironmentDetail({ environment }: { environment: EnvironmentItem }) {
   );
 }
 
-function EnvironmentsReferencePage() {
-  const isMobile = useIsMobile();
-  const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [search, setSearch] = React.useState('');
-  const [tierFilter, setTierFilter] = React.useState<
-    Environment['tier'] | 'all'
-  >('all');
-  const [typeFilter, setTypeFilter] = React.useState<
-    Environment['type'] | 'all'
-  >('all');
-  const [sortBy, setSortBy] = React.useState<EnvironmentSortKey>('name');
-  const [sortDir, setSortDir] = React.useState<'asc' | 'desc'>('asc');
-  const [selectedEnvironment, setSelectedEnvironment] =
-    React.useState<EnvironmentItem | null>(null);
+// ─── Copy text generator ───
 
-  const handleCloseItem = React.useCallback(() => {
-    React.startTransition(() => {
-      setSelectedEnvironment(null);
-    });
-  }, []);
-
-  const { data: allEnvironments, isLoading: isInitialLoading } =
-    useDeferredLoad(loadAllEnvironments);
-
-  const totalCount = allEnvironments?.length ?? 0;
-
-  const filteredEnvironments = React.useMemo(() => {
-    if (!allEnvironments) return [];
-    const filtered = filterEnvironments(
-      allEnvironments,
-      search,
-      tierFilter,
-      typeFilter
-    );
-    return sortEnvironments(filtered, sortBy, sortDir);
-  }, [allEnvironments, tierFilter, typeFilter, search, sortBy, sortDir]);
-
-  const { deferredItems: deferredEnvironments, isPending: isFiltering } =
-    useDeferredItems(filteredEnvironments);
-
-  useKeyboardNavigation({
-    items: deferredEnvironments,
-    selectedItem: selectedEnvironment,
-    onSelect: setSelectedEnvironment,
-    onClose: handleCloseItem,
-  });
-
-  if (isInitialLoading) {
-    return <ReferencePageSkeleton showFilters={false} />;
+function getEnvironmentCopyText(environment: EnvironmentItem): string {
+  const lines: string[] = [];
+  lines.push(environment.name);
+  lines.push(
+    `Tier ${environment.tier} · ${environment.type} · Difficulty ${formatDifficulty(environment.difficulty)}`
+  );
+  lines.push('');
+  lines.push(environment.description);
+  if (environment.impulses.length > 0) {
+    lines.push('');
+    lines.push('Impulses:');
+    lines.push(...environment.impulses.map(i => `• ${i}`));
   }
+  if (environment.features.length > 0) {
+    lines.push('');
+    lines.push('Features:');
+    lines.push(...environment.features.map(f => `• ${formatFeature(f)}`));
+  }
+  if (environment.potentialAdversaries.length > 0) {
+    lines.push('');
+    lines.push(
+      `Potential Adversaries: ${environment.potentialAdversaries.join(', ')}`
+    );
+  }
+  return lines.join('\n');
+}
+
+// ─── List Item ───
+
+function EnvironmentListItem({
+  item,
+  isSelected,
+  onClick,
+  compareButton,
+}: {
+  item: EnvironmentItem;
+  isSelected: boolean;
+  onClick: () => void;
+  compareButton: React.ReactNode;
+}) {
+  const tierBadge = tierColors[item.tier] ?? defaultBadgeColor;
+  const typeBadge = typeColors[item.type] ?? defaultBadgeColor;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <EnvironmentsHeader
-        filteredCount={filteredEnvironments.length}
-        totalCount={totalCount}
-        tierFilter={tierFilter}
-        typeFilter={typeFilter}
-        sortBy={sortBy}
-        sortDir={sortDir}
-        search={search}
-        onTierFilterChange={setTierFilter}
-        onTypeFilterChange={setTypeFilter}
-        onSortByChange={setSortBy}
-        onSortDirChange={setSortDir}
-        onSearchChange={setSearch}
-        onClearSearch={() => setSearch('')}
-      />
+    <CompactListItem
+      id={getEnvironmentId(item)}
+      isSelected={isSelected}
+      onClick={onClick}
+      colorStripe="bg-emerald-500"
+      icon={<TreePine className="size-4 text-emerald-500" />}
+      title={item.name}
+      subtitle={`Difficulty ${formatDifficulty(item.difficulty)} · ${item.impulses.length} impulses`}
+      badges={[
+        <Badge
+          key="t"
+          variant="outline"
+          className={`shrink-0 text-[10px] ${tierBadge}`}
+        >
+          T{item.tier}
+        </Badge>,
+        <Badge
+          key="type"
+          variant="outline"
+          className={`shrink-0 text-[10px] ${typeBadge}`}
+        >
+          {item.type}
+        </Badge>,
+      ]}
+      rightContent={compareButton}
+    />
+  );
+}
 
-      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto">
-        {isFiltering && (
-          <div className="bg-background/60 absolute inset-0 z-10 flex items-start justify-center pt-20 backdrop-blur-[1px]">
-            <div className="bg-background rounded-lg border p-4 shadow-lg">
-              <div className="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-            </div>
-          </div>
-        )}
-        <div className="p-4">
-          <EnvironmentsGrid
-            items={deferredEnvironments}
-            isMobile={isMobile}
-            onSelect={setSelectedEnvironment}
-          />
+// ─── Filtering & Sorting ───
 
-          {deferredEnvironments.length === 0 && !isFiltering && (
-            <ReferenceEmptyState
-              itemType="environments"
-              onClearFilters={() => {
-                setSearch('');
-                setTierFilter('all');
-                setTypeFilter('all');
-              }}
-            />
-          )}
+function filterEnvironments(
+  items: EnvironmentItem[],
+  search: string,
+  activeFilters: Set<string>
+) {
+  const activeTiers = new Set<string>();
+  const activeTypes = new Set<string>();
+  for (const id of activeFilters) {
+    const [type, value] = id.split(':');
+    if (type === 'tier') activeTiers.add(value);
+    if (type === 'type') activeTypes.add(value);
+  }
+
+  return items.filter(environment => {
+    if (activeTiers.size > 0 && !activeTiers.has(environment.tier))
+      return false;
+    if (activeTypes.size > 0 && !activeTypes.has(environment.type))
+      return false;
+    if (!search) return true;
+    return getEnvironmentSearchText(environment).includes(search.toLowerCase());
+  });
+}
+
+function groupEnvironments(items: EnvironmentItem[]) {
+  const groups: Record<string, EnvironmentItem[]> = {};
+  for (const item of items) {
+    const key = item.type;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(item);
+  }
+  return typeOrder
+    .map(key => ({ label: key, items: groups[key] ?? [] }))
+    .filter(g => g.items.length > 0);
+}
+
+// ─── Page Config ───
+
+const config: ReferencePageConfig<EnvironmentItem> = {
+  routePath: '/references/environments',
+  routeName: 'environments',
+  title: 'environments',
+  items: [...ENVIRONMENTS],
+  getId: getEnvironmentId,
+  getName: getEnvironmentId,
+  sortOptions: [
+    {
+      key: 'name',
+      label: 'Name',
+      sort: (a, b) => a.name.localeCompare(b.name),
+    },
+    {
+      key: 'tier',
+      label: 'Tier',
+      sort: (a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier),
+    },
+    {
+      key: 'type',
+      label: 'Type',
+      sort: (a, b) => a.type.localeCompare(b.type),
+    },
+  ],
+  defaultSortKey: 'name',
+  filterConfig: {
+    generateChips: (_items, activeFilters) => {
+      const chips = [];
+      for (const tier of TIERS) {
+        chips.push({
+          id: `tier:${tier}`,
+          label: `Tier ${tier}`,
+          active: activeFilters.has(`tier:${tier}`),
+        });
+      }
+      for (const type of typeOrder) {
+        chips.push({
+          id: `type:${type}`,
+          label: type,
+          active: activeFilters.has(`type:${type}`),
+        });
+      }
+      return chips;
+    },
+    apply: (items, search, activeFilters) =>
+      filterEnvironments(items, search, activeFilters),
+  },
+  groupBy: groupEnvironments,
+  renderListItem: ({ item, isSelected, onClick, compareButton }) => (
+    <EnvironmentListItem
+      item={item}
+      isSelected={isSelected}
+      onClick={onClick}
+      compareButton={compareButton}
+    />
+  ),
+  renderDetail: item => <EnvironmentDetail environment={item} />,
+  detailTitle: item => item.name,
+  detailSubtitle: item => `Tier ${item.tier} · ${item.type}`,
+  getCopyText: getEnvironmentCopyText,
+  getCompareItem: item => ({
+    id: getEnvironmentId(item),
+    name: item.name,
+    data: item,
+  }),
+  renderComparison: (items: ComparisonItem<EnvironmentItem>[]) => (
+    <div className="grid gap-6 md:grid-cols-2">
+      {items.map(ci => (
+        <div key={ci.id} className="space-y-6">
+          <EnvironmentDetail environment={ci.data} />
         </div>
-      </div>
-
-      <BackToTop scrollRef={scrollRef} />
-
-      <EnvironmentDetailSheet
-        selectedEnvironment={selectedEnvironment}
-        onClose={handleCloseItem}
-      />
+      ))}
     </div>
+  ),
+  compareTitle: 'Compare Environments',
+};
+
+// ─── Main Page ───
+
+function EnvironmentsReferencePage() {
+  const searchParams = Route.useSearch();
+  return (
+    <ReferencePage
+      config={config}
+      initialSearchQuery={searchParams.q}
+      initialSortBy={searchParams.sort}
+      initialSortDir={searchParams.dir}
+      initialFilters={searchParams.f}
+    />
   );
 }

@@ -1,4 +1,4 @@
-// Vitest setup file — required by vite.config.ts
+// Vitest setup file — required by vitest.config.ts
 // Add global test setup here (e.g. custom matchers, mocks)
 
 // jsdom does not implement matchMedia — provide a minimal stub so hooks that

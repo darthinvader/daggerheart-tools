@@ -109,12 +109,13 @@ export function CompareToggleButton({
   } = useCompare();
   const inCompare = isInCompare(item.id);
   const isFull = compareItems.length >= maxItems && !inCompare;
+  const isIconOnly = size === 'icon';
 
   return (
     <Button
       variant={inCompare ? 'default' : 'outline'}
       size={size}
-      className={cn('h-7 gap-1 text-xs', className)}
+      className={cn(isIconOnly ? 'size-7' : 'h-7 gap-1 text-xs', className)}
       onClick={e => {
         e.stopPropagation();
         if (inCompare) {
@@ -137,12 +138,12 @@ export function CompareToggleButton({
       {inCompare ? (
         <>
           <Minus className="size-3" />
-          <span className="hidden sm:inline">Remove</span>
+          {!isIconOnly && <span className="hidden sm:inline">Remove</span>}
         </>
       ) : (
         <>
           <Plus className="size-3" />
-          <span className="hidden sm:inline">Compare</span>
+          {!isIconOnly && <span className="hidden sm:inline">Compare</span>}
         </>
       )}
     </Button>

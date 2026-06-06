@@ -3,6 +3,7 @@ import { LogIn, Menu } from 'lucide-react';
 import * as React from 'react';
 
 import { UserMenu } from '@/components/auth';
+import { LogoIcon } from '@/components/logo';
 import { useAuth } from '@/components/providers';
 import { AccentThemeSelector } from '@/components/ui/accent-theme-selector';
 import { Button } from '@/components/ui/button';
@@ -91,10 +92,11 @@ function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
       <nav className="container mx-auto flex h-14 items-center px-4">
         <Link
           to="/"
-          className="text-primary mr-6 flex items-center font-bold"
+          className="text-primary mr-6 flex items-center gap-2 font-bold"
           aria-label="Home"
         >
-          {brandName}
+          <LogoIcon size={28} />
+          <span className="hidden sm:inline">{brandName}</span>
         </Link>
 
         <NavigationMenu viewport={false}>
@@ -205,15 +207,16 @@ function MobileNavbar({ links, brandShortName }: NavbarInternalProps) {
       <nav className="flex h-14 items-center justify-between px-4">
         <Link
           to="/"
-          className="text-primary flex items-center font-bold"
+          className="text-primary flex items-center gap-1.5 font-bold"
           aria-label="Home"
         >
-          {brandShortName}
+          <LogoIcon size={24} />
+          <span>{brandShortName}</span>
         </Link>
 
         <div className="mr-2 ml-auto flex items-center gap-2">
           <AccentThemeSelector />
-          <MeasurementToggle />
+          <MeasurementToggle className="hidden md:flex" />
           <ThemeToggle />
           <AuthNavItems />
         </div>

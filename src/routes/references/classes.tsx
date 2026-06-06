@@ -1,55 +1,23 @@
-// Classes reference page with page-specific detail components
+// Classes reference page — Browser pattern
+// Homogenous design: list panel + detail panel, matching all other references.
 
 import { createFileRoute } from '@tanstack/react-router';
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronRight,
-  type LucideIcon,
-  Search,
-  X,
-} from 'lucide-react';
+import { ChevronDown, Shield } from 'lucide-react';
 import * as React from 'react';
+import { z } from 'zod';
 
 import {
-  BackToTop,
-  DetailCloseButton,
-  KeyboardHint,
-  ReferenceEmptyState,
-  ReferencePageSkeleton,
-  ResultsCounter,
-  useDeferredItems,
-  useDeferredLoad,
-  useKeyboardNavigation,
-} from '@/components/references';
+  CompactListItem,
+  ReferencePage,
+  type ReferencePageConfig,
+} from '@/components/references/browser';
+import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
-import { Input } from '@/components/ui/input';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useIsMobile } from '@/hooks/use-mobile';
 import {
   ALL_CLASSES,
   type GameClass,
@@ -60,7 +28,6 @@ import {
   HelpCircle,
   Layers,
   Link2,
-  Shield,
   Sparkles,
   Star,
   Target,
@@ -69,6 +36,14 @@ import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/references/classes')({
   component: ClassesReferencePage,
+  validateSearch: search =>
+    z
+      .object({
+        q: z.string().optional().catch(undefined),
+        sort: z.enum(['name', 'domain']).optional().catch(undefined),
+        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
+      })
+      .parse(search),
 });
 
 // Domain color mappings
@@ -113,17 +88,12 @@ const featureTypeColors: Record<string, string> = {
     'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
 };
 
-const featureBorderColors: Record<string, string> = {
-  foundation: '#10b981',
-  specialization: '#3b82f6',
-  mastery: '#8b5cf6',
-  active: '#f59e0b',
-};
+// ─── Helpers ───
 
 type SectionLabelProps = {
   label: string;
   tooltip: string;
-  icon: LucideIcon;
+  icon: React.ComponentType<{ className?: string }>;
   className?: string;
 };
 
@@ -151,93 +121,7 @@ function SectionLabel({
   );
 }
 
-interface ClassOutlineProps {
-  classes: readonly GameClass[];
-  selectedClass: string | null;
-  onSelectClass: (name: string) => void;
-  search: string;
-  onSearchChange: (search: string) => void;
-}
-
-function ClassOutline({
-  classes,
-  selectedClass,
-  onSelectClass,
-  search,
-  onSearchChange,
-}: ClassOutlineProps) {
-  return (
-    <div className="flex h-full flex-col">
-      {/* Search */}
-      <div className="shrink-0 border-b p-4">
-        <div className="relative">
-          <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-          <Input
-            placeholder="Search classes..."
-            value={search}
-            onChange={e => onSearchChange(e.target.value)}
-            className="pr-9 pl-9"
-          />
-          {search && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
-              aria-label="Clear search"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Results count */}
-      <div className="text-muted-foreground shrink-0 border-b px-4 py-2 text-sm">
-        {classes.length} of {ALL_CLASSES.length} classes
-      </div>
-
-      {/* Class list - scrollable */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="space-y-1 p-2">
-          {classes.map(gameClass => {
-            const isSelected = selectedClass === gameClass.name;
-            return (
-              <button
-                key={gameClass.name}
-                onClick={() => onSelectClass(gameClass.name)}
-                className={cn(
-                  'w-full rounded-md px-3 py-2 text-left text-sm transition-colors',
-                  isSelected
-                    ? 'bg-primary text-primary-foreground'
-                    : 'hover:bg-muted'
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">{gameClass.name}</span>
-                  <ChevronRight className="size-4 opacity-50" />
-                </div>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {gameClass.domains.slice(0, 2).map(domain => (
-                    <span
-                      key={domain}
-                      className={cn(
-                        'rounded px-1.5 py-0.5 text-xs',
-                        isSelected
-                          ? 'bg-primary-foreground/20 text-primary-foreground'
-                          : domainColors[domain]
-                      )}
-                    >
-                      {domain}
-                    </span>
-                  ))}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
+// ─── Subclass Card ───
 
 function SubclassCard({ subclass }: { subclass: GameSubclass }) {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -245,90 +129,76 @@ function SubclassCard({ subclass }: { subclass: GameSubclass }) {
     'spellcastTrait' in subclass ? subclass.spellcastTrait : null;
 
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <Card
-        className={cn(
-          'transition-all hover:shadow-md',
-          isOpen && 'ring-primary/20 ring-2'
-        )}
+    <div className="bg-muted/30 rounded-lg border">
+      <button
+        type="button"
+        onClick={() => setIsOpen(o => !o)}
+        className="hover:bg-muted/50 flex w-full items-center justify-between gap-3 p-3 text-left transition-colors"
       >
-        <CollapsibleTrigger className="w-full text-left">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  {subclass.name}
-                  <ChevronDown
-                    className={cn(
-                      'size-4 transition-transform',
-                      isOpen && 'rotate-180'
-                    )}
-                  />
-                </CardTitle>
-                <CardDescription className="mt-1">
-                  {subclass.description}
-                </CardDescription>
-              </div>
-              {spellcastTrait && (
-                <Badge variant="outline" className="shrink-0">
-                  {spellcastTrait}
-                </Badge>
-              )}
-            </div>
-          </CardHeader>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <CardContent className="pt-2">
-            <div className="space-y-3">
-              {subclass.features.map((feature, idx) => (
-                <div
-                  key={idx}
-                  className="bg-muted/50 rounded-lg border-l-4 p-3"
-                  style={{
-                    borderLeftColor:
-                      featureBorderColors[feature.type] ??
-                      featureBorderColors.active,
-                  }}
-                >
-                  <div className="mb-1 flex items-start justify-between gap-2">
-                    <span className="font-semibold">{feature.name}</span>
-                    <div className="flex shrink-0 gap-1.5">
-                      <Badge
-                        variant="outline"
-                        className={
-                          featureTypeColors[feature.type] ??
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold">{subclass.name}</span>
+            {spellcastTrait && (
+              <Badge variant="outline" className="text-[10px]">
+                {spellcastTrait}
+              </Badge>
+            )}
+          </div>
+          <p className="text-muted-foreground mt-0.5 text-xs">
+            {subclass.description}
+          </p>
+        </div>
+        <ChevronDown
+          className={cn(
+            'text-muted-foreground size-4 shrink-0 transition-transform',
+            isOpen && 'rotate-180'
+          )}
+        />
+      </button>
+      {isOpen && (
+        <div className="border-t p-3">
+          <div className="space-y-2">
+            {subclass.features.map((feature, idx) => (
+              <div key={idx} className="bg-muted/50 rounded-lg p-3">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className="font-medium">{feature.name}</span>
+                  <div className="flex shrink-0 gap-1">
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        'text-[10px]',
+                        featureTypeColors[feature.type] ??
                           featureTypeColors.active
-                        }
-                      >
-                        {feature.type}
-                      </Badge>
-                      <Badge variant="outline">Lvl {feature.level}</Badge>
-                    </div>
+                      )}
+                    >
+                      {feature.type}
+                    </Badge>
+                    <Badge variant="outline" className="text-[10px]">
+                      Lvl {feature.level}
+                    </Badge>
                   </div>
-                  <p className="text-muted-foreground text-sm">
-                    {feature.description}
-                  </p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </CollapsibleContent>
-      </Card>
-    </Collapsible>
+                <p className="text-muted-foreground text-sm">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-interface ClassSectionProps {
-  gameClass: GameClass;
-}
+// ─── Detail Sections ───
 
-function ClassDetailHeader({ gameClass }: ClassSectionProps) {
+function ClassDetailHeader({ gameClass }: { gameClass: GameClass }) {
   const gradient =
     classGradients[gameClass.name] ?? 'from-gray-500 to-slate-600';
 
   return (
-    <div className={`-mx-4 -mt-4 bg-gradient-to-r p-6 ${gradient}`}>
-      <div className="rounded-xl bg-black/30 p-4">
+    <div className={`rounded-xl bg-gradient-to-r p-5 ${gradient}`}>
+      <div className="rounded-lg bg-black/30 p-4">
         <h2 className="text-2xl font-semibold text-white drop-shadow">
           <Shield className="mr-2 inline-block size-6" />
           {gameClass.name}
@@ -349,7 +219,7 @@ function ClassDetailHeader({ gameClass }: ClassSectionProps) {
   );
 }
 
-function ClassDetailBaseStats({ gameClass }: ClassSectionProps) {
+function ClassDetailBaseStats({ gameClass }: { gameClass: GameClass }) {
   return (
     <div className="bg-card rounded-lg border p-4">
       <div className="mb-3">
@@ -392,7 +262,7 @@ function ClassDetailBaseStats({ gameClass }: ClassSectionProps) {
   );
 }
 
-function ClassDetailHopeFeature({ gameClass }: ClassSectionProps) {
+function ClassDetailHopeFeature({ gameClass }: { gameClass: GameClass }) {
   return (
     <div className="bg-card rounded-lg border p-4">
       <div className="mb-3">
@@ -420,7 +290,7 @@ function ClassDetailHopeFeature({ gameClass }: ClassSectionProps) {
   );
 }
 
-function ClassDetailFeatures({ gameClass }: ClassSectionProps) {
+function ClassDetailFeatures({ gameClass }: { gameClass: GameClass }) {
   return (
     <div className="bg-card rounded-lg border p-4">
       <div className="mb-3">
@@ -450,7 +320,7 @@ function ClassDetailFeatures({ gameClass }: ClassSectionProps) {
   );
 }
 
-function ClassDetailItems({ gameClass }: ClassSectionProps) {
+function ClassDetailItems({ gameClass }: { gameClass: GameClass }) {
   return (
     <div className="bg-card rounded-lg border p-4">
       <div className="mb-3">
@@ -470,7 +340,7 @@ function ClassDetailItems({ gameClass }: ClassSectionProps) {
   );
 }
 
-function ClassDetailSubclasses({ gameClass }: ClassSectionProps) {
+function ClassDetailSubclasses({ gameClass }: { gameClass: GameClass }) {
   return (
     <div className="bg-card rounded-lg border p-4">
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -491,7 +361,11 @@ function ClassDetailSubclasses({ gameClass }: ClassSectionProps) {
   );
 }
 
-function ClassDetailBackgroundQuestions({ gameClass }: ClassSectionProps) {
+function ClassDetailBackgroundQuestions({
+  gameClass,
+}: {
+  gameClass: GameClass;
+}) {
   return (
     <div className="bg-card rounded-lg border p-4">
       <div className="mb-3">
@@ -511,7 +385,7 @@ function ClassDetailBackgroundQuestions({ gameClass }: ClassSectionProps) {
   );
 }
 
-function ClassDetailConnections({ gameClass }: ClassSectionProps) {
+function ClassDetailConnections({ gameClass }: { gameClass: GameClass }) {
   return (
     <div className="bg-card rounded-lg border p-4">
       <div className="mb-3">
@@ -546,13 +420,12 @@ function ClassDetail({ gameClass }: { gameClass: GameClass }) {
   );
 }
 
-// Stable loader function for useDeferredLoad
-const loadAllClasses = () => [...ALL_CLASSES];
+// ─── Filter / Sort ───
 
-function filterClasses(allClasses: readonly GameClass[], search: string) {
-  if (!search) return [...allClasses];
+function filterClasses(items: GameClass[], search: string): GameClass[] {
+  if (!search) return items;
   const searchLower = search.toLowerCase();
-  return [...allClasses].filter(
+  return items.filter(
     gameClass =>
       gameClass.name.toLowerCase().includes(searchLower) ||
       gameClass.description.toLowerCase().includes(searchLower) ||
@@ -565,330 +438,88 @@ function filterClasses(allClasses: readonly GameClass[], search: string) {
   );
 }
 
-function ClassCard({
-  gameClass,
-  onSelect,
-}: {
-  gameClass: GameClass;
-  onSelect: (name: string) => void;
-}) {
-  const gradient =
-    classGradients[gameClass.name] ?? 'from-gray-500 to-slate-600';
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Card
-          className="group hover:border-primary/50 h-full cursor-pointer overflow-hidden transition-all hover:shadow-xl"
-          onClick={() => onSelect(gameClass.name)}
+// ─── Page Config ───
+
+const config: ReferencePageConfig<GameClass> = {
+  routePath: '/references/classes',
+  routeName: 'classes',
+  title: 'classes',
+  items: [...ALL_CLASSES],
+  getId: item => item.name,
+  getName: item => item.name,
+  sortOptions: [
+    {
+      key: 'name',
+      label: 'Name',
+      sort: (a, b) => a.name.localeCompare(b.name),
+    },
+    {
+      key: 'domain',
+      label: 'Domain',
+      sort: (a, b) => {
+        const c = a.domains[0].localeCompare(b.domains[0]);
+        return c === 0 ? a.name.localeCompare(b.name) : c;
+      },
+    },
+  ],
+  defaultSortKey: 'name',
+  filterConfig: {
+    generateChips: () => [],
+    apply: (items, search) => filterClasses(items, search),
+  },
+  groupBy: items => [{ label: 'Classes', items }],
+  renderListItem: ({ item, isSelected, onClick, compareButton }) => (
+    <CompactListItem
+      id={item.name}
+      isSelected={isSelected}
+      onClick={onClick}
+      colorStripe={cn(
+        'bg-gradient-to-b',
+        classGradients[item.name] ?? 'from-gray-500 to-slate-600'
+      )}
+      icon={<Shield className="size-4 text-purple-500" />}
+      title={item.name}
+      subtitle={`${item.startingHitPoints} HP · ${item.startingEvasion} EV · ${item.subclasses.length} subclasses`}
+      badges={item.domains.map(domain => (
+        <Badge
+          key={domain}
+          variant="outline"
+          className={cn('text-[10px]', domainColors[domain] ?? 'bg-muted')}
         >
-          <div className={`h-1.5 bg-gradient-to-r ${gradient}`} />
-          <CardHeader className="pb-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1 space-y-2">
-                <CardTitle className="flex items-center gap-2 text-xl">
-                  <Shield className="text-muted-foreground size-4" />
-                  {gameClass.name}
-                  <ChevronRight className="text-muted-foreground size-4 opacity-70" />
-                </CardTitle>
-                <CardDescription className="text-sm">
-                  {gameClass.description}
-                </CardDescription>
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {gameClass.domains.map(domain => (
-                <Badge
-                  key={domain}
-                  className={domainColors[domain] ?? 'bg-muted'}
-                >
-                  {domain}
-                </Badge>
-              ))}
-            </div>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="bg-muted/40 text-muted-foreground grid grid-cols-3 gap-2 rounded-lg border p-3 text-xs">
-              <div>
-                <span className="text-foreground font-semibold">
-                  {gameClass.startingHitPoints}
-                </span>{' '}
-                HP
-              </div>
-              <div>
-                <span className="text-foreground font-semibold">
-                  {gameClass.startingEvasion}
-                </span>{' '}
-                Evasion
-              </div>
-              <div>
-                <span className="text-foreground font-semibold">
-                  {gameClass.subclasses.length}
-                </span>{' '}
-                Subclasses
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </TooltipTrigger>
-      <TooltipContent sideOffset={6}>
-        View class details, subclasses, and signature features.
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
-type ClassesHeaderProps = {
-  filteredCount: number;
-  totalCount: number;
-  subclassCount: number;
-  isMobile: boolean;
-  classes: GameClass[];
-  selectedClass: string | null;
-  search: string;
-  onSearchChange: (value: string) => void;
-  onSelectClass: (name: string) => void;
-};
-
-function ClassesHeader({
-  filteredCount,
-  totalCount,
-  subclassCount,
-  isMobile,
-  classes,
-  selectedClass,
-  search,
-  onSearchChange,
-  onSelectClass,
-}: ClassesHeaderProps) {
-  return (
-    <div className="bg-background shrink-0 border-b px-4 py-3">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-lg font-semibold">
-              <Shield className="size-4 text-purple-500" />
-              <span className="bg-gradient-to-r from-purple-500 to-indigo-600 bg-clip-text text-transparent">
-                Classes & Subclasses
-              </span>
-            </div>
-            <ResultsCounter
-              filtered={filteredCount}
-              total={totalCount}
-              label="classes"
-              suffix={` with ${subclassCount} subclasses`}
-            />
-          </div>
-          {isMobile && (
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <Search className="mr-2 size-4" />
-                  Browse Classes
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-72 p-0">
-                <ClassOutline
-                  classes={classes}
-                  selectedClass={selectedClass}
-                  onSelectClass={onSelectClass}
-                  search={search}
-                  onSearchChange={onSearchChange}
-                />
-              </SheetContent>
-            </Sheet>
-          )}
+          {domain}
+        </Badge>
+      ))}
+      rightContent={compareButton}
+    />
+  ),
+  renderDetail: item => <ClassDetail gameClass={item} />,
+  detailTitle: item => item.name,
+  detailSubtitle: item => item.domains.join(' · '),
+  getCopyText: item =>
+    `${item.name}\n${item.domains.join(' · ')}\nHP ${item.startingHitPoints} · EV ${item.startingEvasion}\n\n${item.description}`,
+  getCompareItem: item => ({ id: item.name, name: item.name, data: item }),
+  renderComparison: (items: ComparisonItem<GameClass>[]) => (
+    <div className="grid gap-6 md:grid-cols-2">
+      {items.map(ci => (
+        <div key={ci.id} className="space-y-6">
+          <ClassDetail gameClass={ci.data} />
         </div>
-      </div>
-    </div>
-  );
-}
-
-function ClassesContent({
-  selectedClass,
-  classes,
-  onSelectClass,
-  onClearSelection,
-}: {
-  selectedClass: GameClass | null;
-  classes: GameClass[];
-  onSelectClass: (name: string) => void;
-  onClearSelection: () => void;
-}) {
-  if (selectedClass) {
-    return (
-      <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onClearSelection}
-          className="mb-4 -ml-2"
-        >
-          <ArrowLeft className="mr-2 size-4" />
-          Back to all classes
-        </Button>
-        <ClassDetail gameClass={selectedClass} />
-      </div>
-    );
-  }
-
-  return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {classes.map(gameClass => (
-        <ClassCard
-          key={gameClass.name}
-          gameClass={gameClass}
-          onSelect={onSelectClass}
-        />
       ))}
     </div>
-  );
-}
+  ),
+  compareTitle: 'Compare Classes',
+};
 
-function ClassDetailSheet({
-  selectedClass,
-  onClose,
-}: {
-  selectedClass: GameClass | null;
-  onClose: () => void;
-}) {
-  if (!selectedClass) return null;
-  return (
-    <Sheet open={!!selectedClass} onOpenChange={open => !open && onClose()}>
-      <SheetContent
-        side="right"
-        className="flex w-full flex-col p-0 sm:max-w-lg"
-        hideCloseButton
-      >
-        <SheetHeader className="shrink-0 border-b p-4">
-          <SheetTitle className="flex items-center justify-between gap-2">
-            <span className="truncate">{selectedClass.name}</span>
-            <div className="flex shrink-0 items-center gap-2">
-              <KeyboardHint showNavigation={false} />
-              <DetailCloseButton onClose={onClose} />
-            </div>
-          </SheetTitle>
-        </SheetHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <ClassDetail gameClass={selectedClass} />
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
-}
+// ─── Main Page ───
 
 function ClassesReferencePage() {
-  const isMobile = useIsMobile();
-  const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [search, setSearch] = React.useState('');
-  const [selectedClass, setSelectedClass] = React.useState<string | null>(null);
-
-  // Defer data loading until after initial paint
-  const { data: allClasses, isLoading: isInitialLoading } =
-    useDeferredLoad(loadAllClasses);
-
-  // Filter classes by search
-  const filteredClasses = React.useMemo(() => {
-    if (!allClasses) return [];
-    return filterClasses(allClasses, search);
-  }, [allClasses, search]);
-
-  // Use deferred rendering for smooth filtering on mobile
-  const { deferredItems: deferredClasses, isPending: isFiltering } =
-    useDeferredItems(filteredClasses);
-
-  const selectedClassData = React.useMemo(
-    () => allClasses?.find(c => c.name === selectedClass) ?? null,
-    [allClasses, selectedClass]
-  );
-
-  const totalCount = allClasses?.length ?? 0;
-
-  useKeyboardNavigation<GameClass>({
-    items: deferredClasses,
-    selectedItem: selectedClassData,
-    onSelect: item => setSelectedClass(item?.name ?? null),
-    onClose: () => setSelectedClass(null),
-  });
-
-  // Show skeleton while loading initial data
-  if (isInitialLoading) {
-    return <ReferencePageSkeleton showFilters={!isMobile} />;
-  }
-
+  const searchParams = Route.useSearch();
   return (
-    <div className="flex min-h-0 flex-1">
-      {/* Sidebar - Class outline */}
-      {!isMobile && (
-        <aside className="bg-muted/30 flex w-64 shrink-0 flex-col border-r">
-          <ClassOutline
-            classes={deferredClasses}
-            selectedClass={selectedClass}
-            onSelectClass={setSelectedClass}
-            search={search}
-            onSearchChange={setSearch}
-          />
-        </aside>
-      )}
-
-      {/* Main content */}
-      <div className="flex min-h-0 flex-1 flex-col">
-        {/* Header */}
-        <ClassesHeader
-          filteredCount={filteredClasses.length}
-          totalCount={totalCount}
-          subclassCount={filteredClasses.reduce(
-            (sum: number, gameClass) => sum + gameClass.subclasses.length,
-            0
-          )}
-          isMobile={isMobile}
-          classes={deferredClasses}
-          selectedClass={selectedClass}
-          search={search}
-          onSearchChange={setSearch}
-          onSelectClass={setSelectedClass}
-        />
-
-        {/* Content - scrollable */}
-        <div
-          ref={scrollRef}
-          className="relative min-h-0 flex-1 overflow-y-auto"
-        >
-          {/* Loading overlay during filtering */}
-          {isFiltering && (
-            <div className="bg-background/60 absolute inset-0 z-10 flex items-start justify-center pt-20 backdrop-blur-[1px]">
-              <div className="bg-background rounded-lg border p-4 shadow-lg">
-                <div className="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-              </div>
-            </div>
-          )}
-          <div className="p-4">
-            <ClassesContent
-              selectedClass={selectedClassData}
-              classes={deferredClasses}
-              onSelectClass={setSelectedClass}
-              onClearSelection={() => setSelectedClass(null)}
-            />
-
-            {deferredClasses.length === 0 && !isFiltering && (
-              <ReferenceEmptyState
-                itemType="classes"
-                onClearFilters={() => setSearch('')}
-              />
-            )}
-          </div>
-        </div>
-
-        {/* Back to top */}
-        <BackToTop scrollRef={scrollRef} />
-      </div>
-
-      {/* Mobile sheet for class detail */}
-      {isMobile && (
-        <ClassDetailSheet
-          selectedClass={selectedClassData}
-          onClose={() => setSelectedClass(null)}
-        />
-      )}
-    </div>
+    <ReferencePage
+      config={config}
+      initialSearchQuery={searchParams.q}
+      initialSortBy={searchParams.sort}
+      initialSortDir={searchParams.dir}
+    />
   );
 }
