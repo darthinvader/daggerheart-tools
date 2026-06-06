@@ -24,7 +24,12 @@ export const metadata: Metadata = {
     'Fan-made companion app for the Daggerheart TTRPG by Darrington Press. Character builder, campaign management, GM battle tracker, and SRD references.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/vite.svg',
+    icon: [
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon.ico', sizes: 'any' },
+    ],
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
@@ -33,6 +38,7 @@ export const metadata: Metadata = {
     title: 'Daggerheart Tools',
     description:
       'Fan-made companion app for the Daggerheart TTRPG. Character builder, campaign management, GM tools.',
+    images: ['/og-image.png'],
   },
   robots: {
     index: true,

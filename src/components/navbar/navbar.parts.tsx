@@ -90,13 +90,8 @@ function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
   return (
     <header className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
       <nav className="container mx-auto flex h-14 items-center px-4">
-        <Link
-          to="/"
-          className="text-primary mr-6 flex items-center gap-2 font-bold"
-          aria-label="Home"
-        >
+        <Link to="/" className="mr-6 flex items-center" aria-label="Home">
           <LogoIcon size={28} />
-          <span className="hidden sm:inline">{brandName}</span>
         </Link>
 
         <NavigationMenu viewport={false}>
@@ -205,13 +200,8 @@ function MobileNavbar({ links, brandShortName }: NavbarInternalProps) {
   return (
     <header className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
       <nav className="flex h-14 items-center justify-between px-4">
-        <Link
-          to="/"
-          className="text-primary flex items-center gap-1.5 font-bold"
-          aria-label="Home"
-        >
+        <Link to="/" className="flex items-center" aria-label="Home">
           <LogoIcon size={24} />
-          <span>{brandShortName}</span>
         </Link>
 
         <div className="mr-2 ml-auto flex items-center gap-2">

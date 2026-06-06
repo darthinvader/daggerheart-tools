@@ -408,11 +408,9 @@ function HeroSection() {
 
         {/* Main headline with gradient */}
         <div className="mb-3 flex flex-col items-center justify-center gap-3 sm:mb-4 sm:flex-row sm:gap-4">
-          <div className="from-primary via-primary shadow-primary/30 rounded-2xl bg-gradient-to-br to-violet-600 p-2.5 shadow-xl sm:p-4">
-            <Logo size={36} className="text-white sm:hidden" />
-            <Logo size={52} className="hidden text-white sm:block md:hidden" />
-            <Logo size={60} className="hidden text-white md:block" />
-          </div>
+          <Logo size={48} className="sm:hidden" />
+          <Logo size={64} className="hidden sm:block md:hidden" />
+          <Logo size={72} className="hidden md:block" />
           <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
             <span className="from-primary bg-gradient-to-r via-violet-500 to-purple-600 bg-clip-text text-transparent">
               Daggerheart
