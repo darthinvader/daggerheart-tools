@@ -47,6 +47,9 @@ interface ReferenceBrowserProps<T> {
   className?: string;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
+  /** Meaningful tokens after stop-word removal (from parent search pipeline). */
+  searchQueryTokens?: string[];
+  searchApproximate?: boolean;
   routeName: string;
   initialSelectedId?: string | null;
   onSelectionChange?: (id: string | null) => void;
@@ -384,6 +387,8 @@ interface TopBarProps {
   displayCount: number;
   displayTotal: number;
   title?: string;
+  searchQueryTokens?: string[];
+  searchApproximate?: boolean;
 }
 
 function BrowserTopBar({
@@ -401,6 +406,8 @@ function BrowserTopBar({
   displayCount,
   displayTotal,
   title,
+  searchQueryTokens = [],
+  searchApproximate = false,
 }: TopBarProps) {
   const isFiltered = displayCount < displayTotal;
   return (
@@ -442,6 +449,21 @@ function BrowserTopBar({
           />
         )}
       </div>
+
+      {deferredQuery.trim() && searchQueryTokens.length > 0 && (
+        <p className="text-muted-foreground px-3 pb-2 text-[11px]">
+          Searching for:{' '}
+          <span className="text-foreground font-medium">
+            {searchQueryTokens.join(', ')}
+          </span>
+          {searchApproximate && (
+            <span>
+              {' '}
+              — closest matches; try shorter keywords if these look off.
+            </span>
+          )}
+        </p>
+      )}
 
       {/* Filter chips (desktop) */}
       {!isMobile && filterChips.length > 0 && (
@@ -513,6 +535,8 @@ export function ReferenceBrowser<T>({
   className,
   searchQuery: externalSearchQuery,
   onSearchChange: externalOnSearchChange,
+  searchQueryTokens,
+  searchApproximate,
   routeName,
   initialSelectedId,
   onSelectionChange,
@@ -605,6 +629,8 @@ export function ReferenceBrowser<T>({
         displayCount={displayCount}
         displayTotal={displayTotal}
         title={title}
+        searchQueryTokens={searchQueryTokens}
+        searchApproximate={searchApproximate}
       />
 
       <RecentItemsBar

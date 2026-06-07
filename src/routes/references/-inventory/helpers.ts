@@ -1,4 +1,7 @@
-import { parseFilterChips } from '@/components/references/browser/filter-utils';
+import {
+  parseFilterChips,
+  searchFilterItems,
+} from '@/components/references/browser/filter-utils';
 import type {
   ArmorModification,
   Consumable,
@@ -49,6 +52,10 @@ export function getInventoryId(item: InventoryItem): string {
   return `${item.type}-${item.data.name}`;
 }
 
+export function getInventorySearchText(item: InventoryItem): string {
+  return getItemCopyText(item).toLowerCase();
+}
+
 export function getInventoryName(item: InventoryItem): string {
   return item.data.name;
 }
@@ -63,23 +70,7 @@ export function filterItems(
   search: string,
   filters: FilterState
 ): InventoryItem[] {
-  const searchLower = search.toLowerCase();
-  return items.filter(item => {
-    if (search && !item.data.name.toLowerCase().includes(searchLower)) {
-      let matches = false;
-      if ('features' in item.data && Array.isArray(item.data.features)) {
-        matches = item.data.features.some(
-          f =>
-            f.name.toLowerCase().includes(searchLower) ||
-            f.description.toLowerCase().includes(searchLower)
-        );
-      }
-      if ('effect' in item.data && typeof item.data.effect === 'string') {
-        matches =
-          matches || item.data.effect.toLowerCase().includes(searchLower);
-      }
-      if (!matches) return false;
-    }
+  const chipFiltered = items.filter(item => {
     if (filters.category.size > 0 && !filters.category.has(item.type)) {
       return false;
     }
@@ -88,6 +79,15 @@ export function filterItems(
     }
     return true;
   });
+
+  if (!search.trim()) return chipFiltered;
+
+  return searchFilterItems(
+    chipFiltered,
+    search,
+    getInventorySearchText,
+    getInventoryId
+  ).items;
 }
 
 export function applyInventoryFilters(

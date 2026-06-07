@@ -19,7 +19,7 @@ const Navbar = lazy(() =>
 function NavbarSkeleton() {
   return (
     <header className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
-      <div className="container mx-auto flex h-14 max-w-screen-2xl items-center px-4">
+      <div className="flex h-14 w-full items-center px-4 lg:px-6">
         <div className="bg-muted h-5 w-32 animate-pulse rounded" />
       </div>
     </header>
@@ -43,11 +43,12 @@ function SkipToContent() {
 
 function RootComponent() {
   const pathname = useRouterState({ select: s => s.location.pathname });
-  const isFullHeightRoute =
-    pathname.startsWith('/references') || pathname.startsWith('/rules/');
-  const hideFooter =
-    pathname.startsWith('/rules/') ||
-    (pathname.startsWith('/references/') && pathname !== '/references/');
+  const isRulesTopicPage =
+    pathname.startsWith('/rules/') && pathname !== '/rules/';
+  const isReferencesBrowserPage =
+    pathname.startsWith('/references/') && pathname !== '/references/';
+  const isFullHeightRoute = isReferencesBrowserPage || isRulesTopicPage;
+  const hideFooter = isRulesTopicPage || isReferencesBrowserPage;
 
   return (
     <AriaLiveAnnouncer>

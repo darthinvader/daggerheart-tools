@@ -1,3 +1,4 @@
+import { filterBySearchText } from '@/components/references/browser/filter-utils';
 import type { GMMove } from '@/lib/data/gm-moves';
 
 import { categoryLabels, categoryWhenToUse } from './constants';
@@ -41,10 +42,17 @@ export function filterGmMoves(
     const [, value] = id.split(':');
     if (value) activeCategories.add(value);
   }
-  return items.filter(move => {
+  const chipFiltered = items.filter(move => {
     if (activeCategories.size > 0 && !activeCategories.has(move.category))
       return false;
-    if (!search) return true;
-    return getGMMoveSearchText(move).includes(search.toLowerCase());
+    return true;
   });
+
+  return filterBySearchText(
+    chipFiltered,
+    search,
+    getGMMoveSearchText,
+    undefined,
+    getMoveId
+  );
 }

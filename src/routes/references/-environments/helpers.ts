@@ -27,7 +27,7 @@ export function getEnvironmentId(environment: EnvironmentItem): string {
   return environment.name;
 }
 
-function getEnvironmentSearchText(environment: EnvironmentItem) {
+export function getEnvironmentSearchText(environment: EnvironmentItem) {
   const impulses = environment.impulses.join(' ').toLowerCase();
   const adversaries = environment.potentialAdversaries.join(' ').toLowerCase();
   const features = environment.features
@@ -88,7 +88,13 @@ export function filterEnvironments(
       matchesFilterSet(activeTypes, environment.type)
   );
 
-  return filterBySearchText(filtered, search, getEnvironmentSearchText);
+  return filterBySearchText(
+    filtered,
+    search,
+    getEnvironmentSearchText,
+    undefined,
+    getEnvironmentId
+  );
 }
 
 export function generateEnvironmentFilterChips(

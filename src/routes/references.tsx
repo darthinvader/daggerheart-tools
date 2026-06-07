@@ -26,12 +26,19 @@ function ReferencesLoadingState() {
 
 function ReferencesLayout() {
   const pathname = useRouterState({ select: s => s.location.pathname });
+  const isIndexPage = pathname === '/references' || pathname === '/references/';
   const showBreadcrumb =
     pathname.startsWith('/references/') && pathname !== '/references/';
 
   return (
     <TooltipProvider delayDuration={350} skipDelayDuration={600}>
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div
+        className={
+          isIndexPage
+            ? 'relative flex flex-1 flex-col'
+            : 'relative flex min-h-0 flex-1 flex-col overflow-hidden'
+        }
+      >
         {showBreadcrumb && <ReferenceBreadcrumb />}
         <Outlet />
       </div>

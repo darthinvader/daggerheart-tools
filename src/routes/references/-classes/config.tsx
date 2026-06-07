@@ -163,7 +163,13 @@ export function createClassesConfig(
         buildDomainFilterChips(items, activeFilters),
       apply: (items, search, activeFilters) => {
         const byDomain = filterClassesByDomain(items, activeFilters);
-        return filterBySearchText(byDomain, search, getClassSearchText);
+        return filterBySearchText(
+          byDomain,
+          search,
+          getClassSearchText,
+          undefined,
+          gameClass => gameClass.name
+        );
       },
     },
     groupBy: items => [{ label: 'Classes', items }],

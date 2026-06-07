@@ -1,6 +1,7 @@
 import {
   Backpack,
   Beaker,
+  BookOpen,
   Calendar,
   Compass,
   Crown,
@@ -33,6 +34,36 @@ export interface NavLink {
   isCreateCharacter?: boolean;
 }
 
+export function flattenNavLinksForSearch(links: NavLink[]): Array<{
+  label: string;
+  to: string;
+  group: string;
+}> {
+  const destinations: Array<{ label: string; to: string; group: string }> = [];
+
+  for (const link of links) {
+    if (link.children) {
+      for (const child of link.children) {
+        if (child.isCreateCharacter) continue;
+        destinations.push({
+          label: child.label,
+          to: child.to,
+          group: link.label,
+        });
+      }
+      continue;
+    }
+
+    destinations.push({
+      label: link.label,
+      to: link.to,
+      group: 'Navigation',
+    });
+  }
+
+  return destinations;
+}
+
 export const defaultNavLinks: NavLink[] = [
   {
     to: '/character',
@@ -55,6 +86,11 @@ export const defaultNavLinks: NavLink[] = [
     to: '/references',
     label: 'References',
     children: [
+      {
+        to: '/references/',
+        label: 'Reference Overview',
+        icon: <BookOpen className="size-4" />,
+      },
       {
         to: '/references/equipment',
         label: 'Equipment',
@@ -107,6 +143,11 @@ export const defaultNavLinks: NavLink[] = [
     label: 'Rules',
     children: [
       {
+        to: '/rules/',
+        label: 'Rules Overview',
+        icon: <Scroll className="size-4" />,
+      },
+      {
         to: '/rules/core-mechanics',
         label: 'Core Mechanics',
         icon: <Dice5 className="size-4" />,
@@ -140,11 +181,6 @@ export const defaultNavLinks: NavLink[] = [
         to: '/rules/campaign-frames',
         label: 'Campaign Frames',
         icon: <Map className="size-4" />,
-      },
-      {
-        to: '/rules/',
-        label: 'Rules Overview',
-        icon: <Scroll className="size-4" />,
       },
     ],
   },

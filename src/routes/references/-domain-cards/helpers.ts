@@ -1,8 +1,21 @@
 import type { FilterChip, ListGroup } from '@/components/references/browser';
+import { searchFilterItems } from '@/components/references/browser/filter-utils';
 import type { DomainCard } from '@/lib/schemas/domains';
 
 export function getCardId(card: DomainCard): string {
   return `${card.domain}-${card.name}`;
+}
+
+export function getDomainCardSearchText(card: DomainCard): string {
+  return [
+    card.name,
+    card.description,
+    card.domain,
+    card.type,
+    String(card.level),
+  ]
+    .join(' ')
+    .toLowerCase();
 }
 
 export function groupByDomain(cards: DomainCard[]): ListGroup<DomainCard>[] {
@@ -80,22 +93,21 @@ export function filterDomainCards(
     if (type === 'level') levels.add(value);
   }
 
-  const searchLower = search.toLowerCase();
-
-  return items.filter(card => {
-    if (search) {
-      if (
-        !card.name.toLowerCase().includes(searchLower) &&
-        !card.description.toLowerCase().includes(searchLower)
-      ) {
-        return false;
-      }
-    }
+  const chipFiltered = items.filter(card => {
     if (domains.size > 0 && !domains.has(card.domain)) return false;
     if (types.size > 0 && !types.has(card.type)) return false;
     if (levels.size > 0 && !levels.has(String(card.level))) return false;
     return true;
   });
+
+  if (!search.trim()) return chipFiltered;
+
+  return searchFilterItems(
+    chipFiltered,
+    search,
+    getDomainCardSearchText,
+    getCardId
+  ).items;
 }
 
 export function getDomainCardCopyText(card: DomainCard): string {

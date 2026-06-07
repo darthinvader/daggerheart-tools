@@ -1,6 +1,7 @@
 import {
   buildTierFilterChips,
   parseFilterChips,
+  searchFilterItems,
 } from '@/components/references/browser/filter-utils';
 import type { BaseFeature, FeatureStatModifiers } from '@/lib/schemas/core';
 import type {
@@ -120,6 +121,10 @@ export function getEquipmentId(item: EquipmentItem): string {
   return `${item.type}-${item.data.name}`;
 }
 
+export function getEquipmentSearchText(item: EquipmentItem): string {
+  return getDetailCopyText(item).toLowerCase();
+}
+
 export function getAllItems(
   primaryWeapons: PrimaryWeapon[],
   secondaryWeapons: SecondaryWeapon[],
@@ -234,11 +239,8 @@ export function filterItems(
   search: string,
   activeFilters: Set<string>
 ): EquipmentItem[] {
-  const searchLower = search.toLowerCase();
   const filters = buildFilterState(activeFilters);
-  return items.filter(item => {
-    if (searchLower && !item.data.name.toLowerCase().includes(searchLower))
-      return false;
+  const chipFiltered = items.filter(item => {
     if (filters.category.size > 0 && !filters.category.has(item.type))
       return false;
     if (filters.tier.size > 0 && !filters.tier.has(item.data.tier))
@@ -250,6 +252,15 @@ export function filterItems(
     if (hasWeaponFilter && !matchesWeaponFilters(item, filters)) return false;
     return true;
   });
+
+  if (!search.trim()) return chipFiltered;
+
+  return searchFilterItems(
+    chipFiltered,
+    search,
+    getEquipmentSearchText,
+    getEquipmentId
+  ).items;
 }
 
 export function generateFilterChips(

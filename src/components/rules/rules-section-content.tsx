@@ -1,4 +1,4 @@
-import { Link, type LinkProps } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import {
   ArrowUpRight,
   BookOpen,
@@ -11,8 +11,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-import { DetailPanel } from '@/components/references';
 import { RulesSectionIcons } from '@/components/rules/rules-section-icons';
+import { tagToneClasses } from '@/components/rules/rules-utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -20,8 +20,6 @@ import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import type { RulesPage } from '@/lib/data/rules/rules-content';
 import { AlertTriangle, Leaf } from '@/lib/icons';
 import { cn } from '@/lib/utils';
-
-import { tagToneClasses } from './rules-utils';
 
 const sectionThemes = {
   covers: {
@@ -147,7 +145,11 @@ function CautionsAlert({ cautions }: { cautions: string[] }) {
   );
 }
 
-function PanelTitle({ section }: { section: RulesPage['sections'][number] }) {
+export function RulesSectionPanelTitle({
+  section,
+}: {
+  section: RulesPage['sections'][number];
+}) {
   const DetailIcon = RulesSectionIcons[section.iconKey];
   return (
     <span className="flex items-center gap-2">
@@ -166,7 +168,7 @@ function PanelTitle({ section }: { section: RulesPage['sections'][number] }) {
   );
 }
 
-function SectionContent({
+export function RulesSectionContent({
   section,
 }: {
   section: RulesPage['sections'][number];
@@ -247,7 +249,7 @@ function SectionContent({
             {section.relatedSections.map(ref => (
               <li key={`${ref.pageId}-${ref.sectionId}`}>
                 <Link
-                  to={`/rules/${ref.pageId}` as LinkProps['to']}
+                  to={`/rules/${ref.pageId}?section=${encodeURIComponent(ref.sectionId)}`}
                   className="flex items-center gap-2 text-sm text-sky-700 underline-offset-2 transition-colors hover:text-sky-500 hover:underline dark:text-sky-300"
                 >
                   <ChevronRight className="size-3.5 shrink-0 opacity-60" />
@@ -259,25 +261,5 @@ function SectionContent({
         </div>
       )}
     </div>
-  );
-}
-
-export function RulesPageDetailPanel({
-  activeSection,
-  onClose,
-}: {
-  activeSection: RulesPage['sections'][number] | null;
-  onClose: () => void;
-}) {
-  return (
-    <DetailPanel
-      isOpen={Boolean(activeSection)}
-      onClose={onClose}
-      title={
-        activeSection ? <PanelTitle section={activeSection} /> : 'Rule detail'
-      }
-    >
-      {activeSection && <SectionContent section={activeSection} />}
-    </DetailPanel>
   );
 }

@@ -1,4 +1,16 @@
+import { ChevronDown } from 'lucide-react';
+
 import { type AccentTheme, useTheme } from '@/components/providers/theme';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 const accentOptions: { value: AccentTheme; label: string; color: string }[] = [
@@ -10,33 +22,45 @@ const accentOptions: { value: AccentTheme; label: string; color: string }[] = [
 
 export function AccentThemeSelector() {
   const { accentTheme, setAccentTheme } = useTheme();
+  const activeOption =
+    accentOptions.find(option => option.value === accentTheme) ??
+    accentOptions[0];
 
   return (
-    <div className="flex items-center gap-1">
-      {accentOptions.map(option => (
-        <button
-          key={option.value}
-          type="button"
-          onClick={() => setAccentTheme(option.value)}
-          className={cn(
-            'flex items-center gap-1.5 rounded-md px-2 py-1 text-xs transition-colors',
-            'hover:bg-accent',
-            accentTheme === option.value
-              ? 'border-ring bg-accent border'
-              : 'border border-transparent'
-          )}
-          aria-label={`Accent theme: ${option.label}`}
-          aria-pressed={accentTheme === option.value}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="gap-1.5 px-2"
+          aria-label={`Accent theme: ${activeOption.label}`}
         >
           <span
-            className={cn('size-3 rounded-full', option.color)}
+            className={cn('size-3.5 shrink-0 rounded-full', activeOption.color)}
             aria-hidden="true"
           />
-          <span className="text-foreground hidden sm:inline">
-            {option.label}
-          </span>
-        </button>
-      ))}
-    </div>
+          <span className="hidden xl:inline">{activeOption.label}</span>
+          <ChevronDown className="text-muted-foreground size-3.5" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuLabel>Accent theme</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup
+          value={accentTheme}
+          onValueChange={value => setAccentTheme(value as AccentTheme)}
+        >
+          {accentOptions.map(option => (
+            <DropdownMenuRadioItem key={option.value} value={option.value}>
+              <span
+                className={cn('size-3 rounded-full', option.color)}
+                aria-hidden="true"
+              />
+              {option.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

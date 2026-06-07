@@ -8,6 +8,7 @@ import {
 } from '@/components/references/comparison-drawer';
 import type { ListGroup } from './compact-list';
 import type { FilterChip } from './filter-chip-bar';
+import { searchFilterItems } from './filter-utils';
 import { ReferenceBrowser } from './reference-browser';
 import { REFERENCE_GLOSSARY } from './reference-tooltips';
 import { parseUrlFilters, useReferenceUrlSync } from './use-reference-url-sync';
@@ -43,6 +44,8 @@ export interface ReferencePageConfig<T> {
   items: T[];
   getId: (item: T) => string;
   getName: (item: T) => string;
+  /** Rich text for indexed search; defaults to item name. */
+  getSearchText?: (item: T) => string;
   sortOptions: SortOption<T>[];
   defaultSortKey: string;
   filterConfig?: FilterConfig<T>;
@@ -93,6 +96,7 @@ export function ReferencePage<T>({
     items,
     getId,
     getName,
+    getSearchText,
     sortOptions,
     defaultSortKey,
     filterConfig,
@@ -134,13 +138,48 @@ export function ReferencePage<T>({
     [sortOptions, sortBy]
   );
 
+  const resolveSearchText = React.useCallback(
+    (item: T) => getSearchText?.(item) ?? getName(item).toLowerCase(),
+    [getSearchText, getName]
+  );
+
+  const searchMeta = React.useMemo(() => {
+    if (!deferredQuery.trim()) {
+      return { queryTokens: [] as string[], approximate: false };
+    }
+    const pool = filterConfig
+      ? filterConfig.apply(items, '', activeFilters)
+      : items;
+    const result = searchFilterItems(
+      pool,
+      deferredQuery,
+      resolveSearchText,
+      getId
+    );
+    return {
+      queryTokens: result.queryTokens,
+      approximate: result.approximate,
+    };
+  }, [
+    deferredQuery,
+    items,
+    activeFilters,
+    filterConfig,
+    resolveSearchText,
+    getId,
+  ]);
+
   const filteredItems = React.useMemo(() => {
     let result = items;
     if (filterConfig) {
       result = filterConfig.apply(items, deferredQuery, activeFilters);
     } else if (deferredQuery) {
-      const q = deferredQuery.toLowerCase();
-      result = items.filter(item => getName(item).toLowerCase().includes(q));
+      result = searchFilterItems(
+        items,
+        deferredQuery,
+        resolveSearchText,
+        getId
+      ).items;
     }
     if (!sorter) return result;
     const sorted = [...result].sort(sorter);
@@ -152,7 +191,8 @@ export function ReferencePage<T>({
     filterConfig,
     sorter,
     sortDir,
-    getName,
+    resolveSearchText,
+    getId,
   ]);
 
   const listGroups = React.useMemo(
@@ -244,6 +284,8 @@ export function ReferencePage<T>({
         onSelectionChange={setSelectedId}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        searchQueryTokens={searchMeta.queryTokens}
+        searchApproximate={searchMeta.approximate}
         renderListItem={(item, isSelected, onClick) =>
           renderListItem({
             item,

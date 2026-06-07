@@ -2,6 +2,18 @@ import type { loadCommunities } from '@/lib/data/reference-loaders';
 
 export type Community = Awaited<ReturnType<typeof loadCommunities>>[number];
 
+export function getCommunitySearchText(community: Community): string {
+  return [
+    community.name,
+    community.description,
+    community.commonTraits.join(' '),
+    community.feature.name,
+    community.feature.description,
+  ]
+    .join(' ')
+    .toLowerCase();
+}
+
 export function getCommunityCopyText(community: Community): string {
   const lines: string[] = [];
   lines.push(community.name);

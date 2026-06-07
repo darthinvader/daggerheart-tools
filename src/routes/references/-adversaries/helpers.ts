@@ -90,7 +90,7 @@ export function parseExperience(
   };
 }
 
-function getAdversarySearchText(adversary: AdversaryItem) {
+export function getAdversarySearchText(adversary: AdversaryItem) {
   const cached = adversarySearchCache.get(adversary);
   if (cached) return cached;
 
@@ -175,7 +175,8 @@ export function filterAdversaries(
     filtered,
     search,
     getAdversarySearchText,
-    adversarySearchCache
+    adversarySearchCache,
+    getAdversaryId
   );
 }
 

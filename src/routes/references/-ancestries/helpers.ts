@@ -1,3 +1,4 @@
+import { filterBySearchText } from '@/components/references/browser/filter-utils';
 import type { loadAncestries } from '@/lib/data/reference-loaders';
 
 export type Ancestry = Awaited<ReturnType<typeof loadAncestries>>[number];
@@ -14,18 +15,29 @@ export function getAncestryId(ancestry: Ancestry): string {
   return ancestry.name;
 }
 
+export function getAncestrySearchText(ancestry: Ancestry): string {
+  return [
+    ancestry.name,
+    ancestry.description,
+    ancestry.primaryFeature.name,
+    ancestry.primaryFeature.description,
+    ancestry.secondaryFeature.name,
+    ancestry.secondaryFeature.description,
+  ]
+    .join(' ')
+    .toLowerCase();
+}
+
 export function filterAncestries(
   items: Ancestry[],
   search: string
 ): Ancestry[] {
-  if (!search) return items;
-  const searchLower = search.toLowerCase();
-  return items.filter(
-    ancestry =>
-      ancestry.name.toLowerCase().includes(searchLower) ||
-      ancestry.description.toLowerCase().includes(searchLower) ||
-      ancestry.primaryFeature.name.toLowerCase().includes(searchLower) ||
-      ancestry.secondaryFeature.name.toLowerCase().includes(searchLower)
+  return filterBySearchText(
+    items,
+    search,
+    getAncestrySearchText,
+    undefined,
+    getAncestryId
   );
 }
 

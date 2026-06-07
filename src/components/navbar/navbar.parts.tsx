@@ -29,6 +29,7 @@ import { useCreateCharacterMutation } from '@/features/characters/use-characters
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
+import { GlobalSearch } from './global-search';
 import { MobileNavContent } from './mobile-nav-content';
 import { defaultNavLinks, type NavLink } from './nav-links';
 
@@ -89,17 +90,26 @@ function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
 
   return (
     <header className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
-      <nav className="container mx-auto flex h-14 items-center px-4">
-        <Link to="/" className="mr-6 flex items-center" aria-label="Home">
+      <nav className="flex h-14 w-full min-w-0 items-center gap-2 px-4 lg:px-6">
+        <Link
+          to="/"
+          className="mr-2 flex shrink-0 items-center lg:mr-4"
+          aria-label="Home"
+        >
           <LogoIcon size={28} />
         </Link>
 
-        <NavigationMenu viewport={false}>
-          <NavigationMenuList>
+        <NavigationMenu
+          viewport={false}
+          className="max-w-none min-w-0 flex-1 justify-start"
+        >
+          <NavigationMenuList className="justify-start gap-0 lg:gap-0.5">
             {links.map(link =>
               link.children ? (
                 <NavigationMenuItem key={link.to}>
-                  <NavigationMenuTrigger>{link.label}</NavigationMenuTrigger>
+                  <NavigationMenuTrigger className="px-2 lg:px-3 xl:px-4">
+                    {link.label}
+                  </NavigationMenuTrigger>
                   <NavigationMenuContent>
                     <ul className="grid w-48 gap-1 p-2">
                       {link.children.map(child =>
@@ -147,7 +157,9 @@ function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
                   <NavigationMenuLink asChild>
                     <Link
                       to={link.to}
-                      className={navigationMenuTriggerStyle()}
+                      className={navigationMenuTriggerStyle({
+                        className: 'px-2 lg:px-3 xl:px-4',
+                      })}
                       data-active={
                         location.pathname === link.to ||
                         location.pathname.startsWith(`${link.to}/`)
@@ -162,7 +174,8 @@ function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
           </NavigationMenuList>
         </NavigationMenu>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-1.5">
+          <GlobalSearch />
           <AccentThemeSelector />
           <MeasurementToggle />
           <ThemeToggle />
@@ -185,10 +198,10 @@ function AuthNavItems() {
   }
 
   return (
-    <Button asChild variant="outline" size="sm">
+    <Button asChild variant="outline" size="sm" className="px-2 lg:px-3">
       <Link to="/login">
-        <LogIn className="mr-2 size-4" />
-        Sign In
+        <LogIn className="size-4 lg:mr-2" />
+        <span className="hidden lg:inline">Sign In</span>
       </Link>
     </Button>
   );
@@ -199,12 +212,13 @@ function MobileNavbar({ links, brandShortName }: NavbarInternalProps) {
 
   return (
     <header className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
-      <nav className="flex h-14 items-center justify-between px-4">
+      <nav className="flex h-14 w-full min-w-0 items-center justify-between gap-2 px-4">
         <Link to="/" className="flex items-center" aria-label="Home">
-          <LogoIcon size={24} />
+          <LogoIcon size={28} />
         </Link>
 
         <div className="mr-2 ml-auto flex items-center gap-2">
+          <GlobalSearch />
           <AccentThemeSelector />
           <MeasurementToggle className="hidden md:flex" />
           <ThemeToggle />

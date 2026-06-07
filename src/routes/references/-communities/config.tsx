@@ -8,7 +8,11 @@ import {
 import type { ComparisonItem } from '@/components/references/compare-context';
 
 import { CommunityDetail } from './detail';
-import { type Community, getCommunityCopyText } from './helpers';
+import {
+  type Community,
+  getCommunityCopyText,
+  getCommunitySearchText,
+} from './helpers';
 
 export function createCommunitiesConfig(
   items: Community[]
@@ -20,6 +24,7 @@ export function createCommunitiesConfig(
     items,
     getId: c => c.name,
     getName: c => c.name,
+    getSearchText: getCommunitySearchText,
     sortOptions: [
       {
         key: 'name',

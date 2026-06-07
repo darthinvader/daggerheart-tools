@@ -47,6 +47,8 @@ export const Route = createFileRoute('/')({
   component: Index,
 });
 
+const PAGE_X = 'px-4 lg:px-8 xl:px-12 2xl:px-16';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Data Types
 // ─────────────────────────────────────────────────────────────────────────────
@@ -375,7 +377,12 @@ function FloatingDecorations({
 
 function HeroSection() {
   return (
-    <section className="relative overflow-hidden px-4 pt-10 pb-14 sm:pt-14 sm:pb-18 md:pt-16 md:pb-20">
+    <section
+      className={cn(
+        'relative w-full overflow-hidden pt-10 pb-14 sm:pt-14 sm:pb-18 md:pt-16 md:pb-20',
+        PAGE_X
+      )}
+    >
       {/* Animated background with multiple gradient orbs */}
       <div className="absolute inset-0 -z-10">
         <div className="from-primary/25 via-primary/15 absolute top-0 left-1/4 h-[400px] w-[400px] -translate-x-1/2 animate-pulse rounded-full bg-radial to-transparent blur-3xl sm:h-[500px] sm:w-[500px]" />
@@ -396,7 +403,7 @@ function HeroSection() {
       {/* Floating decorative elements */}
       <FloatingDecorations variant="default" />
 
-      <div className="relative z-10 container mx-auto flex flex-col items-center text-center">
+      <div className="relative z-10 flex w-full flex-col items-center text-center">
         {/* Badge with glow */}
         <Badge
           variant="secondary"
@@ -439,7 +446,7 @@ function HeroSection() {
         </p>
 
         {/* Dual-path CTAs */}
-        <div className="mb-8 flex w-full max-w-2xl flex-col gap-3 sm:mb-10 sm:flex-row sm:gap-4">
+        <div className="mb-8 flex w-full max-w-4xl flex-col gap-3 sm:mb-10 sm:flex-row sm:gap-4 xl:max-w-5xl">
           {/* Player Path */}
           <Link to="/character/new" className="group flex-1">
             <div className="relative overflow-hidden rounded-2xl border-2 border-blue-500/20 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-violet-500/10 px-4 py-2.5 transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/20 sm:px-6 sm:py-3 dark:from-blue-500/20 dark:to-violet-500/20">
@@ -516,7 +523,9 @@ function HeroSection() {
 
 function FeaturesSection() {
   return (
-    <section className="relative overflow-hidden px-4 py-14 sm:py-16">
+    <section
+      className={cn('relative w-full overflow-hidden py-14 sm:py-16', PAGE_X)}
+    >
       {/* Subtle background */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-blue-500/5" />
@@ -525,7 +534,7 @@ function FeaturesSection() {
       {/* Floating decorations for visual interest */}
       <FloatingDecorations variant="alt" />
 
-      <div className="relative z-10 container mx-auto">
+      <div className="relative z-10 w-full">
         <div className="mb-8 sm:mb-10">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
             Everything You Need
@@ -535,7 +544,7 @@ function FeaturesSection() {
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3">
           {featureSections.map((section, idx) => {
             const Icon = section.icon;
             return (
@@ -618,8 +627,13 @@ function FeaturesSection() {
 
 function ReferencesSection() {
   return (
-    <section className="bg-muted/30 relative overflow-hidden px-4 py-14 sm:py-16">
-      <div className="relative z-10 container mx-auto">
+    <section
+      className={cn(
+        'bg-muted/30 relative w-full overflow-hidden py-14 sm:py-16',
+        PAGE_X
+      )}
+    >
+      <div className="relative z-10 w-full">
         <div className="mb-8 sm:mb-10">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
             Reference Guide
@@ -629,7 +643,7 @@ function ReferencesSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-9">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 2xl:grid-cols-9">
           {referenceCategories.map((category, idx) => {
             const Icon = category.icon;
             return (
@@ -733,12 +747,14 @@ function QuickStartSection() {
   ];
 
   return (
-    <section className="relative overflow-hidden px-4 py-14 sm:py-16">
+    <section
+      className={cn('relative w-full overflow-hidden py-14 sm:py-16', PAGE_X)}
+    >
       <div className="absolute inset-0 -z-10">
         <div className="via-primary/[0.02] absolute inset-0 bg-gradient-to-b from-transparent to-transparent" />
       </div>
 
-      <div className="container mx-auto">
+      <div className="w-full">
         <div className="mb-8 text-center sm:mb-10">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
             Get Started in 3 Steps
@@ -790,7 +806,12 @@ function QuickStartSection() {
 
 function CTASection() {
   return (
-    <section className="relative overflow-hidden px-4 py-16 text-center sm:py-20">
+    <section
+      className={cn(
+        'relative w-full overflow-hidden py-16 text-center sm:py-20',
+        PAGE_X
+      )}
+    >
       {/* Subtle gradient background */}
       <div className="absolute inset-0 -z-10">
         <div className="from-primary/10 absolute inset-0 bg-gradient-to-t via-violet-500/5 to-transparent" />
@@ -799,7 +820,7 @@ function CTASection() {
       {/* Floating decorations */}
       <FloatingDecorations variant="warm" />
 
-      <div className="relative z-10 container mx-auto max-w-2xl">
+      <div className="relative z-10 mx-auto w-full max-w-3xl">
         <h2 className="mb-4 text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
           Ready to roll the dice?
         </h2>
@@ -864,7 +885,7 @@ function SectionDivider() {
 
 function Index() {
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] flex-col">
+    <div className="flex min-h-[calc(100vh-4rem)] w-full flex-col">
       <HeroSection />
       <SectionDivider />
       <FeaturesSection />
