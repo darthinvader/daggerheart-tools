@@ -37,6 +37,7 @@ import {
   CAMPAIGN_STATUS_ICONS,
 } from '@/lib/campaign-status-config';
 import type { Campaign } from '@/lib/schemas/campaign';
+import { formatRelativeTime } from '@/lib/utils/date';
 
 export const Route = createFileRoute('/gm/')({
   component: GmDashboard,
@@ -44,21 +45,6 @@ export const Route = createFileRoute('/gm/')({
     <RouteErrorFallback error={error} />
   ),
 });
-
-function formatRelativeTime(dateString: string): string {
-  const now = Date.now();
-  const then = new Date(dateString).getTime();
-  const diffMs = now - then;
-  const diffMins = Math.floor(diffMs / 60_000);
-  const diffHours = Math.floor(diffMs / 3_600_000);
-  const diffDays = Math.floor(diffMs / 86_400_000);
-
-  if (diffMins < 1) return 'just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 30) return `${diffDays}d ago`;
-  return new Date(dateString).toLocaleDateString();
-}
 
 function StatCard({
   icon,

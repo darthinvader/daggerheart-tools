@@ -15,6 +15,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { UndoEntryMeta } from '@/lib/undo';
+import { formatRelativeTimeFromMs } from '@/lib/utils/date';
 
 interface UndoRedoControlsProps {
   canUndo: boolean;
@@ -26,16 +27,6 @@ interface UndoRedoControlsProps {
   onClearHistory: () => void;
   /** When true, renders a slimmer variant suitable for tight header rows. */
   compact?: boolean;
-}
-
-function formatRelativeTime(timestamp: number): string {
-  const seconds = Math.floor((Date.now() - timestamp) / 1000);
-  if (seconds < 5) return 'just now';
-  if (seconds < 60) return `${seconds}s ago`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  return `${hours}h ago`;
 }
 
 export function UndoRedoControls({
@@ -172,7 +163,9 @@ export function UndoRedoControls({
                     {entry.label}
                   </span>
                   <span className="text-muted-foreground ml-2 shrink-0 text-xs">
-                    {formatRelativeTime(entry.timestamp)}
+                    {formatRelativeTimeFromMs(entry.timestamp, {
+                      includeSeconds: true,
+                    })}
                   </span>
                 </div>
               ))}

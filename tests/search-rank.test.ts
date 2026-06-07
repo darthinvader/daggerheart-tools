@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { rankAdvanced, rankBy, rankings } from '../src/utils/search/rank';
+import { rankAdvanced, rankBy, rankings } from '../src/lib/utils/search/rank';
 
 describe('search ranking utils', () => {
   describe('rankBy', () => {

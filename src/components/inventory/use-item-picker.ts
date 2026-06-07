@@ -16,7 +16,7 @@ import {
   ALL_WEAPON_MODIFICATIONS,
 } from '@/lib/data/equipment';
 import type { AnyItem, EquipmentTier, Rarity } from '@/lib/schemas/equipment';
-import { rankBy } from '@/utils/search/rank';
+import { rankBy } from '@/lib/utils/search/rank';
 
 import type { ItemCategory } from './constants';
 

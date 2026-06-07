@@ -1,5 +1,5 @@
 import type { DomainCard } from '@/lib/schemas/domains';
-import { rankAdvanced, rankings } from '@/utils/search/rank';
+import { rankAdvanced, rankings } from '@/lib/utils/search/rank';
 
 export type DomainFilterOptions = {
   allowedDomains?: string[]; // if provided, only cards from these domains pass

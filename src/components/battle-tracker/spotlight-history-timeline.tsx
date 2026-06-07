@@ -17,6 +17,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { formatRelativeTimeFromMs } from '@/lib/utils/date';
 
 import type { SpotlightHistoryEntry, TrackerSelection } from './types';
 
@@ -43,19 +44,6 @@ const KIND_COLORS: Record<string, string> = {
 function formatTimestamp(timestamp: number): string {
   const date = new Date(timestamp);
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatRelativeTime(timestamp: number): string {
-  const now = Date.now();
-  const diff = now - timestamp;
-  const seconds = Math.floor(diff / 1000);
-  const minutes = Math.floor(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-
-  if (hours > 0) return `${hours}h ago`;
-  if (minutes > 0) return `${minutes}m ago`;
-  if (seconds > 10) return `${seconds}s ago`;
-  return 'just now';
 }
 
 function TimelineEntry({
@@ -126,7 +114,11 @@ function TimelineEntry({
                 <Clock className="size-2.5" />
                 <span>{formatTimestamp(entry.timestamp)}</span>
                 <span className="opacity-60">
-                  ({formatRelativeTime(entry.timestamp)})
+                  (
+                  {formatRelativeTimeFromMs(entry.timestamp, {
+                    includeSeconds: true,
+                  })}
+                  )
                 </span>
               </div>
             </button>

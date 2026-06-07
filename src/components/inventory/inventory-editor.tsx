@@ -8,7 +8,7 @@ import type {
 } from '@/lib/schemas/equipment';
 import { calculateInventoryWeight } from '@/lib/schemas/equipment';
 import { generateId } from '@/lib/utils';
-import { rankBy } from '@/utils/search/rank';
+import { rankBy } from '@/lib/utils/search/rank';
 
 import { CompactToolbar } from './compact-toolbar';
 import { CustomItemForm } from './custom-item-form';
