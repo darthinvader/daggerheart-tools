@@ -67,9 +67,13 @@ export function MetaBadge({
       {...props}
     >
       {hint ? (
-        <RefTerm hint={hint} subtle className="text-inherit">
-          {children}
-        </RefTerm>
+        compact ? (
+          <span title={hint}>{children}</span>
+        ) : (
+          <RefTerm hint={hint} subtle className="text-inherit">
+            {children}
+          </RefTerm>
+        )
       ) : (
         children
       )}

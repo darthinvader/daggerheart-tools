@@ -29,10 +29,72 @@ interface SmartTooltipProps {
   asChild?: boolean;
 }
 
+type EventHandlerProps = {
+  onPointerEnter?: React.PointerEventHandler;
+  onFocus?: React.FocusEventHandler;
+  title?: string;
+};
+
+function chainHandler<E>(
+  existing: ((event: E) => void) | undefined,
+  next: (event: E) => void
+): (event: E) => void {
+  return event => {
+    existing?.(event);
+    next(event);
+  };
+}
+
+function LazyTooltipShell({
+  children,
+  content,
+  side,
+  className,
+  asChild,
+  nativeHint,
+}: SmartTooltipProps & { nativeHint?: string }) {
+  const [active, setActive] = React.useState(false);
+  const arm = React.useCallback(() => setActive(true), []);
+
+  if (!active) {
+    if (asChild && React.isValidElement<EventHandlerProps>(children)) {
+      return React.cloneElement(children, {
+        onPointerEnter: chainHandler(children.props.onPointerEnter, arm),
+        onFocus: chainHandler(children.props.onFocus, arm),
+        title: nativeHint ?? children.props.title,
+      });
+    }
+
+    return (
+      <span
+        className="inline"
+        onPointerEnter={arm}
+        onFocus={arm}
+        title={nativeHint}
+      >
+        {children}
+      </span>
+    );
+  }
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild={asChild}>{children}</TooltipTrigger>
+      <TooltipContent
+        side={side}
+        sideOffset={4}
+        className={cn(TOOLTIP_CONTENT_CLASS, className)}
+      >
+        {content}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
- * A tooltip that works on both desktop and mobile.
- * - Desktop (hover-capable): Uses standard Radix Tooltip (hover to show)
- * - Mobile (touch): Uses Popover (tap to toggle, with click propagation stopped)
+ * Tooltip for desktop and popover for touch.
+ * Desktop: Radix mounts only after hover/focus to avoid hundreds of instances
+ * in virtual lists (prevents useInsertionEffect render storms).
  */
 export function SmartTooltip({
   children,
@@ -42,6 +104,7 @@ export function SmartTooltip({
   asChild = true,
 }: SmartTooltipProps) {
   const isTouch = useCoarsePointer();
+  const nativeHint = typeof content === 'string' ? content : undefined;
 
   if (isTouch) {
     const handleTriggerClick = (e: React.MouseEvent) => {
@@ -66,15 +129,14 @@ export function SmartTooltip({
   }
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild={asChild}>{children}</TooltipTrigger>
-      <TooltipContent
-        side={side}
-        sideOffset={4}
-        className={cn(TOOLTIP_CONTENT_CLASS, className)}
-      >
-        {content}
-      </TooltipContent>
-    </Tooltip>
+    <LazyTooltipShell
+      content={content}
+      side={side}
+      className={className}
+      asChild={asChild}
+      nativeHint={nativeHint}
+    >
+      {children}
+    </LazyTooltipShell>
   );
 }

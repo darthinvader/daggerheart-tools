@@ -101,3 +101,23 @@ export async function copyToClipboard(
     toast.error('Failed to copy — try selecting the text manually');
   }
 }
+
+/**
+ * Scroll a container to the top. Smooth scroll can stall when content height
+ * shifts mid-animation (virtual lists, content-visibility). Snaps to 0 after.
+ */
+export function scrollContainerToTop(
+  element: HTMLElement,
+  behavior: ScrollBehavior = 'smooth'
+): void {
+  element.scrollTo({ top: 0, behavior });
+
+  const snapToTop = () => {
+    if (element.scrollTop > 0) {
+      element.scrollTop = 0;
+    }
+  };
+
+  element.addEventListener('scrollend', snapToTop, { once: true });
+  window.setTimeout(snapToTop, behavior === 'smooth' ? 400 : 0);
+}

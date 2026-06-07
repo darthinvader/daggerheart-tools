@@ -2,7 +2,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowUp, Search } from 'lucide-react';
 import * as React from 'react';
 
-import { cn } from '@/lib/utils';
+import { cn, scrollContainerToTop } from '@/lib/utils';
 
 export interface ListGroup<T> {
   label: string;
@@ -42,7 +42,7 @@ function ListScrollShell({
       <div
         ref={listRef}
         role="listbox"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
       >
         {children}
       </div>
@@ -144,8 +144,17 @@ export function CompactList<T>({
   }, [selectedId, useVirtual, virtualRows, getItemId, virtualizer]);
 
   const scrollToTop = React.useCallback(() => {
-    listRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    const el = listRef.current;
+    if (!el) return;
+
+    if (useVirtual) {
+      // Let virtualizer reconcile sizes while scrolling — avoids instant remount flash.
+      virtualizer.scrollToIndex(0, { align: 'start', behavior: 'smooth' });
+      return;
+    }
+
+    scrollContainerToTop(el);
+  }, [useVirtual, virtualizer]);
 
   if (groups.length === 0 || totalItems === 0) {
     return (
@@ -167,12 +176,12 @@ export function CompactList<T>({
     );
   }
 
-  const renderRow = (row: VirtualRow<T>, isSelected: boolean) => {
+  const renderVirtualRow = (row: VirtualRow<T>, isSelected: boolean) => {
     if (row.type === 'header') {
       return (
         <div
           className={cn(
-            'bg-background text-muted-foreground sticky top-0 z-10 flex items-center gap-2 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase',
+            'bg-background text-muted-foreground flex items-center gap-2 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase',
             row.key !== virtualRows[0]?.key && 'border-t'
           )}
         >
@@ -213,12 +222,12 @@ export function CompactList<T>({
                 key={row.key}
                 ref={virtualizer.measureElement}
                 data-index={virtualItem.index}
-                className="absolute top-0 left-0 w-full [content-visibility:auto]"
+                className="absolute top-0 left-0 w-full"
                 style={{
                   transform: `translateY(${virtualItem.start}px)`,
                 }}
               >
-                {renderRow(row, isSelected)}
+                {renderVirtualRow(row, isSelected)}
               </div>
             );
           })}

@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/select';
 import { TableHead } from '@/components/ui/table';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { cn } from '@/lib/utils';
+import { cn, scrollContainerToTop } from '@/lib/utils';
 
 interface BackToTopProps {
   scrollRef: React.RefObject<HTMLElement | null>;
@@ -37,7 +37,8 @@ export function BackToTop({ scrollRef, threshold = 300 }: BackToTopProps) {
   }, [scrollRef, threshold]);
 
   const scrollToTop = () => {
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    const el = scrollRef.current;
+    if (el) scrollContainerToTop(el);
   };
 
   return (

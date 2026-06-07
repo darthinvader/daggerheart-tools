@@ -35,7 +35,7 @@ The app is built **mobile-first** with responsive design, bottom drawers, touch-
 | Icons                   | `lucide-react`                                                                                                                          |
 | Validation              | Zod v4                                                                                                                                  |
 | Backend                 | Supabase JS client (`@supabase/supabase-js`)                                                                                            |
-| Build / Dev             | Next.js 16 with webpack (`next dev`, `next build`)                                                                                      |
+| Build / Dev             | Next.js 16 — Turbopack for `next dev`, webpack for `next build`                                                                         |
 | Test Runner             | Vitest 4 with jsdom, `@testing-library/react`, `@testing-library/jest-dom`                                                              |
 | Linting                 | ESLint 9 flat config, `typescript-eslint`, plus plugins for React, hooks, accessibility, regexp, sonarjs, perfectionist, unused imports |
 | Formatting              | Prettier 3 + `prettier-plugin-tailwindcss`                                                                                              |
@@ -277,7 +277,7 @@ These are the **only** runtime secrets. No server-side code runs in this repo.
 
 The project is a **Next.js app** that wraps a **TanStack Router SPA**.
 
-- Next.js provides the dev server (`pnpm dev` → `next dev -p 5173 --webpack`) and build pipeline
+- Next.js provides the dev server (`pnpm dev` → `next dev -p 5173`, Turbopack default) and build pipeline
 - The `app/[[...slug]]/` catch-all route renders the SPA client-side only (`ssr: false` via `next/dynamic`)
 - TanStack Router handles all client-side routing via `src/routes/`
 - **Build command**: `pnpm build` → `next build --webpack`

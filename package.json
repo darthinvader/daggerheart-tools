@@ -4,8 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev -p 5173 --webpack",
-    "redev": "fuser -k 5173/tcp 2>/dev/null || true; rm -rf .next 2>/dev/null || true; next dev -p 5173 --webpack",
+    "dev": "next dev -p 5173",
+    "dev:webpack": "next dev -p 5173 --webpack",
+    "dev:clean": "node ./scripts/dev-clean.mjs && pnpm dev",
+    "redev": "fuser -k 5173/tcp 2>/dev/null || true; rm -rf .next 2>/dev/null || true; next dev -p 5173",
     "dev:server": "json-server --watch db.json --port 3001",
     "dev:all": "concurrently \"pnpm run dev\" \"pnpm run dev:server\"",
     "ensure:dev": "node ./scripts/ensure-dev-env.mjs",
