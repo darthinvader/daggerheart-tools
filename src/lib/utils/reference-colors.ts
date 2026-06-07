@@ -58,3 +58,34 @@ export const rarityBadgeColors: Record<
 };
 
 export const defaultRarityBadgeColor = rarityBadgeColors.Common;
+
+/** List stripe gradients for ancestry reference rows. */
+export const ancestryGradients: Record<string, string> = {
+  Clank: 'from-zinc-500 to-slate-600',
+  Drakona: 'from-red-500 to-orange-600',
+  Dwarf: 'from-amber-600 to-stone-600',
+  Elf: 'from-emerald-500 to-teal-600',
+  Faerie: 'from-fuchsia-500 to-violet-600',
+  Faun: 'from-lime-500 to-green-600',
+  Firbolg: 'from-green-600 to-emerald-700',
+  Fungril: 'from-violet-500 to-purple-700',
+  Galapa: 'from-cyan-500 to-teal-600',
+  Giant: 'from-stone-500 to-neutral-600',
+  Goblin: 'from-lime-600 to-emerald-600',
+  Halfling: 'from-amber-400 to-yellow-500',
+  Human: 'from-blue-500 to-indigo-600',
+  Infernis: 'from-rose-600 to-red-700',
+  Katari: 'from-orange-500 to-amber-600',
+  Orc: 'from-emerald-600 to-green-700',
+  Ribbet: 'from-green-500 to-cyan-600',
+  Simiah: 'from-amber-500 to-orange-500',
+};
+
+export const defaultAncestryGradient = 'from-teal-500 to-cyan-600';
+
+export const ancestryFeatureBadgeColors = {
+  primary:
+    'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
+  secondary:
+    'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/30',
+} as const;

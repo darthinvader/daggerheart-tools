@@ -9,8 +9,13 @@ import {
   type ReferencePageConfig,
   truncateSnippet,
 } from '@/components/references/browser';
+import {
+  filterBySearchText,
+  parseFilterChips,
+} from '@/components/references/browser/filter-utils';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import type { GameClass } from '@/lib/data/classes';
+import { ALL_KNOWN_DOMAINS } from '@/lib/schemas/core';
 import { cn } from '@/lib/utils';
 import { domainBadgeColors } from '@/lib/utils/reference-colors';
 
@@ -28,20 +33,47 @@ const classGradients: Record<string, string> = {
   Wizard: 'from-blue-500 to-indigo-600',
 };
 
-export function filterClasses(items: GameClass[], search: string): GameClass[] {
-  if (!search) return items;
-  const searchLower = search.toLowerCase();
-  return items.filter(
-    gameClass =>
-      gameClass.name.toLowerCase().includes(searchLower) ||
-      gameClass.description.toLowerCase().includes(searchLower) ||
-      gameClass.domains.some(domain =>
-        domain.toLowerCase().includes(searchLower)
-      ) ||
-      gameClass.subclasses.some(subclass =>
-        subclass.name.toLowerCase().includes(searchLower)
-      )
+function getClassSearchText(gameClass: GameClass): string {
+  return [
+    gameClass.name,
+    gameClass.description,
+    ...gameClass.domains,
+    ...gameClass.subclasses.map(s => s.name),
+  ]
+    .join(' ')
+    .toLowerCase();
+}
+
+function filterClassesByDomain(
+  items: GameClass[],
+  activeFilters: Set<string>
+): GameClass[] {
+  const { domain: activeDomains } = parseFilterChips(activeFilters, ['domain']);
+  if (activeDomains.size === 0) return items;
+  return items.filter(gameClass =>
+    gameClass.domains.some(domain => activeDomains.has(domain))
   );
+}
+
+function buildDomainFilterChips(
+  items: GameClass[],
+  activeFilters: Set<string>
+) {
+  const counts = Object.fromEntries(
+    ALL_KNOWN_DOMAINS.map(domain => [domain, 0])
+  ) as Record<string, number>;
+
+  for (const gameClass of items) {
+    for (const domain of gameClass.domains) {
+      counts[domain] = (counts[domain] ?? 0) + 1;
+    }
+  }
+
+  return ALL_KNOWN_DOMAINS.map(domain => ({
+    id: `domain:${domain}`,
+    label: `${domain} (${counts[domain]})`,
+    active: activeFilters.has(`domain:${domain}`),
+  }));
 }
 
 function ClassListItem({
@@ -127,8 +159,12 @@ export function createClassesConfig(
     ],
     defaultSortKey: 'name',
     filterConfig: {
-      generateChips: () => [],
-      apply: (items, search) => filterClasses(items, search),
+      generateChips: (items, activeFilters) =>
+        buildDomainFilterChips(items, activeFilters),
+      apply: (items, search, activeFilters) => {
+        const byDomain = filterClassesByDomain(items, activeFilters);
+        return filterBySearchText(byDomain, search, getClassSearchText);
+      },
     },
     groupBy: items => [{ label: 'Classes', items }],
     renderListItem: ({ item, isSelected, onClick, compareButton }) => (

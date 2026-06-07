@@ -1,6 +1,7 @@
 // Ancestries reference page — Browser pattern
 
 import { createFileRoute } from '@tanstack/react-router';
+import { Users } from 'lucide-react';
 import * as React from 'react';
 import { z } from 'zod';
 
@@ -16,12 +17,17 @@ import {
   MetaBadge,
   type ReferencePageConfig,
   ReferenceRoutePage,
-  truncateSnippet,
   useLoaderReferenceConfig,
 } from '@/components/references/browser';
 import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import { Badge } from '@/components/ui/badge';
 import type { loadAncestries } from '@/lib/data/reference-loaders';
+import { cn } from '@/lib/utils';
+import {
+  ancestryFeatureBadgeColors,
+  ancestryGradients,
+  defaultAncestryGradient,
+} from '@/lib/utils/reference-colors';
 
 export const Route = createFileRoute('/references/ancestries')({
   loader: () =>
@@ -92,12 +98,18 @@ function AncestryDetail({ ancestry }: { ancestry: Ancestry }) {
         </div>
       </DetailSection>
 
-      <DetailSection title="Primary feature">
+      <DetailSection
+        title="Primary feature"
+        className="rounded-lg border border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-orange-500/10 p-4"
+      >
         <p className="text-sm font-semibold">{ancestry.primaryFeature.name}</p>
         <DetailProse>{ancestry.primaryFeature.description}</DetailProse>
       </DetailSection>
 
-      <DetailSection title="Secondary feature">
+      <DetailSection
+        title="Secondary feature"
+        className="rounded-lg border border-cyan-500/30 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 p-4"
+      >
         <p className="text-sm font-semibold">
           {ancestry.secondaryFeature.name}
         </p>
@@ -142,8 +154,33 @@ function AncestryListItem({
       id={getAncestryId(item)}
       isSelected={isSelected}
       onClick={onClick}
+      colorStripe={cn(
+        'bg-gradient-to-b',
+        ancestryGradients[item.name] ?? defaultAncestryGradient
+      )}
+      icon={<Users className="size-4 text-teal-500" />}
       title={item.name}
-      subtitle={truncateSnippet(item.description, 90)}
+      subtitle={`${item.heightRange} · ${item.lifespan}`}
+      badges={
+        <>
+          <MetaBadge
+            compact
+            variant="outline"
+            className={ancestryFeatureBadgeColors.primary}
+            title={item.primaryFeature.name}
+          >
+            {item.primaryFeature.name}
+          </MetaBadge>
+          <MetaBadge
+            compact
+            variant="outline"
+            className={ancestryFeatureBadgeColors.secondary}
+            title={item.secondaryFeature.name}
+          >
+            {item.secondaryFeature.name}
+          </MetaBadge>
+        </>
+      }
       rightContent={compareButton}
     />
   );
