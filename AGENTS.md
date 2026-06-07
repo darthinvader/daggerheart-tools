@@ -12,7 +12,7 @@ The app is built **mobile-first** with responsive design, bottom drawers, touch-
 
 - **Language**: TypeScript (strict mode)
 - **Framework**: React 19 (functional components + hooks)
-- **Build tool**: Next.js 16 (dev server + production build)
+- **Build tool**: Next.js 16 (Turbopack dev, webpack production build)
 - **Router**: TanStack Router (file-based routing, code splitting)
 - **Styling**: Tailwind CSS v4 with utility-first patterns
 - **Backend / Auth**: Supabase (PostgreSQL + Row Level Security + Auth)
@@ -26,21 +26,21 @@ The app is built **mobile-first** with responsive design, bottom drawers, touch-
 | Layer                   | Libraries / Tools                                                                                                                       |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | UI Framework            | React 19, React DOM 19                                                                                                                  |
-| Router                  | `@tanstack/react-router`, `@tanstack/router-plugin/vite`                                                                                |
+| Router                  | `@tanstack/react-router`, `@tanstack/router-plugin`                                                                                     |
 | Data Fetching / Caching | `@tanstack/react-query`                                                                                                                 |
 | Forms                   | `@tanstack/react-form`                                                                                                                  |
-| Virtualization          | `@tanstack/react-virtual`                                                                                                               |
+| Virtualization          | `@tanstack/react-virtual` (reference list browsers)                                                                                     |
 | Styling                 | Tailwind CSS v4, `tailwind-merge`, `clsx`, `class-variance-authority`                                                                   |
 | UI Primitives           | Radix UI (`radix-ui`), `vaul` (drawers), `sonner` (toasts)                                                                              |
 | Icons                   | `lucide-react`                                                                                                                          |
 | Validation              | Zod v4                                                                                                                                  |
 | Backend                 | Supabase JS client (`@supabase/supabase-js`)                                                                                            |
-| Build / Dev             | Next.js 16 — Turbopack for `next dev`, webpack for `next build`                                                                         |
+| Build / Dev             | Next.js 16 — **Turbopack** for `pnpm dev`, **webpack** for `pnpm build`                                                                 |
 | Test Runner             | Vitest 4 with jsdom, `@testing-library/react`, `@testing-library/jest-dom`                                                              |
 | Linting                 | ESLint 9 flat config, `typescript-eslint`, plus plugins for React, hooks, accessibility, regexp, sonarjs, perfectionist, unused imports |
 | Formatting              | Prettier 3 + `prettier-plugin-tailwindcss`                                                                                              |
 | Git Hooks               | Husky + lint-staged                                                                                                                     |
-| Commit Messages         | Commitlint with conventional-commit base (all rules relaxed to permissive)                                                              |
+| Commit Messages         | Commitlint loaded but **all conventional-commit rules disabled** (messages are mostly free-form)                                        |
 | Bundle Analysis         | `rollup-plugin-visualizer`, `@size-limit/file`                                                                                          |
 | Dependency Analysis     | `dependency-cruiser`, `madge`, `knip`                                                                                                   |
 | Spell Check             | `cspell`                                                                                                                                |
@@ -58,50 +58,86 @@ src/
 │   ├── character-onboarding/
 │   ├── battle-tracker/   # GM combat tools
 │   ├── campaign-detail/  # Campaign management + calendar + relationship map
-│   ├── references/       # SRD reference browsers
+│   ├── references/       # SRD reference browsers (see Reference Browser below)
 │   ├── rules/            # Rules guide UI
-│   └── ...               # Other feature folders (equipment, inventory, rest, etc.)
-├── features/             # Feature-specific logic (not UI)
-│   ├── campaigns/
-│   ├── characters/
-│   ├── homebrew/
-│   ├── shop/
 │   └── ...
+├── features/             # Feature-specific logic (not UI)
 ├── hooks/                # Custom React hooks
 ├── lib/                  # Core business logic, schemas, data, utilities
 │   ├── api/              # Query client, query keys, API helpers
-│   ├── calendar/         # Campaign calendar engine
-│   ├── character-stats-engine/
-│   ├── data/             # Static SRD data (classes, equipment, domains, etc.)
-│   ├── schemas/          # Zod schemas (characters, campaigns, adversaries, etc.)
-│   ├── types/            # Shared TypeScript types
-│   ├── utils/            # General utility functions
+│   ├── data/             # Static SRD data + reference-loaders.ts, reference-counts.ts
+│   ├── schemas/          # Zod schemas
+│   ├── utils/            # General utilities (reference-colors.ts, etc.)
 │   └── ...
 ├── routes/               # TanStack Router file-based routes
-│   ├── index.tsx         # Home page
+│   ├── references/       # SRD reference routes (see below)
 │   ├── character/        # Character builder routes
 │   ├── gm/               # GM tools routes
 │   ├── campaigns/        # Campaign routes
-│   ├── references/       # SRD reference routes
 │   ├── rules/            # Rules guide routes
-│   ├── schedule/         # Session scheduling routes
 │   └── ...
-├── utils/                # Additional utilities (search, etc.)
-├── index.css             # Global styles + Tailwind imports
+├── utils/                # Additional utilities
 ├── index.css             # Global styles + Tailwind imports
 ├── routeTree.gen.ts      # Auto-generated route tree (do not edit manually)
 └── global-error-log.ts   # Global error / unhandled rejection capture
+app/
+└── [[...slug]]/          # Next.js catch-all — renders SPA client-side only
+scripts/                  # dev-clean.mjs, ensure-dev-env.mjs, check.sh, etc.
+tests/                    # Vitest tests (not inside src/)
+supabase/migrations/      # PostgreSQL schema + RLS
 ```
 
 ### Key Directories Explained
 
-- **`src/components/ui/`** — Low-level presentational components styled with Tailwind and CVA (e.g., Button, Input, Dialog, Sheet). These are the closest thing to a "design system" in the project.
-- **`src/components/shared/`** — Reusable mid-level components used across multiple features (e.g., search inputs, editable sections, responsive modals).
-- **`src/lib/`** — Pure logic, schemas, and static data. This should not import from `src/components/` or `src/routes/` to keep it dependency-clean.
-- **`src/features/`** — Domain-specific logic that doesn't fit neatly into a single component (e.g., campaign CRUD logic, shop state machines).
-- **`src/routes/`** — Every file here becomes a route via TanStack Router's file-based convention. The `routeTree.gen.ts` is generated by `tsr generate` or `tsr watch`.
-- **`tests/`** — Co-located test files (not inside `src/`). Uses Vitest + jsdom.
-- **`supabase/migrations/`** — SQL migration files for the Supabase PostgreSQL schema and RLS policies.
+- **`src/components/ui/`** — Low-level presentational components (CVA + Radix + `cn()`).
+- **`src/components/references/browser/`** — Unified reference browser shell (list + detail + compare + filters). See **Reference Browser** section.
+- **`src/lib/`** — Pure logic, schemas, static data. **Must not** import from `src/components/` or `src/routes/`.
+- **`src/routes/references/`** — Thin route shells; heavy config lives in subfolders `-classes/`, `-equipment/`, `-inventory/`.
+- **`src/routeTree.gen.ts`** — Generated by `pnpm routes:gen` or `pnpm routes:watch`.
+
+---
+
+## Reference Browser
+
+The SRD reference UI uses a shared **browser pattern** under `src/components/references/browser/`.
+
+### Architecture
+
+| Piece                             | Role                                                                |
+| --------------------------------- | ------------------------------------------------------------------- |
+| `ReferencePage`                   | State, URL sync, filtering, sorting, compare drawer                 |
+| `ReferenceRoutePage`              | Wires route search params → `ReferencePage`                         |
+| `ReferenceBrowser`                | Split list/detail layout (desktop + mobile drawer)                  |
+| `CompactList` + `CompactListItem` | Virtualized list (>16 rows), back-to-top                            |
+| `reference-detail-layout.tsx`     | `DetailBody`, `DetailSection`, `DetailStat`, `MetaBadge`, `RefTerm` |
+| `reference-glossary.ts`           | SRD-aligned tooltip copy + dynamic value hints                      |
+| `filter-utils.ts`                 | Shared filter chip parsing and search helpers                       |
+| `reference-loaders.ts`            | Lazy `import()` loaders for each reference dataset                  |
+| `reference-counts.ts`             | Lazy counts for `/references` index                                 |
+
+### Route pattern
+
+Each reference route should:
+
+1. Use a **loader** via `reference-loaders.ts` (keeps route chunks small).
+2. Set `pendingMs: 0` and `pendingComponent: () => <ReferencePageSkeleton />`.
+3. Build config with `useLoaderReferenceConfig(items, createXConfig)`.
+4. Keep route files thin; put list/detail/config in `-feature/` subfolders when large.
+
+Example shells: `classes.tsx`, `equipment.tsx`, `inventory.tsx` → `-classes/config.tsx`, etc.
+
+### UI conventions
+
+- **List rows**: `colorStripe` per category/item, `MetaBadge compact` for list badges (native `title`, not Radix).
+- **Detail panel**: `DetailSection` / `DetailStat`; use `RefTerm` / `SmartTooltip` for glossary hints.
+- **Tooltips**: `SmartTooltip` lazy-mounts Radix on desktop hover (avoids virtual-list render storms).
+- **Filters**: `filterConfig.generateChips` + `apply` using `parseFilterChips` / `filterBySearchText` from `filter-utils.ts`.
+- **Compare**: `getCompareItem` + `renderComparison` with `CompareGrid` / `CompareColumn`.
+- **Virtual scroll to top**: use `virtualizer.scrollToIndex(0, { behavior: 'smooth' })` — do not use raw `scrollTo` on virtual lists.
+
+### Reference routes
+
+`adversaries`, `ancestries`, `classes`, `communities`, `domain-cards`, `environments`, `equipment`, `gm-moves`, `inventory` — all use the browser pattern.
 
 ---
 
@@ -109,31 +145,30 @@ src/
 
 All commands use **pnpm**.
 
-| Command               | Description                                                |
-| --------------------- | ---------------------------------------------------------- |
-| `pnpm dev`            | Start Next.js dev server (port 5173)                       |
-| `pnpm build`          | Build production bundle to `.next/`                        |
-| `pnpm preview`        | Preview the production build locally (port 5173)           |
-| `pnpm preview:build`  | Build + preview in one command                             |
-| `pnpm type-check`     | Run TypeScript compiler in no-emit mode                    |
-| `pnpm test`           | Run Vitest tests once (`--run`)                            |
-| `pnpm test:ui`        | Run Vitest with interactive UI                             |
-| `pnpm test:coverage`  | Run tests with V8 coverage report                          |
-| `pnpm lint`           | Run ESLint across the project                              |
-| `pnpm lint:fix`       | Auto-fix ESLint issues                                     |
-| `pnpm format`         | Format all files with Prettier                             |
-| `pnpm format:check`   | Check formatting without writing                           |
-| `pnpm routes:gen`     | Generate TanStack Router route tree manually               |
-| `pnpm routes:watch`   | Watch mode for route generation                            |
-| `pnpm analyze:bundle` | Build with Rollup visualizer (`ANALYZE=true`)              |
-| `pnpm analyze:deps`   | Check for circular dependencies with `madge`               |
-| `pnpm analyze:unused` | Find unused exports with `knip`                            |
-| `pnpm analyze:size`   | Build and run `size-limit` (limit: 500 KB for JS assets)   |
-| `pnpm complexity`     | Run custom complexity report script                        |
-| `pnpm spell`          | Run `cspell` on source files                               |
-| `pnpm depcruise`      | Run `dependency-cruiser` to detect circular deps / orphans |
+| Command                  | Description                                                         |
+| ------------------------ | ------------------------------------------------------------------- |
+| `pnpm dev`               | Start Next.js dev server on port 5173 (**Turbopack**)               |
+| `pnpm dev:webpack`       | Dev server with webpack (fallback if Turbopack issues)              |
+| `pnpm dev:clean`         | Kill port 5173 + stale Playwright Chrome, then `pnpm dev`           |
+| `pnpm redev`             | Kill port, clear `.next`, restart dev                               |
+| `pnpm ensure:dev`        | Ensure dev server is running (used by agent browser workflow)       |
+| `pnpm dev:agent`         | `pnpm dev` + cdpilot launcher (concurrent)                          |
+| `pnpm build`             | Production build (`next build --webpack`) → `.next/`                |
+| `pnpm preview`           | Serve production build locally (port 5173)                          |
+| `pnpm preview:build`     | Build + preview in one command                                      |
+| `pnpm type-check`        | TypeScript `--noEmit`                                               |
+| `pnpm test`              | Vitest single run (`--run`)                                         |
+| `pnpm lint` / `lint:fix` | ESLint                                                              |
+| `pnpm format`            | Prettier write                                                      |
+| `pnpm routes:gen`        | Regenerate `routeTree.gen.ts` **required after route file changes** |
+| `pnpm routes:watch`      | Watch mode for route generation                                     |
+| `scripts/check.sh`       | type-check + format-check + lint + test                             |
 
-There is also a convenience script at `scripts/check.sh` that runs type-check, format-check, lint, and tests sequentially.
+**Performance tips**
+
+- Prefer `pnpm preview:build` when reviewing UI without editing (no dev compile wait).
+- `.vscode/settings.json` excludes `.next/` and `node_modules/` from file watchers.
+- First dev visit to a route compiles that chunk; subsequent loads are fast with Turbopack.
 
 ---
 
@@ -141,206 +176,109 @@ There is also a convenience script at `scripts/check.sh` that runs type-check, f
 
 ### Formatting (Prettier)
 
-- **Print width**: 80 characters
-- **Semicolons**: enabled
-- **Quotes**: single
-- **Trailing commas**: ES5
-- **Tabs**: 2 spaces (no tabs)
-- **Tailwind class sorting**: enabled via `prettier-plugin-tailwindcss`
-- Tailwind utility functions recognized: `clsx`, `cn`, `cva`
-
-### Linting (ESLint 9 Flat Config)
-
-Key rules enforced:
-
-- TypeScript `no-explicit-any` is a **warning** (not error).
-- `no-console` is a **warning**, but `info`, `warn`, and `error` are allowed.
-- `prefer-const`, `no-var`, `object-shorthand`, `prefer-template` are **errors**.
-- **Module size guardrails**: `max-lines` (1400), `max-lines-per-function` (220), and `complexity` (15) are warnings.
-- React Hooks rules are enforced (`exhaustive-deps`, `rules-of-hooks`).
-- `react-refresh/only-export-components` warns if non-component exports block Fast Refresh.
-- `unused-imports/no-unused-imports` and `no-unused-vars` (via unused-imports plugin) warn on dead code; prefix with `_` to ignore.
-- `perfectionist/sort-imports` auto-sorts imports into groups: builtin → external → internal → relative.
-- Test files (`*.test.{ts,tsx}`) disable `no-console` and `no-explicit-any`, and forbid `.only` tests.
-
-### TypeScript
-
-- Strict mode enabled.
-- `noUnusedLocals` and `noUnusedParameters` are **true**.
-- `verbatimModuleSyntax` is enabled; use `import type { ... }` for type-only imports.
-- Target: ES2022, DOM libraries.
-- Module resolution: `bundler`.
+- Print width 80, semicolons, single quotes, 2-space indent, Tailwind class sorting via `cn`/`clsx`/`cva`.
 
 ### Import Alias
 
-The project uses `@/` as the sole path alias mapping to `./src`.
-
-```ts
-// Preferred
-import { cn } from '@/lib/utils';
-
-// Avoid deep relative paths when possible
-```
+Use `@/` → `./src`. Avoid deep relative paths (`../../../`).
 
 ### Component Patterns
 
 - Functional components with explicit prop interfaces.
-- Use `cn()` from `@/lib/utils` for conditional Tailwind class merging.
-- Use `class-variance-authority` (CVA) for component variants (e.g., button sizes/colors).
-- Use Radix UI primitives for accessibility (dialogs, dropdowns, tabs, etc.).
-- `asChild` pattern is used in several components for polymorphic rendering.
-- Loading states: use `isLoading` + `loadingText` props on buttons; show skeletons for deferred UI.
+- `cn()` for conditional classes; CVA for variants.
+- Radix UI + `asChild` where established.
+- Mobile-first: drawers (`vaul`) before desktop modals.
 
 ### Accessibility
 
-- A skip-to-content link is present in the root layout.
-- `aria-live` announcer component exists for screen-reader notifications.
-- `jsx-a11y` ESLint plugin is installed.
+- Skip-to-content link in root layout; `aria-live` announcer; `jsx-a11y` ESLint plugin.
 
 ---
 
 ## Testing
 
-- **Framework**: Vitest 4 with jsdom environment.
-- **Setup file**: `vitest.setup.ts` (stubs `window.matchMedia` for responsive hooks).
-- **Globals**: enabled (no need to import `describe`, `it`, `expect`).
-- **Location**: `tests/` directory at project root.
-- **Coverage**: `@vitest/coverage-v8`.
-
-### Writing Tests
-
-- Import the code under test from `../src/...` paths.
-- Use helper factories for complex test data (common pattern in existing tests).
-- Do not commit `.only` — it is blocked by `eslint-plugin-no-only-tests`.
-
-### Running Tests
+- **Vitest 4** + jsdom, `tests/` at repo root, `vitest.setup.ts` stubs `matchMedia`.
+- Do not commit `.only` tests.
 
 ```bash
-pnpm test          # CI mode (single run)
-pnpm test:ui       # Interactive browser UI
-pnpm test:coverage # With coverage report
+pnpm test
+pnpm test:ui
+pnpm test:coverage
 ```
 
 ---
 
 ## Routing
 
-The app uses **TanStack Router** with **file-based routing**.
+TanStack Router file-based routing in `src/routes/`.
 
-- Routes live in `src/routes/`.
-- `src/routes/__root.tsx` is the root layout (contains Navbar, Toaster, skip-to-content link, error boundaries).
-- `src/routeTree.gen.ts` is auto-generated — **do not edit it manually**.
-- After adding or renaming route files, run `pnpm routes:gen` (or keep `pnpm routes:watch` running in dev).
-- Router config in `app/[[...slug]]/spa-layout.tsx` sets:
+- `src/routes/__root.tsx` — root layout (Navbar, Toaster, `TooltipProvider`).
+- `src/routeTree.gen.ts` — **auto-generated; do not edit**.
+- After adding/renaming route files: `pnpm routes:gen`.
+- Router config in `app/[[...slug]]/spa-layout.tsx`:
   - `defaultPreload: 'intent'`
-  - `defaultPendingMs: 100`
-  - `defaultPendingMinMs: 200`
+  - `defaultPendingMs: 50`
+  - `defaultPendingMinMs: 0`
 
 ---
 
 ## State Management & Data Fetching
 
-- **Server state**: TanStack Query (`@tanstack/react-query`) with a global `QueryClient` configured in `src/lib/api/query-client.ts`.
-  - `staleTime`: 1 minute
-  - `retry`: 1
-  - `refetchOnWindowFocus`: false
-  - Typed query keys are defined for major domains (e.g., `characterQueryKeys`).
-- **Client / local state**: React hooks and component state. No global state library (Zustand, Redux, etc.) is used.
-- **Forms**: TanStack Form (`@tanstack/react-form`) for complex form UIs.
-- **Validation**: Zod schemas in `src/lib/schemas/` are the source of truth for data shapes.
+- **Server state**: TanStack Query (`staleTime` 1 min, `retry` 1, no refetch on focus).
+- **Client state**: React hooks / component state (no Redux/Zustand).
+- **Forms**: TanStack Form; validation via Zod in `src/lib/schemas/`.
 
 ---
 
 ## Backend & Database
 
-The app uses **Supabase** as its backend:
+Supabase: Auth + PostgreSQL + RLS. Migrations in `supabase/migrations/`.
 
-- **Auth**: Supabase Auth (email/password, magic links, OAuth as needed).
-- **Database**: PostgreSQL with Row Level Security (RLS) policies.
-- **Migrations**: SQL files in `supabase/migrations/` (numbered sequentially). The project has 14+ migrations covering schema, RLS, functions, campaign entities, calendars, beastforms, scheduling, soundboard, shop settings, and security fixes.
-- **Realtime**: Some features may use Supabase Realtime (see `scripts/enable-realtime.sql`).
-
-### Environment Variables
-
-Required in `.env` (see `.env.example`):
-
-```
+```env
 VITE_SUPABASE_URL=your-supabase-project-url
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
-These are the **only** runtime secrets. No server-side code runs in this repo.
+No server-side app code in this repo — client SPA only.
 
 ---
 
 ## Deployment
 
-The project is a **Next.js app** that wraps a **TanStack Router SPA**.
+**Next.js wraps a TanStack Router SPA.**
 
-- Next.js provides the dev server (`pnpm dev` → `next dev -p 5173`, Turbopack default) and build pipeline
-- The `app/[[...slug]]/` catch-all route renders the SPA client-side only (`ssr: false` via `next/dynamic`)
-- TanStack Router handles all client-side routing via `src/routes/`
-- **Build command**: `pnpm build` → `next build --webpack`
-- **Output directory**: `.next`
-
----
-
-## Security Considerations
-
-- **All data access goes through Supabase RLS policies** — never trust the client.
-- **No secrets are baked into the bundle** except the Supabase anon key, which is public by design.
-- **Zod validation** is used on both client inputs and (ideally) any edge functions.
-- **Console logging**: `no-console` ESLint rule warns against stray logs; `info`/`warn`/`error` are permitted.
-- **Global error capture**: `src/global-error-log.ts` pushes errors to `window.__APP_ERRORS__` for production diagnostics.
+- Dev: `pnpm dev` → `next dev -p 5173` (Turbopack)
+- Build: `pnpm build` → `next build --webpack`
+- Output: `.next/` (not `dist/`)
+- `app/[[...slug]]/client-wrapper.tsx` loads SPA with `ssr: false`
 
 ---
 
-## Git Workflow & Commit Conventions
+## CI
 
-- **Pre-commit hook** (Husky + lint-staged):
-  - Staged `*.{ts,tsx,js,jsx}` files are auto-fixed by ESLint.
-  - Staged `*.{ts,tsx,js,jsx,json,css,scss,md}` files are formatted by Prettier.
-- **Commit-msg hook**: Commitlint runs but **all conventional-commit rules are disabled** (`type-enum`, `subject-case`, `header-max-length`, etc. are set to `0`). This means commit messages are mostly free-form, though the conventional-commit parser is still loaded.
-
-There are no GitHub Actions workflows in `.github/workflows/` at this time.
+GitHub Actions workflow: `.github/workflows/ci.yml` — runs on push/PR.
 
 ---
 
-## Analysis & Quality Tools
+## VS Code / Cursor Setup
 
-| Tool                 | Purpose                                                                                      | Config File                |
-| -------------------- | -------------------------------------------------------------------------------------------- | -------------------------- |
-| `dependency-cruiser` | Detect circular deps, orphans, JS in `src`                                                   | `.dependency-cruiser.cjs`  |
-| `madge`              | Circular dependency summary / graph                                                          | CLI flags                  |
-| `knip`               | Find unused exports / dependencies                                                           | CLI flags (`--production`) |
-| `size-limit`         | Enforce bundle size budget (500 KB JS)                                                       | `package.json`             |
-| `cspell`             | Spell checking                                                                               | `.cspell.json`             |
-| `type-coverage`      | Type coverage report (target: 90%+)                                                          | CLI flags                  |
-| Custom scripts       | Complexity report (`scripts/complexity-report.mjs`), size report (`scripts/size-report.mjs`) | —                          |
+Checked in under `.vscode/`:
 
----
+**`settings.json`** — watcher/search excludes for `.next` and `node_modules`; `typescript.tsserver.maxTsServerMemory: 4096`.
 
-## VS Code Setup
+**`extensions.json`** — Prettier, ESLint, Tailwind IntelliSense, Vitest, Error Lens, Path Intellisense.
 
-Recommended settings are checked in under `.vscode/`:
-
-- **Format on save**: enabled
-- **Default formatter**: Prettier
-- **Fix on save**: ESLint `source.fixAll.eslint`
-- **Import style**: relative module specifiers
-- **Ruler**: 80 characters
-- **Extensions**: Prettier, ESLint, Tailwind CSS IntelliSense, Vitest, Error Lens, Path Intellisense
+**Cursor rules** — `.cursor/rules/frontend-core.mdc`, `browser-testing.mdc`, `react-components.mdc`.
 
 ---
 
 ## Notes for Agents
 
-1. **This is a Next.js project wrapping a TanStack Router SPA** — `pnpm dev` starts Next.js on port 5173. The SPA is loaded via `app/[[...slug]]/client-wrapper.tsx` with `ssr: false`.
-2. **Do not assume backend code exists in this repo** — the backend is Supabase. Any new tables, RLS policies, or functions should be added via SQL migration files in `supabase/migrations/`.
-3. **Keep `src/lib/` dependency-free from UI layers** — it should not import React components or route definitions. This keeps the dependency graph clean and ensures `dependency-cruiser` stays happy.
-4. **Prefer `@/` imports** over deep relative paths (`../../../`) whenever possible.
-5. **Add tests for business logic** in `tests/`; use `@testing-library/react` for component tests.
-6. **Update `routeTree.gen.ts`** by running `pnpm routes:gen` after changing files in `src/routes/`.
-7. **Run `pnpm check.sh`** (or the individual quality commands) before finishing a significant change.
-8. **Mobile-first**: when building new UI, assume a narrow viewport first. Use drawers (`vaul`) for editing flows and ensure touch targets are large.
-9. **Do not use `any` unnecessarily** — it triggers an ESLint warning. Use proper types or `unknown`.
+1. **Next.js + TanStack Router SPA** — not Vite; not Next.js App Router pages for features.
+2. **Keep `src/lib/` free of React/route imports.**
+3. **Prefer `@/` imports.**
+4. **Run `pnpm routes:gen`** after `src/routes/` changes.
+5. **Reference routes**: use loaders + `ReferenceRoutePage`; align tooltips with `reference-glossary.ts` / SRD.
+6. **Mobile-first** UI; touch targets; drawers on narrow viewports.
+7. **Browser QA**: run `pnpm ensure:dev` first; use blowback/cdpilot/agent-browser MCP (see `browser-testing.mdc`).
+8. **Update this file** when changing dev workflow, reference architecture, or conventions agents rely on.

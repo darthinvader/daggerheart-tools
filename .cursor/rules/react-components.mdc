@@ -10,4 +10,19 @@ alwaysApply: false
 - Use `cn()` from `@/lib/utils` for conditional Tailwind classes.
 - Loading: `isLoading` + `loadingText` on buttons; skeletons for deferred content.
 - Modals on mobile: prefer drawers (`vaul`); use Radix Dialog on desktop when matching existing pages.
-- Reuse `src/components/shared/` before creating one-off components.
+- Reuse `src/components/shared/` and `src/components/ui/` before creating one-off components.
+
+## Reference browser components
+
+- **List rows**: `CompactListItem` — `colorStripe`, optional `badges` with `MetaBadge compact`.
+- **Detail panels**: `DetailSection`, `DetailStat`, `DetailStatGrid`, `DetailProse`, `DetailMeta`.
+- **Glossary hints**: `RefTerm` in detail; `MetaBadge` with `hint` in headers; list badges use `title` when `compact`.
+- **Tooltips**: `SmartTooltip` / `ReferenceTooltip` — Radix mounts on hover only (desktop).
+- **Compare**: `CompareGrid`, `CompareColumn` from `compare-columns.tsx`.
+- **Filters**: `FilterChipBar` chips use `title` for native tooltips; logic in route `filterConfig`.
+
+## Performance
+
+- Avoid mounting hundreds of Radix `Tooltip` roots in virtual lists.
+- Virtual list rows: no `sticky` inside absolutely positioned virtual items.
+- Use `@tanstack/react-virtual` `measureElement` + `data-index` when row heights vary.

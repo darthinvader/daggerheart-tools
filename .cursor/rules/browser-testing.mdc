@@ -7,9 +7,24 @@ alwaysApply: false
 
 When verifying UI changes, **automatically** run `pnpm ensure:dev` first (do not ask the user to start servers manually).
 
-Then use MCP tools:
+If port 5173 is stuck or the machine feels slow, use `pnpm dev:clean` to kill stale dev/Playwright processes before restarting.
+
+## MCP tools (priority order)
+
 1. **blowback** — dev-server screenshots, console logs, HMR feedback
 2. **cdpilot** — accessibility tree, PDF, lightweight CDP checks
 3. **agent-browser** — full click/type automation and wireframe flows
 
 Blowback screenshots go in `.mcp_screenshot/` (gitignored).
+
+## Reference pages to spot-check
+
+- `/references` — index loads lazy counts
+- `/references/adversaries` — virtual list, filters, detail, compare
+- `/references/classes` — domain filter chips
+- `/references/equipment` — lazy equipment bundle loader
+
+## Performance notes
+
+- Dev uses **Turbopack**; first route compile is slower, warm loads should be &lt;500ms.
+- For review-only sessions, `pnpm preview:build` avoids dev compile overhead.

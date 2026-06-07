@@ -5,11 +5,39 @@ alwaysApply: true
 
 # Daggerheart Tools — Frontend Conventions
 
-- Mobile-first: design for narrow viewports, touch targets, and drawers (`vaul`) before desktop.
+## Stack
+
+- **Next.js 16** dev server (`pnpm dev`, Turbopack) wrapping a **TanStack Router** SPA (`ssr: false`).
+- **Production build** uses webpack: `pnpm build`.
+- **React 19**, **Tailwind v4**, **Zod v4**, **Supabase** client.
+
+## General
+
+- Mobile-first: narrow viewports, touch targets, drawers (`vaul`) before desktop.
 - Use `@/` imports; avoid deep relative paths (`../../../`).
-- Match existing patterns in `src/components/ui/` (CVA, Radix, `cn()`).
+- Match patterns in `src/components/ui/` (CVA, Radix, `cn()`).
 - Keep `src/lib/` free of React/route imports.
 - After adding or renaming files in `src/routes/`, run `pnpm routes:gen`.
 - Prefer TanStack Query for server state; local React state for UI-only state.
 - Validate shapes with Zod schemas in `src/lib/schemas/`.
-- Use Context7 MCP for up-to-date TanStack Router, React 19, or Tailwind v4 docs when unsure.
+
+## Reference browser (`src/components/references/browser/`)
+
+- New SRD pages: thin route shell + loader from `reference-loaders.ts` + `ReferenceRoutePage`.
+- Large configs: split into `src/routes/references/-feature/{config,detail,helpers}.tsx`.
+- List: `CompactListItem` with `colorStripe`; `MetaBadge compact` in rows (not full `RefTerm`).
+- Detail: `DetailBody` / `DetailSection` / `DetailStat` from `reference-detail-layout.tsx`.
+- Tooltips: SRD copy in `reference-glossary.ts`; `SmartTooltip` lazy-mounts on hover.
+- Filters: `filter-utils.ts` (`parseFilterChips`, `filterBySearchText`).
+- Virtual lists: `scrollToIndex` for back-to-top; no sticky headers inside virtual rows.
+
+## Dev workflow
+
+- `pnpm dev` — Turbopack (fast). `pnpm dev:webpack` — fallback.
+- `pnpm dev:clean` — kill stale port/processes and restart.
+- `pnpm preview:build` — fastest way to review production-like UI.
+- `pnpm ensure:dev` before browser MCP verification.
+
+## Docs
+
+- See `AGENTS.md` for full architecture. Update it when changing agent-relevant workflows.

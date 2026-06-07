@@ -1,188 +1,150 @@
-# Development Tools & Code Quality Setup
+# Development Guide
 
-This project now includes a comprehensive set of development tools and code quality measures to ensure consistent, high-quality code. Here's what has been configured:
+Setup and quality tooling for Daggerheart Tools. For architecture and agent conventions, see **`AGENTS.md`**.
 
-## 🎨 Code Formatting
+---
 
-### Prettier
-
-- **Configuration**: `.prettierrc.json`
-- **Features**:
-  - Automatic code formatting on save
-  - Import sorting with custom groups (React, external libs, internal)
-  - Tailwind CSS class sorting
-  - Consistent semicolons, single quotes, and 80-character line width
-
-### Usage
+## Quick start
 
 ```bash
-pnpm format          # Format all files
-pnpm format:check    # Check formatting without changes
+pnpm install
+cp .env.example .env
+pnpm dev              # http://localhost:5173 (Turbopack)
 ```
 
-## 🔧 Code Linting
-
-### ESLint
-
-- **Configuration**: `eslint.config.js` (Flat Config format)
-- **Features**:
-  - TypeScript-specific rules
-  - React hooks validation
-  - Code quality enforcement
-  - Accessibility checks (basic)
-  - Integration with Prettier
-
-### Usage
+**Stuck dev server or slow IDE?**
 
 ```bash
-pnpm lint            # Check for linting issues
-pnpm lint:fix        # Fix auto-fixable issues
+pnpm dev:clean        # kills port 5173 + stale headless Chrome, restarts dev
 ```
 
-## 🚀 Type Checking
+**Review UI without dev compile wait:**
+
+```bash
+pnpm preview:build
+```
+
+---
+
+## Dev scripts
+
+| Script               | Description                                        |
+| -------------------- | -------------------------------------------------- |
+| `pnpm dev`           | Next.js dev (Turbopack, port 5173)                 |
+| `pnpm dev:webpack`   | Webpack dev (fallback)                             |
+| `pnpm dev:clean`     | Clean processes + `pnpm dev`                       |
+| `pnpm redev`         | Kill port, delete `.next`, restart dev             |
+| `pnpm ensure:dev`    | Ensure dev server running (agent/browser workflow) |
+| `pnpm dev:agent`     | Dev + cdpilot launcher                             |
+| `pnpm build`         | `next build --webpack` → `.next/`                  |
+| `pnpm preview`       | Serve production build                             |
+| `pnpm preview:build` | Build + preview                                    |
+| `pnpm routes:gen`    | Regenerate `src/routeTree.gen.ts`                  |
+| `pnpm routes:watch`  | Watch route files and regenerate                   |
+
+Run **`scripts/check.sh`** for type-check + format + lint + test in one go.
+
+---
+
+## Code quality
+
+### Prettier (`.prettierrc.json`)
+
+- 80-char width, single quotes, semicolons, Tailwind class sorting
+
+```bash
+pnpm format
+pnpm format:check
+```
+
+### ESLint (`eslint.config.js`)
+
+```bash
+pnpm lint
+pnpm lint:fix
+```
 
 ### TypeScript
 
-- **Configuration**: `tsconfig.json`
-- **Features**:
-  - Strict type checking
-  - No-emit mode for validation only
+```bash
+pnpm type-check
+```
 
-### Usage
+### Tests (Vitest)
 
 ```bash
-pnpm type-check      # Run TypeScript compiler checks
+pnpm test            # single run (--run)
+pnpm test:ui
+pnpm test:coverage
 ```
 
-## 🧪 Testing
+---
 
-### Vitest
+## Git hooks
 
-- **Configuration**: Already configured in `vitest.config.ts`
-- **Features**:
-  - Fast test execution
-  - Coverage reporting
-  - UI mode available
+**Husky + lint-staged** on pre-commit: ESLint fix + Prettier on staged files.
 
-### Usage
+**Commitlint** is installed but conventional-commit rules are **disabled** — commit messages are mostly free-form.
+
+---
+
+## VS Code / Cursor
+
+### `settings.json`
+
+- Excludes `.next/` and `node_modules/` from file watchers (reduces CPU)
+- `typescript.tsserver.maxTsServerMemory: 4096`
+
+### Recommended extensions (`extensions.json`)
+
+Prettier, ESLint, Tailwind CSS IntelliSense, Vitest, Error Lens, Path Intellisense
+
+### Cursor rules (`.cursor/rules/`)
+
+- `frontend-core.mdc` — always-on conventions
+- `browser-testing.mdc` — MCP browser verification workflow
+- `react-components.mdc` — component patterns (references browser, tooltips, virtual lists)
+
+---
+
+## Route changes
+
+After adding or renaming files in `src/routes/`:
 
 ```bash
-pnpm test            # Run tests in watch mode
-pnpm test --run      # Run tests once
-pnpm test:coverage   # Run tests with coverage
-pnpm test:ui         # Run tests with UI
+pnpm routes:gen
 ```
 
-## 🎣 Git Hooks
+Do not edit `src/routeTree.gen.ts` manually.
 
-### Husky + lint-staged
+---
 
-- **Pre-commit**: Automatically formats and lints staged files
-- **Commit-msg**: Validates commit message format
+## Reference browser development
 
-### Commit Message Format
+When adding or editing SRD reference pages:
 
-Following conventional commits:
+1. Add lazy loader in `src/lib/data/reference-loaders.ts`
+2. Thin route in `src/routes/references/<name>.tsx` with loader + `ReferenceRoutePage`
+3. Config/detail in `-<name>/` subfolder if the route grows large
+4. Tooltip copy in `reference-glossary.ts` (align with SRD / `rules-content.ts`)
+5. Shared colors in `src/lib/utils/reference-colors.ts`
 
-```
-feat: add new character validation
-fix: resolve equipment schema issue
-docs: update development setup guide
-```
+See **Reference Browser** section in `AGENTS.md`.
 
-## 🆚 VS Code Integration
+---
 
-### Settings (`.vscode/settings.json`)
+## CI
 
-- Format on save enabled
-- ESLint auto-fix on save
-- TypeScript import suggestions
-- Prettier as default formatter
+`.github/workflows/ci.yml` runs on push/PR.
 
-### Recommended Extensions (`.vscode/extensions.json`)
+---
 
-- Prettier - Code formatter
-- ESLint
-- Tailwind CSS IntelliSense
-- TypeScript and JavaScript Language Features
-- Vitest
-- Error Lens
-- Path Intellisense
+## Troubleshooting
 
-## 📦 Available Scripts
-
-| Script               | Description               |
-| -------------------- | ------------------------- |
-| `pnpm dev`           | Start development server  |
-| `pnpm build`         | Build for production      |
-| `pnpm lint`          | Run ESLint                |
-| `pnpm lint:fix`      | Fix ESLint issues         |
-| `pnpm format`        | Format code with Prettier |
-| `pnpm format:check`  | Check code formatting     |
-| `pnpm type-check`    | Run TypeScript checks     |
-| `pnpm test`          | Run tests                 |
-| `pnpm test:ui`       | Run tests with UI         |
-| `pnpm test:coverage` | Run tests with coverage   |
-| `pnpm preview`       | Preview production build  |
-
-## 🔍 Quality Checks Script
-
-A convenience script is available at `scripts/check.sh` that runs all quality checks:
-
-- Type checking
-- Code formatting verification
-- Linting
-- Tests
-
-## 🛠️ Development Workflow
-
-1. **Write Code**: VS Code will automatically format and show linting errors
-2. **Commit Changes**: Git hooks ensure code quality before commits
-3. **Push Changes**: All checks pass automatically
-
-## 📋 Code Quality Rules
-
-### TypeScript
-
-- Unused variables trigger errors (prefix with `_` to ignore)
-- Explicit `any` types trigger warnings
-- Prefer const over let
-- Use template strings over concatenation
-
-### React
-
-- Hooks rules enforced
-- Components should export as default for hot reload
-- Exhaustive dependencies in useEffect
-
-### General
-
-- No console statements in production code (warnings)
-- Object shorthand notation preferred
-- Import organization and deduplication
-
-## 🎯 Benefits
-
-✅ **Consistent Code Style**: Prettier ensures uniform formatting
-✅ **Early Bug Detection**: ESLint catches potential issues
-✅ **Type Safety**: TypeScript prevents runtime errors
-✅ **Automated Quality**: Git hooks prevent bad code from being committed
-✅ **Developer Experience**: VS Code integration for seamless development
-✅ **Team Collaboration**: Shared configs ensure everyone follows same standards
-
-## 🔧 Troubleshooting
-
-### ESLint Issues
-
-- Run `pnpm lint:fix` to auto-fix common issues
-- Check `.eslintignore` if files should be excluded
-
-### Prettier Issues
-
-- Run `pnpm format` to fix formatting
-- Check `.prettierignore` for excluded files
-
-### Type Errors
-
-- Run `pnpm type-check` to see detailed type errors
-- Ensure all dependencies have proper type definitions
+| Issue                       | Fix                                                                       |
+| --------------------------- | ------------------------------------------------------------------------- |
+| Port 5173 in use            | `pnpm dev:clean` or `fuser -k 5173/tcp`                                   |
+| Slow Cursor/IDE             | Reload window; ensure `.vscode/settings.json` watcher excludes are active |
+| Route types missing         | `pnpm routes:gen`                                                         |
+| Turbopack oddity            | `pnpm dev:webpack`                                                        |
+| First page load slow in dev | Normal — first compile per route; use `preview:build` for review          |
