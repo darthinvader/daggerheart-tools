@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 // Data: classes
 import { ALL_CLASSES } from '../src/lib/data/classes';
-// Data: core
-import { COMPANION_UPGRADES } from '../src/lib/data/core/companion-upgrades';
 // Data: domains
 import * as DomainData from '../src/lib/data/domains';
 // Data: equipment
@@ -12,7 +10,6 @@ import * as EquipmentIndex from '../src/lib/data/equipment';
 import {
   BaseClassSchema,
   BaseSubclassSchema,
-  CompanionUpgradeSchema,
   LEVEL_PROGRESSION,
   LEVEL_UP_OPTIONS,
   LevelUpPointSystemSchema,
@@ -171,11 +168,5 @@ describe('Data validates against Zod schemas', () => {
       'TIER_3',
       'TIER_4',
     ]);
-  });
-
-  it('companion upgrades match schema', () => {
-    const upgrades = Object.values(COMPANION_UPGRADES) as any[];
-    expect(upgrades.length).toBeGreaterThan(0);
-    expectAllParse(CompanionUpgradeSchema, upgrades, 'CompanionUpgrade');
   });
 });

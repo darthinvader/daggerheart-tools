@@ -24,9 +24,11 @@ import { z } from 'zod';
 import { roleColors } from '@/components/homebrew/homebrew-list-config';
 import {
   CompactListItem,
+  DetailMetaBadges,
   ReferencePage,
   type ReferencePageConfig,
 } from '@/components/references/browser';
+import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
@@ -44,14 +46,9 @@ import { tierColors } from '@/lib/utils/tier-colors';
 export const Route = createFileRoute('/references/adversaries')({
   component: AdversariesReferencePage,
   validateSearch: search =>
-    z
-      .object({
-        q: z.string().optional().catch(undefined),
-        sort: z.enum(['name', 'tier', 'role']).optional().catch(undefined),
-        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-        f: z.string().optional().catch(undefined),
-      })
-      .parse(search),
+    referenceSearchSchema({
+      sort: z.enum(['name', 'tier', 'role']).optional().catch(undefined),
+    }).parse(search),
   pendingComponent: () => (
     <div className="text-muted-foreground p-8 text-center">
       Loading adversaries...
@@ -242,31 +239,23 @@ function filterAdversaries(
 
 function AdversaryDetailHeader({ adversary }: { adversary: AdversaryItem }) {
   return (
-    <div className="mb-4 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-orange-600 p-5">
-      <div className="rounded-lg bg-black/30 p-4">
-        <h2 className="text-2xl font-semibold text-white drop-shadow">
-          <Skull className="mr-2 inline-block size-7" />
-          {adversary.name}
-        </h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Badge className="border-slate-900/40 bg-slate-900/80 text-white">
-            <TierIcon tier={adversary.tier} className="mr-1 size-4" /> Tier{' '}
-            {adversary.tier}
+    <DetailMetaBadges>
+      <Badge variant="outline" className={tierColors[adversary.tier]}>
+        <TierIcon tier={adversary.tier} className="mr-1 size-4" /> Tier{' '}
+        {adversary.tier}
+      </Badge>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Badge variant="outline" className={roleColors[adversary.role]}>
+            <RoleIcon role={adversary.role} className="mr-1 size-4" />{' '}
+            {adversary.role}
           </Badge>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge className="border-slate-900/40 bg-slate-900/80 text-white">
-                <RoleIcon role={adversary.role} className="mr-1 size-4" />{' '}
-                {adversary.role}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              {getRoleDescription(adversary.role)}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      </div>
-    </div>
+        </TooltipTrigger>
+        <TooltipContent sideOffset={6}>
+          {getRoleDescription(adversary.role)}
+        </TooltipContent>
+      </Tooltip>
+    </DetailMetaBadges>
   );
 }
 
@@ -581,6 +570,7 @@ function AdversariesReferencePage() {
       initialSortBy={searchParams.sort}
       initialSortDir={searchParams.dir}
       initialFilters={searchParams.f}
+      initialSelectedId={searchParams.id}
     />
   );
 }

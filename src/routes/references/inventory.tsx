@@ -8,9 +8,11 @@ import { z } from 'zod';
 
 import {
   CompactListItem,
+  DetailMetaBadges,
   ReferencePage,
   type ReferencePageConfig,
 } from '@/components/references/browser';
+import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -40,14 +42,9 @@ import type {
 export const Route = createFileRoute('/references/inventory')({
   component: InventoryReferencePage,
   validateSearch: search =>
-    z
-      .object({
-        q: z.string().optional().catch(undefined),
-        sort: z.enum(['name', 'type', 'rarity']).optional().catch(undefined),
-        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-        f: z.string().optional().catch(undefined),
-      })
-      .parse(search),
+    referenceSearchSchema({
+      sort: z.enum(['name', 'type', 'rarity']).optional().catch(undefined),
+    }).parse(search),
 });
 
 type InventoryItem =
@@ -91,16 +88,6 @@ const defaultRarityColor = {
   bg: 'bg-gray-500/10',
   text: 'text-gray-700 dark:text-gray-400',
   border: 'border-gray-500/30',
-};
-
-const categoryGradients: Record<string, string> = {
-  utility: 'from-cyan-500 to-blue-600',
-  consumable: 'from-green-500 to-emerald-600',
-  potion: 'from-pink-500 to-rose-600',
-  relic: 'from-amber-400 to-yellow-500',
-  'weapon-mod': 'from-red-500 to-orange-600',
-  'armor-mod': 'from-slate-500 to-zinc-600',
-  recipe: 'from-purple-500 to-violet-600',
 };
 
 const categoryLabels: Record<string, string> = {
@@ -376,25 +363,19 @@ function getItemCopyText(item: InventoryItem): string {
 // ─── Detail Components ───
 
 function ItemDetail({ item }: { item: InventoryItem }) {
-  const gradient = categoryGradients[item.type] ?? 'from-gray-500 to-slate-600';
+  const rarityStyle = rarityColors[item.data.rarity] ?? rarityColors.Common;
 
   return (
     <div className="space-y-6">
-      <div className={`mb-4 rounded-xl bg-gradient-to-r p-5 ${gradient}`}>
-        <div className="rounded-lg bg-black/30 p-4">
-          <h2 className="text-xl font-bold text-white drop-shadow">
-            {item.data.name}
-          </h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Badge className="border-slate-900/40 bg-slate-900/80 text-white">
-              {categoryLabels[item.type]}
-            </Badge>
-            <Badge className="border-slate-900/40 bg-slate-900/80 text-white">
-              {item.data.rarity}
-            </Badge>
-          </div>
-        </div>
-      </div>
+      <DetailMetaBadges>
+        <Badge variant="outline">{categoryLabels[item.type]}</Badge>
+        <Badge
+          variant="outline"
+          className={`${rarityStyle.bg} ${rarityStyle.text} ${rarityStyle.border}`}
+        >
+          {item.data.rarity}
+        </Badge>
+      </DetailMetaBadges>
 
       {item.type === 'utility' && (
         <UtilityDetail item={item.data as UtilityItem} />
@@ -940,6 +921,7 @@ function InventoryReferencePage() {
       initialSortBy={searchParams.sort}
       initialSortDir={searchParams.dir}
       initialFilters={searchParams.f}
+      initialSelectedId={searchParams.id}
     />
   );
 }

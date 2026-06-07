@@ -1,0 +1,13 @@
+---
+description: React component patterns for UI work
+globs: src/components/**/*.tsx
+alwaysApply: false
+---
+
+# React Component Patterns
+
+- Functional components with explicit prop interfaces.
+- Use `cn()` from `@/lib/utils` for conditional Tailwind classes.
+- Loading: `isLoading` + `loadingText` on buttons; skeletons for deferred content.
+- Modals on mobile: prefer drawers (`vaul`); use Radix Dialog on desktop when matching existing pages.
+- Reuse `src/components/shared/` before creating one-off components.

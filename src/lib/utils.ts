@@ -8,12 +8,16 @@ type ClassInput =
   | false
   | 0
   | 0n
-  | Record<string, unknown>;
+  | Record<string, unknown>
+  | ClassInput[];
 
 /** Flatten class inputs: strings pass through, objects resolve to truthy keys. */
 function resolveClass(input: ClassInput): string {
   if (!input) return '';
   if (typeof input === 'string') return input;
+  if (Array.isArray(input)) {
+    return input.map(resolveClass).filter(Boolean).join(' ');
+  }
   return Object.entries(input)
     .filter(([, v]) => v)
     .map(([k]) => k)

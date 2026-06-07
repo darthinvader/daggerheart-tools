@@ -189,8 +189,8 @@ function ReferencesIndexPage() {
                   'from-primary/5 bg-gradient-to-br via-transparent to-transparent'
                 )}
               />
-              <CardHeader className="relative py-4">
-                <div className="flex items-start gap-4">
+              <CardHeader className="relative flex h-full flex-col py-4">
+                <div className="flex flex-1 items-start gap-4">
                   <div
                     className={cn(
                       'ring-border/50 shrink-0 rounded-xl p-3 shadow-sm ring-1 transition-all duration-300 group-hover:scale-110',
@@ -199,14 +199,14 @@ function ReferencesIndexPage() {
                   >
                     <category.icon className="size-5" />
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 flex-1 flex-col">
                     <CardTitle className="group-hover:text-primary text-base transition-colors">
                       {category.title}
                     </CardTitle>
-                    <CardDescription className="mt-1 line-clamp-2 text-xs leading-relaxed">
+                    <CardDescription className="mt-1 line-clamp-3 text-xs leading-relaxed">
                       {category.description}
                     </CardDescription>
-                    <div className="mt-3 flex items-center gap-2">
+                    <div className="mt-auto flex items-center gap-2 pt-3">
                       {category.itemCount != null && (
                         <Badge
                           variant="secondary"
@@ -215,7 +215,7 @@ function ReferencesIndexPage() {
                           {category.itemCount} items
                         </Badge>
                       )}
-                      <span className="text-primary/60 flex items-center gap-1 text-xs font-medium opacity-0 transition-opacity group-hover:opacity-100">
+                      <span className="text-primary/60 flex items-center gap-1 text-xs font-medium">
                         Browse
                         <ArrowRight className="size-3.5" />
                       </span>

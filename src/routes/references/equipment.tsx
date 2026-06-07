@@ -8,9 +8,13 @@ import { z } from 'zod';
 
 import {
   CompactListItem,
+  DetailMetaBadges,
+  REFERENCE_GLOSSARY,
   ReferencePage,
   type ReferencePageConfig,
+  TooltipBadge,
 } from '@/components/references/browser';
+import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -42,17 +46,12 @@ import { tierColors } from '@/lib/utils/tier-colors';
 export const Route = createFileRoute('/references/equipment')({
   component: EquipmentReferencePage,
   validateSearch: search =>
-    z
-      .object({
-        q: z.string().optional().catch(undefined),
-        sort: z
-          .enum(['name', 'tier', 'type', 'trait'])
-          .optional()
-          .catch(undefined),
-        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-        f: z.string().optional().catch(undefined),
-      })
-      .parse(search),
+    referenceSearchSchema({
+      sort: z
+        .enum(['name', 'tier', 'type', 'trait'])
+        .optional()
+        .catch(undefined),
+    }).parse(search),
 });
 
 type EquipmentItem =
@@ -79,13 +78,6 @@ const traitColors: Record<string, string> = {
 const damageTypeColors: Record<string, string> = {
   phy: 'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30',
   mag: 'bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/30',
-};
-
-const equipmentTypeGradients: Record<EquipmentItem['type'], string> = {
-  primary: 'from-red-500 to-rose-600',
-  secondary: 'from-blue-500 to-sky-600',
-  armor: 'from-slate-500 to-zinc-600',
-  wheelchair: 'from-purple-500 to-violet-600',
 };
 
 const equipmentTypeLabels: Record<EquipmentItem['type'], string> = {
@@ -526,16 +518,13 @@ function CollapsibleFeatureList({
 
 function ItemDetailHeader({
   type,
-  name,
   tier,
   secondaryBadge,
 }: {
   type: EquipmentItem['type'];
-  name: string;
   tier: string;
   secondaryBadge: string;
 }) {
-  const gradient = equipmentTypeGradients[type];
   const typeLabel = equipmentTypeLabels[type];
   const secondaryTooltip =
     type === 'armor'
@@ -545,37 +534,25 @@ function ItemDetailHeader({
         : 'Weapon trait';
 
   return (
-    <div className={`mb-4 rounded-xl bg-gradient-to-r p-5 ${gradient}`}>
-      <div className="rounded-lg bg-black/30 p-4">
-        <h2 className="text-xl font-bold text-white drop-shadow">{name}</h2>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge className="cursor-help border-slate-900/40 bg-slate-900/80 text-white">
-                {typeLabel}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Equipment category</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge className="cursor-help border-slate-900/40 bg-slate-900/80 text-white">
-                Tier {tier}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Item tier</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge className="cursor-help border-slate-900/40 bg-slate-900/80 text-white">
-                {secondaryBadge}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">{secondaryTooltip}</TooltipContent>
-          </Tooltip>
-        </div>
-      </div>
-    </div>
+    <DetailMetaBadges>
+      <TooltipBadge
+        tooltip="Equipment category"
+        side="bottom"
+        variant="outline"
+      >
+        {typeLabel}
+      </TooltipBadge>
+      <TooltipBadge
+        tooltip={REFERENCE_GLOSSARY.tier}
+        side="bottom"
+        variant="outline"
+      >
+        Tier {tier}
+      </TooltipBadge>
+      <TooltipBadge tooltip={secondaryTooltip} side="bottom" variant="outline">
+        {secondaryBadge}
+      </TooltipBadge>
+    </DetailMetaBadges>
   );
 }
 
@@ -593,7 +570,6 @@ const ItemDetail = React.memo(function ItemDetail({
       <div className="space-y-5">
         <ItemDetailHeader
           type={type}
-          name={armor.name}
           tier={armor.tier}
           secondaryBadge={`${armor.armorType} ${isStandard ? '(Standard)' : '(Special)'}`}
         />
@@ -675,7 +651,6 @@ const ItemDetail = React.memo(function ItemDetail({
       <div className="space-y-5">
         <ItemDetailHeader
           type={type}
-          name={w.name}
           tier={w.tier}
           secondaryBadge={w.frameType}
         />
@@ -732,12 +707,7 @@ const ItemDetail = React.memo(function ItemDetail({
   const w = data as PrimaryWeapon | SecondaryWeapon;
   return (
     <div className="space-y-5">
-      <ItemDetailHeader
-        type={type}
-        name={w.name}
-        tier={w.tier}
-        secondaryBadge={w.trait}
-      />
+      <ItemDetailHeader type={type} tier={w.tier} secondaryBadge={w.trait} />
       <div className="bg-card rounded-lg border p-4">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -820,32 +790,48 @@ function EquipmentListItem({
       }
       title={data.name}
       subtitle={getItemSubtitle(item)}
-      badges={[
-        <Badge key="tier" className={tierColors[data.tier]} variant="outline">
-          T{data.tier}
-        </Badge>,
-      ]}
-      rightContent={
-        <div className="flex items-center gap-1.5">
-          {isWeapon && (
-            <Badge
-              variant="outline"
-              className={`shrink-0 text-[10px] ${
-                traitColors[
-                  (data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair)
-                    .trait
-                ]
-              }`}
-            >
-              {
-                (data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair)
-                  .trait
-              }
+      metaBadges={[
+        {
+          node: (
+            <Badge className={tierColors[data.tier]} variant="outline">
+              T{data.tier}
             </Badge>
-          )}
-          {compareButton}
-        </div>
-      }
+          ),
+          tooltip: REFERENCE_GLOSSARY.tier,
+        },
+        ...(isWeapon
+          ? [
+              {
+                node: (
+                  <Badge
+                    variant="outline"
+                    className={`shrink-0 text-[10px] ${
+                      traitColors[
+                        (
+                          data as
+                            | PrimaryWeapon
+                            | SecondaryWeapon
+                            | CombatWheelchair
+                        ).trait
+                      ]
+                    }`}
+                  >
+                    {
+                      (
+                        data as
+                          | PrimaryWeapon
+                          | SecondaryWeapon
+                          | CombatWheelchair
+                      ).trait
+                    }
+                  </Badge>
+                ),
+                tooltip: REFERENCE_GLOSSARY.trait,
+              },
+            ]
+          : []),
+      ]}
+      rightContent={compareButton}
     />
   );
 }
@@ -916,6 +902,7 @@ function EquipmentReferencePage() {
       initialSortBy={searchParams.sort}
       initialSortDir={searchParams.dir}
       initialFilters={searchParams.f}
+      initialSelectedId={searchParams.id}
     />
   );
 }

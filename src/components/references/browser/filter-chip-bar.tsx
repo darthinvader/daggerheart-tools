@@ -3,10 +3,14 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { getFilterChipTooltip, ReferenceTooltip } from './reference-tooltips';
+
 export interface FilterChip {
   id: string;
   label: string;
   active: boolean;
+  /** Optional tooltip override; otherwise inferred from chip id. */
+  description?: string;
 }
 
 interface FilterChipBarProps {
@@ -17,14 +21,40 @@ interface FilterChipBarProps {
   hasSearch: boolean;
 }
 
-/**
- * Horizontal scrollable filter chip bar.
- *
- * Design:
- * - Chips are compact pills with clear active/inactive states
- * - Horizontal scroll with subtle fade indicator on right edge
- * - "Clear all" appears as a text button when filters are active
- */
+function ChipButton({
+  chip,
+  onToggle,
+}: {
+  chip: FilterChip;
+  onToggle: (id: string) => void;
+}) {
+  const tooltip = chip.description ?? getFilterChipTooltip(chip.id);
+
+  const button = (
+    <button
+      type="button"
+      aria-pressed={chip.active}
+      onClick={() => onToggle(chip.id)}
+      className={cn(
+        'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all',
+        chip.active
+          ? 'bg-primary text-primary-foreground shadow-sm'
+          : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
+      )}
+    >
+      {chip.label}
+    </button>
+  );
+
+  if (!tooltip) return button;
+
+  return (
+    <ReferenceTooltip content={tooltip} side="bottom">
+      {button}
+    </ReferenceTooltip>
+  );
+}
+
 export function FilterChipBar({
   chips,
   onToggle,
@@ -32,59 +62,23 @@ export function FilterChipBar({
   activeCount,
   hasSearch,
 }: FilterChipBarProps) {
-  const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [canScrollRight, setCanScrollRight] = React.useState(false);
-
-  React.useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-
-    const check = () => {
-      setCanScrollRight(el.scrollWidth > el.clientWidth + el.scrollLeft + 2);
-    };
-
-    check();
-    el.addEventListener('scroll', check, { passive: true });
-    window.addEventListener('resize', check);
-    return () => {
-      el.removeEventListener('scroll', check);
-      window.removeEventListener('resize', check);
-    };
-  }, [chips]);
-
   const hasActive = activeCount > 0 || hasSearch;
 
   return (
-    <div className="relative flex items-center gap-2 px-3 py-2">
-      <div
-        ref={scrollRef}
-        className="scrollbar-hide flex flex-1 gap-1.5 overflow-x-auto pb-0.5"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
+    <div
+      role="group"
+      aria-label="Filters"
+      className="flex items-start gap-2 px-3 py-2"
+    >
+      <div className="flex min-w-0 flex-1 flex-wrap content-start gap-1.5">
         {chips.map(chip => (
-          <button
-            key={chip.id}
-            onClick={() => onToggle(chip.id)}
-            className={cn(
-              'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all',
-              chip.active
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
-            )}
-          >
-            {chip.label}
-          </button>
+          <ChipButton key={chip.id} chip={chip} onToggle={onToggle} />
         ))}
       </div>
 
-      {/* Fade indicator for scrollable content */}
-      {canScrollRight && (
-        <div className="from-background pointer-events-none absolute top-0 right-0 bottom-0 w-8 bg-gradient-to-l to-transparent" />
-      )}
-
-      {/* Clear all button */}
       {hasActive && (
         <button
+          type="button"
           onClick={onClear}
           className="text-muted-foreground hover:text-foreground flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors"
         >

@@ -1,4 +1,12 @@
 export { BrowserDetailPanel } from './browser-detail-panel';
+export { DetailMetaBadges } from './detail-meta-badges';
+export {
+  getFilterChipTooltip,
+  REFERENCE_GLOSSARY,
+  ReferenceTooltip,
+  TooltipBadge,
+} from './reference-tooltips';
+export { ReferenceBreadcrumb } from './reference-breadcrumb';
 export { CompactList, type ListGroup } from './compact-list';
 export { CompactListItem } from './compact-list-item';
 export { type FilterChip, FilterChipBar } from './filter-chip-bar';

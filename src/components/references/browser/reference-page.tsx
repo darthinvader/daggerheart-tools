@@ -3,7 +3,9 @@ import * as React from 'react';
 import type { FilterChip, ListGroup } from '@/components/references/browser';
 import {
   parseUrlFilters,
+  REFERENCE_GLOSSARY,
   ReferenceBrowser,
+  ReferenceTooltip,
   useReferenceUrlSync,
 } from '@/components/references/browser';
 import type { ComparisonItem } from '@/components/references/compare-context';
@@ -22,6 +24,19 @@ export interface SortOption<T> {
 export interface FilterConfig<T> {
   generateChips: (items: T[], activeFilters: Set<string>) => FilterChip[];
   apply: (items: T[], search: string, activeFilters: Set<string>) => T[];
+}
+
+function sortTooltipForKey(key: string) {
+  const map: Record<string, string> = {
+    name: REFERENCE_GLOSSARY.sortName,
+    tier: REFERENCE_GLOSSARY.sortTier,
+    domain: REFERENCE_GLOSSARY.sortDomain,
+    level: REFERENCE_GLOSSARY.sortLevel,
+    type: 'Sort by type, then name.',
+    trait: 'Sort by trait, then name.',
+    role: 'Sort by combat role, then name.',
+  };
+  return map[key] ?? `Sort by ${key}`;
 }
 
 export interface ReferencePageConfig<T> {
@@ -56,6 +71,7 @@ interface ReferencePageProps<T> {
   initialSortBy?: string;
   initialSortDir?: 'asc' | 'desc';
   initialFilters?: string;
+  initialSelectedId?: string;
 }
 
 /**
@@ -70,6 +86,7 @@ export function ReferencePage<T>({
   initialSortBy,
   initialSortDir,
   initialFilters,
+  initialSelectedId,
 }: ReferencePageProps<T>) {
   const {
     routePath,
@@ -108,6 +125,9 @@ export function ReferencePage<T>({
 
   const [activeFilters, setActiveFilters] = React.useState<Set<string>>(() =>
     parseUrlFilters(initialFilters)
+  );
+  const [selectedId, setSelectedId] = React.useState<string | null>(
+    initialSelectedId ?? null
   );
 
   const sorter = React.useMemo(
@@ -159,6 +179,7 @@ export function ReferencePage<T>({
     sortBy,
     sortDir,
     activeFilters,
+    selectedId,
     defaultSort: defaultSortKey,
   });
 
@@ -189,21 +210,30 @@ export function ReferencePage<T>({
 
   const sortHeader = React.useMemo(
     () => (
-      <div className="flex items-center gap-2">
-        <span className="text-muted-foreground text-xs">Sort:</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <ReferenceTooltip content="Change how the list is ordered">
+          <span className="text-muted-foreground cursor-help text-xs">
+            Sort:
+          </span>
+        </ReferenceTooltip>
         {sortOptions.map(opt => (
-          <button
+          <ReferenceTooltip
             key={opt.key}
-            onClick={() => handleSort(opt.key)}
-            className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
-              sortBy === opt.key
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-muted'
-            }`}
+            content={sortTooltipForKey(opt.key)}
+            side="bottom"
           >
-            {opt.label}
-            {sortBy === opt.key && (sortDir === 'asc' ? ' ↑' : ' ↓')}
-          </button>
+            <button
+              onClick={() => handleSort(opt.key)}
+              className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
+                sortBy === opt.key
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted'
+              }`}
+            >
+              {opt.label}
+              {sortBy === opt.key && (sortDir === 'asc' ? ' ↑' : ' ↓')}
+            </button>
+          </ReferenceTooltip>
         ))}
       </div>
     ),
@@ -219,6 +249,8 @@ export function ReferencePage<T>({
         getItemId={getId}
         getItemName={getName}
         routeName={routeName}
+        initialSelectedId={selectedId}
+        onSelectionChange={setSelectedId}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         renderListItem={(item, isSelected, onClick) =>

@@ -1,0 +1,15 @@
+---
+description: Core frontend conventions for Daggerheart Tools
+alwaysApply: true
+---
+
+# Daggerheart Tools — Frontend Conventions
+
+- Mobile-first: design for narrow viewports, touch targets, and drawers (`vaul`) before desktop.
+- Use `@/` imports; avoid deep relative paths (`../../../`).
+- Match existing patterns in `src/components/ui/` (CVA, Radix, `cn()`).
+- Keep `src/lib/` free of React/route imports.
+- After adding or renaming files in `src/routes/`, run `pnpm routes:gen`.
+- Prefer TanStack Query for server state; local React state for UI-only state.
+- Validate shapes with Zod schemas in `src/lib/schemas/`.
+- Use Context7 MCP for up-to-date TanStack Router, React 19, or Tailwind v4 docs when unsure.

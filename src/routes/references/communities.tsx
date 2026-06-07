@@ -10,6 +10,7 @@ import {
   ReferencePage,
   type ReferencePageConfig,
 } from '@/components/references/browser';
+import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import { Badge } from '@/components/ui/badge';
 import {
   Tooltip,
@@ -23,28 +24,12 @@ type Community = (typeof COMMUNITIES)[number];
 export const Route = createFileRoute('/references/communities')({
   component: CommunitiesReferencePage,
   validateSearch: search =>
-    z
-      .object({
-        q: z.string().optional().catch(undefined),
-        sort: z.enum(['name']).optional().catch(undefined),
-        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-      })
-      .parse(search),
+    referenceSearchSchema({
+      sort: z.enum(['name']).optional().catch(undefined),
+    }).parse(search),
 });
 
 // ─── Visual theming ───
-
-const communityGradients: Record<string, string> = {
-  Highborne: 'from-yellow-400 to-amber-500',
-  Loreborne: 'from-blue-500 to-indigo-600',
-  Orderborne: 'from-purple-500 to-violet-600',
-  Ridgeborne: 'from-stone-500 to-slate-600',
-  Seaborne: 'from-cyan-500 to-blue-600',
-  Slyborne: 'from-gray-600 to-zinc-700',
-  Underborne: 'from-amber-700 to-orange-800',
-  Wanderborne: 'from-green-500 to-emerald-600',
-  Wildborne: 'from-lime-500 to-green-600',
-};
 
 const communityAccents: Record<
   string,
@@ -97,7 +82,6 @@ const communityAccents: Record<
   },
 };
 
-const defaultGradient = 'from-indigo-500 to-purple-600';
 const defaultAccent = {
   bg: 'bg-indigo-500/10',
   text: 'text-indigo-700 dark:text-indigo-400',
@@ -150,6 +134,7 @@ function CommunitiesReferencePage() {
       initialSearchQuery={searchParams.q}
       initialSortBy={searchParams.sort}
       initialSortDir={searchParams.dir}
+      initialSelectedId={searchParams.id}
     />
   );
 }
@@ -157,20 +142,10 @@ function CommunitiesReferencePage() {
 // ─── Detail ───
 
 function CommunityDetail({ community }: { community: Community }) {
-  const gradient = communityGradients[community.name] ?? defaultGradient;
   const accent = communityAccents[community.name] ?? defaultAccent;
 
   return (
     <div className="space-y-6">
-      <div className={`mb-4 rounded-xl bg-gradient-to-r p-5 ${gradient}`}>
-        <div className="rounded-lg bg-black/30 p-4">
-          <h2 className="text-2xl font-semibold text-white drop-shadow">
-            <Home className="mr-2 inline-block size-6" />
-            {community.name}
-          </h2>
-        </div>
-      </div>
-
       <div className="bg-card space-y-2 rounded-lg border p-4">
         <Tooltip>
           <TooltipTrigger asChild>

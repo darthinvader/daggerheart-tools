@@ -15,8 +15,9 @@ import { cn, copyToClipboard } from '@/lib/utils';
 
 import { BrowserDetailPanel } from './browser-detail-panel';
 import { CompactList, type ListGroup } from './compact-list';
-import { FilterChipBar } from './filter-chip-bar';
-import { type FilterChip, useBrowserFilter } from './use-browser-filter';
+import { type FilterChip, FilterChipBar } from './filter-chip-bar';
+import { getFilterChipTooltip, ReferenceTooltip } from './reference-tooltips';
+import { useBrowserFilter } from './use-browser-filter';
 import { useBrowserSelection } from './use-browser-selection';
 import { useRecentItems } from './use-recent-items';
 
@@ -45,6 +46,8 @@ interface ReferenceBrowserProps<T> {
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
   routeName: string;
+  initialSelectedId?: string | null;
+  onSelectionChange?: (id: string | null) => void;
   /** Extra content rendered above the list (e.g. sort controls) */
   listHeader?: React.ReactNode;
   /** Extra content rendered in the detail panel footer area */
@@ -88,23 +91,6 @@ function useBrowserKeyboardShortcuts(
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [searchQuery, setSearchQuery, searchInputRef]);
-}
-
-function useBrowserAutoSelect<T>(
-  items: T[],
-  isMobile: boolean,
-  selectedId: string | null,
-  getItemId: (item: T) => string,
-  selectItem: (item: T) => void
-) {
-  React.useEffect(() => {
-    if (isMobile) return;
-    if (items.length === 0) return;
-    if (selectedId && items.some(item => getItemId(item) === selectedId)) {
-      return;
-    }
-    selectItem(items[0]);
-  }, [items, isMobile, selectedId, getItemId, selectItem]);
 }
 
 function useBrowserHandlers<T>(
@@ -258,6 +244,8 @@ interface FilterDrawerProps {
   hasActiveFilters: boolean;
   onToggle: (id: string) => void;
   onClear: () => void;
+  listHeader?: React.ReactNode;
+  activeFilterCount: number;
 }
 
 function MobileFilterDrawer({
@@ -265,43 +253,104 @@ function MobileFilterDrawer({
   hasActiveFilters,
   onToggle,
   onClear,
+  listHeader,
+  activeFilterCount,
 }: FilterDrawerProps) {
   return (
     <Drawer>
       <DrawerTrigger asChild>
-        <Button variant="outline" size="icon" className="size-9 shrink-0">
+        <Button
+          variant="outline"
+          size="icon"
+          className="relative size-9 shrink-0"
+          aria-label="Open filters and sort"
+        >
           <SlidersHorizontal className="size-4" />
+          {activeFilterCount > 0 && (
+            <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-[10px] font-bold">
+              {activeFilterCount}
+            </span>
+          )}
         </Button>
       </DrawerTrigger>
       <DrawerContent>
         <DrawerHeader className="pb-2">
-          <DrawerTitle>Filters</DrawerTitle>
+          <DrawerTitle>Refine results</DrawerTitle>
         </DrawerHeader>
-        <div className="px-4 pb-6">
+        <div className="space-y-4 px-4 pb-6">
+          {listHeader && <div>{listHeader}</div>}
           <div className="flex flex-wrap gap-2">
-            {chips.map(chip => (
-              <button
-                key={chip.id}
-                onClick={() => onToggle(chip.id)}
-                className={cn(
-                  'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                  chip.active
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground'
-                )}
-              >
-                {chip.label}
-              </button>
-            ))}
+            {chips.map(chip => {
+              const tooltip = chip.description ?? getFilterChipTooltip(chip.id);
+              const button = (
+                <button
+                  type="button"
+                  aria-pressed={chip.active}
+                  onClick={() => onToggle(chip.id)}
+                  className={cn(
+                    'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                    chip.active
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground'
+                  )}
+                >
+                  {chip.label}
+                </button>
+              );
+              return tooltip ? (
+                <ReferenceTooltip key={chip.id} content={tooltip} side="top">
+                  {button}
+                </ReferenceTooltip>
+              ) : (
+                <span key={chip.id}>{button}</span>
+              );
+            })}
           </div>
           {hasActiveFilters && (
-            <Button variant="ghost" className="mt-4 w-full" onClick={onClear}>
+            <Button variant="ghost" className="w-full" onClick={onClear}>
               Clear all filters
             </Button>
           )}
         </div>
       </DrawerContent>
     </Drawer>
+  );
+}
+
+function RecentItemsBar({
+  items,
+  selectedId,
+  onSelect,
+}: {
+  items: { id: string; name: string }[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  if (items.length === 0) return null;
+
+  return (
+    <div className="border-border/60 flex items-center gap-2 border-b px-3 py-2">
+      <span className="text-muted-foreground shrink-0 text-[10px] font-semibold tracking-wide uppercase">
+        Recent
+      </span>
+      <div className="scrollbar-hide flex gap-1.5 overflow-x-auto">
+        {items.map(item => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelect(item.id)}
+            className={cn(
+              'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+              selectedId === item.id
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-muted/60 text-muted-foreground hover:bg-muted'
+            )}
+          >
+            {item.name}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -343,33 +392,46 @@ function BrowserTopBar({
     <div className="shrink-0 border-b">
       {/* Search row */}
       <div className="flex items-center gap-2 px-3 py-2.5">
-        <div className="relative flex-1">
-          <Search className="text-muted-foreground/60 absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input
-            ref={searchInputRef}
-            placeholder="Search... (press / to focus)"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            className="h-9 pl-9 text-sm"
-          />
-          {deferredQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-lg leading-none transition-colors"
-              aria-label="Clear search"
-            >
-              ×
-            </button>
-          )}
-        </div>
+        <ReferenceTooltip
+          content={
+            isMobile
+              ? 'Search by name'
+              : 'Search by name — press / to focus this field'
+          }
+          side="bottom"
+        >
+          <div className="relative flex-1">
+            <Search className="text-muted-foreground/60 absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+            <Input
+              ref={searchInputRef}
+              placeholder={
+                isMobile ? 'Search...' : 'Search... (press / to focus)'
+              }
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="h-9 pl-9 text-sm"
+            />
+            {deferredQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-lg leading-none transition-colors"
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            )}
+          </div>
+        </ReferenceTooltip>
 
         {/* Mobile filter drawer trigger */}
-        {isMobile && filterChips.length > 0 && (
+        {isMobile && (filterChips.length > 0 || listHeader) && (
           <MobileFilterDrawer
             chips={filterChips}
             hasActiveFilters={hasActiveFilters}
             onToggle={id => onFilterToggle?.(id)}
             onClear={onClear}
+            listHeader={listHeader}
+            activeFilterCount={activeFilterCount}
           />
         )}
       </div>
@@ -385,8 +447,10 @@ function BrowserTopBar({
         />
       )}
 
-      {/* List header (sort controls, etc.) */}
-      {listHeader && <div className="border-t px-3 py-2">{listHeader}</div>}
+      {/* List header (sort controls, etc.) — desktop only; mobile uses refine drawer */}
+      {!isMobile && listHeader && (
+        <div className="border-t px-3 py-2">{listHeader}</div>
+      )}
 
       {/* Result count */}
       <div className="border-t px-3 py-1.5">
@@ -442,6 +506,8 @@ export function ReferenceBrowser<T>({
   searchQuery: externalSearchQuery,
   onSearchChange: externalOnSearchChange,
   routeName,
+  initialSelectedId,
+  onSelectionChange,
   listHeader,
   detailFooter,
   detailHeader,
@@ -449,10 +515,16 @@ export function ReferenceBrowser<T>({
   const isMobile = useIsMobile();
   const [mobileDetailOpen, setMobileDetailOpen] = React.useState(false);
 
-  const { selectedId, selectedItem, selectItem, clearSelection } =
-    useBrowserSelection({ items, getItemId });
+  const { selectedId, selectedItem, selectItem, clearSelection, selectById } =
+    useBrowserSelection({
+      items,
+      getItemId,
+      initialId: initialSelectedId,
+      autoSelectFirst: !isMobile,
+      onSelect: item => onSelectionChange?.(item ? getItemId(item) : null),
+    });
 
-  const { recordView } = useRecentItems(routeName);
+  const { recent: recentItems, recordView } = useRecentItems(routeName);
 
   const internalFilter = useBrowserFilter({
     filterChips,
@@ -478,8 +550,6 @@ export function ReferenceBrowser<T>({
     internalFilter.clearAll();
     externalOnSearchChange?.('');
   };
-
-  useBrowserAutoSelect(items, isMobile, selectedId, getItemId, selectItem);
 
   const { handleSelect, handleCloseDetail } = useBrowserHandlers(
     getItemId,
@@ -519,6 +589,16 @@ export function ReferenceBrowser<T>({
         displayCount={displayCount}
         displayTotal={displayTotal}
         title={title}
+      />
+
+      <RecentItemsBar
+        items={recentItems}
+        selectedId={selectedId}
+        onSelect={id => {
+          const item = items.find(i => getItemId(i) === id);
+          if (item) handleSelect(item);
+          else selectById(id);
+        }}
       />
 
       {/* Main content area */}

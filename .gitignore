@@ -35,6 +35,9 @@ out/
 .nuxt/
 .cache/
 
+# MCP browser screenshots (blowback)
+.mcp_screenshot/
+
 # Environment files
 .env
 .env.local

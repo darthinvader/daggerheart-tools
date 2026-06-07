@@ -6,7 +6,9 @@ import {
 } from '@tanstack/react-router';
 
 import { ReferencePageSkeleton } from '@/components/references';
+import { ReferenceBreadcrumb } from '@/components/references/browser/reference-breadcrumb';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 export const Route = createFileRoute('/references')({
   component: ReferencesLayout,
@@ -14,8 +16,8 @@ export const Route = createFileRoute('/references')({
     <RouteErrorFallback error={error} />
   ),
   pendingComponent: ReferencesLoadingState,
-  pendingMs: 100, // Show skeleton after 100ms to avoid flash
-  pendingMinMs: 200, // Keep skeleton visible for at least 200ms to avoid flicker
+  pendingMs: 100,
+  pendingMinMs: 200,
 });
 
 function ReferencesLoadingState() {
@@ -23,20 +25,16 @@ function ReferencesLoadingState() {
 }
 
 function ReferencesLayout() {
-  // Also show skeleton overlay during child route transitions
-  const isTransitioning = useRouterState({
-    select: s => s.isTransitioning,
-  });
+  const pathname = useRouterState({ select: s => s.location.pathname });
+  const showBreadcrumb =
+    pathname.startsWith('/references/') && pathname !== '/references/';
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-      <Outlet />
-      {/* Overlay skeleton during route transitions */}
-      {isTransitioning && (
-        <div className="bg-background/80 absolute inset-0 z-50 backdrop-blur-sm">
-          <ReferencePageSkeleton />
-        </div>
-      )}
-    </div>
+    <TooltipProvider delayDuration={200}>
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+        {showBreadcrumb && <ReferenceBreadcrumb />}
+        <Outlet />
+      </div>
+    </TooltipProvider>
   );
 }

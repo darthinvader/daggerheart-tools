@@ -1,3 +1,4 @@
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowUp, Search } from 'lucide-react';
 import * as React from 'react';
 
@@ -8,6 +9,10 @@ export interface ListGroup<T> {
   items: T[];
 }
 
+type VirtualRow<T> =
+  | { type: 'header'; label: string; count: number; key: string }
+  | { type: 'item'; item: T; key: string };
+
 interface CompactListProps<T> {
   groups: ListGroup<T>[];
   selectedId: string | null;
@@ -17,15 +22,30 @@ interface CompactListProps<T> {
   itemCount?: number;
 }
 
-/**
- * Scrollable list with sticky category headers.
- *
- * Key behaviors:
- * - Single scroll container (the list itself)
- * - Sticky headers use solid background (no blur — blur is expensive and looks muddy)
- * - Selected item is scrolled into view automatically
- * - Group dividers are subtle (1px border) not heavy visual separators
- */
+const VIRTUALIZE_THRESHOLD = 80;
+const ROW_ESTIMATE = 68;
+const HEADER_ESTIMATE = 32;
+
+function buildVirtualRows<T>(
+  groups: ListGroup<T>[],
+  getItemId: (item: T) => string
+): VirtualRow<T>[] {
+  const rows: VirtualRow<T>[] = [];
+  for (const group of groups) {
+    rows.push({
+      type: 'header',
+      label: group.label,
+      count: group.items.length,
+      key: `header-${group.label}`,
+    });
+    for (const item of group.items) {
+      const id = getItemId(item);
+      rows.push({ type: 'item', item, key: id });
+    }
+  }
+  return rows;
+}
+
 export function CompactList<T>({
   groups,
   selectedId,
@@ -38,7 +58,30 @@ export function CompactList<T>({
   const prevSelectedRef = React.useRef<string | null>(null);
   const [showBackToTop, setShowBackToTop] = React.useState(false);
 
-  // Show/hide back-to-top based on scroll
+  const totalItems =
+    itemCount ?? groups.reduce((s, g) => s + g.items.length, 0);
+
+  const virtualRows = React.useMemo(
+    () => buildVirtualRows(groups, getItemId),
+    [groups, getItemId]
+  );
+
+  const useVirtual = virtualRows.length > VIRTUALIZE_THRESHOLD;
+
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual known limitation
+  const virtualizer = useVirtualizer({
+    count: useVirtual ? virtualRows.length : 0,
+    getScrollElement: () => listRef.current,
+    estimateSize: index =>
+      virtualRows[index]?.type === 'header' ? HEADER_ESTIMATE : ROW_ESTIMATE,
+    overscan: 8,
+    enabled: useVirtual,
+    measureElement:
+      typeof window !== 'undefined'
+        ? element => element.getBoundingClientRect().height
+        : undefined,
+  });
+
   React.useEffect(() => {
     const el = listRef.current;
     if (!el) return;
@@ -47,10 +90,8 @@ export function CompactList<T>({
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Scroll selected item into view when selection changes via keyboard
   React.useEffect(() => {
     if (!selectedId || !listRef.current) return;
-    // Only scroll if selection actually changed (not on every render)
     if (prevSelectedRef.current === selectedId) return;
     prevSelectedRef.current = selectedId;
 
@@ -59,9 +100,6 @@ export function CompactList<T>({
       el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
   }, [selectedId]);
-
-  const totalItems =
-    itemCount ?? groups.reduce((s, g) => s + g.items.length, 0);
 
   if (groups.length === 0 || totalItems === 0) {
     return (
@@ -83,6 +121,79 @@ export function CompactList<T>({
     );
   }
 
+  const renderRow = (row: VirtualRow<T>, isSelected: boolean) => {
+    if (row.type === 'header') {
+      return (
+        <div
+          className={cn(
+            'bg-background text-muted-foreground sticky top-0 z-10 flex items-center gap-2 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase',
+            row.key !== virtualRows[0]?.key && 'border-t'
+          )}
+        >
+          <span>{row.label}</span>
+          <span className="text-muted-foreground/50 font-normal">
+            {row.count}
+          </span>
+        </div>
+      );
+    }
+
+    return (
+      <div data-item-id={getItemId(row.item)}>
+        {renderItem(row.item, isSelected)}
+      </div>
+    );
+  };
+
+  if (useVirtual) {
+    const items = virtualizer.getVirtualItems();
+    return (
+      <div
+        ref={listRef}
+        role="listbox"
+        className="relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
+      >
+        <div
+          className="relative w-full"
+          style={{ height: `${virtualizer.getTotalSize()}px` }}
+        >
+          {items.map(virtualItem => {
+            const row = virtualRows[virtualItem.index];
+            if (!row) return null;
+            const isSelected =
+              row.type === 'item' && selectedId === getItemId(row.item);
+            return (
+              <div
+                key={row.key}
+                data-index={virtualItem.index}
+                ref={virtualizer.measureElement}
+                className="border-border/40 absolute top-0 left-0 w-full border-b [content-visibility:auto]"
+                style={{
+                  transform: `translateY(${virtualItem.start}px)`,
+                }}
+              >
+                {renderRow(row, isSelected)}
+              </div>
+            );
+          })}
+        </div>
+        <div className="h-4 shrink-0" />
+        {showBackToTop && (
+          <button
+            type="button"
+            onClick={() =>
+              listRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+            }
+            className="bg-background/90 border-border/50 text-muted-foreground hover:text-foreground absolute right-3 bottom-6 z-20 flex size-8 items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition-colors"
+            aria-label="Back to top"
+          >
+            <ArrowUp className="size-3.5" />
+          </button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       ref={listRef}
@@ -91,7 +202,6 @@ export function CompactList<T>({
     >
       {groups.map((group, groupIndex) => (
         <div key={group.label}>
-          {/* Sticky category header */}
           <div
             className={cn(
               'bg-background text-muted-foreground sticky top-0 z-10 flex items-center gap-2 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase',
@@ -103,28 +213,24 @@ export function CompactList<T>({
               {group.items.length}
             </span>
           </div>
-
-          {/* Group items */}
-          <div className="divide-border/40 divide-y">
-            {group.items.map(item => {
-              const id = getItemId(item);
-              const isSelected = selectedId === id;
-              return (
-                <React.Fragment key={id}>
-                  {renderItem(item, isSelected)}
-                </React.Fragment>
-              );
-            })}
-          </div>
+          {group.items.map(item => {
+            const id = getItemId(item);
+            const isSelected = selectedId === id;
+            return (
+              <div
+                key={id}
+                className="[contain-intrinsic-size:0_68px] [content-visibility:auto]"
+              >
+                {renderItem(item, isSelected)}
+              </div>
+            );
+          })}
         </div>
       ))}
-
-      {/* Bottom padding for mobile safe area */}
       <div className="h-4 shrink-0" />
-
-      {/* Back to top button */}
       {showBackToTop && (
         <button
+          type="button"
           onClick={() =>
             listRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
           }

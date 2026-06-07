@@ -8,6 +8,8 @@
     "redev": "fuser -k 5173/tcp 2>/dev/null || true; rm -rf .next 2>/dev/null || true; next dev -p 5173 --webpack",
     "dev:server": "json-server --watch db.json --port 3001",
     "dev:all": "concurrently \"pnpm run dev\" \"pnpm run dev:server\"",
+    "ensure:dev": "node ./scripts/ensure-dev-env.mjs",
+    "dev:agent": "concurrently -n dev,cdpilot -c blue,magenta \"pnpm dev\" \"npx -y cdpilot launch\"",
     "build": "next build --webpack",
     "start": "next start -p 5173",
     "routes:gen": "tsr generate",

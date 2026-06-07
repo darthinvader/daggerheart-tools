@@ -95,6 +95,11 @@ export const defaultNavLinks: NavLink[] = [
         label: 'Inventory Items',
         icon: <Backpack className="size-4" />,
       },
+      {
+        to: '/references/gm-moves',
+        label: 'GM Moves',
+        icon: <Compass className="size-4" />,
+      },
     ],
   },
   {

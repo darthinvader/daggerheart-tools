@@ -1,10 +1,8 @@
 import * as React from 'react';
 
-export interface FilterChip {
-  id: string;
-  label: string;
-  active: boolean;
-}
+import type { FilterChip } from './filter-chip-bar';
+
+export type { FilterChip } from './filter-chip-bar';
 
 interface UseBrowserFilterOptions {
   filterChips?: FilterChip[];

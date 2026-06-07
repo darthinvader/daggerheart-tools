@@ -8,9 +8,11 @@ import { z } from 'zod';
 
 import {
   CompactListItem,
+  DetailMetaBadges,
   ReferencePage,
   type ReferencePageConfig,
 } from '@/components/references/browser';
+import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -37,13 +39,9 @@ import { cn } from '@/lib/utils';
 export const Route = createFileRoute('/references/classes')({
   component: ClassesReferencePage,
   validateSearch: search =>
-    z
-      .object({
-        q: z.string().optional().catch(undefined),
-        sort: z.enum(['name', 'domain']).optional().catch(undefined),
-        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-      })
-      .parse(search),
+    referenceSearchSchema({
+      sort: z.enum(['name', 'domain']).optional().catch(undefined),
+    }).parse(search),
 });
 
 // Domain color mappings
@@ -64,7 +62,7 @@ const domainColors: Record<string, string> = {
     'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30',
 };
 
-// Class-specific gradient colors
+// Class-specific gradient colors (list item stripe)
 const classGradients: Record<string, string> = {
   Bard: 'from-pink-500 to-rose-600',
   Druid: 'from-green-500 to-emerald-600',
@@ -193,29 +191,23 @@ function SubclassCard({ subclass }: { subclass: GameSubclass }) {
 // ─── Detail Sections ───
 
 function ClassDetailHeader({ gameClass }: { gameClass: GameClass }) {
-  const gradient =
-    classGradients[gameClass.name] ?? 'from-gray-500 to-slate-600';
-
   return (
-    <div className={`rounded-xl bg-gradient-to-r p-5 ${gradient}`}>
-      <div className="rounded-lg bg-black/30 p-4">
-        <h2 className="text-2xl font-semibold text-white drop-shadow">
-          <Shield className="mr-2 inline-block size-6" />
-          {gameClass.name}
-        </h2>
-        <p className="mt-2 text-white/85">{gameClass.description}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {gameClass.domains.map(domain => (
-            <Badge
-              key={domain}
-              className="border-slate-900/40 bg-slate-900/80 text-white"
-            >
-              {domain}
-            </Badge>
-          ))}
-        </div>
+    <>
+      <DetailMetaBadges>
+        {gameClass.domains.map(domain => (
+          <Badge
+            key={domain}
+            variant="outline"
+            className={domainColors[domain]}
+          >
+            {domain}
+          </Badge>
+        ))}
+      </DetailMetaBadges>
+      <div className="bg-card rounded-lg border p-4">
+        <p className="text-muted-foreground text-sm">{gameClass.description}</p>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -520,6 +512,7 @@ function ClassesReferencePage() {
       initialSearchQuery={searchParams.q}
       initialSortBy={searchParams.sort}
       initialSortDir={searchParams.dir}
+      initialSelectedId={searchParams.id}
     />
   );
 }

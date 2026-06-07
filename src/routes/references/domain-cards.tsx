@@ -9,9 +9,13 @@ import { z } from 'zod';
 import { CardCostBadges } from '@/components/loadout-selector/card-cost-badges';
 import {
   CompactListItem,
+  DetailMetaBadges,
+  REFERENCE_GLOSSARY,
   ReferencePage,
   type ReferencePageConfig,
+  TooltipBadge,
 } from '@/components/references/browser';
+import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -28,17 +32,12 @@ import { getCardCosts } from '@/lib/utils/card-costs';
 export const Route = createFileRoute('/references/domain-cards')({
   component: DomainCardsReferencePage,
   validateSearch: search =>
-    z
-      .object({
-        q: z.string().optional().catch(undefined),
-        sort: z
-          .enum(['name', 'domain', 'level', 'type'])
-          .optional()
-          .catch(undefined),
-        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-        f: z.string().optional().catch(undefined),
-      })
-      .parse(search),
+    referenceSearchSchema({
+      sort: z
+        .enum(['name', 'domain', 'level', 'type'])
+        .optional()
+        .catch(undefined),
+    }).parse(search),
 });
 
 // ─── Colors ───
@@ -176,24 +175,33 @@ function DomainCardListItem({
       icon={<Icon className="size-4" />}
       title={card.name}
       subtitle={card.domain}
-      badges={[
-        <Badge
-          key="lvl"
-          className={cn(
-            'py-0 text-xs',
-            levelColors[card.level] ?? 'bg-gray-500/20'
-          )}
-        >
-          Lvl {card.level}
-        </Badge>,
-        <Badge
-          key="type"
-          variant="outline"
-          className={cn('py-0 text-xs', cardTypeColors[card.type])}
-        >
-          {card.type}
-        </Badge>,
+      metaBadges={[
+        {
+          node: (
+            <Badge
+              className={cn(
+                'py-0 text-xs',
+                levelColors[card.level] ?? 'bg-gray-500/20'
+              )}
+            >
+              Lvl {card.level}
+            </Badge>
+          ),
+          tooltip: REFERENCE_GLOSSARY.cardLevel,
+        },
+        {
+          node: (
+            <Badge
+              variant="outline"
+              className={cn('py-0 text-xs', cardTypeColors[card.type])}
+            >
+              {card.type}
+            </Badge>
+          ),
+          tooltip: REFERENCE_GLOSSARY.cardType,
+        },
       ]}
+      subtitleTooltip={REFERENCE_GLOSSARY.domain}
       rightContent={
         <div className="flex items-center gap-1.5">
           <CardCostBadges costs={costs} compact />
@@ -227,46 +235,24 @@ function CardDetail({
 
   return (
     <div className="space-y-4">
-      <div
-        className={cn(
-          'mb-4 rounded-xl bg-gradient-to-r p-5',
-          domainColor.gradient
-        )}
-      >
-        <div className="rounded-lg bg-black/30 p-4">
-          <h2 className="text-xl font-bold text-white drop-shadow">
-            {card.name}
-          </h2>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge className="cursor-help border-slate-900/40 bg-slate-900/80 text-white">
-                  Level {card.level}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>
-                Character level requirement to use this card
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge className="cursor-help border-slate-900/40 bg-slate-900/80 text-white">
-                  {card.type}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>Card type: {card.type}</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge className="cursor-help border-slate-900/40 bg-slate-900/80 text-white">
-                  {card.domain}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>Domain: {card.domain}</TooltipContent>
-            </Tooltip>
-          </div>
-        </div>
-      </div>
+      <DetailMetaBadges>
+        <TooltipBadge tooltip={REFERENCE_GLOSSARY.cardLevel} variant="outline">
+          Level {card.level}
+        </TooltipBadge>
+        <TooltipBadge
+          tooltip={`${REFERENCE_GLOSSARY.cardType} — ${card.type}`}
+          variant="outline"
+        >
+          {card.type}
+        </TooltipBadge>
+        <TooltipBadge
+          tooltip={`${REFERENCE_GLOSSARY.domain} — ${card.domain}`}
+          variant="outline"
+          className={cn(domainColor.bg, domainColor.text, domainColor.border)}
+        >
+          {card.domain}
+        </TooltipBadge>
+      </DetailMetaBadges>
 
       <div className="bg-card rounded-lg border p-4">
         <h4 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
@@ -561,6 +547,7 @@ function DomainCardsReferencePage() {
       initialSortBy={searchParams.sort}
       initialSortDir={searchParams.dir}
       initialFilters={searchParams.f}
+      initialSelectedId={searchParams.id}
     />
   );
 }

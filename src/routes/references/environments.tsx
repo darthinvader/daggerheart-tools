@@ -7,9 +7,11 @@ import { z } from 'zod';
 
 import {
   CompactListItem,
+  DetailMetaBadges,
   ReferencePage,
   type ReferencePageConfig,
 } from '@/components/references/browser';
+import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -25,14 +27,9 @@ import { tierColors } from '@/lib/utils/tier-colors';
 export const Route = createFileRoute('/references/environments')({
   component: EnvironmentsReferencePage,
   validateSearch: search =>
-    z
-      .object({
-        q: z.string().optional().catch(undefined),
-        sort: z.enum(['name', 'tier', 'type']).optional().catch(undefined),
-        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-        f: z.string().optional().catch(undefined),
-      })
-      .parse(search),
+    referenceSearchSchema({
+      sort: z.enum(['name', 'tier', 'type']).optional().catch(undefined),
+    }).parse(search),
 });
 
 type EnvironmentItem = (typeof ENVIRONMENTS)[number];
@@ -92,22 +89,14 @@ function getEnvironmentSearchText(environment: EnvironmentItem) {
 function EnvironmentDetail({ environment }: { environment: EnvironmentItem }) {
   return (
     <div className="space-y-6">
-      <div className="mb-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 p-5">
-        <div className="rounded-lg bg-black/30 p-4">
-          <h2 className="text-2xl font-semibold text-white drop-shadow">
-            <TreePine className="mr-2 inline-block size-6" />
-            {environment.name}
-          </h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Badge className="border-slate-900/40 bg-slate-900/80 text-white">
-              Tier {environment.tier}
-            </Badge>
-            <Badge className={`border-slate-900/40 bg-slate-900/80 text-white`}>
-              {environment.type}
-            </Badge>
-          </div>
-        </div>
-      </div>
+      <DetailMetaBadges>
+        <Badge variant="outline" className={tierColors[environment.tier]}>
+          Tier {environment.tier}
+        </Badge>
+        <Badge variant="outline" className={typeColors[environment.type]}>
+          {environment.type}
+        </Badge>
+      </DetailMetaBadges>
 
       <div className="bg-card space-y-2 rounded-lg border p-4">
         <Tooltip>
@@ -406,6 +395,7 @@ function EnvironmentsReferencePage() {
       initialSortBy={searchParams.sort}
       initialSortDir={searchParams.dir}
       initialFilters={searchParams.f}
+      initialSelectedId={searchParams.id}
     />
   );
 }

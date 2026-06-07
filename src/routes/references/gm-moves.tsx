@@ -10,9 +10,11 @@ import { z } from 'zod';
 
 import {
   CompactListItem,
+  DetailMetaBadges,
   ReferencePage,
   type ReferencePageConfig,
 } from '@/components/references/browser';
+import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import { Badge } from '@/components/ui/badge';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import {
@@ -25,14 +27,9 @@ import { GM_MOVE_CATEGORIES, GM_MOVES, type GMMove } from '@/lib/data/gm-moves';
 export const Route = createFileRoute('/references/gm-moves')({
   component: GMMovesReferencePage,
   validateSearch: search =>
-    z
-      .object({
-        q: z.string().optional().catch(undefined),
-        sort: z.enum(['name', 'category']).optional().catch(undefined),
-        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-        f: z.string().optional().catch(undefined),
-      })
-      .parse(search),
+    referenceSearchSchema({
+      sort: z.enum(['name', 'category']).optional().catch(undefined),
+    }).parse(search),
   pendingComponent: () => (
     <div className="text-muted-foreground p-8 text-center">
       Loading GM moves...
@@ -89,19 +86,11 @@ function GMMoveDetail({ move }: { move: GMMove }) {
 
   return (
     <div className="space-y-6">
-      <div className="mb-4 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-600 p-5">
-        <div className="rounded-lg bg-black/30 p-4">
-          <h2 className="text-xl font-semibold text-white drop-shadow">
-            <Compass className="mr-2 inline-block size-6" />
-            {move.name}
-          </h2>
-          <div className="mt-3">
-            <Badge className={`border-slate-900/40 bg-slate-900/80 text-white`}>
-              {catLabel} Move
-            </Badge>
-          </div>
-        </div>
-      </div>
+      <DetailMetaBadges>
+        <Badge variant="outline" className={categoryColors[move.category]}>
+          {catLabel} Move
+        </Badge>
+      </DetailMetaBadges>
 
       <div className="bg-card space-y-2 rounded-lg border p-4">
         <Tooltip>
@@ -311,6 +300,7 @@ function GMMovesReferencePage() {
       initialSortBy={searchParams.sort}
       initialSortDir={searchParams.dir}
       initialFilters={searchParams.f}
+      initialSelectedId={searchParams.id}
     />
   );
 }

@@ -4,25 +4,40 @@ interface UseBrowserSelectionOptions<T> {
   items: T[];
   getItemId: (item: T) => string;
   onSelect?: (item: T | null) => void;
+  initialId?: string | null;
+  autoSelectFirst?: boolean;
 }
 
 /**
  * Hook for managing item selection and keyboard navigation in a browser list.
- *
- * - ArrowUp / ArrowDown: Navigate through items
- * - Enter: Confirms selection (calls onSelect)
- * - Escape: Clears selection
  */
 export function useBrowserSelection<T>({
   items,
   getItemId,
   onSelect,
+  initialId = null,
+  autoSelectFirst = false,
 }: UseBrowserSelectionOptions<T>) {
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [selectedId, setSelectedId] = React.useState<string | null>(
+    initialId ?? null
+  );
+
+  const resolvedId = React.useMemo(() => {
+    if (selectedId && items.some(item => getItemId(item) === selectedId)) {
+      return selectedId;
+    }
+    if (initialId && items.some(item => getItemId(item) === initialId)) {
+      return initialId;
+    }
+    if (autoSelectFirst && items.length > 0) {
+      return getItemId(items[0]);
+    }
+    return null;
+  }, [selectedId, initialId, items, getItemId, autoSelectFirst]);
 
   const selectedItem = React.useMemo(
-    () => items.find(item => getItemId(item) === selectedId) ?? null,
-    [items, selectedId, getItemId]
+    () => items.find(item => getItemId(item) === resolvedId) ?? null,
+    [items, resolvedId, getItemId]
   );
 
   const selectItem = React.useCallback(
@@ -52,10 +67,8 @@ export function useBrowserSelection<T>({
     onSelect?.(null);
   }, [onSelect]);
 
-  // Keyboard navigation
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if user is typing in an input
       const target = e.target as HTMLElement;
       if (
         target.tagName === 'INPUT' ||
@@ -66,7 +79,7 @@ export function useBrowserSelection<T>({
       }
 
       const currentIndex = items.findIndex(
-        item => getItemId(item) === selectedId
+        item => getItemId(item) === resolvedId
       );
 
       switch (e.key) {
@@ -77,8 +90,7 @@ export function useBrowserSelection<T>({
         case 'ArrowDown':
           e.preventDefault();
           if (currentIndex < items.length - 1) {
-            const nextItem = items[currentIndex + 1];
-            selectItem(nextItem);
+            selectItem(items[currentIndex + 1]);
           } else if (currentIndex === -1 && items.length > 0) {
             selectItem(items[0]);
           }
@@ -86,8 +98,7 @@ export function useBrowserSelection<T>({
         case 'ArrowUp':
           e.preventDefault();
           if (currentIndex > 0) {
-            const prevItem = items[currentIndex - 1];
-            selectItem(prevItem);
+            selectItem(items[currentIndex - 1]);
           }
           break;
       }
@@ -95,10 +106,10 @@ export function useBrowserSelection<T>({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [items, selectedId, selectItem, clearSelection, getItemId]);
+  }, [items, resolvedId, selectItem, clearSelection, getItemId]);
 
   return {
-    selectedId,
+    selectedId: resolvedId,
     selectedItem,
     selectItem,
     selectById,

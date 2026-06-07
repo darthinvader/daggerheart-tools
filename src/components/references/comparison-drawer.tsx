@@ -127,6 +127,13 @@ export function CompareToggleButton({
         }
       }}
       disabled={isFull}
+      aria-label={
+        isFull
+          ? `Compare list full (${maxItems} max)`
+          : inCompare
+            ? `Remove ${item.name} from compare`
+            : `Add ${item.name} to compare`
+      }
       title={
         isFull
           ? `Max ${maxItems} items`
@@ -180,7 +187,7 @@ export function CompareDrawer({
   );
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
+    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       <Drawer>
         <DrawerTrigger asChild>
           <Button className="gap-2 rounded-full px-6 shadow-lg">

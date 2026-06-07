@@ -1,0 +1,15 @@
+---
+description: Browser testing and dev-server verification workflow
+alwaysApply: false
+---
+
+# Browser Testing Workflow
+
+When verifying UI changes, **automatically** run `pnpm ensure:dev` first (do not ask the user to start servers manually).
+
+Then use MCP tools:
+1. **blowback** — dev-server screenshots, console logs, HMR feedback
+2. **cdpilot** — accessibility tree, PDF, lightweight CDP checks
+3. **agent-browser** — full click/type automation and wireframe flows
+
+Blowback screenshots go in `.mcp_screenshot/` (gitignored).

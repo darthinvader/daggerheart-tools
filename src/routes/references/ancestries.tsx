@@ -7,9 +7,11 @@ import { z } from 'zod';
 
 import {
   CompactListItem,
+  DetailMetaBadges,
   ReferencePage,
   type ReferencePageConfig,
 } from '@/components/references/browser';
+import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import { Badge } from '@/components/ui/badge';
 import {
   Tooltip,
@@ -21,44 +23,16 @@ import { ANCESTRIES } from '@/lib/data/characters/ancestries';
 export const Route = createFileRoute('/references/ancestries')({
   component: AncestriesReferencePage,
   validateSearch: search =>
-    z
-      .object({
-        q: z.string().optional().catch(undefined),
-        sort: z
-          .enum(['name', 'primary', 'secondary'])
-          .optional()
-          .catch(undefined),
-        dir: z.enum(['asc', 'desc']).optional().catch(undefined),
-      })
-      .parse(search),
+    referenceSearchSchema({
+      sort: z
+        .enum(['name', 'primary', 'secondary'])
+        .optional()
+        .catch(undefined),
+    }).parse(search),
 });
 
 type Ancestry = (typeof ANCESTRIES)[number];
 type SortKey = 'name' | 'primary' | 'secondary';
-
-const ancestryGradients: Record<string, string> = {
-  Clank: 'from-slate-500 to-zinc-600',
-  Drakona: 'from-red-500 to-orange-600',
-  Dwarf: 'from-amber-600 to-yellow-700',
-  Elf: 'from-teal-500 to-cyan-600',
-  Faerie: 'from-pink-400 to-purple-500',
-  Faun: 'from-lime-500 to-green-600',
-  Firbolg: 'from-orange-600 to-red-700',
-  Fungril: 'from-purple-500 to-violet-600',
-  Galapa: 'from-green-600 to-emerald-700',
-  Giant: 'from-gray-500 to-slate-600',
-  Goblin: 'from-green-500 to-lime-600',
-  Halfling: 'from-yellow-500 to-amber-600',
-  Human: 'from-blue-500 to-indigo-600',
-  Inferis: 'from-red-600 to-rose-700',
-  Katari: 'from-orange-400 to-amber-500',
-  Orc: 'from-emerald-600 to-green-700',
-  Ribbet: 'from-lime-400 to-green-500',
-  Simiah: 'from-amber-500 to-orange-600',
-  Titan: 'from-stone-500 to-slate-600',
-};
-
-const defaultGradient = 'from-indigo-500 to-purple-600';
 
 const SORTERS: Record<SortKey, (a: Ancestry, b: Ancestry) => number> = {
   name: (a, b) => a.name.localeCompare(b.name),
@@ -86,27 +60,12 @@ function filterAncestries(items: Ancestry[], search: string): Ancestry[] {
 // ─── Detail ───
 
 function AncestryDetail({ ancestry }: { ancestry: Ancestry }) {
-  const gradient = ancestryGradients[ancestry.name] ?? defaultGradient;
-
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className={`rounded-xl bg-gradient-to-r p-5 ${gradient}`}>
-        <div className="rounded-lg bg-black/30 p-4">
-          <h2 className="text-2xl font-semibold text-white drop-shadow">
-            <Users className="mr-2 inline-block size-6" />
-            {ancestry.name}
-          </h2>
-          <div className="mt-2 flex gap-2">
-            <Badge className="border-slate-900/40 bg-slate-900/80 text-white">
-              {ancestry.heightRange}
-            </Badge>
-            <Badge className="border-slate-900/40 bg-slate-900/80 text-white">
-              {ancestry.lifespan}
-            </Badge>
-          </div>
-        </div>
-      </div>
+      <DetailMetaBadges>
+        <Badge variant="outline">{ancestry.heightRange}</Badge>
+        <Badge variant="outline">{ancestry.lifespan}</Badge>
+      </DetailMetaBadges>
 
       {/* Overview */}
       <div className="bg-card rounded-lg border p-4">
@@ -303,6 +262,7 @@ function AncestriesReferencePage() {
       initialSearchQuery={searchParams.q}
       initialSortBy={searchParams.sort}
       initialSortDir={searchParams.dir}
+      initialSelectedId={searchParams.id}
     />
   );
 }
