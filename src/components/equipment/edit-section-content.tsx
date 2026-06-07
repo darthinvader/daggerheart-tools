@@ -1,11 +1,9 @@
 import type { EquipmentState } from './equipment-editor';
-import {
-  ArmorSection,
-  CustomEquipmentSection,
-  PrimaryWeaponSection,
-  SecondaryWeaponSection,
-  WheelchairSection,
-} from './sections';
+import { ArmorSection } from './sections/armor-section';
+import { CustomEquipmentSection } from './sections/custom-equipment-section';
+import { PrimaryWeaponSection } from './sections/primary-weapon-section';
+import { SecondaryWeaponSection } from './sections/secondary-weapon-section';
+import { WheelchairSection } from './sections/wheelchair-section';
 import type { EditingSection } from './use-equipment-editor';
 
 interface EditSectionContentProps {

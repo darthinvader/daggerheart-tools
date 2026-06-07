@@ -9,7 +9,7 @@ import {
   getRespondedPlayerIds,
   hasQuorum,
 } from '../src/features/scheduling/scheduling-helpers';
-import type { PollSlot, SchedulingPoll } from '../src/lib/schemas';
+import type { PollSlot, SchedulingPoll } from '../src/lib/schemas/scheduling';
 import { SchedulingPollSchema } from '../src/lib/schemas/scheduling';
 
 // ---------------------------------------------------------------------------

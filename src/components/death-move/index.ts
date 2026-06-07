@@ -1,18 +1,3 @@
-// Types
-export { DEFAULT_DEATH_MOVE_STATE } from './types';
-export type { DeathMoveResult, DeathMoveState, DeathMoveType } from './types';
-
-// Components
+export type { DeathMoveState } from './types';
 export { DeathMoveModal } from './death-move-modal';
-export { DeathMoveOptionCard } from './death-move-option-card';
-export { DeathMoveResultDisplay } from './death-move-result-display';
 export { DeathStatusIndicator } from './death-status-indicator';
-
-// Hooks
-export { useDeathMove } from './use-death-move';
-
-// Utils
-export { checkForScar, resolveRiskItAll, rollD12 } from './death-move-utils';
-
-// Constants
-export { DEATH_MOVE_OPTIONS, type DeathMoveIconKey } from './constants';

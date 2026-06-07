@@ -5,12 +5,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CustomEquipmentSection } from './custom-equipment-section';
 import type { EquipmentState } from './equipment-editor';
 import type { EquipmentFilter } from './equipment-filter-bar';
-import {
-  ArmorSection,
-  PrimaryWeaponSection,
-  SecondaryWeaponSection,
-  WheelchairSection,
-} from './sections';
+import { ArmorSection } from './sections/armor-section';
+import { PrimaryWeaponSection } from './sections/primary-weapon-section';
+import { SecondaryWeaponSection } from './sections/secondary-weapon-section';
+import { WheelchairSection } from './sections/wheelchair-section';
 
 interface EquipmentEditorSectionsProps {
   filter: EquipmentFilter;

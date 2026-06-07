@@ -20,8 +20,11 @@ import type {
 import { CLASS_COLORS } from '@/lib/schemas/class-selection';
 import { cn } from '@/lib/utils';
 
-import type { ClassDetailsData, FeatureUnlockState } from './class-details';
-import { SingleClassDetails } from './class-details';
+import { SingleClassDetails } from './class-details/single-class-details';
+import type {
+  ClassDetailsData,
+  FeatureUnlockState,
+} from './class-details/types';
 import { ClassSelector } from './class-selector';
 
 interface ClassDisplayProps {

@@ -7,6 +7,7 @@
 
 import { useState } from 'react';
 
+import { NumberField } from '@/components/shared/form-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,8 +18,6 @@ import {
 import { Label } from '@/components/ui/label';
 import { ChevronDown, ChevronRight, Sword } from '@/lib/icons';
 import type { EquipmentStatModifiers } from '@/lib/schemas/equipment';
-
-import { NumberField } from './form';
 
 interface StatModifiersEditorProps {
   value: Partial<EquipmentStatModifiers> | undefined;

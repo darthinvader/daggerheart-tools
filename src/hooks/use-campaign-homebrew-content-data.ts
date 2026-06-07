@@ -65,11 +65,14 @@ function filterBySearchQuery(
 interface UseCampaignHomebrewContentDataOptions {
   contentType: HomebrewContentType;
   campaignId?: string;
+  /** Optional post-fetch filter (e.g. equipment type, item category). */
+  filterItem?: (item: HomebrewContent) => boolean;
 }
 
 export function useCampaignHomebrewContentData({
   contentType,
   campaignId,
+  filterItem,
 }: UseCampaignHomebrewContentDataOptions) {
   const hasCampaign = Boolean(campaignId);
   const [source, setSource] = useState<HomebrewSource>(
@@ -115,7 +118,7 @@ export function useCampaignHomebrewContentData({
   );
 
   // Combine items based on source
-  const { items, isLoading } = useMemo(
+  const { items: rawItems, isLoading } = useMemo(
     () =>
       resolveSourceItems(source, {
         campaignItems: campaignContent?.items ?? [],
@@ -138,6 +141,11 @@ export function useCampaignHomebrewContentData({
       loadingMine,
       loadingQuicklist,
     ]
+  );
+
+  const items = useMemo(
+    () => (filterItem ? rawItems.filter(filterItem) : rawItems),
+    [filterItem, rawItems]
   );
 
   // Filter by search query (using name field)

@@ -6,22 +6,24 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  getMovesForRestType,
+  LONG_REST_MOVES,
+  SHORT_REST_MOVES,
+} from '@/components/rest/constants';
+import {
   calculateFearGain,
   createRestResult,
   executeRestMove,
   formatRestResult,
   getFearGainSummary,
-  getMovesForRestType,
   getRestMoveResultSummary,
-  LONG_REST_MOVES,
   rollRestRecovery,
-  SHORT_REST_MOVES,
-} from '@/components/rest';
+} from '@/components/rest/rest-utils';
 import type {
   FearGainResult,
   RestMove,
   RestMoveResult,
-} from '@/components/rest';
+} from '@/components/rest/types';
 
 describe('Rest System Constants', () => {
   describe('SHORT_REST_MOVES', () => {

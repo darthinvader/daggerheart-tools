@@ -28,7 +28,7 @@ import type {
   PollVote,
   PollVoteValue,
   SchedulingPoll,
-} from '@/lib/schemas';
+} from '@/lib/schemas/scheduling';
 import { cn } from '@/lib/utils';
 
 interface PollVotingCardProps {

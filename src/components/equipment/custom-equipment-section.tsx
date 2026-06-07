@@ -1,7 +1,7 @@
 import { Gem } from '@/lib/icons';
 
 import type { CustomEquipment } from './custom-slot-editor';
-import { CustomEquipmentSummaryCard } from './summary';
+import { CustomEquipmentSummaryCard } from './summary/custom-equipment-summary-card';
 
 interface CustomEquipmentSectionProps {
   customSlots: CustomEquipment[];

@@ -5,7 +5,7 @@ import type {
   PollVote,
   PollVoteValue,
   SchedulingPoll,
-} from '@/lib/schemas';
+} from '@/lib/schemas/scheduling';
 
 // =====================================================================================
 // Vote analysis

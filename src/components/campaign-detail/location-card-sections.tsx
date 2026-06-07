@@ -44,7 +44,7 @@ import type { CampaignLocation } from '@/lib/schemas/campaign';
 import { EntityAvatar } from './entity-avatar';
 import { EntityBadgeList, RemovableBadge } from './entity-modals';
 import { TagInputSection } from './entity-tag-input';
-import { LOCATION_TYPE_OPTIONS } from './location-components-new';
+import { LOCATION_TYPE_OPTIONS } from './location-components';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Location Card Header

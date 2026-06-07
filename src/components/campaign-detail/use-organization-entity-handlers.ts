@@ -1,23 +1,17 @@
 /**
  * Organization Entity Handlers Hook
- *
- * Consolidates CRUD operations and entity creation callbacks for EditableOrganizations.
  */
 import { useCallback } from 'react';
 
 import {
-  addLocation,
-  addNPC,
   addOrganization,
-  addQuest,
   deleteOrganization,
   updateOrganization,
 } from '@/features/campaigns/campaign-storage';
-import type {
-  CampaignLocation,
-  CampaignOrganization,
-  CampaignQuest,
-} from '@/lib/schemas/campaign';
+import type { CampaignOrganization } from '@/lib/schemas/campaign';
+
+import { defaultOrganizationPayload } from './campaign-entity-defaults';
+import { useCampaignEntityCreators } from './use-campaign-entity-creators';
 
 interface UseOrganizationEntityHandlersProps {
   campaignId: string;
@@ -36,28 +30,21 @@ export function useOrganizationEntityHandlers({
   onLocationsChange,
   onQuestsChange,
 }: UseOrganizationEntityHandlersProps) {
-  // Organization CRUD
+  const { handleCreateNPC, handleCreateLocation, handleCreateQuest } =
+    useCampaignEntityCreators({
+      campaignId,
+      onNPCsChange,
+      onLocationsChange,
+      onQuestsChange,
+    });
+
   const handleAddOrganization = useCallback(
     async (name?: string) => {
       onSaveStart();
-      await addOrganization(campaignId, {
-        name: name?.trim() || 'New Organization',
-        type: 'other',
-        description: '',
-        goalsObjectives: '',
-        secrets: '',
-        keyMemberIds: [],
-        allyNpcIds: [],
-        enemyNpcIds: [],
-        allyOrganizationIds: [],
-        enemyOrganizationIds: [],
-        headquartersId: undefined,
-        questIds: [],
-        locationIds: [],
-        sessionIds: [],
-        tags: [],
-        notes: '',
-      });
+      await addOrganization(
+        campaignId,
+        defaultOrganizationPayload(name?.trim() || 'New Organization')
+      );
       onOrganizationsChange();
     },
     [campaignId, onSaveStart, onOrganizationsChange]
@@ -86,129 +73,18 @@ export function useOrganizationEntityHandlers({
     [campaignId, onSaveStart, onOrganizationsChange]
   );
 
-  // Entity creation callbacks
-  const handleCreateNPC = useCallback(
-    async (name: string): Promise<string> => {
-      const newNpc = await addNPC(campaignId, {
-        name,
-        titleRole: '',
-        description: '',
-        personality: '',
-        motivation: '',
-        backgroundHistory: '',
-        secrets: '',
-        connections: [],
-        locationIds: [],
-        organizationIds: [],
-        allyNpcIds: [],
-        enemyNpcIds: [],
-        allyOrganizationIds: [],
-        enemyOrganizationIds: [],
-        status: 'active',
-        faction: '',
-        notes: '',
-        sessionAppearances: [],
-        questAppearances: [],
-        tags: [],
-        role: 'neutral',
-        features: [],
-        disposition: 'neutral',
-      });
-      onNPCsChange?.();
-      if (!newNpc) throw new Error('Failed to create NPC');
-      return newNpc.id;
-    },
-    [campaignId, onNPCsChange]
-  );
-
-  const handleCreateLocation = useCallback(
-    async (name: string, type: CampaignLocation['type']): Promise<string> => {
-      const newLoc = await addLocation(campaignId, {
-        name,
-        type,
-        description: '',
-        historyLore: '',
-        secrets: '',
-        currentState: '',
-        connectedLocations: [],
-        npcIds: [],
-        npcsPresentCustom: [],
-        organizationIds: [],
-        questIds: [],
-        questsAvailableCustom: [],
-        sessionAppearances: [],
-        pointsOfInterest: [],
-        tags: [],
-        notes: '',
-        atmosphere: '',
-      });
-      onLocationsChange?.();
-      if (!newLoc) throw new Error('Failed to create location');
-      return newLoc.id;
-    },
-    [campaignId, onLocationsChange]
-  );
-
-  const handleCreateQuest = useCallback(
-    async (title: string, type: CampaignQuest['type']): Promise<string> => {
-      const newQuest = await addQuest(campaignId, {
-        title,
-        type,
-        status: 'available',
-        priority: 'medium',
-        description: '',
-        objectives: [],
-        rewards: [],
-        foreshadowing: '',
-        consequences: '',
-        notes: '',
-        npcsInvolved: [],
-        charactersInvolved: [],
-        locationIds: [],
-        organizationIds: [],
-        sessionIds: [],
-        giver: '',
-        location: '',
-        relatedNpcs: [],
-        relatedNpcsCustom: [],
-        relatedLocations: [],
-        relatedLocationsCustom: [],
-        sessionAppearances: [],
-        tags: [],
-      });
-      onQuestsChange?.();
-      if (!newQuest) throw new Error('Failed to create quest');
-      return newQuest.id;
-    },
-    [campaignId, onQuestsChange]
-  );
-
   const handleCreateOrganization = useCallback(
     async (
       name: string,
       type: CampaignOrganization['type']
     ): Promise<string> => {
-      const newOrg = await addOrganization(campaignId, {
-        name,
-        type,
-        description: '',
-        goalsObjectives: '',
-        secrets: '',
-        keyMemberIds: [],
-        allyNpcIds: [],
-        enemyNpcIds: [],
-        allyOrganizationIds: [],
-        enemyOrganizationIds: [],
-        headquartersId: undefined,
-        questIds: [],
-        locationIds: [],
-        sessionIds: [],
-        tags: [],
-        notes: '',
-      });
+      const created = await addOrganization(
+        campaignId,
+        defaultOrganizationPayload(name, type)
+      );
       onOrganizationsChange();
-      if (!newOrg) throw new Error('Failed to create organization');
-      return newOrg.id;
+      if (!created) throw new Error('Failed to create organization');
+      return created.id;
     },
     [campaignId, onOrganizationsChange]
   );

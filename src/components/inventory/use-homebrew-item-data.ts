@@ -1,16 +1,6 @@
-// Hook for homebrew item data fetching in the item picker
-
 import { useMemo, useState } from 'react';
 
-import type { HomebrewSource } from '@/components/shared/homebrew-source-tabs';
-import {
-  useCampaignHomebrewContent,
-  useCollectionItems,
-  useHomebrewContentBatch,
-  useMyHomebrewContent,
-  usePublicHomebrewContent,
-  useQuicklist,
-} from '@/features/homebrew/use-homebrew-query';
+import { useCampaignHomebrewContentData } from '@/hooks/use-campaign-homebrew-content-data';
 import type { AnyItem, EquipmentTier, Rarity } from '@/lib/schemas/equipment';
 import type {
   HomebrewContent,
@@ -28,9 +18,6 @@ export interface HomebrewItemWithMeta {
   content: HomebrewContent;
 }
 
-/**
- * Convert a HomebrewContent of type 'item' to AnyItem format
- */
 function homebrewContentToAnyItem(content: HomebrewContent): AnyItem {
   const itemContent = content.content as HomebrewItemContent;
   return {
@@ -47,9 +34,6 @@ function homebrewContentToAnyItem(content: HomebrewContent): AnyItem {
   } as unknown as AnyItem;
 }
 
-/**
- * Wrap a HomebrewContent item with its converted AnyItem representation and metadata.
- */
 function toHomebrewItemWithMeta(
   content: HomebrewContent
 ): HomebrewItemWithMeta {
@@ -60,9 +44,6 @@ function toHomebrewItemWithMeta(
   };
 }
 
-/**
- * Check whether a single item matches a lowercase search query.
- */
 function matchesSearchQuery(
   { item, content }: HomebrewItemWithMeta,
   query: string
@@ -74,9 +55,6 @@ function matchesSearchQuery(
   );
 }
 
-/**
- * Check whether an item's category is included in allowedCategories.
- */
 function matchesCategory(
   content: HomebrewContent,
   allowedCategories: ItemCategory[]
@@ -85,9 +63,6 @@ function matchesCategory(
   return allowedCategories.includes(itemContent.category as ItemCategory);
 }
 
-/**
- * Check whether an item's rarity is included in allowedRarities.
- */
 function matchesRarity(
   content: HomebrewContent,
   allowedRarities: Rarity[]
@@ -96,9 +71,6 @@ function matchesRarity(
   return allowedRarities.includes((itemContent.rarity ?? 'Common') as Rarity);
 }
 
-/**
- * Check whether an item's tier is included in allowedTiers.
- */
 function matchesTier(
   content: HomebrewContent,
   allowedTiers: EquipmentTier[]
@@ -107,9 +79,6 @@ function matchesTier(
   return allowedTiers.includes((itemContent.tier ?? '1') as EquipmentTier);
 }
 
-/**
- * Apply all active filters (search, category, rarity, tier) to a list of items.
- */
 function applyFilters(
   items: HomebrewItemWithMeta[],
   searchQuery: string,
@@ -137,130 +106,34 @@ function applyFilters(
   });
 }
 
-/**
- * Generic toggle helper: adds the value if absent, removes it if present.
- */
 function toggleArrayValue<T>(prev: T[], value: T): T[] {
   return prev.includes(value)
     ? prev.filter(v => v !== value)
     : [...prev, value];
 }
 
-interface SourceData {
-  items: HomebrewContent[];
-  isLoading: boolean;
-}
-
-/**
- * Resolve the items and loading state for a given source using a lookup map.
- */
-function resolveSourceData(
-  source: HomebrewSource,
-  sourceMap: Record<string, SourceData>
-): SourceData {
-  const entry = sourceMap[source];
-  if (!entry) {
-    return { items: [], isLoading: false };
-  }
-  return entry;
-}
-
-/**
- * Filter an array of HomebrewContent to only those with contentType 'item'.
- */
-function filterItemContent(items: HomebrewContent[]): HomebrewContent[] {
-  return items.filter(item => item.contentType === 'item');
-}
-
 export function useHomebrewItemData({
   campaignId,
 }: UseHomebrewItemDataOptions) {
-  const hasCampaign = Boolean(campaignId);
-  const [source, setSource] = useState<HomebrewSource>(
-    hasCampaign ? 'linked' : 'public'
-  );
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<ItemCategory[]>(
     []
   );
   const [selectedRarities, setSelectedRarities] = useState<Rarity[]>([]);
   const [selectedTiers, setSelectedTiers] = useState<EquipmentTier[]>([]);
 
-  // Fetch from different sources based on selection
-  const { data: campaignContent, isLoading: loadingCampaign } =
-    useCampaignHomebrewContent(source === 'linked' ? campaignId : undefined, {
-      contentType: 'item',
-    });
-
-  const { data: publicContent, isLoading: loadingPublic } =
-    usePublicHomebrewContent(
-      source === 'public'
-        ? { contentType: 'item' }
-        : { contentType: 'item', limit: 0 }
-    );
-
-  const { data: myContent, isLoading: loadingMine } = useMyHomebrewContent(
-    source === 'private'
-      ? { contentType: 'item' }
-      : { contentType: 'item', limit: 0 }
-  );
-
-  const { data: quicklist } = useQuicklist();
-  const { data: quicklistItems } = useCollectionItems(
-    source === 'quicklist' && quicklist ? quicklist.id : undefined
-  );
-
-  // Fetch actual content for quicklist items
-  const quicklistItemIds = useMemo(
-    () => quicklistItems?.map(item => item.homebrewId) ?? [],
-    [quicklistItems]
-  );
-  const { data: quicklistContent = [], isLoading: loadingQuicklist } =
-    useHomebrewContentBatch(
-      quicklistItemIds,
-      source === 'quicklist' && quicklistItemIds.length > 0
-    );
-
-  // Filter quicklist content by contentType 'item'
-  const filteredQuicklistContent = useMemo(() => {
-    return filterItemContent(quicklistContent);
-  }, [quicklistContent]);
-
-  // Combine data based on source using a lookup map
-  const { items, isLoading } = useMemo(() => {
-    const sourceMap: Record<string, SourceData> = {
-      linked: {
-        items: filterItemContent(campaignContent?.items ?? []),
-        isLoading: loadingCampaign,
-      },
-      public: {
-        items: filterItemContent(publicContent?.items ?? []),
-        isLoading: loadingPublic,
-      },
-      private: {
-        items: filterItemContent(myContent?.items ?? []),
-        isLoading: loadingMine,
-      },
-      quicklist: {
-        items: filteredQuicklistContent,
-        isLoading: loadingQuicklist,
-      },
-    };
-
-    return resolveSourceData(source, sourceMap);
-  }, [
+  const {
     source,
-    campaignContent,
-    publicContent,
-    myContent,
-    filteredQuicklistContent,
-    loadingCampaign,
-    loadingPublic,
-    loadingMine,
-    loadingQuicklist,
-  ]);
+    setSource,
+    searchQuery,
+    setSearchQuery,
+    items,
+    isLoading,
+    hasCampaign,
+  } = useCampaignHomebrewContentData({
+    contentType: 'item',
+    campaignId,
+  });
 
-  // Convert to AnyItem format and apply filters
   const filteredItems = useMemo(() => {
     const mapped = items.map(toHomebrewItemWithMeta);
     return applyFilters(

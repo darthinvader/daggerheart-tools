@@ -1,13 +1,12 @@
 import { GripVertical, Trash2 } from 'lucide-react';
 
 import { FeaturesEditor } from '@/components/shared';
+import { TextField } from '@/components/shared/form-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { DynamicIcon, EquipmentSlotIcons, Sparkles } from '@/lib/icons';
-
 import { getSlotIcon } from './constants';
-import { TextField } from './form';
 import { SlotTypeSelector } from './slot-type-selector';
 
 /** Represents a custom equipment slot created by the user */

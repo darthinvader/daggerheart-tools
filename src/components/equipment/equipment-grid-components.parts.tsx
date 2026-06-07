@@ -8,11 +8,12 @@ import { cn } from '@/lib/utils';
 
 import { ClickableCard } from './clickable-card';
 import type { EquipmentState } from './equipment-editor';
-import { ArmorSummaryCard, WeaponSummaryCard } from './summary';
+import { ArmorSummaryCard } from './summary/armor-summary-card';
 import type {
   ArmorDisplayData,
   WeaponDisplayData,
 } from './summary/data-helpers';
+import { WeaponSummaryCard } from './summary/weapon-summary-card';
 import type { EditingSection } from './use-equipment-editor';
 
 type IconComponent = ComponentType<LucideProps>;

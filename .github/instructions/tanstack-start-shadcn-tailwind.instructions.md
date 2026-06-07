@@ -191,7 +191,7 @@ Use `@/` alias for all internal imports:
 ```typescript
 // ✅ Good
 import { Button } from '@/components/ui/button';
-import { userSchema } from '@/lib/schemas';
+import { userSchema } from '@/lib/schemas/core';
 
 // ❌ Bad
 import { Button } from '../components/ui/button';

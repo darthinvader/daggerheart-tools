@@ -1,18 +1,16 @@
 import * as React from 'react';
 
-import type { FilterChip, ListGroup } from '@/components/references/browser';
-import {
-  parseUrlFilters,
-  REFERENCE_GLOSSARY,
-  ReferenceBrowser,
-  useReferenceUrlSync,
-} from '@/components/references/browser';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import {
   CompareDrawer,
   CompareProvider,
   CompareToggleButton,
 } from '@/components/references/comparison-drawer';
+import type { ListGroup } from './compact-list';
+import type { FilterChip } from './filter-chip-bar';
+import { ReferenceBrowser } from './reference-browser';
+import { REFERENCE_GLOSSARY } from './reference-tooltips';
+import { parseUrlFilters, useReferenceUrlSync } from './use-reference-url-sync';
 
 export interface SortOption<T> {
   key: string;

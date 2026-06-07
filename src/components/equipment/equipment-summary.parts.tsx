@@ -10,16 +10,14 @@ import type {
 
 import type { CustomEquipment } from './custom-slot-editor';
 import type { EquipmentMode } from './equipment-mode-tabs';
-import {
-  ArmorSummaryCard,
-  CustomEquipmentSummaryCard,
-  WeaponSummaryCard,
-} from './summary';
+import { ArmorSummaryCard } from './summary/armor-summary-card';
+import { CustomEquipmentSummaryCard } from './summary/custom-equipment-summary-card';
 import {
   getArmorData,
   getWeaponData,
   getWheelchairData,
 } from './summary/data-helpers';
+import { WeaponSummaryCard } from './summary/weapon-summary-card';
 
 interface EquipmentSummaryProps {
   primaryWeapon: PrimaryWeapon | null;

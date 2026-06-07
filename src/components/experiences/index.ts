@@ -1,6 +1,3 @@
 export { ExperiencesCreationEditor } from './experiences-creation-editor';
-export {
-  ExperiencesDisplay,
-  ExperiencesEditor,
-  type ExperiencesState,
-} from './experiences-display';
+export { ExperiencesDisplay } from './experiences-display';
+export type { ExperiencesState } from './experiences-display';
