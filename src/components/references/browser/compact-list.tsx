@@ -22,9 +22,46 @@ interface CompactListProps<T> {
   itemCount?: number;
 }
 
-const VIRTUALIZE_THRESHOLD = 80;
-const ROW_ESTIMATE = 68;
-const HEADER_ESTIMATE = 32;
+const VIRTUALIZE_THRESHOLD = 16;
+const ROW_ESTIMATE = 76;
+const HEADER_ESTIMATE = 34;
+
+function ListScrollShell({
+  listRef,
+  showBackToTop,
+  onBackToTop,
+  children,
+}: {
+  listRef: React.RefObject<HTMLDivElement | null>;
+  showBackToTop: boolean;
+  onBackToTop: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div
+        ref={listRef}
+        role="listbox"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      >
+        {children}
+      </div>
+      {showBackToTop && (
+        <div className="border-border/40 bg-background/95 shrink-0 border-t px-2 py-1.5 backdrop-blur-sm">
+          <button
+            type="button"
+            onClick={onBackToTop}
+            className="text-muted-foreground hover:text-foreground hover:bg-muted/60 flex w-full items-center justify-center gap-1.5 rounded-md py-1 text-xs font-medium transition-colors"
+            aria-label="Back to top of list"
+          >
+            <ArrowUp className="size-3.5" />
+            Back to top
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function buildVirtualRows<T>(
   groups: ListGroup<T>[],
@@ -74,12 +111,9 @@ export function CompactList<T>({
     getScrollElement: () => listRef.current,
     estimateSize: index =>
       virtualRows[index]?.type === 'header' ? HEADER_ESTIMATE : ROW_ESTIMATE,
-    overscan: 8,
+    overscan: 5,
     enabled: useVirtual,
-    measureElement:
-      typeof window !== 'undefined'
-        ? element => element.getBoundingClientRect().height
-        : undefined,
+    measureElement: element => element.getBoundingClientRect().height,
   });
 
   React.useEffect(() => {
@@ -95,11 +129,23 @@ export function CompactList<T>({
     if (prevSelectedRef.current === selectedId) return;
     prevSelectedRef.current = selectedId;
 
-    const el = listRef.current.querySelector(`[data-item-id="${selectedId}"]`);
-    if (el) {
-      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (useVirtual) {
+      const index = virtualRows.findIndex(
+        row => row.type === 'item' && getItemId(row.item) === selectedId
+      );
+      if (index >= 0) {
+        virtualizer.scrollToIndex(index, { align: 'auto' });
+        return;
+      }
     }
-  }, [selectedId]);
+
+    const el = listRef.current.querySelector(`[data-item-id="${selectedId}"]`);
+    el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [selectedId, useVirtual, virtualRows, getItemId, virtualizer]);
+
+  const scrollToTop = React.useCallback(() => {
+    listRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   if (groups.length === 0 || totalItems === 0) {
     return (
@@ -148,10 +194,10 @@ export function CompactList<T>({
   if (useVirtual) {
     const items = virtualizer.getVirtualItems();
     return (
-      <div
-        ref={listRef}
-        role="listbox"
-        className="relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
+      <ListScrollShell
+        listRef={listRef}
+        showBackToTop={showBackToTop}
+        onBackToTop={scrollToTop}
       >
         <div
           className="relative w-full"
@@ -165,9 +211,9 @@ export function CompactList<T>({
             return (
               <div
                 key={row.key}
-                data-index={virtualItem.index}
                 ref={virtualizer.measureElement}
-                className="border-border/40 absolute top-0 left-0 w-full border-b [content-visibility:auto]"
+                data-index={virtualItem.index}
+                className="absolute top-0 left-0 w-full [content-visibility:auto]"
                 style={{
                   transform: `translateY(${virtualItem.start}px)`,
                 }}
@@ -177,28 +223,15 @@ export function CompactList<T>({
             );
           })}
         </div>
-        <div className="h-4 shrink-0" />
-        {showBackToTop && (
-          <button
-            type="button"
-            onClick={() =>
-              listRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
-            }
-            className="bg-background/90 border-border/50 text-muted-foreground hover:text-foreground absolute right-3 bottom-6 z-20 flex size-8 items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition-colors"
-            aria-label="Back to top"
-          >
-            <ArrowUp className="size-3.5" />
-          </button>
-        )}
-      </div>
+      </ListScrollShell>
     );
   }
 
   return (
-    <div
-      ref={listRef}
-      role="listbox"
-      className="relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
+    <ListScrollShell
+      listRef={listRef}
+      showBackToTop={showBackToTop}
+      onBackToTop={scrollToTop}
     >
       {groups.map((group, groupIndex) => (
         <div key={group.label}>
@@ -219,7 +252,7 @@ export function CompactList<T>({
             return (
               <div
                 key={id}
-                className="[contain-intrinsic-size:0_68px] [content-visibility:auto]"
+                className="[contain-intrinsic-size:0_72px] [content-visibility:auto]"
               >
                 {renderItem(item, isSelected)}
               </div>
@@ -227,19 +260,6 @@ export function CompactList<T>({
           })}
         </div>
       ))}
-      <div className="h-4 shrink-0" />
-      {showBackToTop && (
-        <button
-          type="button"
-          onClick={() =>
-            listRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
-          }
-          className="bg-background/90 border-border/50 text-muted-foreground hover:text-foreground absolute right-3 bottom-6 z-20 flex size-8 items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition-colors"
-          aria-label="Back to top"
-        >
-          <ArrowUp className="size-3.5" />
-        </button>
-      )}
-    </div>
+    </ListScrollShell>
   );
 }

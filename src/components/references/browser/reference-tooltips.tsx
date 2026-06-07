@@ -1,8 +1,43 @@
 import type * as React from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import { Badge, badgeVariants } from '@/components/ui/badge';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
+import { getEquipmentTooltip } from '@/lib/data/equipment-tooltips';
 import { cn } from '@/lib/utils';
+
+import { RefTerm } from './reference-detail-layout';
+
+export {
+  ADVERSARY_ROLE_TOOLTIPS,
+  CARD_TYPE_TOOLTIPS,
+  DOMAIN_TOOLTIPS,
+  ENVIRONMENT_TYPE_TOOLTIPS,
+  getAdversaryDamageValueHint,
+  getAdversaryRoleTooltip,
+  getAdversaryThresholdsValueHint,
+  getAttackModifierHint,
+  getCardLevelValueHint,
+  getCardTypeTooltip,
+  getDomainTooltip,
+  getEnvironmentTypeTooltip,
+  getGmMoveCategoryTooltip,
+  getMajorThresholdValueHint,
+  getRarityTooltip,
+  getSevereThresholdValueHint,
+  getTierValueHint,
+  getWeaponDamageValueHint,
+  HINT,
+  RARITY_TOOLTIPS,
+  REFERENCE_GLOSSARY,
+} from './reference-glossary';
+
+export {
+  HintLabel,
+  TooltipSection,
+  TooltipStat,
+} from './reference-tooltip-parts';
+
+export { RefTerm } from './reference-detail-layout';
 
 interface ReferenceTooltipProps {
   children: React.ReactNode;
@@ -11,7 +46,7 @@ interface ReferenceTooltipProps {
   className?: string;
 }
 
-/** Hover/tap tooltip for reference browsers (desktop + mobile). */
+/** Hover/tap tooltip — use HelpHint in detail panels when possible. */
 export function ReferenceTooltip({
   children,
   content,
@@ -25,88 +60,113 @@ export function ReferenceTooltip({
   );
 }
 
-interface TooltipBadgeProps extends React.ComponentProps<typeof Badge> {
-  tooltip: React.ReactNode;
+interface TooltipBadgeProps {
+  tooltip: string;
   side?: 'top' | 'right' | 'bottom' | 'left';
+  children: React.ReactNode;
+  className?: string;
+  variant?: 'default' | 'secondary' | 'destructive' | 'outline';
 }
 
-/** Badge with rules-style SmartTooltip for detail panels and list rows. */
+/** Badge or inline term — hover the label text for a short hint. */
 export function TooltipBadge({
   tooltip,
-  side = 'top',
-  className,
   children,
-  ...props
+  className,
+  variant = 'outline',
 }: TooltipBadgeProps) {
-  return (
-    <ReferenceTooltip content={tooltip} side={side}>
-      <Badge className={cn('cursor-help', className)} {...props}>
+  if (tooltip) {
+    return (
+      <RefTerm
+        hint={tooltip}
+        className={cn(
+          badgeVariants({ variant }),
+          'inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-xs font-medium !no-underline',
+          className
+        )}
+      >
         {children}
-      </Badge>
-    </ReferenceTooltip>
+      </RefTerm>
+    );
+  }
+  return (
+    <Badge variant={variant} className={cn('text-xs', className)}>
+      {children}
+    </Badge>
   );
 }
 
+const GM_MOVE_CATEGORIES = new Set(['soft', 'medium', 'hard']);
+
+const EQUIPMENT_CATEGORIES = new Set([
+  'primary',
+  'secondary',
+  'armor',
+  'wheelchair',
+]);
+
+const INVENTORY_CATEGORIES = new Set([
+  'utility',
+  'consumable',
+  'potion',
+  'relic',
+  'modification',
+  'recipe',
+]);
+
 const FILTER_PREFIX_TOOLTIPS: Record<string, string> = {
-  cat: 'Filter by equipment category',
-  tier: 'Filter by power tier (higher tiers are generally stronger)',
-  trait: 'Filter by the trait used to attack with this weapon',
-  damage: 'Filter by physical or magical damage type',
-  range: 'Filter by weapon reach (Melee, Close, Far, Very Far)',
-  domain: 'Filter by magical domain',
-  type: 'Filter by card or item type',
-  level: 'Filter by card level',
-  role: 'Filter by adversary combat role',
-  category: 'Filter by category',
-  soft: 'Soft moves — lighter narrative pressure',
-  medium: 'Medium moves — moderate consequences',
-  hard: 'Hard moves — serious consequences',
+  tier: 'Filter by tier',
+  trait: 'Filter by attack trait',
+  damage: 'Physical or magic damage',
+  range: 'Weapon reach',
+  domain: 'Magic domain',
+  type: 'Item or card type',
+  level: 'Card level',
+  role: 'Adversary role',
+  rarity: 'Item rarity',
+  soft: 'Soft GM moves',
+  medium: 'Medium GM moves',
+  hard: 'Hard GM moves',
 };
 
-/** Infer a short tooltip for filter chips from their id prefix. */
+function getCategoryFilterTooltip(value: string): string {
+  if (GM_MOVE_CATEGORIES.has(value)) {
+    return FILTER_PREFIX_TOOLTIPS[value] ?? value;
+  }
+  if (EQUIPMENT_CATEGORIES.has(value)) {
+    const labels: Record<string, string> = {
+      primary: 'Primary weapons',
+      secondary: 'Secondary weapons',
+      armor: 'Armor',
+      wheelchair: 'Combat wheelchairs',
+    };
+    return labels[value] ?? value;
+  }
+  if (INVENTORY_CATEGORIES.has(value)) {
+    const labels: Record<string, string> = {
+      utility: 'Utility items',
+      consumable: 'Consumables',
+      potion: 'Potions',
+      relic: 'Relics',
+      modification: 'Equipment mods',
+      recipe: 'Crafting recipes',
+    };
+    return labels[value] ?? value;
+  }
+  return `Category: ${value}`;
+}
+
 export function getFilterChipTooltip(chipId: string): string | undefined {
   const [prefix, value] = chipId.split(':');
   if (!prefix || !value) return undefined;
-
+  if (prefix === 'cat') return getCategoryFilterTooltip(value);
   const base = FILTER_PREFIX_TOOLTIPS[prefix];
-  if (!base) return `Filter: ${value.replace(/-/g, ' ')}`;
-
-  if (prefix === 'tier') return `${base} — Tier ${value}`;
-  if (prefix === 'trait') return `${base} — ${value}`;
-  if (prefix === 'domain') return `${base} — ${value}`;
-  if (prefix === 'level') return `${base} — Level ${value}`;
-  if (prefix === 'role') return `${base} — ${value}`;
-
-  return base;
+  if (!base) return `Filter: ${value}`;
+  return `${base}: ${value}`;
 }
 
-export const REFERENCE_GLOSSARY = {
-  tier: 'Power tier — higher tiers are generally stronger or more advanced.',
-  trait:
-    'The character trait rolled when making attacks with this weapon (Agility, Strength, etc.).',
-  damage: 'Damage dice and type rolled on a successful attack.',
-  range: 'How far the weapon can reach in combat.',
-  burden: 'How encumbering the item is (one-handed, two-handed, etc.).',
-  armorScore: 'Points subtracted from incoming damage before HP loss.',
-  evasion: 'Difficulty for enemies to hit you — higher is harder to hit.',
-  thresholds:
-    'Damage thresholds before marking HP — major and severe breakpoints.',
-  domain: 'Magical domain this card belongs to.',
-  cardLevel: 'Minimum character level required to take this card.',
-  cardType: 'Spell, Ability, or Grimoire — determines how the card is used.',
-  hopeCost: 'Hope spent to activate this card or feature.',
-  stressCost: 'Stress marked to activate this card or feature.',
-  ancestryFeature: 'Ancestry ability available to characters of this ancestry.',
-  communityFeature: 'Community trait reflecting where your character grew up.',
-  adversaryRole:
-    'Combat role — influences how the adversary behaves in a fight.',
-  adversaryTier: 'Challenge tier — higher tiers are tougher encounters.',
-  environmentType: 'Whether this environment is explored or used in combat.',
-  gmMoveCategory:
-    'When to use this GM move during play (soft, medium, or hard).',
-  sortName: 'Sort alphabetically by name.',
-  sortTier: 'Sort by tier, then name.',
-  sortDomain: 'Sort by domain, then name.',
-  sortLevel: 'Sort by card level, then name.',
-  compare: 'Add to compare tray — compare up to four items side by side.',
-} as const;
+export function getReferenceEquipmentTooltip(name: string): string {
+  const tip = getEquipmentTooltip(name);
+  if (tip) return tip;
+  return name;
+}

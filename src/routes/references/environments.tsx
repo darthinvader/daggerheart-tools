@@ -1,38 +1,56 @@
 // Environments reference page — Browser pattern
 
 import { createFileRoute } from '@tanstack/react-router';
-import { Compass, TreePine } from 'lucide-react';
 import * as React from 'react';
 import { z } from 'zod';
 
+import { ReferencePageSkeleton } from '@/components/references';
 import {
   CompactListItem,
-  DetailMetaBadges,
-  ReferencePage,
+  CompareColumn,
+  CompareGrid,
+  DetailBody,
+  DetailList,
+  DetailMeta,
+  DetailProse,
+  DetailSection,
+  DetailStat,
+  DetailStatGrid,
+  getEnvironmentTypeTooltip,
+  getTierValueHint,
+  HINT,
+  MetaBadge,
   type ReferencePageConfig,
+  ReferenceRoutePage,
+  truncateSnippet,
+  useLoaderReferenceConfig,
 } from '@/components/references/browser';
+import {
+  filterBySearchText,
+  matchesFilterSet,
+  parseFilterChips,
+} from '@/components/references/browser/filter-utils';
 import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { TIERS } from '@/lib/constants';
-import { ENVIRONMENTS } from '@/lib/data/environments';
+import type { loadEnvironments } from '@/lib/data/reference-loaders';
 import type { Environment } from '@/lib/schemas/environments';
 import { tierColors } from '@/lib/utils/tier-colors';
 
 export const Route = createFileRoute('/references/environments')({
+  loader: () =>
+    import('@/lib/data/reference-loaders').then(m => m.loadEnvironments()),
   component: EnvironmentsReferencePage,
   validateSearch: search =>
     referenceSearchSchema({
       sort: z.enum(['name', 'tier', 'type']).optional().catch(undefined),
     }).parse(search),
+  pendingComponent: () => <ReferencePageSkeleton />,
+  pendingMs: 0,
 });
 
-type EnvironmentItem = (typeof ENVIRONMENTS)[number];
+type EnvironmentItem = Awaited<ReturnType<typeof loadEnvironments>>[number];
 
 const typeOrder: Environment['type'][] = [
   'Exploration',
@@ -86,110 +104,114 @@ function getEnvironmentSearchText(environment: EnvironmentItem) {
 
 // ─── Detail ───
 
-function EnvironmentDetail({ environment }: { environment: EnvironmentItem }) {
+function EnvironmentDetailMeta({
+  environment,
+}: {
+  environment: EnvironmentItem;
+}) {
   return (
-    <div className="space-y-6">
-      <DetailMetaBadges>
-        <Badge variant="outline" className={tierColors[environment.tier]}>
-          Tier {environment.tier}
-        </Badge>
-        <Badge variant="outline" className={typeColors[environment.type]}>
-          {environment.type}
-        </Badge>
-      </DetailMetaBadges>
+    <DetailMeta>
+      <MetaBadge
+        hint={getTierValueHint(environment.tier)}
+        variant="outline"
+        className={tierColors[environment.tier]}
+      >
+        Tier {environment.tier}
+      </MetaBadge>
+      <MetaBadge
+        hint={getEnvironmentTypeTooltip(environment.type)}
+        variant="outline"
+        className={typeColors[environment.type]}
+      >
+        {environment.type}
+      </MetaBadge>
+    </DetailMeta>
+  );
+}
 
-      <div className="bg-card space-y-2 rounded-lg border p-4">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300">
-              Overview
-            </div>
-          </TooltipTrigger>
-          <TooltipContent sideOffset={6}>
-            General scene description and summary.
-          </TooltipContent>
-        </Tooltip>
-        <p className="text-muted-foreground text-sm">
-          {environment.description}
-        </p>
-      </div>
-
-      <div className="bg-card grid grid-cols-2 gap-4 rounded-lg border p-4 text-sm">
-        <div className="col-span-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-                <Compass className="size-3" />
-                Scene Stats
-              </div>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              Difficulty, impulse count, and potential adversaries.
-            </TooltipContent>
-          </Tooltip>
-        </div>
-        <div>
-          <span className="font-semibold">Difficulty</span>{' '}
-          {formatDifficulty(environment.difficulty)}
-        </div>
-        <div>
-          <span className="font-semibold">Impulses</span>{' '}
-          {environment.impulses.length}
-        </div>
-        {environment.potentialAdversaries.length > 0 && (
-          <div className="col-span-2">
-            <span className="font-semibold">Potential Adversaries</span>
-            <div className="mt-1 flex flex-wrap gap-1">
-              {environment.potentialAdversaries.map((a, i) => (
-                <Badge key={i} variant="outline" className="text-xs">
-                  {a}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {environment.impulses.length > 0 && (
-        <div className="bg-card rounded-lg border p-4">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-violet-700 uppercase dark:text-violet-300">
-                Impulses
-              </div>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              Scene-driving impulses and behaviors.
-            </TooltipContent>
-          </Tooltip>
-          <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
-            {environment.impulses.map((impulse, idx) => (
-              <li key={idx}>{impulse}</li>
-            ))}
-          </ul>
+function EnvironmentDetail({
+  environment,
+  compare = false,
+}: {
+  environment: EnvironmentItem;
+  compare?: boolean;
+}) {
+  const statsSection = (
+    <DetailSection title="Scene stats" compare={compare}>
+      <DetailStatGrid compare={compare}>
+        <DetailStat
+          label="Difficulty"
+          value={formatDifficulty(environment.difficulty)}
+          hint={HINT.difficulty}
+          valueHint={`PCs need ${formatDifficulty(environment.difficulty)}+ on 2d12 + trait action rolls to overcome challenges here.`}
+          compare={compare}
+        />
+        <DetailStat
+          label="Impulses"
+          value={environment.impulses.length}
+          hint={HINT.impulses}
+          valueHint={`${environment.impulses.length} impulse${environment.impulses.length === 1 ? '' : 's'} — see list below for what pushes this scene forward.`}
+          compare={compare}
+        />
+      </DetailStatGrid>
+      {environment.potentialAdversaries.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {environment.potentialAdversaries.map((a, i) => (
+            <Badge key={i} variant="outline" className="text-xs">
+              {a}
+            </Badge>
+          ))}
         </div>
       )}
+    </DetailSection>
+  );
 
-      {environment.features.length > 0 && (
-        <div className="bg-card rounded-lg border p-4">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
-                Features
-              </div>
-            </TooltipTrigger>
-            <TooltipContent sideOffset={6}>
-              Special mechanics and scene features.
-            </TooltipContent>
-          </Tooltip>
-          <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
-            {environment.features.map((feature, idx) => (
-              <li key={idx}>{formatFeature(feature)}</li>
-            ))}
-          </ul>
-        </div>
+  const impulsesSection =
+    environment.impulses.length > 0 ? (
+      <DetailSection title="Impulses" compare={compare}>
+        <DetailList items={environment.impulses} />
+      </DetailSection>
+    ) : compare ? (
+      <DetailSection title="Impulses" compare>
+        <DetailProse>—</DetailProse>
+      </DetailSection>
+    ) : null;
+
+  const featuresSection =
+    environment.features.length > 0 ? (
+      <DetailSection title="Features" compare={compare}>
+        <DetailList
+          items={environment.features.map(feature => formatFeature(feature))}
+        />
+      </DetailSection>
+    ) : compare ? (
+      <DetailSection title="Features" compare>
+        <DetailProse>—</DetailProse>
+      </DetailSection>
+    ) : null;
+
+  return (
+    <DetailBody>
+      {compare ? (
+        <>
+          {statsSection}
+          <DetailSection title="Overview" compare={compare}>
+            <DetailProse>{environment.description}</DetailProse>
+          </DetailSection>
+          {impulsesSection}
+          {featuresSection}
+        </>
+      ) : (
+        <>
+          <DetailSection title="Overview">
+            <DetailProse>{environment.description}</DetailProse>
+          </DetailSection>
+          {statsSection}
+          {impulsesSection}
+          {featuresSection}
+        </>
       )}
-    </div>
+    </DetailBody>
   );
 }
 
@@ -244,25 +266,35 @@ function EnvironmentListItem({
       isSelected={isSelected}
       onClick={onClick}
       colorStripe="bg-emerald-500"
-      icon={<TreePine className="size-4 text-emerald-500" />}
       title={item.name}
-      subtitle={`Difficulty ${formatDifficulty(item.difficulty)} · ${item.impulses.length} impulses`}
-      badges={[
-        <Badge
-          key="t"
-          variant="outline"
-          className={`shrink-0 text-[10px] ${tierBadge}`}
-        >
-          T{item.tier}
-        </Badge>,
-        <Badge
-          key="type"
-          variant="outline"
-          className={`shrink-0 text-[10px] ${typeBadge}`}
-        >
-          {item.type}
-        </Badge>,
-      ]}
+      subtitle={truncateSnippet(item.description, 90)}
+      badges={
+        <>
+          <MetaBadge
+            compact
+            hint={getTierValueHint(item.tier)}
+            variant="outline"
+            className={tierBadge}
+          >
+            Tier {item.tier}
+          </MetaBadge>
+          <MetaBadge
+            compact
+            hint={getEnvironmentTypeTooltip(item.type)}
+            variant="outline"
+            className={typeBadge}
+          >
+            {item.type}
+          </MetaBadge>
+          <MetaBadge
+            compact
+            hint={`PCs need ${formatDifficulty(item.difficulty)}+ on 2d12 + trait rolls here.`}
+            variant="outline"
+          >
+            Diff. {formatDifficulty(item.difficulty)}
+          </MetaBadge>
+        </>
+      }
       rightContent={compareButton}
     />
   );
@@ -275,22 +307,18 @@ function filterEnvironments(
   search: string,
   activeFilters: Set<string>
 ) {
-  const activeTiers = new Set<string>();
-  const activeTypes = new Set<string>();
-  for (const id of activeFilters) {
-    const [type, value] = id.split(':');
-    if (type === 'tier') activeTiers.add(value);
-    if (type === 'type') activeTypes.add(value);
-  }
+  const { tier: activeTiers, type: activeTypes } = parseFilterChips(
+    activeFilters,
+    ['tier', 'type']
+  );
 
-  return items.filter(environment => {
-    if (activeTiers.size > 0 && !activeTiers.has(environment.tier))
-      return false;
-    if (activeTypes.size > 0 && !activeTypes.has(environment.type))
-      return false;
-    if (!search) return true;
-    return getEnvironmentSearchText(environment).includes(search.toLowerCase());
-  });
+  const filtered = items.filter(
+    environment =>
+      matchesFilterSet(activeTiers, environment.tier) &&
+      matchesFilterSet(activeTypes, environment.type)
+  );
+
+  return filterBySearchText(filtered, search, getEnvironmentSearchText);
 }
 
 function groupEnvironments(items: EnvironmentItem[]) {
@@ -307,95 +335,99 @@ function groupEnvironments(items: EnvironmentItem[]) {
 
 // ─── Page Config ───
 
-const config: ReferencePageConfig<EnvironmentItem> = {
-  routePath: '/references/environments',
-  routeName: 'environments',
-  title: 'environments',
-  items: [...ENVIRONMENTS],
-  getId: getEnvironmentId,
-  getName: getEnvironmentId,
-  sortOptions: [
-    {
-      key: 'name',
-      label: 'Name',
-      sort: (a, b) => a.name.localeCompare(b.name),
+function createEnvironmentsConfig(
+  items: EnvironmentItem[]
+): ReferencePageConfig<EnvironmentItem> {
+  return {
+    routePath: '/references/environments',
+    routeName: 'environments',
+    title: 'environments',
+    items,
+    getId: getEnvironmentId,
+    getName: getEnvironmentId,
+    sortOptions: [
+      {
+        key: 'name',
+        label: 'Name',
+        sort: (a, b) => a.name.localeCompare(b.name),
+      },
+      {
+        key: 'tier',
+        label: 'Tier',
+        sort: (a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier),
+      },
+      {
+        key: 'type',
+        label: 'Type',
+        sort: (a, b) => a.type.localeCompare(b.type),
+      },
+    ],
+    defaultSortKey: 'name',
+    filterConfig: {
+      generateChips: (_items, activeFilters) => {
+        const chips = [];
+        for (const tier of TIERS) {
+          chips.push({
+            id: `tier:${tier}`,
+            label: `Tier ${tier}`,
+            active: activeFilters.has(`tier:${tier}`),
+          });
+        }
+        for (const type of typeOrder) {
+          chips.push({
+            id: `type:${type}`,
+            label: type,
+            active: activeFilters.has(`type:${type}`),
+          });
+        }
+        return chips;
+      },
+      apply: (items, search, activeFilters) =>
+        filterEnvironments(items, search, activeFilters),
     },
-    {
-      key: 'tier',
-      label: 'Tier',
-      sort: (a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier),
-    },
-    {
-      key: 'type',
-      label: 'Type',
-      sort: (a, b) => a.type.localeCompare(b.type),
-    },
-  ],
-  defaultSortKey: 'name',
-  filterConfig: {
-    generateChips: (_items, activeFilters) => {
-      const chips = [];
-      for (const tier of TIERS) {
-        chips.push({
-          id: `tier:${tier}`,
-          label: `Tier ${tier}`,
-          active: activeFilters.has(`tier:${tier}`),
-        });
-      }
-      for (const type of typeOrder) {
-        chips.push({
-          id: `type:${type}`,
-          label: type,
-          active: activeFilters.has(`type:${type}`),
-        });
-      }
-      return chips;
-    },
-    apply: (items, search, activeFilters) =>
-      filterEnvironments(items, search, activeFilters),
-  },
-  groupBy: groupEnvironments,
-  renderListItem: ({ item, isSelected, onClick, compareButton }) => (
-    <EnvironmentListItem
-      item={item}
-      isSelected={isSelected}
-      onClick={onClick}
-      compareButton={compareButton}
-    />
-  ),
-  renderDetail: item => <EnvironmentDetail environment={item} />,
-  detailTitle: item => item.name,
-  detailSubtitle: item => `Tier ${item.tier} · ${item.type}`,
-  getCopyText: getEnvironmentCopyText,
-  getCompareItem: item => ({
-    id: getEnvironmentId(item),
-    name: item.name,
-    data: item,
-  }),
-  renderComparison: (items: ComparisonItem<EnvironmentItem>[]) => (
-    <div className="grid gap-6 md:grid-cols-2">
-      {items.map(ci => (
-        <div key={ci.id} className="space-y-6">
-          <EnvironmentDetail environment={ci.data} />
-        </div>
-      ))}
-    </div>
-  ),
-  compareTitle: 'Compare Environments',
-};
+    groupBy: groupEnvironments,
+    renderListItem: ({ item, isSelected, onClick, compareButton }) => (
+      <EnvironmentListItem
+        item={item}
+        isSelected={isSelected}
+        onClick={onClick}
+        compareButton={compareButton}
+      />
+    ),
+    renderDetail: item => <EnvironmentDetail environment={item} />,
+    detailTitle: item => item.name,
+    detailSubtitle: item =>
+      `Difficulty ${formatDifficulty(item.difficulty)} · ${item.impulses.length} impulses`,
+    detailMeta: item => <EnvironmentDetailMeta environment={item} />,
+    getCopyText: getEnvironmentCopyText,
+    getCompareItem: item => ({
+      id: getEnvironmentId(item),
+      name: item.name,
+      data: item,
+    }),
+    renderComparison: (items: ComparisonItem<EnvironmentItem>[]) => (
+      <CompareGrid>
+        {items.map(ci => (
+          <CompareColumn
+            key={ci.id}
+            title={ci.name}
+            subtitle={`Difficulty ${formatDifficulty(ci.data.difficulty)} · ${ci.data.impulses.length} impulses`}
+            meta={<EnvironmentDetailMeta environment={ci.data} />}
+          >
+            <EnvironmentDetail environment={ci.data} compare />
+          </CompareColumn>
+        ))}
+      </CompareGrid>
+    ),
+    compareTitle: 'Compare Environments',
+  };
+}
 
 // ─── Main Page ───
 
 function EnvironmentsReferencePage() {
+  const items = Route.useLoaderData();
   const searchParams = Route.useSearch();
-  return (
-    <ReferencePage
-      config={config}
-      initialSearchQuery={searchParams.q}
-      initialSortBy={searchParams.sort}
-      initialSortDir={searchParams.dir}
-      initialFilters={searchParams.f}
-      initialSelectedId={searchParams.id}
-    />
-  );
+  const config = useLoaderReferenceConfig(items, createEnvironmentsConfig);
+  return <ReferenceRoutePage config={config} searchParams={searchParams} />;
 }

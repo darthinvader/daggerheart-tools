@@ -54,12 +54,16 @@ const EQUIPMENT_TOOLTIPS: Record<string, string> = {
   'Very Far': 'An extreme distance away, near the limit of sight',
 
   // Damage Types
-  Physical: 'Physical damage — resisted by armor',
-  Magic: 'Magic damage — bypasses physical defenses',
+  Physical:
+    'Physical damage — mundane harm; Armor Slots can reduce it one threshold step unless direct.',
+  Magic:
+    'Magic damage — supernatural harm; resistance/immunity first, then thresholds. Some armor blocks Armor Slots vs magic.',
 
   // Burdens
-  'One-Handed': 'Requires one hand to wield; allows a secondary weapon',
-  'Two-Handed': 'Requires both hands to wield; cannot use a secondary weapon',
+  'One-Handed':
+    'One-Handed — wielded in one hand, so you can also carry a secondary weapon or shield.',
+  'Two-Handed':
+    'Two-Handed — needs both hands; you cannot use a secondary weapon while wielding it.',
 };
 
 /** Look up a tooltip description by name. Returns undefined if no tooltip exists. */

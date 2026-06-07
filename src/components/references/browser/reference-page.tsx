@@ -5,7 +5,6 @@ import {
   parseUrlFilters,
   REFERENCE_GLOSSARY,
   ReferenceBrowser,
-  ReferenceTooltip,
   useReferenceUrlSync,
 } from '@/components/references/browser';
 import type { ComparisonItem } from '@/components/references/compare-context';
@@ -59,6 +58,7 @@ export interface ReferencePageConfig<T> {
   renderDetail: (item: T) => React.ReactNode;
   detailTitle: (item: T) => React.ReactNode;
   detailSubtitle?: (item: T) => React.ReactNode;
+  detailMeta?: (item: T) => React.ReactNode;
   getCopyText?: (item: T) => string;
   getCompareItem: (item: T) => ComparisonItem<T>;
   renderComparison?: (items: ComparisonItem<T>[]) => React.ReactNode;
@@ -103,6 +103,7 @@ export function ReferencePage<T>({
     renderDetail,
     detailTitle,
     detailSubtitle,
+    detailMeta,
     getCopyText,
     getCompareItem,
     renderComparison,
@@ -136,17 +137,16 @@ export function ReferencePage<T>({
   );
 
   const filteredItems = React.useMemo(() => {
-    let result = [...items];
+    let result = items;
     if (filterConfig) {
-      result = filterConfig.apply(result, deferredQuery, activeFilters);
+      result = filterConfig.apply(items, deferredQuery, activeFilters);
     } else if (deferredQuery) {
       const q = deferredQuery.toLowerCase();
-      result = result.filter(item => getName(item).toLowerCase().includes(q));
+      result = items.filter(item => getName(item).toLowerCase().includes(q));
     }
-    if (sorter) {
-      result.sort(sorter);
-    }
-    return sortDir === 'asc' ? result : result.reverse();
+    if (!sorter) return result;
+    const sorted = [...result].sort(sorter);
+    return sortDir === 'asc' ? sorted : sorted.reverse();
   }, [
     items,
     deferredQuery,
@@ -211,29 +211,22 @@ export function ReferencePage<T>({
   const sortHeader = React.useMemo(
     () => (
       <div className="flex flex-wrap items-center gap-2">
-        <ReferenceTooltip content="Change how the list is ordered">
-          <span className="text-muted-foreground cursor-help text-xs">
-            Sort:
-          </span>
-        </ReferenceTooltip>
+        <span className="text-muted-foreground text-xs">Sort:</span>
         {sortOptions.map(opt => (
-          <ReferenceTooltip
+          <button
             key={opt.key}
-            content={sortTooltipForKey(opt.key)}
-            side="bottom"
+            type="button"
+            title={sortTooltipForKey(opt.key)}
+            onClick={() => handleSort(opt.key)}
+            className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
+              sortBy === opt.key
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted'
+            }`}
           >
-            <button
-              onClick={() => handleSort(opt.key)}
-              className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
-                sortBy === opt.key
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-muted'
-              }`}
-            >
-              {opt.label}
-              {sortBy === opt.key && (sortDir === 'asc' ? ' ↑' : ' ↓')}
-            </button>
-          </ReferenceTooltip>
+            {opt.label}
+            {sortBy === opt.key && (sortDir === 'asc' ? ' ↑' : ' ↓')}
+          </button>
         ))}
       </div>
     ),
@@ -277,6 +270,7 @@ export function ReferencePage<T>({
         totalCount={items.length}
         detailTitle={detailTitle}
         detailSubtitle={detailSubtitle}
+        detailMeta={detailMeta}
       />
       {renderComparison && (
         <CompareDrawer

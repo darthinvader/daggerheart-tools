@@ -30,7 +30,7 @@ function ReferencesLayout() {
     pathname.startsWith('/references/') && pathname !== '/references/';
 
   return (
-    <TooltipProvider delayDuration={200}>
+    <TooltipProvider delayDuration={350} skipDelayDuration={600}>
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {showBreadcrumb && <ReferenceBreadcrumb />}
         <Outlet />

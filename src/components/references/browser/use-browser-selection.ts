@@ -22,18 +22,23 @@ export function useBrowserSelection<T>({
     initialId ?? null
   );
 
+  const itemIdSet = React.useMemo(
+    () => new Set(items.map(item => getItemId(item))),
+    [items, getItemId]
+  );
+
   const resolvedId = React.useMemo(() => {
-    if (selectedId && items.some(item => getItemId(item) === selectedId)) {
+    if (selectedId && itemIdSet.has(selectedId)) {
       return selectedId;
     }
-    if (initialId && items.some(item => getItemId(item) === initialId)) {
+    if (initialId && itemIdSet.has(initialId)) {
       return initialId;
     }
     if (autoSelectFirst && items.length > 0) {
       return getItemId(items[0]);
     }
     return null;
-  }, [selectedId, initialId, items, getItemId, autoSelectFirst]);
+  }, [selectedId, initialId, items, getItemId, autoSelectFirst, itemIdSet]);
 
   const selectedItem = React.useMemo(
     () => items.find(item => getItemId(item) === resolvedId) ?? null,

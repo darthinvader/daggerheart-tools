@@ -2,11 +2,11 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { ReferenceTooltip } from './reference-tooltips';
-
-export interface ListBadge {
-  node: React.ReactNode;
-  tooltip?: React.ReactNode;
+/** Truncate prose for a single list-row snippet. */
+export function truncateSnippet(text: string, maxLength = 100): string {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maxLength) return normalized;
+  return `${normalized.slice(0, maxLength).trimEnd()}…`;
 }
 
 interface CompactListItemProps {
@@ -16,36 +16,11 @@ interface CompactListItemProps {
   colorStripe?: string;
   icon?: React.ReactNode;
   title: React.ReactNode;
-  titleTooltip?: React.ReactNode;
   subtitle?: React.ReactNode;
-  subtitleTooltip?: React.ReactNode;
-  /** @deprecated Prefer `metaBadges` for tooltip support */
   badges?: React.ReactNode;
-  metaBadges?: ListBadge[];
   rightContent?: React.ReactNode;
 }
 
-function wrapTooltip(
-  content: React.ReactNode,
-  tooltip: React.ReactNode | undefined,
-  className: string
-) {
-  if (!tooltip) {
-    return <span className={className}>{content}</span>;
-  }
-
-  return (
-    <ReferenceTooltip content={tooltip}>
-      <span className={cn(className, 'cursor-help')}>{content}</span>
-    </ReferenceTooltip>
-  );
-}
-
-/**
- * A single compact list row for the browser.
- *
- * Layout: accent | stripe | icon | title block | meta badges | trailing actions
- */
 export const CompactListItem = React.memo(function CompactListItem({
   id,
   isSelected,
@@ -53,15 +28,10 @@ export const CompactListItem = React.memo(function CompactListItem({
   colorStripe,
   icon,
   title,
-  titleTooltip,
   subtitle,
-  subtitleTooltip,
   badges,
-  metaBadges,
   rightContent,
 }: CompactListItemProps) {
-  const badgeNodes = metaBadges ?? (badges ? [{ node: badges }] : []);
-
   return (
     <div
       role="option"
@@ -69,11 +39,10 @@ export const CompactListItem = React.memo(function CompactListItem({
       data-item-id={id}
       onClick={onClick}
       className={cn(
-        'group border-border/40 flex min-h-11 cursor-pointer items-center border-b transition-colors',
+        'group flex min-h-11 cursor-pointer items-stretch border-b transition-colors',
         isSelected ? 'bg-primary/[0.06]' : 'hover:bg-muted/[0.45]'
       )}
     >
-      {/* Selection accent bar */}
       <div
         className={cn(
           'w-[3px] shrink-0 self-stretch transition-colors',
@@ -82,7 +51,6 @@ export const CompactListItem = React.memo(function CompactListItem({
         aria-hidden="true"
       />
 
-      {/* Color stripe (category indicator) */}
       {colorStripe && (
         <div
           className={cn(
@@ -93,51 +61,40 @@ export const CompactListItem = React.memo(function CompactListItem({
         />
       )}
 
-      {/* Main content row */}
-      <div className="flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2.5">
+      <div className="flex min-w-0 flex-1 items-start gap-2 px-3 py-2">
         {icon && (
-          <div className="text-muted-foreground/70 flex size-8 shrink-0 items-center justify-center">
+          <div className="text-muted-foreground/70 mt-0.5 flex size-6 shrink-0 items-center justify-center">
             {icon}
           </div>
         )}
 
         <div className="min-w-0 flex-1">
-          {wrapTooltip(
-            title,
-            titleTooltip ?? (typeof title === 'string' ? title : undefined),
-            cn(
-              'block truncate text-sm',
+          <div
+            className={cn(
+              'line-clamp-2 text-sm leading-snug',
               isSelected
                 ? 'text-foreground font-semibold'
                 : 'text-foreground/90 font-medium'
-            )
-          )}
-          {subtitle &&
-            wrapTooltip(
-              subtitle,
-              subtitleTooltip,
-              'text-muted-foreground block truncate text-xs leading-relaxed'
             )}
+          >
+            {title}
+          </div>
+          {subtitle && (
+            <div className="mt-0.5 min-w-0">
+              <span className="text-muted-foreground line-clamp-2 text-xs leading-snug">
+                {subtitle}
+              </span>
+            </div>
+          )}
+          {badges && (
+            <div className="mt-1 flex flex-wrap items-center gap-1">
+              {badges}
+            </div>
+          )}
         </div>
 
-        {badgeNodes.length > 0 && (
-          <div className="flex shrink-0 items-center gap-1">
-            {badgeNodes.map((badge, index) =>
-              badge.tooltip ? (
-                <ReferenceTooltip key={index} content={badge.tooltip}>
-                  <span className="inline-flex cursor-help">{badge.node}</span>
-                </ReferenceTooltip>
-              ) : (
-                <span key={index} className="inline-flex">
-                  {badge.node}
-                </span>
-              )
-            )}
-          </div>
-        )}
-
         {rightContent && (
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="mt-0.5 flex shrink-0 items-center gap-1 self-center">
             {rightContent}
           </div>
         )}

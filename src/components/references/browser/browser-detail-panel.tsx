@@ -1,9 +1,8 @@
-import { Copy, X } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
-import { copyToClipboard } from '@/lib/utils';
-import { cn } from '@/lib/utils';
+import { cn, copyToClipboard } from '@/lib/utils';
 
 interface BrowserDetailPanelProps {
   title: React.ReactNode;
@@ -13,31 +12,21 @@ interface BrowserDetailPanelProps {
   className?: string;
   copyText?: string;
   copyLabel?: string;
-  /** Extra action buttons rendered in the header bar between copy and close */
   headerActions?: React.ReactNode;
-  /** Whether to show the close button. Defaults to true when onClose is provided. */
   showClose?: boolean;
+  /** Meta chips rendered below title (tier, role, domain, etc.) */
+  meta?: React.ReactNode;
 }
 
-/**
- * Right-side detail panel for the browser split-pane layout.
- *
- * Improvements over previous version:
- * - Copy-to-clipboard button in header (for stat blocks)
- * - Cleaner header layout with better spacing
- * - Scrollable content with proper padding
- * - Gradient header option via divTitle prop support
- */
 export function BrowserDetailPanel({
   title,
   subtitle,
-  onClose,
   children,
   className,
   copyText,
   copyLabel = 'Copy',
   headerActions,
-  showClose = true,
+  meta,
 }: BrowserDetailPanelProps) {
   const handleCopy = React.useCallback(() => {
     if (copyText) {
@@ -47,45 +36,42 @@ export function BrowserDetailPanel({
 
   return (
     <div
-      className={cn('bg-background flex min-h-0 flex-1 flex-col', className)}
+      className={cn(
+        'bg-muted/20 flex min-h-0 flex-1 flex-col border-l',
+        className
+      )}
     >
-      {/* Header */}
-      <div className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-3">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-base leading-snug font-semibold">{title}</h2>
-          {subtitle && (
-            <p className="text-muted-foreground mt-0.5 text-xs">{subtitle}</p>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {copyText && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              onClick={handleCopy}
-              title={copyLabel}
-            >
-              <Copy className="size-3.5" />
-            </Button>
-          )}
-          {headerActions}
-          {onClose && showClose && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              onClick={onClose}
-              aria-label="Close detail"
-            >
-              <X className="size-4" />
-            </Button>
-          )}
+      <div className="bg-background shrink-0 border-b px-4 py-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-1">
+            <h2 className="truncate text-lg leading-tight font-semibold tracking-tight">
+              {title}
+            </h2>
+            {subtitle && (
+              <p className="text-muted-foreground truncate text-xs">
+                {subtitle}
+              </p>
+            )}
+            {meta && <div className="pt-1">{meta}</div>}
+          </div>
+          <div className="flex shrink-0 items-center gap-0.5">
+            {copyText && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                onClick={handleCopy}
+                title={copyLabel}
+              >
+                <Copy className="size-3.5" />
+              </Button>
+            )}
+            {headerActions}
+          </div>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
         {children}
       </div>
     </div>

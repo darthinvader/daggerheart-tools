@@ -4,37 +4,40 @@ import {
   createFileRoute,
   type ErrorComponentProps,
 } from '@tanstack/react-router';
-import { Compass } from 'lucide-react';
 import * as React from 'react';
 import { z } from 'zod';
 
+import { ReferencePageSkeleton } from '@/components/references';
 import {
   CompactListItem,
-  DetailMetaBadges,
-  ReferencePage,
+  CompareColumn,
+  CompareGrid,
+  DetailBody,
+  DetailList,
+  DetailMeta,
+  DetailProse,
+  DetailSection,
+  getGmMoveCategoryTooltip,
+  MetaBadge,
   type ReferencePageConfig,
+  ReferenceRoutePage,
+  truncateSnippet,
+  useLoaderReferenceConfig,
 } from '@/components/references/browser';
 import { referenceSearchSchema } from '@/components/references/browser/reference-search';
-import { Badge } from '@/components/ui/badge';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { GM_MOVE_CATEGORIES, GM_MOVES, type GMMove } from '@/lib/data/gm-moves';
+import { GM_MOVE_CATEGORIES, type GMMove } from '@/lib/data/gm-moves';
 
 export const Route = createFileRoute('/references/gm-moves')({
+  loader: () =>
+    import('@/lib/data/reference-loaders').then(m => m.loadGmMoves()),
   component: GMMovesReferencePage,
   validateSearch: search =>
     referenceSearchSchema({
       sort: z.enum(['name', 'category']).optional().catch(undefined),
     }).parse(search),
-  pendingComponent: () => (
-    <div className="text-muted-foreground p-8 text-center">
-      Loading GM moves...
-    </div>
-  ),
+  pendingComponent: () => <ReferencePageSkeleton />,
+  pendingMs: 0,
   errorComponent: ({ error }: ErrorComponentProps) => (
     <RouteErrorFallback error={error} />
   ),
@@ -81,67 +84,37 @@ function getGMMoveSearchText(move: GMMove) {
 
 // ─── Detail ───
 
-function GMMoveDetail({ move }: { move: GMMove }) {
-  const catLabel = categoryLabels[move.category];
-
+function GMMoveDetailMeta({ move }: { move: GMMove }) {
   return (
-    <div className="space-y-6">
-      <DetailMetaBadges>
-        <Badge variant="outline" className={categoryColors[move.category]}>
-          {catLabel} Move
-        </Badge>
-      </DetailMetaBadges>
+    <DetailMeta>
+      <MetaBadge
+        hint={getGmMoveCategoryTooltip(move.category)}
+        variant="outline"
+        className={categoryColors[move.category]}
+      >
+        {categoryLabels[move.category]} Move
+      </MetaBadge>
+    </DetailMeta>
+  );
+}
 
-      <div className="bg-card space-y-2 rounded-lg border p-4">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="mb-1 inline-flex cursor-help items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-blue-700 uppercase dark:text-blue-300">
-              Description
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="top">What the move does</TooltipContent>
-        </Tooltip>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          {move.description}
-        </p>
-      </div>
+function GMMoveDetail({ move }: { move: GMMove }) {
+  return (
+    <DetailBody>
+      <DetailSection title="Description">
+        <DetailProse>{move.description}</DetailProse>
+      </DetailSection>
 
-      <div className="bg-card space-y-2 rounded-lg border p-4">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="mb-1 inline-flex cursor-help items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
-              When to Use
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="top">
-            When to make this move as a GM
-          </TooltipContent>
-        </Tooltip>
-        <p className="text-muted-foreground text-sm">
-          {categoryWhenToUse[move.category]}
-        </p>
-      </div>
+      <DetailSection title="When to use">
+        <DetailProse>{categoryWhenToUse[move.category]}</DetailProse>
+      </DetailSection>
 
       {move.examples && move.examples.length > 0 && (
-        <div className="bg-card rounded-lg border p-4">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="mb-2 inline-flex cursor-help items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-violet-700 uppercase dark:text-violet-300">
-                Examples
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              Example situations for this move in play
-            </TooltipContent>
-          </Tooltip>
-          <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
-            {move.examples.map((example, idx) => (
-              <li key={idx}>{example}</li>
-            ))}
-          </ul>
-        </div>
+        <DetailSection title="Examples">
+          <DetailList items={move.examples} />
+        </DetailSection>
       )}
-    </div>
+    </DetailBody>
   );
 }
 
@@ -183,18 +156,18 @@ function GMMoveListItem({
       isSelected={isSelected}
       onClick={onClick}
       colorStripe="bg-blue-500"
-      icon={<Compass className="size-4 text-blue-500" />}
       title={item.name}
-      subtitle={`${item.description.slice(0, 80)}${item.description.length > 80 ? '…' : ''}`}
-      badges={[
-        <Badge
-          key="cat"
+      subtitle={truncateSnippet(item.description, 90)}
+      badges={
+        <MetaBadge
+          compact
+          hint={getGmMoveCategoryTooltip(item.category)}
           variant="outline"
-          className={`shrink-0 text-[10px] ${catColor}`}
+          className={catColor}
         >
           {catLabel}
-        </Badge>,
-      ]}
+        </MetaBadge>
+      }
       rightContent={compareButton}
     />
   );
@@ -202,105 +175,104 @@ function GMMoveListItem({
 
 // ─── Config ───
 
-const config: ReferencePageConfig<GMMove> = {
-  routePath: '/references/gm-moves',
-  routeName: 'gm-moves',
-  title: 'moves',
-  items: [...GM_MOVES],
-  getId: getMoveId,
-  getName: item => item.name,
-  sortOptions: [
-    {
-      key: 'name',
-      label: 'Name',
-      sort: (a, b) => a.name.localeCompare(b.name),
+function createGmMovesConfig(items: GMMove[]): ReferencePageConfig<GMMove> {
+  return {
+    routePath: '/references/gm-moves',
+    routeName: 'gm-moves',
+    title: 'moves',
+    items,
+    getId: getMoveId,
+    getName: item => item.name,
+    sortOptions: [
+      {
+        key: 'name',
+        label: 'Name',
+        sort: (a, b) => a.name.localeCompare(b.name),
+      },
+      {
+        key: 'category',
+        label: 'Category',
+        sort: (a, b) =>
+          categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category),
+      },
+    ],
+    defaultSortKey: 'category',
+    filterConfig: {
+      generateChips: (_items, activeFilters) => {
+        return categoryOrder.map(cat => ({
+          id: `cat:${cat}`,
+          label: categoryLabels[cat],
+          active: activeFilters.has(`cat:${cat}`),
+        }));
+      },
+      apply: (items, search, activeFilters) => {
+        const activeCategories = new Set<string>();
+        for (const id of activeFilters) {
+          const [, value] = id.split(':');
+          if (value) activeCategories.add(value);
+        }
+        return items.filter(move => {
+          if (activeCategories.size > 0 && !activeCategories.has(move.category))
+            return false;
+          if (!search) return true;
+          return getGMMoveSearchText(move).includes(search.toLowerCase());
+        });
+      },
     },
-    {
-      key: 'category',
-      label: 'Category',
-      sort: (a, b) =>
-        categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category),
-    },
-  ],
-  defaultSortKey: 'category',
-  filterConfig: {
-    generateChips: (_items, activeFilters) => {
-      return categoryOrder.map(cat => ({
-        id: `cat:${cat}`,
-        label: categoryLabels[cat],
-        active: activeFilters.has(`cat:${cat}`),
-      }));
-    },
-    apply: (items, search, activeFilters) => {
-      const activeCategories = new Set<string>();
-      for (const id of activeFilters) {
-        const [, value] = id.split(':');
-        if (value) activeCategories.add(value);
+    groupBy: items => {
+      const groups: Record<string, GMMove[]> = {};
+      for (const item of items) {
+        if (!groups[item.category]) groups[item.category] = [];
+        groups[item.category].push(item);
       }
-      return items.filter(move => {
-        if (activeCategories.size > 0 && !activeCategories.has(move.category))
-          return false;
-        if (!search) return true;
-        return getGMMoveSearchText(move).includes(search.toLowerCase());
-      });
+      return categoryOrder
+        .map(key => ({
+          label: `${categoryLabels[key]} Moves`,
+          items: groups[key] ?? [],
+        }))
+        .filter(g => g.items.length > 0);
     },
-  },
-  groupBy: items => {
-    const groups: Record<string, GMMove[]> = {};
-    for (const item of items) {
-      if (!groups[item.category]) groups[item.category] = [];
-      groups[item.category].push(item);
-    }
-    return categoryOrder
-      .map(key => ({
-        label: `${categoryLabels[key]} Moves`,
-        items: groups[key] ?? [],
-      }))
-      .filter(g => g.items.length > 0);
-  },
-  renderListItem: ({ item, isSelected, onClick, compareButton }) => (
-    <GMMoveListItem
-      item={item}
-      isSelected={isSelected}
-      onClick={onClick}
-      compareButton={compareButton}
-    />
-  ),
-  renderDetail: item => <GMMoveDetail move={item} />,
-  detailTitle: item => item.name,
-  detailSubtitle: item => `${categoryLabels[item.category]} Move`,
-  getCopyText: getGMMoveCopyText,
-  getCompareItem: item => ({
-    id: getMoveId(item),
-    name: item.name,
-    data: item,
-  }),
-  renderComparison: items => (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      {items.map(item => (
-        <div key={item.id} className="bg-card rounded-lg border p-4">
-          <div className="mb-3 text-sm font-semibold">{item.name}</div>
-          <GMMoveDetail move={item.data} />
-        </div>
-      ))}
-    </div>
-  ),
-  compareTitle: 'Compare Moves',
-};
+    renderListItem: ({ item, isSelected, onClick, compareButton }) => (
+      <GMMoveListItem
+        item={item}
+        isSelected={isSelected}
+        onClick={onClick}
+        compareButton={compareButton}
+      />
+    ),
+    renderDetail: item => <GMMoveDetail move={item} />,
+    detailTitle: item => item.name,
+    detailMeta: item => <GMMoveDetailMeta move={item} />,
+    detailSubtitle: item => `${categoryLabels[item.category]} Move`,
+    getCopyText: getGMMoveCopyText,
+    getCompareItem: item => ({
+      id: getMoveId(item),
+      name: item.name,
+      data: item,
+    }),
+    renderComparison: items => (
+      <CompareGrid>
+        {items.map(item => (
+          <CompareColumn
+            key={item.id}
+            title={item.name}
+            meta={<GMMoveDetailMeta move={item.data} />}
+          >
+            <GMMoveDetail move={item.data} />
+          </CompareColumn>
+        ))}
+      </CompareGrid>
+    ),
+    compareTitle: 'Compare Moves',
+  };
+}
 
 // ─── Main Page ───
 
 function GMMovesReferencePage() {
+  const items = Route.useLoaderData();
   const searchParams = Route.useSearch();
+  const config = useLoaderReferenceConfig(items, createGmMovesConfig);
 
-  return (
-    <ReferencePage
-      config={config}
-      initialSearchQuery={searchParams.q}
-      initialSortBy={searchParams.sort}
-      initialSortDir={searchParams.dir}
-      initialFilters={searchParams.f}
-      initialSelectedId={searchParams.id}
-    />
-  );
+  return <ReferenceRoutePage config={config} searchParams={searchParams} />;
 }

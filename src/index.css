@@ -2577,6 +2577,15 @@ main > div:first-child {
 }
 
 @layer utilities {
+  /* Reference compare — aligned stat blocks across columns */
+  .compare-stat-grid {
+    min-height: 9.5rem;
+  }
+
+  .compare-column-body .compare-section + .compare-section {
+    margin-top: 0;
+  }
+
   /* Two-line clamp utility for wrapping long names without breaking layout */
   .line-clamp-2 {
     display: -webkit-box;

@@ -21,15 +21,14 @@ function useAppRouter() {
     createRouter({
       routeTree,
       defaultPreload: 'intent',
-      defaultPendingMs: 100,
-      defaultPendingMinMs: 200,
+      defaultPendingMs: 50,
+      defaultPendingMinMs: 0,
     })
   );
 
   // Expose boot diagnostics in dev
   React.useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
-       
       console.info('[app] router boot', {
         ts: Date.now(),
         routes: Object.keys(router.routesById),

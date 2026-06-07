@@ -3,13 +3,12 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { getFilterChipTooltip, ReferenceTooltip } from './reference-tooltips';
+import { getFilterChipTooltip } from './reference-tooltips';
 
 export interface FilterChip {
   id: string;
   label: string;
   active: boolean;
-  /** Optional tooltip override; otherwise inferred from chip id. */
   description?: string;
 }
 
@@ -30,10 +29,11 @@ function ChipButton({
 }) {
   const tooltip = chip.description ?? getFilterChipTooltip(chip.id);
 
-  const button = (
+  return (
     <button
       type="button"
       aria-pressed={chip.active}
+      title={tooltip}
       onClick={() => onToggle(chip.id)}
       className={cn(
         'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all',
@@ -44,14 +44,6 @@ function ChipButton({
     >
       {chip.label}
     </button>
-  );
-
-  if (!tooltip) return button;
-
-  return (
-    <ReferenceTooltip content={tooltip} side="bottom">
-      {button}
-    </ReferenceTooltip>
   );
 }
 

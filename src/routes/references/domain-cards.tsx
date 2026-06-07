@@ -1,35 +1,47 @@
 // Domain cards reference page — Refactored to use ReferencePage
 
 import { createFileRoute } from '@tanstack/react-router';
-import { Sparkles, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import * as React from 'react';
 import { useMemo } from 'react';
 import { z } from 'zod';
 
-import { CardCostBadges } from '@/components/loadout-selector/card-cost-badges';
+import {
+  ActivationCostBadge,
+  RecallCostBadge,
+  StressCostBadge,
+} from '@/components/loadout-selector/card-cost-badges';
+import { ReferencePageSkeleton } from '@/components/references';
 import {
   CompactListItem,
-  DetailMetaBadges,
-  REFERENCE_GLOSSARY,
-  ReferencePage,
+  CompareColumn,
+  CompareGrid,
+  DetailBody,
+  DetailMeta,
+  DetailProse,
+  DetailSection,
+  DetailStat,
+  DetailStatGrid,
+  getCardLevelValueHint,
+  getCardTypeTooltip,
+  getDomainTooltip,
+  HINT,
+  MetaBadge,
   type ReferencePageConfig,
-  TooltipBadge,
+  ReferenceRoutePage,
+  useLoaderReferenceConfig,
 } from '@/components/references/browser';
 import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import type { ComparisonItem } from '@/components/references/compare-context';
-import { Badge } from '@/components/ui/badge';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { ALL_DOMAIN_NAMES, getAllDomainCards } from '@/lib/data/domains';
-import { AlertTriangle, Sparkle } from '@/lib/icons';
 import type { DomainCard } from '@/lib/schemas/domains';
 import { cn } from '@/lib/utils';
+import type { CardCosts } from '@/lib/utils/card-costs';
 import { getCardCosts } from '@/lib/utils/card-costs';
 
 export const Route = createFileRoute('/references/domain-cards')({
+  loader: () =>
+    import('@/lib/data/reference-loaders').then(m => m.loadDomainCards()),
+  pendingMs: 0,
   component: DomainCardsReferencePage,
   validateSearch: search =>
     referenceSearchSchema({
@@ -38,6 +50,7 @@ export const Route = createFileRoute('/references/domain-cards')({
         .optional()
         .catch(undefined),
     }).parse(search),
+  pendingComponent: () => <ReferencePageSkeleton />,
 });
 
 // ─── Colors ───
@@ -151,6 +164,22 @@ function groupByDomain(
 
 // ─── List Item ───
 
+function DomainCardListCosts({ costs }: { costs: CardCosts }) {
+  const hasRecall = costs.recallCost > 0;
+  const hasHope = costs.activationCosts.some(c => c.type === 'Hope');
+  const hasStress = costs.activationCosts.some(c => c.type === 'Stress');
+
+  if (!hasRecall && !hasHope && !hasStress) return null;
+
+  return (
+    <>
+      {hasRecall && <RecallCostBadge cost={costs.recallCost} compact />}
+      {hasHope && <ActivationCostBadge costs={costs.activationCosts} compact />}
+      {hasStress && <StressCostBadge costs={costs.activationCosts} compact />}
+    </>
+  );
+}
+
 function DomainCardListItem({
   card,
   isSelected,
@@ -164,7 +193,6 @@ function DomainCardListItem({
 }) {
   const domainColor = domainColors[card.domain] ?? defaultDomainColor;
   const costs = useMemo(() => getCardCosts(card), [card]);
-  const Icon = card.type === 'Ability' ? Zap : Sparkles;
 
   return (
     <CompactListItem
@@ -172,42 +200,37 @@ function DomainCardListItem({
       isSelected={isSelected}
       onClick={onClick}
       colorStripe={cn('bg-gradient-to-b', domainColor.gradient)}
-      icon={<Icon className="size-4" />}
       title={card.name}
-      subtitle={card.domain}
-      metaBadges={[
-        {
-          node: (
-            <Badge
-              className={cn(
-                'py-0 text-xs',
-                levelColors[card.level] ?? 'bg-gray-500/20'
-              )}
-            >
-              Lvl {card.level}
-            </Badge>
-          ),
-          tooltip: REFERENCE_GLOSSARY.cardLevel,
-        },
-        {
-          node: (
-            <Badge
-              variant="outline"
-              className={cn('py-0 text-xs', cardTypeColors[card.type])}
-            >
-              {card.type}
-            </Badge>
-          ),
-          tooltip: REFERENCE_GLOSSARY.cardType,
-        },
-      ]}
-      subtitleTooltip={REFERENCE_GLOSSARY.domain}
-      rightContent={
-        <div className="flex items-center gap-1.5">
-          <CardCostBadges costs={costs} compact />
-          {compareButton}
-        </div>
+      badges={
+        <>
+          <MetaBadge
+            compact
+            hint={getDomainTooltip(card.domain)}
+            variant="outline"
+            className={cn(domainColor.bg, domainColor.text, domainColor.border)}
+          >
+            {card.domain}
+          </MetaBadge>
+          <MetaBadge
+            compact
+            hint={getCardLevelValueHint(card.level)}
+            variant="outline"
+            className={levelColors[card.level] ?? 'bg-gray-500/20'}
+          >
+            Lv {card.level}
+          </MetaBadge>
+          <MetaBadge
+            compact
+            hint={getCardTypeTooltip(card.type)}
+            variant="outline"
+            className={cardTypeColors[card.type]}
+          >
+            {card.type}
+          </MetaBadge>
+          <DomainCardListCosts costs={costs} />
+        </>
       }
+      rightContent={compareButton}
     />
   );
 }
@@ -220,131 +243,79 @@ function CardDetail({
   hasNext,
   onPrev,
   onNext,
+  compare = false,
 }: {
   card: DomainCard;
   hasPrev?: boolean;
   hasNext?: boolean;
   onPrev?: () => void;
   onNext?: () => void;
+  compare?: boolean;
 }) {
-  const domainColor = domainColors[card.domain] ?? defaultDomainColor;
   const costs = useMemo(() => getCardCosts(card), [card]);
   const hasActivationCosts = costs.activationCosts.length > 0;
   const hopeCosts = costs.activationCosts.filter(c => c.type === 'Hope');
   const stressCosts = costs.activationCosts.filter(c => c.type === 'Stress');
 
-  return (
-    <div className="space-y-4">
-      <DetailMetaBadges>
-        <TooltipBadge tooltip={REFERENCE_GLOSSARY.cardLevel} variant="outline">
-          Level {card.level}
-        </TooltipBadge>
-        <TooltipBadge
-          tooltip={`${REFERENCE_GLOSSARY.cardType} — ${card.type}`}
-          variant="outline"
-        >
-          {card.type}
-        </TooltipBadge>
-        <TooltipBadge
-          tooltip={`${REFERENCE_GLOSSARY.domain} — ${card.domain}`}
-          variant="outline"
-          className={cn(domainColor.bg, domainColor.text, domainColor.border)}
-        >
-          {card.domain}
-        </TooltipBadge>
-      </DetailMetaBadges>
+  const hopeTotal = hopeCosts
+    .map(c => (c.amount === 'any' ? 'X' : c.amount))
+    .join(' + ');
+  const stressTotal = stressCosts.reduce(
+    (sum, c) => sum + (c.amount === 'any' ? 0 : c.amount),
+    0
+  );
 
-      <div className="bg-card rounded-lg border p-4">
-        <h4 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="cursor-help">Costs</span>
-            </TooltipTrigger>
-            <TooltipContent>
-              Hope and Stress costs to recall and activate this card
-            </TooltipContent>
-          </Tooltip>
-        </h4>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="cursor-help rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 transition-colors hover:bg-rose-500/20">
-                <div className="text-muted-foreground text-xs">Recall Cost</div>
-                <div className="text-lg font-bold text-rose-700 dark:text-rose-400">
-                  <Zap className="mr-1 inline-block size-4" />
-                  {costs.recallCost === 0 ? 'Free' : costs.recallCost}
-                </div>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent>
-              Stress cost to recall this card from your loadout
-            </TooltipContent>
-          </Tooltip>
+  return (
+    <DetailBody>
+      <DetailSection title="Costs" compare={compare}>
+        <DetailStatGrid cols={3} compare={compare}>
+          <DetailStat
+            label="Recall"
+            value={
+              costs.recallCost === 0 ? (
+                'Free'
+              ) : (
+                <>
+                  <Zap className="mr-0.5 inline size-3.5" />
+                  {costs.recallCost}
+                </>
+              )
+            }
+            hint={HINT.recall}
+            valueHint={
+              costs.recallCost === 0
+                ? 'No Stress to swap this card from vault into loadout mid-scene.'
+                : `Mark ${costs.recallCost} Stress to swap from vault into loadout mid-scene.`
+            }
+            compare={compare}
+          />
           {hopeCosts.length > 0 && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="cursor-help rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 transition-colors hover:bg-amber-500/20">
-                  <div className="text-muted-foreground text-xs">
-                    Activation (Hope)
-                  </div>
-                  <div className="text-lg font-bold text-amber-700 dark:text-amber-400">
-                    <Sparkle className="mr-1 inline-block size-4" />
-                    {hopeCosts
-                      .map(c => (c.amount === 'any' ? 'X' : c.amount))
-                      .join(' + ')}
-                  </div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                Hope cost to activate this card&apos;s effect
-              </TooltipContent>
-            </Tooltip>
+            <DetailStat
+              label="Activation (Hope)"
+              value={hopeTotal}
+              hint={HINT.hope}
+              valueHint={`Spend ${hopeTotal} Hope to activate this card's effect.`}
+              compare={compare}
+            />
           )}
           {stressCosts.length > 0 && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="cursor-help rounded-lg border border-purple-500/30 bg-purple-500/10 p-3 transition-colors hover:bg-purple-500/20">
-                  <div className="text-muted-foreground text-xs">
-                    Activation (Stress)
-                  </div>
-                  <div className="text-lg font-bold text-purple-700 dark:text-purple-400">
-                    <AlertTriangle className="mr-1 inline-block size-4" />
-                    {stressCosts.reduce(
-                      (sum, c) => sum + (c.amount === 'any' ? 0 : c.amount),
-                      0
-                    )}
-                  </div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                Stress cost to activate this card&apos;s effect
-              </TooltipContent>
-            </Tooltip>
+            <DetailStat
+              label="Activation (Stress)"
+              value={stressTotal}
+              hint={HINT.activation}
+              valueHint={`Mark ${stressTotal} Stress to activate this card's effect.`}
+              compare={compare}
+            />
           )}
           {costs.recallCost === 0 && !hasActivationCosts && (
-            <div className="rounded-lg border border-dashed p-3">
-              <div className="text-muted-foreground text-xs">Activation</div>
-              <div className="text-muted-foreground text-lg font-bold">
-                Free
-              </div>
-            </div>
+            <DetailStat label="Activation" value="Free" compare={compare} />
           )}
-        </div>
-      </div>
+        </DetailStatGrid>
+      </DetailSection>
 
-      <div className="bg-card rounded-lg border p-4">
-        <h4 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="cursor-help">Description</span>
-            </TooltipTrigger>
-            <TooltipContent>Card effect and rules text</TooltipContent>
-          </Tooltip>
-        </h4>
-        <p className="text-sm leading-relaxed whitespace-pre-line">
-          {card.description}
-        </p>
-      </div>
+      <DetailSection title="Description" compare={compare}>
+        <DetailProse>{card.description}</DetailProse>
+      </DetailSection>
 
       {typeof onPrev === 'function' && typeof onNext === 'function' && (
         <div className="flex items-center justify-between border-t pt-4">
@@ -376,178 +347,195 @@ function CardDetail({
           </button>
         </div>
       )}
-    </div>
+    </DetailBody>
+  );
+}
+
+function CardDetailMeta({ card }: { card: DomainCard }) {
+  const domainColor = domainColors[card.domain] ?? defaultDomainColor;
+  return (
+    <DetailMeta>
+      <MetaBadge hint={getCardLevelValueHint(card.level)} variant="outline">
+        Level {card.level}
+      </MetaBadge>
+      <MetaBadge hint={getCardTypeTooltip(card.type)} variant="outline">
+        {card.type}
+      </MetaBadge>
+      <MetaBadge
+        hint={getDomainTooltip(card.domain)}
+        variant="outline"
+        className={cn(domainColor.bg, domainColor.text, domainColor.border)}
+      >
+        {card.domain}
+      </MetaBadge>
+    </DetailMeta>
   );
 }
 
 // ─── Config ───
 
-const allCards = getAllDomainCards();
-
-const config: ReferencePageConfig<DomainCard> = {
-  routePath: '/references/domain-cards',
-  routeName: 'domain-cards',
-  title: 'cards',
-  items: allCards,
-  getId: getCardId,
-  getName: card => card.name,
-  sortOptions: [
-    {
-      key: 'name',
-      label: 'Name',
-      sort: (a, b) => a.name.localeCompare(b.name),
-    },
-    {
-      key: 'domain',
-      label: 'Domain',
-      sort: (a, b) => {
-        const c = a.domain.localeCompare(b.domain);
-        return c === 0 ? a.name.localeCompare(b.name) : c;
+function createDomainCardsConfig(
+  items: DomainCard[]
+): ReferencePageConfig<DomainCard> {
+  return {
+    routePath: '/references/domain-cards',
+    routeName: 'domain-cards',
+    title: 'cards',
+    items,
+    getId: getCardId,
+    getName: card => card.name,
+    sortOptions: [
+      {
+        key: 'name',
+        label: 'Name',
+        sort: (a, b) => a.name.localeCompare(b.name),
       },
-    },
-    {
-      key: 'level',
-      label: 'Level',
-      sort: (a, b) => {
-        const c = a.level - b.level;
-        return c === 0 ? a.name.localeCompare(b.name) : c;
+      {
+        key: 'domain',
+        label: 'Domain',
+        sort: (a, b) => {
+          const c = a.domain.localeCompare(b.domain);
+          return c === 0 ? a.name.localeCompare(b.name) : c;
+        },
       },
-    },
-    {
-      key: 'type',
-      label: 'Type',
-      sort: (a, b) => {
-        const c = a.type.localeCompare(b.type);
-        return c === 0 ? a.name.localeCompare(b.name) : c;
+      {
+        key: 'level',
+        label: 'Level',
+        sort: (a, b) => {
+          const c = a.level - b.level;
+          return c === 0 ? a.name.localeCompare(b.name) : c;
+        },
       },
-    },
-  ],
-  defaultSortKey: 'domain',
-  filterConfig: {
-    generateChips: (items, activeFilters) => {
-      const chips: import('@/components/references/browser').FilterChip[] = [];
-      const domainCounts: Record<string, number> = {};
-      const typeCounts: Record<string, number> = {};
-      const levelCounts: Record<string, number> = {};
+      {
+        key: 'type',
+        label: 'Type',
+        sort: (a, b) => {
+          const c = a.type.localeCompare(b.type);
+          return c === 0 ? a.name.localeCompare(b.name) : c;
+        },
+      },
+    ],
+    defaultSortKey: 'domain',
+    filterConfig: {
+      generateChips: (items, activeFilters) => {
+        const chips: import('@/components/references/browser').FilterChip[] =
+          [];
+        const domainCounts: Record<string, number> = {};
+        const typeCounts: Record<string, number> = {};
+        const levelCounts: Record<string, number> = {};
 
-      for (const card of items) {
-        domainCounts[card.domain] = (domainCounts[card.domain] ?? 0) + 1;
-        typeCounts[card.type] = (typeCounts[card.type] ?? 0) + 1;
-        levelCounts[String(card.level)] =
-          (levelCounts[String(card.level)] ?? 0) + 1;
-      }
+        for (const card of items) {
+          domainCounts[card.domain] = (domainCounts[card.domain] ?? 0) + 1;
+          typeCounts[card.type] = (typeCounts[card.type] ?? 0) + 1;
+          levelCounts[String(card.level)] =
+            (levelCounts[String(card.level)] ?? 0) + 1;
+        }
 
-      for (const domain of ALL_DOMAIN_NAMES) {
-        const count = domainCounts[domain];
-        if (count) {
+        for (const domain of Object.keys(domainCounts).sort()) {
+          const count = domainCounts[domain];
           chips.push({
             id: `domain:${domain}`,
             label: `${domain} (${count})`,
             active: activeFilters.has(`domain:${domain}`),
           });
         }
-      }
 
-      for (const type of Object.keys(typeCounts).sort()) {
-        chips.push({
-          id: `type:${type}`,
-          label: `${type} (${typeCounts[type]})`,
-          active: activeFilters.has(`type:${type}`),
-        });
-      }
-
-      for (let level = 1; level <= 10; level++) {
-        const count = levelCounts[String(level)];
-        if (count) {
+        for (const type of Object.keys(typeCounts).sort()) {
           chips.push({
-            id: `level:${level}`,
-            label: `Lvl ${level} (${count})`,
-            active: activeFilters.has(`level:${level}`),
+            id: `type:${type}`,
+            label: `${type} (${typeCounts[type]})`,
+            active: activeFilters.has(`type:${type}`),
           });
         }
-      }
 
-      return chips;
-    },
-    apply: (items, search, activeFilters) => {
-      const domains = new Set<string>();
-      const types = new Set<string>();
-      const levels = new Set<string>();
-
-      for (const id of activeFilters) {
-        const [type, ...rest] = id.split(':');
-        const value = rest.join(':');
-        if (type === 'domain') domains.add(value);
-        if (type === 'type') types.add(value);
-        if (type === 'level') levels.add(value);
-      }
-
-      const searchLower = search.toLowerCase();
-
-      return items.filter(card => {
-        if (search) {
-          if (
-            !card.name.toLowerCase().includes(searchLower) &&
-            !card.description.toLowerCase().includes(searchLower)
-          ) {
-            return false;
+        for (let level = 1; level <= 10; level++) {
+          const count = levelCounts[String(level)];
+          if (count) {
+            chips.push({
+              id: `level:${level}`,
+              label: `Lvl ${level} (${count})`,
+              active: activeFilters.has(`level:${level}`),
+            });
           }
         }
-        if (domains.size > 0 && !domains.has(card.domain)) return false;
-        if (types.size > 0 && !types.has(card.type)) return false;
-        if (levels.size > 0 && !levels.has(String(card.level))) return false;
-        return true;
-      });
+
+        return chips;
+      },
+      apply: (items, search, activeFilters) => {
+        const domains = new Set<string>();
+        const types = new Set<string>();
+        const levels = new Set<string>();
+
+        for (const id of activeFilters) {
+          const [type, ...rest] = id.split(':');
+          const value = rest.join(':');
+          if (type === 'domain') domains.add(value);
+          if (type === 'type') types.add(value);
+          if (type === 'level') levels.add(value);
+        }
+
+        const searchLower = search.toLowerCase();
+
+        return items.filter(card => {
+          if (search) {
+            if (
+              !card.name.toLowerCase().includes(searchLower) &&
+              !card.description.toLowerCase().includes(searchLower)
+            ) {
+              return false;
+            }
+          }
+          if (domains.size > 0 && !domains.has(card.domain)) return false;
+          if (types.size > 0 && !types.has(card.type)) return false;
+          if (levels.size > 0 && !levels.has(String(card.level))) return false;
+          return true;
+        });
+      },
     },
-  },
-  groupBy: groupByDomain,
-  renderListItem: ({ item, isSelected, onClick, compareButton }) => (
-    <DomainCardListItem
-      card={item}
-      isSelected={isSelected}
-      onClick={onClick}
-      compareButton={compareButton}
-    />
-  ),
-  renderDetail: item => <CardDetail card={item} />,
-  detailTitle: item => item.name,
-  detailSubtitle: item =>
-    `Level ${item.level} \u00b7 ${item.type} \u00b7 ${item.domain}`,
-  getCopyText: item =>
-    `${item.name}\nLevel ${item.level} \u00b7 ${item.type} \u00b7 ${item.domain}\n\n${item.description}`,
-  getCompareItem: item => ({
-    id: getCardId(item),
-    name: item.name,
-    data: item,
-  }),
-  renderComparison: (items: ComparisonItem<DomainCard>[]) => (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map(item => (
-        <div
-          key={item.id}
-          className="bg-card overflow-hidden rounded-lg border p-4"
-        >
-          <h3 className="mb-3 text-lg font-semibold">{item.name}</h3>
-          <CardDetail card={item.data} />
-        </div>
-      ))}
-    </div>
-  ),
-  compareTitle: 'Compare Domain Cards',
-};
+    groupBy: groupByDomain,
+    renderListItem: ({ item, isSelected, onClick, compareButton }) => (
+      <DomainCardListItem
+        card={item}
+        isSelected={isSelected}
+        onClick={onClick}
+        compareButton={compareButton}
+      />
+    ),
+    renderDetail: item => <CardDetail card={item} />,
+    detailTitle: item => item.name,
+    detailSubtitle: item =>
+      `Level ${item.level} \u00b7 ${item.type} \u00b7 ${item.domain}`,
+    detailMeta: item => <CardDetailMeta card={item} />,
+    getCopyText: item =>
+      `${item.name}\nLevel ${item.level} \u00b7 ${item.type} \u00b7 ${item.domain}\n\n${item.description}`,
+    getCompareItem: item => ({
+      id: getCardId(item),
+      name: item.name,
+      data: item,
+    }),
+    renderComparison: (items: ComparisonItem<DomainCard>[]) => (
+      <CompareGrid>
+        {items.map(item => (
+          <CompareColumn
+            key={item.id}
+            title={item.name}
+            subtitle={`Level ${item.data.level} · ${item.data.type}`}
+            meta={<CardDetailMeta card={item.data} />}
+          >
+            <CardDetail card={item.data} compare />
+          </CompareColumn>
+        ))}
+      </CompareGrid>
+    ),
+    compareTitle: 'Compare Domain Cards',
+  };
+}
 
 // ─── Page Component ───
 
 function DomainCardsReferencePage() {
+  const items = Route.useLoaderData();
+  const config = useLoaderReferenceConfig(items, createDomainCardsConfig);
   const searchParams = Route.useSearch();
-  return (
-    <ReferencePage
-      config={config}
-      initialSearchQuery={searchParams.q}
-      initialSortBy={searchParams.sort}
-      initialSortDir={searchParams.dir}
-      initialFilters={searchParams.f}
-      initialSelectedId={searchParams.id}
-    />
-  );
+  return <ReferenceRoutePage config={config} searchParams={searchParams} />;
 }

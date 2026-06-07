@@ -1,32 +1,39 @@
 // Communities reference page — Unified ReferencePage component
 
 import { createFileRoute } from '@tanstack/react-router';
-import { Home } from 'lucide-react';
 import * as React from 'react';
 import { z } from 'zod';
 
+import { ReferencePageSkeleton } from '@/components/references';
 import {
   CompactListItem,
-  ReferencePage,
+  CompareColumn,
+  CompareGrid,
+  DetailBody,
+  DetailProse,
+  DetailSection,
   type ReferencePageConfig,
+  ReferenceRoutePage,
+  truncateSnippet,
+  useLoaderReferenceConfig,
 } from '@/components/references/browser';
 import { referenceSearchSchema } from '@/components/references/browser/reference-search';
+import type { ComparisonItem } from '@/components/references/compare-context';
 import { Badge } from '@/components/ui/badge';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { COMMUNITIES } from '@/lib/data/characters/communities';
+import type { loadCommunities } from '@/lib/data/reference-loaders';
 
-type Community = (typeof COMMUNITIES)[number];
+type Community = Awaited<ReturnType<typeof loadCommunities>>[number];
 
 export const Route = createFileRoute('/references/communities')({
+  loader: () =>
+    import('@/lib/data/reference-loaders').then(m => m.loadCommunities()),
   component: CommunitiesReferencePage,
   validateSearch: search =>
     referenceSearchSchema({
       sort: z.enum(['name']).optional().catch(undefined),
     }).parse(search),
+  pendingComponent: () => <ReferencePageSkeleton />,
+  pendingMs: 0,
 });
 
 // ─── Visual theming ───
@@ -90,53 +97,60 @@ const defaultAccent = {
 
 // ─── Config ───
 
-const communitiesConfig: ReferencePageConfig<Community> = {
-  routePath: '/references/communities',
-  routeName: 'communities',
-  title: 'communities',
-  items: [...COMMUNITIES],
-  getId: c => c.name,
-  getName: c => c.name,
-  sortOptions: [
-    {
-      key: 'name',
-      label: 'Name',
-      sort: (a, b) => a.name.localeCompare(b.name),
-    },
-  ],
-  defaultSortKey: 'name',
-  groupBy: items => [{ label: 'Communities', items }],
-  renderListItem: ({ item, isSelected, onClick, compareButton }) => (
-    <CompactListItem
-      id={item.name}
-      isSelected={isSelected}
-      onClick={onClick}
-      colorStripe="bg-blue-500"
-      icon={<Home className="size-4 text-blue-500" />}
-      title={item.name}
-      subtitle={`${item.commonTraits.slice(0, 3).join(', ')}${item.commonTraits.length > 3 ? '...' : ''}`}
-      rightContent={compareButton}
-    />
-  ),
-  renderDetail: item => <CommunityDetail community={item} />,
-  detailTitle: item => item.name,
-  getCopyText: getCommunityCopyText,
-  getCompareItem: item => ({ id: item.name, name: item.name, data: item }),
-};
+function createCommunitiesConfig(
+  items: Community[]
+): ReferencePageConfig<Community> {
+  return {
+    routePath: '/references/communities',
+    routeName: 'communities',
+    title: 'communities',
+    items,
+    getId: c => c.name,
+    getName: c => c.name,
+    sortOptions: [
+      {
+        key: 'name',
+        label: 'Name',
+        sort: (a, b) => a.name.localeCompare(b.name),
+      },
+    ],
+    defaultSortKey: 'name',
+    groupBy: items => [{ label: 'Communities', items }],
+    renderListItem: ({ item, isSelected, onClick, compareButton }) => (
+      <CompactListItem
+        id={item.name}
+        isSelected={isSelected}
+        onClick={onClick}
+        colorStripe="bg-blue-500"
+        title={item.name}
+        subtitle={truncateSnippet(item.description, 90)}
+        rightContent={compareButton}
+      />
+    ),
+    renderDetail: item => <CommunityDetail community={item} />,
+    detailTitle: item => item.name,
+    getCopyText: getCommunityCopyText,
+    getCompareItem: item => ({ id: item.name, name: item.name, data: item }),
+    renderComparison: (items: ComparisonItem<Community>[]) => (
+      <CompareGrid>
+        {items.map(item => (
+          <CompareColumn key={item.id} title={item.name}>
+            <CommunityDetail community={item.data} />
+          </CompareColumn>
+        ))}
+      </CompareGrid>
+    ),
+    compareTitle: 'Compare Communities',
+  };
+}
 
 // ─── Main Page ───
 
 function CommunitiesReferencePage() {
+  const items = Route.useLoaderData();
   const searchParams = Route.useSearch();
-  return (
-    <ReferencePage
-      config={communitiesConfig}
-      initialSearchQuery={searchParams.q}
-      initialSortBy={searchParams.sort}
-      initialSortDir={searchParams.dir}
-      initialSelectedId={searchParams.id}
-    />
-  );
+  const config = useLoaderReferenceConfig(items, createCommunitiesConfig);
+  return <ReferenceRoutePage config={config} searchParams={searchParams} />;
 }
 
 // ─── Detail ───
@@ -145,34 +159,13 @@ function CommunityDetail({ community }: { community: Community }) {
   const accent = communityAccents[community.name] ?? defaultAccent;
 
   return (
-    <div className="space-y-6">
-      <div className="bg-card space-y-2 rounded-lg border p-4">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="mb-1 inline-flex cursor-help items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300">
-              Overview
-            </div>
-          </TooltipTrigger>
-          <TooltipContent>
-            General description of this community.
-          </TooltipContent>
-        </Tooltip>
-        <p className="text-muted-foreground text-sm">{community.description}</p>
-      </div>
+    <DetailBody>
+      <DetailSection title="Overview">
+        <DetailProse>{community.description}</DetailProse>
+      </DetailSection>
 
-      <div className="bg-card rounded-lg border p-4">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="mb-2 inline-flex cursor-help items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-              <Home className="size-3" />
-              Common Traits
-            </div>
-          </TooltipTrigger>
-          <TooltipContent>
-            Typical personality traits found in this community.
-          </TooltipContent>
-        </Tooltip>
-        <div className="flex flex-wrap gap-2">
+      <DetailSection title="Common traits">
+        <div className="flex flex-wrap gap-1.5">
           {community.commonTraits.map((trait, idx) => (
             <Badge
               key={idx}
@@ -183,27 +176,13 @@ function CommunityDetail({ community }: { community: Community }) {
             </Badge>
           ))}
         </div>
-      </div>
+      </DetailSection>
 
-      <div className={`rounded-lg border p-4 ${accent.bg} ${accent.border}`}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div
-              className={`${accent.bg} ${accent.text} ${accent.border} mb-1 inline-flex cursor-help items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase`}
-            >
-              Community Feature
-            </div>
-          </TooltipTrigger>
-          <TooltipContent>
-            Unique mechanical feature granted to characters from this community.
-          </TooltipContent>
-        </Tooltip>
-        <h4 className="mt-2 font-semibold">{community.feature.name}</h4>
-        <p className="text-muted-foreground text-sm">
-          {community.feature.description}
-        </p>
-      </div>
-    </div>
+      <DetailSection title="Community feature">
+        <p className="text-sm font-semibold">{community.feature.name}</p>
+        <DetailProse>{community.feature.description}</DetailProse>
+      </DetailSection>
+    </DetailBody>
   );
 }
 

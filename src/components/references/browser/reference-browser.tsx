@@ -16,7 +16,8 @@ import { cn, copyToClipboard } from '@/lib/utils';
 import { BrowserDetailPanel } from './browser-detail-panel';
 import { CompactList, type ListGroup } from './compact-list';
 import { type FilterChip, FilterChipBar } from './filter-chip-bar';
-import { getFilterChipTooltip, ReferenceTooltip } from './reference-tooltips';
+import { ReferenceListRow } from './reference-list-row';
+import { getFilterChipTooltip } from './reference-tooltips';
 import { useBrowserFilter } from './use-browser-filter';
 import { useBrowserSelection } from './use-browser-selection';
 import { useRecentItems } from './use-recent-items';
@@ -42,6 +43,7 @@ interface ReferenceBrowserProps<T> {
   emptyState?: React.ReactNode;
   detailTitle?: (item: T) => React.ReactNode;
   detailSubtitle?: (item: T) => React.ReactNode;
+  detailMeta?: (item: T) => React.ReactNode;
   className?: string;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
@@ -146,6 +148,7 @@ interface DetailPanelProps<T> {
   getItemId: (item: T) => string;
   detailTitle?: (item: T) => React.ReactNode;
   detailSubtitle?: (item: T) => React.ReactNode;
+  detailMeta?: (item: T) => React.ReactNode;
   renderDetail: (item: T) => React.ReactNode;
   detailFooter?: (item: T) => React.ReactNode;
   detailHeader?: (item: T) => React.ReactNode;
@@ -153,28 +156,41 @@ interface DetailPanelProps<T> {
   onClose: () => void;
 }
 
+const MemoizedDetailContent = React.memo(function MemoizedDetailContent<T>({
+  item,
+  renderDetail,
+}: {
+  item: T;
+  renderDetail: (item: T) => React.ReactNode;
+}) {
+  return <>{renderDetail(item)}</>;
+}) as <T>(props: {
+  item: T;
+  renderDetail: (item: T) => React.ReactNode;
+}) => React.ReactNode;
+
 function BrowserDesktopDetailPanel<T>({
   item,
   getItemId,
   detailTitle,
   detailSubtitle,
+  detailMeta,
   renderDetail,
   detailFooter,
   detailHeader,
   copyText,
   onClose,
-}: DetailPanelProps<T>) {
+}: DetailPanelProps<T> & { detailMeta?: (item: T) => React.ReactNode }) {
   return (
     <BrowserDetailPanel
       title={detailTitle?.(item) ?? getItemId(item)}
       subtitle={detailSubtitle?.(item)}
-      onClose={onClose}
-      showClose={false}
+      meta={detailMeta?.(item)}
       copyText={copyText}
       copyLabel="Copy stats"
       headerActions={detailHeader?.(item)}
     >
-      {renderDetail(item)}
+      <MemoizedDetailContent item={item} renderDetail={renderDetail} />
       {detailFooter?.(item) && (
         <div className="mt-4 border-t pt-4">{detailFooter(item)}</div>
       )}
@@ -189,6 +205,7 @@ function BrowserMobileDetailDrawer<T>({
   getItemId,
   detailTitle,
   detailSubtitle,
+  detailMeta,
   renderDetail,
   detailFooter,
   detailHeader,
@@ -201,7 +218,7 @@ function BrowserMobileDetailDrawer<T>({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-[92vh]">
         <DrawerHeader className="flex flex-row items-start justify-between gap-3 border-b pb-3">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 space-y-1">
             <DrawerTitle className="text-left text-base">
               {detailTitle?.(item) ?? getItemId(item)}
             </DrawerTitle>
@@ -209,6 +226,9 @@ function BrowserMobileDetailDrawer<T>({
               <p className="text-muted-foreground text-left text-xs">
                 {detailSubtitle(item)}
               </p>
+            )}
+            {detailMeta?.(item) && (
+              <div className="pt-0.5">{detailMeta(item)}</div>
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1">
@@ -229,7 +249,7 @@ function BrowserMobileDetailDrawer<T>({
           </div>
         </DrawerHeader>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-          {renderDetail(item)}
+          <MemoizedDetailContent item={item} renderDetail={renderDetail} />
           {detailFooter?.(item) && (
             <div className="mt-4 border-t pt-4">{detailFooter(item)}</div>
           )}
@@ -282,10 +302,12 @@ function MobileFilterDrawer({
           <div className="flex flex-wrap gap-2">
             {chips.map(chip => {
               const tooltip = chip.description ?? getFilterChipTooltip(chip.id);
-              const button = (
+              return (
                 <button
+                  key={chip.id}
                   type="button"
                   aria-pressed={chip.active}
+                  title={tooltip}
                   onClick={() => onToggle(chip.id)}
                   className={cn(
                     'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
@@ -296,13 +318,6 @@ function MobileFilterDrawer({
                 >
                   {chip.label}
                 </button>
-              );
-              return tooltip ? (
-                <ReferenceTooltip key={chip.id} content={tooltip} side="top">
-                  {button}
-                </ReferenceTooltip>
-              ) : (
-                <span key={chip.id}>{button}</span>
               );
             })}
           </div>
@@ -392,36 +407,28 @@ function BrowserTopBar({
     <div className="shrink-0 border-b">
       {/* Search row */}
       <div className="flex items-center gap-2 px-3 py-2.5">
-        <ReferenceTooltip
-          content={
-            isMobile
-              ? 'Search by name'
-              : 'Search by name — press / to focus this field'
-          }
-          side="bottom"
-        >
-          <div className="relative flex-1">
-            <Search className="text-muted-foreground/60 absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-            <Input
-              ref={searchInputRef}
-              placeholder={
-                isMobile ? 'Search...' : 'Search... (press / to focus)'
-              }
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="h-9 pl-9 text-sm"
-            />
-            {deferredQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-lg leading-none transition-colors"
-                aria-label="Clear search"
-              >
-                ×
-              </button>
-            )}
-          </div>
-        </ReferenceTooltip>
+        <div className="relative flex-1">
+          <Search className="text-muted-foreground/60 absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+          <Input
+            ref={searchInputRef}
+            placeholder={
+              isMobile ? 'Search...' : 'Search... (press / to focus)'
+            }
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="h-9 pl-9 text-sm"
+            title={isMobile ? undefined : 'Press / to focus search'}
+          />
+          {deferredQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-lg leading-none transition-colors"
+              aria-label="Clear search"
+            >
+              ×
+            </button>
+          )}
+        </div>
 
         {/* Mobile filter drawer trigger */}
         {isMobile && (filterChips.length > 0 || listHeader) && (
@@ -502,6 +509,7 @@ export function ReferenceBrowser<T>({
   emptyState,
   detailTitle,
   detailSubtitle,
+  detailMeta,
   className,
   searchQuery: externalSearchQuery,
   onSearchChange: externalOnSearchChange,
@@ -514,6 +522,14 @@ export function ReferenceBrowser<T>({
 }: ReferenceBrowserProps<T>) {
   const isMobile = useIsMobile();
   const [mobileDetailOpen, setMobileDetailOpen] = React.useState(false);
+  const detailReady = true;
+
+  const handleSelectionChange = React.useCallback(
+    (item: T | null) => {
+      onSelectionChange?.(item ? getItemId(item) : null);
+    },
+    [onSelectionChange, getItemId]
+  );
 
   const { selectedId, selectedItem, selectItem, clearSelection, selectById } =
     useBrowserSelection({
@@ -521,7 +537,7 @@ export function ReferenceBrowser<T>({
       getItemId,
       initialId: initialSelectedId,
       autoSelectFirst: !isMobile,
-      onSelect: item => onSelectionChange?.(item ? getItemId(item) : null),
+      onSelect: handleSelectionChange,
     });
 
   const { recent: recentItems, recordView } = useRecentItems(routeName);
@@ -614,9 +630,14 @@ export function ReferenceBrowser<T>({
             groups={groups}
             selectedId={selectedId}
             getItemId={getItemId}
-            renderItem={(item, isSelected) =>
-              renderListItem(item, isSelected, () => handleSelect(item))
-            }
+            renderItem={(item, isSelected) => (
+              <ReferenceListRow
+                item={item}
+                isSelected={isSelected}
+                onSelect={handleSelect}
+                renderListItem={renderListItem}
+              />
+            )}
             emptyState={emptyState}
             itemCount={displayCount}
           />
@@ -625,18 +646,21 @@ export function ReferenceBrowser<T>({
         {/* Detail panel (desktop only) */}
         {!isMobile && (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            {selectedItem ? (
+            {selectedItem && detailReady ? (
               <BrowserDesktopDetailPanel
                 item={selectedItem}
                 getItemId={getItemId}
                 detailTitle={detailTitle}
                 detailSubtitle={detailSubtitle}
+                detailMeta={detailMeta}
                 renderDetail={renderDetail}
                 detailFooter={detailFooter}
                 detailHeader={detailHeader}
                 copyText={selectedCopyText}
                 onClose={handleCloseDetail}
               />
+            ) : selectedItem ? (
+              <DetailPanelPlaceholder />
             ) : (
               <EmptyDetailState title={title} />
             )}
@@ -653,6 +677,7 @@ export function ReferenceBrowser<T>({
           getItemId={getItemId}
           detailTitle={detailTitle}
           detailSubtitle={detailSubtitle}
+          detailMeta={detailMeta}
           renderDetail={renderDetail}
           detailFooter={detailFooter}
           detailHeader={detailHeader}
@@ -660,6 +685,14 @@ export function ReferenceBrowser<T>({
           onClose={handleCloseDetail}
         />
       )}
+    </div>
+  );
+}
+
+function DetailPanelPlaceholder() {
+  return (
+    <div className="text-muted-foreground/50 flex flex-1 items-center justify-center p-8">
+      <p className="text-sm">Loading details…</p>
     </div>
   );
 }

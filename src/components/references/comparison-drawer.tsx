@@ -2,6 +2,7 @@ import { GitCompare, Minus, Plus, X } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
 
+import { REFERENCE_GLOSSARY } from '@/components/references/browser';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -111,10 +112,17 @@ export function CompareToggleButton({
   const isFull = compareItems.length >= maxItems && !inCompare;
   const isIconOnly = size === 'icon';
 
+  const title = inCompare
+    ? 'Remove from compare tray'
+    : isFull
+      ? `Compare tray full (${maxItems} max)`
+      : REFERENCE_GLOSSARY.compare;
+
   return (
     <Button
       variant={inCompare ? 'default' : 'outline'}
       size={size}
+      title={title}
       className={cn(isIconOnly ? 'size-7' : 'h-7 gap-1 text-xs', className)}
       onClick={e => {
         e.stopPropagation();
@@ -133,13 +141,6 @@ export function CompareToggleButton({
           : inCompare
             ? `Remove ${item.name} from compare`
             : `Add ${item.name} to compare`
-      }
-      title={
-        isFull
-          ? `Max ${maxItems} items`
-          : inCompare
-            ? 'Remove from compare'
-            : 'Add to compare'
       }
     >
       {inCompare ? (

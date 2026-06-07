@@ -1,26 +1,31 @@
 // Ancestries reference page — Browser pattern
 
 import { createFileRoute } from '@tanstack/react-router';
-import { Users } from 'lucide-react';
 import * as React from 'react';
 import { z } from 'zod';
 
+import { ReferencePageSkeleton } from '@/components/references';
 import {
   CompactListItem,
-  DetailMetaBadges,
-  ReferencePage,
+  CompareColumn,
+  CompareGrid,
+  DetailBody,
+  DetailMeta,
+  DetailProse,
+  DetailSection,
+  MetaBadge,
   type ReferencePageConfig,
+  ReferenceRoutePage,
+  truncateSnippet,
+  useLoaderReferenceConfig,
 } from '@/components/references/browser';
 import { referenceSearchSchema } from '@/components/references/browser/reference-search';
 import { Badge } from '@/components/ui/badge';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { ANCESTRIES } from '@/lib/data/characters/ancestries';
+import type { loadAncestries } from '@/lib/data/reference-loaders';
 
 export const Route = createFileRoute('/references/ancestries')({
+  loader: () =>
+    import('@/lib/data/reference-loaders').then(m => m.loadAncestries()),
   component: AncestriesReferencePage,
   validateSearch: search =>
     referenceSearchSchema({
@@ -29,9 +34,11 @@ export const Route = createFileRoute('/references/ancestries')({
         .optional()
         .catch(undefined),
     }).parse(search),
+  pendingComponent: () => <ReferencePageSkeleton />,
+  pendingMs: 0,
 });
 
-type Ancestry = (typeof ANCESTRIES)[number];
+type Ancestry = Awaited<ReturnType<typeof loadAncestries>>[number];
 type SortKey = 'name' | 'primary' | 'secondary';
 
 const SORTERS: Record<SortKey, (a: Ancestry, b: Ancestry) => number> = {
@@ -59,93 +66,44 @@ function filterAncestries(items: Ancestry[], search: string): Ancestry[] {
 
 // ─── Detail ───
 
+function AncestryDetailMeta({ ancestry }: { ancestry: Ancestry }) {
+  return (
+    <DetailMeta>
+      <MetaBadge variant="outline">{ancestry.heightRange}</MetaBadge>
+      <MetaBadge variant="outline">{ancestry.lifespan}</MetaBadge>
+    </DetailMeta>
+  );
+}
+
 function AncestryDetail({ ancestry }: { ancestry: Ancestry }) {
   return (
-    <div className="space-y-6">
-      <DetailMetaBadges>
-        <Badge variant="outline">{ancestry.heightRange}</Badge>
-        <Badge variant="outline">{ancestry.lifespan}</Badge>
-      </DetailMetaBadges>
+    <DetailBody>
+      <DetailSection title="Overview">
+        <DetailProse>{ancestry.description}</DetailProse>
+      </DetailSection>
 
-      {/* Overview */}
-      <div className="bg-card rounded-lg border p-4">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300">
-              Overview
-            </div>
-          </TooltipTrigger>
-          <TooltipContent sideOffset={6}>
-            General description and summary.
-          </TooltipContent>
-        </Tooltip>
-        <p className="text-muted-foreground mt-2 text-sm">
-          {ancestry.description}
-        </p>
-      </div>
-
-      {/* Physical Characteristics */}
-      <div className="bg-card rounded-lg border p-4">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-              <Users className="size-3" />
-              Physical Characteristics
-            </div>
-          </TooltipTrigger>
-          <TooltipContent sideOffset={6}>
-            Common physical traits.
-          </TooltipContent>
-        </Tooltip>
-        <div className="mt-2 flex flex-wrap gap-2">
+      <DetailSection title="Physical characteristics">
+        <div className="flex flex-wrap gap-1.5">
           {ancestry.physicalCharacteristics.map((char, idx) => (
             <Badge key={idx} variant="outline" className="bg-muted/50">
               {char}
             </Badge>
           ))}
         </div>
-      </div>
+      </DetailSection>
 
-      {/* Primary Feature */}
-      <div className="rounded-lg border border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-orange-500/10 p-4">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
-              Primary Feature
-            </div>
-          </TooltipTrigger>
-          <TooltipContent sideOffset={6}>
-            Signature primary feature.
-          </TooltipContent>
-        </Tooltip>
-        <h4 className="mt-2 mb-2 font-semibold">
-          {ancestry.primaryFeature.name}
-        </h4>
-        <p className="text-muted-foreground text-sm">
-          {ancestry.primaryFeature.description}
-        </p>
-      </div>
+      <DetailSection title="Primary feature">
+        <p className="text-sm font-semibold">{ancestry.primaryFeature.name}</p>
+        <DetailProse>{ancestry.primaryFeature.description}</DetailProse>
+      </DetailSection>
 
-      {/* Secondary Feature */}
-      <div className="rounded-lg border border-cyan-500/30 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 p-4">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/20 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-cyan-700 uppercase dark:text-cyan-300">
-              Secondary Feature
-            </div>
-          </TooltipTrigger>
-          <TooltipContent sideOffset={6}>
-            Supporting secondary feature.
-          </TooltipContent>
-        </Tooltip>
-        <h4 className="mt-2 mb-2 font-semibold">
+      <DetailSection title="Secondary feature">
+        <p className="text-sm font-semibold">
           {ancestry.secondaryFeature.name}
-        </h4>
-        <p className="text-muted-foreground text-sm">
-          {ancestry.secondaryFeature.description}
         </p>
-      </div>
-    </div>
+        <DetailProse>{ancestry.secondaryFeature.description}</DetailProse>
+      </DetailSection>
+    </DetailBody>
   );
 }
 
@@ -184,40 +142,23 @@ function AncestryListItem({
       id={getAncestryId(item)}
       isSelected={isSelected}
       onClick={onClick}
-      icon={<Users className="size-4 text-teal-500" />}
       title={item.name}
-      subtitle={`${item.heightRange} · ${item.lifespan}`}
-      badges={[
-        <Badge
-          key="pri"
-          variant="outline"
-          className="bg-amber-500/10 text-[10px] text-amber-700 dark:text-amber-400"
-        >
-          {item.primaryFeature.name}
-        </Badge>,
-        <Badge
-          key="sec"
-          variant="outline"
-          className="bg-cyan-500/10 text-[10px] text-cyan-700 dark:text-cyan-400"
-        >
-          {item.secondaryFeature.name}
-        </Badge>,
-      ]}
+      subtitle={truncateSnippet(item.description, 90)}
       rightContent={compareButton}
     />
   );
 }
 
-// ─── Main Page ───
+// ─── Page config ───
 
-function AncestriesReferencePage() {
-  const searchParams = Route.useSearch();
-
-  const config: ReferencePageConfig<Ancestry> = {
+function createAncestriesConfig(
+  items: Ancestry[]
+): ReferencePageConfig<Ancestry> {
+  return {
     routePath: '/references/ancestries',
     routeName: 'ancestries',
     title: 'ancestries',
-    items: ANCESTRIES,
+    items,
     getId: getAncestryId,
     getName: getAncestryId,
     sortOptions: [
@@ -241,28 +182,33 @@ function AncestriesReferencePage() {
     ),
     renderDetail: item => <AncestryDetail ancestry={item} />,
     detailTitle: item => item.name,
-    detailSubtitle: item => `${item.heightRange} · ${item.lifespan}`,
+    detailSubtitle: item =>
+      `${item.primaryFeature.name} · ${item.secondaryFeature.name}`,
+    detailMeta: item => <AncestryDetailMeta ancestry={item} />,
     getCopyText: getAncestryCopyText,
     getCompareItem: item => ({ id: item.name, name: item.name, data: item }),
     renderComparison: items => (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <CompareGrid>
         {items.map(item => (
-          <div key={item.id} className="min-w-0">
+          <CompareColumn
+            key={item.id}
+            title={item.name}
+            subtitle={`${item.data.heightRange} · ${item.data.lifespan}`}
+            meta={<AncestryDetailMeta ancestry={item.data} />}
+          >
             <AncestryDetail ancestry={item.data} />
-          </div>
+          </CompareColumn>
         ))}
-      </div>
+      </CompareGrid>
     ),
     compareTitle: 'Compare Ancestries',
   };
+}
 
-  return (
-    <ReferencePage
-      config={config}
-      initialSearchQuery={searchParams.q}
-      initialSortBy={searchParams.sort}
-      initialSortDir={searchParams.dir}
-      initialSelectedId={searchParams.id}
-    />
-  );
+function AncestriesReferencePage() {
+  const items = Route.useLoaderData();
+  const searchParams = Route.useSearch();
+  const config = useLoaderReferenceConfig(items, createAncestriesConfig);
+
+  return <ReferenceRoutePage config={config} searchParams={searchParams} />;
 }

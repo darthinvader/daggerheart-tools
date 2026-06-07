@@ -15,6 +15,12 @@ import { cn } from '@/lib/utils';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';
 
+const TOOLTIP_CONTENT_CLASS =
+  'max-w-[11rem] px-2 py-1 text-[10px] leading-snug text-balance';
+
+const POPOVER_CONTENT_CLASS =
+  'bg-foreground text-background w-auto max-w-[calc(100vw-32px)] border-0 p-2 text-xs';
+
 interface SmartTooltipProps {
   children: React.ReactNode;
   content: React.ReactNode;
@@ -50,10 +56,7 @@ export function SmartTooltip({
         <PopoverContent
           side={side}
           collisionPadding={16}
-          className={cn(
-            'bg-foreground text-background w-auto max-w-[calc(100vw-32px)] border-0 p-2 text-xs',
-            className
-          )}
+          className={cn(POPOVER_CONTENT_CLASS, className)}
           onClick={e => e.stopPropagation()}
         >
           {content}
@@ -65,7 +68,11 @@ export function SmartTooltip({
   return (
     <Tooltip>
       <TooltipTrigger asChild={asChild}>{children}</TooltipTrigger>
-      <TooltipContent side={side} className={className}>
+      <TooltipContent
+        side={side}
+        sideOffset={4}
+        className={cn(TOOLTIP_CONTENT_CLASS, className)}
+      >
         {content}
       </TooltipContent>
     </Tooltip>
