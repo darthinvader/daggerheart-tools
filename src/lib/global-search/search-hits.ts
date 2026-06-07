@@ -1,8 +1,10 @@
 import {
   buildSearchIndex,
+  gatherIndexedCandidates,
   type SearchIndex,
   searchIndexed,
 } from '@/lib/utils/search/inverted-index';
+import { rankByRelevance } from '@/lib/utils/search/score';
 
 import type { GlobalSearchHit } from './types';
 
@@ -29,23 +31,114 @@ export interface GlobalSearchResult {
   queryTokens: string[];
 }
 
+const EMPTY_RESULT: GlobalSearchResult = {
+  hits: [],
+  approximate: false,
+  queryTokens: [],
+};
+
+const hitText = (hit: GlobalSearchHit) => hit.searchText;
+const hitTitle = (hit: GlobalSearchHit) => hit.title;
+const hitId = (hit: GlobalSearchHit) => hit.id;
+
+function dedupeHits(hits: GlobalSearchHit[]): GlobalSearchHit[] {
+  const seen = new Set<string>();
+  const merged: GlobalSearchHit[] = [];
+
+  for (const hit of hits) {
+    if (seen.has(hit.id)) continue;
+    seen.add(hit.id);
+    merged.push(hit);
+  }
+
+  return merged;
+}
+
+function gatherPool(hits: GlobalSearchHit[], query: string): GlobalSearchHit[] {
+  if (!hits.length) return [];
+  return gatherIndexedCandidates(getIndex(hits), hits, query, hitText, hitId);
+}
+
+export interface GlobalSearchPools {
+  static: GlobalSearchHit[];
+  reference: GlobalSearchHit[];
+  user: GlobalSearchHit[];
+}
+
+/**
+ * Search stable pools separately so indexes are not rebuilt when one segment
+ * changes (e.g. SRD load or user data refresh).
+ */
+export function searchGlobalPools(
+  pools: GlobalSearchPools,
+  query: string,
+  supplementalHits: GlobalSearchHit[] = [],
+  limit = 24
+): GlobalSearchResult {
+  const trimmed = query.trim();
+  if (!trimmed) return EMPTY_RESULT;
+
+  let candidates = dedupeHits([
+    ...supplementalHits,
+    ...gatherPool(pools.static, trimmed),
+    ...gatherPool(pools.reference, trimmed),
+    ...gatherPool(pools.user, trimmed),
+  ]);
+
+  let forceApproximate = false;
+
+  if (candidates.length === 0) {
+    const fuzzyPool = (hits: GlobalSearchHit[]) =>
+      hits.length
+        ? searchIndexed(
+            getIndex(hits),
+            hits,
+            trimmed,
+            hitText,
+            hitId,
+            0,
+            hitTitle
+          ).items
+        : [];
+
+    candidates = dedupeHits([
+      ...fuzzyPool(pools.static),
+      ...fuzzyPool(pools.reference),
+      ...fuzzyPool(pools.user),
+    ]);
+    forceApproximate = true;
+  }
+
+  const result = rankByRelevance(candidates, trimmed, hitText, {
+    getTitle: hitTitle,
+    limit,
+    forceApproximate,
+  });
+
+  return {
+    hits: result.items,
+    approximate: result.approximate,
+    queryTokens: result.queryTokens,
+  };
+}
+
+/** Single-pool search — used by tests and simple callers. */
 export function searchGlobalHits(
   hits: GlobalSearchHit[],
   query: string,
   limit = 24
 ): GlobalSearchResult {
   const trimmed = query.trim();
-  if (!trimmed) {
-    return { hits: [], approximate: false, queryTokens: [] };
-  }
+  if (!trimmed || !hits.length) return EMPTY_RESULT;
 
   const result = searchIndexed(
     getIndex(hits),
     hits,
     trimmed,
-    hit => hit.searchText,
-    hit => hit.id,
-    0
+    hitText,
+    hitId,
+    0,
+    hitTitle
   );
 
   return {

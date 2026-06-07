@@ -156,13 +156,16 @@ All commands use **pnpm**.
 | `pnpm build`             | Production build (`next build --webpack`) → `.next/`                |
 | `pnpm preview`           | Serve production build locally (port 5173)                          |
 | `pnpm preview:build`     | Build + preview in one command                                      |
-| `pnpm type-check`        | TypeScript `--noEmit`                                               |
+| `pnpm type-check`        | TypeScript `--noEmit` (incremental)                                 |
 | `pnpm test`              | Vitest single run (`--run`)                                         |
-| `pnpm lint` / `lint:fix` | ESLint                                                              |
+| `pnpm lint` / `lint:fix` | ESLint (cached; `src app tests scripts` only — never `.next/`)      |
+| `pnpm lint:fast`         | Oxlint (~2s) — use for quick local feedback                         |
+| `pnpm check`             | Full gate: type-check + format + ESLint + test **in parallel**      |
+| `pnpm check:fast`        | Oxlint + type-check + test in parallel (~35s typical)               |
 | `pnpm format`            | Prettier write                                                      |
 | `pnpm routes:gen`        | Regenerate `routeTree.gen.ts` **required after route file changes** |
 | `pnpm routes:watch`      | Watch mode for route generation                                     |
-| `scripts/check.sh`       | type-check + format-check + lint + test                             |
+| `scripts/check.sh`       | Same as `pnpm check` (parallel)                                     |
 
 **Performance tips**
 

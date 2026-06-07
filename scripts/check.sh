@@ -1,33 +1,43 @@
 #!/bin/bash
+set -euo pipefail
 
-echo "🔍 Running code quality checks..."
+echo "🔍 Running code quality checks (parallel)..."
 
-echo "📝 Type checking..."
-pnpm type-check
-if [ $? -ne 0 ]; then
-    echo "❌ Type check failed"
+pids=()
+labels=()
+
+run_step() {
+  local label="$1"
+  shift
+  echo "▶️  Starting ${label}..."
+  (
+    if "$@"; then
+      echo "✅ ${label} passed"
+      exit 0
+    fi
+    echo "❌ ${label} failed"
     exit 1
-fi
+  ) &
+  pids+=("$!")
+  labels+=("$label")
+}
 
-echo "🎨 Checking code formatting..."
-pnpm format:check
-if [ $? -ne 0 ]; then
-    echo "❌ Code formatting check failed"
-    exit 1
-fi
+run_step "type-check" pnpm type-check
+run_step "format" pnpm format:check
+run_step "eslint" pnpm lint
+run_step "test" pnpm test
 
-echo "🔧 Running ESLint..."
-pnpm lint
-if [ $? -ne 0 ]; then
-    echo "❌ ESLint check failed"
-    exit 1
-fi
+failed=0
+for i in "${!pids[@]}"; do
+  if ! wait "${pids[$i]}"; then
+    echo "❌ ${labels[$i]} failed"
+    failed=1
+  fi
+done
 
-echo "🧪 Running tests..."
-pnpm test --run
-if [ $? -ne 0 ]; then
-    echo "❌ Tests failed"
-    exit 1
+if [ "$failed" -ne 0 ]; then
+  echo "❌ One or more checks failed"
+  exit 1
 fi
 
 echo "✅ All checks passed!"

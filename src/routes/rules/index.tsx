@@ -27,6 +27,7 @@ import {
   HubPage,
   HubSection,
 } from '@/components/shared/hub-page-layout';
+import { HubScopedSearchResults } from '@/components/shared/hub-scoped-search-results';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,6 +39,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { searchRulesHub } from '@/features/global-search/hub-search';
 import {
   RULES_GLOSSARY_CHIPS,
   RULES_QUICK_LINKS,
@@ -49,12 +51,12 @@ import {
   getPageKeyFromCard,
   isGmRulesTopic,
   isPlayerRulesTopic,
+  matchesAudience,
   RULES_AUDIENCE_LABELS,
   RULES_GM_PATH,
   RULES_PAGE_META,
   RULES_PLAYER_PATH,
   type RulesAudience,
-  searchRules,
 } from '@/lib/data/rules/rules-meta';
 import { RULES_BROWSER_TIPS } from '@/lib/data/rules/rules-workflow-tips';
 import { Scroll } from '@/lib/icons';
@@ -84,25 +86,30 @@ function RulesIndexPage() {
   const hasAnyProgress = playerProgress.read > 0 || gmProgress.read > 0;
 
   const {
-    cards: filteredCards,
-    sections: sectionHits,
+    hits: searchHits,
     approximate,
     queryTokens,
-  } = React.useMemo(() => searchRules(search, audience), [search, audience]);
+  } = React.useMemo(
+    () => searchRulesHub(search, audience, matchesAudience),
+    [search, audience]
+  );
 
   const playerTopicCards = React.useMemo(
     () =>
-      filteredCards.filter(card =>
+      RULES_INDEX_CARDS.filter(card =>
         isPlayerRulesTopic(getPageKeyFromCard(card))
       ),
-    [filteredCards]
+    []
   );
   const gmTopicCards = React.useMemo(
     () =>
-      filteredCards.filter(card => isGmRulesTopic(getPageKeyFromCard(card))),
-    [filteredCards]
+      RULES_INDEX_CARDS.filter(card =>
+        isGmRulesTopic(getPageKeyFromCard(card))
+      ),
+    []
   );
   const showTopicSplit = audience === 'all' && !search.trim();
+  const isSearching = search.trim().length > 0;
 
   return (
     <HubPage>
@@ -183,7 +190,9 @@ function RulesIndexPage() {
         description="Search topics, pick a learning path, or browse everything."
         action={
           <Badge variant="secondary">
-            {filteredCards.length} topic{filteredCards.length !== 1 ? 's' : ''}
+            {isSearching
+              ? `${searchHits.length} result${searchHits.length !== 1 ? 's' : ''}`
+              : `${RULES_INDEX_CARDS.length} topics`}
           </Badge>
         }
       >
@@ -259,111 +268,67 @@ function RulesIndexPage() {
             </div>
           )}
 
-          {search.trim() && queryTokens.length > 0 && (
-            <p className="text-muted-foreground border-t pt-4 text-xs">
-              Searching for:{' '}
-              <span className="text-foreground font-medium">
-                {queryTokens.join(', ')}
-              </span>
-              {approximate && (
-                <span>
-                  {' '}
-                  — closest matches; try shorter keywords if these look off.
-                </span>
-              )}
-            </p>
-          )}
-
-          {sectionHits.length > 0 && (
-            <div className="space-y-3 border-t pt-5">
+          {isSearching ? (
+            <HubScopedSearchResults
+              hits={searchHits}
+              scope="rules"
+              approximate={approximate}
+              queryTokens={queryTokens}
+              emptyQueryHint={`No rules matched "${search}". Try another keyword or audience.`}
+            />
+          ) : (
+            <div className="space-y-4 border-t pt-5">
               <h3 className="text-xs font-semibold tracking-wide uppercase">
-                {approximate ? 'Related sections' : 'Matching sections'}
+                All topics
               </h3>
-              <HubCardGrid columns="dense">
-                {sectionHits.map(hit => (
-                  <Link
-                    key={`${hit.pageId}-${hit.sectionId}`}
-                    to={hit.to}
-                    search={{ section: hit.sectionId }}
-                    className="group"
-                  >
-                    <Card className="hover:border-primary/40 h-full transition-colors">
-                      <CardHeader className="p-4">
-                        <p className="text-muted-foreground text-xs">
-                          {hit.pageTitle}
-                        </p>
-                        <CardTitle className="group-hover:text-primary text-sm transition-colors">
-                          {hit.sectionTitle}
-                        </CardTitle>
-                        <CardDescription className="line-clamp-2 text-xs">
-                          {hit.snippet}
-                        </CardDescription>
-                      </CardHeader>
-                    </Card>
-                  </Link>
-                ))}
-              </HubCardGrid>
+
+              {showTopicSplit ? (
+                <>
+                  {playerTopicCards.length > 0 && (
+                    <div className="space-y-3">
+                      <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+                        Player essentials
+                      </h4>
+                      <HubCardGrid columns="wide">
+                        {playerTopicCards.map(card => (
+                          <TopicCard
+                            key={card.to}
+                            {...topicCardProps(card, getPageProgress)}
+                          />
+                        ))}
+                      </HubCardGrid>
+                    </div>
+                  )}
+                  {gmTopicCards.length > 0 && (
+                    <div className="space-y-3">
+                      <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+                        GM toolkit
+                      </h4>
+                      <HubCardGrid columns="dense">
+                        {gmTopicCards.map(card => (
+                          <TopicCard
+                            key={card.to}
+                            {...topicCardProps(card, getPageProgress)}
+                          />
+                        ))}
+                      </HubCardGrid>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <HubCardGrid columns="wide">
+                  {RULES_INDEX_CARDS.filter(card =>
+                    matchesAudience(getPageKeyFromCard(card), audience)
+                  ).map(card => (
+                    <TopicCard
+                      key={card.to}
+                      {...topicCardProps(card, getPageProgress)}
+                    />
+                  ))}
+                </HubCardGrid>
+              )}
             </div>
           )}
-
-          <div className="space-y-4 border-t pt-5">
-            <h3 className="text-xs font-semibold tracking-wide uppercase">
-              {search.trim()
-                ? approximate
-                  ? 'Related topics'
-                  : 'Matching topics'
-                : 'All topics'}
-            </h3>
-
-            {filteredCards.length === 0 ? (
-              <p className="text-muted-foreground py-8 text-center text-sm">
-                No rules matched &quot;{search}&quot;. Try another keyword or
-                audience.
-              </p>
-            ) : showTopicSplit ? (
-              <>
-                {playerTopicCards.length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
-                      Player essentials
-                    </h4>
-                    <HubCardGrid columns="wide">
-                      {playerTopicCards.map(card => (
-                        <TopicCard
-                          key={card.to}
-                          {...topicCardProps(card, getPageProgress)}
-                        />
-                      ))}
-                    </HubCardGrid>
-                  </div>
-                )}
-                {gmTopicCards.length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
-                      GM toolkit
-                    </h4>
-                    <HubCardGrid columns="dense">
-                      {gmTopicCards.map(card => (
-                        <TopicCard
-                          key={card.to}
-                          {...topicCardProps(card, getPageProgress)}
-                        />
-                      ))}
-                    </HubCardGrid>
-                  </div>
-                )}
-              </>
-            ) : (
-              <HubCardGrid columns="wide">
-                {filteredCards.map(card => (
-                  <TopicCard
-                    key={card.to}
-                    {...topicCardProps(card, getPageProgress)}
-                  />
-                ))}
-              </HubCardGrid>
-            )}
-          </div>
 
           <HubWorkflowTipsCompact
             className="border-t bg-transparent pt-4"

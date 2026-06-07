@@ -64,10 +64,8 @@ export async function loadReferenceSearchHits(): Promise<GlobalSearchHit[]> {
       domainHelpers,
       environmentHelpers,
       gmMoveHelpers,
-      equipmentHelpers,
-      inventoryHelpers,
-      equipmentItems,
-      inventoryItems,
+      equipmentModule,
+      inventoryModule,
     ] = await Promise.all([
       loadAdversaries(),
       loadAncestries(),
@@ -84,12 +82,11 @@ export async function loadReferenceSearchHits(): Promise<GlobalSearchHit[]> {
       import('@/routes/references/-gm-moves/helpers'),
       import('@/routes/references/-equipment/helpers'),
       import('@/routes/references/-inventory/helpers'),
-      import('@/routes/references/-equipment/helpers').then(m =>
-        m.loadEquipmentItems()
-      ),
-      import('@/routes/references/-inventory/helpers').then(m =>
-        m.loadInventoryItems()
-      ),
+    ]);
+
+    const [equipmentItems, inventoryItems] = await Promise.all([
+      equipmentModule.loadEquipmentItems(),
+      inventoryModule.loadInventoryItems(),
     ]);
 
     const hits: GlobalSearchHit[] = [];
@@ -188,12 +185,12 @@ export async function loadReferenceSearchHits(): Promise<GlobalSearchHit[]> {
     for (const item of equipmentItems) {
       hits.push(
         referenceItemHit({
-          id: `ref-eq:${equipmentHelpers.getEquipmentId(item)}`,
+          id: `ref-eq:${equipmentModule.getEquipmentId(item)}`,
           route: '/references/equipment',
           title: item.data.name,
           subtitle: equipmentTypeLabels[item.type],
-          searchText: equipmentHelpers.getEquipmentSearchText(item),
-          itemId: equipmentHelpers.getEquipmentId(item),
+          searchText: equipmentModule.getEquipmentSearchText(item),
+          itemId: equipmentModule.getEquipmentId(item),
         })
       );
     }
@@ -201,12 +198,12 @@ export async function loadReferenceSearchHits(): Promise<GlobalSearchHit[]> {
     for (const item of inventoryItems) {
       hits.push(
         referenceItemHit({
-          id: `ref-inv:${inventoryHelpers.getInventoryId(item)}`,
+          id: `ref-inv:${inventoryModule.getInventoryId(item)}`,
           route: '/references/inventory',
           title: item.data.name,
           subtitle: item.data.rarity,
-          searchText: inventoryHelpers.getInventorySearchText(item),
-          itemId: inventoryHelpers.getInventoryId(item),
+          searchText: inventoryModule.getInventorySearchText(item),
+          itemId: inventoryModule.getInventoryId(item),
         })
       );
     }

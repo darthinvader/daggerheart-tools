@@ -176,7 +176,8 @@ export function filterAdversaries(
     search,
     getAdversarySearchText,
     adversarySearchCache,
-    getAdversaryId
+    getAdversaryId,
+    adversary => adversary.name.toLowerCase()
   );
 }
 

@@ -6,7 +6,9 @@ export type GlobalSearchCategory =
   | 'reference-page'
   | 'reference-item'
   | 'character'
-  | 'campaign';
+  | 'campaign'
+  | 'homebrew'
+  | 'encounter';
 
 export interface GlobalSearchHit {
   id: string;
@@ -25,6 +27,8 @@ export const GLOBAL_SEARCH_GROUP_ORDER: GlobalSearchCategory[] = [
   'guide',
   'character',
   'campaign',
+  'homebrew',
+  'encounter',
   'rules-page',
   'rules-section',
   'reference-page',
@@ -37,6 +41,8 @@ export const GLOBAL_SEARCH_GROUP_LABELS: Record<GlobalSearchCategory, string> =
     guide: 'Guides & tips',
     character: 'Characters',
     campaign: 'Campaigns',
+    homebrew: 'Homebrew',
+    encounter: 'Encounters',
     'rules-page': 'Rules topics',
     'rules-section': 'Rules sections',
     'reference-page': 'SRD browsers',

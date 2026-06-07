@@ -9,7 +9,6 @@ import * as React from 'react';
 import {
   AuthProvider,
   DeviceTypeProvider,
-  MeasurementProvider,
   ThemeProvider,
 } from '@/components/providers';
 import { queryClient } from '@/lib/api/query-client';
@@ -54,11 +53,9 @@ export function SpaLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-          <MeasurementProvider>
-            <DeviceTypeProvider>
-              <RouterProvider router={router} />
-            </DeviceTypeProvider>
-          </MeasurementProvider>
+          <DeviceTypeProvider>
+            <RouterProvider router={router} />
+          </DeviceTypeProvider>
         </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>

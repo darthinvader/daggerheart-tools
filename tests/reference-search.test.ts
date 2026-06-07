@@ -67,4 +67,30 @@ describe('filterBySearchText', () => {
 
     expect(filtered.map(item => item.id)).toEqual(['shortbow']);
   });
+
+  it('ranks title matches before body-only substring hits', () => {
+    const items: SampleItem[] = [
+      {
+        id: 'abhorrent',
+        name: 'Abhorrent Blade',
+        text: 'cursed weapon',
+      },
+      {
+        id: 'horde-blade',
+        name: 'Horde Blade',
+        text: 'melee weapon used by soldiers',
+      },
+    ];
+
+    const filtered = filterBySearchText(
+      items,
+      'horde',
+      getText,
+      undefined,
+      item => item.id,
+      item => item.name.toLowerCase()
+    );
+
+    expect(filtered[0]?.id).toBe('horde-blade');
+  });
 });

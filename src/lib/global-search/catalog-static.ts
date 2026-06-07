@@ -14,6 +14,8 @@ import {
 
 import type { GlobalSearchHit } from './types';
 
+const RULES_SECTION_HITS = buildRulesSearchIndex();
+
 export interface NavSearchDestination {
   label: string;
   to: string;
@@ -187,7 +189,7 @@ export function buildStaticGlobalSearchHits(
     });
   }
 
-  for (const section of buildRulesSearchIndex()) {
+  for (const section of RULES_SECTION_HITS) {
     hits.push({
       id: `rules-section:${section.pageId}:${section.sectionId}`,
       category: 'rules-section',

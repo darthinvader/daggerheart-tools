@@ -36,10 +36,11 @@ import { Input } from '@/components/ui/input';
 import {
   createStandaloneBattle,
   deleteStandaloneBattle,
+  listCampaigns,
   listStandaloneBattles,
   type StandaloneBattleSummary,
 } from '@/features/campaigns/campaign-storage';
-import { listCampaigns } from '@/features/campaigns/campaign-storage';
+import { campaignKeys } from '@/features/campaigns/use-campaign-query';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/gm/saved-encounters')({
@@ -202,7 +203,7 @@ function SavedEncountersPage() {
 
   // Campaign battles (for the campaign section)
   const { data: campaigns = [], isLoading: isLoadingCampaigns } = useQuery({
-    queryKey: ['campaigns'],
+    queryKey: [...campaignKeys.all, 'list'] as const,
     queryFn: listCampaigns,
   });
 

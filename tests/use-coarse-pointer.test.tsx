@@ -1,9 +1,16 @@
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useCoarsePointer } from '../src/hooks/use-coarse-pointer';
+import {
+  resetCoarsePointerStateForTests,
+  useCoarsePointer,
+} from '../src/hooks/use-coarse-pointer';
 
 describe('useCoarsePointer', () => {
+  beforeEach(() => {
+    resetCoarsePointerStateForTests();
+    vi.restoreAllMocks();
+  });
   it('returns false when pointer is fine (mouse)', () => {
     const mockMql = {
       matches: false,

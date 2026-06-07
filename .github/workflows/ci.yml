@@ -32,17 +32,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Type check
-        run: pnpm type-check
+      - name: Cache tool artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules/.cache/eslint
+            node_modules/.cache/prettier
+            node_modules/.tmp
+          key: tooling-${{ runner.os }}-${{ hashFiles('eslint.config.js', 'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.app.json') }}
 
-      - name: Format check
-        run: pnpm format:check
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Test
-        run: pnpm test
+      - name: Quality checks
+        run: pnpm check
 
       - name: Generate routes
         run: pnpm routes:gen

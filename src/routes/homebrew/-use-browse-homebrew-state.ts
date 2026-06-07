@@ -17,6 +17,7 @@ import { browserStorage } from '@/lib/ssr-safe';
 
 interface UseBrowseHomebrewStateOptions {
   userId?: string;
+  initialSearchQuery?: string;
   onNavigateToLogin: () => void;
   onNavigateToFork: (sourceId: string) => void;
   onNavigateToHomebrew: () => void;
@@ -36,12 +37,13 @@ function flattenPages(
 
 export function useBrowseHomebrewState({
   userId,
+  initialSearchQuery = '',
   onNavigateToLogin,
   onNavigateToFork,
   onNavigateToHomebrew,
 }: UseBrowseHomebrewStateOptions) {
   // Filter state
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [typeFilter, setTypeFilter] = useState<HomebrewContentType | 'all'>(
     'all'
   );

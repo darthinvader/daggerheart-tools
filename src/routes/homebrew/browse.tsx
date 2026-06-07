@@ -5,6 +5,7 @@
  */
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { BookOpen, Users } from 'lucide-react';
+import { z } from 'zod';
 
 import {
   HomebrewFormDialog,
@@ -23,12 +24,16 @@ import {
 import { useBrowseHomebrewState } from './-use-browse-homebrew-state';
 
 export const Route = createFileRoute('/homebrew/browse')({
+  validateSearch: z.object({
+    q: z.string().optional().catch(undefined),
+  }),
   component: BrowseHomebrew,
 });
 
 function BrowseHomebrew() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { q: initialSearchQuery } = Route.useSearch();
 
   const {
     // Filter state
@@ -61,6 +66,7 @@ function BrowseHomebrew() {
     handleFormSubmit,
   } = useBrowseHomebrewState({
     userId: user?.id,
+    initialSearchQuery: initialSearchQuery ?? '',
     onNavigateToLogin: () => navigate({ to: '/login' }),
     onNavigateToFork: sourceId =>
       navigate({ to: '/homebrew/new', search: { forkFrom: sourceId } }),

@@ -12,7 +12,14 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config([
   {
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**', '**/*.gen.ts'],
+    ignores: [
+      'dist/**',
+      '.next/**',
+      'node_modules/**',
+      'coverage/**',
+      '**/*.gen.ts',
+      '.mcp_screenshot/**',
+    ],
   },
   {
     files: ['**/*.{ts,tsx,js,jsx}'],

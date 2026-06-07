@@ -1,105 +1,51 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import * as React from 'react';
 
-import {
-  defaultNavLinks,
-  flattenNavLinksForSearch,
-} from '@/components/navbar/nav-links';
 import { useAuth } from '@/components/providers';
-import { useCampaigns } from '@/features/campaigns/use-campaign-query';
-import { useCharactersQuery } from '@/features/characters/use-characters-query';
-import { buildStaticGlobalSearchHits } from '@/lib/global-search/catalog-static';
-import { searchGlobalHits } from '@/lib/global-search/search-hits';
+import {
+  listCampaigns,
+  listStandaloneBattles,
+} from '@/features/campaigns/campaign-storage';
+import { campaignKeys } from '@/features/campaigns/use-campaign-query';
+import {
+  listMyHomebrewContent,
+  listPublicHomebrewContent,
+} from '@/features/homebrew/homebrew-storage';
+import { homebrewKeys } from '@/features/homebrew/use-homebrew-query';
+import { fetchAllCharacters, toCharacterSummary } from '@/lib/api/characters';
+import { characterQueryKeys } from '@/lib/api/query-client';
+import {
+  type GlobalSearchPools,
+  searchGlobalPools,
+} from '@/lib/global-search/search-hits';
 import type { GlobalSearchHit } from '@/lib/global-search/types';
 
+import {
+  buildCampaignHits,
+  buildCharacterHits,
+  buildEncounterHits,
+  buildMyHomebrewHits,
+  buildPublicHomebrewHits,
+  collectCampaignBattleRefs,
+} from './build-user-hits';
 import { loadReferenceSearchHits } from './load-reference-hits';
+import { getStaticGlobalSearchHits } from './static-hits';
 
-function buildCharacterHits(
-  characters: Array<{
-    id: string;
-    name: string;
-    className: string;
-    subclass: string;
-    ancestry: string;
-    community: string;
-    level: number;
-    deletedAt?: string | null;
-  }>
-): GlobalSearchHit[] {
-  return characters
-    .filter(character => !character.deletedAt)
-    .map(character => {
-      const subtitle = [
-        character.className,
-        character.subclass,
-        character.ancestry,
-        `Level ${character.level}`,
-      ]
-        .filter(Boolean)
-        .join(' · ');
+const EMPTY_HITS: GlobalSearchHit[] = [];
 
-      return {
-        id: `char:${character.id}`,
-        category: 'character' as const,
-        title: character.name,
-        subtitle,
-        searchText: [
-          character.name,
-          character.className,
-          character.subclass,
-          character.ancestry,
-          character.community,
-        ]
-          .join(' ')
-          .toLowerCase(),
-        to: '/character/$characterId',
-        params: { characterId: character.id },
-      };
-    });
+interface UseGlobalSearchOptions {
+  /** Palette open or navbar field active — triggers lazy catalog loads. */
+  active: boolean;
+  query: string;
 }
 
-function buildCampaignHits(
-  campaigns: Array<{
-    id: string;
-    name: string;
-    frame: {
-      pitch: string;
-      themes: string[];
-      name: string;
-    };
-  }>
-): GlobalSearchHit[] {
-  return campaigns.map(campaign => ({
-    id: `campaign:${campaign.id}`,
-    category: 'campaign' as const,
-    title: campaign.name,
-    subtitle: campaign.frame.pitch || campaign.frame.name,
-    searchText: [
-      campaign.name,
-      campaign.frame.name,
-      campaign.frame.pitch,
-      ...campaign.frame.themes,
-    ]
-      .join(' ')
-      .toLowerCase(),
-    to: '/gm/campaigns/$id',
-    params: { id: campaign.id },
-  }));
-}
-
-export function useGlobalSearch() {
+export function useGlobalSearch({ active, query }: UseGlobalSearchOptions) {
   const { isAuthenticated } = useAuth();
-  const { data: characters = [] } = useCharactersQuery();
-  const { data: campaigns = [] } = useCampaigns();
+  const trimmedQuery = query.trim();
 
-  const staticHits = React.useMemo(
-    () =>
-      buildStaticGlobalSearchHits(flattenNavLinksForSearch(defaultNavLinks)),
-    []
-  );
+  const staticHits = getStaticGlobalSearchHits();
 
-  const [referenceHits, setReferenceHits] = React.useState<GlobalSearchHit[]>(
-    []
-  );
+  const [referenceHits, setReferenceHits] = React.useState(EMPTY_HITS);
   const [referencesLoading, setReferencesLoading] = React.useState(false);
   const loadStartedRef = React.useRef(false);
 
@@ -116,26 +62,124 @@ export function useGlobalSearch() {
       });
   }, [referenceHits.length]);
 
-  const userHits = React.useMemo(() => {
-    if (!isAuthenticated) return [];
-    return [...buildCharacterHits(characters), ...buildCampaignHits(campaigns)];
-  }, [isAuthenticated, characters, campaigns]);
+  const { data: characters = [], isLoading: charactersLoading } = useQuery({
+    queryKey: characterQueryKeys.list(),
+    queryFn: async () => {
+      const records = await fetchAllCharacters();
+      return records;
+    },
+    enabled: active && isAuthenticated,
+    staleTime: 1000 * 60,
+    select: records => buildCharacterHits(records.map(toCharacterSummary)),
+  });
 
-  const catalog = React.useMemo(
-    () => [...staticHits, ...referenceHits, ...userHits],
+  const {
+    data: campaignSearchData = { hits: EMPTY_HITS, battleRefs: [] },
+    isLoading: campaignsLoading,
+  } = useQuery({
+    queryKey: [...campaignKeys.all, 'list'] as const,
+    queryFn: listCampaigns,
+    enabled: active && isAuthenticated,
+    staleTime: 1000 * 60,
+    select: campaigns => ({
+      hits: buildCampaignHits(campaigns),
+      battleRefs: collectCampaignBattleRefs(campaigns),
+    }),
+  });
+
+  const { data: myHomebrewHits = [], isLoading: myHomebrewLoading } = useQuery({
+    queryKey: homebrewKeys.myContent({
+      limit: 200,
+      sortBy: 'updated_at',
+      sortOrder: 'desc',
+    }),
+    queryFn: () =>
+      listMyHomebrewContent({
+        limit: 200,
+        sortBy: 'updated_at',
+        sortOrder: 'desc',
+      }),
+    enabled: active && isAuthenticated,
+    staleTime: 1000 * 60 * 2,
+    select: result => buildMyHomebrewHits(result.items),
+  });
+
+  const { data: standaloneBattles = [], isLoading: encountersLoading } =
+    useQuery({
+      queryKey: ['standalone-battles'],
+      queryFn: listStandaloneBattles,
+      enabled: active && isAuthenticated,
+      staleTime: 1000 * 60,
+    });
+
+  const resolvedEncounterHits = React.useMemo(
+    () =>
+      isAuthenticated
+        ? buildEncounterHits(standaloneBattles, campaignSearchData.battleRefs)
+        : EMPTY_HITS,
+    [isAuthenticated, standaloneBattles, campaignSearchData.battleRefs]
+  );
+
+  const { data: publicHomebrewHits = [], isFetching: publicHomebrewLoading } =
+    useQuery({
+      queryKey: homebrewKeys.publicContent({
+        search: trimmedQuery,
+        limit: 12,
+      }),
+      queryFn: () =>
+        listPublicHomebrewContent({ search: trimmedQuery, limit: 12 }),
+      enabled: active && trimmedQuery.length >= 2,
+      staleTime: 1000 * 60,
+      placeholderData: keepPreviousData,
+      select: result => buildPublicHomebrewHits(result.items),
+    });
+
+  const userHits = React.useMemo(() => {
+    if (!isAuthenticated) return EMPTY_HITS;
+    return [
+      ...characters,
+      ...campaignSearchData.hits,
+      ...myHomebrewHits,
+      ...resolvedEncounterHits,
+    ];
+  }, [
+    isAuthenticated,
+    characters,
+    campaignSearchData.hits,
+    myHomebrewHits,
+    resolvedEncounterHits,
+  ]);
+
+  const pools = React.useMemo<GlobalSearchPools>(
+    () => ({
+      static: staticHits as GlobalSearchHit[],
+      reference: referenceHits,
+      user: userHits,
+    }),
     [staticHits, referenceHits, userHits]
   );
 
   const search = React.useCallback(
-    (query: string) => searchGlobalHits(catalog, query),
-    [catalog]
+    (searchQuery: string) =>
+      searchGlobalPools(
+        pools,
+        searchQuery,
+        searchQuery.trim().length >= 2 ? publicHomebrewHits : EMPTY_HITS
+      ),
+    [pools, publicHomebrewHits]
   );
 
   return {
     search,
-    catalogSize: catalog.length,
     referencesLoading,
     referencesReady: referenceHits.length > 0,
+    userContentLoading:
+      isAuthenticated &&
+      (charactersLoading ||
+        campaignsLoading ||
+        myHomebrewLoading ||
+        encountersLoading),
+    publicHomebrewLoading,
     loadReferences,
   };
 }

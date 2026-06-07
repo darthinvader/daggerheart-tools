@@ -276,7 +276,8 @@ export function searchRules(
     query,
     cardSearchBlob,
     card => getPageKeyFromCard(card),
-    FALLBACK_CARD_LIMIT
+    FALLBACK_CARD_LIMIT,
+    card => card.title
   );
 
   const trimmed = query.trim();
@@ -299,7 +300,8 @@ export function searchRules(
     query,
     sectionSearchBlob,
     sectionHitId,
-    FALLBACK_SECTION_LIMIT
+    FALLBACK_SECTION_LIMIT,
+    hit => hit.sectionTitle
   );
 
   return {

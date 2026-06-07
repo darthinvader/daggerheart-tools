@@ -7,7 +7,6 @@ import { LogoIcon } from '@/components/logo';
 import { useAuth } from '@/components/providers';
 import { AccentThemeSelector } from '@/components/ui/accent-theme-selector';
 import { Button } from '@/components/ui/button';
-import { MeasurementToggle } from '@/components/ui/measurement-toggle';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -47,7 +46,7 @@ export function Navbar({
   brandShortName = 'DH',
 }: NavbarProps) {
   const isMobile = useIsMobile();
-  if (isMobile)
+  if (isMobile) {
     return (
       <MobileNavbar
         links={links}
@@ -55,6 +54,8 @@ export function Navbar({
         brandShortName={brandShortName}
       />
     );
+  }
+
   return (
     <DesktopNavbar
       links={links}
@@ -70,7 +71,7 @@ interface NavbarInternalProps {
   brandShortName: string;
 }
 
-function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
+function DesktopNavbar({ links }: NavbarInternalProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const createMutation = useCreateCharacterMutation();
@@ -90,24 +91,20 @@ function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
 
   return (
     <header className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
-      <nav className="flex h-14 w-full min-w-0 items-center gap-2 px-4 lg:px-6">
-        <Link
-          to="/"
-          className="mr-2 flex shrink-0 items-center lg:mr-4"
-          aria-label="Home"
-        >
-          <LogoIcon size={28} />
+      <nav className="flex h-14 w-full min-w-0 items-center gap-1.5 px-3 md:gap-2 md:px-4 xl:px-6">
+        <Link to="/" className="flex shrink-0 items-center" aria-label="Home">
+          <LogoIcon size={40} />
         </Link>
 
         <NavigationMenu
           viewport={false}
           className="max-w-none min-w-0 flex-1 justify-start"
         >
-          <NavigationMenuList className="justify-start gap-0 lg:gap-0.5">
+          <NavigationMenuList className="justify-start gap-0">
             {links.map(link =>
               link.children ? (
-                <NavigationMenuItem key={link.to}>
-                  <NavigationMenuTrigger className="px-2 lg:px-3 xl:px-4">
+                <NavigationMenuItem key={link.to} className="shrink-0">
+                  <NavigationMenuTrigger className="px-2 text-sm md:px-2.5 xl:px-3">
                     {link.label}
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
@@ -153,12 +150,12 @@ function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
                   </NavigationMenuContent>
                 </NavigationMenuItem>
               ) : (
-                <NavigationMenuItem key={link.to}>
+                <NavigationMenuItem key={link.to} className="shrink-0">
                   <NavigationMenuLink asChild>
                     <Link
                       to={link.to}
                       className={navigationMenuTriggerStyle({
-                        className: 'px-2 lg:px-3 xl:px-4',
+                        className: 'px-2 text-sm md:px-2.5 xl:px-3',
                       })}
                       data-active={
                         location.pathname === link.to ||
@@ -174,10 +171,10 @@ function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
           </NavigationMenuList>
         </NavigationMenu>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-1.5">
-          <GlobalSearch />
+        <GlobalSearch />
+
+        <div className="flex shrink-0 items-center gap-0.5 md:gap-1">
           <AccentThemeSelector />
-          <MeasurementToggle />
           <ThemeToggle />
           <AuthNavItems />
         </div>
@@ -186,7 +183,7 @@ function DesktopNavbar({ links, brandName }: NavbarInternalProps) {
   );
 }
 
-function AuthNavItems() {
+function AuthNavItems({ compact = false }: { compact?: boolean }) {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
@@ -197,43 +194,51 @@ function AuthNavItems() {
     return <UserMenu />;
   }
 
+  if (compact) {
+    return (
+      <Button asChild variant="ghost" size="icon" aria-label="Sign in">
+        <Link to="/login">
+          <LogIn className="size-5" />
+        </Link>
+      </Button>
+    );
+  }
+
   return (
-    <Button asChild variant="outline" size="sm" className="px-2 lg:px-3">
+    <Button asChild variant="outline" size="sm" className="px-2 md:px-2.5">
       <Link to="/login">
-        <LogIn className="size-4 lg:mr-2" />
-        <span className="hidden lg:inline">Sign In</span>
+        <LogIn className="size-4 xl:mr-2" />
+        <span className="hidden xl:inline">Sign In</span>
       </Link>
     </Button>
   );
 }
 
-function MobileNavbar({ links, brandShortName }: NavbarInternalProps) {
+/** Phone layout: leading menu, logo, trailing search + account. */
+function MobileNavbar({ links, brandName }: NavbarInternalProps) {
   const [open, setOpen] = React.useState(false);
 
   return (
     <header className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
-      <nav className="flex h-14 w-full min-w-0 items-center justify-between gap-2 px-4">
-        <Link to="/" className="flex items-center" aria-label="Home">
-          <LogoIcon size={28} />
-        </Link>
-
-        <div className="mr-2 ml-auto flex items-center gap-2">
-          <GlobalSearch />
-          <AccentThemeSelector />
-          <MeasurementToggle className="hidden md:flex" />
-          <ThemeToggle />
-          <AuthNavItems />
-        </div>
-
+      <nav
+        aria-label="Main"
+        className="grid h-14 w-full grid-cols-[auto_1fr_auto] items-center gap-2 px-3"
+      >
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Open menu">
               <Menu className="size-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-72">
-            <SheetHeader className="border-b pb-4">
-              <SheetTitle>Navigation</SheetTitle>
+          <SheetContent
+            side="left"
+            className="flex w-[min(20rem,88vw)] flex-col gap-0 p-0 sm:max-w-xs"
+          >
+            <SheetHeader className="border-b px-4 py-4 text-left">
+              <SheetTitle className="flex items-center gap-2.5 text-base">
+                <LogoIcon size={32} />
+                <span className="truncate">{brandName}</span>
+              </SheetTitle>
             </SheetHeader>
             <MobileNavContent
               links={links}
@@ -241,6 +246,19 @@ function MobileNavbar({ links, brandShortName }: NavbarInternalProps) {
             />
           </SheetContent>
         </Sheet>
+
+        <Link
+          to="/"
+          className="flex min-w-0 items-center justify-center"
+          aria-label="Home"
+        >
+          <LogoIcon size={36} />
+        </Link>
+
+        <div className="flex items-center gap-0.5">
+          <GlobalSearch />
+          <AuthNavItems compact />
+        </div>
       </nav>
     </header>
   );

@@ -74,9 +74,11 @@ function getCachedSearchIndex<T>(
   return index;
 }
 
-export interface SearchFilterOptions {
+export interface SearchFilterOptions<T> {
   /** When 0, return no items if nothing matches (browser default). Hub pages use a positive limit. */
   fallbackLimit?: number;
+  /** Display name used for relevance scoring (title matches rank above body-only hits). */
+  getTitle?: (item: T) => string;
 }
 
 /**
@@ -88,7 +90,7 @@ export function searchFilterItems<T>(
   search: string,
   getText: (item: T) => string,
   getId: (item: T) => string,
-  options: SearchFilterOptions = {}
+  options: SearchFilterOptions<T> = {}
 ): SearchFilterResult<T> {
   const fallbackLimit = options.fallbackLimit ?? 0;
   if (!search.trim()) {
@@ -96,7 +98,15 @@ export function searchFilterItems<T>(
   }
 
   const index = getCachedSearchIndex(items, getText, getId);
-  return searchIndexed(index, items, search, getText, getId, fallbackLimit);
+  return searchIndexed(
+    index,
+    items,
+    search,
+    getText,
+    getId,
+    fallbackLimit,
+    options.getTitle
+  );
 }
 
 function syntheticGetId<T>(items: T[]): (item: T) => string {
@@ -113,7 +123,8 @@ export function filterBySearchText<T extends object>(
   search: string,
   getText: (item: T) => string,
   cache?: WeakMap<T, string>,
-  getId?: (item: T) => string
+  getId?: (item: T) => string,
+  getTitle?: (item: T) => string
 ): T[] {
   if (!search.trim()) return items;
 
@@ -132,5 +143,6 @@ export function filterBySearchText<T extends object>(
 
   return searchFilterItems(items, search, getTextCached, resolveId, {
     fallbackLimit: 0,
+    getTitle,
   }).items;
 }

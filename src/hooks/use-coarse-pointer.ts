@@ -28,6 +28,13 @@ function ensureCoarseMediaListener(): void {
   (mql as LegacyMql).addListener?.(onChange);
 }
 
+/** Reset module singleton between tests. */
+export function resetCoarsePointerStateForTests(): void {
+  coarseSnapshot = false;
+  mqlReady = false;
+  coarseListeners.clear();
+}
+
 /** Detects coarse pointer (touch). One shared media-query listener for the app. */
 export function useCoarsePointer(): boolean {
   const [coarse, setCoarse] = React.useState(() => {

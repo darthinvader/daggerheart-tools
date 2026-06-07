@@ -16,12 +16,15 @@
     "start": "next start -p 5173",
     "routes:gen": "tsr generate",
     "routes:watch": "tsr watch",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "type-check": "tsc -b --noEmit",
-    "typecheck": "tsc -b --noEmit",
+    "lint": "eslint --cache --cache-location node_modules/.cache/eslint src app tests scripts",
+    "lint:fix": "eslint --cache --cache-location node_modules/.cache/eslint --fix src app tests scripts",
+    "lint:fast": "oxlint --deny warn src app tests scripts",
+    "format": "prettier --cache --cache-location node_modules/.cache/prettier/.prettier-cache --write \"src/**/*.{ts,tsx,js,jsx,css,md,json}\" \"app/**/*.{ts,tsx}\" \"tests/**/*.{ts,tsx}\" \"scripts/**/*.{mjs,js,ts}\" \"*.{json,md,yml,yaml}\"",
+    "format:check": "prettier --cache --cache-location node_modules/.cache/prettier/.prettier-cache --check \"src/**/*.{ts,tsx,js,jsx,css,md,json}\" \"app/**/*.{ts,tsx}\" \"tests/**/*.{ts,tsx}\" \"scripts/**/*.{mjs,js,ts}\" \"*.{json,md,yml,yaml}\"",
+    "type-check": "tsc -b --pretty false --noEmit",
+    "typecheck": "tsc -b --pretty false --noEmit",
+    "check": "bash scripts/check.sh",
+    "check:fast": "node scripts/check-fast.mjs",
     "test": "vitest --run",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
@@ -38,7 +41,6 @@
     "spell": "cspell lint --cache --no-progress --no-must-find-files \"**/*.{ts,tsx,js,jsx,md,json,yml,yaml,css,scss}\" --exclude \"{node_modules,dist,coverage,**/*.svg,**/*.png,**/*.jpg,**/*.jpeg,**/*.gif,**/*.ico,**/*.pdf,**/*.lock,**/*.html}\"",
     "depcruise": "depcruise --config .dependency-cruiser.cjs --progress --include-only ^src --output-type err src",
     "analyze:size": "pnpm build && size-limit",
-    "lint:fast": "oxlint --deny warn --ignore-path .gitignore",
     "size:report": "node ./scripts/size-report.mjs --top=40 --by=size",
     "complexity": "node ./scripts/complexity-report.mjs",
     "complexity:json": "node ./scripts/complexity-report.mjs --json",
@@ -135,7 +137,8 @@
   ],
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
-      "eslint --fix"
+      "oxlint --deny warn --fix",
+      "eslint --cache --cache-location node_modules/.cache/eslint --fix --no-warn-ignored"
     ],
     "*.{ts,tsx,js,jsx,json,css,scss,md}": [
       "prettier --write"

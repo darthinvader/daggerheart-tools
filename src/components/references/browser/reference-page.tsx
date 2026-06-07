@@ -154,7 +154,8 @@ export function ReferencePage<T>({
       pool,
       deferredQuery,
       resolveSearchText,
-      getId
+      getId,
+      { getTitle: item => getName(item).toLowerCase() }
     );
     return {
       queryTokens: result.queryTokens,
@@ -178,7 +179,8 @@ export function ReferencePage<T>({
         items,
         deferredQuery,
         resolveSearchText,
-        getId
+        getId,
+        { getTitle: item => getName(item).toLowerCase() }
       ).items;
     }
     if (!sorter) return result;

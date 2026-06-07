@@ -18,6 +18,7 @@ import {
   HubPage,
   HubSection,
 } from '@/components/shared/hub-page-layout';
+import { HubScopedSearchResults } from '@/components/shared/hub-scoped-search-results';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -27,6 +28,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useReferencesHubSearch } from '@/features/global-search/use-references-hub-search';
 import {
   REFERENCE_BROWSER_TIPS,
   REFERENCE_GLOSSARY_CHIPS,
@@ -48,10 +50,6 @@ import {
   Users,
 } from '@/lib/icons';
 import { cn } from '@/lib/utils';
-import {
-  buildSearchIndex,
-  searchIndexed,
-} from '@/lib/utils/search/inverted-index';
 
 export const Route = createFileRoute('/references/')({
   loader: () =>
@@ -171,18 +169,6 @@ const referenceCategories: ReferenceCategory[] = [
   },
 ];
 
-const REFERENCE_CATEGORY_INDEX = buildSearchIndex(
-  referenceCategories.map(category => ({
-    id: category.countKey,
-    item: category,
-    text: [category.title, category.description, category.tooltip].join(' '),
-  }))
-);
-
-function categorySearchText(category: ReferenceCategory): string {
-  return [category.title, category.description, category.tooltip].join(' ');
-}
-
 function ReferenceCategoryCard({
   category,
   itemCount,
@@ -263,41 +249,15 @@ function ReferenceCategoryCard({
   );
 }
 
-function filterCategories(
-  categories: ReferenceCategory[],
-  search: string,
-  audience: ReferenceAudience
-): {
-  categories: ReferenceCategory[];
-  approximate: boolean;
-  queryTokens: string[];
-} {
-  const audiencePool = categories.filter(category => {
-    if (audience === 'player' && category.audience === 'gm') return false;
-    if (audience === 'gm' && category.audience !== 'gm') return false;
-    return true;
-  });
-
-  const result = searchIndexed(
-    REFERENCE_CATEGORY_INDEX,
-    audiencePool,
-    search,
-    categorySearchText,
-    category => category.countKey,
-    6
-  );
-
-  return {
-    categories: result.items,
-    approximate: result.approximate,
-    queryTokens: result.queryTokens,
-  };
-}
-
 function ReferencesIndexPage() {
   const counts = Route.useLoaderData();
   const [search, setSearch] = React.useState('');
   const [audience, setAudience] = React.useState<ReferenceAudience>('all');
+  const {
+    search: searchReferences,
+    referencesLoading,
+    referencesReady,
+  } = useReferencesHubSearch(audience);
 
   const totalItems = Object.values(counts).reduce<number>(
     (sum, n) => sum + (typeof n === 'number' ? n : 0),
@@ -305,17 +265,26 @@ function ReferencesIndexPage() {
   );
 
   const {
-    categories: filteredCategories,
+    hits: searchHits,
     approximate,
     queryTokens,
-  } = React.useMemo(
-    () => filterCategories(referenceCategories, search, audience),
-    [search, audience]
+  } = React.useMemo(() => searchReferences(search), [search, searchReferences]);
+
+  const isSearching = search.trim().length > 0;
+
+  const browseCategories = React.useMemo(
+    () =>
+      referenceCategories.filter(category => {
+        if (audience === 'player' && category.audience === 'gm') return false;
+        if (audience === 'gm' && category.audience !== 'gm') return false;
+        return true;
+      }),
+    [audience]
   );
 
-  const playerCategories = filteredCategories.filter(c => c.audience !== 'gm');
-  const gmCategories = filteredCategories.filter(c => c.audience === 'gm');
-  const showSplit = audience === 'all' && !search.trim();
+  const playerCategories = browseCategories.filter(c => c.audience !== 'gm');
+  const gmCategories = browseCategories.filter(c => c.audience === 'gm');
+  const showSplit = audience === 'all' && !isSearching;
 
   return (
     <HubPage>
@@ -341,8 +310,9 @@ function ReferencesIndexPage() {
         description="Search categories or jump straight into a browser."
         action={
           <Badge variant="secondary" className="text-[10px]">
-            {filteredCategories.length} categor
-            {filteredCategories.length !== 1 ? 'ies' : 'y'}
+            {isSearching
+              ? `${searchHits.length} result${searchHits.length !== 1 ? 's' : ''}`
+              : `${browseCategories.length} categor${browseCategories.length !== 1 ? 'ies' : 'y'}`}
           </Badge>
         }
       >
@@ -352,26 +322,17 @@ function ReferencesIndexPage() {
               <div className="relative">
                 <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                 <Input
-                  placeholder="Search categories… (ranger, armor, goblin)"
+                  placeholder="Search SRD… (ranger, armor, goblin, horde)"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   className="h-10 pl-9"
                 />
               </div>
-              {!search.trim() && (
+              {!isSearching && (
                 <HubSuggestedSearchChips
                   terms={REFERENCE_HUB_SEARCH_TERMS}
                   onSelect={setSearch}
                 />
-              )}
-              {search.trim() && queryTokens.length > 0 && (
-                <p className="text-muted-foreground text-xs">
-                  Searching for:{' '}
-                  <span className="text-foreground font-medium">
-                    {queryTokens.join(', ')}
-                  </span>
-                  {approximate && <span> — closest category matches</span>}
-                </p>
               )}
             </div>
             <ToggleGroup
@@ -392,7 +353,7 @@ function ReferencesIndexPage() {
             </ToggleGroup>
           </div>
 
-          {!search.trim() && (
+          {!isSearching && (
             <div className="space-y-3 border-t pt-4">
               <HubReferenceSearchChips items={REFERENCE_SUGGESTED_SEARCHES} />
               <HubQuickLinkChips links={REFERENCE_QUICK_LINKS} />
@@ -400,62 +361,69 @@ function ReferencesIndexPage() {
             </div>
           )}
 
-          <div className="space-y-4 border-t pt-4">
-            {filteredCategories.length === 0 ? (
-              <p className="text-muted-foreground py-8 text-center text-sm">
-                No categories match &quot;{search}&quot;. Try another keyword or
-                audience.
-              </p>
-            ) : showSplit ? (
-              <>
-                {playerCategories.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-                      Player essentials
-                    </h3>
-                    <HubCardGrid columns="wide">
-                      {playerCategories.map(category => (
-                        <ReferenceCategoryCard
-                          key={category.to}
-                          category={category}
-                          itemCount={counts[category.countKey]}
-                          compact
-                        />
-                      ))}
-                    </HubCardGrid>
-                  </div>
-                )}
-                {gmCategories.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-                      GM toolkit
-                    </h3>
-                    <HubCardGrid columns="dense">
-                      {gmCategories.map(category => (
-                        <ReferenceCategoryCard
-                          key={category.to}
-                          category={category}
-                          itemCount={counts[category.countKey]}
-                          compact
-                        />
-                      ))}
-                    </HubCardGrid>
-                  </div>
-                )}
-              </>
-            ) : (
-              <HubCardGrid columns="wide">
-                {filteredCategories.map(category => (
-                  <ReferenceCategoryCard
-                    key={category.to}
-                    category={category}
-                    itemCount={counts[category.countKey]}
-                    compact
-                  />
-                ))}
-              </HubCardGrid>
-            )}
-          </div>
+          {isSearching ? (
+            <HubScopedSearchResults
+              hits={searchHits}
+              scope="references"
+              approximate={approximate}
+              queryTokens={queryTokens}
+              loading={referencesLoading && !referencesReady}
+              loadingLabel="Loading SRD index…"
+              emptyQueryHint={`No SRD entries matched "${search}". Try another keyword or audience.`}
+            />
+          ) : (
+            <div className="space-y-4 border-t pt-4">
+              {showSplit ? (
+                <>
+                  {playerCategories.length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                        Player essentials
+                      </h3>
+                      <HubCardGrid columns="wide">
+                        {playerCategories.map(category => (
+                          <ReferenceCategoryCard
+                            key={category.to}
+                            category={category}
+                            itemCount={counts[category.countKey]}
+                            compact
+                          />
+                        ))}
+                      </HubCardGrid>
+                    </div>
+                  )}
+                  {gmCategories.length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                        GM toolkit
+                      </h3>
+                      <HubCardGrid columns="dense">
+                        {gmCategories.map(category => (
+                          <ReferenceCategoryCard
+                            key={category.to}
+                            category={category}
+                            itemCount={counts[category.countKey]}
+                            compact
+                          />
+                        ))}
+                      </HubCardGrid>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <HubCardGrid columns="wide">
+                  {browseCategories.map(category => (
+                    <ReferenceCategoryCard
+                      key={category.to}
+                      category={category}
+                      itemCount={counts[category.countKey]}
+                      compact
+                    />
+                  ))}
+                </HubCardGrid>
+              )}
+            </div>
+          )}
 
           <HubWorkflowTipsCompact
             className="border-t bg-transparent pt-4"
