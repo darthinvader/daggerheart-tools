@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { formatGoldAmount } from '@/features/shop/gold-math';
+import { canAfford, formatGoldAmount } from '@/features/shop/gold-math';
 import { usePurchaseHandler } from '@/features/shop/use-purchase-handler';
 import type { CartEntry } from '@/features/shop/use-shop-cart';
 import { useShopPricing } from '@/features/shop/use-shop-pricing';
@@ -51,8 +51,8 @@ function ShopDialogHeader({ campaignName }: { campaignName?: string }) {
         )}
       </DialogTitle>
       <DialogDescription>
-        Browse items and add them to your cart. Gold will be deducted on
-        purchase.
+        Browse items, use Buy for instant purchase, or add to cart and checkout.
+        Gold is deducted when you purchase.
       </DialogDescription>
     </DialogHeader>
   );
@@ -71,6 +71,8 @@ interface ShopBrowsePanelProps {
   inventoryItems: InventoryState['items'];
   unlimitedQuantity?: boolean;
   priceMap: Map<string, string>;
+  onQuickPurchase?: (item: AnyItem) => void;
+  canQuickPurchase?: (item: AnyItem) => boolean;
 }
 
 function ShopBrowsePanel({
@@ -82,6 +84,8 @@ function ShopBrowsePanel({
   inventoryItems,
   unlimitedQuantity,
   priceMap,
+  onQuickPurchase,
+  canQuickPurchase,
 }: ShopBrowsePanelProps) {
   const activeFilterCount =
     filterState.selectedCategories.length +
@@ -127,6 +131,8 @@ function ShopBrowsePanel({
           inventoryItems={inventoryItems}
           unlimitedQuantity={unlimitedQuantity}
           priceMap={priceMap}
+          onQuickPurchase={onQuickPurchase}
+          canQuickPurchase={canQuickPurchase}
         />
       </ScrollArea>
     </div>
@@ -191,7 +197,7 @@ export function ShopModal({
   });
 
   // Purchase handler
-  const { purchase } = usePurchaseHandler({
+  const { purchase, purchaseOne } = usePurchaseHandler({
     gold,
     inventory,
     setGold,
@@ -226,6 +232,55 @@ export function ShopModal({
       setPurchaseError(result.error);
     }
   }, [purchase, cartEntries]);
+
+  const canQuickPurchaseItem = useCallback(
+    (item: AnyItem) => {
+      const price = prices.get(item.name);
+      if (!price) return false;
+      if (!canAfford(gold, price.handfuls)) return false;
+
+      const inventoryEntry = inventory.items.find(
+        entry => entry.item.name === item.name
+      );
+      const currentQty = inventoryEntry?.quantity ?? 0;
+      if (!inventory.unlimitedQuantity && currentQty >= item.maxQuantity) {
+        return false;
+      }
+
+      if (inventory.unlimitedSlots) return true;
+
+      const currentTotal = inventory.items.reduce(
+        (sum, entry) => sum + entry.quantity,
+        0
+      );
+      const wouldStack =
+        Boolean(inventoryEntry) &&
+        (inventory.unlimitedQuantity || currentQty < item.maxQuantity);
+      if (wouldStack) return true;
+
+      return currentTotal < inventory.maxSlots;
+    },
+    [prices, gold, inventory]
+  );
+
+  const handleQuickPurchase = useCallback(
+    (item: AnyItem) => {
+      const price = prices.get(item.name);
+      if (!price) {
+        setPurchaseError('Unable to price this item');
+        return;
+      }
+
+      const result = purchaseOne(item, price.handfuls);
+      if (!result.success) {
+        setPurchaseError(result.error);
+        return;
+      }
+
+      setPurchaseError(undefined);
+    },
+    [prices, purchaseOne]
+  );
 
   const handleUpdateQuantity = useCallback(
     (itemName: string, quantity: number) => {
@@ -270,6 +325,8 @@ export function ShopModal({
             inventoryItems={inventory.items}
             unlimitedQuantity={inventory.unlimitedQuantity}
             priceMap={priceMap}
+            onQuickPurchase={handleQuickPurchase}
+            canQuickPurchase={canQuickPurchaseItem}
           />
 
           <div className="flex w-72 shrink-0 flex-col p-4">

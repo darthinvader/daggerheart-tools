@@ -647,6 +647,14 @@ export const ShopSettingsSchema = z.object({
   showCoins: z.boolean().default(false),
 });
 
+/** Default shop settings when a campaign enables the shop without saved config */
+export const DEFAULT_SHOP_SETTINGS: z.infer<typeof ShopSettingsSchema> = {
+  priceMultiplier: 1,
+  categoryMultipliers: {},
+  itemPriceOverrides: {},
+  showCoins: false,
+};
+
 export const CampaignSchema = z.object({
   id: z.string(),
   name: z.string().min(1),

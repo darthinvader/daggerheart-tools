@@ -1,76 +1,121 @@
-import type { ReactNode } from 'react';
+import { LayoutGrid } from 'lucide-react';
+import { useState } from 'react';
 
+import {
+  type CharacterSectionDef,
+  type CharacterSectionId,
+  getMobilePrimarySections,
+  sectionIconNode,
+} from '@/lib/character-sheet/sections';
 import { cn } from '@/lib/utils';
 
-interface BottomNavTab {
-  value: string;
-  label: string;
-  icon: ReactNode;
-}
+import { MobileSectionsDrawer } from './mobile-sections-drawer';
 
 interface MobileBottomNavProps {
-  tabs: BottomNavTab[];
-  activeTab: string;
-  onTabChange: (value: string) => void;
+  activeSection: CharacterSectionId;
+  onSectionChange: (value: CharacterSectionId) => void;
 }
 
 export function MobileBottomNav({
-  tabs,
-  activeTab,
-  onTabChange,
+  activeSection,
+  onSectionChange,
 }: MobileBottomNavProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const primarySections = getMobilePrimarySections();
+  const isMoreActive = !primarySections.some(s => s.id === activeSection);
+
   return (
-    <nav
-      className="character-bottom-nav md:hidden"
-      aria-label="Character sheet navigation"
-    >
-      <div
-        className="grid h-[3.75rem]"
-        role="tablist"
-        style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}
+    <>
+      <nav
+        className="character-bottom-nav lg:hidden"
+        aria-label="Character sheet navigation"
       >
-        {tabs.map(tab => {
-          const isActive = tab.value === activeTab;
-          return (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => onTabChange(tab.value)}
+        <div
+          className="character-bottom-nav-grid"
+          role="tablist"
+          style={{
+            gridTemplateColumns: `repeat(${primarySections.length + 1}, 1fr)`,
+          }}
+        >
+          {primarySections.map(section => (
+            <NavButton
+              key={section.id}
+              section={section}
+              isActive={activeSection === section.id}
+              onClick={() => onSectionChange(section.id)}
+            />
+          ))}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isMoreActive}
+            onClick={() => setDrawerOpen(true)}
+            className={cn(
+              'character-bottom-nav-item touch-manipulation',
+              isMoreActive
+                ? 'bottom-nav-item-active text-primary'
+                : 'text-muted-foreground'
+            )}
+          >
+            <span className="bottom-nav-indicator" aria-hidden />
+            <div
               className={cn(
-                'relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-all duration-200',
-                isActive
-                  ? 'bottom-nav-item-active text-primary'
-                  : 'text-muted-foreground active:scale-95'
+                'character-bottom-nav-icon',
+                isMoreActive && 'bg-primary/10'
               )}
-              aria-selected={isActive}
-              role="tab"
             >
-              {/* Active indicator pill at top */}
-              <span className="bottom-nav-indicator" />
+              <LayoutGrid className="size-[1.125rem]" />
+            </div>
+            <span
+              className={cn('truncate px-0.5', isMoreActive && 'font-semibold')}
+            >
+              More
+            </span>
+          </button>
+        </div>
+      </nav>
 
-              {/* Icon container with animated background */}
-              <div
-                className={cn(
-                  'flex size-8 items-center justify-center rounded-xl transition-all duration-200',
-                  isActive ? 'bg-primary/10 shadow-sm' : 'hover:bg-muted/50'
-                )}
-              >
-                {tab.icon}
-              </div>
+      <MobileSectionsDrawer
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        activeSection={activeSection}
+        onSectionChange={onSectionChange}
+      />
+    </>
+  );
+}
 
-              {/* Label */}
-              <span
-                className={cn(
-                  'transition-all duration-200',
-                  isActive && 'font-semibold'
-                )}
-              >
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
+function NavButton({
+  section,
+  isActive,
+  onClick,
+}: {
+  section: CharacterSectionDef;
+  isActive: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={isActive}
+      onClick={onClick}
+      className={cn(
+        'character-bottom-nav-item touch-manipulation',
+        isActive
+          ? 'bottom-nav-item-active text-primary'
+          : 'text-muted-foreground'
+      )}
+    >
+      <span className="bottom-nav-indicator" aria-hidden />
+      <div
+        className={cn('character-bottom-nav-icon', isActive && 'bg-primary/10')}
+      >
+        {sectionIconNode(section)}
       </div>
-    </nav>
+      <span className={cn('truncate px-0.5', isActive && 'font-semibold')}>
+        {section.label}
+      </span>
+    </button>
   );
 }

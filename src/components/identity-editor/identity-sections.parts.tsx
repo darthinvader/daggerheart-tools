@@ -18,24 +18,37 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import type { IdentityFormValues } from '@/lib/schemas/character-state';
+import {
+  isIdentityFieldEnabled,
+  type QuickViewPreferences,
+} from '@/lib/schemas/quick-view';
 
-export function IdentityHeader({ identity }: { identity: IdentityFormValues }) {
-  const hasHeader =
-    identity.name?.trim() || identity.pronouns || identity.calling;
+export function IdentityHeader({
+  identity,
+  quickView,
+}: {
+  identity: IdentityFormValues;
+  quickView?: QuickViewPreferences;
+}) {
+  const showPronouns =
+    isIdentityFieldEnabled(quickView, 'pronouns') && identity.pronouns;
+  const showCalling =
+    isIdentityFieldEnabled(quickView, 'calling') && identity.calling;
+  const hasHeader = identity.name?.trim() || showPronouns || showCalling;
 
   if (!hasHeader) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-3">
       <h4 className="text-2xl font-bold">{identity.name || 'Unnamed'}</h4>
-      {identity.pronouns && (
+      {showPronouns && (
         <SmartTooltip content="Pronouns">
           <Badge variant="secondary" className="gap-1">
             <MessageSquare className="size-3" /> {identity.pronouns}
           </Badge>
         </SmartTooltip>
       )}
-      {identity.calling && (
+      {showCalling && (
         <SmartTooltip content="Calling - Your character's title or epithet">
           <Badge
             variant="outline"

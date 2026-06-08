@@ -2,6 +2,10 @@ import type { LucideIcon } from 'lucide-react';
 import { Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import {
+  useSheetContentVariant,
+  useSheetShellClasses,
+} from '@/components/character-sheet/character-sheet-content-context';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -36,6 +40,12 @@ interface EditableSectionProps {
   modalSize?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   className?: string;
   showEditButton?: boolean;
+  /** Inline maintenance edit row (play mode or hideHeader build blocks) */
+  showInlineEdit?: boolean;
+  /** Shorter label for the edit trigger (default: "Edit") */
+  editButtonLabel?: string;
+  /** Hide title row — use when parent merged group supplies the heading */
+  hideHeader?: boolean;
   onSave?: () => void;
   onCancel?: () => void;
   saveLabel?: string;
@@ -65,6 +75,9 @@ export function EditableSection({
   modalSize = 'lg',
   className,
   showEditButton = true,
+  showInlineEdit = false,
+  editButtonLabel = 'Edit',
+  hideHeader = false,
   onSave,
   onCancel,
   saveLabel = 'Save',
@@ -72,6 +85,8 @@ export function EditableSection({
   canSave = true,
 }: EditableSectionProps) {
   const isMobile = useIsMobile();
+  const shell = useSheetShellClasses(className);
+  const sheetVariant = useSheetContentVariant();
 
   const handleCancel = () => {
     onCancel?.();
@@ -83,43 +98,59 @@ export function EditableSection({
     onEditToggle();
   };
 
+  const inlineEditButton = showInlineEdit ? (
+    <div className="sheet-inline-edit-row flex justify-end pb-2">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={onEditToggle}
+        className="text-muted-foreground h-7 gap-1.5 px-2.5 text-xs"
+      >
+        <Pencil className="size-3.5" />
+        {editButtonLabel}
+      </Button>
+    </div>
+  ) : null;
+
   return (
     <>
-      <section
-        className={cn(
-          'bg-card hover:border-primary/20 flex flex-col rounded-xl border shadow-sm transition-colors',
-          className
-        )}
-      >
-        <div className="flex shrink-0 items-center justify-between border-b px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2">
-            {Icon ? (
-              <Icon className="size-5" />
-            ) : (
-              emoji && <span className="text-xl">{emoji}</span>
+      <section className={shell.shell}>
+        {!hideHeader ? (
+          <div className={shell.header}>
+            <div className="flex items-center gap-2">
+              {Icon ? (
+                <Icon className="size-5" />
+              ) : (
+                emoji && <span className="text-xl">{emoji}</span>
+              )}
+              <h3 className={shell.title}>{title}</h3>
+            </div>
+            {showEditButton && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onEditToggle}
+                className="gap-2"
+              >
+                <Pencil className="size-4" />
+                <span className="hidden sm:inline">{editButtonLabel}</span>
+              </Button>
             )}
-            <h3 className="text-lg font-semibold">{title}</h3>
           </div>
-          {showEditButton && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onEditToggle}
-              className="gap-2"
-            >
-              <Pencil className="size-4" />
-              <span className="hidden sm:inline">Edit</span>
-            </Button>
+        ) : null}
+
+        {description && !hideHeader ? (
+          <p className={shell.description}>{description}</p>
+        ) : null}
+
+        {showInlineEdit ? inlineEditButton : null}
+
+        <div
+          className={cn(
+            shell.body,
+            sheetVariant !== 'flat' && 'overflow-y-auto'
           )}
-        </div>
-
-        {description && (
-          <p className="text-muted-foreground shrink-0 border-b px-4 py-2 text-sm sm:px-6">
-            {description}
-          </p>
-        )}
-
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+        >
           {children}
         </div>
       </section>
@@ -146,7 +177,7 @@ export function EditableSection({
               </DrawerHeader>
 
               <div className="flex-1 overflow-y-auto px-4 pb-4">
-                {editContent}
+                {isEditing ? editContent : null}
               </div>
 
               <DrawerFooter className="border-t pt-4">
@@ -185,7 +216,7 @@ export function EditableSection({
               </DialogHeader>
 
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6">
-                {editContent}
+                {isEditing ? editContent : null}
               </div>
 
               <DialogFooter className="shrink-0 border-t p-4">

@@ -223,6 +223,10 @@ export const IdentityFormValuesSchema = z.object({
   calling: z.string(),
   description: z.string(),
   background: z.string(),
+  /** Class background questions (SRD) as structured Q&A */
+  backgroundAnswers: z.array(BackgroundQAPairSchema).optional(),
+  /** Narrative starting item chosen from the class list */
+  classStartingItem: z.string().optional(),
   descriptionDetails: DescriptionDetailsSchema,
   connections: z.array(ConnectionSchema),
 });
@@ -246,6 +250,8 @@ export const DEFAULT_IDENTITY_FORM_VALUES: IdentityFormValues = {
   calling: '',
   description: '',
   background: '',
+  backgroundAnswers: [],
+  classStartingItem: '',
   descriptionDetails: DEFAULT_DESCRIPTION_DETAILS,
   connections: [],
 };

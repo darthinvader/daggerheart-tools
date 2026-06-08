@@ -746,11 +746,38 @@ main > div:first-child {
   z-index: 50;
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: color-mix(in oklab, var(--card), transparent 5%);
-  backdrop-filter: blur(12px) saturate(1.5);
-  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  background: color-mix(in oklab, var(--card), transparent 8%);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: 0 -4px 20px oklch(0 0 0 / 4%);
 }
-@media (max-width: 767px) {
+.character-bottom-nav-grid {
+  display: grid;
+  min-height: 3.75rem;
+}
+.character-bottom-nav-item {
+  position: relative;
+  display: flex;
+  min-height: 3.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0.125rem;
+  font-size: 0.625rem;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+.character-bottom-nav-icon {
+  display: flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease;
+}
+@media (max-width: 1023px) {
   .has-bottom-nav {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
@@ -769,16 +796,19 @@ main > div:first-child {
   position: absolute;
   top: 0.25rem;
   left: 50%;
-  transform: translateX(-50%);
   width: 2rem;
   height: 0.1875rem;
   border-radius: 9999px;
   background: var(--primary);
   opacity: 0;
-  transition: opacity 0.15s ease;
+  transform: translateX(-50%) scaleX(0.6);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 .bottom-nav-item-active .bottom-nav-indicator {
   opacity: 1;
+  transform: translateX(-50%) scaleX(1);
 }
 
 /* ---- Dagger divider ---- */
@@ -1112,6 +1142,23 @@ main > div:first-child {
 .quick-effect-remove:hover {
   opacity: 1;
   color: oklch(0.637 0.237 25.331);
+}
+.quick-effect-mark-used {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: oklch(0.723 0.219 149.579);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+.quick-effect-mark-used:hover {
+  opacity: 1;
+}
+.quick-effects-empty {
+  padding: 0.25rem 0.125rem 0.5rem;
 }
 
 /* ---- Countdowns Mini Strip ---- */
@@ -3055,8 +3102,8 @@ main > div:first-child {
     justify-content: center;
   }
 
-  .character-bottom-nav button {
-    min-height: 56px;
+  .character-bottom-nav-item {
+    min-height: 3.75rem;
   }
 }
 
@@ -3065,16 +3112,31 @@ main > div:first-child {
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .page-enter {
-  animation: page-enter 0.35s ease-out forwards;
+  animation: page-enter 0.25s ease-out forwards;
+}
+
+@keyframes sheet-section-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-section-enter {
+  animation: sheet-section-enter 0.2s ease-out forwards;
 }
 
 /* ===== IMPROVED SCROLLBAR FOR CARDS ===== */
@@ -3355,40 +3417,6 @@ main > div:first-child {
   opacity: 0.12;
 }
 
-/* ===== BOTTOM NAV ENHANCEMENTS ===== */
-
-.character-bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  border-top: 1px solid var(--border);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: color-mix(in oklab, var(--card), transparent 8%);
-  backdrop-filter: blur(16px) saturate(1.5);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  box-shadow: 0 -4px 20px oklch(0 0 0 / 4%);
-}
-
-.bottom-nav-indicator {
-  position: absolute;
-  top: 0.25rem;
-  left: 50%;
-  transform: translateX(-50%) scaleX(0.6);
-  width: 2rem;
-  height: 0.1875rem;
-  border-radius: 9999px;
-  background: var(--primary);
-  opacity: 0;
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.bottom-nav-item-active .bottom-nav-indicator {
-  opacity: 1;
-  transform: translateX(-50%) scaleX(1);
-}
-
 /* ===== DARK MODE ENHANCEMENTS ===== */
 
 .dark .character-bottom-nav {
@@ -3547,4 +3575,1037 @@ main > div:first-child {
 
 [data-slot='scroll-area-thumb']:hover {
   background: color-mix(in oklab, var(--foreground), transparent 50%);
+}
+
+/* ---- Character Hero Banner ---- */
+.character-hero-banner {
+  position: relative;
+  background: var(--card);
+}
+.character-hero-banner-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.character-hero-portrait {
+  box-shadow: 0 4px 24px -4px
+    color-mix(in oklab, var(--foreground), transparent 85%);
+}
+.character-hero-vitals {
+  backdrop-filter: blur(8px);
+}
+.character-vital-meter {
+  min-width: 0;
+}
+.character-vital-track {
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--muted), transparent 30%);
+}
+.character-vital-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.4s ease;
+}
+.character-vital-hp .character-vital-fill {
+  background: linear-gradient(90deg, var(--hp-healthy), var(--hp-wounded));
+}
+.character-vital-stress .character-vital-fill {
+  background: linear-gradient(90deg, var(--stress-ok), var(--stress-high));
+}
+.character-vital-hope .character-vital-fill {
+  background: linear-gradient(90deg, var(--hope-muted), var(--hope));
+}
+.character-vital-armor .character-vital-fill {
+  background: linear-gradient(90deg, var(--muted), var(--primary));
+}
+.character-trait-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.5rem;
+  padding: 0.25rem 0.375rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card), transparent 20%);
+  font-size: 10px;
+}
+.character-trait-pill-high {
+  border-color: color-mix(in oklab, var(--hope), transparent 50%);
+  background: var(--hope-muted);
+}
+.character-trait-pill-low {
+  border-color: color-mix(in oklab, var(--destructive), transparent 60%);
+}
+.character-trait-pill-abbr {
+  color: var(--muted-foreground);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.character-trait-pill-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Sheet clusters (overview) ---- */
+.character-sheet-cluster {
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 30%);
+  background: color-mix(in oklab, var(--card), transparent 40%);
+}
+@media (min-width: 640px) {
+  .character-sheet-cluster {
+    padding: 1.25rem 1.5rem;
+  }
+}
+.character-sheet-cluster-title {
+  margin-bottom: 1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* ---- Identity profile layout ---- */
+.character-profile-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .character-profile-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.character-profile-sidebar {
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px dashed color-mix(in oklab, var(--border), transparent 20%);
+  background: color-mix(in oklab, var(--muted), transparent 60%);
+}
+
+/* ---- Sheet Customizer ---- */
+.sheet-customizer-dialog {
+  border: 1px solid color-mix(in oklab, var(--primary), transparent 70%);
+}
+.sheet-customizer-header {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--primary), transparent 92%) 0%,
+    transparent 60%
+  );
+}
+.sheet-preset-card {
+  padding: 1rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.sheet-preset-card:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--primary), transparent 50%);
+  box-shadow: 0 8px 24px -8px
+    color-mix(in oklab, var(--primary), transparent 70%);
+  transform: translateY(-2px);
+}
+.sheet-option-card {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.sheet-option-card:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--primary), transparent 60%);
+}
+.sheet-option-card-active {
+  border-color: color-mix(in oklab, var(--primary), transparent 40%);
+  background: color-mix(in oklab, var(--primary), transparent 94%);
+}
+.sheet-option-icon {
+  display: flex;
+  size: 2rem;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+.sheet-option-icon-active {
+  background: color-mix(in oklab, var(--primary), transparent 85%);
+  color: var(--primary);
+}
+
+/* ============================================================
+   Character sheet — flat streamlined content (desktop + mobile)
+   ============================================================ */
+.character-sheet-content {
+  width: 100%;
+}
+.character-sheet-content > div,
+.character-sheet-content .sheet-flow-frame,
+.character-sheet-content .sheet-flow-surface,
+.character-sheet-content .sheet-flow-zones {
+  width: 100%;
+  max-width: none;
+}
+
+.character-sheet-content [data-slot='card'] {
+  gap: 1rem;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  border-color: color-mix(in oklab, var(--border), transparent 40%);
+  background: transparent;
+  padding-block: 1.25rem;
+  box-shadow: none;
+  transform: none;
+}
+.character-sheet-content [data-slot='card']:hover {
+  transform: none;
+  box-shadow: none;
+}
+.character-sheet-content [data-slot='card-header'],
+.character-sheet-content [data-slot='card-content'] {
+  padding-inline: 0;
+}
+.character-sheet-content [data-slot='card-header'] {
+  padding-bottom: 0.75rem;
+}
+
+.character-sheet-content .quick-vitals-card,
+.character-sheet-content .quick-identity-card,
+.character-sheet-content .quick-core-scores-card,
+.character-sheet-content .quick-thresholds-card,
+.character-sheet-content .quick-gold-card,
+.character-sheet-content .quick-conditions-card,
+.character-sheet-content .quick-companion-card,
+.character-sheet-content .quick-experiences-card,
+.character-sheet-content .quick-equipment-card,
+.character-sheet-content .quick-loadout-card,
+.character-sheet-content .quick-inventory-card {
+  border-radius: 0;
+  border-width: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* Vitals — stacked rows, no card chrome */
+.character-sheet-content .quick-vitals-card {
+  gap: 0;
+}
+.character-sheet-content .quick-vitals-grid {
+  gap: 0;
+}
+.character-sheet-content .quick-vital-bar {
+  gap: 0.375rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+}
+.character-sheet-content .quick-vital-bar:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.character-sheet-content .quick-vital-bar:first-child {
+  padding-top: 0;
+}
+.character-sheet-content .quick-vital-bar-label,
+.character-sheet-content .quick-vitals-scars {
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+}
+.character-sheet-content .quick-vitals-scars {
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+}
+.character-sheet-content .quick-combat-summary {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border: 0;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+  border-radius: 0;
+  background: transparent;
+}
+
+.character-sheet-content .quick-section {
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+}
+.character-sheet-content .quick-section:last-child {
+  border-bottom: 0;
+}
+
+.character-sheet-content .quick-section-toggle {
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+.character-sheet-content .quick-section-toggle[aria-expanded='true'] {
+  background: transparent;
+}
+
+.character-sheet-content .quick-status-banner {
+  border-radius: 0.375rem;
+}
+
+.character-sheet-content .quick-beastform-strip {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  background: transparent;
+}
+
+.character-sheet-content .quick-trait-cell {
+  border-radius: 0.375rem;
+}
+
+/* Flatten bordered panels (div/section/article — not buttons) */
+.character-sheet-content
+  :where(div, section, article, li):is(.rounded-lg, .rounded-xl) {
+  border-radius: 0;
+}
+.character-sheet-content
+  :where(div, section, article):is(.rounded-lg, .rounded-xl).bg-card,
+.character-sheet-content
+  :where(div, section, article).bg-card:is(.rounded-lg, .rounded-xl),
+.character-sheet-content :where(div, section, article) > .bg-card {
+  background-color: transparent;
+}
+.character-sheet-content
+  :where(div, section, article):is(.shadow-sm, .shadow-md, .hover\:shadow-md) {
+  box-shadow: none;
+}
+
+/* Muted panel wrappers → transparent dividers */
+.character-sheet-content
+  :where(div, section, article)[class*='bg-muted/']:is(
+    .rounded-lg,
+    .rounded-xl
+  ) {
+  background-color: transparent;
+}
+
+/* Equipment summary inner stat blocks */
+.character-sheet-content :where(div).rounded-lg.border.p-3[class*='bg-muted'] {
+  border-width: 0;
+  padding-inline: 0;
+  background-color: transparent;
+}
+
+/* Grid stat cells (traits, resources, tier track) */
+.character-sheet-content
+  .grid
+  > :where(div):is(.rounded-lg, .rounded-xl).border {
+  border-width: 0;
+  padding-block: 0.75rem;
+}
+/* Row dividers only for single-column stacks — avoids broken multi-col grids */
+@media (max-width: 639px) {
+  .character-sheet-content
+    .grid:not(.sm\:grid-cols-2):not(.lg\:grid-cols-3)
+    > :where(div):is(.rounded-lg, .rounded-xl).border:not(:last-child) {
+    border-bottom-width: 1px;
+    border-color: color-mix(in oklab, var(--border), transparent 50%);
+  }
+}
+@media (min-width: 640px) {
+  .character-sheet-content
+    .grid.sm\:grid-cols-2
+    > :where(div):is(.rounded-lg, .rounded-xl).border:nth-child(odd):not(
+      :nth-last-child(-n + 2)
+    ),
+  .character-sheet-content
+    .grid.lg\:grid-cols-3
+    > :where(div):is(.rounded-lg, .rounded-xl).border:nth-child(-n + 3):not(
+      :last-child
+    ) {
+    border-bottom-width: 1px;
+    border-color: color-mix(in oklab, var(--border), transparent 50%);
+  }
+}
+
+/* Inventory / list rows */
+.character-sheet-content :where(div).rounded-lg.border-2 {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Equipment grid — flat divided layout */
+.character-sheet-content .sheet-equipment-grid {
+  gap: 0;
+}
+.character-sheet-content .sheet-equipment-grid > .relative.h-full {
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+}
+.character-sheet-content .sheet-equipment-grid > .relative.h-full:last-child {
+  border-bottom: 0;
+}
+@media (min-width: 640px) {
+  .character-sheet-content .sheet-equipment-grid > .relative.h-full {
+    border-bottom: 0;
+    border-right: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+  }
+  .character-sheet-content
+    .sheet-equipment-grid.sm\:grid-cols-2
+    > .relative.h-full:nth-child(2n) {
+    border-right: 0;
+  }
+  .character-sheet-content
+    .sheet-equipment-grid.sm\:grid-cols-2
+    > .relative.h-full:nth-child(n + 3) {
+    border-top: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+  }
+  .character-sheet-content
+    .sheet-equipment-grid.lg\:grid-cols-3
+    > .relative.h-full:nth-child(3n) {
+    border-right: 0;
+  }
+  .character-sheet-content
+    .sheet-equipment-grid.lg\:grid-cols-3
+    > .relative.h-full:nth-child(n + 4) {
+    border-top: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+  }
+}
+
+/* Hope / stress slot tokens keep slight rounding */
+.character-sheet-content button:is(.rounded-lg, .rounded-xl),
+.character-sheet-content [role='button']:is(.rounded-lg, .rounded-xl) {
+  border-radius: 0.375rem;
+}
+
+/* Collapsible merged sub-sections */
+.character-sheet-content details > summary:hover {
+  color: var(--foreground);
+}
+
+/* Inventory list — flat rows in sheet */
+.character-sheet-content .sheet-inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.character-sheet-content .sheet-inventory-list > * {
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+  border-radius: 0;
+  box-shadow: none;
+  padding-block: 1rem;
+}
+.character-sheet-content .sheet-inventory-list > *:last-child {
+  border-bottom: 0;
+}
+
+/* ============================================================
+   Sheet flow — full-width continuous layout
+   ============================================================ */
+.character-sheet-content .sheet-flow-frame {
+  width: 100%;
+  max-width: none;
+}
+.character-sheet-content .sheet-flow-frame-mobile {
+  padding: 0.75rem 0.75rem 1rem;
+}
+.character-sheet-content .sheet-flow-frame-mobile .sheet-flow-intro {
+  display: none;
+}
+
+.character-sheet-content .sheet-flow-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  margin-bottom: 1rem;
+}
+.character-sheet-content .sheet-flow-intro-icon {
+  display: flex;
+  size: 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--primary), transparent 70%);
+  background: color-mix(in oklab, var(--primary), transparent 92%);
+  color: var(--primary);
+}
+.character-sheet-content .sheet-flow-intro-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.character-sheet-content .sheet-flow-intro-summary {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: color-mix(in oklab, var(--foreground), transparent 42%);
+}
+
+.character-sheet-content .sheet-flow-context {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+@media (max-width: 639px) {
+  .character-sheet-content .sheet-flow-context {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.character-sheet-content .sheet-flow-context-chip {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+  border-radius: 0.5rem;
+  border: 0;
+  background: color-mix(in oklab, var(--muted), transparent 55%);
+  padding: 0.5rem 0.625rem;
+}
+.character-sheet-content .sheet-flow-context-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 45%);
+}
+.character-sheet-content .sheet-flow-context-value {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.character-sheet-content .sheet-flow-context-hp {
+  background: color-mix(in oklab, var(--destructive), transparent 92%);
+}
+.character-sheet-content .sheet-flow-context-danger {
+  background: color-mix(in oklab, var(--destructive), transparent 86%);
+}
+.character-sheet-content .sheet-flow-context-stress {
+  background: color-mix(in oklab, var(--chart-4, #f59e0b), transparent 90%);
+}
+.character-sheet-content .sheet-flow-context-hope {
+  background: color-mix(in oklab, var(--chart-2, #8b5cf6), transparent 90%);
+}
+.character-sheet-content .sheet-flow-context-neutral {
+  background: color-mix(in oklab, var(--muted), transparent 55%);
+}
+
+.character-sheet-content .sheet-flow-surface {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-top: 0.75rem;
+}
+
+.character-sheet-content .sheet-flow-rail {
+  background: transparent;
+  padding: 0 0 0.625rem;
+  margin-bottom: 0.5rem;
+}
+.character-sheet-content .sheet-flow-rail-track {
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.character-sheet-content .sheet-flow-rail-track::-webkit-scrollbar {
+  display: none;
+}
+.character-sheet-content .sheet-flow-rail-btn {
+  flex: 0 0 auto;
+  min-width: 0;
+  border-radius: 9999px;
+  border: 0;
+  background: transparent;
+  padding: 0.4375rem 0.875rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 40%);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.character-sheet-content .sheet-flow-rail-btn:hover {
+  background: color-mix(in oklab, var(--muted), transparent 40%);
+  color: var(--foreground);
+}
+
+.character-sheet-content .sheet-flow-zones {
+  position: relative;
+  padding: 0.25rem 0 0.75rem 1.25rem;
+}
+.character-sheet-content .sheet-flow-zones::before {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.5625rem;
+  width: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--primary), transparent 55%) 0%,
+    color-mix(in oklab, var(--border), transparent 20%) 45%,
+    color-mix(in oklab, var(--primary), transparent 70%) 100%
+  );
+}
+
+.character-sheet-content .sheet-flow-zone {
+  position: relative;
+  border-radius: 0.625rem;
+  transition: background-color 0.2s ease;
+}
+.character-sheet-content .sheet-flow-zone + .sheet-flow-zone,
+.character-sheet-content
+  .sheet-flow-zones
+  > .sheet-loadout-block
+  + .sheet-flow-zone,
+.character-sheet-content
+  .sheet-flow-zones
+  > .sheet-flow-zone
+  + .sheet-loadout-block {
+  margin-top: 0.25rem;
+}
+.character-sheet-content .sheet-flow-zone[open] {
+  background: transparent;
+}
+.character-sheet-content .sheet-flow-zone-summary {
+  display: flex;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 0.625rem;
+  padding: 0.75rem 0.5rem 0.75rem 0;
+  user-select: none;
+}
+.character-sheet-content .sheet-flow-zone-summary::-webkit-details-marker {
+  display: none;
+}
+.character-sheet-content .sheet-flow-zone-marker {
+  position: absolute;
+  left: -1.0625rem;
+  top: 1.0625rem;
+  z-index: 1;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  border: 2px solid var(--background);
+  background: color-mix(in oklab, var(--primary), transparent 35%);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary), transparent 60%);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+.character-sheet-content .sheet-flow-zone[open] .sheet-flow-zone-marker {
+  transform: scale(1.15);
+  background: var(--primary);
+}
+.character-sheet-content .sheet-flow-zone-heading {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.character-sheet-content .sheet-flow-zone-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 15%);
+}
+.character-sheet-content .sheet-flow-zone-hint {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: color-mix(in oklab, var(--foreground), transparent 42%);
+}
+.character-sheet-content .sheet-flow-zone-controls {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+}
+.character-sheet-content .sheet-flow-zone-chevron {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  transition: transform 0.2s ease;
+}
+.character-sheet-content .sheet-flow-zone[open] .sheet-flow-zone-chevron {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+.character-sheet-content .sheet-flow-zone-body {
+  padding: 0 0.5rem 1rem 0.125rem;
+}
+.character-sheet-content .sheet-flow-surface-combat .sheet-flow-zones::before {
+  display: none;
+}
+.character-sheet-content .sheet-flow-surface-combat .sheet-flow-zones {
+  padding-left: 0.75rem;
+}
+.character-sheet-content .sheet-flow-combat-body {
+  padding-top: 0.5rem;
+}
+
+/* Play sections — lite zones without timeline chrome */
+.character-sheet-content .sheet-flow-surface-play {
+  border-color: color-mix(in oklab, var(--border), transparent 45%);
+  box-shadow: none;
+}
+.character-sheet-content .sheet-flow-surface-play .sheet-flow-zones::before {
+  display: none;
+}
+.character-sheet-content .sheet-flow-surface-play .sheet-flow-zones {
+  padding: 0 0 0.5rem;
+}
+.character-sheet-content .sheet-flow-zone-lite {
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 72%);
+  padding-bottom: 1rem;
+}
+.character-sheet-content .sheet-flow-zone-lite:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.character-sheet-content .sheet-flow-zone-lite-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 0.75rem;
+  padding: 0.5rem 0 0.625rem;
+}
+.character-sheet-content .sheet-flow-zone-lite .sheet-flow-zone-body {
+  padding: 0;
+}
+.character-sheet-content .play-rest-shortcut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.character-sheet-content .play-rest-shortcut-copy {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.character-sheet-content .play-combat-status,
+.character-sheet-content .play-combat-gear,
+.character-sheet-content .play-combat-actions,
+.character-sheet-content .play-combat-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Editable blocks inside flow zones — no extra section chrome */
+.character-sheet-content .sheet-flow-zone-body > section.border-border\/50 {
+  border-bottom: 0;
+  padding-block: 0.75rem;
+}
+.character-sheet-content
+  .sheet-flow-zone-body
+  > section.border-border\/50:first-child {
+  padding-top: 0.25rem;
+}
+
+/* Inline maintenance edit — play mode + nested build blocks */
+.character-sheet-content .sheet-inline-edit-row {
+  padding-inline: 0.125rem;
+}
+
+/* Domain loadout — flat edit row + summary chips, no nested scroll */
+.character-sheet-content .sheet-loadout-block > section {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.character-sheet-content .sheet-loadout-block.border-border\/50 {
+  border-bottom: 0;
+  padding-block: 0;
+}
+.character-sheet-content .sheet-loadout-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+  padding: 0.25rem 0 0.75rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+}
+.character-sheet-content .sheet-loadout-meta .flex.flex-wrap.gap-2 > * {
+  border-radius: 9999px;
+  border-width: 1px;
+  box-shadow: none;
+  font-size: 0.6875rem;
+}
+
+/* Domain cards in sheet — list rows, not mini cards */
+.character-sheet-content .sheet-loadout-grid {
+  gap: 0;
+}
+.character-sheet-content .sheet-loadout-grid > * {
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+  padding-block: 0.75rem;
+}
+.character-sheet-content .sheet-loadout-grid > *:last-child {
+  border-bottom: 0;
+}
+.character-sheet-content .sheet-loadout-grid > .relative.rounded-lg {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  border-style: solid;
+  border-left: 0;
+  border-color: color-mix(in oklab, var(--border), transparent 50%);
+  padding: 0.75rem 0;
+  box-shadow: none;
+  background: transparent !important;
+}
+@media (min-width: 640px) {
+  .character-sheet-content .sheet-loadout-grid.sm\:grid-cols-2,
+  .character-sheet-content .sheet-loadout-grid.lg\:grid-cols-3 {
+    gap: 0.625rem 0.75rem;
+  }
+  .character-sheet-content .sheet-loadout-grid.sm\:grid-cols-2 > *,
+  .character-sheet-content .sheet-loadout-grid.lg\:grid-cols-3 > * {
+    border-bottom: 0;
+    padding-block: 0.625rem;
+  }
+}
+
+/* Gold in sheet — flowing denomination row */
+.character-sheet-content .sheet-gold-grid {
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+}
+.character-sheet-content .sheet-gold-grid > div {
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 50%) !important;
+  background: transparent !important;
+  padding: 0.875rem 0 !important;
+}
+.character-sheet-content .sheet-gold-grid > div:last-child {
+  border-bottom: 0 !important;
+}
+@media (min-width: 640px) {
+  .character-sheet-content .sheet-gold-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 0;
+    border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+  }
+  .character-sheet-content .sheet-gold-grid > div {
+    border-bottom: 0 !important;
+    border-right: 1px solid color-mix(in oklab, var(--border), transparent 50%) !important;
+    padding-inline: 0.75rem !important;
+  }
+  .character-sheet-content .sheet-gold-grid > div:first-child {
+    padding-left: 0 !important;
+  }
+  .character-sheet-content .sheet-gold-grid > div:last-child {
+    border-right: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+.character-sheet-content .sheet-gold-grid svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.character-sheet-content .sheet-gold-grid p.text-2xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+.character-sheet-content .sheet-gold-total {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border: 0;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ============================================================
+   Quick tab — mobile action dashboard (distinct from desktop flow)
+   ============================================================ */
+.quick-flow-shell {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 0;
+  background: var(--background);
+}
+.quick-flow-shell-danger {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--destructive), transparent 88%) 0%,
+      transparent 10rem
+    ),
+    var(--background);
+}
+.quick-flow-shell .quick-status-banner {
+  margin: 0.75rem 0.75rem 0;
+}
+.quick-flow-shell .quick-beastform-strip,
+.quick-flow-shell .quick-active-effects {
+  margin-inline: 0.75rem;
+}
+.quick-flow-shell .animate-fade-up {
+  margin-inline: 0.75rem;
+}
+.quick-flow-shell .quick-combat-summary {
+  margin: 0.5rem 0.75rem 0;
+  border: 0;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.75rem 0 0;
+}
+.quick-flow-shell .quick-section {
+  margin-inline: 0.75rem;
+  overflow: visible;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+}
+.quick-flow-shell .quick-section.quick-flow-block {
+  margin-inline: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+}
+.quick-flow-shell .quick-section + .quick-section,
+.quick-flow-shell .animate-fade-up + .animate-fade-up {
+  margin-top: 0;
+}
+.quick-flow-shell .quick-flow-hero {
+  margin: 0.75rem 0.75rem 0;
+  padding-bottom: 0.25rem;
+}
+.quick-flow-shell .quick-flow-block:not(.quick-section) {
+  margin: 0.625rem 0.75rem 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+}
+.quick-flow-shell .quick-flow-block-title {
+  margin-bottom: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.quick-flow-shell .quick-flow-actions {
+  padding-bottom: 1rem;
+}
+.quick-flow-shell .quick-vitals-card {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.quick-flow-shell .quick-conditions-card,
+.quick-flow-shell .quick-loadout-card {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+@media (min-width: 1024px) {
+  .quick-flow-shell {
+    max-width: 48rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+}
+
+.quick-section-edit-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  border: 1px dashed color-mix(in oklab, var(--border), transparent 20%);
+  background: color-mix(in oklab, var(--muted), transparent 70%);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--primary);
+  transition: background 0.15s ease;
+}
+.quick-section-edit-link:hover {
+  background: color-mix(in oklab, var(--primary), transparent 92%);
+}
+
+.play-identity-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 30%);
+  background: color-mix(in oklab, var(--card), transparent 15%);
+}
+.play-identity-strip-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.play-identity-strip-icon {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--primary), transparent 88%);
+  color: var(--primary);
+}
+.play-identity-strip-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.play-identity-strip-heritage {
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+.play-identity-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.sheet-flow-zone-hint-row {
+  margin-top: 0.25rem;
 }

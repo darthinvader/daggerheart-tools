@@ -12,7 +12,8 @@ import { useUndoableCharacterState } from './use-undoable-character-state';
 interface CharacterSheetProps {
   characterId: string;
   activeTab: string;
-  onTabChange: (tab: string) => void;
+  activeZone?: string;
+  onTabChange: (tab: string, zone?: string) => void;
   readOnly?: boolean;
 }
 
@@ -64,6 +65,7 @@ function ErrorDisplay({
 export function CharacterSheet({
   characterId,
   activeTab,
+  activeZone,
   onTabChange,
   readOnly = false,
 }: CharacterSheetProps) {
@@ -120,6 +122,12 @@ export function CharacterSheet({
     setHasDismissedOnboarding(true);
   }, []);
 
+  const handleFinishOnboarding = useCallback(() => {
+    setHasDismissedOnboarding(true);
+    setIsNewCharacter(false);
+    onTabChange('character');
+  }, [onTabChange, setIsNewCharacter]);
+
   const handleLevelUpClose = useCallback(() => {
     setIsLevelUpOpen(false);
   }, [setIsLevelUpOpen]);
@@ -149,6 +157,7 @@ export function CharacterSheet({
   return (
     <CharacterSheetLayout
       activeTab={activeTab}
+      activeZone={activeZone}
       handlers={undoHandlers}
       isHydrated={isHydrated}
       isLevelUpOpen={isLevelUpOpen}
@@ -156,10 +165,11 @@ export function CharacterSheet({
       isSaving={isSaving}
       lastSaved={lastSaved}
       onDismissOnboarding={handleDismissOnboarding}
+      onFinishOnboarding={handleFinishOnboarding}
+      onLevelUp={undoHandlers.onLevelUp}
       onLevelUpClose={handleLevelUpClose}
       onTabChange={onTabChange}
       readOnly={readOnly}
-      setIsNewCharacter={setIsNewCharacter}
       state={state}
       undoActions={undoActions}
       handleLevelUpConfirm={undoableLevelUpConfirm}

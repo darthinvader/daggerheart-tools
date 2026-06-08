@@ -1,6 +1,14 @@
 import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
-import type { AggregatedEquipmentStats } from '@/lib/equipment-feature-parser';
-import type { QuickViewSections } from '@/lib/schemas/quick-view';
+import { usePlayLoadoutHandlers } from '@/components/loadout-selector/use-play-loadout-handlers';
+import { CharacterSectionLink } from '@/components/shared/character-section-link';
+import {
+  CHARACTER_BUILD_ZONES,
+  GEAR_ZONES,
+} from '@/lib/character-sheet/section-zones';
+import {
+  isQuickViewSectionEnabled,
+  type QuickViewSections,
+} from '@/lib/schemas/quick-view';
 
 import { QuickAncestryInfo } from './quick-ancestry-info';
 import { QuickClassInfo } from './quick-class-info';
@@ -15,7 +23,6 @@ import { QuickInventoryInfo } from './quick-inventory-info';
 import { QuickLoadoutInfo } from './quick-loadout-info';
 import { QuickSection } from './quick-section';
 import { QuickThresholdsInfo } from './quick-thresholds-info';
-import { QuickTraitsInfo } from './quick-traits-info';
 import { QuickVitalsInfo } from './quick-vitals-info';
 
 type QuickSectionKey = keyof QuickViewSections;
@@ -28,149 +35,185 @@ interface SectionProps {
   onToggle: (id: QuickSectionKey) => void;
 }
 
-/**
- * Hero Section — The most critical at-a-glance data:
- * Vitals bar (HP, Armor, Stress, Hope) + Traits grid.
- * On mobile, vitals is always expanded; traits can collapse.
- */
+function SectionEditLink({
+  section,
+  zoneId,
+  label,
+}: {
+  section: 'character' | 'gear' | 'stats' | 'session';
+  zoneId?: string;
+  label: string;
+}) {
+  return (
+    <CharacterSectionLink
+      section={section}
+      zoneId={zoneId}
+      label={label}
+      variant="footer"
+    />
+  );
+}
+
+/** Vitals hero — always visible on mobile quick dashboard. */
 export function QuickViewHeroSection({
   state,
   handlers,
-  isMobile,
-  isSectionOpen,
-  onToggle,
   bonusHopeSlots,
-  equipmentModifiers,
-}: SectionProps & {
-  bonusHopeSlots: number;
-  equipmentModifiers: AggregatedEquipmentStats;
-}) {
+}: SectionProps & { bonusHopeSlots: number }) {
+  if (!isQuickViewSectionEnabled(state.quickView, 'vitals')) return null;
+
+  const handleResourcesChange: typeof handlers.setResources = resources => {
+    handlers.setResources(resources);
+    if (resources.hp.current <= 0) {
+      handlers.setDeathState({
+        ...state.deathState,
+        deathMovePending: true,
+      });
+    }
+  };
+
   return (
-    <div className="quick-section-group">
-      {/* Vitals — always visible, no collapse on mobile */}
+    <section className="quick-flow-hero">
       <QuickVitalsInfo
         resources={state.resources}
         hopeState={state.hopeWithScars}
-        onResourcesChange={handlers.setResources}
+        onResourcesChange={handleResourcesChange}
         onHopeChange={handlers.setHopeWithScars}
         bonusHopeSlots={bonusHopeSlots}
         conditions={state.conditions}
         onConditionsChange={handlers.setConditions}
       />
-
-      {/* Traits — collapsible on mobile */}
-      <QuickSection
-        id="traits"
-        label="Traits"
-        icon="traits"
-        isOpen={isSectionOpen('traits')}
-        isMobile={isMobile}
-        onToggle={onToggle}
-      >
-        <QuickTraitsInfo
-          traits={state.traits}
-          equipmentModifiers={equipmentModifiers.traits}
-        />
-      </QuickSection>
-    </div>
+    </section>
   );
 }
 
-/**
- * Combat Section — Core Scores + Thresholds side by side,
- * combined into a single "Combat Stats" area.
- */
-export function QuickViewCombatSection({
+/** Combat scores — read-only at table; edit thresholds in Gear/Stats if needed. */
+export function QuickViewCombatBlocks({
   state,
   isMobile,
   isSectionOpen,
   onToggle,
 }: Omit<SectionProps, 'handlers'>) {
+  const showCore = isQuickViewSectionEnabled(state.quickView, 'coreScores');
+  const showThresholds = isQuickViewSectionEnabled(
+    state.quickView,
+    'thresholds'
+  );
+  if (!showCore && !showThresholds) return null;
+
   return (
     <div className="quick-section-group">
-      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-6">
-        <QuickSection
-          id="coreScores"
-          label="Core Scores"
-          icon="combat"
-          isOpen={isSectionOpen('coreScores')}
-          isMobile={isMobile}
-          onToggle={onToggle}
-        >
-          <QuickCoreScoresInfo scores={state.coreScores} />
-        </QuickSection>
-        <QuickSection
-          id="thresholds"
-          label="Thresholds"
-          icon="thresholds"
-          isOpen={isSectionOpen('thresholds')}
-          isMobile={isMobile}
-          onToggle={onToggle}
-        >
-          <QuickThresholdsInfo thresholds={state.thresholds} />
-        </QuickSection>
+      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
+        {showCore ? (
+          <QuickSection
+            id="coreScores"
+            label="Core scores"
+            icon="combat"
+            isOpen={isSectionOpen('coreScores')}
+            isMobile={isMobile}
+            onToggle={onToggle}
+            className="quick-flow-block"
+          >
+            <QuickCoreScoresInfo scores={state.coreScores} />
+          </QuickSection>
+        ) : null}
+        {showThresholds ? (
+          <QuickSection
+            id="thresholds"
+            label="Thresholds"
+            icon="thresholds"
+            isOpen={isSectionOpen('thresholds')}
+            isMobile={isMobile}
+            onToggle={onToggle}
+            className="quick-flow-block"
+          >
+            <QuickThresholdsInfo thresholds={state.thresholds} />
+          </QuickSection>
+        ) : null}
       </div>
     </div>
   );
 }
 
-/**
- * Identity Section — Ancestry, Community, Class.
- * On mobile these stack vertically as compact expandable cards.
- * On desktop they sit in a 3-column grid.
- */
-export function QuickViewIdentitySection({
+/** Heritage cards — read-only reference; edit in Character section. */
+export function QuickViewIdentityBlocks({
   state,
   isMobile,
   isSectionOpen,
   onToggle,
 }: Omit<SectionProps, 'handlers'>) {
+  const showAncestry = isQuickViewSectionEnabled(state.quickView, 'ancestry');
+  const showCommunity = isQuickViewSectionEnabled(state.quickView, 'community');
+  const showClass = isQuickViewSectionEnabled(state.quickView, 'class');
+  if (!showAncestry && !showCommunity && !showClass) return null;
+
   return (
     <div className="quick-section-group">
-      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        <QuickSection
-          id="ancestry"
-          label="Ancestry"
-          icon="ancestry"
-          isOpen={isSectionOpen('ancestry')}
-          isMobile={isMobile}
-          onToggle={onToggle}
-        >
-          <QuickAncestryInfo selection={state.ancestry} />
-        </QuickSection>
-        <QuickSection
-          id="community"
-          label="Community"
-          icon="community"
-          isOpen={isSectionOpen('community')}
-          isMobile={isMobile}
-          onToggle={onToggle}
-        >
-          <QuickCommunityInfo selection={state.community} />
-        </QuickSection>
-        <QuickSection
-          id="class"
-          label="Class"
-          icon="class"
-          isOpen={isSectionOpen('class')}
-          isMobile={isMobile}
-          onToggle={onToggle}
-        >
-          <QuickClassInfo
-            selection={state.classSelection}
-            unlockedSubclassFeatures={state.unlockedSubclassFeatures}
-          />
-        </QuickSection>
+      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {showAncestry ? (
+          <QuickSection
+            id="ancestry"
+            label="Ancestry"
+            icon="ancestry"
+            isOpen={isSectionOpen('ancestry')}
+            isMobile={isMobile}
+            onToggle={onToggle}
+            className="quick-flow-block"
+          >
+            <QuickAncestryInfo selection={state.ancestry} />
+            <SectionEditLink
+              section="character"
+              zoneId={CHARACTER_BUILD_ZONES.heritage}
+              label="Edit heritage"
+            />
+          </QuickSection>
+        ) : null}
+        {showCommunity ? (
+          <QuickSection
+            id="community"
+            label="Community"
+            icon="community"
+            isOpen={isSectionOpen('community')}
+            isMobile={isMobile}
+            onToggle={onToggle}
+            className="quick-flow-block"
+          >
+            <QuickCommunityInfo selection={state.community} />
+            <SectionEditLink
+              section="character"
+              zoneId={CHARACTER_BUILD_ZONES.heritage}
+              label="Edit community"
+            />
+          </QuickSection>
+        ) : null}
+        {showClass ? (
+          <QuickSection
+            id="class"
+            label="Class"
+            icon="class"
+            isOpen={isSectionOpen('class')}
+            isMobile={isMobile}
+            onToggle={onToggle}
+            className="quick-flow-block"
+          >
+            <QuickClassInfo
+              selection={state.classSelection}
+              unlockedSubclassFeatures={state.unlockedSubclassFeatures}
+            />
+            <SectionEditLink
+              section="character"
+              zoneId={CHARACTER_BUILD_ZONES.heritage}
+              label="Edit class"
+            />
+          </QuickSection>
+        ) : null}
       </div>
     </div>
   );
 }
 
-/**
- * Session Section — Gold, Conditions, Companion, Experiences.
- * Compact dashboard for tracking session-level state.
- */
-export function QuickViewSessionSection({
+/** Session-adjacent play state — gold inline; companion read-only with edit link. */
+export function QuickViewSessionBlocks({
   state,
   handlers,
   isMobile,
@@ -178,35 +221,56 @@ export function QuickViewSessionSection({
   onToggle,
   hasCompanion,
 }: SectionProps & { hasCompanion: boolean }) {
+  const showGold = isQuickViewSectionEnabled(state.quickView, 'gold');
+  const showConditions = isQuickViewSectionEnabled(
+    state.quickView,
+    'conditions'
+  );
+  const showCompanion =
+    hasCompanion && isQuickViewSectionEnabled(state.quickView, 'companion');
+  const showExperiences = isQuickViewSectionEnabled(
+    state.quickView,
+    'experiences'
+  );
+  if (!showGold && !showConditions && !showCompanion && !showExperiences) {
+    return null;
+  }
+
   return (
     <div className="quick-section-group">
-      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-6">
-        <QuickSection
-          id="gold"
-          label="Gold"
-          icon="gold"
-          isOpen={isSectionOpen('gold')}
-          isMobile={isMobile}
-          onToggle={onToggle}
-        >
-          <QuickGoldInfo gold={state.gold} onChange={handlers.setGold} />
-        </QuickSection>
-        <QuickSection
-          id="conditions"
-          label="Conditions"
-          icon="conditions"
-          isOpen={isSectionOpen('conditions')}
-          isMobile={isMobile}
-          onToggle={onToggle}
-        >
-          <QuickConditionsInfo
-            conditions={state.conditions}
-            onChange={handlers.setConditions}
-          />
-        </QuickSection>
+      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
+        {showGold ? (
+          <QuickSection
+            id="gold"
+            label="Gold"
+            icon="gold"
+            isOpen={isSectionOpen('gold')}
+            isMobile={isMobile}
+            onToggle={onToggle}
+            className="quick-flow-block"
+          >
+            <QuickGoldInfo gold={state.gold} onChange={handlers.setGold} />
+          </QuickSection>
+        ) : null}
+        {showConditions ? (
+          <QuickSection
+            id="conditions"
+            label="Conditions"
+            icon="conditions"
+            isOpen={isSectionOpen('conditions')}
+            isMobile={isMobile}
+            onToggle={onToggle}
+            className="quick-flow-block"
+          >
+            <QuickConditionsInfo
+              conditions={state.conditions}
+              onChange={handlers.setConditions}
+            />
+          </QuickSection>
+        ) : null}
       </div>
 
-      {hasCompanion && (
+      {showCompanion ? (
         <QuickSection
           id="companion"
           label="Companion"
@@ -214,76 +278,125 @@ export function QuickViewSessionSection({
           isOpen={isSectionOpen('companion')}
           isMobile={isMobile}
           onToggle={onToggle}
+          className="quick-flow-block"
         >
           <QuickCompanionInfo
             companion={state.companion}
             onChange={handlers.setCompanion}
           />
+          <SectionEditLink
+            section="character"
+            zoneId={CHARACTER_BUILD_ZONES.companion}
+            label="Edit companion"
+          />
         </QuickSection>
-      )}
+      ) : null}
 
-      <QuickSection
-        id="experiences"
-        label="Experiences"
-        icon="experiences"
-        isOpen={isSectionOpen('experiences')}
-        isMobile={isMobile}
-        onToggle={onToggle}
-      >
-        <QuickExperiencesInfo experiences={state.experiences} />
-      </QuickSection>
+      {showExperiences ? (
+        <QuickSection
+          id="experiences"
+          label="Experiences"
+          icon="experiences"
+          isOpen={isSectionOpen('experiences')}
+          isMobile={isMobile}
+          onToggle={onToggle}
+          className="quick-flow-block"
+        >
+          <QuickExperiencesInfo experiences={state.experiences} />
+          <SectionEditLink
+            section="character"
+            zoneId={CHARACTER_BUILD_ZONES.progression}
+            label="Edit experiences"
+          />
+        </QuickSection>
+      ) : null}
     </div>
   );
 }
 
-/**
- * Gear Section — Equipment, Domain Loadout, Inventory.
- * All the items and gear your character carries.
- */
-export function QuickViewGearSection({
+/** Fight gear — worn equipment read-only; inventory edits in Gear. */
+export function QuickViewGearBlocks({
   state,
   handlers,
   isMobile,
   isSectionOpen,
   onToggle,
 }: SectionProps) {
+  const playLoadout = usePlayLoadoutHandlers(state, handlers);
+  const showEquipment = isQuickViewSectionEnabled(state.quickView, 'equipment');
+  const showLoadout = isQuickViewSectionEnabled(state.quickView, 'loadout');
+  const showInventory = isQuickViewSectionEnabled(state.quickView, 'inventory');
+  if (!showEquipment && !showLoadout && !showInventory) return null;
+
   return (
     <div className="quick-section-group">
-      <QuickSection
-        id="equipment"
-        label="Equipment"
-        icon="equipment"
-        isOpen={isSectionOpen('equipment')}
-        isMobile={isMobile}
-        onToggle={onToggle}
-      >
-        <QuickEquipmentInfo equipment={state.equipment} />
-      </QuickSection>
+      {showEquipment ? (
+        <QuickSection
+          id="equipment"
+          label="Worn equipment"
+          icon="equipment"
+          isOpen={isSectionOpen('equipment')}
+          isMobile={isMobile}
+          onToggle={onToggle}
+          className="quick-flow-block"
+        >
+          <QuickEquipmentInfo equipment={state.equipment} />
+          <SectionEditLink
+            section="gear"
+            zoneId={GEAR_ZONES.kit}
+            label="Edit equipment"
+          />
+        </QuickSection>
+      ) : null}
 
-      <QuickSection
-        id="loadout"
-        label="Domain Loadout"
-        icon="loadout"
-        isOpen={isSectionOpen('loadout')}
-        isMobile={isMobile}
-        onToggle={onToggle}
-      >
-        <QuickLoadoutInfo selection={state.loadout} />
-      </QuickSection>
+      {showLoadout ? (
+        <QuickSection
+          id="loadout"
+          label="Active loadout"
+          icon="loadout"
+          isOpen={isSectionOpen('loadout')}
+          isMobile={isMobile}
+          onToggle={onToggle}
+          className="quick-flow-block"
+        >
+          <QuickLoadoutInfo
+            selection={state.loadout}
+            activeOnly
+            cardUsage={state.cardUsage}
+            onCardUsageChange={playLoadout.handleCardUsageChange}
+            onSwapToVault={playLoadout.handleSwapToVault}
+            onSwapToActive={playLoadout.handleSwapToActive}
+            canSwapToActive={playLoadout.canSwapToActive}
+          />
+          <SectionEditLink
+            section="stats"
+            zoneId="stats-loadout"
+            label="Full loadout"
+          />
+        </QuickSection>
+      ) : null}
 
-      <QuickSection
-        id="inventory"
-        label="Inventory"
-        icon="inventory"
-        isOpen={isSectionOpen('inventory')}
-        isMobile={isMobile}
-        onToggle={onToggle}
-      >
-        <QuickInventoryInfo
-          inventory={state.inventory}
-          onChange={handlers.setInventory}
-        />
-      </QuickSection>
+      {showInventory ? (
+        <QuickSection
+          id="inventory"
+          label="Inventory"
+          icon="inventory"
+          isOpen={isSectionOpen('inventory')}
+          isMobile={isMobile}
+          onToggle={onToggle}
+          className="quick-flow-block"
+        >
+          <QuickInventoryInfo
+            inventory={state.inventory}
+            onChange={handlers.setInventory}
+          />
+          <SectionEditLink
+            section="gear"
+            zoneId={GEAR_ZONES.kit}
+            label="Full inventory"
+          />
+        </QuickSection>
+      ) : null}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
+  type BackgroundQAPair,
   type Connection,
   DEFAULT_IDENTITY_FORM_VALUES,
   type IdentityFormValues,
@@ -12,6 +13,8 @@ import {
 import { AppearanceSection } from './appearance-section';
 import { BackgroundSection } from './background-section';
 import { BasicIdentitySection } from './basic-identity-section';
+import { ClassBackgroundSection } from './class-background-section';
+import { ClassStartingItemSection } from './class-starting-item-section';
 import { ConnectionsList } from './connections-list';
 
 interface IdentityFormProps {
@@ -20,6 +23,7 @@ interface IdentityFormProps {
   onCancel?: () => void;
   hideButtons?: boolean;
   formRef?: React.MutableRefObject<{ submit: () => void } | null>;
+  classSelectionName?: string;
 }
 
 export function IdentityForm({
@@ -28,11 +32,15 @@ export function IdentityForm({
   onCancel,
   hideButtons = false,
   formRef,
+  classSelectionName,
 }: IdentityFormProps) {
   const mergedDefaults = { ...DEFAULT_IDENTITY_FORM_VALUES, ...defaultValues };
   const [connections, setConnections] = useState<Connection[]>(
     mergedDefaults.connections
   );
+  const [backgroundAnswers, setBackgroundAnswers] = useState<
+    BackgroundQAPair[]
+  >(mergedDefaults.backgroundAnswers ?? []);
 
   const form = useForm({
     defaultValues: mergedDefaults,
@@ -79,6 +87,28 @@ export function IdentityForm({
       <Separator />
 
       <BackgroundSection form={form} />
+
+      <Separator />
+
+      <ClassBackgroundSection
+        answers={backgroundAnswers}
+        onChange={answers => {
+          setBackgroundAnswers(answers);
+          form.setFieldValue('backgroundAnswers', answers);
+        }}
+      />
+
+      <Separator />
+
+      <form.Subscribe selector={state => state.values.classStartingItem}>
+        {classStartingItem => (
+          <ClassStartingItemSection
+            className={classSelectionName}
+            value={classStartingItem ?? ''}
+            onChange={value => form.setFieldValue('classStartingItem', value)}
+          />
+        )}
+      </form.Subscribe>
 
       <Separator />
 

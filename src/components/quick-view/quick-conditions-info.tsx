@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import type { ConditionsState } from '@/components/conditions';
 import { DEFAULT_CONDITION_STYLE } from '@/components/conditions/condition-defaults';
 import { CONDITION_ICON_MAP } from '@/components/conditions/custom-condition-dialog';
+import { CONDITION_SUGGESTIONS } from '@/components/identity-editor/trait-suggestions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,15 +31,29 @@ export function QuickConditionsInfo({
 }: QuickConditionsInfoProps) {
   const [newCondition, setNewCondition] = useState('');
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(true);
 
-  const handleAdd = useCallback(() => {
-    if (!newCondition.trim() || !onChange) return;
-    const trimmed = newCondition.trim();
-    if (conditions.items.includes(trimmed)) return;
-    onChange({ items: [...conditions.items, trimmed] });
-    setNewCondition('');
-    setPopoverOpen(false);
-  }, [newCondition, conditions, onChange]);
+  const filteredSuggestions = CONDITION_SUGGESTIONS.filter(
+    suggestion =>
+      suggestion.toLowerCase().includes(newCondition.toLowerCase()) &&
+      !conditions.items.some(
+        item => item.toLowerCase() === suggestion.toLowerCase()
+      )
+  );
+
+  const handleAdd = useCallback(
+    (name?: string) => {
+      if (!onChange) return;
+      const trimmed = (name ?? newCondition).trim();
+      if (!trimmed) return;
+      if (conditions.items.includes(trimmed)) return;
+      onChange({ items: [...conditions.items, trimmed] });
+      setNewCondition('');
+      setPopoverOpen(false);
+      setShowSuggestions(true);
+    },
+    [newCondition, conditions, onChange]
+  );
 
   const handleRemove = useCallback(
     (idx: number) => {
@@ -68,22 +83,56 @@ export function QuickConditionsInfo({
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-64 p-2" align="end">
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Condition..."
-                  value={newCondition}
-                  onChange={e => setNewCondition(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && handleAdd()}
-                  className="h-8 text-sm"
-                />
-                <Button
-                  size="sm"
-                  onClick={handleAdd}
-                  disabled={!newCondition.trim()}
-                  className="h-8"
-                >
-                  Add
-                </Button>
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Condition..."
+                    value={newCondition}
+                    onChange={e => {
+                      setNewCondition(e.target.value);
+                      setShowSuggestions(true);
+                    }}
+                    onFocus={() => setShowSuggestions(true)}
+                    onKeyDown={e => e.key === 'Enter' && handleAdd()}
+                    className="h-8 text-sm"
+                  />
+                  <Button
+                    size="sm"
+                    onClick={() => handleAdd()}
+                    disabled={!newCondition.trim()}
+                    className="h-8"
+                  >
+                    Add
+                  </Button>
+                </div>
+                {showSuggestions && filteredSuggestions.length > 0 && (
+                  <div className="max-h-40 overflow-auto rounded-md border">
+                    {filteredSuggestions.map(suggestion => {
+                      const style = DEFAULT_CONDITION_STYLE[suggestion];
+                      const iconName = style?.icon as
+                        | (typeof CONDITION_PRESET_ICONS)[number]
+                        | undefined;
+                      const SuggestionIcon =
+                        iconName && iconName in CONDITION_ICON_MAP
+                          ? CONDITION_ICON_MAP[iconName]
+                          : undefined;
+
+                      return (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          className="hover:bg-muted flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs"
+                          onClick={() => handleAdd(suggestion)}
+                        >
+                          {SuggestionIcon ? (
+                            <SuggestionIcon className="size-3 shrink-0" />
+                          ) : null}
+                          {suggestion}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </PopoverContent>
           </Popover>

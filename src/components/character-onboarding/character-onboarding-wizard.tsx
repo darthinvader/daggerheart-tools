@@ -12,7 +12,7 @@ import {
 interface CharacterOnboardingWizardProps {
   isOpen: boolean;
   onClose: () => void;
-  onSkipWizard: () => void;
+  onFinishLater: () => void;
   onFinish: () => void;
   state: DemoState;
   handlers: DemoHandlers;
@@ -22,7 +22,7 @@ interface CharacterOnboardingWizardProps {
 export function CharacterOnboardingWizard({
   isOpen,
   onClose,
-  onSkipWizard,
+  onFinishLater,
   onFinish,
   state,
   handlers,
@@ -36,10 +36,11 @@ export function CharacterOnboardingWizard({
     isLastStep,
     canProceed,
     steps,
-    allComplete,
+    requiredComplete,
     handleBack,
     handleNext,
     handleSkipStep,
+    handleFinish,
     goToStep,
     resetStepIndex,
   } = useWizardState({ state, handlers, onFinish, campaignId });
@@ -51,7 +52,6 @@ export function CharacterOnboardingWizard({
         if (!open) {
           resetStepIndex();
           onClose();
-          onSkipWizard();
         }
       }}
     >
@@ -78,16 +78,17 @@ export function CharacterOnboardingWizard({
           isComplete={completion[currentStep.id]}
         />
         <WizardFooter
+          currentStepId={currentStep.id}
           stepIndex={stepIndex}
           stepError={stepError}
           isLastStep={isLastStep}
           canProceed={canProceed}
-          allComplete={allComplete}
+          requiredComplete={requiredComplete}
           onBack={handleBack}
-          onSkipWizard={onSkipWizard}
+          onFinishLater={onFinishLater}
           onSkipStep={handleSkipStep}
           onNext={handleNext}
-          onFinish={onFinish}
+          onFinish={handleFinish}
         />
       </DialogContent>
     </Dialog>

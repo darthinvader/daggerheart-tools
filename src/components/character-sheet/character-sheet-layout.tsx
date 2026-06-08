@@ -1,40 +1,17 @@
 import { Check, Loader2, Unlink, Users } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 
 import { UndoRedoControls } from '@/components/battle-tracker/undo-redo-controls';
 import type { LevelUpResult } from '@/components/level-up';
-
-// Lazy-load all tabs — only the active tab is rendered so the rest don't need to be in the initial bundle
-const QuickViewTab = lazy(() =>
-  import('@/components/quick-view/quick-view-tab')
-    .then(m => ({ default: m.QuickViewTab }))
-    .catch(() => ({ default: () => <TabLoadError name="Quick View" /> }))
-);
-const OverviewTab = lazy(() =>
-  import('@/components/demo/tabs/overview-tab')
-    .then(m => ({ default: m.OverviewTab }))
-    .catch(() => ({ default: () => <TabLoadError name="Overview" /> }))
-);
-const IdentityTab = lazy(() =>
-  import('@/components/demo/tabs/identity-tab')
-    .then(m => ({ default: m.IdentityTab }))
-    .catch(() => ({ default: () => <TabLoadError name="Identity" /> }))
-);
-const CombatTab = lazy(() =>
-  import('@/components/demo/tabs/combat-tab')
-    .then(m => ({ default: m.CombatTab }))
-    .catch(() => ({ default: () => <TabLoadError name="Combat" /> }))
-);
-const ItemsTab = lazy(() =>
-  import('@/components/demo/tabs/items-tab')
-    .then(m => ({ default: m.ItemsTab }))
-    .catch(() => ({ default: () => <TabLoadError name="Items" /> }))
-);
-const SessionTab = lazy(() =>
-  import('@/components/demo/tabs/session-tab')
-    .then(m => ({ default: m.SessionTab }))
-    .catch(() => ({ default: () => <TabLoadError name="Session" /> }))
-);
+/** Tighter than hubPadding — content pane is already inset by the sidebar */
+const sheetContentPadding = 'px-4 py-5 lg:px-5 xl:px-6';
+import { useCompactSheet } from '@/hooks/use-compact-sheet';
+import {
+  type CharacterSectionId,
+  DEFAULT_DESKTOP_SECTION,
+  DEFAULT_MOBILE_SECTION,
+  normalizeCharacterSection,
+} from '@/lib/character-sheet/sections';
 
 // Lazy-load heavy modals — only opened on user action
 const LevelUpModal = lazy(() =>
@@ -57,30 +34,30 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
-import { Backpack, BarChart3, Dice5, Swords, User, Zap } from '@/lib/icons';
-import type { Campaign, ShopSettings } from '@/lib/schemas/campaign';
+import type { Campaign } from '@/lib/schemas/campaign';
+import {
+  DEFAULT_SHOP_SETTINGS,
+  type ShopSettings,
+} from '@/lib/schemas/campaign';
+import {
+  normalizeQuickViewPreferences,
+  type QuickViewPreferences,
+} from '@/lib/schemas/quick-view';
 import type { UndoActions } from '@/lib/undo';
 import { cn } from '@/lib/utils';
+import { CharacterSectionNavProvider } from './character-section-nav-context';
+import { CharacterSectionRenderer } from './character-section-renderer';
 import { CharacterSettingsDialog } from './character-settings-dialog';
+import { CharacterSheetContentProvider } from './character-sheet-content-context';
+import { CharacterSheetSidebar } from './character-sheet-sidebar';
+import { EditAllHub, EditAllHubTrigger } from './edit-all-hub';
 import { EnhancedCharacterHeader } from './enhanced-header';
 import { MobileBottomNav } from './mobile-bottom-nav';
-import { ResponsiveTabsList } from './responsive-tabs';
 import type { CharacterSheetHandlers, CharacterSheetState } from './types.ts';
 import { UndoRedoFab } from './undo-redo-fab';
 import { useHasCompanionFeature } from './use-character-sheet-api';
-
-/** Fallback UI shown when a tab chunk fails to load */
-function TabLoadError({ name }: { name: string }) {
-  return (
-    <div className="p-8 text-center text-red-500">
-      <p className="font-medium">Failed to load {name} tab</p>
-      <p className="text-sm">Please refresh the page and try again.</p>
-    </div>
-  );
-}
+import { useScrollToSectionZone } from './use-scroll-to-section-zone';
 
 /** Fallback UI shown when a modal chunk fails to load */
 function ModalLoadError({ name }: { name: string }) {
@@ -92,24 +69,6 @@ function ModalLoadError({ name }: { name: string }) {
   );
 }
 
-const PRIMARY_TABS = [
-  { value: 'quick', label: 'Quick', icon: <Zap className="size-4" /> },
-  {
-    value: 'overview',
-    label: 'Overview',
-    icon: <BarChart3 className="size-4" />,
-  },
-];
-
-const SECONDARY_TABS = [
-  { value: 'identity', label: 'Identity', icon: <User className="size-4" /> },
-  { value: 'combat', label: 'Combat', icon: <Swords className="size-4" /> },
-  { value: 'items', label: 'Items', icon: <Backpack className="size-4" /> },
-  { value: 'session', label: 'Session', icon: <Dice5 className="size-4" /> },
-];
-
-const ALL_TABS = [...PRIMARY_TABS, ...SECONDARY_TABS];
-
 interface CampaignSummary {
   id: string;
   name: string;
@@ -119,6 +78,7 @@ interface CampaignSummary {
 
 interface CharacterSheetLayoutProps {
   activeTab: string;
+  activeZone?: string;
   handlers: CharacterSheetHandlers;
   isHydrated: boolean;
   isLevelUpOpen: boolean;
@@ -126,10 +86,11 @@ interface CharacterSheetLayoutProps {
   isSaving: boolean;
   lastSaved: Date | null;
   onDismissOnboarding: () => void;
+  onFinishOnboarding: () => void;
+  onLevelUp: () => void;
   onLevelUpClose: () => void;
-  onTabChange: (tab: string) => void;
+  onTabChange: (tab: string, zone?: string) => void;
   readOnly: boolean;
-  setIsNewCharacter: (value: boolean) => void;
   state: CharacterSheetState;
   handleLevelUpConfirm: (result: LevelUpResult) => void;
   currentTraitsForModal: { name: string; marked: boolean }[];
@@ -159,6 +120,7 @@ interface CharacterSheetLayoutProps {
 
 export function CharacterSheetLayout({
   activeTab,
+  activeZone,
   handlers,
   isHydrated,
   isLevelUpOpen,
@@ -166,10 +128,11 @@ export function CharacterSheetLayout({
   isSaving,
   lastSaved,
   onDismissOnboarding,
+  onFinishOnboarding,
+  onLevelUp,
   onLevelUpClose,
   onTabChange,
   readOnly,
-  setIsNewCharacter,
   state,
   handleLevelUpConfirm,
   currentTraitsForModal,
@@ -192,12 +155,86 @@ export function CharacterSheetLayout({
   selectedCampaignId,
   onSelectCampaign,
 }: CharacterSheetLayoutProps) {
+  const [editAllOpen, setEditAllOpen] = useState(false);
+  const isCompactSheet = useCompactSheet();
+  const activeSection = normalizeCharacterSection(activeTab);
   const tier = getTierNumber(state.progression.currentLevel);
+
+  useScrollToSectionZone(activeSection, activeZone);
+
+  useEffect(() => {
+    if (!isCompactSheet && activeSection === 'quick') {
+      onTabChange(DEFAULT_DESKTOP_SECTION);
+    }
+  }, [isCompactSheet, activeSection, onTabChange]);
+
+  useEffect(() => {
+    if (!isCompactSheet) return;
+    const urlHasTab = new URLSearchParams(window.location.search).has('tab');
+    if (!urlHasTab && activeSection === DEFAULT_DESKTOP_SECTION) {
+      onTabChange(DEFAULT_MOBILE_SECTION);
+    }
+  }, [isCompactSheet, activeSection, onTabChange]);
+
+  const handleSectionChange = useCallback(
+    (section: CharacterSectionId, zone?: string) => {
+      if (!isCompactSheet && section === 'quick') {
+        onTabChange(DEFAULT_DESKTOP_SECTION, zone);
+        return;
+      }
+      onTabChange(section, zone);
+    },
+    [isCompactSheet, onTabChange]
+  );
+
+  const handleEditAllNavigate = useCallback(
+    (section: CharacterSectionId, zone: string) => {
+      handleSectionChange(section, zone);
+    },
+    [handleSectionChange]
+  );
+
+  const heritageLine = [
+    state.classSelection?.className,
+    state.ancestry?.mode === 'standard'
+      ? state.ancestry.ancestry?.name
+      : state.ancestry?.mode === 'mixed'
+        ? state.ancestry.mixedAncestry?.name
+        : undefined,
+    state.community?.mode === 'standard'
+      ? state.community.community?.name
+      : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const isNativeDruid =
     (state.classSelection?.className ?? '').toLowerCase() === 'druid';
 
   const hasCompanionFeature = useHasCompanionFeature(state);
+
+  const handleQuickViewChange = useCallback(
+    (next: QuickViewPreferences) => {
+      const prefs = normalizeQuickViewPreferences(next);
+      handlers.setQuickView(next);
+      if (
+        prefs.sheetSections.criticalThreshold !==
+        state.thresholds.enableCritical
+      ) {
+        handlers.setThresholds({
+          ...state.thresholds,
+          enableCritical: prefs.sheetSections.criticalThreshold,
+        });
+      }
+      if (prefs.sheetSections.weightTracking !== state.inventory.trackWeight) {
+        handlers.setInventory({
+          ...state.inventory,
+          trackWeight: prefs.sheetSections.weightTracking,
+        });
+      }
+    },
+    [handlers, state.inventory, state.thresholds]
+  );
 
   const settingsSection = !readOnly ? (
     <CharacterSettingsDialog
@@ -205,11 +242,26 @@ export function CharacterSheetLayout({
       companionEnabled={state.companionEnabled}
       onBeastformEnabledChange={handlers.setBeastformEnabled}
       onCompanionEnabledChange={handlers.setCompanionEnabled}
+      quickView={state.quickView}
+      onQuickViewChange={handleQuickViewChange}
       isNativeDruid={isNativeDruid}
       hasNativeCompanion={hasCompanionFeature}
       readOnly={readOnly}
+      onOpenEditAll={() => setEditAllOpen(true)}
     />
   ) : undefined;
+
+  const editAllHub = !readOnly ? (
+    <EditAllHub
+      open={editAllOpen}
+      onOpenChange={setEditAllOpen}
+      quickView={state.quickView}
+      onQuickViewChange={handleQuickViewChange}
+      onNavigate={handleEditAllNavigate}
+      onLevelUp={onLevelUp}
+      readOnly={readOnly}
+    />
+  ) : null;
 
   const undoControls =
     !readOnly && undoActions ? (
@@ -225,79 +277,116 @@ export function CharacterSheetLayout({
       />
     ) : undefined;
 
-  const shopSettings = campaign?.shopEnabled
-    ? campaign.shopSettings
+  const shopSettings: ShopSettings | undefined = campaign?.shopEnabled
+    ? (campaign.shopSettings ?? DEFAULT_SHOP_SETTINGS)
     : undefined;
 
   return (
     <div
       className={cn(
-        'has-bottom-nav container mx-auto px-3 py-3 sm:px-4 sm:py-6',
+        'has-bottom-nav flex min-h-0 w-full flex-1 flex-col',
+        'lg:h-full lg:overflow-hidden',
         `tier-accent-${tier}`
       )}
     >
-      <div className="space-y-4 sm:space-y-6">
-        <CharacterOnboardingSection
-          isOpen={isOnboardingOpen}
-          readOnly={readOnly}
-          onDismiss={onDismissOnboarding}
-          setIsNewCharacter={setIsNewCharacter}
-          state={state}
-          handlers={handlers}
-          campaignId={campaignId}
+      <CharacterOnboardingSection
+        isOpen={isOnboardingOpen}
+        readOnly={readOnly}
+        onDismiss={onDismissOnboarding}
+        onFinish={onFinishOnboarding}
+        onFinishLater={onDismissOnboarding}
+        state={state}
+        handlers={handlers}
+        campaignId={campaignId}
+      />
+      <EnhancedCharacterHeader
+        characterName={state.identity.name || 'New Character'}
+        characterTitle={state.identity.calling}
+        heritageLine={heritageLine}
+        level={state.progression.currentLevel}
+        tier={tier}
+        readOnly={readOnly}
+        isSaving={isSaving}
+        lastSaved={lastSaved}
+        onLevelUp={onLevelUp}
+        editSection={
+          !readOnly ? (
+            <EditAllHubTrigger onClick={() => setEditAllOpen(true)} />
+          ) : undefined
+        }
+        campaignSection={
+          <CharacterCampaignSection
+            campaigns={campaignSummary}
+            inviteCode={inviteCode}
+            onInviteCodeChange={onInviteCodeChange}
+            onJoinCampaign={onJoinCampaign}
+            canJoinCampaign={canJoinCampaign}
+            isJoiningCampaign={isJoiningCampaign}
+            joinCampaignError={joinCampaignError}
+            joinCampaignSuccess={joinCampaignSuccess}
+            readOnly={readOnly}
+            onUnlinkCampaign={onUnlinkCampaign}
+            isUnlinkingCampaign={isUnlinkingCampaign}
+            selectedCampaignId={selectedCampaignId}
+            onSelectCampaign={onSelectCampaign}
+          />
+        }
+        settingsSection={settingsSection}
+        undoControls={undoControls}
+      />
+
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <CharacterSheetSidebar
+          activeSection={activeSection}
+          onSectionChange={handleSectionChange}
         />
-        <EnhancedCharacterHeader
-          characterName={state.identity.name || 'New Character'}
-          characterTitle={state.identity.calling}
-          level={state.progression.currentLevel}
-          tier={tier}
-          readOnly={readOnly}
-          isSaving={isSaving}
-          lastSaved={lastSaved}
-          campaignSection={
-            <CharacterCampaignSection
-              campaigns={campaignSummary}
-              inviteCode={inviteCode}
-              onInviteCodeChange={onInviteCodeChange}
-              onJoinCampaign={onJoinCampaign}
-              canJoinCampaign={canJoinCampaign}
-              isJoiningCampaign={isJoiningCampaign}
-              joinCampaignError={joinCampaignError}
-              joinCampaignSuccess={joinCampaignSuccess}
-              readOnly={readOnly}
-              onUnlinkCampaign={onUnlinkCampaign}
-              isUnlinkingCampaign={isUnlinkingCampaign}
-              selectedCampaignId={selectedCampaignId}
-              onSelectCampaign={onSelectCampaign}
-            />
-          }
-          settingsSection={settingsSection}
-          undoControls={undoControls}
-        />
-        <CharacterSheetTabs
-          activeTab={activeTab}
-          handlers={handlers}
-          isHydrated={isHydrated}
-          onTabChange={onTabChange}
-          readOnly={readOnly}
-          state={state}
-          pushUndo={pushUndo}
-          shopSettings={shopSettings}
-          campaignName={campaign?.name}
-        />
-        <LevelUpSection
-          readOnly={readOnly}
-          isOpen={isLevelUpOpen}
-          onClose={onLevelUpClose}
-          onConfirm={handleLevelUpConfirm}
-          state={state}
-          currentTraits={currentTraitsForModal}
-          currentExperiences={currentExperiencesForModal}
-          ownedCardNames={ownedCardNames}
-        />
+        <main
+          className={cn(
+            'character-sheet-content min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain',
+            'bg-background lg:bg-muted/10',
+            isCompactSheet ? 'px-0 py-0' : sheetContentPadding
+          )}
+        >
+          <CharacterSheetContentProvider>
+            <CharacterSectionNavProvider
+              activeSection={activeSection}
+              onTabChange={onTabChange}
+            >
+              <div
+                key={activeSection}
+                className={cn(
+                  'sheet-section-enter',
+                  readOnly &&
+                    'relative opacity-80 [&_[role=slider]]:pointer-events-none [&_button]:pointer-events-none [&_input]:pointer-events-none [&_select]:pointer-events-none [&_textarea]:pointer-events-none'
+                )}
+              >
+                <CharacterSectionRenderer
+                  section={activeSection}
+                  state={state}
+                  handlers={handlers}
+                  isHydrated={isHydrated}
+                  pushUndo={pushUndo}
+                  shopSettings={shopSettings}
+                  campaignName={campaign?.name}
+                  campaignId={campaignId}
+                />
+              </div>
+            </CharacterSectionNavProvider>
+          </CharacterSheetContentProvider>
+        </main>
       </div>
 
-      {/* Mobile undo/redo FAB — positioned above bottom nav */}
+      <LevelUpSection
+        readOnly={readOnly}
+        isOpen={isLevelUpOpen}
+        onClose={onLevelUpClose}
+        onConfirm={handleLevelUpConfirm}
+        state={state}
+        currentTraits={currentTraitsForModal}
+        currentExperiences={currentExperiencesForModal}
+        ownedCardNames={ownedCardNames}
+      />
+
       {!readOnly && undoActions && (
         <UndoRedoFab
           canUndo={undoActions.canUndo}
@@ -307,12 +396,11 @@ export function CharacterSheetLayout({
         />
       )}
 
-      {/* Mobile bottom navigation */}
       <MobileBottomNav
-        tabs={ALL_TABS}
-        activeTab={activeTab}
-        onTabChange={onTabChange}
+        activeSection={activeSection}
+        onSectionChange={handleSectionChange}
       />
+      {editAllHub}
     </div>
   );
 }
@@ -328,7 +416,8 @@ function CharacterOnboardingSection({
   isOpen,
   readOnly,
   onDismiss,
-  setIsNewCharacter,
+  onFinish,
+  onFinishLater,
   state,
   handlers,
   campaignId,
@@ -336,18 +425,13 @@ function CharacterOnboardingSection({
   isOpen: boolean;
   readOnly: boolean;
   onDismiss: () => void;
-  setIsNewCharacter: (value: boolean) => void;
+  onFinish: () => void;
+  onFinishLater: () => void;
   state: CharacterSheetState;
   handlers: CharacterSheetHandlers;
   campaignId?: string;
 }) {
   if (readOnly) return null;
-
-  const handleSkip = () => {
-    onDismiss();
-    setIsNewCharacter(false);
-  };
-
   if (!isOpen) return null;
 
   return (
@@ -355,8 +439,8 @@ function CharacterOnboardingSection({
       <CharacterOnboardingWizard
         isOpen={isOpen}
         onClose={onDismiss}
-        onSkipWizard={handleSkip}
-        onFinish={handleSkip}
+        onFinishLater={onFinishLater}
+        onFinish={onFinish}
         state={state}
         handlers={handlers}
         campaignId={campaignId}
@@ -615,117 +699,6 @@ function CharacterCampaignSection({
   );
 }
 
-function CharacterSheetTabs({
-  activeTab,
-  handlers,
-  isHydrated,
-  onTabChange,
-  readOnly,
-  state,
-  pushUndo,
-  shopSettings,
-  campaignName,
-}: {
-  activeTab: string;
-  handlers: CharacterSheetHandlers;
-  isHydrated: boolean;
-  onTabChange: (tab: string) => void;
-  readOnly: boolean;
-  state: CharacterSheetState;
-  pushUndo?: (label: string) => void;
-  shopSettings?: ShopSettings;
-  campaignName?: string;
-}) {
-  return (
-    <Tabs value={activeTab} onValueChange={onTabChange} className="w-full">
-      <ResponsiveTabsList
-        primaryTabs={PRIMARY_TABS}
-        secondaryTabs={SECONDARY_TABS}
-        value={activeTab}
-        onValueChange={onTabChange}
-      />
-
-      <div
-        className={cn(
-          readOnly &&
-            'relative opacity-80 [&_[role=slider]]:pointer-events-none [&_button]:pointer-events-none [&_input]:pointer-events-none [&_select]:pointer-events-none [&_textarea]:pointer-events-none'
-        )}
-      >
-        <TabsContent value="quick" className="animate-fade-up">
-          {activeTab === 'quick' && (
-            <Suspense fallback={<TabSkeleton />}>
-              <QuickViewTab state={state} handlers={handlers} />
-            </Suspense>
-          )}
-        </TabsContent>
-        <TabsContent value="overview" className="animate-fade-up">
-          {activeTab === 'overview' && (
-            <Suspense fallback={<TabSkeleton />}>
-              <OverviewTab
-                state={state}
-                handlers={handlers}
-                isHydrated={isHydrated}
-                pushUndo={pushUndo}
-                shopSettings={shopSettings}
-                campaignName={campaignName}
-              />
-            </Suspense>
-          )}
-        </TabsContent>
-        <TabsContent value="identity" className="animate-fade-up">
-          {activeTab === 'identity' && (
-            <Suspense fallback={<TabSkeleton />}>
-              <IdentityTab
-                state={state}
-                handlers={handlers}
-                isHydrated={isHydrated}
-              />
-            </Suspense>
-          )}
-        </TabsContent>
-        <TabsContent value="combat" className="animate-fade-up">
-          {activeTab === 'combat' && (
-            <Suspense fallback={<TabSkeleton />}>
-              <CombatTab
-                state={state}
-                handlers={handlers}
-                isHydrated={isHydrated}
-              />
-            </Suspense>
-          )}
-        </TabsContent>
-        <TabsContent value="items" className="animate-fade-up">
-          {activeTab === 'items' && (
-            <Suspense fallback={<TabSkeleton />}>
-              <ItemsTab
-                state={state}
-                handlers={handlers}
-                isHydrated={isHydrated}
-                pushUndo={pushUndo}
-                shopSettings={shopSettings}
-                campaignName={campaignName}
-              />
-            </Suspense>
-          )}
-        </TabsContent>
-        <TabsContent value="session" className="animate-fade-up">
-          {activeTab === 'session' && (
-            <Suspense fallback={<TabSkeleton />}>
-              <SessionTab
-                state={state}
-                handlers={handlers}
-                isHydrated={isHydrated}
-                activeEffects={state.activeEffects ?? []}
-                onActiveEffectsChange={handlers.setActiveEffects}
-              />
-            </Suspense>
-          )}
-        </TabsContent>
-      </div>
-    </Tabs>
-  );
-}
-
 function LevelUpSection({
   readOnly,
   isOpen,
@@ -767,18 +740,5 @@ function LevelUpSection({
         companionExperiences={state.companion?.experiences ?? []}
       />
     </Suspense>
-  );
-}
-
-function TabSkeleton() {
-  return (
-    <div className="space-y-4 py-4">
-      <Skeleton className="h-8 w-48" />
-      <div className="grid gap-4 md:grid-cols-2">
-        <Skeleton className="h-40 w-full" />
-        <Skeleton className="h-40 w-full" />
-      </div>
-      <Skeleton className="h-32 w-full" />
-    </div>
   );
 }

@@ -19,6 +19,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  type SheetDisplayModeProps,
+  showsHeaderEditButton,
+  showsInlineEditButton,
+} from '@/lib/character-sheet/section-mode';
 import { applyStressWithOverflow } from '@/lib/mechanics';
 import { cn } from '@/lib/utils';
 
@@ -72,11 +77,15 @@ export interface ThresholdsConfig {
   enableCritical?: boolean;
 }
 
-interface ResourcesDisplayProps {
+interface ResourcesDisplayProps extends SheetDisplayModeProps {
   resources: ResourcesState;
   onChange?: (resources: ResourcesState) => void;
   className?: string;
   readOnly?: boolean;
+  /** Denser resource cards */
+  compact?: boolean;
+  /** Hide card header when parent section supplies the title */
+  hideHeader?: boolean;
   autoContext?: AutoCalculateContext;
   deathState?: DeathMoveState;
   onTriggerDeathMove?: () => void;
@@ -84,6 +93,8 @@ interface ResourcesDisplayProps {
   onRevive?: () => void;
   thresholds?: ThresholdsConfig;
   onApplyDamage?: (result: DamageResult) => void;
+  /** Hide read-only display — inline maintenance edit + modal only */
+  maintenanceOnly?: boolean;
 }
 
 interface DamageCalculatorModalProps {
@@ -197,6 +208,10 @@ export function ResourcesDisplay({
   onChange,
   className,
   readOnly = false,
+  playMode = false,
+  buildMode = false,
+  compact = false,
+  hideHeader = false,
   autoContext,
   deathState,
   onTriggerDeathMove,
@@ -204,6 +219,7 @@ export function ResourcesDisplay({
   onRevive,
   thresholds,
   onApplyDamage,
+  maintenanceOnly = false,
 }: ResourcesDisplayProps) {
   const {
     isEditing,
@@ -256,6 +272,15 @@ export function ResourcesDisplay({
       deathState.isUnconscious ||
       resources.hp.current <= 0);
 
+  const editCtx = {
+    playMode,
+    buildMode,
+    readOnly,
+    hideHeader,
+    compact,
+    canChange: Boolean(onChange),
+  };
+
   return (
     <>
       <EditableSection
@@ -263,7 +288,10 @@ export function ResourcesDisplay({
         icon={Activity}
         isEditing={isEditing}
         onEditToggle={isEditing ? handleEditToggle : handleOpen}
-        showEditButton={!readOnly}
+        showEditButton={showsHeaderEditButton(editCtx)}
+        showInlineEdit={showsInlineEditButton(editCtx)}
+        hideHeader={hideHeader || maintenanceOnly}
+        editButtonLabel="Max values"
         modalSize="lg"
         className={cn(className)}
         editTitle="Manage Resources"
@@ -278,40 +306,44 @@ export function ResourcesDisplay({
           />
         }
       >
-        <div className="space-y-4">
-          <ResourcesDetailedDisplay
-            resources={resources}
-            onChange={handleQuickChange}
-            readOnly={readOnly}
-          />
-          {!readOnly && healthState && onApplyDamage && (
-            <Button
-              variant="destructive"
-              className="w-full"
-              onClick={() => setIsDamageModalOpen(true)}
-            >
-              <Swords className="mr-2 size-4" />
-              Take Damage
-            </Button>
-          )}
-          {showDeathIndicator && (
-            <DeathStatusIndicator
-              state={deathState}
-              onTriggerDeathMove={onTriggerDeathMove}
-              onWakeUp={onWakeUp}
-              onRevive={onRevive}
+        {maintenanceOnly ? null : (
+          <div className={cn('space-y-4', compact && 'space-y-2')}>
+            <ResourcesDetailedDisplay
+              resources={resources}
+              onChange={handleQuickChange}
+              readOnly={readOnly}
             />
-          )}
-        </div>
+            {!readOnly && healthState && onApplyDamage && (
+              <Button
+                variant="destructive"
+                className={cn('w-full', compact && 'h-8 text-xs')}
+                onClick={() => setIsDamageModalOpen(true)}
+              >
+                <Swords className="mr-2 size-4" />
+                Take Damage
+              </Button>
+            )}
+            {showDeathIndicator && (
+              <DeathStatusIndicator
+                state={deathState}
+                onTriggerDeathMove={onTriggerDeathMove}
+                onWakeUp={onWakeUp}
+                onRevive={onRevive}
+              />
+            )}
+          </div>
+        )}
       </EditableSection>
 
-      <DamageCalculatorModal
-        isOpen={isDamageModalOpen}
-        onOpenChange={setIsDamageModalOpen}
-        armorState={armorState}
-        healthState={healthState}
-        onApplyDamage={handleDamageApply}
-      />
+      {!maintenanceOnly && isDamageModalOpen ? (
+        <DamageCalculatorModal
+          isOpen={isDamageModalOpen}
+          onOpenChange={setIsDamageModalOpen}
+          armorState={armorState}
+          healthState={healthState}
+          onApplyDamage={handleDamageApply}
+        />
+      ) : null}
     </>
   );
 }

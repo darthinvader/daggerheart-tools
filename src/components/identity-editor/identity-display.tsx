@@ -2,9 +2,18 @@ import { User } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 
 import { EditableSection } from '@/components/shared/editable-section';
+import { IdentityFieldGuard } from '@/components/shared/sheet-section-guard';
+import {
+  type SheetDisplayModeProps,
+  showsHeaderEditButton,
+  showsInlineEditButton,
+} from '@/lib/character-sheet/section-mode';
 import type { IdentityFormValues } from '@/lib/schemas/character-state';
+import type { QuickViewPreferences } from '@/lib/schemas/quick-view';
 import { cn } from '@/lib/utils';
 
+import { ClassBackgroundSection } from './class-background-section';
+import { ClassStartingItemSection } from './class-starting-item-section';
 import { IdentityEditor } from './identity-editor';
 import {
   AppearanceSection,
@@ -14,11 +23,15 @@ import {
   IdentityHeader,
 } from './identity-sections';
 
-interface IdentityDisplayProps {
+interface IdentityDisplayProps extends SheetDisplayModeProps {
   identity: IdentityFormValues;
   onChange?: (identity: IdentityFormValues) => void;
   className?: string;
+  classSelectionName?: string;
+  quickView?: QuickViewPreferences;
   readOnly?: boolean;
+  /** Hide card header when parent section supplies the title */
+  hideHeader?: boolean;
 }
 
 function EmptyIdentity() {
@@ -33,21 +46,37 @@ function EmptyIdentity() {
   );
 }
 
-function IdentityContent({ identity }: { identity: IdentityFormValues }) {
+function IdentityContent({
+  identity,
+  classSelectionName,
+  quickView,
+  readOnly,
+  onChange,
+}: {
+  identity: IdentityFormValues;
+  classSelectionName?: string;
+  quickView?: QuickViewPreferences;
+  readOnly?: boolean;
+  onChange?: (identity: IdentityFormValues) => void;
+}) {
   const hasName = identity.name?.trim();
   const hasDescription = identity.description?.trim();
   const hasBackground = identity.background?.trim();
+  const hasBackgroundAnswers = (identity.backgroundAnswers?.length ?? 0) > 0;
   const hasAppearance = Object.values(identity.descriptionDetails || {}).some(
     v => v?.trim()
   );
   const hasConnections = identity.connections?.length > 0;
+  const hasClassItem = Boolean(identity.classStartingItem?.trim());
 
   const isEmpty =
     !hasName &&
     !hasDescription &&
     !hasBackground &&
+    !hasBackgroundAnswers &&
     !hasAppearance &&
-    !hasConnections;
+    !hasConnections &&
+    !hasClassItem;
 
   if (isEmpty) {
     return <EmptyIdentity />;
@@ -55,11 +84,42 @@ function IdentityContent({ identity }: { identity: IdentityFormValues }) {
 
   return (
     <div className="space-y-4">
-      <IdentityHeader identity={identity} />
-      <DescriptionSection description={identity.description} />
-      <AppearanceSection details={identity.descriptionDetails} />
-      <BackgroundSection background={identity.background} />
-      <ConnectionsSection connections={identity.connections} />
+      <IdentityHeader identity={identity} quickView={quickView} />
+      <IdentityFieldGuard field="description" preferences={quickView}>
+        <DescriptionSection description={identity.description} />
+      </IdentityFieldGuard>
+      <IdentityFieldGuard field="appearance" preferences={quickView}>
+        <AppearanceSection details={identity.descriptionDetails} />
+      </IdentityFieldGuard>
+      <IdentityFieldGuard field="background" preferences={quickView}>
+        <BackgroundSection background={identity.background} />
+      </IdentityFieldGuard>
+      <IdentityFieldGuard field="backgroundQuestions" preferences={quickView}>
+        <ClassBackgroundSection
+          answers={identity.backgroundAnswers ?? []}
+          readOnly={readOnly}
+          onChange={
+            onChange
+              ? answers => onChange({ ...identity, backgroundAnswers: answers })
+              : undefined
+          }
+        />
+      </IdentityFieldGuard>
+      <IdentityFieldGuard field="classStartingItem" preferences={quickView}>
+        <ClassStartingItemSection
+          className={classSelectionName}
+          value={identity.classStartingItem ?? ''}
+          readOnly={readOnly}
+          onChange={
+            onChange
+              ? value => onChange({ ...identity, classStartingItem: value })
+              : undefined
+          }
+        />
+      </IdentityFieldGuard>
+      <IdentityFieldGuard field="connections" preferences={quickView}>
+        <ConnectionsSection connections={identity.connections} />
+      </IdentityFieldGuard>
     </div>
   );
 }
@@ -68,7 +128,12 @@ export function IdentityDisplay({
   identity,
   onChange,
   className,
+  classSelectionName,
+  quickView,
   readOnly = false,
+  playMode = false,
+  buildMode = false,
+  hideHeader = false,
 }: IdentityDisplayProps) {
   const [isEditing, setIsEditing] = useState(false);
   const formRef = useRef<{ submit: () => void } | null>(null);
@@ -88,6 +153,14 @@ export function IdentityDisplay({
     formRef.current?.submit();
   }, []);
 
+  const editCtx = {
+    playMode,
+    buildMode,
+    readOnly,
+    hideHeader,
+    canChange: Boolean(onChange),
+  };
+
   return (
     <EditableSection
       title="Identity"
@@ -95,7 +168,10 @@ export function IdentityDisplay({
       isEditing={isEditing}
       onEditToggle={handleEditToggle}
       onSave={handleSave}
-      showEditButton={!readOnly}
+      showEditButton={showsHeaderEditButton(editCtx)}
+      showInlineEdit={showsInlineEditButton(editCtx)}
+      editButtonLabel="Edit identity"
+      hideHeader={hideHeader}
       modalSize="xl"
       className={cn(className)}
       editTitle="Edit Identity"
@@ -106,10 +182,17 @@ export function IdentityDisplay({
           onSubmit={handleSubmit}
           hideButtons
           formRef={formRef}
+          classSelectionName={classSelectionName}
         />
       }
     >
-      <IdentityContent identity={identity} />
+      <IdentityContent
+        identity={identity}
+        classSelectionName={classSelectionName}
+        quickView={quickView}
+        readOnly={readOnly}
+        onChange={onChange}
+      />
     </EditableSection>
   );
 }

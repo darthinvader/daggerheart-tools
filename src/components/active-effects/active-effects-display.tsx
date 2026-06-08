@@ -1,13 +1,15 @@
 import { Clock, Hourglass, Sparkles, Trash2, X } from 'lucide-react';
 
+import {
+  useSheetContentVariant,
+  useSheetShellClasses,
+} from '@/components/character-sheet/character-sheet-content-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import {
   Tooltip,
@@ -16,11 +18,15 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { ActiveEffect, EffectDurationType } from '@/lib/schemas/equipment';
+import { cn } from '@/lib/utils';
 
 interface ActiveEffectsDisplayProps {
   effects: ActiveEffect[];
   onChange: (effects: ActiveEffect[]) => void;
   onClearAll?: () => void;
+  /** Show an empty panel instead of hiding when there are no effects */
+  showWhenEmpty?: boolean;
+  className?: string;
 }
 
 function getDurationLabel(durationType: EffectDurationType): string {
@@ -67,6 +73,7 @@ function ActiveEffectCard({
   onRemove: () => void;
   onMarkUsed?: () => void;
 }) {
+  const variant = useSheetContentVariant();
   const durationLabel = getDurationLabel(effect.durationType);
   const badgeVariant = getDurationBadgeVariant(effect.durationType);
   const isNextRoll = effect.durationType === 'next_roll';
@@ -74,9 +81,18 @@ function ActiveEffectCard({
 
   return (
     <div
-      className={`relative rounded-lg border p-3 transition-opacity ${
-        isUsed ? 'border-muted bg-muted/30 opacity-60' : 'bg-card'
-      }`}
+      className={cn(
+        'relative transition-opacity',
+        variant === 'flat'
+          ? cn(
+              'border-border/40 border-b py-3 last:border-b-0',
+              isUsed && 'opacity-60'
+            )
+          : cn(
+              'rounded-lg border p-3',
+              isUsed ? 'border-muted bg-muted/30 opacity-60' : 'bg-card'
+            )
+      )}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 space-y-1">
@@ -157,11 +173,60 @@ function ActiveEffectCard({
   );
 }
 
+function ActiveEffectsHeader({
+  onClearAll,
+  hasEffects,
+  titleClassName,
+  descriptionClassName,
+}: {
+  onClearAll?: () => void;
+  hasEffects: boolean;
+  titleClassName?: string;
+  descriptionClassName?: string;
+}) {
+  return (
+    <div className="flex items-center justify-between">
+      <div>
+        <p
+          className={cn(
+            'flex items-center gap-2 text-sm font-semibold',
+            titleClassName
+          )}
+        >
+          <Sparkles className="size-5 text-amber-500" />
+          Active Effects
+        </p>
+        <p
+          className={cn('text-muted-foreground text-xs', descriptionClassName)}
+        >
+          Temporary bonuses from potions and consumables
+        </p>
+      </div>
+      {onClearAll && hasEffects && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onClearAll}
+          className="text-muted-foreground"
+        >
+          <Trash2 className="mr-1 size-4" />
+          Clear All
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function ActiveEffectsDisplay({
   effects,
   onChange,
   onClearAll,
+  showWhenEmpty = false,
+  className,
 }: ActiveEffectsDisplayProps) {
+  const variant = useSheetContentVariant();
+  const shell = useSheetShellClasses(className);
+
   const handleRemove = (effectId: string) => {
     onChange(effects.filter(e => e.id !== effectId));
   };
@@ -172,50 +237,54 @@ export function ActiveEffectsDisplay({
     );
   };
 
-  if (effects.length === 0) {
+  if (effects.length === 0 && !showWhenEmpty) {
     return null;
   }
 
-  return (
-    <Card>
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Sparkles className="h-5 w-5 text-amber-500" />
-              Active Effects
-            </CardTitle>
-            <CardDescription>
-              Temporary bonuses from potions and consumables
-            </CardDescription>
-          </div>
-          {onClearAll && effects.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClearAll}
-              className="text-muted-foreground"
-            >
-              <Trash2 className="mr-1 h-4 w-4" />
-              Clear All
-            </Button>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        {effects.map(effect => (
-          <ActiveEffectCard
-            key={effect.id}
-            effect={effect}
-            onRemove={() => handleRemove(effect.id)}
-            onMarkUsed={
-              effect.durationType === 'next_roll' && !effect.hasBeenUsed
-                ? () => handleMarkUsed(effect.id)
-                : undefined
-            }
+  const effectList =
+    effects.length === 0 ? (
+      <p className="text-muted-foreground py-2 text-center text-sm">
+        No active effects — use potions or consumables from Gear.
+      </p>
+    ) : (
+      effects.map(effect => (
+        <ActiveEffectCard
+          key={effect.id}
+          effect={effect}
+          onRemove={() => handleRemove(effect.id)}
+          onMarkUsed={
+            effect.durationType === 'next_roll' && !effect.hasBeenUsed
+              ? () => handleMarkUsed(effect.id)
+              : undefined
+          }
+        />
+      ))
+    );
+
+  if (variant === 'flat') {
+    return (
+      <div className={shell.inlinePanel}>
+        <div className="mb-3">
+          <ActiveEffectsHeader
+            onClearAll={onClearAll}
+            hasEffects={effects.length > 0}
           />
-        ))}
-      </CardContent>
+        </div>
+        <div className="space-y-0">{effectList}</div>
+      </div>
+    );
+  }
+
+  return (
+    <Card className={className}>
+      <CardHeader className="pb-3">
+        <ActiveEffectsHeader
+          onClearAll={onClearAll}
+          hasEffects={effects.length > 0}
+          titleClassName="text-lg"
+        />
+      </CardHeader>
+      <CardContent className="space-y-2">{effectList}</CardContent>
     </Card>
   );
 }

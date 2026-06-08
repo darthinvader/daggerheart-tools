@@ -9,10 +9,8 @@ import { ClassDisplay } from '@/components/class-selector';
 import { CommunityDisplay } from '@/components/community-selector';
 import { ConditionsDisplay } from '@/components/conditions';
 import { CoreScoresDisplay } from '@/components/core-scores';
-import { EquipmentDisplay } from '@/components/equipment';
 import type { EquipmentState } from '@/components/equipment';
 import { ExperiencesDisplay } from '@/components/experiences';
-import { GoldDisplay } from '@/components/gold';
 import { IdentityDisplay } from '@/components/identity-editor';
 import { ResourcesDisplay } from '@/components/resources';
 import { computeAutoResources } from '@/components/resources/resources-utils';
@@ -358,21 +356,28 @@ export function IdentityProgressionGrid({ state, handlers }: TabProps) {
   );
 }
 
-export function AncestryClassGrid({ state, handlers }: TabProps) {
+export function AncestryClassGrid({
+  state,
+  handlers,
+  buildMode = false,
+}: TabProps & { buildMode?: boolean }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
       <AncestryDisplay
         selection={state.ancestry}
         onChange={handlers.setAncestry}
+        buildMode={buildMode}
       />
       <CommunityDisplay
         selection={state.community}
         onChange={handlers.setCommunity}
+        buildMode={buildMode}
       />
       <ClassDisplay
         selection={state.classSelection}
         onChange={handlers.setClassSelection}
         unlockedSubclassFeatures={state.unlockedSubclassFeatures}
+        buildMode={buildMode}
       />
     </div>
   );
@@ -545,6 +550,7 @@ export function TraitsScoresGrid({ state, handlers, isHydrated }: TabProps) {
       <TraitsDisplay
         traits={state.traits}
         onChange={handlers.setTraits}
+        playMode
         equipmentModifiers={traitModifiersWithBeastform}
         currentHope={state.hopeWithScars.current}
         experiences={state.experiences.items}
@@ -554,6 +560,7 @@ export function TraitsScoresGrid({ state, handlers, isHydrated }: TabProps) {
       <ResourcesDisplay
         resources={state.resources}
         onChange={handlers.setResources}
+        playMode
         autoContext={resourcesAutoContext}
         deathState={state.deathState}
         onTriggerDeathMove={handleTriggerDeathMove}
@@ -741,23 +748,12 @@ export function HopeScoresThresholdsGrid({
   );
 }
 
-export function GoldConditionsGrid({
-  state,
-  handlers,
-  shopSettings,
-}: TabProps) {
+export function GoldConditionsGrid({ state, handlers }: TabProps) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 sm:gap-6">
-      <GoldDisplay
-        gold={state.gold}
-        onChange={handlers.setGold}
-        campaignShowCoins={shopSettings?.showCoins}
-      />
-      <ConditionsDisplay
-        conditions={state.conditions}
-        onChange={handlers.setConditions}
-      />
-    </div>
+    <ConditionsDisplay
+      conditions={state.conditions}
+      onChange={handlers.setConditions}
+    />
   );
 }
 
@@ -913,7 +909,7 @@ export function ExperiencesEquipmentGrid({ state, handlers }: TabProps) {
   );
 
   return (
-    <div className="grid gap-3 sm:gap-6 md:grid-cols-4">
+    <div className="grid gap-3 sm:gap-6 md:grid-cols-2">
       <ExperiencesDisplay
         experiences={state.experiences}
         onChange={handlers.setExperiences}
@@ -972,12 +968,6 @@ export function ExperiencesEquipmentGrid({ state, handlers }: TabProps) {
         extraSources={[...equipmentSources, ...experienceBonusSources]}
         onToggleSource={handleToggleSource}
         className="max-h-[42rem]"
-      />
-      <EquipmentDisplay
-        equipment={state.equipment}
-        onChange={handlers.setEquipment}
-        hideDialogHeader
-        className="max-h-[42rem] md:col-span-2"
       />
     </div>
   );

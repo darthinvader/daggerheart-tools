@@ -1,10 +1,13 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useCallback } from 'react';
-import { z } from 'zod';
-
+import { CharacterSheetSkeleton } from '@/components/character-sheet/character-sheet-skeleton';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { fetchCharacter } from '@/lib/api/characters';
 import { characterQueryKeys, queryClient } from '@/lib/api/query-client';
+import {
+  type CharacterSectionId,
+  characterSectionSearchSchema,
+} from '@/lib/character-sheet/search-schema';
 
 const CharacterSheet = lazy(() =>
   import('@/components/character-sheet')
@@ -20,41 +23,12 @@ const CharacterSheet = lazy(() =>
     }))
 );
 
-const characterTabValues = [
-  'quick',
-  'overview',
-  'identity',
-  'combat',
-  'items',
-  'session',
-] as const;
-
-export type CharacterTab = (typeof characterTabValues)[number];
-
-const searchSchema = z.object({
-  tab: z.enum(characterTabValues).catch('quick'),
-});
-
-function CharacterSheetSkeleton() {
-  return (
-    <div className="container mx-auto space-y-6 py-8">
-      <div className="flex items-center justify-between">
-        <div className="skeleton-wave h-8 w-48 rounded-lg" />
-        <div className="skeleton-wave h-8 w-24 rounded-lg" />
-      </div>
-      <div className="skeleton-wave h-12 w-full rounded-lg" />
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="skeleton-wave h-64 w-full rounded-xl" />
-        <div className="skeleton-wave h-64 w-full rounded-xl" />
-      </div>
-    </div>
-  );
-}
+export type CharacterTab = CharacterSectionId;
 
 export const Route = createFileRoute('/character/$characterId')({
   component: CharacterPage,
   errorComponent: ({ error }) => <RouteErrorFallback error={error} />,
-  validateSearch: searchSchema,
+  validateSearch: characterSectionSearchSchema,
   // Pre-fetch character data in parallel with the lazy-loaded component chunk.
   // This eliminates the waterfall: chunk download → render → fetch → render.
   loader: ({ params }) => {
@@ -67,14 +41,17 @@ export const Route = createFileRoute('/character/$characterId')({
 
 function CharacterPage() {
   const { characterId } = Route.useParams();
-  const { tab } = Route.useSearch();
+  const { tab, zone } = Route.useSearch();
   const navigate = useNavigate();
 
   const handleTabChange = useCallback(
-    (newTab: string) => {
+    (newTab: string, newZone?: string) => {
       void navigate({
         to: '.',
-        search: { tab: newTab as CharacterTab },
+        search: {
+          tab: newTab as CharacterTab,
+          zone: newZone,
+        },
         replace: true,
       });
     },
@@ -86,6 +63,7 @@ function CharacterPage() {
       <CharacterSheet
         characterId={characterId}
         activeTab={tab}
+        activeZone={zone}
         onTabChange={handleTabChange}
       />
     </Suspense>

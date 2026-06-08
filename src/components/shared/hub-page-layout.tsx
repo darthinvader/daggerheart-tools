@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-const hubPadding = 'px-4 lg:px-8 xl:px-12 2xl:px-16';
+export const hubPadding = 'px-4 lg:px-8 xl:px-12 2xl:px-16';
 
 export function HubPage({
   children,

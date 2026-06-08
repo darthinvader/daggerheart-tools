@@ -29,9 +29,12 @@ import {
   type BeastformState,
   DEFAULT_BEASTFORM_STATE,
 } from '@/lib/schemas/beastform';
+import type { CardUsageMap } from '@/lib/schemas/card-state';
 import type {
+  CustomFeature,
   Gold,
   IdentityFormValues,
+  LevelUpEntry,
   ThresholdsSettings,
 } from '@/lib/schemas/character-state';
 import type { ClassSelection } from '@/lib/schemas/class-selection';
@@ -75,6 +78,8 @@ export interface CharacterSheetState {
   coreScores: CoreScoresState;
   resources: ResourcesState;
   unlockedSubclassFeatures: Record<string, string[]>;
+  customFeatures: CustomFeature[];
+  leveling: LevelUpEntry[];
   scars: Scar[];
   deathState: DeathMoveState;
   companion: CompanionState | undefined;
@@ -122,6 +127,8 @@ export function useCharacterState(
   const [unlockedSubclassFeatures, setUnlockedSubclassFeatures] = useState<
     Record<string, string[]>
   >({});
+  const [customFeatures, setCustomFeatures] = useState<CustomFeature[]>([]);
+  const [leveling, setLeveling] = useState<LevelUpEntry[]>([]);
 
   // Memoize so consumers only re-render when a state value actually changes.
   // Individual useState setters are referentially stable and omitted from deps.
@@ -159,6 +166,10 @@ export function useCharacterState(
       setResources,
       unlockedSubclassFeatures,
       setUnlockedSubclassFeatures,
+      customFeatures,
+      setCustomFeatures,
+      leveling,
+      setLeveling,
     }),
     [
       identity,
@@ -177,6 +188,8 @@ export function useCharacterState(
       coreScores,
       resources,
       unlockedSubclassFeatures,
+      customFeatures,
+      leveling,
     ]
   );
 }
@@ -267,6 +280,7 @@ export function useSessionState() {
     DEFAULT_QUICK_VIEW_PREFERENCES
   );
   const [activeEffects, setActiveEffects] = useState<ActiveEffect[]>([]);
+  const [cardUsage, setCardUsage] = useState<CardUsageMap>({});
   const [beastform, setBeastform] = useState<BeastformState>(
     DEFAULT_BEASTFORM_STATE
   );
@@ -284,6 +298,8 @@ export function useSessionState() {
       setQuickView,
       activeEffects,
       setActiveEffects,
+      cardUsage,
+      setCardUsage,
       beastform,
       setBeastform,
     }),
@@ -295,6 +311,7 @@ export function useSessionState() {
       beastformEnabled,
       quickView,
       activeEffects,
+      cardUsage,
       beastform,
     ]
   );

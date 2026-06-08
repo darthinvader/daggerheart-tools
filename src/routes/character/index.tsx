@@ -1,8 +1,14 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { Plus, Trash2, User, Users } from 'lucide-react';
-import { useState } from 'react';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { LogIn, Plus } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { useAuth } from '@/components/providers';
+import {
+  hubPadding,
+  HubPage,
+  HubSection,
+} from '@/components/shared/hub-page-layout';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,79 +20,121 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { CharacterContinueLink } from '@/features/characters/character-cards';
 import {
-  CharacterCard,
-  RecycleBinCard,
-} from '@/features/characters/character-cards';
+  type CharacterSortDir,
+  type CharacterSortKey,
+  type CharacterViewMode,
+  filterCharacters,
+  getCharacterListStats,
+  getFeaturedCharacter,
+  getUniqueClassNames,
+  sortCharacters,
+} from '@/features/characters/character-list-utils';
+import {
+  CharacterRecycleBinSection,
+  CharacterRosterSection,
+} from '@/features/characters/characters-list-sections';
 import {
   useCharactersQuery,
-  useCreateCharacterMutation,
   useDeleteCharacterMutation,
   useEmptyRecyclingBinMutation,
   usePermanentlyDeleteCharacterMutation,
   useRestoreCharacterMutation,
 } from '@/features/characters/use-characters-query';
 import type { CharacterSummary } from '@/lib/api/characters';
+import { browserStorage } from '@/lib/ssr-safe';
+import { cn } from '@/lib/utils';
+
+const VIEW_MODE_KEY = 'dht-characters-view-mode';
 
 export const Route = createFileRoute('/character/')({
   component: CharactersPage,
 });
 
-function EmptyState({
-  onCreateNew,
+function readViewMode(): CharacterViewMode {
+  const stored = browserStorage.getItem(VIEW_MODE_KEY);
+  if (stored === 'list' || stored === 'grid') return stored;
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 640px)').matches
+  ) {
+    return 'list';
+  }
+  return 'grid';
+}
+
+function CharactersPageHeader({
+  stats,
   isAuthenticated,
+  continueCharacter,
 }: {
-  onCreateNew: () => void;
+  stats: ReturnType<typeof getCharacterListStats>;
   isAuthenticated: boolean;
+  continueCharacter: CharacterSummary | null;
 }) {
+  const meta =
+    stats.total > 0
+      ? [
+          `${stats.total} hero${stats.total === 1 ? '' : 'es'}`,
+          stats.highestLevel > 0 ? `Lv ${stats.highestLevel}` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : null;
+
   return (
-    <div className="bg-card/50 flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-16 text-center sm:py-20">
-      <div className="bg-primary/10 ring-primary/10 mb-5 flex size-20 items-center justify-center rounded-2xl ring-1">
-        <User className="text-primary size-10" />
+    <div className={cn(hubPadding, 'border-border/60 border-b py-2')}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h1 className="text-base font-semibold tracking-tight">
+              Characters
+            </h1>
+            {meta && (
+              <span className="text-muted-foreground text-xs">{meta}</span>
+            )}
+          </div>
+          {continueCharacter && (
+            <div className="mt-0.5">
+              <CharacterContinueLink character={continueCharacter} />
+            </div>
+          )}
+        </div>
+        {isAuthenticated && (
+          <Button asChild size="sm" className="h-8 shrink-0 px-2.5">
+            <Link to="/character/new">
+              <Plus className="size-3.5" />
+              New
+            </Link>
+          </Button>
+        )}
       </div>
-      <h2 className="mb-2 text-2xl font-bold tracking-tight">
-        No Characters Yet
-      </h2>
-      <p className="text-muted-foreground mb-8 max-w-sm text-sm leading-relaxed">
-        {isAuthenticated
-          ? 'Create your first hero and embark on an epic adventure in the world of Daggerheart.'
-          : 'Sign in to create and save your characters. Your journey awaits.'}
-      </p>
-      {isAuthenticated ? (
-        <Button
-          onClick={onCreateNew}
-          size="lg"
-          className="h-12 px-8 text-base shadow-sm"
-        >
-          <Plus className="mr-2 size-5" />
-          Create Your First Character
-        </Button>
-      ) : (
-        <Button size="lg" disabled className="h-12 px-8 text-base">
-          <Plus className="mr-2 size-5" />
-          Create Your First Character
-        </Button>
-      )}
     </div>
   );
 }
 
 function CharactersLoading() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8 flex items-center gap-3">
-        <div className="skeleton-wave size-12 rounded-xl" />
-        <div className="space-y-2">
-          <div className="skeleton-wave h-8 w-48 rounded-lg" />
-          <div className="skeleton-wave h-5 w-64 rounded-lg" />
+    <HubPage>
+      <div className={cn(hubPadding, 'border-border/60 border-b py-2.5')}>
+        <div className="skeleton-wave h-5 w-32 rounded" />
+      </div>
+      <div className={cn(hubPadding, 'py-4')}>
+        <div className="skeleton-wave mb-3 h-14 rounded-lg" />
+        <div className="skeleton-wave h-9 w-48 rounded-lg" />
+      </div>
+      <HubSection>
+        <div className="skeleton-wave mb-6 h-10 rounded-lg" />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {[1, 2, 3, 4, 5, 6].map(i => (
+            <div key={i} className="skeleton-wave h-40 rounded-xl" />
+          ))}
         </div>
-      </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {[1, 2, 3].map(i => (
-          <div key={i} className="skeleton-wave h-32 rounded-xl sm:h-36" />
-        ))}
-      </div>
-    </div>
+      </HubSection>
+    </HubPage>
   );
 }
 
@@ -98,175 +146,173 @@ function CharactersError({
   onRetry: () => void;
 }) {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="rounded-lg border border-red-200 bg-red-50 p-6 dark:border-red-900 dark:bg-red-950">
-        <h2 className="mb-2 text-lg font-semibold text-red-800 dark:text-red-200">
-          Failed to load characters
-        </h2>
-        <p className="mb-4 text-sm text-red-600 dark:text-red-300">
-          {error instanceof Error
-            ? error.message
-            : 'An unexpected error occurred.'}
-        </p>
-        <Button variant="outline" onClick={onRetry}>
-          Retry
-        </Button>
-      </div>
-    </div>
+    <HubPage>
+      <HubSection>
+        <Card className="border-red-200 dark:border-red-900">
+          <CardContent className="py-8">
+            <EmptyState
+              title="Failed to load characters"
+              description={
+                error instanceof Error
+                  ? error.message
+                  : 'An unexpected error occurred.'
+              }
+              action={{
+                label: 'Try again',
+                onClick: onRetry,
+                variant: 'outline',
+              }}
+            />
+          </CardContent>
+        </Card>
+      </HubSection>
+    </HubPage>
   );
 }
 
 function CharactersContent({
   characters,
-  createErrorMessage,
-  isCreating,
-  isCreateError,
   isDeleting,
   isRestoring,
   isPermanentlyDeleting,
   isEmptyingBin,
   isAuthenticated,
-  onCreateNew,
   onDelete,
   onRestore,
   onPermanentDelete,
   onEmptyBin,
 }: {
   characters: CharacterSummary[] | undefined;
-  createErrorMessage: string;
-  isCreating: boolean;
-  isCreateError: boolean;
   isDeleting: boolean;
   isRestoring: boolean;
   isPermanentlyDeleting: boolean;
   isEmptyingBin: boolean;
   isAuthenticated: boolean;
-  onCreateNew: () => void;
   onDelete: (id: string) => void;
   onRestore: (id: string) => void;
   onPermanentDelete: (id: string) => void;
   onEmptyBin: () => void;
 }) {
-  const activeCharacters = (characters ?? []).filter(
-    character => !character.deletedAt
+  const [search, setSearch] = useState('');
+  const [sortKey, setSortKey] = useState<CharacterSortKey>('recent');
+  const [sortDir, setSortDir] = useState<CharacterSortDir>('desc');
+  const [viewMode, setViewMode] = useState<CharacterViewMode>(readViewMode);
+  const [classFilter, setClassFilter] = useState<string | null>(null);
+  const [trashOpen, setTrashOpen] = useState(false);
+
+  const activeCharacters = useMemo(
+    () => (characters ?? []).filter(character => !character.deletedAt),
+    [characters]
   );
-  const deletedCharacters = (characters ?? []).filter(
-    character => character.deletedAt
+  const deletedCharacters = useMemo(
+    () => (characters ?? []).filter(character => character.deletedAt),
+    [characters]
   );
+  const stats = useMemo(
+    () => getCharacterListStats(activeCharacters),
+    [activeCharacters]
+  );
+  const availableClasses = useMemo(
+    () => getUniqueClassNames(activeCharacters),
+    [activeCharacters]
+  );
+  const featuredCharacter = useMemo(
+    () => getFeaturedCharacter(activeCharacters),
+    [activeCharacters]
+  );
+  const filteredActive = useMemo(() => {
+    const filtered = filterCharacters(activeCharacters, search, classFilter);
+    return sortCharacters(filtered, sortKey, sortDir);
+  }, [activeCharacters, search, classFilter, sortKey, sortDir]);
+
+  const showFeatured =
+    featuredCharacter &&
+    activeCharacters.length >= 2 &&
+    !search.trim() &&
+    !classFilter;
+
+  const handleViewModeChange = useCallback((mode: CharacterViewMode) => {
+    setViewMode(mode);
+    browserStorage.setItem(VIEW_MODE_KEY, mode);
+  }, []);
+
+  const clearFilters = useCallback(() => {
+    setSearch('');
+    setClassFilter(null);
+  }, []);
 
   return (
-    <div className="relative">
-      {/* Decorative gradient header */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 bg-gradient-to-b from-blue-500/5 via-indigo-500/3 to-transparent" />
+    <HubPage>
+      <CharactersPageHeader
+        stats={stats}
+        isAuthenticated={isAuthenticated}
+        continueCharacter={showFeatured ? featuredCharacter : null}
+      />
 
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold sm:text-2xl lg:text-3xl">
-              <Users className="text-primary mr-2 inline-block size-6" />
-              My Characters
-            </h1>
-            <p className="text-muted-foreground mt-2 text-sm sm:text-base">
-              Create and manage your Daggerheart characters
-            </p>
-          </div>
-          {characters && characters.length > 0 && (
-            <Button
-              onClick={onCreateNew}
-              disabled={isCreating || !isAuthenticated}
-              size="lg"
-            >
-              <Plus className="mr-2 size-5" />
-              {isCreating ? 'Creating...' : 'New Character'}
-            </Button>
-          )}
-        </div>
-
-        {!isAuthenticated && (
-          <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-            You are not logged in. Sign in to create and manage characters.
-          </div>
-        )}
-
-        {isCreateError && (
-          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-            Failed to create character. {createErrorMessage}
-          </div>
-        )}
-
-        {activeCharacters.length === 0 ? (
-          <EmptyState
-            onCreateNew={onCreateNew}
-            isAuthenticated={isAuthenticated}
-          />
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {activeCharacters.map(character => (
-              <CharacterCard
-                key={character.id}
-                character={character}
-                onDelete={onDelete}
-                isDeleting={isDeleting}
-              />
-            ))}
-          </div>
-        )}
-
-        {deletedCharacters.length > 0 && (
-          <div className="mt-12 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="bg-destructive/10 flex size-8 items-center justify-center rounded-lg">
-                  <Trash2 className="text-destructive size-4" />
-                </div>
-                <h2 className="text-lg font-semibold">Recycling Bin</h2>
-                <span className="text-muted-foreground bg-muted rounded-full px-2 py-0.5 text-xs">
-                  {deletedCharacters.length} deleted
-                </span>
-              </div>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={onEmptyBin}
-                disabled={isEmptyingBin || isPermanentlyDeleting}
+      {!isAuthenticated && (
+        <HubSection dense className="py-2">
+          <Alert className="border-amber-200/80 bg-amber-50/80 py-2 dark:border-amber-900 dark:bg-amber-950/80">
+            <LogIn className="size-4 text-amber-600 dark:text-amber-400" />
+            <AlertTitle className="text-sm text-amber-900 dark:text-amber-100">
+              Sign in to save characters
+            </AlertTitle>
+            <AlertDescription className="text-xs text-amber-800 dark:text-amber-200">
+              <Link
+                to="/login"
+                className="font-medium underline hover:no-underline"
               >
-                <Trash2 className="mr-1 size-4" />
-                {isEmptyingBin ? 'Emptying...' : 'Empty Bin'}
-              </Button>
-            </div>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {deletedCharacters.map(character => (
-                <RecycleBinCard
-                  key={character.id}
-                  character={character}
-                  onRestore={onRestore}
-                  onPermanentDelete={onPermanentDelete}
-                  isRestoring={isRestoring}
-                  isDeleting={isPermanentlyDeleting}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+                Sign in
+              </Link>{' '}
+              to create and sync your roster.
+            </AlertDescription>
+          </Alert>
+        </HubSection>
+      )}
+
+      <CharacterRosterSection
+        activeCharacters={activeCharacters}
+        filteredActive={filteredActive}
+        availableClasses={availableClasses}
+        search={search}
+        onSearchChange={setSearch}
+        sortKey={sortKey}
+        sortDir={sortDir}
+        onSortKeyChange={setSortKey}
+        onSortDirToggle={() =>
+          setSortDir(prev => (prev === 'asc' ? 'desc' : 'asc'))
+        }
+        viewMode={viewMode}
+        onViewModeChange={handleViewModeChange}
+        classFilter={classFilter}
+        onClassFilterChange={setClassFilter}
+        onClearFilters={clearFilters}
+        onDelete={onDelete}
+        isDeleting={isDeleting}
+        isAuthenticated={isAuthenticated}
+      />
+
+      <CharacterRecycleBinSection
+        deletedCharacters={deletedCharacters}
+        trashOpen={trashOpen}
+        onTrashOpenChange={setTrashOpen}
+        onEmptyBin={onEmptyBin}
+        onRestore={onRestore}
+        onPermanentDelete={onPermanentDelete}
+        isRestoring={isRestoring}
+        isDeleting={isPermanentlyDeleting}
+        isEmptyingBin={isEmptyingBin}
+      />
+    </HubPage>
   );
 }
 
 function CharactersPage() {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
-  const navigate = useNavigate();
   const { data: characters, isLoading, error, refetch } = useCharactersQuery();
-  const createMutation = useCreateCharacterMutation();
   const deleteMutation = useDeleteCharacterMutation();
   const restoreMutation = useRestoreCharacterMutation();
   const permanentDeleteMutation = usePermanentlyDeleteCharacterMutation();
   const emptyBinMutation = useEmptyRecyclingBinMutation();
-  const createErrorMessage =
-    createMutation.error instanceof Error
-      ? createMutation.error.message
-      : 'Unknown error';
 
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [permanentDeleteTargetId, setPermanentDeleteTargetId] = useState<
@@ -281,37 +327,11 @@ function CharactersPage() {
     'this character';
   const deletedCount = characters?.filter(c => c.deletedAt).length ?? 0;
 
-  const handleCreateNew = () => {
-    if (!isAuthenticated || createMutation.isPending) return;
-    createMutation.mutate(undefined, {
-      onSuccess: data => {
-        // Navigate to the new character sheet page
-        navigate({
-          to: '/character/$characterId',
-          params: { characterId: data.id },
-          search: { tab: 'quick' },
-        });
-      },
-    });
-  };
-
-  const handleDelete = (id: string) => {
-    setDeleteTargetId(id);
-  };
-
   const handleConfirmDelete = () => {
     if (deleteTargetId && !deleteMutation.isPending) {
       deleteMutation.mutate(deleteTargetId);
       setDeleteTargetId(null);
     }
-  };
-
-  const handleRestore = (id: string) => {
-    if (!restoreMutation.isPending) restoreMutation.mutate(id);
-  };
-
-  const handlePermanentDelete = (id: string) => {
-    setPermanentDeleteTargetId(id);
   };
 
   const handleConfirmPermanentDelete = () => {
@@ -321,10 +341,6 @@ function CharactersPage() {
     }
   };
 
-  const handleEmptyBin = () => {
-    setShowEmptyBinConfirm(true);
-  };
-
   const handleConfirmEmptyBin = () => {
     if (!emptyBinMutation.isPending) {
       emptyBinMutation.mutate();
@@ -332,7 +348,7 @@ function CharactersPage() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || isAuthLoading) {
     return <CharactersLoading />;
   }
 
@@ -344,32 +360,29 @@ function CharactersPage() {
     <>
       <CharactersContent
         characters={characters}
-        createErrorMessage={createErrorMessage}
-        isCreating={createMutation.isPending || isAuthLoading}
-        isCreateError={createMutation.isError}
         isDeleting={deleteMutation.isPending}
         isRestoring={restoreMutation.isPending}
         isPermanentlyDeleting={permanentDeleteMutation.isPending}
         isEmptyingBin={emptyBinMutation.isPending}
         isAuthenticated={isAuthenticated}
-        onCreateNew={handleCreateNew}
-        onDelete={handleDelete}
-        onRestore={handleRestore}
-        onPermanentDelete={handlePermanentDelete}
-        onEmptyBin={handleEmptyBin}
+        onDelete={setDeleteTargetId}
+        onRestore={id => {
+          if (!restoreMutation.isPending) restoreMutation.mutate(id);
+        }}
+        onPermanentDelete={setPermanentDeleteTargetId}
+        onEmptyBin={() => setShowEmptyBinConfirm(true)}
       />
 
-      {/* Move to Trash Confirmation */}
       <AlertDialog
         open={!!deleteTargetId}
         onOpenChange={() => setDeleteTargetId(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Move to Trash</AlertDialogTitle>
+            <AlertDialogTitle>Move to trash</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to move &ldquo;{deleteTargetName}&rdquo; to
-              the recycling bin? You can restore it later.
+              Move &ldquo;{deleteTargetName}&rdquo; to the recycle bin? You can
+              restore it later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -378,23 +391,22 @@ function CharactersPage() {
               onClick={handleConfirmDelete}
               className="bg-destructive hover:bg-destructive/90 text-white"
             >
-              Move to Trash
+              Move to trash
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Permanent Delete Confirmation */}
       <AlertDialog
         open={!!permanentDeleteTargetId}
         onOpenChange={() => setPermanentDeleteTargetId(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Permanently</AlertDialogTitle>
+            <AlertDialogTitle>Delete permanently</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to permanently delete &ldquo;
-              {permanentDeleteTargetName}&rdquo;? This action cannot be undone.
+              Permanently delete &ldquo;{permanentDeleteTargetName}&rdquo;? This
+              cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -403,23 +415,23 @@ function CharactersPage() {
               onClick={handleConfirmPermanentDelete}
               className="bg-destructive hover:bg-destructive/90 text-white"
             >
-              Delete Forever
+              Delete forever
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Empty Recycling Bin Confirmation */}
       <AlertDialog
         open={showEmptyBinConfirm}
         onOpenChange={setShowEmptyBinConfirm}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Empty Recycling Bin</AlertDialogTitle>
+            <AlertDialogTitle>Empty recycle bin</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to permanently delete all {deletedCount}{' '}
-              character(s) in the recycling bin? This action cannot be undone.
+              Permanently delete all {deletedCount} character
+              {deletedCount === 1 ? '' : 's'} in the recycle bin? This cannot be
+              undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -428,7 +440,7 @@ function CharactersPage() {
               onClick={handleConfirmEmptyBin}
               className="bg-destructive hover:bg-destructive/90 text-white"
             >
-              Empty Bin
+              Empty bin
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

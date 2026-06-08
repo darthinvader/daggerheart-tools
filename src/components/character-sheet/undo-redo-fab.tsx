@@ -27,7 +27,7 @@ export function UndoRedoFab({
     <div
       className={cn(
         'fixed right-3 z-[51] flex flex-col gap-1.5 md:hidden',
-        'bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]',
+        'bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]',
         'transition-all duration-200',
         visible
           ? 'translate-y-0 opacity-100'
@@ -39,7 +39,7 @@ export function UndoRedoFab({
       <Button
         variant="secondary"
         size="icon"
-        className="size-10 rounded-full shadow-md"
+        className="size-11 touch-manipulation rounded-full shadow-md"
         disabled={!canRedo}
         onClick={onRedo}
         aria-label="Redo"
@@ -49,7 +49,7 @@ export function UndoRedoFab({
       <Button
         variant="default"
         size="icon"
-        className="size-10 rounded-full shadow-lg"
+        className="size-11 touch-manipulation rounded-full shadow-lg"
         disabled={!canUndo}
         onClick={onUndo}
         aria-label="Undo"

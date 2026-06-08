@@ -119,7 +119,7 @@ function LocationGroup({
         <span className="capitalize">{location}</span>
         <span className="text-muted-foreground">({items.length})</span>
       </h5>
-      <div className="grid gap-3 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+      <div className="sheet-inventory-list grid gap-3 sm:grid-cols-1">
         {items.map(entry => (
           <CompactItemCard
             key={entry.id}

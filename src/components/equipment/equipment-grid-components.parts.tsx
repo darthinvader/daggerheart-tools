@@ -244,7 +244,7 @@ export function EquipmentGrid3Col({
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="sheet-equipment-grid grid gap-3 lg:grid-cols-3">
         <WeaponCard
           icon={Sword}
           label="Primary Weapon"
@@ -315,7 +315,7 @@ export function EquipmentGrid2x2({
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="sheet-equipment-grid grid gap-3 sm:grid-cols-2">
         <WeaponCard
           icon={Sword}
           label="Primary Weapon"

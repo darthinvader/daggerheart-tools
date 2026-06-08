@@ -15,11 +15,15 @@ import type { HopeWithScarsState } from '@/components/scars';
 import type { SessionEntry } from '@/components/session-tracker';
 import type { ProgressionState } from '@/components/shared/progression-display';
 import type { TraitsState } from '@/components/traits';
+import type { CharacterSectionId } from '@/lib/character-sheet/sections';
 import type { BeastformState } from '@/lib/schemas/beastform';
 import type { ShopSettings } from '@/lib/schemas/campaign';
+import type { CardUsageMap } from '@/lib/schemas/card-state';
 import type {
+  CustomFeature,
   Gold,
   IdentityFormValues,
+  LevelUpEntry,
   ThresholdsSettings,
 } from '@/lib/schemas/character-state';
 import type { ClassSelection } from '@/lib/schemas/class-selection';
@@ -39,12 +43,15 @@ export interface DemoState {
   equipment: EquipmentState;
   inventory: InventoryState;
   loadout: LoadoutSelection;
+  cardUsage: CardUsageMap;
   experiences: ExperiencesState;
   conditions: ConditionsState;
   traits: TraitsState;
   coreScores: CoreScoresState;
   resources: ResourcesState;
   unlockedSubclassFeatures: Record<string, string[]>;
+  customFeatures: CustomFeature[];
+  leveling: LevelUpEntry[];
   hopeWithScars: HopeWithScarsState;
   deathState: DeathMoveState;
   companion: CompanionState | undefined;
@@ -72,6 +79,7 @@ export interface DemoHandlers {
   setEquipment: (v: EquipmentState) => void;
   setInventory: (v: InventoryState) => void;
   setLoadout: (v: LoadoutSelection) => void;
+  setCardUsage: (v: CardUsageMap) => void;
   setExperiences: (v: ExperiencesState) => void;
   setConditions: (v: ConditionsState) => void;
   setTraits: (v: TraitsState) => void;
@@ -91,6 +99,8 @@ export interface DemoHandlers {
   setQuickView: (v: QuickViewPreferences) => void;
   setActiveEffects: (effects: ActiveEffect[]) => void;
   setBeastform: (v: BeastformState) => void;
+  setCustomFeatures: (v: CustomFeature[]) => void;
+  setLeveling: (v: LevelUpEntry[]) => void;
 }
 
 export interface TabProps {
@@ -103,4 +113,8 @@ export interface TabProps {
   shopSettings?: ShopSettings;
   /** Active campaign name for shop header */
   campaignName?: string;
+  /** Active campaign ID for homebrew equipment/items */
+  campaignId?: string;
+  /** Navigate to another sheet section (optionally with flow zone) */
+  onSectionChange?: (section: CharacterSectionId, zone?: string) => void;
 }

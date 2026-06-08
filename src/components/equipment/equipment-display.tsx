@@ -1,10 +1,18 @@
-import { useCallback } from 'react';
+import { lazy, Suspense, useCallback } from 'react';
 
+import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
+import { CharacterSectionLink } from '@/components/shared/character-section-link';
+import type { SheetSectionMode } from '@/lib/character-sheet/section-mode';
 import { Shield } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { EquipmentCardsGrid } from './equipment-cards-grid';
-import { EquipmentEditDialog } from './equipment-edit-dialog';
+
+const EquipmentEditDialog = lazy(() =>
+  import('./equipment-edit-dialog').then(m => ({
+    default: m.EquipmentEditDialog,
+  }))
+);
 import type { EquipmentState } from './equipment-editor';
 import { useEquipmentEditor } from './use-equipment-editor';
 
@@ -13,8 +21,13 @@ interface EquipmentDisplayProps {
   onChange?: (equipment: EquipmentState) => void;
   className?: string;
   readOnly?: boolean;
+  /** build = slot editing; play = activation toggles only */
+  mode?: SheetSectionMode;
   hideDialogHeader?: boolean;
+  /** Hide card header when parent section supplies the title */
+  hideHeader?: boolean;
   allowedTiers?: string[];
+  campaignId?: string;
 }
 
 export function EquipmentDisplay({
@@ -22,9 +35,15 @@ export function EquipmentDisplay({
   onChange,
   className,
   readOnly = false,
+  mode = 'build',
   hideDialogHeader = false,
+  hideHeader = false,
   allowedTiers,
+  campaignId,
 }: EquipmentDisplayProps) {
+  const shell = useSheetShellClasses(className);
+  const slotReadOnly = readOnly || mode === 'play';
+  const showActivationToggles = mode === 'play' && !readOnly;
   const {
     editingSection,
     draftEquipment,
@@ -86,54 +105,73 @@ export function EquipmentDisplay({
 
   return (
     <>
-      <section
-        className={cn(
-          'bg-card hover:border-primary/20 flex flex-col rounded-xl border shadow-sm transition-colors',
-          className
-        )}
-      >
-        <div className="flex shrink-0 items-center justify-between border-b px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
-            <h3 className="text-lg font-semibold">Equipment</h3>
+      <section className={shell.shell}>
+        {!hideHeader ? (
+          <div className={shell.header}>
+            <div className="flex items-center gap-2">
+              <Shield className="h-5 w-5" />
+              <h3 className={shell.title}>Equipment</h3>
+            </div>
           </div>
-        </div>
+        ) : null}
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        {mode === 'play' && !readOnly ? (
+          <div className="sheet-inline-edit-row flex justify-end pb-2">
+            <CharacterSectionLink
+              section="gear"
+              zoneId="gear-kit"
+              label="Edit equipment"
+              variant="inline"
+            />
+          </div>
+        ) : null}
+
+        <div
+          className={cn(shell.body, 'overflow-y-auto', hideHeader && 'pt-0')}
+        >
           <EquipmentCardsGrid
             equipment={equipment}
-            readOnly={readOnly}
-            openSection={openSection}
+            readOnly={slotReadOnly}
+            openSection={slotReadOnly ? () => {} : openSection}
             onToggleWheelchair={readOnly ? undefined : handleToggleWheelchair}
             onTogglePrimaryActivated={
-              readOnly ? undefined : handleTogglePrimaryActivated
+              showActivationToggles ? handleTogglePrimaryActivated : undefined
             }
             onToggleSecondaryActivated={
-              readOnly ? undefined : handleToggleSecondaryActivated
+              showActivationToggles ? handleToggleSecondaryActivated : undefined
             }
             onToggleArmorActivated={
-              readOnly ? undefined : handleToggleArmorActivated
+              showActivationToggles ? handleToggleArmorActivated : undefined
             }
             onToggleWheelchairActivated={
-              readOnly ? undefined : handleToggleWheelchairActivated
+              showActivationToggles
+                ? handleToggleWheelchairActivated
+                : undefined
             }
             onToggleCustomSlotActivated={
-              readOnly ? undefined : handleToggleCustomSlotActivated
+              showActivationToggles
+                ? handleToggleCustomSlotActivated
+                : undefined
             }
           />
         </div>
       </section>
 
-      <EquipmentEditDialog
-        editingSection={editingSection}
-        draftEquipment={draftEquipment}
-        updateDraft={updateDraft}
-        handleAddCustomSlot={handleAddCustomSlot}
-        closeSection={closeSection}
-        handleSave={handleSave}
-        hideDialogHeader={hideDialogHeader}
-        allowedTiers={allowedTiers}
-      />
+      {!slotReadOnly && editingSection ? (
+        <Suspense fallback={null}>
+          <EquipmentEditDialog
+            editingSection={editingSection}
+            draftEquipment={draftEquipment}
+            updateDraft={updateDraft}
+            handleAddCustomSlot={handleAddCustomSlot}
+            closeSection={closeSection}
+            handleSave={handleSave}
+            hideDialogHeader={hideDialogHeader}
+            allowedTiers={allowedTiers}
+            campaignId={campaignId}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

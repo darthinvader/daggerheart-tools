@@ -96,6 +96,16 @@ const UNDOABLE_FIELDS = [
     setter: 'setBeastform',
     label: 'Update beastform',
   },
+  {
+    key: 'customFeatures',
+    setter: 'setCustomFeatures',
+    label: 'Update custom features',
+  },
+  {
+    key: 'leveling',
+    setter: 'setLeveling',
+    label: 'Update level history',
+  },
 ] as const;
 
 type UndoableKey = (typeof UNDOABLE_FIELDS)[number]['key'];
@@ -376,6 +386,7 @@ export function useUndoableCharacterState(
       setSessions: handlers.setSessions,
       setQuickView: handlers.setQuickView,
       setActiveEffects: handlers.setActiveEffects,
+      setCardUsage: handlers.setCardUsage,
       setDeathState: handlers.setDeathState,
       // Undoable wrappers (memoized, read handlers via ref)
       ...wrappedSetters,
@@ -387,6 +398,7 @@ export function useUndoableCharacterState(
       handlers.setSessions,
       handlers.setQuickView,
       handlers.setActiveEffects,
+      handlers.setCardUsage,
       handlers.setDeathState,
       wrappedSetters,
     ]

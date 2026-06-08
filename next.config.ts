@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.VITE_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_DEV_AUTH_EMAIL: process.env.VITE_DEV_AUTH_EMAIL,
+    NEXT_PUBLIC_DEV_AUTH_PASSWORD: process.env.VITE_DEV_AUTH_PASSWORD,
   },
 
   typescript: {

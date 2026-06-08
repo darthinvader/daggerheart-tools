@@ -1,6 +1,6 @@
 import { BookOpen, Coins, Plus, Search, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
-
+import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 import { SessionCard } from './session-card';
 import { SessionEditor } from './session-editor';
@@ -32,6 +33,7 @@ export function SessionTracker({
   currentSessionId,
   onChange,
 }: SessionTrackerProps) {
+  const shell = useSheetShellClasses('max-h-[28rem] overflow-hidden');
   const safeSessions = sessions ?? [];
   const [editingSession, setEditingSession] = useState<SessionEntry | null>(
     null
@@ -90,11 +92,11 @@ export function SessionTracker({
 
   return (
     <>
-      <section className="bg-card hover:border-primary/20 flex max-h-[28rem] flex-col rounded-xl border shadow-sm transition-colors">
-        <div className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
+      <section className={shell.shell}>
+        <div className={cn(shell.header, 'gap-2')}>
           <div className="flex items-center gap-2">
             <BookOpen className="size-5" />
-            <h3 className="text-lg font-semibold">Session Log</h3>
+            <h3 className={shell.title}>Session Log</h3>
           </div>
           <Button size="sm" onClick={handleNew}>
             <Plus className="mr-1 h-4 w-4" />
@@ -102,7 +104,7 @@ export function SessionTracker({
           </Button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+        <div className={cn(shell.body, 'space-y-4 overflow-y-auto')}>
           {/* Stats */}
           <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
             <span>{stats.count} sessions</span>

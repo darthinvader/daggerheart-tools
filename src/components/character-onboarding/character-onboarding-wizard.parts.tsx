@@ -1,5 +1,18 @@
 /* eslint-disable react-refresh/only-export-components */
-import { Check, ChevronRight, type LucideIcon } from 'lucide-react';
+import {
+  Backpack,
+  BookOpen,
+  Check,
+  ChevronRight,
+  Home,
+  type LucideIcon,
+  PawPrint,
+  Scroll,
+  Sparkles,
+  Swords,
+  User,
+  Users,
+} from 'lucide-react';
 import type { ChangeEvent, MutableRefObject, ReactNode } from 'react';
 import {
   type Dispatch,
@@ -51,11 +64,16 @@ import {
   DEFAULT_CLASS_DRAFT,
 } from '@/lib/schemas/class-selection';
 import { cn } from '@/lib/utils';
+import { seedIdentityFromClass } from '@/lib/utils/class-identity-seed';
 
 import {
+  applyOnboardingFinishDefaults,
   getFirstIncompleteStepId,
   getOnboardingCompletion,
+  isBeastboundRanger,
+  isRequiredOnboardingComplete,
   type OnboardingStepId,
+  OPTIONAL_ONBOARDING_STEPS,
 } from './onboarding-utils';
 
 export interface WizardStep {
@@ -68,28 +86,31 @@ export interface WizardStep {
 }
 
 const STEP_ICONS: Record<OnboardingStepId, LucideIcon> = {
-  class: Check,
-  companion: Check,
-  ancestry: Check,
-  community: Check,
-  traits: Check,
-  identity: Check,
-  experiences: Check,
-  equipment: Check,
-  domains: Check,
+  class: Swords,
+  companion: PawPrint,
+  ancestry: Users,
+  community: Home,
+  traits: Sparkles,
+  identity: User,
+  experiences: BookOpen,
+  equipment: Backpack,
+  domains: Scroll,
 };
 
 const STEP_HINTS: Record<OnboardingStepId, string> = {
-  class: 'Choose a class and subclass to continue.',
+  class: 'Pick a class and subclass — both are required.',
   companion:
-    'Enter a name, type, two experiences, and an attack name for your companion.',
-  ancestry: 'Select an ancestry (standard, mixed, or homebrew).',
-  community: 'Select a community (standard or homebrew).',
-  traits: 'Assign the required trait modifiers.',
-  identity: 'Optional — you can skip this step.',
-  experiences: 'Add exactly two experiences at +2.',
-  equipment: 'Select your starting weapons and armor.',
-  domains: 'Select two level 1 domain cards.',
+    'Name your companion, choose their type, two experiences, and a standard attack.',
+  ancestry:
+    'Choose a standard ancestry, build a mixed heritage, or add homebrew.',
+  community: 'Pick the community that shaped how your hero grew up.',
+  traits: 'Assign +2, +1, +1, +0, +0, and −1 across your six traits.',
+  identity:
+    'Optional — add a name and story now, or skip and fill this in later.',
+  experiences: 'Add exactly two experiences. Each starts at +2.',
+  equipment:
+    'Equip tier 1 weapons and armor. One-handed primaries also need a secondary weapon.',
+  domains: 'Add at least two level 1 domain cards to your loadout or vault.',
 };
 
 /* ── Step Components ────────────────────────────────────────────── */
@@ -97,20 +118,35 @@ const STEP_HINTS: Record<OnboardingStepId, string> = {
 function ClassStep({
   classDraft,
   handlers,
+  state,
   classCompleteRef,
   setClassCanProceed,
 }: {
   classDraft: ClassDraft;
   handlers: DemoHandlers;
+  state: DemoState;
   classCompleteRef: MutableRefObject<{
     complete: () => ClassSelection | null;
   } | null>;
   setClassCanProceed: Dispatch<SetStateAction<boolean>>;
 }) {
+  const handleClassComplete = useCallback(
+    (selection: ClassSelection | null) => {
+      handlers.setClassSelection(selection);
+      if (selection?.className) {
+        handlers.setIdentity({
+          ...state.identity,
+          ...seedIdentityFromClass(selection.className, state.identity),
+        });
+      }
+    },
+    [handlers, state.identity]
+  );
+
   return (
     <ClassSelector
       value={classDraft}
-      onComplete={handlers.setClassSelection}
+      onComplete={handleClassComplete}
       hideCompleteButton
       completeRef={classCompleteRef}
       onValidityChange={setClassCanProceed}
@@ -206,8 +242,8 @@ function CompanionStep({
   return (
     <div className="space-y-3">
       <p className="text-muted-foreground text-sm">
-        Beastbound Rangers start with an animal companion. Set their name, type,
-        and key details.
+        Beastbound Rangers travel with an animal companion. Fill in every field
+        below — your companion appears on the sheet once setup is complete.
       </p>
       <Input
         placeholder="Companion name"
@@ -336,10 +372,12 @@ function IdentityStep({
   state,
   handlers,
   identityFormRef,
+  classSelectionName,
 }: {
   state: DemoState;
   handlers: DemoHandlers;
   identityFormRef: MutableRefObject<{ submit: () => void } | null>;
+  classSelectionName?: string;
 }) {
   return (
     <IdentityForm
@@ -348,6 +386,7 @@ function IdentityStep({
       onSubmit={handlers.setIdentity}
       hideButtons
       formRef={identityFormRef}
+      classSelectionName={classSelectionName}
     />
   );
 }
@@ -428,15 +467,16 @@ export function buildWizardSteps({
   const baseSteps: WizardStep[] = [
     {
       id: 'class',
-      title: 'Choose Class & Subclass',
+      title: 'Class & Subclass',
       description:
-        "Select a class and subclass to define your character's core abilities.",
+        'Your class sets domains, starting gear options, and subclass features.',
       icon: STEP_ICONS.class,
       category: 'identity',
       content: (
         <ClassStep
           classDraft={classDraft}
           handlers={handlers}
+          state={state}
           classCompleteRef={classCompleteRef}
           setClassCanProceed={setClassCanProceed}
         />
@@ -444,17 +484,18 @@ export function buildWizardSteps({
     },
     {
       id: 'companion',
-      title: 'Name Your Companion',
-      description: 'Give your Beastbound companion a name.',
+      title: 'Animal Companion',
+      description:
+        'Set up your Beastbound companion so the companion section is ready to play.',
       icon: STEP_ICONS.companion,
       category: 'identity',
       content: <CompanionStep state={state} handlers={handlers} />,
     },
     {
       id: 'ancestry',
-      title: 'Choose Ancestry',
+      title: 'Ancestry',
       description:
-        'Select your ancestry or craft a mixed or homebrew heritage.',
+        'Heritage shapes your features and appears on your character sheet header.',
       icon: STEP_ICONS.ancestry,
       category: 'identity',
       content: (
@@ -467,9 +508,9 @@ export function buildWizardSteps({
     },
     {
       id: 'community',
-      title: 'Choose Community',
+      title: 'Community',
       description:
-        "Select the community that shaped your character's upbringing.",
+        'Your upbringing community is shown alongside ancestry on the sheet.',
       icon: STEP_ICONS.community,
       category: 'identity',
       content: (
@@ -482,18 +523,18 @@ export function buildWizardSteps({
     },
     {
       id: 'traits',
-      title: 'Assign Traits',
+      title: 'Traits',
       description:
-        'Distribute your trait modifiers. At creation, assign +2, +1, +1, +0, +0, and -1.',
+        'Assign creation modifiers now — they feed the Stats and Combat sections.',
       icon: STEP_ICONS.traits,
       category: 'combat',
       content: <TraitsStep state={state} handlers={handlers} />,
     },
     {
       id: 'identity',
-      title: 'Identity & Background',
+      title: 'Name & Background',
       description:
-        'Add your name, background, and any connections you already know.',
+        'Optional story details — name, appearance, class background, and connections.',
       icon: STEP_ICONS.identity,
       category: 'identity',
       content: (
@@ -501,31 +542,33 @@ export function buildWizardSteps({
           state={state}
           handlers={handlers}
           identityFormRef={identityFormRef}
+          classSelectionName={state.classSelection?.className}
         />
       ),
     },
     {
       id: 'experiences',
-      title: 'Create Experiences',
-      description: 'Add at least two experiences that start at +2 each.',
+      title: 'Experiences',
+      description:
+        'Two +2 experiences at creation — they show up in Stats and on your quick sheet.',
       icon: STEP_ICONS.experiences,
       category: 'combat',
       content: <ExperiencesStep state={state} handlers={handlers} />,
     },
     {
       id: 'equipment',
-      title: 'Starting Equipment',
+      title: 'Starting Gear',
       description:
-        'Choose tier 1 weapons and armor, then add your starting inventory items.',
+        'Weapons and armor selected here populate the Gear and Combat sections.',
       icon: STEP_ICONS.equipment,
       category: 'combat',
       content: <EquipmentStep state={state} handlers={handlers} />,
     },
     {
       id: 'domains',
-      title: 'Choose Domain Cards',
+      title: 'Domain Cards',
       description:
-        'Select at least two level 1 domain cards from your class domains.',
+        'Pick two level 1 cards for your loadout or vault — they appear in Combat.',
       icon: STEP_ICONS.domains,
       category: 'magic',
       content: (
@@ -573,7 +616,7 @@ export function WizardHeader({
           <currentStep.icon className="text-primary size-4" />
         </div>
         <DialogTitle className="text-base sm:text-lg">
-          New Character Setup
+          Character Creation
         </DialogTitle>
         <Badge variant="secondary" className="text-xs">
           Step {stepIndex + 1} of {totalSteps}
@@ -606,11 +649,16 @@ export function WizardBody({
         <h2 className="text-lg font-semibold sm:text-xl">
           {currentStep.title}
         </h2>
-        {!isComplete && currentStep.id !== 'identity' && (
+        {currentStep.id === 'identity' ? (
+          <p className="text-muted-foreground text-xs sm:text-sm">
+            Optional — add a name and story now, or skip and fill these in
+            later.
+          </p>
+        ) : !isComplete ? (
           <p className="text-muted-foreground text-xs sm:text-sm">
             This step is required before finishing.
           </p>
-        )}
+        ) : null}
       </div>
       {currentStep.content}
     </div>
@@ -722,39 +770,42 @@ export function WizardSidebar({
 /* ── Footer ─────────────────────────────────────────────────────── */
 
 export function WizardFooter({
+  currentStepId,
   stepIndex,
   stepError,
   isLastStep,
   canProceed,
-  allComplete,
+  requiredComplete,
   onBack,
-  onSkipWizard,
+  onFinishLater,
   onSkipStep,
   onNext,
   onFinish,
 }: {
+  currentStepId: OnboardingStepId;
   stepIndex: number;
   stepError: string | null;
   isLastStep: boolean;
   canProceed: boolean;
-  allComplete: boolean;
+  requiredComplete: boolean;
   onBack: () => void;
-  onSkipWizard: () => void;
+  onFinishLater: () => void;
   onSkipStep: () => void;
   onNext: () => void;
   onFinish: () => void;
 }) {
+  const canSkipStep = OPTIONAL_ONBOARDING_STEPS.includes(currentStepId);
   return (
     <DialogFooter className="border-t p-3 sm:p-4">
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            onClick={onSkipWizard}
+            onClick={onFinishLater}
             size="sm"
             className="text-muted-foreground text-xs sm:text-sm"
           >
-            Skip Setup
+            Finish later
           </Button>
         </div>
 
@@ -775,7 +826,7 @@ export function WizardFooter({
               Back
             </Button>
           )}
-          {!isLastStep && (
+          {!isLastStep && canSkipStep && (
             <Button
               variant="ghost"
               onClick={onSkipStep}
@@ -795,19 +846,19 @@ export function WizardFooter({
               Continue
             </Button>
           )}
-          {isLastStep && !allComplete && (
+          {isLastStep && !requiredComplete && (
             <Button
               onClick={onNext}
               disabled={!canProceed}
               size="sm"
               className="text-xs sm:text-sm"
             >
-              Mark Complete
+              Complete step
             </Button>
           )}
-          {allComplete && (
+          {requiredComplete && (
             <Button onClick={onFinish} size="sm" className="text-xs sm:text-sm">
-              Apply Character
+              Open character sheet
             </Button>
           )}
         </div>
@@ -865,12 +916,6 @@ function deriveClassDraft(
   };
 }
 
-function checkBeastbound(classSelection: DemoState['classSelection']): boolean {
-  const className = classSelection?.className?.toLowerCase() ?? '';
-  const subclassName = classSelection?.subclassName?.toLowerCase() ?? '';
-  return className.includes('ranger') && subclassName.includes('beastbound');
-}
-
 function resolveStepIndex(
   manualStepIndex: number | null,
   steps: WizardStep[],
@@ -915,130 +960,25 @@ export function useWizardState({
     [state.classSelection]
   );
 
-  const isBeastbound = useMemo(
-    () => checkBeastbound(state.classSelection),
-    [state.classSelection]
-  );
+  const isBeastbound = useMemo(() => isBeastboundRanger(state), [state]);
 
   const completion = useMemo(() => getOnboardingCompletion(state), [state]);
   const firstIncomplete = useMemo(
     () => getFirstIncompleteStepId(state),
     [state]
   );
-  const steps: WizardStep[] = (
-    [
-      {
-        id: 'class' as const,
-        title: 'Choose Class & Subclass',
-        description:
-          "Select a class and subclass to define your character's core abilities.",
-        icon: STEP_ICONS.class,
-        category: 'identity' as const,
-        content: (
-          <ClassStep
-            classDraft={classDraft}
-            handlers={handlers}
-            classCompleteRef={classCompleteRef}
-            setClassCanProceed={setClassCanProceed}
-          />
-        ),
-      },
-      {
-        id: 'companion' as const,
-        title: 'Name Your Companion',
-        description: 'Give your Beastbound companion a name.',
-        icon: STEP_ICONS.companion,
-        category: 'identity' as const,
-        content: <CompanionStep state={state} handlers={handlers} />,
-      },
-      {
-        id: 'ancestry' as const,
-        title: 'Choose Ancestry',
-        description:
-          'Select your ancestry or craft a mixed or homebrew heritage.',
-        icon: STEP_ICONS.ancestry,
-        category: 'identity' as const,
-        content: (
-          <AncestryStep
-            state={state}
-            handlers={handlers}
-            campaignId={campaignId}
-          />
-        ),
-      },
-      {
-        id: 'community' as const,
-        title: 'Choose Community',
-        description:
-          "Select the community that shaped your character's upbringing.",
-        icon: STEP_ICONS.community,
-        category: 'identity' as const,
-        content: (
-          <CommunityStep
-            state={state}
-            handlers={handlers}
-            campaignId={campaignId}
-          />
-        ),
-      },
-      {
-        id: 'traits' as const,
-        title: 'Assign Traits',
-        description:
-          'Distribute your trait modifiers. At creation, assign +2, +1, +1, +0, +0, and -1.',
-        icon: STEP_ICONS.traits,
-        category: 'combat' as const,
-        content: <TraitsStep state={state} handlers={handlers} />,
-      },
-      {
-        id: 'identity' as const,
-        title: 'Identity & Background',
-        description:
-          'Add your name, background, and any connections you already know.',
-        icon: STEP_ICONS.identity,
-        category: 'identity' as const,
-        content: (
-          <IdentityStep
-            state={state}
-            handlers={handlers}
-            identityFormRef={identityFormRef}
-          />
-        ),
-      },
-      {
-        id: 'experiences' as const,
-        title: 'Create Experiences',
-        description: 'Add at least two experiences that start at +2 each.',
-        icon: STEP_ICONS.experiences,
-        category: 'combat' as const,
-        content: <ExperiencesStep state={state} handlers={handlers} />,
-      },
-      {
-        id: 'equipment' as const,
-        title: 'Starting Equipment',
-        description:
-          'Choose tier 1 weapons and armor, then add your starting inventory items.',
-        icon: STEP_ICONS.equipment,
-        category: 'combat' as const,
-        content: <EquipmentStep state={state} handlers={handlers} />,
-      },
-      {
-        id: 'domains' as const,
-        title: 'Choose Domain Cards',
-        description:
-          'Select at least two level 1 domain cards from your class domains.',
-        icon: STEP_ICONS.domains,
-        category: 'magic' as const,
-        content: (
-          <DomainsStep
-            state={state}
-            handlers={handlers}
-            campaignId={campaignId}
-          />
-        ),
-      },
-    ] as WizardStep[]
-  ).filter(step => isBeastbound || step.id !== 'companion');
+  // Refs are forwarded to step components inside buildWizardSteps; not read here.
+  // eslint-disable-next-line react-hooks/refs -- step components attach refs on mount
+  const steps = buildWizardSteps({
+    classDraft,
+    handlers,
+    isBeastbound,
+    state,
+    classCompleteRef,
+    setClassCanProceed,
+    identityFormRef,
+    campaignId,
+  });
 
   const stepIndex = useMemo(
     () => resolveStepIndex(manualStepIndex, steps, firstIncomplete),
@@ -1053,11 +993,11 @@ export function useWizardState({
     completion
   );
 
-  const handleBack = useCallback(() => {
+  const handleBack = () => {
     setManualStepIndex(Math.max(0, stepIndex - 1));
-  }, [stepIndex]);
+  };
 
-  const handleNext = useCallback(() => {
+  const handleNext = () => {
     setStepError(null);
     const nextStep = resolveNextStep({
       currentStepId: currentStep.id,
@@ -1080,6 +1020,11 @@ export function useWizardState({
     }
 
     if (nextStep.shouldFinish) {
+      if (!isRequiredOnboardingComplete(state)) {
+        setStepError('Complete every required step before opening the sheet.');
+        return;
+      }
+      applyOnboardingFinishDefaults(state, handlers);
       onFinish();
       return;
     }
@@ -1087,37 +1032,50 @@ export function useWizardState({
     if (nextStep.shouldAdvance) {
       setManualStepIndex(Math.min(steps.length - 1, stepIndex + 1));
     }
-  }, [
-    completion,
-    currentStep.id,
-    handlers,
-    isLastStep,
-    onFinish,
-    stepIndex,
-    steps.length,
-  ]);
+  };
 
-  const handleSkipStep = useCallback(() => {
-    if (isLastStep) {
+  const handleSkipStep = () => {
+    if (isLastStep || !OPTIONAL_ONBOARDING_STEPS.includes(currentStep.id)) {
       return;
     }
+    setStepError(null);
     setManualStepIndex(Math.min(steps.length - 1, stepIndex + 1));
-  }, [isLastStep, stepIndex, steps.length]);
+  };
 
-  const goToStep = useCallback(
-    (index: number) => {
-      setManualStepIndex(Math.max(0, Math.min(steps.length - 1, index)));
-    },
-    [steps.length]
-  );
+  const goToStep = (index: number) => {
+    const target = Math.max(0, Math.min(steps.length - 1, index));
+    if (target <= stepIndex) {
+      setManualStepIndex(target);
+      return;
+    }
+    const priorStepsComplete = steps
+      .slice(0, target)
+      .every(step => completion[step.id]);
+    if (priorStepsComplete) {
+      setManualStepIndex(target);
+    }
+  };
 
-  const resetStepIndex = useCallback(() => {
+  const handleFinish = () => {
+    setStepError(null);
+    if (currentStep.id === 'identity') {
+      identityFormRef.current?.submit();
+    }
+    if (!isRequiredOnboardingComplete(state)) {
+      setStepError('Complete every required step before opening the sheet.');
+      return;
+    }
+    applyOnboardingFinishDefaults(state, handlers);
+    onFinish();
+  };
+
+  const resetStepIndex = () => {
     setManualStepIndex(null);
-  }, []);
+  };
 
-  const allComplete = useMemo(
-    () => steps.every(step => completion[step.id]),
-    [steps, completion]
+  const requiredComplete = useMemo(
+    () => isRequiredOnboardingComplete(state),
+    [state]
   );
 
   return {
@@ -1128,10 +1086,11 @@ export function useWizardState({
     isLastStep,
     canProceed,
     steps,
-    allComplete,
+    requiredComplete,
     handleBack,
     handleNext,
     handleSkipStep,
+    handleFinish,
     goToStep,
     resetStepIndex,
   };

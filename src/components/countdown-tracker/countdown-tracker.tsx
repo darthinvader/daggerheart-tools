@@ -1,7 +1,9 @@
 import { Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
+import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import { AddCountdownDialog } from './add-countdown-dialog';
 import { CountdownCard } from './countdown-card';
@@ -175,13 +177,14 @@ export function CountdownTracker({
   const openDialog = useCallback(() => setIsAdding(true), []);
   const closeDialog = useCallback(() => setIsAdding(false), []);
 
+  const shell = useSheetShellClasses('h-[400px] overflow-hidden md:h-112');
   const sorted = sortCountdowns(countdowns);
 
   return (
-    <section className="bg-card hover:border-primary/20 flex h-[400px] flex-col overflow-hidden rounded-xl border shadow-sm transition-colors md:h-112">
+    <section className={shell.shell}>
       <CountdownHeader count={countdowns.length} onAdd={openDialog} />
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+      <div className={cn(shell.body, 'overflow-y-auto')}>
         {sorted.length === 0 ? (
           <CountdownEmptyState />
         ) : (

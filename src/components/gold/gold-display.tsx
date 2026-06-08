@@ -1,19 +1,33 @@
+import { Minus, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
+import { useSheetContentVariant } from '@/components/character-sheet/character-sheet-content-context';
 import { EditableSection } from '@/components/shared/editable-section';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  resolveDisplayMode,
+  type SheetDisplayModeProps,
+  showsHeaderEditButton,
+  showsInlineEditButton,
+} from '@/lib/character-sheet/section-mode';
 import { Coins, HandMetal, Package, Trophy } from '@/lib/icons';
 import type { Gold } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';
 
 import { GoldTracker } from './gold-tracker';
 
-interface GoldDisplayProps {
+interface GoldDisplayProps extends SheetDisplayModeProps {
   gold: Gold;
   onChange?: (gold: Gold) => void;
   className?: string;
   readOnly?: boolean;
+  /** @deprecated use `compact` */
   compactMode?: boolean;
+  /** Compact badge row — for stats/status strips */
+  compact?: boolean;
+  /** Hide card header when parent section supplies the title */
+  hideHeader?: boolean;
   /** Campaign-level override to show coins denomination */
   campaignShowCoins?: boolean;
 }
@@ -58,12 +72,50 @@ function GoldCompactDisplay({ gold }: { gold: Gold }) {
   );
 }
 
+type GoldDenomination = 'coins' | 'handfuls' | 'bags' | 'chests';
+
+function GoldDenominationQuickAdjust({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (next: number) => void;
+}) {
+  return (
+    <div className="mt-2 flex items-center justify-center gap-1">
+      <Button
+        variant="outline"
+        size="icon"
+        className="size-6"
+        onClick={() => onChange(Math.max(0, value - 1))}
+        disabled={value <= 0}
+        aria-label={`Remove one ${label}`}
+      >
+        <Minus className="size-2.5" />
+      </Button>
+      <Button
+        variant="outline"
+        size="icon"
+        className="size-6"
+        onClick={() => onChange(value + 1)}
+        aria-label={`Add one ${label}`}
+      >
+        <Plus className="size-2.5" />
+      </Button>
+    </div>
+  );
+}
+
 function GoldDetailedDisplay({
   gold,
   showCoinsOverride,
+  onDenominationChange,
 }: {
   gold: Gold;
   showCoinsOverride?: boolean;
+  onDenominationChange?: (key: GoldDenomination, value: number) => void;
 }) {
   const totalInCoins =
     (gold.coins ?? 0) +
@@ -73,6 +125,7 @@ function GoldDetailedDisplay({
 
   const displayDenom = gold.displayDenomination ?? 'handfuls';
   const showCoins = showCoinsOverride ?? gold.showCoins ?? false;
+  const isSheetFlat = useSheetContentVariant() === 'flat';
 
   const calculateTotal = (
     denomination: 'coins' | 'handfuls' | 'bags' | 'chests'
@@ -112,7 +165,11 @@ function GoldDetailedDisplay({
   return (
     <div className="space-y-4">
       <div
-        className={cn('grid gap-4', showCoins ? 'grid-cols-4' : 'grid-cols-3')}
+        className={cn(
+          'grid gap-4',
+          showCoins ? 'grid-cols-4' : 'grid-cols-3',
+          isSheetFlat && 'sheet-gold-grid'
+        )}
       >
         {showCoins && (
           <div className="rounded-lg border border-stone-500/30 bg-stone-500/10 p-4 text-center">
@@ -124,6 +181,13 @@ function GoldDetailedDisplay({
               Coins
             </p>
             <p className="text-muted-foreground mt-1 text-xs">1/10 handful</p>
+            {onDenominationChange ? (
+              <GoldDenominationQuickAdjust
+                label="coins"
+                value={gold.coins ?? 0}
+                onChange={value => onDenominationChange('coins', value)}
+              />
+            ) : null}
           </div>
         )}
         <div className="rounded-lg border border-orange-500/30 bg-orange-500/10 p-4 text-center">
@@ -135,6 +199,13 @@ function GoldDetailedDisplay({
             Handfuls
           </p>
           <p className="text-muted-foreground mt-1 text-xs">≈ 10 coins each</p>
+          {onDenominationChange ? (
+            <GoldDenominationQuickAdjust
+              label="handfuls"
+              value={gold.handfuls}
+              onChange={value => onDenominationChange('handfuls', value)}
+            />
+          ) : null}
         </div>
 
         <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-center">
@@ -146,6 +217,13 @@ function GoldDetailedDisplay({
             Bags
           </p>
           <p className="text-muted-foreground mt-1 text-xs">≈ 10 handfuls</p>
+          {onDenominationChange ? (
+            <GoldDenominationQuickAdjust
+              label="bags"
+              value={gold.bags}
+              onChange={value => onDenominationChange('bags', value)}
+            />
+          ) : null}
         </div>
 
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-center">
@@ -157,10 +235,22 @@ function GoldDetailedDisplay({
             Chests
           </p>
           <p className="text-muted-foreground mt-1 text-xs">≈ 10 bags</p>
+          {onDenominationChange ? (
+            <GoldDenominationQuickAdjust
+              label="chests"
+              value={gold.chests}
+              onChange={value => onDenominationChange('chests', value)}
+            />
+          ) : null}
         </div>
       </div>
 
-      <div className="rounded-lg border bg-gradient-to-r from-yellow-500/5 to-amber-500/5 p-3">
+      <div
+        className={cn(
+          'rounded-lg border bg-gradient-to-r from-yellow-500/5 to-amber-500/5 p-3',
+          isSheetFlat && 'sheet-gold-total'
+        )}
+      >
         <p className="text-muted-foreground text-center text-sm">
           Total wealth:{' '}
           <strong className="text-foreground">{formatTotal()}</strong>{' '}
@@ -177,8 +267,14 @@ export function GoldDisplay({
   className,
   readOnly = false,
   compactMode = false,
+  compact: compactProp,
+  playMode = false,
+  buildMode = false,
+  hideHeader = false,
   campaignShowCoins,
 }: GoldDisplayProps) {
+  const compact = compactProp ?? compactMode;
+  const mode = resolveDisplayMode({ playMode, buildMode });
   const [isEditing, setIsEditing] = useState(false);
   const [draftGold, setDraftGold] = useState<Gold>(gold);
 
@@ -196,6 +292,13 @@ export function GoldDisplay({
   const handleCancel = useCallback(() => {
     setDraftGold(gold);
   }, [gold]);
+
+  const handleDenominationChange = useCallback(
+    (key: GoldDenomination, value: number) => {
+      onChange?.({ ...gold, [key]: value });
+    },
+    [gold, onChange]
+  );
 
   const handleChange = useCallback(
     (state: {
@@ -218,6 +321,16 @@ export function GoldDisplay({
     []
   );
 
+  const editCtx = {
+    playMode,
+    buildMode,
+    readOnly,
+    hideHeader,
+    compact,
+    canChange: Boolean(onChange),
+  };
+  const inlineAdjust = !readOnly && onChange && (mode === 'play' || hideHeader);
+
   return (
     <EditableSection
       title="Gold"
@@ -226,7 +339,10 @@ export function GoldDisplay({
       onEditToggle={handleEditToggle}
       onSave={handleSave}
       onCancel={handleCancel}
-      showEditButton={!readOnly}
+      showEditButton={showsHeaderEditButton(editCtx)}
+      showInlineEdit={showsInlineEditButton(editCtx)}
+      editButtonLabel="Manage gold"
+      hideHeader={hideHeader}
       modalSize="md"
       className={cn(className)}
       editTitle="Manage Gold"
@@ -243,12 +359,15 @@ export function GoldDisplay({
         />
       }
     >
-      {compactMode ? (
+      {compact ? (
         <GoldCompactDisplay gold={gold} />
       ) : (
         <GoldDetailedDisplay
           gold={gold}
           showCoinsOverride={campaignShowCoins}
+          onDenominationChange={
+            inlineAdjust ? handleDenominationChange : undefined
+          }
         />
       )}
     </EditableSection>

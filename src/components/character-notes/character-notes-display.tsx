@@ -1,6 +1,6 @@
 import { ChevronLeft, FileText, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-
+import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { Button } from '@/components/ui/button';
 import { Pencil } from '@/lib/icons';
 import { cn } from '@/lib/utils';
@@ -24,6 +24,7 @@ export function CharacterNotesDisplay({
   notes,
   onChange,
 }: CharacterNotesDisplayProps) {
+  const shell = useSheetShellClasses('max-h-[28rem]');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<NoteCategory | 'all'>(
@@ -57,15 +58,15 @@ export function CharacterNotesDisplay({
   };
 
   return (
-    <section className="bg-card hover:border-primary/20 flex max-h-[28rem] flex-col rounded-xl border shadow-sm transition-colors">
-      <div className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
+    <section className={cn(shell.shell, 'overflow-hidden')}>
+      <div className={shell.header}>
         <div className="flex items-center gap-2">
           <Pencil className="size-5" />
-          <h3 className="text-lg font-semibold">Character Notes</h3>
+          <h3 className={shell.title}>Character Notes</h3>
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 sm:flex-row sm:p-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto sm:flex-row">
         <NotesListPanel
           notes={filteredNotes}
           selectedId={selectedId}

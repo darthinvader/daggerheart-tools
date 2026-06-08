@@ -1,6 +1,7 @@
 import { Palette, Plus, Sparkles, X, Zap } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
+import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { DEFAULT_CONDITION_STYLE } from '@/components/conditions/condition-defaults';
 import {
   CONDITION_ICON_MAP,
@@ -299,6 +300,7 @@ export function ConditionsDisplay({
   className,
   readOnly = false,
 }: ConditionsDisplayProps) {
+  const shell = useSheetShellClasses(className);
   const handleAdd = useCallback(
     (condition: string) => {
       onChange?.({
@@ -343,10 +345,10 @@ export function ConditionsDisplay({
   );
 
   return (
-    <div className={cn('bg-card rounded-lg border p-4', className)}>
+    <div className={cn(shell.inlinePanel, className)}>
       <div className="mb-3 flex items-center gap-2">
         <Zap className="size-5" />
-        <h3 className="font-semibold">Conditions</h3>
+        <h3 className={shell.title}>Conditions</h3>
       </div>
       <ConditionsDetailedDisplay
         conditions={conditions}

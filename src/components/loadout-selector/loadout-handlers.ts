@@ -1,6 +1,10 @@
-import type { LoadoutSelection } from '@/lib/schemas/loadout';
+import type { LoadoutRules, LoadoutSelection } from '@/lib/schemas/loadout';
 
-import { moveCardBetweenLocations } from './loadout-card-operations';
+import {
+  moveCardBetweenLocations,
+  quickSwapToActive,
+  quickSwapToVault,
+} from './loadout-card-operations';
 
 export function createSwapToVaultHandler(
   selection: LoadoutSelection,
@@ -33,6 +37,42 @@ export function createSwapToActiveHandler(
       activeCards: [...selection.activeCards, { ...card, isActivated: true }],
     };
     onChange?.(updated);
+  };
+}
+
+/** At-table: one action to swap when loadout is full (RAW recall). */
+export function createQuickSwapToVaultHandler(
+  selection: LoadoutSelection,
+  rules: LoadoutRules,
+  onChange?: (selection: LoadoutSelection) => void
+) {
+  return (cardName: string) => {
+    const result = quickSwapToVault(
+      cardName,
+      selection.activeCards,
+      selection.vaultCards,
+      rules
+    );
+    if (!result) return;
+    onChange?.({ ...selection, ...result });
+  };
+}
+
+/** At-table: one action to swap vault card in when loadout is full. */
+export function createQuickSwapToActiveHandler(
+  selection: LoadoutSelection,
+  rules: LoadoutRules,
+  onChange?: (selection: LoadoutSelection) => void
+) {
+  return (cardName: string) => {
+    const result = quickSwapToActive(
+      cardName,
+      selection.activeCards,
+      selection.vaultCards,
+      rules
+    );
+    if (!result) return;
+    onChange?.({ ...selection, ...result });
   };
 }
 

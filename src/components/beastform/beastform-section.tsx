@@ -8,9 +8,11 @@
 
 import { PawPrint } from 'lucide-react';
 
+import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
 import { Button } from '@/components/ui/button';
 import { useBeastformActions, useBeastformState } from '@/hooks/use-beastform';
+import { cn } from '@/lib/utils';
 
 import { BeastformBanner } from './beastform-banner';
 import { BeastformPanel } from './beastform-panel';
@@ -33,6 +35,7 @@ export function BeastformSection({
     state.beastformEnabled
   );
   const beastformActions = useBeastformActions(handlers.setBeastform);
+  const shell = useSheetShellClasses();
 
   // isDruid from the hook actually means "canUseBeastform" (isDruid || beastformEnabled)
   const showBeastform = beastformState.isDruid;
@@ -43,11 +46,11 @@ export function BeastformSection({
   if (!showBeastform) return null;
 
   return (
-    <section className="bg-card hover:border-primary/20 rounded-xl border shadow-sm transition-colors">
-      <div className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
+    <section className={shell.shell}>
+      <div className={cn(shell.header, 'flex-wrap')}>
         <div className="flex min-w-0 items-center gap-2">
           <PawPrint className="size-5 shrink-0 text-emerald-500" />
-          <h3 className="truncate text-lg font-semibold">Beastform</h3>
+          <h3 className={cn(shell.title, 'truncate')}>Beastform</h3>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {!readOnly && (
@@ -77,7 +80,7 @@ export function BeastformSection({
       </div>
 
       {beastformState.isActive && beastformState.activeForm ? (
-        <div className="p-3 sm:p-4">
+        <div className={shell.bodyPadded}>
           <BeastformBanner
             activeForm={beastformState.activeForm}
             activationMethod={state.beastform.activationMethod}
@@ -91,7 +94,7 @@ export function BeastformSection({
           />
         </div>
       ) : (
-        <div className="text-muted-foreground p-6 text-center text-sm">
+        <div className={cn(shell.bodyPadded, 'text-center')}>
           No beastform active. Use the button above to transform.
         </div>
       )}

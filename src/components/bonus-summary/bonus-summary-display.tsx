@@ -1,5 +1,9 @@
 import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
+import {
+  useSheetContentVariant,
+  useSheetShellClasses,
+} from '@/components/character-sheet/character-sheet-content-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
@@ -138,15 +142,20 @@ function BonusSourceCard({
   isDisabled,
   onToggle,
 }: BonusSourceCardProps) {
+  const variant = useSheetContentVariant();
   const modifiers = formatModifiers(entry.modifiers);
   const experienceBonus = formatExperienceBonus(entry);
 
   return (
     <div
       className={cn(
-        'rounded-lg border p-3 transition-all',
+        variant === 'flat'
+          ? 'border-border/40 border-b py-3 last:border-b-0'
+          : 'rounded-lg border p-3 transition-all',
         isDisabled &&
-          'border-muted-foreground/30 bg-muted/30 border-dashed opacity-60'
+          (variant === 'flat'
+            ? 'opacity-60'
+            : 'border-muted-foreground/30 bg-muted/30 border-dashed opacity-60')
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -222,6 +231,7 @@ export function BonusSummaryDisplay({
   onToggleSource,
   disabledSources = new Set(),
 }: BonusSummaryDisplayProps) {
+  const shell = useSheetShellClasses(className);
   const combinedSources = useMemo(
     () => [...breakdown.sources, ...extraSources],
     [breakdown.sources, extraSources]
@@ -248,7 +258,7 @@ export function BonusSummaryDisplay({
   );
 
   return (
-    <div className={cn('flex flex-col rounded-lg border p-4', className)}>
+    <div className={cn(shell.inlinePanel, 'flex flex-col', className)}>
       <div className="mb-3 flex shrink-0 items-center gap-2">
         <Sparkles className="size-5 text-amber-500" />
         <div>

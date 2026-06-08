@@ -2,15 +2,41 @@ import type {
   CountdownBehavior,
   VarianceMode,
 } from '@/components/countdown-tracker';
+import { DEFAULT_EQUIPMENT_STATE } from '@/components/equipment/constants';
 /**
  * Hydration logic for mapping server CharacterRecord to local state
  */
 import type { CharacterRecord } from '@/lib/api/characters';
-import { getDomainsForClass } from '@/lib/data/classes';
+import { getDomainsForClass, getSubclassByName } from '@/lib/data/classes';
 import { DEFAULT_BEASTFORM_STATE } from '@/lib/schemas/beastform';
 import type { InventoryItemEntry } from '@/lib/schemas/equipment';
 import { getAncestryByName, getCommunityByName } from '@/lib/schemas/identity';
-import { DEFAULT_QUICK_VIEW_PREFERENCES } from '@/lib/schemas/quick-view';
+import { normalizeQuickViewPreferences } from '@/lib/schemas/quick-view';
+
+/**
+ * Whether the class draft includes a companion subclass feature.
+ */
+export function getHasCompanionFeatureFromClassDraft(
+  classDraft: CharacterRecord['classDraft']
+): boolean {
+  const hasCompanionFlag = (value: unknown): value is { companion?: boolean } =>
+    Boolean(value && typeof value === 'object' && 'companion' in value);
+
+  if (!classDraft?.className || !classDraft.subclassName) return false;
+
+  if (classDraft.mode === 'homebrew' && classDraft.homebrewClass) {
+    const homebrewSubclass = classDraft.homebrewClass.subclasses.find(
+      s => s.name === classDraft.subclassName
+    );
+    return Boolean(homebrewSubclass?.companion);
+  }
+
+  const subclass = getSubclassByName(
+    classDraft.className,
+    classDraft.subclassName
+  );
+  return hasCompanionFlag(subclass) && Boolean(subclass.companion);
+}
 
 /**
  * Type for the return value of useCharacterState hook
@@ -34,9 +60,18 @@ export function hydrateIdentity(
   setIdentity: CharacterStateHook['setIdentity']
 ): void {
   const backgroundValue = serverData.identity.background;
-  const backgroundString = Array.isArray(backgroundValue)
-    ? backgroundValue.map(qa => `${qa.question}: ${qa.answer}`).join('\n')
-    : backgroundValue || '';
+  const storedAnswers = serverData.identity.backgroundAnswers;
+  let backgroundString = '';
+  const backgroundAnswers =
+    storedAnswers ?? (Array.isArray(backgroundValue) ? backgroundValue : []);
+
+  if (Array.isArray(backgroundValue)) {
+    backgroundString = backgroundValue
+      .map(qa => `${qa.question}: ${qa.answer}`)
+      .join('\n');
+  } else {
+    backgroundString = backgroundValue || '';
+  }
 
   setIdentity({
     name: serverData.identity.name || '',
@@ -44,6 +79,8 @@ export function hydrateIdentity(
     calling: serverData.identity.calling || '',
     description: serverData.identity.description || '',
     background: backgroundString,
+    backgroundAnswers,
+    classStartingItem: serverData.identity.classStartingItem || '',
     descriptionDetails: serverData.identity.descriptionDetails || {},
     connections: serverData.identity.connections || [],
   });
@@ -285,23 +322,35 @@ export function hydrateEquipment(
   serverData: CharacterRecord,
   setEquipment: CharacterStateHook['setEquipment']
 ): void {
-  const eq = serverData.equipment;
+  const eq = serverData.equipment as Record<string, unknown> | undefined;
   const equipment = {
     primaryWeapon: eq?.primaryWeapon || null,
     primaryWeaponMode: eq?.primaryWeaponMode || 'standard',
     homebrewPrimaryWeapon:
       eq?.homebrewPrimaryWeapon || DEFAULT_HOMEBREW_PRIMARY,
+    primaryWeaponActivated:
+      (eq?.primaryWeaponActivated as boolean | undefined) ??
+      DEFAULT_EQUIPMENT_STATE.primaryWeaponActivated,
     secondaryWeapon: eq?.secondaryWeapon || null,
     secondaryWeaponMode: eq?.secondaryWeaponMode || 'standard',
     homebrewSecondaryWeapon:
       eq?.homebrewSecondaryWeapon || DEFAULT_HOMEBREW_SECONDARY,
+    secondaryWeaponActivated:
+      (eq?.secondaryWeaponActivated as boolean | undefined) ??
+      DEFAULT_EQUIPMENT_STATE.secondaryWeaponActivated,
     armor: eq?.armor || null,
     armorMode: eq?.armorMode || 'standard',
     homebrewArmor: eq?.homebrewArmor || DEFAULT_HOMEBREW_ARMOR,
+    armorActivated:
+      (eq?.armorActivated as boolean | undefined) ??
+      DEFAULT_EQUIPMENT_STATE.armorActivated,
     useCombatWheelchair: eq?.useCombatWheelchair ?? false,
     combatWheelchair: eq?.combatWheelchair || null,
     wheelchairMode: eq?.wheelchairMode || 'standard',
     homebrewWheelchair: eq?.homebrewWheelchair || DEFAULT_HOMEBREW_WHEELCHAIR,
+    wheelchairActivated:
+      (eq?.wheelchairActivated as boolean | undefined) ??
+      DEFAULT_EQUIPMENT_STATE.wheelchairActivated,
     customSlots: eq?.customSlots || [],
   };
   if (typeof equipment !== 'object' || !equipment) {
@@ -409,7 +458,11 @@ export function hydrateSessionStateHook(
       range: validRange,
     });
   }
-  SessionStateHook.setCompanionEnabled(serverData.companionEnabled ?? false);
+  SessionStateHook.setCompanionEnabled(
+    serverData.companionEnabled ??
+      (getHasCompanionFeatureFromClassDraft(serverData.classDraft) ||
+        Boolean(serverData.companion))
+  );
   SessionStateHook.setBeastformEnabled(serverData.beastformEnabled ?? false);
   SessionStateHook.setScars(serverData.scars || []);
   SessionStateHook.setExtraHopeSlots(serverData.extraHopeSlots ?? 0);
@@ -437,7 +490,7 @@ export function hydrateSessionStateHook(
   SessionStateHook.setNotes(serverData.notes || []);
   SessionStateHook.setDowntimeActivities(serverData.downtimeActivities || []);
   SessionStateHook.setQuickView(
-    serverData.quickView ?? DEFAULT_QUICK_VIEW_PREFERENCES
+    normalizeQuickViewPreferences(serverData.quickView)
   );
   SessionStateHook.setBeastform(
     serverData.beastform ?? DEFAULT_BEASTFORM_STATE
@@ -460,8 +513,14 @@ export function hydrateCharacterState(
   charState.setProgression({
     currentLevel: serverData.progression.currentLevel,
     currentTier: serverData.progression.currentTier,
-    tierHistory: {},
+    tierHistory: serverData.progression.tierHistory ?? {},
   });
+
+  charState.setUnlockedSubclassFeatures(
+    serverData.progression.unlockedSubclassFeatures ?? {}
+  );
+  charState.setCustomFeatures(serverData.customFeatures ?? []);
+  charState.setLeveling(serverData.leveling ?? []);
 
   hydrateThresholds(serverData, charState.setThresholds);
 

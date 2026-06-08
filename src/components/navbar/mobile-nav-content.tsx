@@ -59,7 +59,7 @@ export function MobileNavContent({
       await navigate({
         to: '/character/$characterId',
         params: { characterId: data.id },
-        search: { tab: 'quick' },
+        search: { tab: 'stats' },
       });
     } catch {
       // Error handled by mutation

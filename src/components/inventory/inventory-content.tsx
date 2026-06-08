@@ -23,6 +23,7 @@ interface InventoryContentProps {
   onAddClick?: () => void;
   readOnly?: boolean;
   shopSlot?: React.ReactNode;
+  emptyStateActions?: React.ReactNode;
 }
 
 export function InventoryContent({
@@ -37,6 +38,7 @@ export function InventoryContent({
   onAddClick,
   readOnly,
   shopSlot,
+  emptyStateActions,
 }: InventoryContentProps) {
   const [filters, setFilters] = useState<InventoryFilters>({
     categories: [],
@@ -106,21 +108,25 @@ export function InventoryContent({
           />
         </>
       ) : (
-        <EmptyInventoryState />
+        <EmptyInventoryState actions={emptyStateActions} />
       )}
     </div>
   );
 }
 
-function EmptyInventoryState() {
+function EmptyInventoryState({ actions }: { actions?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-12 text-center">
       <Package className="text-muted-foreground mb-4 size-16 opacity-40" />
       <h3 className="mb-2 text-lg font-medium">No Items Yet</h3>
-      <p className="text-muted-foreground max-w-sm text-sm">
-        Your inventory is empty. Use the buttons above to add items from the
-        catalog or create your own custom items!
+      <p className="text-muted-foreground mb-4 max-w-sm text-sm">
+        Add items from the SRD catalog, campaign shop, or create custom gear.
       </p>
+      {actions ? (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 }

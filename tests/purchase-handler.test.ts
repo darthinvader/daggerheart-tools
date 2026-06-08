@@ -145,7 +145,92 @@ describe('usePurchaseHandler', () => {
 
     expect(pushUndo).toHaveBeenCalledWith('Purchase 3 items');
     const newInventory = setInventory.mock.calls[0][0] as InventoryState;
-    expect(newInventory.items).toHaveLength(3); // 2 daggers + 1 shield
+    expect(newInventory.items).toHaveLength(2);
+    expect(
+      newInventory.items.find(item => item.item.name === 'Dagger')?.quantity
+    ).toBe(2);
+    expect(
+      newInventory.items.find(item => item.item.name === 'Shield')?.quantity
+    ).toBe(1);
+  });
+
+  it('fails when inventory is full', () => {
+    const setGold = vi.fn();
+    const setInventory = vi.fn();
+    const pushUndo = vi.fn();
+    const fullInventory: InventoryState = {
+      items: Array.from({ length: 20 }, (_, index) => ({
+        id: `item-${index}`,
+        item: {
+          name: `Item ${index}`,
+          tier: '1',
+          rarity: 'Common',
+          features: [],
+          type: 'Weapon',
+          description: '',
+          maxQuantity: 1,
+        } as AnyItem,
+        quantity: 1,
+        isEquipped: false,
+        location: 'backpack' as const,
+      })),
+      maxSlots: 20,
+    };
+
+    const { result } = renderHook(() =>
+      usePurchaseHandler({
+        gold: makeGold({ handfuls: 10 }),
+        inventory: fullInventory,
+        setGold,
+        setInventory,
+        pushUndo,
+      })
+    );
+
+    let purchaseResult: { success: boolean; error?: string };
+    act(() => {
+      purchaseResult = result.current.purchase([makeEntry('Dagger', 1)]);
+    });
+
+    expect(purchaseResult!.success).toBe(false);
+    expect(purchaseResult!.error).toBe('Inventory is full');
+    expect(setGold).not.toHaveBeenCalled();
+    expect(setInventory).not.toHaveBeenCalled();
+  });
+
+  it('stacks duplicate items instead of creating separate entries', () => {
+    const setGold = vi.fn();
+    const setInventory = vi.fn();
+    const existingInventory: InventoryState = {
+      items: [
+        {
+          id: 'existing-dagger',
+          item: makeEntry('Dagger', 1).item,
+          quantity: 1,
+          isEquipped: false,
+          location: 'backpack',
+        },
+      ],
+      maxSlots: 20,
+    };
+
+    const { result } = renderHook(() =>
+      usePurchaseHandler({
+        gold: makeGold({ handfuls: 10 }),
+        inventory: existingInventory,
+        setGold,
+        setInventory,
+        pushUndo: vi.fn(),
+      })
+    );
+
+    act(() => {
+      result.current.purchase([makeEntry('Dagger', 2, 2)]);
+    });
+
+    const newInventory = setInventory.mock.calls[0][0] as InventoryState;
+    expect(newInventory.items).toHaveLength(1);
+    expect(newInventory.items[0].quantity).toBe(3);
   });
 
   it('calls onSuccess callback', () => {

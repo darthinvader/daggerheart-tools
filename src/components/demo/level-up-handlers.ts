@@ -5,6 +5,7 @@ import type { LevelUpResult, LevelUpSelection } from '@/components/level-up';
 import type { ResourcesState } from '@/components/resources';
 import type { TraitsState } from '@/components/traits';
 import type { ThresholdsSettings } from '@/lib/schemas/character-state';
+import type { LevelUpEntry } from '@/lib/schemas/character-state';
 import type { ClassSelection } from '@/lib/schemas/class-selection';
 import type { CompanionTraining } from '@/lib/schemas/core';
 import type { LoadoutSelection } from '@/lib/schemas/loadout';
@@ -331,4 +332,50 @@ export function processLevelUpResult(
   }));
 
   handlers.setIsLevelUpOpen(false);
+}
+
+/** Build persisted progression + leveling snapshot from a level-up result. */
+export function buildLevelUpPersistencePatch(
+  result: LevelUpResult,
+  currentTier: string,
+  tierHistory: Record<string, number>,
+  unlockedSubclassFeatures: Record<string, string[]>,
+  existingLeveling: LevelUpEntry[]
+): {
+  tierHistory: Record<string, number>;
+  unlockedSubclassFeatures: Record<string, string[]>;
+  leveling: LevelUpEntry[];
+} {
+  const tierChanged = result.newTier !== currentTier;
+  const updatedTierHistory = tierChanged ? {} : { ...tierHistory };
+
+  for (const selection of result.selections) {
+    updatedTierHistory[selection.optionId] =
+      (updatedTierHistory[selection.optionId] ?? 0) + selection.count;
+  }
+
+  let updatedUnlocked = { ...unlockedSubclassFeatures };
+  for (const selection of result.selections) {
+    const upgrade = selection.details?.selectedSubclassUpgrade;
+    if (selection.optionId === 'subclass' && upgrade) {
+      const key = `${upgrade.className}:${upgrade.subclassName}`;
+      updatedUnlocked = {
+        ...updatedUnlocked,
+        [key]: [...(updatedUnlocked[key] ?? []), upgrade.featureName],
+      };
+    }
+  }
+
+  const levelUpEntry: LevelUpEntry = {
+    level: result.newLevel,
+    selections: Object.fromEntries(
+      result.selections.map(s => [s.optionId, s.count])
+    ),
+  };
+
+  return {
+    tierHistory: updatedTierHistory,
+    unlockedSubclassFeatures: updatedUnlocked,
+    leveling: [...existingLeveling, levelUpEntry],
+  };
 }

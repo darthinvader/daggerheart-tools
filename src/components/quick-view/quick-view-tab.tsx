@@ -1,31 +1,33 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useState } from 'react';
 
+import { PlayRestShortcut } from '@/components/character-sheet/sections/play-rest-shortcut';
+import { PlayTraitsPanel } from '@/components/character-sheet/sections/play-traits-panel';
+import {
+  CharacterDeathMoveModal,
+  useRestHandler,
+} from '@/components/character-sheet/sections/shared';
+import { QuickFlowShell } from '@/components/character-sheet/sheet-flow-layout';
 import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
-import type { EquipmentState } from '@/components/equipment';
-import type { TraitsState } from '@/components/traits';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { buildBeastformModifiers } from '@/lib/character-stats-engine/adapters';
-import { getEquipmentFeatureModifiers } from '@/lib/equipment-feature-parser';
+import { GameActions } from '@/components/game-actions';
+import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
+import { useCompactSheet } from '@/hooks/use-compact-sheet';
 import type { ActiveEffect } from '@/lib/schemas/equipment';
 import {
-  DEFAULT_QUICK_VIEW_PREFERENCES,
+  isQuickViewSectionEnabled,
   type QuickViewSections,
 } from '@/lib/schemas/quick-view';
-import {
-  aggregateBonusModifiers,
-  combineModifiers,
-} from '@/lib/utils/feature-modifiers';
 
 import { QuickActiveEffects } from './quick-active-effects';
 import { QuickBeastformStrip } from './quick-beastform-strip';
 import { QuickCombatSummary } from './quick-combat-summary';
+import { QuickSection } from './quick-section';
 import { QuickStatusBanner } from './quick-status-banner';
 import {
-  QuickViewCombatSection,
-  QuickViewGearSection,
+  QuickViewCombatBlocks,
+  QuickViewGearBlocks,
   QuickViewHeroSection,
-  QuickViewIdentitySection,
-  QuickViewSessionSection,
+  QuickViewIdentityBlocks,
+  QuickViewSessionBlocks,
 } from './quick-view-sections';
 
 interface QuickViewTabProps {
@@ -35,101 +37,31 @@ interface QuickViewTabProps {
 
 type QuickSectionKey = keyof QuickViewSections;
 
-function hasEquippedArmor(equipment: EquipmentState) {
-  if (equipment.armor) return true;
-  if (equipment.armorMode === 'homebrew') {
-    return !!equipment.homebrewArmor?.name;
-  }
-  return false;
-}
-
-function getTraitScores(traits: TraitsState) {
-  return {
-    Agility: traits.Agility.value + traits.Agility.bonus,
-    Strength: traits.Strength.value + traits.Strength.bonus,
-    Finesse: traits.Finesse.value + traits.Finesse.bonus,
-    Instinct: traits.Instinct.value + traits.Instinct.bonus,
-    Presence: traits.Presence.value + traits.Presence.bonus,
-    Knowledge: traits.Knowledge.value + traits.Knowledge.bonus,
-  };
-}
-
 export function QuickViewTab({ state, handlers }: QuickViewTabProps) {
+  const isMobile = useCompactSheet();
   const hasCompanion = !!(state.companionEnabled && state.companion);
   const bonusHopeSlots = state.companion?.training.lightInTheDark ? 1 : 0;
-  const isMobile = useIsMobile();
-  const quickView = state.quickView ?? DEFAULT_QUICK_VIEW_PREFERENCES;
+  const handleRest = useRestHandler(state, handlers);
+  const [mobileOpen, setMobileOpen] = useState<
+    Partial<Record<QuickSectionKey, boolean>>
+  >({});
 
-  const equipmentModifiers = useMemo(
-    () => getEquipmentFeatureModifiers(state.equipment),
-    [state.equipment]
+  const isSectionOpen = useCallback(
+    (id: QuickSectionKey) => {
+      if (!isMobile) return true;
+      if (id in mobileOpen) return mobileOpen[id] ?? true;
+      return isQuickViewSectionEnabled(state.quickView, id);
+    },
+    [isMobile, mobileOpen, state.quickView]
   );
 
-  const bonusModifiers = useMemo(
-    () =>
-      aggregateBonusModifiers({
-        classSelection: state.classSelection,
-        ancestry: state.ancestry,
-        community: state.community,
-        loadout: state.loadout,
-        inventory: state.inventory,
-        isWearingArmor: hasEquippedArmor(state.equipment),
-        proficiency: state.coreScores.proficiency,
-        level: state.progression.currentLevel,
-        traitScores: getTraitScores(state.traits),
-      }),
-    [
-      state.classSelection,
-      state.ancestry,
-      state.community,
-      state.loadout,
-      state.inventory,
-      state.equipment,
-      state.coreScores.proficiency,
-      state.progression.currentLevel,
-      state.traits,
-    ]
-  );
+  const handleToggleSection = useCallback((id: QuickSectionKey) => {
+    setMobileOpen(prev => ({
+      ...prev,
+      [id]: !(prev[id] ?? true),
+    }));
+  }, []);
 
-  const combinedModifiers = useMemo(() => {
-    const base = combineModifiers(
-      {
-        evasion: equipmentModifiers.evasion,
-        proficiency: equipmentModifiers.proficiency,
-        armorScore: equipmentModifiers.armorScore,
-        majorThreshold: equipmentModifiers.majorThreshold,
-        severeThreshold: equipmentModifiers.severeThreshold,
-        attackRolls: equipmentModifiers.attackRolls,
-        spellcastRolls: equipmentModifiers.spellcastRolls,
-        traits: equipmentModifiers.traits,
-      },
-      bonusModifiers
-    );
-    const bf = buildBeastformModifiers(state.beastform);
-    return combineModifiers(base, {
-      evasion: bf.evasion,
-      proficiency: bf.proficiency,
-      armorScore: bf.armorScore,
-      majorThreshold: bf.majorThreshold,
-      severeThreshold: bf.severeThreshold,
-      attackRolls: bf.attackRolls,
-      spellcastRolls: bf.spellcastRolls,
-      traits: bf.traits,
-    });
-  }, [equipmentModifiers, bonusModifiers, state.beastform]);
-
-  const handleToggleSection = (id: QuickSectionKey) => {
-    if (!isMobile) return;
-    handlers.setQuickView({
-      ...quickView,
-      sections: { ...quickView.sections, [id]: !quickView.sections[id] },
-    });
-  };
-
-  const isSectionOpen = (id: QuickSectionKey) =>
-    !isMobile || quickView.sections[id];
-
-  // Active effects handler — remove by filtering
   const handleRemoveEffect = useCallback(
     (effectId: string) => {
       const updated = (state.activeEffects ?? []).filter(
@@ -140,16 +72,28 @@ export function QuickViewTab({ state, handlers }: QuickViewTabProps) {
     [state.activeEffects, handlers]
   );
 
-  // HP danger state for CSS class
   const hpPercent =
     state.resources.hp.max > 0
       ? state.resources.hp.current / state.resources.hp.max
       : 1;
   const isDanger = hpPercent <= 0.25 && state.resources.hp.current > 0;
 
+  const sectionProps = {
+    state,
+    handlers,
+    isMobile,
+    isSectionOpen,
+    onToggle: handleToggleSection,
+  };
+
+  const showCombatSummary =
+    isQuickViewSectionEnabled(state.quickView, 'coreScores') ||
+    isQuickViewSectionEnabled(state.quickView, 'thresholds');
+
   return (
-    <div className={`quick-tab-root${isDanger ? 'quick-tab-danger' : ''}`}>
-      {/* Status banner — death, unconscious, critical HP, full stress */}
+    <QuickFlowShell danger={isDanger}>
+      <CharacterDeathMoveModal state={state} handlers={handlers} />
+
       <QuickStatusBanner
         deathState={state.deathState}
         hpCurrent={state.resources.hp.current}
@@ -158,81 +102,85 @@ export function QuickViewTab({ state, handlers }: QuickViewTabProps) {
         stressMax={state.resources.stress.max}
       />
 
-      {/* Active effects strip — potions, buffs, temporary bonuses */}
-      <QuickActiveEffects
-        effects={state.activeEffects ?? []}
-        onRemove={handleRemoveEffect}
-      />
+      <SheetSectionGuard section="activeEffects" preferences={state.quickView}>
+        <QuickActiveEffects
+          effects={state.activeEffects ?? []}
+          onRemove={handleRemoveEffect}
+        />
+      </SheetSectionGuard>
 
-      {/* Beastform strip — compact form info when active */}
-      {isSectionOpen('beastform') && (
+      {isQuickViewSectionEnabled(state.quickView, 'beastform') ? (
         <QuickBeastformStrip beastform={state.beastform} />
-      )}
+      ) : null}
 
-      {/* Hero Section: Vitals bar + Traits */}
-      <div className="animate-fade-up">
-        <QuickViewHeroSection
-          state={state}
-          handlers={handlers}
-          isMobile={isMobile}
-          isSectionOpen={isSectionOpen}
-          onToggle={handleToggleSection}
-          bonusHopeSlots={bonusHopeSlots}
-          equipmentModifiers={{
-            ...combinedModifiers,
-            parsedFeatures: equipmentModifiers.parsedFeatures,
-          }}
+      <QuickViewHeroSection {...sectionProps} bonusHopeSlots={bonusHopeSlots} />
+
+      {showCombatSummary ? (
+        <QuickCombatSummary
+          coreScores={state.coreScores}
+          thresholds={state.thresholds}
         />
-      </div>
+      ) : null}
 
-      {/* Combat Summary — inline stat line always visible */}
-      <QuickCombatSummary
-        coreScores={state.coreScores}
-        thresholds={state.thresholds}
-      />
-
-      {/* Combat Section: Core Scores + Thresholds unified */}
-      <div className="animate-fade-up stagger-1">
-        <QuickViewCombatSection
-          state={state}
+      {isQuickViewSectionEnabled(state.quickView, 'traits') ? (
+        <QuickSection
+          id="traits"
+          label="Traits"
+          icon="traits"
+          isOpen={isSectionOpen('traits')}
           isMobile={isMobile}
-          isSectionOpen={isSectionOpen}
           onToggle={handleToggleSection}
-        />
-      </div>
+          className="quick-flow-block"
+        >
+          <PlayTraitsPanel state={state} handlers={handlers} compact />
+        </QuickSection>
+      ) : null}
 
-      {/* Identity Section: Ancestry / Community / Class as cards */}
-      <div className="animate-fade-up stagger-2">
-        <QuickViewIdentitySection
-          state={state}
-          isMobile={isMobile}
-          isSectionOpen={isSectionOpen}
-          onToggle={handleToggleSection}
-        />
-      </div>
+      <QuickViewCombatBlocks {...sectionProps} />
+      <QuickViewIdentityBlocks {...sectionProps} />
+      <QuickViewSessionBlocks {...sectionProps} hasCompanion={hasCompanion} />
+      <QuickViewGearBlocks {...sectionProps} />
 
-      {/* Session Section: Gold, Conditions, Companion, Experiences */}
-      <div className="animate-fade-up stagger-3">
-        <QuickViewSessionSection
-          state={state}
-          handlers={handlers}
-          isMobile={isMobile}
-          isSectionOpen={isSectionOpen}
-          onToggle={handleToggleSection}
-          hasCompanion={hasCompanion}
-        />
-      </div>
-
-      {/* Gear Section: Equipment + Loadout + Inventory */}
-      <div className="animate-fade-up stagger-4">
-        <QuickViewGearSection
-          state={state}
-          handlers={handlers}
-          isMobile={isMobile}
-          isSectionOpen={isSectionOpen}
-          onToggle={handleToggleSection}
-        />
-      </div>
-    </div>
+      <section className="quick-flow-block quick-flow-actions">
+        <SheetSectionGuard section="rest" preferences={state.quickView}>
+          <PlayRestShortcut
+            state={state}
+            handlers={handlers}
+            onRest={handleRest}
+          />
+        </SheetSectionGuard>
+        <SheetSectionGuard section="gameActions" preferences={state.quickView}>
+          <GameActions
+            state={{
+              currentStress: state.resources.stress.current,
+              maxStress: state.resources.stress.max,
+              currentHope: state.hopeWithScars.current,
+              tagTeamUsedThisSession:
+                state.restState?.tagTeamUsedThisSession ?? false,
+            }}
+            callbacks={{
+              onStressChange: newStress => {
+                handlers.setResources({
+                  ...state.resources,
+                  stress: { ...state.resources.stress, current: newStress },
+                });
+              },
+              onHopeChange: newHope => {
+                handlers.setHopeWithScars({
+                  ...state.hopeWithScars,
+                  current: newHope,
+                });
+              },
+              onTagTeamUsed: () => {
+                handlers.setRestState({
+                  ...state.restState,
+                  tagTeamUsedThisSession: true,
+                });
+              },
+            }}
+          />
+        </SheetSectionGuard>
+      </section>
+    </QuickFlowShell>
   );
 }

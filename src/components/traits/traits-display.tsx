@@ -1,7 +1,17 @@
-import { Dice5 } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { Check, Dice5 } from 'lucide-react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 
-import { DualityRollDialog } from '@/components/dice-roller';
+import {
+  type SheetDisplayModeProps,
+  showsHeaderEditButton,
+  showsInlineEditButton,
+} from '@/lib/character-sheet/section-mode';
+
+const DualityRollDialog = lazy(() =>
+  import('@/components/dice-roller').then(m => ({
+    default: m.DualityRollDialog,
+  }))
+);
 import type { RollExperience } from '@/components/dice-roller';
 import { EditableSection } from '@/components/shared/editable-section';
 import { LabeledCounter } from '@/components/shared/labeled-counter';
@@ -36,11 +46,15 @@ const TRAIT_NAMES: TraitName[] = [
   'Knowledge',
 ];
 
-interface TraitsDisplayProps {
+interface TraitsDisplayProps extends SheetDisplayModeProps {
   traits: TraitsState;
   onChange?: (traits: TraitsState) => void;
   className?: string;
   readOnly?: boolean;
+  /** Denser trait grid */
+  compact?: boolean;
+  /** Hide card header when parent section supplies the title */
+  hideHeader?: boolean;
   /** Equipment modifiers from parsed weapon features (e.g., "Cumbersome: −1 to Finesse") */
   equipmentModifiers?: TraitEquipmentModifiers;
   /** Callback when Hope pool changes from a roll */
@@ -57,17 +71,26 @@ interface TraitsDisplayProps {
   onSpendHope?: (amount: number) => void;
 }
 
-function TraitsDetailedDisplay({
+export function TraitsDetailedDisplay({
   traits,
   equipmentModifiers,
   onTraitClick,
+  onMarkToggle,
+  compact = false,
 }: {
   traits: TraitsState;
   equipmentModifiers?: TraitEquipmentModifiers;
   onTraitClick?: (name: TraitName, modifier: number) => void;
+  onMarkToggle?: (name: TraitName) => void;
+  compact?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
+    <div
+      className={cn(
+        'grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4',
+        compact && 'gap-1.5 sm:gap-2'
+      )}
+    >
       {TRAIT_NAMES.map(name => {
         const trait = traits[name];
         const equipMod = equipmentModifiers?.[name] ?? 0;
@@ -96,6 +119,7 @@ function TraitsDetailedDisplay({
             }
             className={cn(
               'flex flex-col items-center rounded-lg border p-2 transition-colors sm:p-3',
+              compact && 'p-1.5 sm:p-2',
               trait.marked && 'border-primary bg-primary/10',
               isClickable &&
                 'cursor-pointer hover:border-sky-500/50 hover:bg-sky-500/5 active:scale-95'
@@ -119,11 +143,32 @@ function TraitsDetailedDisplay({
                 {equipMod} equip)
               </span>
             )}
-            {trait.marked && (
+            {onMarkToggle ? (
+              <button
+                type="button"
+                onClick={event => {
+                  event.stopPropagation();
+                  onMarkToggle(name);
+                }}
+                className={cn(
+                  'mt-1 flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-medium transition-colors sm:mt-1.5 sm:text-xs',
+                  trait.marked
+                    ? 'bg-primary/15 text-primary'
+                    : 'text-muted-foreground hover:bg-muted'
+                )}
+                aria-label={
+                  trait.marked ? `Unmark ${name}` : `Mark ${name} for advantage`
+                }
+                aria-pressed={trait.marked}
+              >
+                <Check className="size-3" strokeWidth={trait.marked ? 3 : 2} />
+                {trait.marked ? 'Marked' : 'Mark'}
+              </button>
+            ) : trait.marked ? (
               <span className="text-primary mt-0.5 text-[10px] font-medium sm:mt-1 sm:text-xs">
                 Marked
               </span>
-            )}
+            ) : null}
           </div>
         );
       })}
@@ -167,6 +212,10 @@ export function TraitsDisplay({
   onChange,
   className,
   readOnly = false,
+  playMode = false,
+  buildMode = false,
+  compact = false,
+  hideHeader = false,
   equipmentModifiers,
   onHopeChange,
   onFearChange,
@@ -205,16 +254,40 @@ export function TraitsDisplay({
     setIsEditing(true);
   }, [traits]);
 
+  const handleMarkToggle = useCallback(
+    (name: TraitName) => {
+      onChange?.({
+        ...traits,
+        [name]: { ...traits[name], marked: !traits[name].marked },
+      });
+    },
+    [onChange, traits]
+  );
+
+  const editCtx = {
+    playMode,
+    buildMode,
+    readOnly,
+    hideHeader,
+    compact,
+    canChange: Boolean(onChange),
+  };
+  const allowRolls = !readOnly && (playMode || onChange);
+  const allowMarks = !readOnly && onChange;
+
   return (
     <EditableSection
       title="Traits"
       icon={Dice5}
       isEditing={isEditing}
       onEditToggle={isEditing ? handleEditToggle : handleOpen}
-      showEditButton={!readOnly}
+      showEditButton={showsHeaderEditButton(editCtx)}
+      showInlineEdit={showsInlineEditButton(editCtx)}
+      editButtonLabel="Edit scores"
+      hideHeader={hideHeader}
       modalSize="md"
       className={cn(className)}
-      editTitle="Manage Traits"
+      editTitle="Edit trait scores"
       editDescription="Adjust your character's trait scores and mark them when used."
       onSave={handleSave}
       onCancel={handleCancel}
@@ -223,22 +296,26 @@ export function TraitsDisplay({
       <TraitsDetailedDisplay
         traits={traits}
         equipmentModifiers={equipmentModifiers}
-        onTraitClick={!readOnly ? handleTraitClick : undefined}
+        compact={compact}
+        onTraitClick={allowRolls ? handleTraitClick : undefined}
+        onMarkToggle={allowMarks ? handleMarkToggle : undefined}
       />
-      {rollTrait && (
-        <DualityRollDialog
-          open={rollDialogOpen}
-          onOpenChange={setRollDialogOpen}
-          defaultModifier={rollTrait.modifier}
-          rollLabel={`${rollTrait.name} Check`}
-          onHopeChange={onHopeChange}
-          onFearChange={onFearChange}
-          onStressClear={onStressClear}
-          currentHope={currentHope}
-          experiences={experiences}
-          onSpendHope={onSpendHope}
-        />
-      )}
+      {rollTrait && rollDialogOpen ? (
+        <Suspense fallback={null}>
+          <DualityRollDialog
+            open={rollDialogOpen}
+            onOpenChange={setRollDialogOpen}
+            defaultModifier={rollTrait.modifier}
+            rollLabel={`${rollTrait.name} Check`}
+            onHopeChange={onHopeChange}
+            onFearChange={onFearChange}
+            onStressClear={onStressClear}
+            currentHope={currentHope}
+            experiences={experiences}
+            onSpendHope={onSpendHope}
+          />
+        </Suspense>
+      ) : null}
     </EditableSection>
   );
 }

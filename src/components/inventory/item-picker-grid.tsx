@@ -16,6 +16,9 @@ interface ItemPickerGridProps {
   onConvertToHomebrew?: (item: AnyItem) => void;
   /** Optional map of item name → formatted price label (used by shop) */
   priceMap?: Map<string, string>;
+  /** One-click purchase callback keyed by item (used by shop) */
+  onQuickPurchase?: (item: AnyItem) => void;
+  canQuickPurchase?: (item: AnyItem) => boolean;
 }
 
 export function ItemPickerGrid({
@@ -27,6 +30,8 @@ export function ItemPickerGrid({
   unlimitedQuantity = false,
   onConvertToHomebrew,
   priceMap,
+  onQuickPurchase,
+  canQuickPurchase,
 }: ItemPickerGridProps) {
   const isMobile = useIsMobile();
   const columns = isMobile ? 1 : 2;
@@ -105,6 +110,10 @@ export function ItemPickerGrid({
                       : undefined
                   }
                   priceLabel={priceMap?.get(item.name)}
+                  onQuickPurchase={
+                    onQuickPurchase ? () => onQuickPurchase(item) : undefined
+                  }
+                  canQuickPurchase={canQuickPurchase?.(item) ?? true}
                 />
               );
             })}

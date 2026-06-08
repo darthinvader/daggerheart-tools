@@ -179,6 +179,10 @@ export const ApiIdentitySchema = z.object({
       z.array(z.object({ question: z.string(), answer: z.string() })),
     ])
     .optional(),
+  backgroundAnswers: z
+    .array(z.object({ question: z.string(), answer: z.string() }))
+    .optional(),
+  classStartingItem: z.string().optional(),
   descriptionDetails: z
     .object({
       eyes: z.string().optional(),
@@ -257,19 +261,23 @@ export const ApiEquipmentSchema = z.object({
   primaryWeaponMode: z.enum(['standard', 'homebrew', 'custom']).optional(),
   homebrewPrimaryWeapon: z.unknown().optional(),
   customPrimaryWeapon: z.unknown().optional(),
+  primaryWeaponActivated: z.boolean().optional(),
   secondaryWeapon: z.unknown().optional().nullable(),
   secondaryWeaponMode: z.enum(['standard', 'homebrew', 'custom']).optional(),
   homebrewSecondaryWeapon: z.unknown().optional(),
   customSecondaryWeapon: z.unknown().optional(),
+  secondaryWeaponActivated: z.boolean().optional(),
   armor: z.unknown().optional().nullable(),
   armorMode: z.enum(['standard', 'homebrew', 'custom']).optional(),
   homebrewArmor: z.unknown().optional(),
   customArmor: z.unknown().optional(),
+  armorActivated: z.boolean().optional(),
   useCombatWheelchair: z.boolean().optional(),
   combatWheelchair: z.unknown().optional().nullable(),
   wheelchairMode: z.enum(['standard', 'homebrew', 'custom']).optional(),
   homebrewWheelchair: z.unknown().optional(),
   customWheelchair: z.unknown().optional(),
+  wheelchairActivated: z.boolean().optional(),
   customSlots: z.array(z.unknown()).optional(),
   items: z.array(z.unknown()).default([]),
   consumables: z.record(z.string(), z.unknown()).default({}),

@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 
+import { mergeItemsIntoInventory } from '@/features/inventory/merge-inventory-items';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
-import { generateId } from '@/lib/utils';
 
 import { subtractGold } from './gold-math';
 import type { CartEntry } from './use-shop-cart';
@@ -40,51 +40,43 @@ export function usePurchaseHandler({
       }
 
       const totalPrice = entries.reduce(
-        (sum, e) => sum + e.unitPrice * e.quantity,
+        (sum, entry) => sum + entry.unitPrice * entry.quantity,
         0
       );
+
+      const mergeResult = mergeItemsIntoInventory(
+        inventory,
+        entries.map(entry => ({
+          item: entry.item,
+          quantity: entry.quantity,
+        }))
+      );
+      if (!mergeResult.success) {
+        return { success: false, error: mergeResult.error };
+      }
 
       const newGold = subtractGold(gold, totalPrice);
       if (!newGold) {
         return { success: false, error: 'Insufficient gold' };
       }
 
-      // Count total items for undo label
-      const totalItems = entries.reduce((sum, e) => sum + e.quantity, 0);
-
-      // Single undo entry for the entire purchase (if pushUndo provided)
-      pushUndo?.(`Purchase ${totalItems} item${totalItems > 1 ? 's' : ''}`);
-
-      // Deduct gold
-      setGold(newGold);
-
-      // Add items to inventory
-      const newItems = entries.flatMap(entry =>
-        Array.from({ length: entry.quantity }, () =>
-          createInventoryEntry(entry.item)
-        )
+      pushUndo?.(
+        `Purchase ${mergeResult.itemsAdded} item${mergeResult.itemsAdded > 1 ? 's' : ''}`
       );
 
-      setInventory({
-        ...inventory,
-        items: [...inventory.items, ...newItems],
-      });
-
+      setGold(newGold);
+      setInventory(mergeResult.inventory);
       onSuccess?.();
       return { success: true };
     },
     [gold, inventory, setGold, setInventory, pushUndo, onSuccess]
   );
 
-  return { purchase };
-}
+  const purchaseOne = useCallback(
+    (item: AnyItem, unitPrice: number): PurchaseResult =>
+      purchase([{ item, quantity: 1, unitPrice }]),
+    [purchase]
+  );
 
-function createInventoryEntry(item: AnyItem) {
-  return {
-    id: generateId(),
-    item,
-    quantity: 1,
-    isEquipped: false,
-    location: 'backpack' as const,
-  };
+  return { purchase, purchaseOne };
 }

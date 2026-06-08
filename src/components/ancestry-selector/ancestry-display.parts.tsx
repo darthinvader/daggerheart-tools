@@ -6,6 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import {
+  allowsEditModal,
+  type SheetDisplayModeProps,
+} from '@/lib/character-sheet/section-mode';
+import {
   Blend,
   BookOpen,
   PersonStanding,
@@ -66,7 +70,7 @@ function isAncestrySelectionValid(selection: AncestrySelection): boolean {
   }
 }
 
-interface AncestryDisplayProps {
+interface AncestryDisplayProps extends SheetDisplayModeProps {
   selection: AncestrySelection;
   onChange?: (selection: AncestrySelection) => void;
   className?: string;
@@ -354,6 +358,8 @@ export function AncestryDisplay({
   onChange,
   className,
   readOnly = false,
+  playMode = false,
+  buildMode = false,
 }: AncestryDisplayProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftSelection, setDraftSelection] =
@@ -413,7 +419,7 @@ export function AncestryDisplay({
       onEditToggle={handleEditToggle}
       onSave={handleSave}
       onCancel={handleCancel}
-      showEditButton={!readOnly}
+      showEditButton={allowsEditModal({ playMode, buildMode, readOnly })}
       modalSize="xl"
       className={cn(className)}
       editTitle="Choose Your Ancestry"

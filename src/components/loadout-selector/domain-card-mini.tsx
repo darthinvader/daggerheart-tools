@@ -176,6 +176,7 @@ export function DomainCardMini({
 
   return (
     <div
+      data-domain={card.domain}
       className={cn(
         'relative',
         cardClassNames,

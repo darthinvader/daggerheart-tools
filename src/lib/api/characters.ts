@@ -12,7 +12,11 @@ import {
   TraitStateSchema,
 } from '@/lib/schemas/character-state';
 import { ClassDraftSchema } from '@/lib/schemas/class-selection';
-import { QuickViewPreferencesSchema } from '@/lib/schemas/quick-view';
+import {
+  normalizeQuickViewPreferences,
+  type QuickViewPreferences,
+  QuickViewPreferencesSchema,
+} from '@/lib/schemas/quick-view';
 import { supabase } from '@/lib/supabase';
 
 // Schema for ExperiencesState (matches component state format)
@@ -56,6 +60,10 @@ export const CharacterRecordSchema = z.object({
     currentTier: z.string(),
     availablePoints: z.number(),
     spentOptions: z.record(z.string(), z.boolean()),
+    tierHistory: z.record(z.string(), z.number()).optional(),
+    unlockedSubclassFeatures: z
+      .record(z.string(), z.array(z.string()))
+      .optional(),
   }),
   resources: ResourcesSchema,
   coreScores: z
@@ -165,7 +173,10 @@ function mapDbRowToCharacter(row: Record<string, unknown>): CharacterRecord {
     notes: row.notes as CharacterRecord['notes'],
     downtimeActivities:
       row.downtime_activities as CharacterRecord['downtimeActivities'],
-    quickView: row.quick_view as CharacterRecord['quickView'],
+    quickView:
+      row.quick_view != null
+        ? normalizeQuickViewPreferences(row.quick_view as QuickViewPreferences)
+        : undefined,
     beastform: row.beastform as CharacterRecord['beastform'],
     deletedAt: row.deleted_at as string | null,
     createdAt: row.created_at as string,

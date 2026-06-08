@@ -47,8 +47,13 @@ function RootComponent() {
     pathname.startsWith('/rules/') && pathname !== '/rules/';
   const isReferencesBrowserPage =
     pathname.startsWith('/references/') && pathname !== '/references/';
-  const isFullHeightRoute = isReferencesBrowserPage || isRulesTopicPage;
-  const hideFooter = isRulesTopicPage || isReferencesBrowserPage;
+  const isCharacterSheetPage =
+    /^\/character\/(view\/)?[^/]+$/.test(pathname) &&
+    pathname !== '/character/new';
+  const isFullHeightRoute =
+    isReferencesBrowserPage || isRulesTopicPage || isCharacterSheetPage;
+  const hideFooter =
+    isRulesTopicPage || isReferencesBrowserPage || isCharacterSheetPage;
 
   return (
     <AriaLiveAnnouncer>

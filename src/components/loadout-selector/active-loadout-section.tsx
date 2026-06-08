@@ -6,6 +6,7 @@ import { Separator } from '@/components/ui/separator';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import { useCoarsePointer } from '@/hooks/use-coarse-pointer';
 import { ICON_SIZE_MD, Zap } from '@/lib/icons';
+import type { CardUsageMap, CardUsageState } from '@/lib/schemas/card-state';
 import type { DomainCardLite } from '@/lib/schemas/loadout';
 
 import { buildCardProps, type PreviewCard } from './card-props-builder';
@@ -95,6 +96,13 @@ type ActiveLoadoutSectionProps = {
   handleDrop: (location: 'active' | 'vault', index: number) => void;
   handleSelectForSwap: (location: 'active' | 'vault', index: number) => void;
   handleCancelSwap: () => void;
+  /** Sheet layout — hide duplicate heading; parent merged group owns title */
+  compact?: boolean;
+  cardUsage?: CardUsageMap;
+  onCardUsageChange?: (
+    cardName: string,
+    patch: Partial<CardUsageState>
+  ) => void;
 };
 
 export function ActiveLoadoutSection({
@@ -119,6 +127,9 @@ export function ActiveLoadoutSection({
   handleDrop,
   handleSelectForSwap,
   handleCancelSwap,
+  compact = false,
+  cardUsage,
+  onCardUsageChange,
 }: ActiveLoadoutSectionProps) {
   const isCoarse = useCoarsePointer();
 
@@ -126,15 +137,17 @@ export function ActiveLoadoutSection({
 
   return (
     <>
-      <Separator />
+      {!compact ? <Separator /> : null}
       <div>
-        <LoadoutHeader
-          originalCardsLength={originalCards.length}
-          maxActiveCards={maxActiveCards}
-          onChangeMaxActiveCards={onChangeMaxActiveCards}
-          showDragHint={!!onMoveCard && !isCoarse}
-        />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {!compact ? (
+          <LoadoutHeader
+            originalCardsLength={originalCards.length}
+            maxActiveCards={maxActiveCards}
+            onChangeMaxActiveCards={onChangeMaxActiveCards}
+            showDragHint={!!onMoveCard && !isCoarse}
+          />
+        ) : null}
+        <div className="sheet-loadout-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {activeCards.map((card, index) => (
             <DomainCardMini
               key={card.name}
@@ -167,6 +180,11 @@ export function ActiveLoadoutSection({
                   : undefined,
                 onToggleActivated: onToggleActivated
                   ? () => onToggleActivated(card.name)
+                  : undefined,
+                cardUsageState: cardUsage?.[card.name],
+                onCardUsageChange: onCardUsageChange
+                  ? (patch: Partial<CardUsageState>) =>
+                      onCardUsageChange(card.name, patch)
                   : undefined,
               })}
             />

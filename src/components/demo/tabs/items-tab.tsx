@@ -12,7 +12,7 @@ export function ItemsTab({
   shopSettings,
   campaignName,
 }: TabProps) {
-  const shopButton = (
+  const shopButton = shopSettings ? (
     <ShopButton
       gold={state.gold}
       setGold={handlers.setGold}
@@ -22,7 +22,7 @@ export function ItemsTab({
       shopSettings={shopSettings}
       campaignName={campaignName}
     />
-  );
+  ) : null;
 
   return (
     <div className="space-y-4 pt-3 sm:space-y-6 sm:pt-4">

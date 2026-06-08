@@ -13,6 +13,7 @@ interface EditSectionContentProps {
   handleAddCustomSlot: () => void;
   hideDialogHeader?: boolean;
   allowedTiers?: string[];
+  campaignId?: string;
 }
 
 export function EditSectionContent({
@@ -22,6 +23,7 @@ export function EditSectionContent({
   handleAddCustomSlot,
   hideDialogHeader,
   allowedTiers,
+  campaignId,
 }: EditSectionContentProps) {
   switch (editingSection) {
     case 'primary':
@@ -34,6 +36,7 @@ export function EditSectionContent({
           homebrewWeapon={draftEquipment.homebrewPrimaryWeapon}
           onHomebrewChange={v => updateDraft({ homebrewPrimaryWeapon: v })}
           allowedTiers={allowedTiers}
+          campaignId={campaignId}
         />
       );
     case 'secondary':
@@ -46,6 +49,7 @@ export function EditSectionContent({
           homebrewWeapon={draftEquipment.homebrewSecondaryWeapon}
           onHomebrewChange={v => updateDraft({ homebrewSecondaryWeapon: v })}
           allowedTiers={allowedTiers}
+          campaignId={campaignId}
         />
       );
     case 'armor':
@@ -58,6 +62,7 @@ export function EditSectionContent({
           homebrewArmor={draftEquipment.homebrewArmor}
           onHomebrewChange={v => updateDraft({ homebrewArmor: v })}
           allowedTiers={allowedTiers}
+          campaignId={campaignId}
         />
       );
     case 'wheelchair':
@@ -73,6 +78,7 @@ export function EditSectionContent({
           onHomebrewChange={v => updateDraft({ homebrewWheelchair: v })}
           hideTitle={hideDialogHeader}
           allowedTiers={allowedTiers}
+          campaignId={campaignId}
         />
       );
     case 'custom':

@@ -32,6 +32,7 @@ type VaultSectionProps = {
   handleDrop: (location: 'active' | 'vault', index: number) => void;
   handleSelectForSwap: (location: 'active' | 'vault', index: number) => void;
   handleCancelSwap: () => void;
+  compact?: boolean;
 };
 
 export function VaultSection({
@@ -54,6 +55,7 @@ export function VaultSection({
   handleDrop,
   handleSelectForSwap,
   handleCancelSwap,
+  compact = false,
 }: VaultSectionProps) {
   const isCoarse = useCoarsePointer();
   const safeOriginalCards = originalCards ?? [];
@@ -62,20 +64,22 @@ export function VaultSection({
 
   return (
     <>
-      <Separator />
+      {!compact ? <Separator /> : null}
       <div>
-        <h5 className="text-muted-foreground mb-3 flex items-center gap-2 text-xs font-medium tracking-wide uppercase">
-          <Package size={ICON_SIZE_MD} className="inline-block" /> Vault
-          <Badge variant="secondary" className="text-xs">
-            {safeOriginalCards.length}
-          </Badge>
-          {onMoveCard && !isCoarse && (
-            <span className="text-muted-foreground/60 text-[10px] font-normal normal-case">
-              (drag to reorder)
-            </span>
-          )}
-        </h5>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {!compact ? (
+          <h5 className="text-muted-foreground mb-3 flex items-center gap-2 text-xs font-medium tracking-wide uppercase">
+            <Package size={ICON_SIZE_MD} className="inline-block" /> Vault
+            <Badge variant="secondary" className="text-xs">
+              {safeOriginalCards.length}
+            </Badge>
+            {onMoveCard && !isCoarse && (
+              <span className="text-muted-foreground/60 text-[10px] font-normal normal-case">
+                (drag to reorder)
+              </span>
+            )}
+          </h5>
+        ) : null}
+        <div className="sheet-loadout-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {vaultCards.map((card, index) => (
             <DomainCardMini
               key={card.name}

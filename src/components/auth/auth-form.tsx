@@ -17,6 +17,7 @@ import {
   submitAuthRequest,
   validateCredentials,
 } from './auth-form-utils';
+import { DevQuickLogin } from './dev-quick-login';
 
 interface AuthFormProps {
   defaultMode?: AuthMode;
@@ -139,6 +140,7 @@ export function AuthForm({ defaultMode = 'login', onSuccess }: AuthFormProps) {
           loading={loading}
           onGoogleSignIn={handleGoogleSignIn}
         />
+        <DevQuickLogin onSuccess={onSuccess} />
       </CardContent>
       <AuthFooter mode={mode} loading={loading} onToggleMode={toggleMode} />
     </Card>

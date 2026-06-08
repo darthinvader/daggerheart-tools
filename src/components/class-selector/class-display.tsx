@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { CharacterSectionLink } from '@/components/shared/character-section-link';
 import { EditableSection } from '@/components/shared/editable-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import {
+  allowsEditModal,
+  type SheetDisplayModeProps,
+} from '@/lib/character-sheet/section-mode';
 import { getClassByName, getSubclassByName } from '@/lib/data/classes';
 import {
   ClassIcons,
@@ -27,11 +32,15 @@ import type {
 } from './class-details/types';
 import { ClassSelector } from './class-selector';
 
-interface ClassDisplayProps {
+interface ClassDisplayProps extends SheetDisplayModeProps {
   selection: ClassSelection | null;
   onChange?: (selection: ClassSelection) => void;
   className?: string;
   readOnly?: boolean;
+  /** Features reference only — no class picker (used in Gear) */
+  abilitiesOnly?: boolean;
+  /** Hide card header when parent section supplies the title */
+  hideHeader?: boolean;
   unlockedSubclassFeatures?: Record<string, string[]>;
 }
 
@@ -172,6 +181,10 @@ export function ClassDisplay({
   onChange,
   className,
   readOnly = false,
+  abilitiesOnly = false,
+  hideHeader = false,
+  playMode = false,
+  buildMode = false,
   unlockedSubclassFeatures = {},
 }: ClassDisplayProps) {
   const [isEditing, setIsEditing] = useState(false);
@@ -293,6 +306,38 @@ export function ClassDisplay({
     [selection, onChange]
   );
 
+  const classContent = (
+    <ClassContent
+      selection={selection}
+      unlockState={unlockState}
+      onToggleUnlock={handleToggleUnlock}
+      onEdit={!readOnly && !abilitiesOnly ? handleEditToggle : undefined}
+      disabledFeatures={disabledFeatures}
+      onToggleFeatureActivation={handleToggleFeatureActivation}
+    />
+  );
+
+  if (abilitiesOnly) {
+    return (
+      <div className={cn('space-y-4', className)}>
+        {buildMode && !readOnly ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-muted-foreground text-sm">
+              Toggle features for play — change class or subclass in Character
+            </p>
+            <CharacterSectionLink
+              section="character"
+              zoneId="char-heritage"
+              label="Edit class"
+              variant="inline"
+            />
+          </div>
+        ) : null}
+        {classContent}
+      </div>
+    );
+  }
+
   return (
     <EditableSection
       title="Class"
@@ -301,7 +346,12 @@ export function ClassDisplay({
       onEditToggle={handleEditToggle}
       onSave={handleSave}
       onCancel={handleCancel}
-      showEditButton={!readOnly}
+      showEditButton={allowsEditModal({
+        playMode,
+        buildMode,
+        readOnly,
+      })}
+      hideHeader={hideHeader}
       modalSize="xl"
       className={cn(className)}
       editTitle="Choose Your Class"
@@ -317,14 +367,7 @@ export function ClassDisplay({
         />
       }
     >
-      <ClassContent
-        selection={selection}
-        unlockState={unlockState}
-        onToggleUnlock={handleToggleUnlock}
-        onEdit={!readOnly ? handleEditToggle : undefined}
-        disabledFeatures={disabledFeatures}
-        onToggleFeatureActivation={handleToggleFeatureActivation}
-      />
+      {classContent}
     </EditableSection>
   );
 }

@@ -31,6 +31,10 @@ export function ShopButton({
 }: ShopButtonProps) {
   const [open, setOpen] = useState(false);
 
+  if (!shopSettings) {
+    return null;
+  }
+
   return (
     <>
       <Button

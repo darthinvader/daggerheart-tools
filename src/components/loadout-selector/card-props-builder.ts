@@ -1,3 +1,4 @@
+import type { CardUsageState } from '@/lib/schemas/card-state';
 import type { DomainCardLite } from '@/lib/schemas/loadout';
 
 import type { DomainCardMiniProps, DragSource } from './domain-card-mini';
@@ -34,6 +35,8 @@ interface CardPropsBuilderParams {
   onConvertToHomebrew?: () => void;
   onRemove?: () => void;
   onToggleActivated?: () => void;
+  cardUsageState?: CardUsageState;
+  onCardUsageChange?: (patch: Partial<CardUsageState>) => void;
 }
 
 export function buildCardProps(
@@ -62,6 +65,8 @@ export function buildCardProps(
     onConvertToHomebrew,
     onRemove,
     onToggleActivated,
+    cardUsageState,
+    onCardUsageChange,
   } = params;
 
   const originalIndex = originalCards.findIndex(c => c.name === card.name);
@@ -94,5 +99,7 @@ export function buildCardProps(
     onConvertToHomebrew,
     onRemove,
     onToggleActivated,
+    cardUsageState,
+    onCardUsageChange,
   };
 }

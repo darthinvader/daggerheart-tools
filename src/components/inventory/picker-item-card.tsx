@@ -42,6 +42,10 @@ interface PickerItemCardProps {
   onConvertToHomebrew?: () => void;
   /** Optional price label displayed below rarity/tier (used by shop) */
   priceLabel?: React.ReactNode;
+  /** One-click purchase in shop mode */
+  onQuickPurchase?: () => void;
+  canQuickPurchase?: boolean;
+  quickPurchaseLabel?: string;
 }
 
 export const PickerItemCard = memo(function PickerItemCard({
@@ -56,6 +60,9 @@ export const PickerItemCard = memo(function PickerItemCard({
   onQuantityChange,
   onConvertToHomebrew,
   priceLabel,
+  onQuickPurchase,
+  canQuickPurchase = true,
+  quickPurchaseLabel = 'Buy',
 }: PickerItemCardProps) {
   const category = (item as { category?: string }).category as ItemCategory;
   const catConfig = category ? CATEGORY_CONFIG[category] : null;
@@ -114,8 +121,22 @@ export const PickerItemCard = memo(function PickerItemCard({
           tier={item.tier}
         />
         {priceLabel && (
-          <div className="text-muted-foreground mt-1 text-xs font-medium">
-            {priceLabel}
+          <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span>{priceLabel}</span>
+            {onQuickPurchase && !isAtMax && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                disabled={!canQuickPurchase}
+                onClick={event => {
+                  event.stopPropagation();
+                  onQuickPurchase();
+                }}
+              >
+                {quickPurchaseLabel}
+              </Button>
+            )}
           </div>
         )}
         {item.features && item.features.length > 0 && (

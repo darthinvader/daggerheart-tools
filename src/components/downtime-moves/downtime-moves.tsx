@@ -1,7 +1,8 @@
 import { Clock } from 'lucide-react';
 import { useState } from 'react';
-
+import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 import { ActivityDialog } from './activity-dialog';
 import { DOWNTIME_CATEGORIES, STANDARD_DOWNTIME_MOVES } from './constants';
@@ -20,6 +21,7 @@ interface DowntimeMovesProps {
 }
 
 export function DowntimeMoves({ activities, onChange }: DowntimeMovesProps) {
+  const shell = useSheetShellClasses('h-[400px] overflow-hidden md:h-112');
   const [selectedMove, setSelectedMove] = useState<DowntimeMove | null>(null);
 
   const stats = getActivityStats(activities);
@@ -47,11 +49,16 @@ export function DowntimeMoves({ activities, onChange }: DowntimeMovesProps) {
   };
 
   return (
-    <section className="bg-card hover:border-primary/20 flex h-[400px] flex-col overflow-hidden rounded-xl border shadow-sm transition-colors md:h-112">
-      <div className="flex shrink-0 flex-col gap-2 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <section className={shell.shell}>
+      <div
+        className={cn(
+          shell.header,
+          'flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'
+        )}
+      >
         <div className="flex items-center gap-2">
           <span className="text-xl">☕</span>
-          <h3 className="text-lg font-semibold">Downtime Activities</h3>
+          <h3 className={shell.title}>Downtime Activities</h3>
         </div>
         <div className="text-muted-foreground flex items-center gap-4 text-sm">
           <span>
@@ -64,7 +71,12 @@ export function DowntimeMoves({ activities, onChange }: DowntimeMovesProps) {
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-4 sm:p-6">
+      <div
+        className={cn(
+          shell.body,
+          'flex min-h-0 flex-1 flex-col overflow-hidden'
+        )}
+      >
         <Tabs
           defaultValue="activities"
           className="flex min-h-0 flex-1 flex-col overflow-hidden"

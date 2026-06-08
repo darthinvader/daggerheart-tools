@@ -48,7 +48,12 @@ export function mapIdentityToApi(
       pronouns: v.pronouns,
       calling: v.calling,
       description: v.description,
-      background: v.background || '',
+      background:
+        v.backgroundAnswers && v.backgroundAnswers.length > 0
+          ? v.backgroundAnswers
+          : v.background || '',
+      backgroundAnswers: v.backgroundAnswers,
+      classStartingItem: v.classStartingItem,
       descriptionDetails: v.descriptionDetails,
       connections: v.connections,
     } as unknown as CharacterRecord['identity'],
@@ -214,9 +219,18 @@ export function mapTraitsToApi(v: TraitsState): Partial<CharacterRecord> {
 /**
  * Maps equipment to API format
  */
-export function mapEquipmentToApi(v: EquipmentState): Partial<CharacterRecord> {
+export function mapEquipmentToApi(
+  v: EquipmentState,
+  serverEquipment?: CharacterRecord['equipment']
+): Partial<CharacterRecord> {
+  const baseEquipment = (
+    serverEquipment && typeof serverEquipment === 'object'
+      ? serverEquipment
+      : {}
+  ) as CharacterRecord['equipment'];
   return {
     equipment: {
+      ...baseEquipment,
       primaryWeapon: v.primaryWeapon,
       primaryWeaponMode: v.primaryWeaponMode,
       homebrewPrimaryWeapon: v.homebrewPrimaryWeapon,
@@ -231,8 +245,8 @@ export function mapEquipmentToApi(v: EquipmentState): Partial<CharacterRecord> {
       wheelchairMode: v.wheelchairMode,
       homebrewWheelchair: v.homebrewWheelchair,
       customSlots: v.customSlots,
-      items: [],
-      consumables: {},
+      items: baseEquipment?.items ?? [],
+      consumables: baseEquipment?.consumables ?? {},
     },
   };
 }
@@ -240,9 +254,18 @@ export function mapEquipmentToApi(v: EquipmentState): Partial<CharacterRecord> {
 /**
  * Maps inventory to API format
  */
-export function mapInventoryToApi(v: InventoryState): Partial<CharacterRecord> {
+export function mapInventoryToApi(
+  v: InventoryState,
+  serverInventory?: CharacterRecord['inventory']
+): Partial<CharacterRecord> {
+  const baseInventory = (
+    serverInventory && typeof serverInventory === 'object'
+      ? serverInventory
+      : {}
+  ) as CharacterRecord['inventory'];
   return {
     inventory: {
+      ...baseInventory,
       slots: (v.items || []).map(entry => ({
         id: entry.id,
         name: entry.item?.name || '',
@@ -253,10 +276,10 @@ export function mapInventoryToApi(v: InventoryState): Partial<CharacterRecord> {
         item: entry.item,
       })),
       maxItems: v.maxSlots ?? 50,
-      currentWeight: 0,
+      currentWeight: baseInventory?.currentWeight ?? 0,
       unlimitedSlots: v.unlimitedSlots ?? false,
       unlimitedQuantity: v.unlimitedQuantity ?? false,
-      metadata: {},
+      metadata: baseInventory?.metadata ?? {},
     },
   };
 }
@@ -282,7 +305,8 @@ export function mapLoadoutToApi(
  * Maps progression to API format
  */
 export function mapProgressionToApi(
-  v: ProgressionState
+  v: ProgressionState,
+  unlockedSubclassFeatures?: Record<string, string[]>
 ): Partial<CharacterRecord> {
   return {
     progression: {
@@ -290,6 +314,8 @@ export function mapProgressionToApi(
       currentTier: v.currentTier,
       availablePoints: 0,
       spentOptions: {},
+      tierHistory: v.tierHistory,
+      unlockedSubclassFeatures,
     },
   };
 }
@@ -346,10 +372,16 @@ export function mapExperiencesToApi(
  */
 export function mapResourcesToApi(
   v: ResourcesState,
-  currentGold: Gold
+  currentGold: Gold,
+  serverResources?: CharacterRecord['resources']
 ): Partial<CharacterRecord> {
+  const baseResources =
+    serverResources && typeof serverResources === 'object'
+      ? serverResources
+      : {};
   return {
     resources: {
+      ...baseResources,
       hp: v.hp,
       stress: v.stress,
       hope: v.hope,
@@ -469,4 +501,16 @@ export function mapSessionsToApi(
  */
 export function mapBeastformToApi(v: BeastformState): Partial<CharacterRecord> {
   return { beastform: v };
+}
+
+export function mapCustomFeaturesToApi(
+  v: import('@/lib/schemas/character-state').CustomFeature[]
+): Partial<CharacterRecord> {
+  return { customFeatures: v };
+}
+
+export function mapLevelingToApi(
+  v: import('@/lib/schemas/character-state').LevelUpEntry[]
+): Partial<CharacterRecord> {
+  return { leveling: v };
 }

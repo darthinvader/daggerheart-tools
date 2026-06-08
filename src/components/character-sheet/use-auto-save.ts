@@ -131,8 +131,10 @@ export function useAutoSave(characterId: string): UseAutoSaveReturn {
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
       }
-      setIsSaving(true);
       saveTimeoutRef.current = setTimeout(() => {
+        if (Object.keys(pendingUpdatesRef.current).length > 0) {
+          setIsSaving(true);
+        }
         flushPendingUpdates(pendingUpdatesRef, mutateRef.current);
       }, SAVE_DELAY);
     },

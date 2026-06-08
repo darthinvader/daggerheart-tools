@@ -16,6 +16,7 @@ import {
   useSessionState,
 } from '@/components/demo/character-state-hooks';
 import {
+  buildLevelUpPersistencePatch,
   computeUpdatedCompanionFromLevelUpResult,
   processLevelUpResult,
 } from '@/components/demo/level-up-handlers';
@@ -40,7 +41,6 @@ import { useLatestRef } from '@/hooks/use-latest-ref';
 import type { CharacterRecord } from '@/lib/api/characters';
 import { fetchCharacter } from '@/lib/api/characters';
 import { characterQueryKeys } from '@/lib/api/query-client';
-import { getSubclassByName } from '@/lib/data/classes';
 import type { ThresholdsSettings } from '@/lib/schemas/character-state';
 
 import {
@@ -54,6 +54,7 @@ import {
   mapConditionsToApi,
   mapCoreScoresToApi,
   mapCountdownsToApi,
+  mapCustomFeaturesToApi,
   mapDowntimeActivitiesToApi,
   mapEquipmentToApi,
   mapExperiencesToApi,
@@ -61,6 +62,7 @@ import {
   mapHopeWithScarsToApi,
   mapIdentityToApi,
   mapInventoryToApi,
+  mapLevelingToApi,
   mapLoadoutToApi,
   mapNotesToApi,
   mapProgressionToApi,
@@ -70,7 +72,10 @@ import {
   mapThresholdsToApi,
   mapTraitsToApi,
 } from './character-api-mappers';
-import { hydrateCharacterState } from './hydrate-character';
+import {
+  getHasCompanionFeatureFromClassDraft,
+  hydrateCharacterState,
+} from './hydrate-character';
 import { useAutoSave } from './use-auto-save';
 
 /**
@@ -309,6 +314,15 @@ function createLevelUpConfirmHandler({
       charState.progression.tierHistory
     );
 
+    const persistence = buildLevelUpPersistencePatch(
+      result,
+      charState.progression.currentTier,
+      charState.progression.tierHistory,
+      charState.unlockedSubclassFeatures,
+      charState.leveling
+    );
+    charState.setLeveling(persistence.leveling);
+
     const shouldUpdateCompanion =
       Boolean(result.companionTrainingSelection) ||
       result.selections.some(sel => sel.optionId === 'companion-training');
@@ -322,7 +336,10 @@ function createLevelUpConfirmHandler({
         currentTier: result.newTier,
         availablePoints: 0,
         spentOptions: {},
+        tierHistory: persistence.tierHistory,
+        unlockedSubclassFeatures: persistence.unlockedSubclassFeatures,
       },
+      leveling: persistence.leveling,
       traits: updatedTraits as unknown as CharacterRecord['traits'],
       experiences: updatedExperiences,
       resources: updatedResources as unknown as CharacterRecord['resources'],
@@ -393,6 +410,7 @@ function buildAutoSaveHandlers({
   serverData,
   scheduleSave,
   isHydrated,
+  unlockedSubclassFeaturesRef,
 }: {
   baseHandlers: ReturnType<typeof buildCharacterSheetHandlers>;
   charState: ReturnType<typeof useCharacterState>;
@@ -400,6 +418,9 @@ function buildAutoSaveHandlers({
   serverData: CharacterRecord | undefined;
   scheduleSave: (updates: Partial<CharacterRecord>) => void;
   isHydrated: boolean;
+  unlockedSubclassFeaturesRef: React.RefObject<
+    ReturnType<typeof useCharacterState>['unlockedSubclassFeatures']
+  >;
 }) {
   return {
     ...baseHandlers,
@@ -435,13 +456,13 @@ function buildAutoSaveHandlers({
     ),
     setEquipment: createAutoSaveHandler(
       charState.setEquipment,
-      mapEquipmentToApi,
+      v => mapEquipmentToApi(v, serverData?.equipment),
       scheduleSave,
       isHydrated
     ),
     setInventory: createAutoSaveHandler(
       charState.setInventory,
-      mapInventoryToApi,
+      v => mapInventoryToApi(v, serverData?.inventory),
       scheduleSave,
       isHydrated
     ),
@@ -453,7 +474,12 @@ function buildAutoSaveHandlers({
     ),
     setProgression: createAutoSaveHandler(
       charState.setProgression,
-      mapProgressionToApi,
+      v =>
+        mapProgressionToApi(
+          v,
+          unlockedSubclassFeaturesRef.current ??
+            charState.unlockedSubclassFeatures
+        ),
       scheduleSave,
       isHydrated
     ),
@@ -483,7 +509,7 @@ function buildAutoSaveHandlers({
     ),
     setResources: createAutoSaveHandler(
       charState.setResources,
-      v => mapResourcesToApi(v, charState.gold),
+      v => mapResourcesToApi(v, charState.gold, serverData?.resources),
       scheduleSave,
       isHydrated
     ),
@@ -553,6 +579,18 @@ function buildAutoSaveHandlers({
       scheduleSave,
       isHydrated
     ),
+    setCustomFeatures: createAutoSaveHandler(
+      charState.setCustomFeatures,
+      mapCustomFeaturesToApi,
+      scheduleSave,
+      isHydrated
+    ),
+    setLeveling: createAutoSaveHandler(
+      charState.setLeveling,
+      mapLevelingToApi,
+      scheduleSave,
+      isHydrated
+    ),
   };
 }
 
@@ -560,23 +598,14 @@ export function useHasCompanionFeature(
   state: ReturnType<typeof buildCharacterSheetState>
 ) {
   return useMemo(() => {
-    const hasCompanionFlag = (
-      value: unknown
-    ): value is { companion?: boolean } =>
-      Boolean(value && typeof value === 'object' && 'companion' in value);
     const selection = state.classSelection;
     if (!selection?.className || !selection?.subclassName) return false;
-    if (selection.isHomebrew && selection.homebrewClass) {
-      const homebrewSubclass = selection.homebrewClass.subclasses.find(
-        s => s.name === selection.subclassName
-      );
-      return Boolean(homebrewSubclass?.companion);
-    }
-    const subclass = getSubclassByName(
-      selection.className,
-      selection.subclassName
-    );
-    return hasCompanionFlag(subclass) && Boolean(subclass.companion);
+    return getHasCompanionFeatureFromClassDraft({
+      mode: selection.mode || 'standard',
+      className: selection.className,
+      subclassName: selection.subclassName,
+      homebrewClass: selection.homebrewClass,
+    });
   }, [state.classSelection]);
 }
 
@@ -584,19 +613,19 @@ function useAutoEnableCompanion({
   isHydrated,
   state,
   hasCompanionFeature,
-  handlers,
+  setCompanionEnabled,
 }: {
   isHydrated: boolean;
   state: ReturnType<typeof buildCharacterSheetState>;
   hasCompanionFeature: boolean;
-  handlers: ReturnType<typeof buildAutoSaveHandlers>;
+  setCompanionEnabled: (value: boolean) => void;
 }) {
-  // Store handler in ref to avoid dependency on unstable object reference
-  const setCompanionEnabledRef = useLatestRef(handlers.setCompanionEnabled);
+  const setCompanionEnabledRef = useLatestRef(setCompanionEnabled);
 
   useEffect(() => {
     if (!isHydrated) return;
     if (!state.companionEnabled && (hasCompanionFeature || state.companion)) {
+      // Direct setter — avoids spurious auto-save on initial hydration
       setCompanionEnabledRef.current(true);
     }
   }, [
@@ -679,6 +708,7 @@ const buildReadOnlyHandlers = (): ReturnType<
   setEquipment: () => {},
   setInventory: () => {},
   setLoadout: () => {},
+  setCardUsage: () => {},
   setExperiences: () => {},
   setConditions: () => {},
   setTraits: () => {},
@@ -698,6 +728,8 @@ const buildReadOnlyHandlers = (): ReturnType<
   setQuickView: () => {},
   setActiveEffects: () => {},
   setBeastform: () => {},
+  setCustomFeatures: () => {},
+  setLeveling: () => {},
 });
 
 function useAutoSaveConfig(characterId: string, readOnly?: boolean) {
@@ -787,6 +819,10 @@ function useCharacterSheetHandlers({
 
   const readOnlyHandlers = useMemo(() => buildReadOnlyHandlers(), []);
 
+  const unlockedSubclassFeaturesRef = useLatestRef(
+    charState.unlockedSubclassFeatures
+  );
+
   const handlers = useMemo(() => {
     if (readOnly) {
       return readOnlyHandlers;
@@ -798,6 +834,7 @@ function useCharacterSheetHandlers({
       serverData,
       scheduleSave,
       isHydrated,
+      unlockedSubclassFeaturesRef,
     });
   }, [
     baseHandlers,
@@ -808,6 +845,7 @@ function useCharacterSheetHandlers({
     isHydrated,
     readOnly,
     readOnlyHandlers,
+    unlockedSubclassFeaturesRef,
   ]);
 
   return { handlers, readOnlyHandlers };
@@ -848,6 +886,17 @@ export function useCharacterSheetWithApi(
   const isHydratedRef = useRef(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [isNewCharacter, setIsNewCharacterState] = useState(false);
+  const [trackedCharacterId, setTrackedCharacterId] = useState(characterId);
+
+  if (trackedCharacterId !== characterId) {
+    setTrackedCharacterId(characterId);
+    setIsHydrated(false);
+    setIsNewCharacterState(false);
+  }
+
+  useEffect(() => {
+    isHydratedRef.current = false;
+  }, [characterId]);
 
   const { scheduleSave, isSaving, lastSaved } = useAutoSaveConfig(
     characterId,
@@ -871,7 +920,7 @@ export function useCharacterSheetWithApi(
     handleLevelUpConfirm,
   } = useLevelUpHandlers(charState, sessionState, scheduleSave);
 
-  const { handlers, readOnlyHandlers } = useCharacterSheetHandlers({
+  const { handlers } = useCharacterSheetHandlers({
     charState,
     sessionState,
     serverData,
@@ -887,7 +936,7 @@ export function useCharacterSheetWithApi(
     isHydrated,
     state,
     hasCompanionFeature,
-    handlers: options?.readOnly ? readOnlyHandlers : handlers,
+    setCompanionEnabled: handlers.setCompanionEnabled,
   });
 
   useHydrateCharacterState({

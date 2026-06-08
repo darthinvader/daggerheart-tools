@@ -11,6 +11,7 @@ interface IdentityEditorProps {
   className?: string;
   hideButtons?: boolean;
   formRef?: React.MutableRefObject<{ submit: () => void } | null>;
+  classSelectionName?: string;
 }
 
 export function IdentityEditor({
@@ -20,6 +21,7 @@ export function IdentityEditor({
   className,
   hideButtons,
   formRef,
+  classSelectionName,
 }: IdentityEditorProps) {
   return (
     <div className={cn('flex flex-col', className)}>
@@ -31,6 +33,7 @@ export function IdentityEditor({
             onCancel={onCancel}
             hideButtons={hideButtons}
             formRef={formRef}
+            classSelectionName={classSelectionName}
           />
         </div>
       </ScrollArea>

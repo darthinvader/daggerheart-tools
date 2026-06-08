@@ -1,6 +1,6 @@
 import { AlertTriangle, PawPrint, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-
+import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 
 import { CompanionEditor } from './companion-editor';
 import {
@@ -81,18 +82,19 @@ function EmptyCompanionState({
   onAdd: () => void;
   onDisable?: () => void;
 }) {
+  const shell = useSheetShellClasses();
   return (
-    <section className="bg-card hover:border-primary/20 rounded-xl border shadow-sm transition-colors">
-      <div className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
+    <section className={shell.shell}>
+      <div className={shell.header}>
         <div className="flex items-center gap-2">
           <PawPrint className="size-5" />
-          <h3 className="text-lg font-semibold">Companion</h3>
+          <h3 className={shell.title}>Companion</h3>
           {isHomebrew && (
             <span className="text-muted-foreground text-xs">(Homebrew)</span>
           )}
         </div>
       </div>
-      <div className="p-6 text-center">
+      <div className={cn(shell.bodyPadded, 'text-center')}>
         <PawPrint className="text-muted-foreground mx-auto mb-2 h-8 w-8" />
         <p className="text-muted-foreground mb-4 text-sm">
           No companion configured
@@ -125,6 +127,7 @@ export function CompanionDisplay({
 }: CompanionDisplayProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<CompanionState>(DEFAULT_COMPANION_STATE);
+  const shell = useSheetShellClasses();
 
   const handleEdit = () => {
     setDraft(companion ?? DEFAULT_COMPANION_STATE);
@@ -185,18 +188,18 @@ export function CompanionDisplay({
 
   return (
     <>
-      <section className="bg-card hover:border-primary/20 rounded-xl border shadow-sm transition-colors">
-        <div className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
+      <section className={shell.shell}>
+        <div className={shell.header}>
           <div className="flex items-center gap-2">
             <PawPrint className="size-5" />
-            <h3 className="text-lg font-semibold">Companion</h3>
+            <h3 className={shell.title}>Companion</h3>
             {isHomebrew && (
               <span className="text-muted-foreground text-xs">(Homebrew)</span>
             )}
           </div>
         </div>
 
-        <div className="space-y-4 p-4 sm:p-6">
+        <div className={cn(shell.bodyPadded, 'space-y-4')}>
           <CompanionHeader
             name={companion.name}
             type={companion.type}

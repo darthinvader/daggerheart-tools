@@ -1,9 +1,13 @@
-import type { DemoState } from '@/components/demo/demo-types';
+import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
 import type { TraitsState } from '@/components/traits';
 import type {
   AncestrySelection,
   CommunitySelection,
 } from '@/lib/schemas/identity';
+import {
+  getDefaultCharacterName,
+  seedIdentityFromClass,
+} from '@/lib/utils/class-identity-seed';
 
 export type OnboardingStepId =
   | 'class'
@@ -27,6 +31,30 @@ export const ONBOARDING_STEP_ORDER: OnboardingStepId[] = [
   'equipment',
   'domains',
 ];
+
+export const OPTIONAL_ONBOARDING_STEPS: OnboardingStepId[] = ['identity'];
+
+export function isBeastboundRanger(state: DemoState): boolean {
+  const className = state.classSelection?.className?.toLowerCase() ?? '';
+  const subclassName = state.classSelection?.subclassName?.toLowerCase() ?? '';
+  return className.includes('ranger') && subclassName.includes('beastbound');
+}
+
+export function getActiveOnboardingStepIds(
+  state: DemoState
+): OnboardingStepId[] {
+  return isBeastboundRanger(state)
+    ? ONBOARDING_STEP_ORDER
+    : ONBOARDING_STEP_ORDER.filter(step => step !== 'companion');
+}
+
+export function getRequiredOnboardingStepIds(
+  state: DemoState
+): OnboardingStepId[] {
+  return getActiveOnboardingStepIds(state).filter(
+    step => !OPTIONAL_ONBOARDING_STEPS.includes(step)
+  );
+}
 
 // eslint-disable-next-line complexity
 function isAncestryComplete(selection: AncestrySelection): boolean {
@@ -109,9 +137,7 @@ function hasValidLoadout(state: DemoState): boolean {
 export function getOnboardingCompletion(
   state: DemoState
 ): Record<OnboardingStepId, boolean> {
-  const isBeastbound =
-    state.classSelection?.className?.toLowerCase().includes('ranger') &&
-    state.classSelection?.subclassName?.toLowerCase().includes('beastbound');
+  const isBeastbound = isBeastboundRanger(state);
   const hasCompanionDetails = Boolean(
     state.companion?.name?.trim() &&
     state.companion?.type?.trim() &&
@@ -134,14 +160,56 @@ export function getOnboardingCompletion(
   };
 }
 
+export function isRequiredOnboardingComplete(state: DemoState): boolean {
+  const completion = getOnboardingCompletion(state);
+  return getRequiredOnboardingStepIds(state).every(step => completion[step]);
+}
+
 export function isOnboardingComplete(state: DemoState): boolean {
   const completion = getOnboardingCompletion(state);
-  return ONBOARDING_STEP_ORDER.every(step => completion[step]);
+  return getActiveOnboardingStepIds(state).every(step => completion[step]);
 }
 
 export function getFirstIncompleteStepId(
   state: DemoState
 ): OnboardingStepId | null {
   const completion = getOnboardingCompletion(state);
-  return ONBOARDING_STEP_ORDER.find(step => !completion[step]) ?? null;
+  return (
+    getActiveOnboardingStepIds(state).find(step => !completion[step]) ?? null
+  );
+}
+
+/** Sync wizard state into sheet mini-apps when setup is finished. */
+export function applyOnboardingFinishDefaults(
+  state: DemoState,
+  handlers: DemoHandlers
+): void {
+  const className = state.classSelection?.className;
+  const trimmedName = state.identity.name?.trim();
+  const needsName =
+    !trimmedName || trimmedName.toLowerCase() === 'new character';
+
+  if (needsName && className) {
+    handlers.setIdentity({
+      ...state.identity,
+      name: getDefaultCharacterName(className),
+      ...seedIdentityFromClass(className, state.identity),
+    });
+  } else if (className) {
+    const seeds = seedIdentityFromClass(className, state.identity);
+    if (Object.keys(seeds).length > 0) {
+      handlers.setIdentity({ ...state.identity, ...seeds });
+    }
+  }
+
+  const loadout = state.loadout;
+  const cardCount =
+    (loadout?.activeCards?.length ?? 0) + (loadout?.vaultCards?.length ?? 0);
+  if (loadout && cardCount >= 2 && !loadout.creationComplete) {
+    handlers.setLoadout({ ...loadout, creationComplete: true });
+  }
+
+  if (isBeastboundRanger(state) && state.companion?.name?.trim()) {
+    handlers.setCompanionEnabled(true);
+  }
 }

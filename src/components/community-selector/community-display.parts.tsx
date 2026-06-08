@@ -5,10 +5,13 @@ import { TraitsIcon } from '@/components/shared/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import {
+  allowsEditModal,
+  type SheetDisplayModeProps,
+} from '@/lib/character-sheet/section-mode';
 import { Book, DynamicIcon, Home, Sparkles, Sword, Wrench } from '@/lib/icons';
 import type { Community, CommunitySelection } from '@/lib/schemas/identity';
 import { cn } from '@/lib/utils';
-
 import { getCommunityColors, getCommunityIcon } from './community-config';
 import { CommunityFeatureDisplay } from './community-feature-display';
 import { CommunitySelector } from './community-selector';
@@ -33,7 +36,7 @@ function isCommunitySelectionValid(selection: CommunitySelection): boolean {
   return false;
 }
 
-interface CommunityDisplayProps {
+interface CommunityDisplayProps extends SheetDisplayModeProps {
   selection: CommunitySelection;
   onChange?: (selection: CommunitySelection) => void;
   className?: string;
@@ -243,6 +246,8 @@ export function CommunityDisplay({
   onChange,
   className,
   readOnly = false,
+  playMode = false,
+  buildMode = false,
 }: CommunityDisplayProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftSelection, setDraftSelection] =
@@ -311,7 +316,7 @@ export function CommunityDisplay({
       onEditToggle={handleEditToggle}
       onSave={handleSave}
       onCancel={handleCancel}
-      showEditButton={!readOnly}
+      showEditButton={allowsEditModal({ playMode, buildMode, readOnly })}
       modalSize="lg"
       className={cn(className)}
       editTitle="Choose Your Community"
