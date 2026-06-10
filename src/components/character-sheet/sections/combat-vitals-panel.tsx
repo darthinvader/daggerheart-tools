@@ -5,6 +5,7 @@ import {
   Minus,
   Plus,
   Shield,
+  ShieldOff,
   Sparkles,
 } from 'lucide-react';
 import { useCallback } from 'react';
@@ -44,6 +45,7 @@ interface CombatVitalRowProps {
 }
 
 function getHpFillClass(current: number, max: number) {
+  if (current === 1 && max > 0) return 'combat-vital-row-fill-hp-critical';
   const percent = max > 0 ? current / max : 1;
   if (percent <= 0.25) return 'combat-vital-row-fill-hp-low';
   if (percent <= 0.5) return 'combat-vital-row-fill-hp-mid';
@@ -51,6 +53,7 @@ function getHpFillClass(current: number, max: number) {
 }
 
 function getHpIconClass(current: number, max: number) {
+  if (current === 1 && max > 0) return 'combat-vital-row-icon-hp-critical';
   const percent = max > 0 ? current / max : 1;
   if (percent <= 0.25) return 'text-red-500';
   if (percent <= 0.5) return 'text-amber-500';
@@ -93,65 +96,95 @@ function CombatVitalRow({
   onChange,
 }: CombatVitalRowProps) {
   const percent = max > 0 ? Math.min((current / max) * 100, 100) : 0;
-  const isLow = max > 0 && current <= Math.ceil(max * 0.25) && current > 0;
+  const isCriticalHp = tone === 'hp' && current === 1 && max > 0;
+  const isStressMaxed = tone === 'stress' && max > 0 && current >= max;
+  const isHopeMaxed = tone === 'hope' && max > 0 && current >= max;
+  const isArmorBroken = tone === 'armor' && max > 0 && current === 0;
+  const isLow =
+    max > 0 && current <= Math.ceil(max * 0.25) && current > 0 && !isCriticalHp;
 
   return (
     <div className="combat-vital-row">
       <span className="combat-vital-row-label">{label}</span>
       <div className="combat-vital-row-body">
-        <div className="combat-vital-row-identity">
+        <div
+          className={cn(
+            'combat-vital-row-identity',
+            isArmorBroken && 'combat-vital-row-identity-armor-broken'
+          )}
+        >
           <Icon
             className={cn(
               'combat-vital-row-icon',
               iconClassName,
+              isStressMaxed && 'combat-vital-row-icon-stress-maxed',
+              isHopeMaxed && 'combat-vital-row-icon-hope-maxed',
+              isArmorBroken && 'combat-vital-row-icon-armor-broken',
               isLow && 'animate-pulse'
             )}
             aria-hidden
           />
-          <span className="combat-vital-row-reading">
+          <span
+            className={cn(
+              'combat-vital-row-reading',
+              isCriticalHp && 'combat-vital-row-reading-hp-critical',
+              isHopeMaxed && 'combat-vital-row-reading-hope-maxed',
+              isArmorBroken && 'combat-vital-row-reading-armor-broken'
+            )}
+          >
             {current}
             <span className="combat-vital-row-max">/{max}</span>
           </span>
         </div>
         <div
           className={cn(
-            'combat-vital-row-stepper',
-            !onChange && 'combat-vital-row-stepper-readonly'
+            'combat-vital-row-meter',
+            !onChange && 'combat-vital-row-meter-readonly'
           )}
         >
-          {onChange ? (
-            <CombatVitalStep
-              direction="down"
-              label={`Decrease ${label}`}
-              disabled={current <= 0}
-              onClick={() => onChange(Math.max(0, current - 1))}
-            />
-          ) : null}
-          <div
-            className="combat-vital-row-bar"
-            role="meter"
-            aria-label={label}
-            aria-valuenow={current}
-            aria-valuemin={0}
-            aria-valuemax={max}
-          >
+          <div className="combat-vital-row-bar-track">
             <div
               className={cn(
-                'combat-vital-row-fill',
-                `combat-vital-row-fill-${tone}`,
-                fillClassName,
-                isLow && 'animate-pulse'
+                'combat-vital-row-bar',
+                isCriticalHp && 'combat-vital-row-bar-hp-critical',
+                isStressMaxed && 'combat-vital-row-bar-stress-maxed',
+                isHopeMaxed && 'combat-vital-row-bar-hope-maxed',
+                isArmorBroken && 'combat-vital-row-bar-armor-broken'
               )}
-              style={{ height: `${percent}%` }}
-            />
+              role="meter"
+              aria-label={label}
+              aria-valuenow={current}
+              aria-valuemin={0}
+              aria-valuemax={max}
+            >
+              <div
+                className={cn(
+                  'combat-vital-row-fill',
+                  `combat-vital-row-fill-${tone}`,
+                  fillClassName,
+                  isHopeMaxed && 'combat-vital-row-fill-hope-maxed',
+                  isArmorBroken && 'combat-vital-row-fill-armor-broken',
+                  isLow && 'animate-pulse'
+                )}
+                style={{ height: `${percent}%` }}
+              />
+            </div>
           </div>
           {onChange ? (
-            <CombatVitalStep
-              direction="up"
-              label={`Increase ${label}`}
-              disabled={current >= max}
-              onClick={() => onChange(Math.min(max, current + 1))}
-            />
+            <div className="combat-vital-row-steps">
+              <CombatVitalStep
+                direction="up"
+                label={`Increase ${label}`}
+                disabled={current >= max}
+                onClick={() => onChange(Math.min(max, current + 1))}
+              />
+              <CombatVitalStep
+                direction="down"
+                label={`Decrease ${label}`}
+                disabled={current <= 0}
+                onClick={() => onChange(Math.max(0, current - 1))}
+              />
+            </div>
           ) : null}
         </div>
       </div>
@@ -263,12 +296,20 @@ export function CombatVitalsPanel({
           onChange={onResourcesChange ? handleHpChange : undefined}
         />
         <CombatVitalRow
-          icon={Shield}
+          icon={
+            resources.armorScore.max > 0 && resources.armorScore.current === 0
+              ? ShieldOff
+              : Shield
+          }
           label="Armor"
           current={resources.armorScore.current}
           max={resources.armorScore.max}
           tone="armor"
-          iconClassName="text-primary"
+          iconClassName={
+            resources.armorScore.max > 0 && resources.armorScore.current === 0
+              ? undefined
+              : 'text-primary'
+          }
           onChange={onResourcesChange ? handleArmorChange : undefined}
         />
         <CombatVitalRow
@@ -286,7 +327,11 @@ export function CombatVitalsPanel({
           current={hopeState.current}
           max={effectiveMax}
           tone="hope"
-          iconClassName="text-violet-500"
+          iconClassName={
+            effectiveMax > 0 && hopeState.current >= effectiveMax
+              ? undefined
+              : 'text-violet-500'
+          }
           onChange={onHopeChange ? handleHopeChange : undefined}
         />
       </div>

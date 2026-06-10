@@ -7,6 +7,7 @@ import {
   type CombatPanelId,
 } from '@/lib/character-sheet/combat-grid-layout';
 import {
+  type CombatGridChromeDefaults,
   type CombatGridPanelChromeEntry,
   type CombatPanelAccent,
   getPanelChromeColors,
@@ -17,6 +18,7 @@ interface CombatShelvedStripProps {
   shelved: CombatPanelId[];
   accents?: Partial<Record<string, CombatPanelAccent>>;
   chrome?: Partial<Record<string, CombatGridPanelChromeEntry>>;
+  chromeDefaults?: Partial<CombatGridChromeDefaults>;
   onRestore: (panelId: CombatPanelId) => void;
   className?: string;
 }
@@ -26,6 +28,7 @@ export function CombatShelvedStrip({
   shelved,
   accents,
   chrome,
+  chromeDefaults,
   onRestore,
   className,
 }: CombatShelvedStripProps) {
@@ -39,7 +42,12 @@ export function CombatShelvedStrip({
       </span>
       <div className="combat-shelved-strip-chips">
         {shelved.map(panelId => {
-          const { accent } = getPanelChromeColors(chrome, accents, panelId);
+          const { accent } = getPanelChromeColors(
+            chrome,
+            accents,
+            panelId,
+            chromeDefaults
+          );
           return (
             <Button
               key={panelId}

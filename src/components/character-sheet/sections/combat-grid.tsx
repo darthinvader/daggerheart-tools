@@ -19,8 +19,10 @@ import {
 } from '@/lib/character-sheet/combat-grid-layout';
 import {
   COMBAT_GRID_STORAGE_COLS,
+  type CombatGridChromeDefaults,
   type CombatGridFontSizePx,
   type CombatGridGapPx,
+  type CombatGridInsetPx,
   type CombatGridPanelChromeEntry,
   type CombatGridPanelRadius,
   type CombatPanelAccent,
@@ -30,8 +32,11 @@ import {
   getCombatGridGapSpacingFromPx,
   getCombatGridPanelRadiusValue,
   getPanelChromeColors,
+  resolveEffectiveItemStripeColor,
+  resolvePanelContentGapPx,
   resolvePanelFontSizePx,
   resolvePanelLayerZ,
+  resolvePanelPaddingPx,
 } from '@/lib/character-sheet/combat-grid-prefs';
 import { cn } from '@/lib/utils';
 
@@ -51,6 +56,10 @@ interface CombatGridProps {
   layout: CombatGridLayout;
   gapXPx?: CombatGridGapPx;
   gapYPx?: CombatGridGapPx;
+  insetTopPx?: CombatGridInsetPx;
+  insetLeftPx?: CombatGridInsetPx;
+  insetRightPx?: CombatGridInsetPx;
+  chromeDefaults?: Partial<CombatGridChromeDefaults>;
   locked?: boolean;
   showLabels?: boolean;
   panelRadius?: CombatGridPanelRadius;
@@ -77,6 +86,10 @@ export function CombatGrid({
   layout,
   gapXPx = 8,
   gapYPx = 8,
+  insetTopPx = 0,
+  insetLeftPx = 0,
+  insetRightPx = 0,
+  chromeDefaults,
   locked = false,
   showLabels = true,
   panelRadius = 'rounded',
@@ -117,14 +130,12 @@ export function CombatGrid({
   );
   const gridMarginX = gapSpacing.margin[0];
   const gridMarginY = gapSpacing.margin[1];
-  const gridPaddingX = gapSpacing.padding[0];
+  const horizontalInset = insetLeftPx + insetRightPx;
 
   const rowHeight = useMemo(
-    () => computeCombatRowHeight(width, gridPaddingX),
-    [width, gridPaddingX]
+    () => computeCombatRowHeight(width, horizontalInset),
+    [width, horizontalInset]
   );
-
-  const gridPaddingY = gapSpacing.padding[1];
 
   const contentRows = useMemo(
     () => computeCombatGridContentRows(visibleLayout),
@@ -137,9 +148,9 @@ export function CombatGrid({
         contentRows,
         rowHeight,
         gridMarginY,
-        gridPaddingY
+        insetTopPx
       ),
-    [contentRows, rowHeight, gridMarginY, gridPaddingY]
+    [contentRows, rowHeight, gridMarginY, insetTopPx]
   );
 
   /** Position rank (top-left first) → small distinct auto layers instead of raw y*cols+x. */
@@ -208,6 +219,11 @@ export function CombatGrid({
       style={
         {
           '--combat-panel-radius': getCombatGridPanelRadiusValue(panelRadius),
+          paddingTop: insetTopPx,
+          paddingLeft: insetLeftPx,
+          paddingRight: insetRightPx,
+          paddingBottom: 0,
+          boxSizing: 'border-box',
         } as CSSProperties
       }
     >
@@ -219,7 +235,7 @@ export function CombatGrid({
             cols: COMBAT_GRID_STORAGE_COLS,
             rowHeight,
             margin: [gridMarginX, gridMarginY],
-            containerPadding: [gridPaddingX, gridPaddingY],
+            containerPadding: [0, 0],
           }}
           dragConfig={{
             enabled: layoutEditable,
@@ -244,11 +260,12 @@ export function CombatGrid({
             const colors = getPanelChromeColors(
               panelChrome,
               panelAccents,
-              panelId
+              panelId,
+              chromeDefaults
             );
             const chromeEntry = panelChrome?.[panelId];
-            const customPaddingPx = chromeEntry?.paddingPx;
-            const customContentGapPx = chromeEntry?.contentGapPx;
+            const paddingPx = resolvePanelPaddingPx(panelChrome, panelId);
+            const contentGapPx = resolvePanelContentGapPx(panelChrome, panelId);
             const panelFontPx = resolvePanelFontSizePx(
               panelChrome,
               panelId,
@@ -267,9 +284,18 @@ export function CombatGrid({
             const hasCustomLayer =
               typeof chromeEntry?.layerZ === 'number' &&
               Number.isFinite(chromeEntry.layerZ);
+            const itemStripeColor = resolveEffectiveItemStripeColor(
+              panelChrome,
+              panelAccents,
+              panelId,
+              chromeDefaults
+            );
             const panelStyle = {
               ...(colors.accent
                 ? { '--combat-panel-accent': colors.accent }
+                : {}),
+              ...(itemStripeColor
+                ? { '--combat-panel-item-accent': itemStripeColor }
                 : {}),
               ...(colors.border
                 ? { '--combat-panel-border': colors.border }
@@ -289,9 +315,7 @@ export function CombatGrid({
                     '--combat-panel-item-bg': `color-mix(in oklab, ${colors.itemBg}, transparent 82%)`,
                   }
                 : {}),
-              ...(customPaddingPx !== undefined
-                ? { '--combat-panel-padding': `${customPaddingPx}px` }
-                : {}),
+              '--combat-panel-padding': `${paddingPx}px`,
               '--combat-panel-font-base': `${panelFontPx}px`,
             } as CSSProperties;
             return (
@@ -312,8 +336,8 @@ export function CombatGrid({
                   autoLayerZ={autoLayerZ}
                   layoutEditable={layoutEditable}
                   readOnly={readOnly}
-                  customPaddingPx={customPaddingPx}
                   chromeEntry={chromeEntry}
+                  chromeDefaults={chromeDefaults}
                   visibleLayout={visibleLayout}
                   autoLayerById={autoLayerById}
                   panelChrome={panelChrome}
@@ -325,7 +349,7 @@ export function CombatGrid({
                     <CombatCellShell
                       gridW={storedById.get(panelId)?.w ?? item.w}
                       gridH={storedById.get(panelId)?.h ?? item.h}
-                      contentGapPx={customContentGapPx}
+                      contentGapPx={contentGapPx}
                     >
                       {panels[panelId]}
                     </CombatCellShell>

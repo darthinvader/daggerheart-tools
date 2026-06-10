@@ -11,7 +11,10 @@ import {
   COMBAT_PANEL_LABELS,
   type CombatPanelId,
 } from '@/lib/character-sheet/combat-grid-layout';
-import type { CombatGridPanelChromeEntry } from '@/lib/character-sheet/combat-grid-prefs';
+import type {
+  CombatGridChromeDefaults,
+  CombatGridPanelChromeEntry,
+} from '@/lib/character-sheet/combat-grid-prefs';
 
 import { CombatPanelScope } from './combat-item-collapse-context';
 import {
@@ -27,8 +30,8 @@ export interface CombatGridPanelProps {
   autoLayerZ: number;
   layoutEditable: boolean;
   readOnly: boolean;
-  customPaddingPx?: number;
   chromeEntry?: CombatGridPanelChromeEntry;
+  chromeDefaults?: Partial<CombatGridChromeDefaults>;
   visibleLayout: readonly LayoutItem[];
   autoLayerById: ReadonlyMap<string, number>;
   panelChrome?: Partial<Record<string, CombatGridPanelChromeEntry>>;
@@ -52,8 +55,8 @@ export function CombatGridPanel({
   autoLayerZ,
   layoutEditable,
   readOnly,
-  customPaddingPx,
   chromeEntry,
+  chromeDefaults,
   visibleLayout,
   autoLayerById,
   panelChrome,
@@ -179,6 +182,7 @@ export function CombatGridPanel({
                 globalFontSizePx={fontSizePx}
                 autoLayerZ={autoLayerZ}
                 value={chromeEntry ?? {}}
+                chromeDefaults={chromeDefaults}
                 onChange={patch => onPanelChromeChange(panelId, patch)}
                 onLayerAdjust={handleLayerAdjust}
               />
@@ -189,16 +193,7 @@ export function CombatGridPanel({
           </div>
         ) : null}
       </div>
-      <div
-        className="combat-grid-panel-body"
-        style={
-          customPaddingPx !== undefined
-            ? { padding: `${customPaddingPx}px` }
-            : undefined
-        }
-      >
-        {body}
-      </div>
+      <div className="combat-grid-panel-body">{body}</div>
     </CombatPanelScope>
   );
 }

@@ -27,6 +27,7 @@ import {
   COMBAT_PANEL_PADDING_DEFAULT,
   COMBAT_PANEL_PADDING_MAX,
   COMBAT_PANEL_SPACING_PRESETS,
+  type CombatGridChromeDefaults,
   type CombatGridPanelChromeEntry,
   type CombatPanelAccent,
   CombatPanelAccentSchema,
@@ -38,13 +39,80 @@ import { cn } from '@/lib/utils';
 
 const ACCENT_OPTIONS = CombatPanelAccentSchema.options;
 
-type ChromeColorKey = 'accent' | 'border' | 'titleBg' | 'contentBg' | 'itemBg';
+function formatAccentLabel(accent: CombatPanelAccent): string {
+  return accent.charAt(0).toUpperCase() + accent.slice(1);
+}
+
+function CombatPanelSettingsChip({
+  active,
+  disabled,
+  onClick,
+  children,
+}: {
+  active?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        'combat-panel-settings-chip',
+        active && 'combat-panel-settings-chip-active'
+      )}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+function CombatPanelSettingFieldHead({
+  label,
+  meta,
+  onAuto,
+  autoDisabled,
+}: {
+  label: string;
+  meta?: string;
+  onAuto?: () => void;
+  autoDisabled?: boolean;
+}) {
+  return (
+    <div className="combat-panel-setting-field-head">
+      <div className="combat-panel-setting-field-title-row">
+        <span className="combat-panel-chrome-label combat-panel-chrome-label-wide w-auto">
+          {label}
+        </span>
+        {meta ? (
+          <span className="combat-panel-setting-field-meta">{meta}</span>
+        ) : null}
+        {onAuto ? (
+          <CombatPanelSettingsChip disabled={autoDisabled} onClick={onAuto}>
+            Auto
+          </CombatPanelSettingsChip>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+type ChromeColorKey =
+  | 'accent'
+  | 'border'
+  | 'titleBg'
+  | 'contentBg'
+  | 'itemAccent'
+  | 'itemBg';
 
 type ChromeHexKey =
   | 'accentHex'
   | 'borderHex'
   | 'titleBgHex'
   | 'contentBgHex'
+  | 'itemAccentHex'
   | 'itemBgHex';
 
 const CHROME_COLOR_FIELDS: Array<{
@@ -79,10 +147,17 @@ const CHROME_COLOR_FIELDS: Array<{
     hint: 'Background inside the panel below the title',
   },
   {
+    key: 'itemAccent',
+    hexKey: 'itemAccentHex',
+    label: 'List stripe',
+    hint: 'Left accent bar on each row or card. Set separately from the title bar — Default follows the header stripe.',
+    itemsOnly: true,
+  },
+  {
     key: 'itemBg',
     hexKey: 'itemBgHex',
-    label: 'List rows',
-    hint: 'Background on individual cards, chips, and rows in this panel',
+    label: 'List row fill',
+    hint: 'Background fill behind each card, chip, or row in this panel',
     itemsOnly: true,
   },
 ];
@@ -164,6 +239,9 @@ interface CombatPanelColorFieldProps {
   hint: string;
   preset: CombatPanelAccent;
   customHex?: string;
+  meta?: string;
+  hasOverride?: boolean;
+  onAuto?: () => void;
   onPresetChange: (accent: CombatPanelAccent) => void;
   onCustomHexChange: (hex: string | undefined) => void;
   disabled?: boolean;
@@ -174,18 +252,22 @@ function CombatPanelColorField({
   hint,
   preset,
   customHex,
+  meta,
+  hasOverride,
+  onAuto,
   onPresetChange,
   onCustomHexChange,
   disabled,
 }: CombatPanelColorFieldProps) {
   return (
     <div className="combat-panel-color-field">
-      <div className="combat-panel-color-field-head">
-        <span className="combat-panel-chrome-label combat-panel-chrome-label-wide">
-          {label}
-        </span>
-        <p className="combat-panel-color-hint">{hint}</p>
-      </div>
+      <CombatPanelSettingFieldHead
+        label={label}
+        meta={meta}
+        onAuto={onAuto}
+        autoDisabled={disabled || !hasOverride}
+      />
+      <p className="combat-panel-color-hint">{hint}</p>
       <CombatPanelAccentPicker
         value={preset}
         customHex={customHex}
@@ -198,16 +280,65 @@ function CombatPanelColorField({
   );
 }
 
+/** Sheet customizer — default colors for all combat subsections. */
+export function CombatGridChromeDefaultsCustomizer({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: Partial<CombatGridChromeDefaults>;
+  onChange: (patch: Partial<CombatGridChromeDefaults>) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="combat-panel-chrome-customizer">
+      {CHROME_COLOR_FIELDS.map(field => (
+        <CombatPanelColorField
+          key={field.key}
+          label={field.label}
+          hint={field.hint}
+          preset={value[field.key] ?? 'default'}
+          customHex={value[field.hexKey]}
+          disabled={disabled}
+          onPresetChange={accent =>
+            onChange({ [field.key]: accent, [field.hexKey]: undefined })
+          }
+          onCustomHexChange={hex => onChange({ [field.hexKey]: hex })}
+        />
+      ))}
+    </div>
+  );
+}
+
 interface CombatPanelChromeCustomizerProps {
   panelId: CombatPanelId;
   value: CombatGridPanelChromeEntry;
+  chromeDefaults?: Partial<CombatGridChromeDefaults>;
   onChange: (patch: Partial<CombatGridPanelChromeEntry>) => void;
   disabled?: boolean;
+}
+
+function resolveChromeFieldPreset(
+  field: ChromeColorKey,
+  value: Partial<CombatGridPanelChromeEntry>,
+  chromeDefaults?: Partial<CombatGridChromeDefaults>
+): CombatPanelAccent {
+  return (value[field] ??
+    chromeDefaults?.[field] ??
+    'default') as CombatPanelAccent;
+}
+
+function resolveChromeFieldHex(
+  field: ChromeHexKey,
+  value: Partial<CombatGridPanelChromeEntry>
+): string | undefined {
+  return value[field];
 }
 
 export function CombatPanelChromeCustomizer({
   panelId,
   value,
+  chromeDefaults,
   onChange,
   disabled,
 }: CombatPanelChromeCustomizerProps) {
@@ -216,20 +347,42 @@ export function CombatPanelChromeCustomizer({
   return (
     <div className="combat-panel-chrome-customizer">
       {CHROME_COLOR_FIELDS.filter(field => !field.itemsOnly || showItems).map(
-        field => (
-          <CombatPanelColorField
-            key={field.key}
-            label={field.label}
-            hint={field.hint}
-            preset={value[field.key] ?? 'default'}
-            customHex={value[field.hexKey]}
-            disabled={disabled}
-            onPresetChange={accent =>
-              onChange({ [field.key]: accent, [field.hexKey]: undefined })
-            }
-            onCustomHexChange={hex => onChange({ [field.hexKey]: hex })}
-          />
-        )
+        field => {
+          const hasOverride =
+            value[field.key] !== undefined || value[field.hexKey] !== undefined;
+          const sheetPreset = (chromeDefaults?.[field.key] ??
+            'default') as CombatPanelAccent;
+          const resolvedPreset = resolveChromeFieldPreset(
+            field.key,
+            value,
+            chromeDefaults
+          );
+          const meta = hasOverride
+            ? value[field.hexKey]
+              ? 'Custom color'
+              : formatAccentLabel(resolvedPreset)
+            : `Sheet · ${formatAccentLabel(sheetPreset)}`;
+
+          return (
+            <CombatPanelColorField
+              key={field.key}
+              label={field.label}
+              hint={field.hint}
+              preset={resolvedPreset}
+              customHex={resolveChromeFieldHex(field.hexKey, value)}
+              meta={meta}
+              hasOverride={hasOverride}
+              disabled={disabled}
+              onAuto={() =>
+                onChange({ [field.key]: undefined, [field.hexKey]: undefined })
+              }
+              onPresetChange={accent =>
+                onChange({ [field.key]: accent, [field.hexKey]: undefined })
+              }
+              onCustomHexChange={hex => onChange({ [field.hexKey]: hex })}
+            />
+          );
+        }
       )}
     </div>
   );
@@ -259,19 +412,22 @@ function CombatPanelSpacingCustomizer({
     globalFontSizePx
   );
   const hasCustomFont = typeof value.fontSizePx === 'number';
+  const hasCustomPadding = typeof value.paddingPx === 'number';
+  const hasCustomGap = typeof value.contentGapPx === 'number';
+  const sheetPaddingPx = COMBAT_PANEL_PADDING_DEFAULT;
+  const sheetGapPx = COMBAT_PANEL_CONTENT_GAP_DEFAULT;
 
   return (
-    <div className="combat-panel-spacing-customizer space-y-3">
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="combat-panel-chrome-label combat-panel-chrome-label-wide w-auto">
-            Text size
-          </span>
-          <span className="text-muted-foreground text-[10px] tabular-nums">
-            {fontSizePx}px
-            {!hasCustomFont ? ' (sheet default)' : ''}
-          </span>
-        </div>
+    <div className="combat-panel-spacing-customizer">
+      <div className="combat-panel-setting-field">
+        <CombatPanelSettingFieldHead
+          label="Text size"
+          meta={
+            hasCustomFont ? `${fontSizePx}px` : `${globalFontSizePx}px · sheet`
+          }
+          onAuto={() => onChange({ fontSizePx: undefined })}
+          autoDisabled={disabled || !hasCustomFont}
+        />
         <p className="combat-panel-color-hint">
           How large text appears inside this panel only.
         </p>
@@ -286,41 +442,28 @@ function CombatPanelSpacingCustomizer({
           }
           aria-label="Panel font size"
         />
-        <div className="flex flex-wrap gap-1.5">
+        <div className="combat-panel-settings-chip-row">
           {COMBAT_FONT_SIZE_PRESETS.map(preset => (
-            <Button
+            <CombatPanelSettingsChip
               key={preset.label}
-              type="button"
-              size="sm"
-              variant={fontSizePx === preset.px ? 'default' : 'outline'}
-              className="h-6 px-2 text-[10px]"
+              active={fontSizePx === preset.px}
               disabled={disabled}
               onClick={() => onChange({ fontSizePx: preset.px })}
             >
               {preset.label}
-            </Button>
+            </CombatPanelSettingsChip>
           ))}
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="h-6 px-2 text-[10px]"
-            disabled={disabled || !hasCustomFont}
-            onClick={() => onChange({ fontSizePx: undefined })}
-          >
-            Match sheet
-          </Button>
         </div>
       </div>
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="combat-panel-chrome-label combat-panel-chrome-label-wide w-auto">
-            Inner padding
-          </span>
-          <span className="text-muted-foreground text-[10px] tabular-nums">
-            {paddingPx}px
-          </span>
-        </div>
+      <div className="combat-panel-setting-field">
+        <CombatPanelSettingFieldHead
+          label="Inner padding"
+          meta={
+            hasCustomPadding ? `${paddingPx}px` : `${sheetPaddingPx}px · sheet`
+          }
+          onAuto={() => onChange({ paddingPx: undefined })}
+          autoDisabled={disabled || !hasCustomPadding}
+        />
         <p className="combat-panel-color-hint">
           Space between the panel edge and its content.
         </p>
@@ -334,15 +477,13 @@ function CombatPanelSpacingCustomizer({
           aria-label="Panel inset padding"
         />
       </div>
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="combat-panel-chrome-label combat-panel-chrome-label-wide w-auto">
-            Item spacing
-          </span>
-          <span className="text-muted-foreground text-[10px] tabular-nums">
-            {contentGapPx}px
-          </span>
-        </div>
+      <div className="combat-panel-setting-field">
+        <CombatPanelSettingFieldHead
+          label="Item spacing"
+          meta={hasCustomGap ? `${contentGapPx}px` : `${sheetGapPx}px · sheet`}
+          onAuto={() => onChange({ contentGapPx: undefined })}
+          autoDisabled={disabled || !hasCustomGap}
+        />
         <p className="combat-panel-color-hint">
           Gap between rows, chips, or tiles inside the panel.
         </p>
@@ -355,46 +496,37 @@ function CombatPanelSpacingCustomizer({
           onValueChange={([next]) => onChange({ contentGapPx: next ?? 0 })}
           aria-label="Panel content gap"
         />
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {COMBAT_PANEL_SPACING_PRESETS.map(preset => (
-          <Button
-            key={preset.label}
-            type="button"
-            size="sm"
-            variant={
-              paddingPx === preset.paddingPx &&
-              contentGapPx === preset.contentGapPx
-                ? 'default'
-                : 'outline'
-            }
-            className="h-6 px-2 text-[10px]"
-            disabled={disabled}
+        <div className="combat-panel-settings-chip-row">
+          {COMBAT_PANEL_SPACING_PRESETS.map(preset => (
+            <CombatPanelSettingsChip
+              key={preset.label}
+              active={
+                paddingPx === preset.paddingPx &&
+                contentGapPx === preset.contentGapPx
+              }
+              disabled={disabled}
+              onClick={() =>
+                onChange({
+                  paddingPx: preset.paddingPx,
+                  contentGapPx: preset.contentGapPx,
+                })
+              }
+            >
+              {preset.label}
+            </CombatPanelSettingsChip>
+          ))}
+          <CombatPanelSettingsChip
+            disabled={disabled || (!hasCustomPadding && !hasCustomGap)}
             onClick={() =>
               onChange({
-                paddingPx: preset.paddingPx,
-                contentGapPx: preset.contentGapPx,
+                paddingPx: undefined,
+                contentGapPx: undefined,
               })
             }
           >
-            {preset.label}
-          </Button>
-        ))}
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="h-6 px-2 text-[10px]"
-          disabled={disabled}
-          onClick={() =>
-            onChange({
-              paddingPx: COMBAT_PANEL_PADDING_DEFAULT,
-              contentGapPx: COMBAT_PANEL_CONTENT_GAP_DEFAULT,
-            })
-          }
-        >
-          Reset spacing
-        </Button>
+            Auto
+          </CombatPanelSettingsChip>
+        </div>
       </div>
     </div>
   );
@@ -435,51 +567,24 @@ function CombatPanelLayerControls({
   };
 
   return (
-    <div className="combat-panel-layer-controls space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <span className="combat-panel-chrome-label combat-panel-chrome-label-wide w-auto">
-          Stack order
-        </span>
-        <span className="text-muted-foreground text-[10px] tabular-nums">
-          Layer {current}
-          {!hasCustom ? ' (auto)' : ''}
-        </span>
-      </div>
+    <div className="combat-panel-layer-controls">
+      <CombatPanelSettingFieldHead
+        label="Stack order"
+        meta={hasCustom ? `Layer ${current}` : `Layer ${current} · auto`}
+        onAuto={() => onChange({ layerZ: undefined })}
+        autoDisabled={disabled || !hasCustom}
+      />
       <p className="combat-panel-color-hint">
         When panels overlap, higher layers sit on top. Hover the grip on the
         title bar to swap with a panel one layer away.
       </p>
-      <div className="flex flex-wrap gap-1.5">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="h-6 px-2 text-[10px]"
-          disabled={disabled}
-          onClick={sendBack}
-        >
-          Send back
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="h-6 px-2 text-[10px]"
-          disabled={disabled}
-          onClick={bringForward}
-        >
-          Bring forward
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="h-6 px-2 text-[10px]"
-          disabled={disabled || !hasCustom}
-          onClick={() => onChange({ layerZ: undefined })}
-        >
-          Auto
-        </Button>
+      <div className="combat-panel-settings-chip-row">
+        <CombatPanelSettingsChip disabled={disabled} onClick={sendBack}>
+          Back
+        </CombatPanelSettingsChip>
+        <CombatPanelSettingsChip disabled={disabled} onClick={bringForward}>
+          Forward
+        </CombatPanelSettingsChip>
       </div>
     </div>
   );
@@ -508,6 +613,7 @@ function CombatPanelSettingsSection({
 interface CombatPanelHeaderSettingsProps {
   panelId: CombatPanelId;
   value: CombatGridPanelChromeEntry;
+  chromeDefaults?: Partial<CombatGridChromeDefaults>;
   globalFontSizePx?: number;
   autoLayerZ?: number;
   onChange: (patch: Partial<CombatGridPanelChromeEntry>) => void;
@@ -519,6 +625,7 @@ interface CombatPanelHeaderSettingsProps {
 export function CombatPanelHeaderSettings({
   panelId,
   value,
+  chromeDefaults,
   globalFontSizePx = COMBAT_PANEL_FONT_SIZE_DEFAULT,
   autoLayerZ = 1,
   onChange,
@@ -563,6 +670,7 @@ export function CombatPanelHeaderSettings({
             <CombatPanelChromeCustomizer
               panelId={panelId}
               value={value}
+              chromeDefaults={chromeDefaults}
               onChange={onChange}
               disabled={disabled}
             />

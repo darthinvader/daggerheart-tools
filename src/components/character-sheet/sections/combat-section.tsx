@@ -16,6 +16,7 @@ import {
   shelfCombatPanel,
 } from '@/lib/character-sheet/combat-grid-prefs';
 import {
+  applyCombatPanelChromePatches,
   type CombatGridLayout,
   isSheetSectionEnabled,
   normalizeCombatGridLayout,
@@ -151,6 +152,11 @@ function DesktopCombatGrid({ state, handlers }: TabProps) {
     hasCompanionFeature || state.companionEnabled || Boolean(state.companion);
   const showBeastform = beastformState.isDruid;
 
+  const quickView = useMemo(
+    () => normalizeQuickViewPreferences(state.quickView),
+    [state.quickView]
+  );
+
   const shelvedSet = useMemo(
     () =>
       new Set(
@@ -252,25 +258,9 @@ function DesktopCombatGrid({ state, handlers }: TabProps) {
         Record<CombatPanelId, Partial<CombatGridPanelChromeEntry>>
       >
     ) => {
-      const chrome = { ...(state.quickView.combatGridPanelChrome ?? {}) };
-      for (const [panelId, patch] of Object.entries(updates) as Array<
-        [CombatPanelId, Partial<CombatGridPanelChromeEntry>]
-      >) {
-        const current = chrome[panelId] ?? {};
-        const next: Record<string, unknown> = { ...current };
-        for (const [key, value] of Object.entries(patch)) {
-          if (value === undefined) {
-            delete next[key];
-          } else {
-            next[key] = value;
-          }
-        }
-        chrome[panelId] = next as CombatGridPanelChromeEntry;
-      }
-      handlers.setQuickView({
-        ...state.quickView,
-        combatGridPanelChrome: chrome,
-      });
+      handlers.setQuickView(
+        applyCombatPanelChromePatches(state.quickView, updates)
+      );
     },
     [handlers, state.quickView]
   );
@@ -314,15 +304,19 @@ function DesktopCombatGrid({ state, handlers }: TabProps) {
     <div className="sheet-section sheet-section-combat-grid">
       <CombatGrid
         layout={layout}
-        gapXPx={state.quickView.combatGridGapXPx ?? 8}
-        gapYPx={state.quickView.combatGridGapYPx ?? 8}
-        locked={state.quickView.combatGridLocked ?? false}
-        showLabels={state.quickView.combatGridShowLabels ?? true}
-        panelRadius={state.quickView.combatGridPanelRadius ?? 'rounded'}
-        panelScroll={state.quickView.combatGridPanelScroll ?? true}
-        fontSizePx={state.quickView.combatGridFontSizePx ?? 10}
-        panelAccents={state.quickView.combatGridPanelAccents}
-        panelChrome={state.quickView.combatGridPanelChrome}
+        gapXPx={quickView.combatGridGapXPx}
+        gapYPx={quickView.combatGridGapYPx}
+        insetTopPx={quickView.combatGridInsetTopPx}
+        insetLeftPx={quickView.combatGridInsetLeftPx}
+        insetRightPx={quickView.combatGridInsetRightPx}
+        chromeDefaults={quickView.combatGridChromeDefaults}
+        locked={quickView.combatGridLocked}
+        showLabels={quickView.combatGridShowLabels}
+        panelRadius={quickView.combatGridPanelRadius}
+        panelScroll={quickView.combatGridPanelScroll}
+        fontSizePx={quickView.combatGridFontSizePx}
+        panelAccents={quickView.combatGridPanelAccents}
+        panelChrome={quickView.combatGridPanelChrome}
         onLayoutChange={handleLayoutChange}
         onPanelChromeChange={handlePanelChromeChange}
         onPanelChromeBatchChange={applyPanelChromePatches}

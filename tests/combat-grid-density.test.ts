@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  applyCombatPanelLayoutChange,
   autoLayoutCombatGridLayout,
+  compactCombatGridLayout,
+  layoutsHaveOverlaps,
+} from '@/lib/character-sheet/combat-grid-auto-layout';
+import {
+  applyCombatPanelLayoutChange,
+  COMBAT_PANEL_IDS,
   DEFAULT_COMBAT_GRID_LAYOUT,
   normalizeCombatGridLayout,
 } from '@/lib/character-sheet/combat-grid-layout';
@@ -19,6 +24,7 @@ import {
   resolveCombatGridFreeLayout,
   resolveCombatGridGapXPx,
   resolveCombatGridGapYPx,
+  resolveEffectiveItemStripeColor,
   resolvePanelContentGapPx,
   resolvePanelFontSizePx,
   resolvePanelPaddingPx,
@@ -230,35 +236,59 @@ describe('combat grid density', () => {
     expect(getCombatGridPanelRadiusValue('rounded')).toBe('0.5rem');
   });
 
+  it('resolves list stripe independently from header stripe', () => {
+    expect(
+      resolveEffectiveItemStripeColor(
+        { loadout: { accent: 'rose', itemAccent: 'sky' } },
+        {},
+        'loadout'
+      )
+    ).toBe('#0ea5e9');
+
+    expect(
+      resolveEffectiveItemStripeColor(
+        { loadout: { accent: 'rose' } },
+        {},
+        'loadout'
+      )
+    ).toBe('#f43f5e');
+
+    expect(
+      resolveEffectiveItemStripeColor({}, {}, 'loadout', {
+        itemAccent: 'emerald',
+      })
+    ).toBe('#10b981');
+  });
+
   it('resolves per-panel spacing with defaults', () => {
-    expect(resolvePanelPaddingPx(undefined, 'vitals')).toBe(4);
-    expect(resolvePanelContentGapPx(undefined, 'vitals')).toBe(7);
+    expect(resolvePanelPaddingPx(undefined, 'vitals')).toBe(6);
+    expect(resolvePanelContentGapPx(undefined, 'vitals')).toBe(10);
     expect(resolvePanelPaddingPx({ vitals: { paddingPx: 10 } }, 'vitals')).toBe(
       10
     );
   });
 
   it('resolves global combat subsection font size with defaults and clamping', () => {
-    expect(resolveCombatGridFontSizePx(undefined)).toBe(10);
+    expect(resolveCombatGridFontSizePx(undefined)).toBe(11);
     expect(resolveCombatGridFontSizePx({ combatGridFontSizePx: 12 })).toBe(12);
     expect(resolveCombatGridFontSizePx({ combatGridFontSizePx: 24 })).toBe(18);
     expect(resolveCombatGridFontSizePx({ combatGridFontSizePx: 3 })).toBe(8);
     expect(resolveCombatGridFontSizePx({ combatGridFontSizePx: null })).toBe(
-      10
+      11
     );
   });
 
   it('resolves per-panel font size from override or global default', () => {
-    expect(resolvePanelFontSizePx(undefined, 'loadout')).toBe(10);
+    expect(resolvePanelFontSizePx(undefined, 'loadout')).toBe(11);
     expect(resolvePanelFontSizePx(undefined, 'loadout', 14)).toBe(14);
     expect(
       resolvePanelFontSizePx({ loadout: { fontSizePx: 12 } }, 'loadout', 10)
     ).toBe(12);
     expect(
-      resolvePanelFontSizePx({ loadout: { fontSizePx: 12 } }, 'vitals', 10)
-    ).toBe(10);
+      resolvePanelFontSizePx({ loadout: { fontSizePx: 12 } }, 'vitals', 11)
+    ).toBe(11);
     expect(
-      resolvePanelFontSizePx({ loadout: { fontSizePx: 22 } }, 'loadout', 10)
+      resolvePanelFontSizePx({ loadout: { fontSizePx: 22 } }, 'loadout', 11)
     ).toBe(18);
     expect(
       resolvePanelFontSizePx({ loadout: { accent: 'rose' } }, 'loadout', 11)
@@ -293,13 +323,15 @@ describe('combat grid density', () => {
     );
   });
 
-  it('auto layout reflows active panels into rows', () => {
+  it('auto layout reflows active panels into semantic rows without overlap', () => {
     const messy = normalizeCombatGridLayout(
       DEFAULT_COMBAT_GRID_LAYOUT,
       'ultra'
     ).map(item => ({
       ...item,
       y: item.y + 100,
+      w: Math.round(item.w * 1.5),
+      h: Math.round(item.h * 1.5),
     }));
 
     const laidOut = autoLayoutCombatGridLayout(messy, {
@@ -309,20 +341,47 @@ describe('combat grid density', () => {
     const active = laidOut.filter(
       item => item.i !== 'companion' && item.i !== 'beastform'
     );
-    expect(active[0]?.y).toBe(0);
+    const vitals = active.find(item => item.i === 'vitals');
+    const scores = active.find(item => item.i === 'scores');
+    const classFeatures = active.find(item => item.i === 'class-features');
 
-    const sorted = [...active].sort((a, b) => a.y - b.y || a.x - b.x);
-    for (let i = 0; i < sorted.length; i++) {
-      for (let j = i + 1; j < sorted.length; j++) {
-        const a = sorted[i]!;
-        const b = sorted[j]!;
-        const overlaps =
-          a.x < b.x + b.w &&
-          a.x + a.w > b.x &&
-          a.y < b.y + b.h &&
-          a.y + a.h > b.y;
-        expect(overlaps).toBe(false);
-      }
-    }
+    expect(vitals?.y).toBe(0);
+    expect(vitals?.x).toBe(0);
+    expect(scores?.y).toBe(0);
+    expect(scores?.x).toBe(vitals?.w);
+    expect(classFeatures?.y).toBeGreaterThan(0);
+    expect(layoutsHaveOverlaps(active)).toBe(false);
+
+    // Resets distorted sizes back to template defaults
+    expect(vitals?.w).toBe(18);
+    expect(vitals?.h).toBe(8);
+  });
+
+  it('compact gaps pulls panels upward without overlap', () => {
+    const gapped = normalizeCombatGridLayout(
+      DEFAULT_COMBAT_GRID_LAYOUT,
+      'ultra'
+    ).map(item => ({
+      ...item,
+      y: item.y + 40,
+    }));
+
+    const compacted = compactCombatGridLayout(gapped);
+    const vitals = compacted.find(item => item.i === 'vitals');
+    expect(vitals?.y).toBe(0);
+    expect(layoutsHaveOverlaps(compacted)).toBe(false);
+  });
+
+  it('auto layout parks shelved panels below the active grid', () => {
+    const laidOut = autoLayoutCombatGridLayout(DEFAULT_COMBAT_GRID_LAYOUT, {
+      shelved: ['actions'],
+      visible: COMBAT_PANEL_IDS.filter(id => id !== 'actions'),
+    });
+
+    const actions = laidOut.find(item => item.i === 'actions');
+    const vitals = laidOut.find(item => item.i === 'vitals');
+    expect(actions).toBeDefined();
+    expect(vitals).toBeDefined();
+    expect(actions!.y).toBeGreaterThan(vitals!.y + vitals!.h);
   });
 });

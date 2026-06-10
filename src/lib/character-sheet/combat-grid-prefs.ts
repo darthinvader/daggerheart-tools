@@ -76,7 +76,68 @@ export type CombatGridGap = z.infer<typeof CombatGridGapSchema>;
 
 export const COMBAT_GRID_GAP_MIN = 0;
 export const COMBAT_GRID_GAP_MAX = 24;
-export const COMBAT_GRID_GAP_DEFAULT = 8;
+export const COMBAT_GRID_GAP_DEFAULT = 10;
+
+export const COMBAT_GRID_INSET_MIN = 0;
+export const COMBAT_GRID_INSET_MAX = 32;
+export const COMBAT_GRID_INSET_DEFAULT = 6;
+
+export const CombatGridInsetPxSchema = z
+  .number()
+  .int()
+  .min(COMBAT_GRID_INSET_MIN)
+  .max(COMBAT_GRID_INSET_MAX);
+
+export type CombatGridInsetPx = z.infer<typeof CombatGridInsetPxSchema>;
+
+function clampCombatGridInsetPx(value: number): number {
+  return Math.min(
+    COMBAT_GRID_INSET_MAX,
+    Math.max(COMBAT_GRID_INSET_MIN, Math.round(value))
+  );
+}
+
+export function resolveCombatGridInsetTopPx(prefs?: {
+  combatGridInsetTopPx?: number | null;
+  combatGridGapXPx?: number | null;
+}): number {
+  if (
+    typeof prefs?.combatGridInsetTopPx === 'number' &&
+    Number.isFinite(prefs.combatGridInsetTopPx)
+  ) {
+    return clampCombatGridInsetPx(prefs.combatGridInsetTopPx);
+  }
+  const gap = resolveCombatGridGapXPx(prefs);
+  return clampCombatGridInsetPx(gap);
+}
+
+export function resolveCombatGridInsetLeftPx(prefs?: {
+  combatGridInsetLeftPx?: number | null;
+  combatGridGapXPx?: number | null;
+}): number {
+  if (
+    typeof prefs?.combatGridInsetLeftPx === 'number' &&
+    Number.isFinite(prefs.combatGridInsetLeftPx)
+  ) {
+    return clampCombatGridInsetPx(prefs.combatGridInsetLeftPx);
+  }
+  const gap = resolveCombatGridGapXPx(prefs);
+  return clampCombatGridInsetPx(gap);
+}
+
+export function resolveCombatGridInsetRightPx(prefs?: {
+  combatGridInsetRightPx?: number | null;
+  combatGridGapXPx?: number | null;
+}): number {
+  if (
+    typeof prefs?.combatGridInsetRightPx === 'number' &&
+    Number.isFinite(prefs.combatGridInsetRightPx)
+  ) {
+    return clampCombatGridInsetPx(prefs.combatGridInsetRightPx);
+  }
+  const gap = resolveCombatGridGapXPx(prefs);
+  return clampCombatGridInsetPx(gap);
+}
 
 /** @deprecated Legacy preset keys — use combatGridGapPx */
 export const COMBAT_GRID_GAP_LEGACY_PX: Record<CombatGridGap, number> = {
@@ -90,9 +151,9 @@ export const COMBAT_GRID_GAP_LEGACY_PX: Record<CombatGridGap, number> = {
 export const COMBAT_GRID_GAP_PRESETS = [
   { label: 'None', px: 0 },
   { label: 'Tight', px: 4 },
-  { label: 'Normal', px: 8 },
-  { label: 'Loose', px: 12 },
-  { label: 'Wide', px: 18 },
+  { label: 'Normal', px: 10 },
+  { label: 'Loose', px: 14 },
+  { label: 'Wide', px: 20 },
 ] as const;
 
 export const CombatGridGapPxSchema = z
@@ -255,11 +316,14 @@ export const CombatGridPanelChromeEntrySchema = z.object({
   contentBg: CombatPanelAccentSchema.optional(),
   /** Flow rows, chips, and other item containers inside the panel */
   itemBg: CombatPanelAccentSchema.optional(),
+  /** Left accent stripe on list rows / chips (falls back to header stripe) */
+  itemAccent: CombatPanelAccentSchema.optional(),
   accentHex: CombatPanelHexColorSchema,
   borderHex: CombatPanelHexColorSchema,
   titleBgHex: CombatPanelHexColorSchema,
   contentBgHex: CombatPanelHexColorSchema,
   itemBgHex: CombatPanelHexColorSchema,
+  itemAccentHex: CombatPanelHexColorSchema,
   /** Inner inset around panel content (px) */
   paddingPx: z.number().int().min(0).max(20).optional(),
   /** Gap between items inside the panel (px) */
@@ -278,12 +342,32 @@ export const CombatGridPanelChromeSchema = z
   .record(z.string(), CombatGridPanelChromeEntrySchema)
   .optional();
 
+/** Sheet-wide defaults for subsection chrome colors (per-panel overrides win). */
+export const CombatGridChromeDefaultsSchema = z.object({
+  accent: CombatPanelAccentSchema.optional(),
+  border: CombatPanelAccentSchema.optional(),
+  titleBg: CombatPanelAccentSchema.optional(),
+  contentBg: CombatPanelAccentSchema.optional(),
+  itemBg: CombatPanelAccentSchema.optional(),
+  itemAccent: CombatPanelAccentSchema.optional(),
+  accentHex: CombatPanelHexColorSchema,
+  borderHex: CombatPanelHexColorSchema,
+  titleBgHex: CombatPanelHexColorSchema,
+  contentBgHex: CombatPanelHexColorSchema,
+  itemBgHex: CombatPanelHexColorSchema,
+  itemAccentHex: CombatPanelHexColorSchema,
+});
+
+export type CombatGridChromeDefaults = z.infer<
+  typeof CombatGridChromeDefaultsSchema
+>;
+
 export const COMBAT_PANEL_LAYER_MIN = -10;
 export const COMBAT_PANEL_LAYER_MAX = 200;
 
 export const COMBAT_PANEL_FONT_SIZE_MIN = 8;
 export const COMBAT_PANEL_FONT_SIZE_MAX = 18;
-export const COMBAT_PANEL_FONT_SIZE_DEFAULT = 10;
+export const COMBAT_PANEL_FONT_SIZE_DEFAULT = 11;
 
 export const CombatGridFontSizePxSchema = z
   .number()
@@ -295,23 +379,23 @@ export type CombatGridFontSizePx = z.infer<typeof CombatGridFontSizePxSchema>;
 
 export const COMBAT_FONT_SIZE_PRESETS = [
   { label: 'Small', px: 9 },
-  { label: 'Normal', px: 10 },
-  { label: 'Large', px: 12 },
-  { label: 'XL', px: 14 },
+  { label: 'Normal', px: 11 },
+  { label: 'Large', px: 13 },
+  { label: 'XL', px: 15 },
 ] as const;
 
 export const COMBAT_PANEL_PADDING_MIN = 0;
 export const COMBAT_PANEL_PADDING_MAX = 20;
-export const COMBAT_PANEL_PADDING_DEFAULT = 4;
+export const COMBAT_PANEL_PADDING_DEFAULT = 6;
 
 export const COMBAT_PANEL_CONTENT_GAP_MIN = 0;
 export const COMBAT_PANEL_CONTENT_GAP_MAX = 16;
-export const COMBAT_PANEL_CONTENT_GAP_DEFAULT = 7;
+export const COMBAT_PANEL_CONTENT_GAP_DEFAULT = 10;
 
 export const COMBAT_PANEL_SPACING_PRESETS = [
-  { label: 'Tight', paddingPx: 2, contentGapPx: 4 },
-  { label: 'Normal', paddingPx: 4, contentGapPx: 7 },
-  { label: 'Roomy', paddingPx: 8, contentGapPx: 12 },
+  { label: 'Tight', paddingPx: 3, contentGapPx: 6 },
+  { label: 'Normal', paddingPx: 6, contentGapPx: 10 },
+  { label: 'Roomy', paddingPx: 10, contentGapPx: 14 },
 ] as const;
 
 export type ResolvedPanelChrome = {
@@ -320,6 +404,7 @@ export type ResolvedPanelChrome = {
   titleBg: CombatPanelAccent;
   contentBg: CombatPanelAccent;
   itemBg: CombatPanelAccent;
+  itemAccent: CombatPanelAccent;
   paddingPx: number;
   contentGapPx: number;
   fontSizePx: number | null;
@@ -537,19 +622,43 @@ export function restoreCombatPanel(
   return (shelved ?? []).filter(id => id !== panelId) as CombatPanelId[];
 }
 
+export function mergePanelChromeColors(
+  defaults: Partial<CombatGridChromeDefaults> | undefined,
+  entry: Partial<CombatGridPanelChromeEntry> | undefined,
+  legacyAccent?: CombatPanelAccent
+): Partial<CombatGridPanelChromeEntry> {
+  return {
+    accent: entry?.accent ?? legacyAccent ?? defaults?.accent,
+    border: entry?.border ?? defaults?.border,
+    titleBg: entry?.titleBg ?? defaults?.titleBg,
+    contentBg: entry?.contentBg ?? defaults?.contentBg,
+    itemBg: entry?.itemBg ?? defaults?.itemBg,
+    itemAccent: entry?.itemAccent ?? defaults?.itemAccent,
+    accentHex: entry?.accentHex ?? defaults?.accentHex,
+    borderHex: entry?.borderHex ?? defaults?.borderHex,
+    titleBgHex: entry?.titleBgHex ?? defaults?.titleBgHex,
+    contentBgHex: entry?.contentBgHex ?? defaults?.contentBgHex,
+    itemBgHex: entry?.itemBgHex ?? defaults?.itemBgHex,
+    itemAccentHex: entry?.itemAccentHex ?? defaults?.itemAccentHex,
+  };
+}
+
 export function resolvePanelChrome(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   legacyAccents: Partial<Record<string, CombatPanelAccent>> | undefined,
-  panelId: CombatPanelId
+  panelId: CombatPanelId,
+  defaults?: Partial<CombatGridChromeDefaults>
 ): ResolvedPanelChrome {
   const entry = chrome?.[panelId];
   const legacyAccent = legacyAccents?.[panelId];
+  const merged = mergePanelChromeColors(defaults, entry, legacyAccent);
   return {
-    accent: entry?.accent ?? legacyAccent ?? 'default',
-    border: entry?.border ?? 'default',
-    titleBg: entry?.titleBg ?? 'default',
-    contentBg: entry?.contentBg ?? 'default',
-    itemBg: entry?.itemBg ?? 'default',
+    accent: merged.accent ?? 'default',
+    border: merged.border ?? 'default',
+    titleBg: merged.titleBg ?? 'default',
+    contentBg: merged.contentBg ?? 'default',
+    itemBg: merged.itemBg ?? 'default',
+    itemAccent: merged.itemAccent ?? 'default',
     paddingPx: resolvePanelPaddingPx(chrome, panelId),
     contentGapPx: resolvePanelContentGapPx(chrome, panelId),
     fontSizePx:
@@ -578,21 +687,43 @@ function resolveChromePaintColor(
 export function getPanelChromeColors(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   legacyAccents: Partial<Record<string, CombatPanelAccent>> | undefined,
-  panelId: CombatPanelId
+  panelId: CombatPanelId,
+  defaults?: Partial<CombatGridChromeDefaults>
 ): {
   accent: string | null;
   border: string | null;
   titleBg: string | null;
   contentBg: string | null;
   itemBg: string | null;
+  itemAccent: string | null;
 } {
-  const resolved = resolvePanelChrome(chrome, legacyAccents, panelId);
   const entry = chrome?.[panelId];
+  const merged = mergePanelChromeColors(
+    defaults,
+    entry,
+    legacyAccents?.[panelId]
+  );
+  const resolved = resolvePanelChrome(chrome, legacyAccents, panelId, defaults);
   return {
-    accent: resolveChromePaintColor(resolved.accent, entry?.accentHex),
-    border: resolveChromePaintColor(resolved.border, entry?.borderHex),
-    titleBg: resolveChromePaintColor(resolved.titleBg, entry?.titleBgHex),
-    contentBg: resolveChromePaintColor(resolved.contentBg, entry?.contentBgHex),
-    itemBg: resolveChromePaintColor(resolved.itemBg, entry?.itemBgHex),
+    accent: resolveChromePaintColor(resolved.accent, merged.accentHex),
+    border: resolveChromePaintColor(resolved.border, merged.borderHex),
+    titleBg: resolveChromePaintColor(resolved.titleBg, merged.titleBgHex),
+    contentBg: resolveChromePaintColor(resolved.contentBg, merged.contentBgHex),
+    itemBg: resolveChromePaintColor(resolved.itemBg, merged.itemBgHex),
+    itemAccent: resolveChromePaintColor(
+      resolved.itemAccent,
+      merged.itemAccentHex
+    ),
   };
+}
+
+/** List-row left stripe — itemAccent when set, otherwise matches header accent. */
+export function resolveEffectiveItemStripeColor(
+  chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
+  legacyAccents: Partial<Record<string, CombatPanelAccent>> | undefined,
+  panelId: CombatPanelId,
+  defaults?: Partial<CombatGridChromeDefaults>
+): string | null {
+  const colors = getPanelChromeColors(chrome, legacyAccents, panelId, defaults);
+  return colors.itemAccent ?? colors.accent;
 }

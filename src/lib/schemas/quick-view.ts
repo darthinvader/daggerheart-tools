@@ -10,6 +10,8 @@ import {
 import {
   COMBAT_GRID_GAP_DEFAULT,
   COMBAT_PANEL_FONT_SIZE_DEFAULT,
+  type CombatGridChromeDefaults,
+  CombatGridChromeDefaultsSchema,
   type CombatGridDensity,
   CombatGridDensitySchema,
   type CombatGridFontSizePx,
@@ -18,6 +20,7 @@ import {
   type CombatGridGapPx,
   CombatGridGapPxSchema,
   CombatGridGapSchema,
+  CombatGridInsetPxSchema,
   CombatGridPanelAccentsSchema,
   type CombatGridPanelChromeEntry,
   CombatGridPanelChromeSchema,
@@ -27,6 +30,9 @@ import {
   resolveCombatGridFontSizePx,
   resolveCombatGridGapXPx,
   resolveCombatGridGapYPx,
+  resolveCombatGridInsetLeftPx,
+  resolveCombatGridInsetRightPx,
+  resolveCombatGridInsetTopPx,
 } from '@/lib/character-sheet/combat-grid-prefs';
 
 /** Mobile quick-view collapsible blocks */
@@ -113,6 +119,12 @@ export const QuickViewPreferencesSchema = z.object({
   combatGridGapXPx: CombatGridGapPxSchema.default(COMBAT_GRID_GAP_DEFAULT),
   /** Vertical space between combat subsection panels (px, 0–24) */
   combatGridGapYPx: CombatGridGapPxSchema.default(COMBAT_GRID_GAP_DEFAULT),
+  /** Top margin inside the combat grid (px, 0–32; bottom stays flush for scroll) */
+  combatGridInsetTopPx: CombatGridInsetPxSchema.optional(),
+  /** Left margin inside the combat grid (px, 0–32) */
+  combatGridInsetLeftPx: CombatGridInsetPxSchema.optional(),
+  /** Right margin inside the combat grid (px, 0–32) */
+  combatGridInsetRightPx: CombatGridInsetPxSchema.optional(),
   /** @deprecated — migrated to combatGridGapXPx / combatGridGapYPx */
   combatGridGapPx: CombatGridGapPxSchema.optional(),
   /** @deprecated — migrated to combatGridGapXPx / combatGridGapYPx */
@@ -135,6 +147,8 @@ export const QuickViewPreferencesSchema = z.object({
   combatGridPanelAccents: CombatGridPanelAccentsSchema,
   /** Per-panel border, title, and accent chrome */
   combatGridPanelChrome: CombatGridPanelChromeSchema,
+  /** Default subsection colors — overridden per panel in palette menus */
+  combatGridChromeDefaults: CombatGridChromeDefaultsSchema.optional(),
   /** Closed combat panel items — keys are `panelId:itemKey`; restore from panel strip */
   combatGridItemShelved: z
     .record(z.string(), z.object({ label: z.string() }))
@@ -153,6 +167,7 @@ export type SheetSectionPreferences = z.infer<
 export type QuickViewPreferences = z.infer<typeof QuickViewPreferencesSchema>;
 
 export type {
+  CombatGridChromeDefaults,
   CombatGridDensity,
   CombatGridFontSizePx,
   CombatGridGap,
@@ -170,14 +185,46 @@ function mergePanelChrome(
   const chrome: Record<string, CombatGridPanelChromeEntry> = {
     ...(prefs.combatGridPanelChrome ?? {}),
   };
+  // Legacy accents only seed chrome when a panel has no explicit accent yet.
   for (const [panelId, accent] of Object.entries(
     prefs.combatGridPanelAccents ?? {}
   )) {
-    if (accent && accent !== 'default') {
-      chrome[panelId] = { ...chrome[panelId], accent };
-    }
+    if (!accent || accent === 'default') continue;
+    const existing = chrome[panelId];
+    if (existing?.accent) continue;
+    chrome[panelId] = { ...existing, accent };
   }
   return chrome;
+}
+
+/** Merge palette patches and keep deprecated accent map in sync. */
+export function applyCombatPanelChromePatches(
+  prefs: QuickViewPreferences,
+  updates: Partial<Record<string, Partial<CombatGridPanelChromeEntry>>>
+): QuickViewPreferences {
+  const chrome: Record<string, CombatGridPanelChromeEntry> = {
+    ...mergePanelChrome(prefs),
+  };
+
+  for (const [panelId, patch] of Object.entries(updates)) {
+    if (!patch) continue;
+    const current = chrome[panelId] ?? {};
+    const next: Record<string, unknown> = { ...current };
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined) {
+        delete next[key];
+      } else {
+        next[key] = value;
+      }
+    }
+    chrome[panelId] = next as CombatGridPanelChromeEntry;
+  }
+
+  return {
+    ...prefs,
+    combatGridPanelChrome: chrome,
+    combatGridPanelAccents: chromeToLegacyAccents(chrome),
+  };
 }
 
 function chromeToLegacyAccents(
@@ -237,6 +284,7 @@ export const DEFAULT_QUICK_VIEW_PREFERENCES: QuickViewPreferences = {
   combatGridShelved: [],
   combatGridPanelAccents: {},
   combatGridPanelChrome: {},
+  combatGridChromeDefaults: {},
   combatGridItemShelved: {},
 };
 
@@ -272,6 +320,9 @@ export function normalizeQuickViewPreferences(
       combatGridFreeLayout: true,
       combatGridGapXPx: COMBAT_GRID_GAP_DEFAULT,
       combatGridGapYPx: COMBAT_GRID_GAP_DEFAULT,
+      combatGridInsetTopPx: resolveCombatGridInsetTopPx(),
+      combatGridInsetLeftPx: resolveCombatGridInsetLeftPx(),
+      combatGridInsetRightPx: resolveCombatGridInsetRightPx(),
       combatGridLocked: false,
       combatGridShowLabels: true,
       combatGridPanelRadius: 'rounded',
@@ -280,6 +331,7 @@ export function normalizeQuickViewPreferences(
       combatGridShelved: [],
       combatGridPanelAccents: {},
       combatGridPanelChrome: {},
+      combatGridChromeDefaults: {},
       combatGridItemShelved: {},
     };
   }
@@ -287,6 +339,9 @@ export function normalizeQuickViewPreferences(
   const combatGridPanelChrome = mergePanelChrome(prefs);
   const combatGridGapXPx = resolveCombatGridGapXPx(prefs);
   const combatGridGapYPx = resolveCombatGridGapYPx(prefs);
+  const combatGridInsetTopPx = resolveCombatGridInsetTopPx(prefs);
+  const combatGridInsetLeftPx = resolveCombatGridInsetLeftPx(prefs);
+  const combatGridInsetRightPx = resolveCombatGridInsetRightPx(prefs);
   return {
     sections: { ...DEFAULT_QUICK_VIEW_SECTIONS, ...prefs.sections },
     identityFields: {
@@ -305,6 +360,9 @@ export function normalizeQuickViewPreferences(
     combatGridFreeLayout: true,
     combatGridGapXPx,
     combatGridGapYPx,
+    combatGridInsetTopPx,
+    combatGridInsetLeftPx,
+    combatGridInsetRightPx,
     combatGridLocked: prefs.combatGridLocked ?? false,
     combatGridShowLabels: prefs.combatGridShowLabels ?? true,
     combatGridPanelRadius: prefs.combatGridPanelRadius ?? 'rounded',
@@ -313,6 +371,7 @@ export function normalizeQuickViewPreferences(
     combatGridShelved: prefs.combatGridShelved ?? [],
     combatGridPanelChrome,
     combatGridPanelAccents: chromeToLegacyAccents(combatGridPanelChrome),
+    combatGridChromeDefaults: prefs.combatGridChromeDefaults ?? {},
     combatGridItemShelved: migrateCombatItemShelved(prefs),
   };
 }

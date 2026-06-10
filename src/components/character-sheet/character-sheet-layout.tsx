@@ -36,7 +36,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import { getCharacterIdentitySummary } from '@/lib/character-sheet/character-identity';
-import type { CombatPanelId } from '@/lib/character-sheet/combat-grid-layout';
+import { autoLayoutCombatGridLayout } from '@/lib/character-sheet/combat-grid-auto-layout';
+import {
+  COMBAT_PANEL_IDS,
+  type CombatPanelId,
+  DEFAULT_COMBAT_GRID_LAYOUT,
+  normalizeCombatGridLayout,
+} from '@/lib/character-sheet/combat-grid-layout';
 import { restoreCombatPanel } from '@/lib/character-sheet/combat-grid-prefs';
 import type { Campaign } from '@/lib/schemas/campaign';
 import {
@@ -62,6 +68,7 @@ import { CombatShelvedStrip } from './sections/combat-shelved-strip';
 import type { CharacterSheetHandlers, CharacterSheetState } from './types.ts';
 import { UndoRedoFab } from './undo-redo-fab';
 import { useHasCompanionFeature } from './use-character-sheet-api';
+import { useCharacterSheetAutoSync } from './use-character-sheet-auto-sync';
 import { useScrollToSectionZone } from './use-scroll-to-section-zone';
 
 /** Fallback UI shown when a modal chunk fails to load */
@@ -167,6 +174,7 @@ export function CharacterSheetLayout({
   const tier = getTierNumber(state.progression.currentLevel);
 
   useScrollToSectionZone(activeSection, activeZone);
+  useCharacterSheetAutoSync({ isHydrated, state, handlers });
 
   useEffect(() => {
     if (!isCompactSheet && activeSection === 'quick') {
@@ -209,12 +217,25 @@ export function CharacterSheetLayout({
 
   const handleRestoreCombatPanel = useCallback(
     (panelId: CombatPanelId) => {
+      const nextShelved = restoreCombatPanel(
+        state.quickView.combatGridShelved,
+        panelId
+      );
+      const visible = COMBAT_PANEL_IDS.filter(
+        id => !(nextShelved as readonly string[]).includes(id)
+      );
+      const nextLayout = normalizeCombatGridLayout(
+        autoLayoutCombatGridLayout(
+          state.quickView.combatGridLayout ?? DEFAULT_COMBAT_GRID_LAYOUT,
+          { shelved: nextShelved as CombatPanelId[], visible }
+        ),
+        'ultra'
+      );
+
       handlers.setQuickView({
         ...state.quickView,
-        combatGridShelved: restoreCombatPanel(
-          state.quickView.combatGridShelved,
-          panelId
-        ),
+        combatGridShelved: nextShelved,
+        combatGridLayout: nextLayout,
       });
     },
     [handlers, state.quickView]
@@ -226,6 +247,7 @@ export function CharacterSheetLayout({
         shelved={state.quickView.combatGridShelved as CombatPanelId[]}
         accents={state.quickView.combatGridPanelAccents}
         chrome={state.quickView.combatGridPanelChrome}
+        chromeDefaults={state.quickView.combatGridChromeDefaults}
         onRestore={handleRestoreCombatPanel}
       />
     ) : null;

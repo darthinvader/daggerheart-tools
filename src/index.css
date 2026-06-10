@@ -3692,78 +3692,11 @@ main > div:first-child {
   border: 1px solid color-mix(in oklab, var(--primary), transparent 70%);
 }
 .sheet-customizer-header {
-  position: relative;
-  overflow: hidden;
   background: linear-gradient(
     135deg,
     color-mix(in oklab, var(--primary), transparent 92%) 0%,
     transparent 60%
   );
-}
-
-.sheet-customizer-vines {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.sheet-customizer-header > *:not(.sheet-customizer-vines) {
-  position: relative;
-  z-index: 1;
-}
-
-.sheet-customizer-vines-svg {
-  position: absolute;
-  right: -0.5rem;
-  bottom: 0;
-  width: min(52%, 14rem);
-  height: 115%;
-  transform-origin: 100% 100%;
-  animation: sheet-customizer-vine-grow 2.8s cubic-bezier(0.22, 1, 0.36, 1)
-    forwards;
-  opacity: 0;
-}
-
-.sheet-customizer-vines-leaf {
-  transform-origin: center;
-  animation: sheet-customizer-leaf-unfurl 1.6s ease-out forwards;
-  opacity: 0;
-}
-
-.sheet-customizer-vines-leaf-1 {
-  animation-delay: 0.9s;
-}
-.sheet-customizer-vines-leaf-2 {
-  animation-delay: 1.2s;
-}
-.sheet-customizer-vines-leaf-3 {
-  animation-delay: 1.45s;
-}
-.sheet-customizer-vines-leaf-4 {
-  animation-delay: 1.65s;
-}
-
-@keyframes sheet-customizer-vine-grow {
-  from {
-    transform: scaleY(0);
-    opacity: 0;
-  }
-  to {
-    transform: scaleY(1);
-    opacity: 0.42;
-  }
-}
-
-@keyframes sheet-customizer-leaf-unfurl {
-  from {
-    transform: scale(0) rotate(-28deg);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1) rotate(0deg);
-    opacity: 0.85;
-  }
 }
 .sheet-preset-card {
   padding: 1rem;
@@ -5005,10 +4938,10 @@ main > div:first-child {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.3125rem;
+    gap: 0.3125rem 0.375rem;
     flex-shrink: 0;
-    min-height: 1.375rem;
-    padding: 0.125rem 0.4375rem 0.125rem 0.375rem;
+    min-height: 1.625rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.4375rem;
     border-bottom: 1px solid
       color-mix(in oklab, var(--foreground), transparent 92%);
     border-left: 3px solid var(--combat-panel-accent, transparent);
@@ -5050,7 +4983,7 @@ main > div:first-child {
   .character-sheet-content .combat-grid-panel-label {
     flex: 1;
     min-width: 0;
-    font-size: 0.6875rem;
+    font-size: max(0.7em, 0.625rem);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -5107,7 +5040,7 @@ main > div:first-child {
     min-height: 0;
     overflow: hidden;
     overscroll-behavior: contain;
-    padding: var(--combat-panel-padding, 0.25rem);
+    padding: var(--combat-panel-padding, 0.375rem);
     background: var(--combat-panel-content-bg, transparent);
   }
 
@@ -5153,9 +5086,9 @@ main > div:first-child {
   }
 
   .character-sheet-content .combat-cell-shell {
-    --combat-cell-gap: 0.4375rem;
-    --combat-cell-pad: 0.1875rem;
-    --combat-cell-row-gap: 0.3125rem;
+    --combat-cell-gap: 0.5rem;
+    --combat-cell-pad: 0.125rem;
+    --combat-cell-row-gap: 0.4375rem;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -5179,8 +5112,8 @@ main > div:first-child {
   }
 
   .character-sheet-content .combat-cell-md {
-    --combat-cell-gap: 0.4375rem;
-    --combat-cell-row-gap: 0.3125rem;
+    --combat-cell-gap: 0.5rem;
+    --combat-cell-row-gap: 0.4375rem;
   }
 
   .character-sheet-content .combat-cell-lg {
@@ -5206,13 +5139,13 @@ main > div:first-child {
   }
 
   .character-sheet-content .combat-cell-shell[data-grid-area='1'] {
-    --combat-cell-gap: 0.125rem;
+    --combat-cell-gap: 0.25rem;
     --combat-cell-pad: 0.0625rem;
   }
 
   .character-sheet-content .combat-cell-shell[data-grid-area='2'],
   .character-sheet-content .combat-cell-shell[data-grid-area='3'] {
-    --combat-cell-gap: 0.25rem;
+    --combat-cell-gap: 0.3125rem;
   }
 
   .character-sheet-content .combat-cell-shell[data-grid-w='6'],
@@ -5234,12 +5167,12 @@ main > div:first-child {
   .character-sheet-content .combat-panel {
     display: flex;
     flex-direction: column;
-    gap: var(--combat-cell-gap, 0.375rem);
+    gap: var(--combat-cell-gap, 0.4375rem);
     height: 100%;
     min-height: 0;
     padding: var(--combat-cell-pad, 0.125rem);
-    font-size: var(--combat-panel-font-base, 10px);
-    line-height: 1.4;
+    font-size: var(--combat-panel-font-base, 11px);
+    line-height: 1.45;
   }
 
   .character-sheet-content .combat-axis {
@@ -5428,46 +5361,73 @@ main > div:first-child {
     color: color-mix(in oklab, var(--foreground), transparent 40%);
   }
 
+  .character-sheet-content .combat-vitals-panel {
+    --vital-bar-width: 3px;
+    --vital-bar-height: clamp(2.5rem, 50cqh, 6.5rem);
+    --vital-icon: clamp(0.8125rem, 3.2cqh, 1.0625rem);
+    --vital-read: clamp(0.625rem, 2.35cqh, 0.75rem);
+    --vital-label: clamp(0.5625rem, 1.9cqh, 0.6875rem);
+    --vital-step: clamp(0.9375rem, 3.5cqh, 1.125rem);
+    --vital-identity-w: clamp(1.75rem, 24cqw, 2.375rem);
+    --vital-gap: clamp(0.125rem, 1cqh, 0.25rem);
+    --vital-meter-gap: clamp(0.125rem, 1.2cqw, 0.25rem);
+    /* Clear east/south-east grid resize handles on the panel edge */
+    --vital-edge-inset: clamp(0.5rem, 4.5cqw, 0.875rem);
+    --vital-step-inset: clamp(0.25rem, 2.5cqw, 0.5rem);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    gap: var(--vital-gap);
+    padding-inline-end: var(--vital-edge-inset);
+  }
+
+  .character-sheet-content .combat-vitals-panel > .combat-track {
+    flex-shrink: 0;
+  }
+
   .character-sheet-content .combat-vitals-grid {
     display: grid;
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(100%, clamp(4.75rem, 38cqw, 8.5rem)), 1fr)
-    );
-    gap: clamp(
-      0.25rem,
-      calc(var(--combat-cell-gap, 0.375rem) + 0.5cqw),
-      0.625rem
-    );
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    flex: 1;
+    gap: clamp(0.25rem, 2cqw, 0.5rem);
     min-width: 0;
-    container-type: inline-size;
+    min-height: 0;
+    align-content: stretch;
+    container-type: size;
     container-name: combat-vitals;
   }
 
   .character-sheet-content .combat-vital-row {
     display: flex;
     flex-direction: column;
-    gap: clamp(0.1875rem, 1.5cqi, 0.375rem);
+    gap: var(--vital-gap);
     min-width: 0;
     min-height: 0;
-    container-type: inline-size;
+    height: 100%;
+    padding-inline: clamp(0, 0.8cqw, 0.125rem);
   }
 
   .character-sheet-content .combat-vital-row-label {
-    font-size: clamp(0.6875rem, 0.5rem + 2.25cqw, 0.9375rem);
+    flex-shrink: 0;
+    font-size: var(--vital-label);
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: color-mix(in oklab, var(--foreground), transparent 32%);
+    text-align: center;
+    color: color-mix(in oklab, var(--foreground), transparent 36%);
     line-height: 1.1;
   }
 
   .character-sheet-content .combat-vital-row-body {
     display: flex;
     align-items: stretch;
-    gap: clamp(0.25rem, 3cqi, 0.5rem);
+    gap: clamp(0.1875rem, 1.6cqw, 0.3125rem);
     min-width: 0;
     flex: 1;
+    min-height: 0;
   }
 
   .character-sheet-content .combat-vital-row-identity {
@@ -5475,53 +5435,83 @@ main > div:first-child {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(0.0625rem, 1.5cqi, 0.1875rem);
+    gap: clamp(0.0625rem, 0.8cqh, 0.125rem);
     flex-shrink: 0;
-    width: clamp(2rem, 28cqi, 3.5rem);
+    width: var(--vital-identity-w);
+    min-width: 0;
   }
 
   .character-sheet-content .combat-vital-row-icon {
-    width: clamp(0.875rem, 0.65rem + 3cqw, 1.375rem);
-    height: clamp(0.875rem, 0.65rem + 3cqw, 1.375rem);
+    width: var(--vital-icon);
+    height: var(--vital-icon);
     flex-shrink: 0;
   }
 
   .character-sheet-content .combat-vital-row-reading {
-    font-size: clamp(0.6875rem, 0.5rem + 2.5cqi, 1rem);
+    font-size: var(--vital-read);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: 1.05;
     white-space: nowrap;
   }
 
   .character-sheet-content .combat-vital-row-max {
-    font-size: 0.85em;
+    font-size: 0.88em;
     font-weight: 600;
     color: color-mix(in oklab, var(--foreground), transparent 48%);
   }
 
-  .character-sheet-content .combat-vital-row-stepper {
+  .character-sheet-content .combat-vital-row-meter {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    flex-direction: row;
+    align-items: stretch;
     flex: 1;
     min-width: 0;
-    gap: clamp(0.0625rem, 1.5cqi, 0.1875rem);
+    min-height: 0;
+    gap: var(--vital-meter-gap);
   }
 
-  .character-sheet-content .combat-vital-row-stepper-readonly {
+  .character-sheet-content .combat-vital-row-meter-readonly {
     justify-content: center;
+  }
+
+  .character-sheet-content
+    .combat-vital-row-meter-readonly
+    .combat-vital-row-bar-track {
+    flex: 0 1 auto;
+  }
+
+  .character-sheet-content .combat-vital-row-bar-track {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .character-sheet-content .combat-vital-row-steps {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+    width: var(--vital-step);
+    min-height: 100%;
+    margin-inline-start: clamp(0.125rem, 1.2cqw, 0.3125rem);
+    margin-inline-end: var(--vital-step-inset);
   }
 
   .character-sheet-content .combat-vital-row-bar {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    flex: 1;
-    width: clamp(4px, 2.75cqi, 7px);
-    min-height: clamp(1.25rem, 0.75rem + 8cqh, 3rem);
+    flex: 0 0 var(--vital-bar-width);
+    width: var(--vital-bar-width);
+    height: 100%;
+    min-height: var(--vital-bar-height);
+    max-height: 100%;
     border-radius: 999px;
-    background: color-mix(in oklab, var(--foreground), transparent 90%);
+    background: color-mix(in oklab, var(--foreground), transparent 91%);
     overflow: hidden;
   }
 
@@ -5543,8 +5533,226 @@ main > div:first-child {
     background: oklch(0.637 0.237 25.331);
   }
 
+  @keyframes combat-vital-hp-critical-glow {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0.5em oklch(0.5 0.26 22 / 0.68),
+        0 0 1em oklch(0.48 0.28 18 / 0.42);
+    }
+    50% {
+      box-shadow:
+        0 0 0.9em oklch(0.52 0.28 20 / 0.92),
+        0 0 1.65em oklch(0.46 0.3 16 / 0.58);
+    }
+  }
+
+  @keyframes combat-vital-hp-critical-icon-glow {
+    0%,
+    100% {
+      color: oklch(0.5 0.28 22);
+      filter: drop-shadow(0 0 0.4em oklch(0.48 0.28 20 / 0.72))
+        drop-shadow(0 0 0.75em oklch(0.44 0.26 16 / 0.42));
+    }
+    50% {
+      color: oklch(0.48 0.26 22);
+      filter: drop-shadow(0 0 0.65em oklch(0.5 0.28 20 / 0.92))
+        drop-shadow(0 0 1.15em oklch(0.46 0.3 16 / 0.58));
+    }
+  }
+
+  @keyframes combat-vital-hp-critical-text-glow {
+    0%,
+    100% {
+      color: oklch(0.48 0.26 22);
+      text-shadow:
+        0 0 0.4em oklch(0.46 0.28 18 / 0.68),
+        0 0 0.75em oklch(0.42 0.24 14 / 0.42);
+    }
+    50% {
+      color: oklch(0.46 0.26 22);
+      text-shadow:
+        0 0 0.65em oklch(0.48 0.28 20 / 0.9),
+        0 0 1.1em oklch(0.44 0.26 16 / 0.55);
+    }
+  }
+
+  .character-sheet-content .combat-vital-row-fill-hp-critical {
+    background: oklch(0.54 0.24 28);
+    animation: combat-vital-hp-critical-glow 1.1s ease-in-out infinite;
+  }
+
+  .character-sheet-content .combat-vital-row-bar-hp-critical {
+    animation: combat-vital-hp-critical-glow 1.1s ease-in-out infinite;
+  }
+
+  .character-sheet-content .combat-vital-row-icon-hp-critical {
+    animation: combat-vital-hp-critical-icon-glow 1.1s ease-in-out infinite;
+  }
+
+  .character-sheet-content .combat-vital-row-reading-hp-critical {
+    animation: combat-vital-hp-critical-text-glow 1.1s ease-in-out infinite;
+  }
+
+  .character-sheet-content
+    .combat-vital-row-reading-hp-critical
+    .combat-vital-row-max {
+    color: oklch(0.48 0.22 22 / 0.78);
+  }
+
+  /* Subtle burst: 0.2s nudge, then 4.8s idle — 5s total loop */
+  @keyframes combat-vital-stress-spasm {
+    0%,
+    4%,
+    100% {
+      transform: translate(0, 0);
+    }
+    1% {
+      transform: translate(-0.6px, 0.35px);
+    }
+    2% {
+      transform: translate(0.55px, -0.3px);
+    }
+    3% {
+      transform: translate(-0.45px, 0.4px);
+    }
+  }
+
+  .character-sheet-content .combat-vital-row-bar-stress-maxed {
+    animation: combat-vital-stress-spasm 5s linear infinite;
+  }
+
+  .character-sheet-content .combat-vital-row-icon-stress-maxed {
+    color: oklch(0.62 0.18 45);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .character-sheet-content .combat-vital-row-bar-stress-maxed,
+    .character-sheet-content .combat-vital-row-fill-hp-critical,
+    .character-sheet-content .combat-vital-row-bar-hp-critical,
+    .character-sheet-content .combat-vital-row-icon-hp-critical,
+    .character-sheet-content .combat-vital-row-reading-hp-critical,
+    .character-sheet-content .combat-vital-row-bar-hope-maxed,
+    .character-sheet-content .combat-vital-row-fill-hope-maxed,
+    .character-sheet-content .combat-vital-row-icon-hope-maxed,
+    .character-sheet-content .combat-vital-row-reading-hope-maxed {
+      animation: none;
+    }
+  }
+
   .character-sheet-content .combat-vital-row-fill-armor {
     background: var(--primary);
+  }
+
+  .character-sheet-content .combat-vital-row-bar-armor-broken {
+    position: relative;
+    background: repeating-linear-gradient(
+      -38deg,
+      color-mix(in oklab, var(--foreground), transparent 90%) 0 2px,
+      color-mix(in oklab, var(--foreground), transparent 94%) 2px 5px
+    );
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklab, var(--destructive), transparent 55%);
+    overflow: visible;
+  }
+
+  .character-sheet-content .combat-vital-row-bar-armor-broken::before,
+  .character-sheet-content .combat-vital-row-bar-armor-broken::after {
+    content: '';
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    height: 1.5px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--destructive), transparent 25%);
+    transform-origin: center;
+    pointer-events: none;
+  }
+
+  .character-sheet-content .combat-vital-row-bar-armor-broken::before {
+    top: 38%;
+    transform: rotate(-24deg);
+  }
+
+  .character-sheet-content .combat-vital-row-bar-armor-broken::after {
+    top: 58%;
+    transform: rotate(18deg);
+  }
+
+  .character-sheet-content .combat-vital-row-fill-armor-broken {
+    display: none;
+  }
+
+  .character-sheet-content .combat-vital-row-icon-armor-broken {
+    color: color-mix(in oklab, var(--destructive), transparent 18%);
+    opacity: 0.82;
+  }
+
+  .character-sheet-content .combat-vital-row-reading-armor-broken {
+    color: color-mix(in oklab, var(--destructive), transparent 22%);
+  }
+
+  .character-sheet-content
+    .combat-vital-row-reading-armor-broken
+    .combat-vital-row-max {
+    color: color-mix(in oklab, var(--destructive), transparent 42%);
+  }
+
+  @keyframes combat-vital-hope-glow {
+    0%,
+    100% {
+      box-shadow: 0 0 0.4em oklch(0.9 0.16 90 / 0.45);
+    }
+    50% {
+      box-shadow: 0 0 0.75em oklch(0.94 0.18 95 / 0.72);
+    }
+  }
+
+  @keyframes combat-vital-hope-icon-glow {
+    0%,
+    100% {
+      color: oklch(0.86 0.16 88);
+      filter: drop-shadow(0 0 0.35em oklch(0.92 0.16 92 / 0.45));
+    }
+    50% {
+      color: oklch(0.9 0.17 92);
+      filter: drop-shadow(0 0 0.6em oklch(0.94 0.18 95 / 0.72));
+    }
+  }
+
+  @keyframes combat-vital-hope-text-glow {
+    0%,
+    100% {
+      color: oklch(0.84 0.15 88);
+      text-shadow: 0 0 0.35em oklch(0.92 0.16 92 / 0.45);
+    }
+    50% {
+      color: oklch(0.88 0.16 90);
+      text-shadow: 0 0 0.6em oklch(0.94 0.18 95 / 0.72);
+    }
+  }
+
+  .character-sheet-content .combat-vital-row-icon-hope-maxed {
+    animation: combat-vital-hope-icon-glow 2.5s ease-in-out infinite;
+  }
+
+  .character-sheet-content .combat-vital-row-reading-hope-maxed {
+    animation: combat-vital-hope-text-glow 2.5s ease-in-out infinite;
+  }
+
+  .character-sheet-content
+    .combat-vital-row-reading-hope-maxed
+    .combat-vital-row-max {
+    color: oklch(0.84 0.14 88 / 0.8);
+  }
+
+  .character-sheet-content .combat-vital-row-bar-hope-maxed,
+  .character-sheet-content .combat-vital-row-fill-hope-maxed {
+    animation: combat-vital-hope-glow 2.5s ease-in-out infinite;
+  }
+
+  .character-sheet-content .combat-vital-row-fill-hope-maxed {
+    background: oklch(0.86 0.17 88);
   }
 
   .character-sheet-content .combat-vital-row-fill-stress {
@@ -5556,16 +5764,18 @@ main > div:first-child {
   }
 
   .character-sheet-content .combat-vital-row-step {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: clamp(1.125rem, 0.85rem + 2.5cqi, 1.625rem);
-    height: clamp(1.125rem, 0.85rem + 2.5cqi, 1.625rem);
+    width: var(--vital-step);
+    height: var(--vital-step);
     padding: 0;
     border: 0;
-    border-radius: 0.25rem;
+    border-radius: 0.1875rem;
     background: transparent;
-    color: color-mix(in oklab, var(--foreground), transparent 30%);
+    color: color-mix(in oklab, var(--foreground), transparent 34%);
     cursor: pointer;
     flex-shrink: 0;
     transition:
@@ -5584,44 +5794,55 @@ main > div:first-child {
   }
 
   .character-sheet-content .combat-vital-row-step-icon {
-    width: clamp(0.6875rem, 55%, 0.9375rem);
-    height: clamp(0.6875rem, 55%, 0.9375rem);
+    width: 56%;
+    height: 56%;
   }
 
-  @container combat-vitals (max-width: 5.5rem) {
-    .character-sheet-content .combat-vital-row-label {
-      font-size: clamp(0.625rem, 11cqi, 0.75rem);
-    }
-
-    .character-sheet-content .combat-vital-row-reading {
-      font-size: clamp(0.625rem, 14cqi, 0.8125rem);
+  @container combat-vitals (min-height: 8.5rem) {
+    .character-sheet-content .combat-vitals-panel {
+      --vital-bar-height: clamp(3rem, 56cqh, 7.5rem);
+      --vital-bar-width: 3.5px;
     }
   }
 
-  @container combat-cell (min-width: 200px) {
-    .character-sheet-content .combat-vitals-panel .combat-vital-row-label {
-      font-size: clamp(0.75rem, 0.55rem + 2.5cqw, 1rem);
-    }
-
-    .character-sheet-content .combat-vitals-panel .combat-vital-row-icon {
-      width: clamp(1rem, 0.7rem + 3.5cqw, 1.5rem);
-      height: clamp(1rem, 0.7rem + 3.5cqw, 1.5rem);
-    }
-
-    .character-sheet-content .combat-vitals-panel .combat-vital-row-reading {
-      font-size: clamp(0.75rem, 0.55rem + 2.75cqi, 1.0625rem);
+  @container combat-vitals (min-height: 11rem) {
+    .character-sheet-content .combat-vitals-panel {
+      --vital-bar-height: clamp(3.5rem, 62cqh, 8.5rem);
     }
   }
 
-  @container combat-cell (max-height: 96px) {
-    .character-sheet-content .combat-vitals-panel .combat-vital-row-bar {
-      min-height: clamp(1rem, 12cqh, 1.375rem);
+  @container combat-vitals (max-height: 6.5rem) {
+    .character-sheet-content .combat-vitals-panel {
+      --vital-bar-height: clamp(1.875rem, 44cqh, 2.75rem);
+      --vital-icon: clamp(0.75rem, 2.8cqh, 0.875rem);
+      --vital-read: clamp(0.5625rem, 2.1cqh, 0.6875rem);
+      --vital-label: clamp(0.5rem, 1.7cqh, 0.625rem);
+      --vital-step: clamp(0.8125rem, 3cqh, 0.9375rem);
+      --vital-identity-w: clamp(1.5rem, 22cqw, 2rem);
     }
   }
 
-  @container combat-cell (min-height: 160px) {
-    .character-sheet-content .combat-vitals-panel .combat-vital-row-bar {
-      min-height: clamp(2rem, 0.75rem + 14cqh, 3.25rem);
+  @container combat-vitals (max-width: 12rem) {
+    .character-sheet-content .combat-vitals-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container combat-vitals (max-width: 6.25rem) {
+    .character-sheet-content .combat-vitals-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @container combat-cell (max-height: 7.5rem) {
+    .character-sheet-content .combat-vitals-panel {
+      --vital-bar-height: clamp(1.75rem, 40cqh, 2.5rem);
+    }
+  }
+
+  @container combat-cell (min-height: 14rem) {
+    .character-sheet-content .combat-vitals-panel {
+      --vital-bar-height: clamp(3.25rem, 58cqh, 8rem);
     }
   }
 
@@ -5641,11 +5862,11 @@ main > div:first-child {
     display: inline-flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.0625rem;
+    gap: 0.125rem;
     min-width: 0;
     max-width: 100%;
-    padding: 0.3125rem 0.4375rem;
-    border-radius: 0.375rem;
+    padding: 0.4375rem 0.5625rem;
+    border-radius: 0.4375rem;
     border: none;
     background: var(
       --combat-panel-item-bg,
@@ -5709,7 +5930,8 @@ main > div:first-child {
 
   .character-sheet-content .combat-panel > .combat-flow-list,
   .character-sheet-content .combat-panel > .combat-tile-grid,
-  .character-sheet-content .combat-panel > .combat-track {
+  .character-sheet-content .combat-panel > .combat-track,
+  .character-sheet-content .combat-panel > .combat-vitals-grid {
     flex: 1;
     min-height: 0;
   }
@@ -5738,7 +5960,7 @@ main > div:first-child {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--combat-cell-row-gap, 0.3125rem);
+    gap: var(--combat-cell-row-gap, 0.4375rem);
     min-height: 0;
     overflow: auto;
     scrollbar-width: thin;
@@ -5806,11 +6028,11 @@ main > div:first-child {
   /* Responsive feature/gear grid — each item sizes to its content (no flex squash) */
   .character-sheet-content .combat-flow-list-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.75rem), 1fr));
     grid-auto-rows: min-content;
     align-content: start;
     align-items: start;
-    gap: var(--combat-cell-row-gap, 0.375rem);
+    gap: var(--combat-cell-row-gap, 0.5rem);
     flex: 1;
     min-height: 0;
     overflow-x: hidden;
@@ -5828,8 +6050,13 @@ main > div:first-child {
     height: auto;
     min-height: min-content;
     max-height: none;
-    padding: 0.375rem 0.4375rem;
-    gap: 0.25rem;
+    padding: 0.5rem 0.5625rem;
+    gap: 0.3125rem;
+    border-left: 2px solid
+      var(
+        --combat-panel-item-accent,
+        var(--combat-panel-accent, var(--primary))
+      );
   }
 
   .character-sheet-content .combat-flow-list-grid .combat-flow-row-no-actions {
@@ -5848,7 +6075,7 @@ main > div:first-child {
     display: flex;
     flex-direction: column;
     flex: none;
-    gap: 0.1875rem;
+    gap: 0.25rem;
     min-height: min-content;
     min-width: 0;
     width: 100%;
@@ -5899,17 +6126,16 @@ main > div:first-child {
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: stretch;
-    gap: var(--combat-cell-row-gap, 0.3125rem);
+    gap: var(--combat-cell-row-gap, 0.4375rem);
     min-width: 0;
     min-height: 0;
-    padding: 0.3125rem 0.375rem;
-    border-radius: 0.375rem;
+    padding: 0.4375rem 0.5rem;
+    border-radius: 0.4375rem;
     border: 1px solid color-mix(in oklab, var(--foreground), transparent 93%);
     border-left: 2px solid
-      color-mix(
-        in oklab,
-        var(--combat-panel-accent, var(--primary)),
-        transparent 55%
+      var(
+        --combat-panel-item-accent,
+        var(--combat-panel-accent, var(--primary))
       );
     background: var(
       --combat-panel-item-bg,
@@ -5925,8 +6151,8 @@ main > div:first-child {
   .character-sheet-content .combat-flow-row-badge {
     align-self: start;
     flex-shrink: 0;
-    padding: 0.125rem 0.3125rem;
-    border-radius: 0.25rem;
+    padding: 0.1875rem 0.375rem;
+    border-radius: 0.3125rem;
     font-size: 0.85em;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -5938,7 +6164,7 @@ main > div:first-child {
   .character-sheet-content .combat-flow-row-body {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: 0.1875rem;
     min-width: 0;
     min-height: 0;
     flex: 1;
@@ -6527,7 +6753,8 @@ main > div:first-child {
   .combat-accent-picker {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 0.375rem;
+    padding-block: 0.125rem;
   }
 
   .combat-accent-swatch {
@@ -6594,16 +6821,91 @@ main > div:first-child {
     gap: 0.625rem;
   }
 
-  .combat-panel-color-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3125rem;
+  .combat-panel-chrome-customizer
+    .combat-panel-color-field
+    + .combat-panel-color-field {
+    padding-top: 0.5rem;
+    border-top: 1px solid color-mix(in oklab, var(--border), transparent 55%);
   }
 
-  .combat-panel-color-field-head {
+  .combat-panel-color-field,
+  .combat-panel-setting-field {
     display: flex;
     flex-direction: column;
-    gap: 0.0625rem;
+    gap: 0.4375rem;
+  }
+
+  .combat-panel-setting-field-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .combat-panel-setting-field-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .combat-panel-setting-field-title-row .combat-panel-chrome-label-wide {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .combat-panel-setting-field-meta {
+    flex-shrink: 0;
+    font-size: 0.5625rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    color: color-mix(in oklab, var(--foreground), transparent 46%);
+    white-space: nowrap;
+  }
+
+  .combat-panel-settings-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding-top: 0.125rem;
+  }
+
+  .combat-panel-settings-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.125rem;
+    padding: 0 0.375rem;
+    border-radius: 0.25rem;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 18%);
+    background: color-mix(in oklab, var(--background), transparent 6%);
+    font-size: 0.5625rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: color-mix(in oklab, var(--foreground), transparent 28%);
+    cursor: pointer;
+    transition:
+      background 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .combat-panel-settings-chip:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--foreground), transparent 94%);
+    color: var(--foreground);
+  }
+
+  .combat-panel-settings-chip-active {
+    border-color: color-mix(in oklab, var(--primary), transparent 35%);
+    background: color-mix(in oklab, var(--primary), transparent 88%);
+    color: var(--primary);
+  }
+
+  .combat-panel-settings-chip:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
   }
 
   .combat-panel-color-hint {
@@ -6658,14 +6960,14 @@ main > div:first-child {
   .combat-panel-settings-body {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    gap: 0.75rem;
+    padding: 0.625rem;
     max-height: min(70vh, 24rem);
     overflow-y: auto;
   }
 
   .combat-panel-settings-section {
-    padding: 0.5rem 0.5625rem;
+    padding: 0.625rem 0.6875rem;
     border-radius: 0.5rem;
     border: 1px solid color-mix(in oklab, var(--border), transparent 35%);
     background: color-mix(in oklab, var(--card), transparent 8%);
@@ -6675,12 +6977,39 @@ main > div:first-child {
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.625rem;
     font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.03em;
     text-transform: uppercase;
     color: color-mix(in oklab, var(--foreground), transparent 30%);
+  }
+
+  .combat-panel-spacing-customizer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .combat-panel-spacing-customizer
+    .combat-panel-setting-field
+    + .combat-panel-setting-field {
+    padding-top: 0.25rem;
+    border-top: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+  }
+
+  .combat-panel-spacing-customizer [data-slot='slider'] {
+    margin-block: 0.25rem;
+  }
+
+  .combat-panel-layer-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .combat-panel-settings-section [data-slot='slider'] {
+    padding-block: 0.25rem;
   }
 
   .character-sheet-content .combat-companion-panel .quick-companion-card,

@@ -17,11 +17,10 @@ import {
   SheetFlowZone,
   SheetFlowZones,
 } from '../section-layout';
-import { useAutoUpdateScores } from '../use-auto-update-scores';
 import { BuildCoreScoresZone } from './build-core-scores-zone';
 import { HeritageClassSection } from './heritage-class-section';
 import { IdentityStorySection } from './identity-story-section';
-import { usePlayModifiers, usePlayScoreContexts } from './play-utils';
+import { usePlayScoreContexts } from './play-utils';
 
 const BUILD_STATS_RAIL = [
   { id: BUILD_STATS_ZONES.heritage, label: 'Heritage' },
@@ -90,7 +89,6 @@ export function BuildStatsSection({
   isHydrated = true,
 }: TabProps) {
   const isCompact = useCompactSheet();
-  const { beastformModifiers } = usePlayModifiers(state);
   const {
     classStats,
     armorStats,
@@ -109,8 +107,20 @@ export function BuildStatsSection({
       armorThresholdsMajor: armorStats.major,
       armorThresholdsSevere: armorStats.severe,
       level: state.progression.currentLevel,
+      equipmentFeatureModifiers: {
+        evasion: combinedFeatureModifiers.evasion,
+        proficiency: combinedFeatureModifiers.proficiency,
+        armorScore: combinedFeatureModifiers.armorScore,
+        majorThreshold: combinedFeatureModifiers.majorThreshold,
+        severeThreshold: combinedFeatureModifiers.severeThreshold,
+      },
     }),
-    [classStats, armorStats, state.progression.currentLevel]
+    [
+      classStats,
+      armorStats,
+      state.progression.currentLevel,
+      combinedFeatureModifiers,
+    ]
   );
 
   const vitalDeviations = useMemo(() => detectVitalOverMax(state), [state]);
@@ -123,47 +133,6 @@ export function BuildStatsSection({
     [state.traits, state.progression.currentLevel]
   );
   const bonusHopeSlots = state.companion?.training.lightInTheDark ? 1 : 0;
-
-  const autoEvasion = useMemo(
-    () =>
-      classStats.evasion +
-      armorStats.evasionMod +
-      combinedFeatureModifiers.evasion +
-      beastformModifiers.evasion,
-    [
-      classStats.evasion,
-      armorStats.evasionMod,
-      combinedFeatureModifiers.evasion,
-      beastformModifiers.evasion,
-    ]
-  );
-
-  const autoThresholdsMajor = useMemo(
-    () =>
-      thresholdsAutoContext.armorThresholdsMajor +
-      Math.max(0, thresholdsAutoContext.level) +
-      thresholdsAutoContext.equipmentMajorModifier +
-      thresholdsAutoContext.bonusMajorModifier,
-    [thresholdsAutoContext]
-  );
-
-  const autoThresholdsSevere = useMemo(
-    () =>
-      thresholdsAutoContext.armorThresholdsSevere +
-      Math.max(0, thresholdsAutoContext.level) +
-      thresholdsAutoContext.equipmentSevereModifier +
-      thresholdsAutoContext.bonusSevereModifier,
-    [thresholdsAutoContext]
-  );
-
-  useAutoUpdateScores({
-    isHydrated,
-    autoEvasion,
-    autoThresholdsMajor,
-    autoThresholdsSevere,
-    state,
-    handlers,
-  });
 
   const vitalsBlock = (
     <>
