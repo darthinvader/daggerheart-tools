@@ -1,10 +1,19 @@
-import { Minus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { useCombatItemShelve } from './combat-item-collapse-context';
+import {
+  useCombatItemShelve,
+  useCombatPanelListLayout,
+} from './combat-item-collapse-context';
+import type { CombatItemReorderProps } from './combat-item-order-context';
+import {
+  CombatItemMinimizeButton,
+  CombatItemReorderRail,
+  useCombatItemRowDrag,
+  useCombatListDragging,
+} from './combat-item-reorder-chrome';
 
 export type CombatTileTone =
   | 'hp'
@@ -77,7 +86,7 @@ export function CombatTileGrid({
   );
 }
 
-interface CombatTileProps {
+interface CombatTileProps extends CombatItemReorderProps {
   icon?: LucideIcon;
   value: ReactNode;
   label: string;
@@ -88,6 +97,8 @@ interface CombatTileProps {
   onToggle?: () => void;
   className?: string;
   children?: ReactNode;
+  /** Persisted reorder key within the current combat panel */
+  itemKey?: string;
 }
 
 export function CombatTile({
@@ -101,8 +112,22 @@ export function CombatTile({
   onToggle,
   className,
   children,
+  itemKey,
+  reorderable,
+  orderIndex,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
+  onDragReorderFrom,
+  dragItemKey,
 }: CombatTileProps) {
   const interactive = Boolean(onClick);
+  const rowDrag = useCombatItemRowDrag(
+    reorderable,
+    dragItemKey ?? itemKey,
+    onDragReorderFrom
+  );
 
   return (
     <div
@@ -112,11 +137,16 @@ export function CombatTile({
         !active && 'combat-tile-inactive',
         marked && 'combat-tile-marked',
         interactive && 'combat-tile-clickable',
+        reorderable && 'combat-tile-has-rail',
+        rowDrag.rowClassName,
         className
       )}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
       onClick={onClick}
+      onDragOver={rowDrag.onDragOver}
+      onDragLeave={rowDrag.onDragLeave}
+      onDrop={rowDrag.onDrop}
       onKeyDown={
         interactive
           ? event => {
@@ -128,23 +158,38 @@ export function CombatTile({
           : undefined
       }
     >
-      {onToggle ? (
-        <button
-          type="button"
-          className="combat-tile-toggle"
-          aria-pressed={active}
-          onClick={event => {
-            event.stopPropagation();
-            onToggle();
-          }}
-        >
-          <span className="combat-tile-toggle-dot" aria-hidden />
-        </button>
+      {reorderable ? (
+        <CombatItemReorderRail
+          title={itemKey ?? label}
+          reorderable={reorderable}
+          orderIndex={orderIndex}
+          canMoveUp={canMoveUp}
+          canMoveDown={canMoveDown}
+          onMoveUp={onMoveUp}
+          onMoveDown={onMoveDown}
+          dragItemKey={dragItemKey ?? itemKey}
+          className="combat-tile-rail"
+        />
       ) : null}
-      {Icon ? <Icon className="combat-tile-icon" aria-hidden /> : null}
-      <span className="combat-tile-value">{value}</span>
-      <span className="combat-tile-label">{label}</span>
-      {children}
+      <div className="combat-tile-body">
+        {onToggle ? (
+          <button
+            type="button"
+            className="combat-tile-toggle"
+            aria-pressed={active}
+            onClick={event => {
+              event.stopPropagation();
+              onToggle();
+            }}
+          >
+            <span className="combat-tile-toggle-dot" aria-hidden />
+          </button>
+        ) : null}
+        {Icon ? <Icon className="combat-tile-icon" aria-hidden /> : null}
+        <span className="combat-tile-value">{value}</span>
+        <span className="combat-tile-label">{label}</span>
+        {children}
+      </div>
     </div>
   );
 }
@@ -158,7 +203,7 @@ export function CombatTrack({ children, className }: CombatTrackProps) {
   return <div className={cn('combat-track', className)}>{children}</div>;
 }
 
-interface CombatChipProps {
+interface CombatChipProps extends CombatItemReorderProps {
   label: string;
   detail?: string;
   value?: string;
@@ -181,11 +226,24 @@ export function CombatChip({
   onClick,
   className,
   itemKey,
+  reorderable,
+  orderIndex,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
+  onDragReorderFrom,
+  dragItemKey,
 }: CombatChipProps) {
   const { shelved, shelf, enabled } = useCombatItemShelve(itemKey, label);
   const hasDetail = Boolean(detail?.trim());
   const closable = enabled && Boolean(itemKey);
   const interactive = Boolean(onClick);
+  const rowDrag = useCombatItemRowDrag(
+    reorderable,
+    dragItemKey ?? itemKey,
+    onDragReorderFrom
+  );
 
   if (shelved && closable) {
     return null;
@@ -201,10 +259,15 @@ export function CombatChip({
         !active && 'combat-chip-inactive',
         optional && 'combat-chip-optional',
         interactive && 'combat-chip-clickable',
+        reorderable && 'combat-chip-has-rail',
         closable && 'combat-chip-closable',
+        rowDrag.rowClassName,
         className
       )}
       onClick={onClick}
+      onDragOver={rowDrag.onDragOver}
+      onDragLeave={rowDrag.onDragLeave}
+      onDrop={rowDrag.onDrop}
       onKeyDown={
         interactive
           ? event => {
@@ -217,22 +280,33 @@ export function CombatChip({
       }
       aria-pressed={interactive ? active : undefined}
     >
-      {closable ? (
-        <button
-          type="button"
-          className="combat-chip-close-btn"
-          aria-label={`Close ${label}`}
-          onClick={event => {
-            event.stopPropagation();
-            shelf();
-          }}
-        >
-          <Minus className="size-3 shrink-0" aria-hidden />
-        </button>
+      {reorderable ? (
+        <CombatItemReorderRail
+          title={label}
+          reorderable={reorderable}
+          orderIndex={orderIndex}
+          canMoveUp={canMoveUp}
+          canMoveDown={canMoveDown}
+          onMoveUp={onMoveUp}
+          onMoveDown={onMoveDown}
+          dragItemKey={dragItemKey ?? itemKey}
+          className="combat-chip-rail"
+        />
       ) : null}
-      {value ? <span className="combat-chip-value">{value}</span> : null}
-      <span className="combat-chip-label">{label}</span>
-      {hasDetail ? <span className="combat-chip-detail">{detail}</span> : null}
+      {closable ? (
+        <CombatItemMinimizeButton
+          label={label}
+          onClick={shelf}
+          className="combat-chip-close-btn"
+        />
+      ) : null}
+      <div className="combat-chip-main">
+        <span className="combat-chip-label">{label}</span>
+        {value ? <span className="combat-chip-value">{value}</span> : null}
+        {hasDetail ? (
+          <span className="combat-chip-detail">{detail}</span>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -267,28 +341,56 @@ interface CombatFlowListProps {
 export function CombatFlowList({
   children,
   className,
-  variant = 'list',
+  variant = 'grid',
   itemCount,
 }: CombatFlowListProps) {
+  const isDragging = useCombatListDragging();
+  const panelListLayout = useCombatPanelListLayout();
+  const isForcedLayout =
+    panelListLayout === 'row' || panelListLayout === 'column';
+  const flowVariant = isForcedLayout ? panelListLayout : variant;
+
   return (
     <div
       className={cn(
         'combat-flow-list',
-        variant === 'single' && 'combat-flow-list-single',
-        variant === 'cards' && 'combat-flow-list-cards',
-        variant === 'grid' && 'combat-flow-list-grid',
+        !isForcedLayout && variant === 'single' && 'combat-flow-list-single',
+        !isForcedLayout && variant === 'cards' && 'combat-flow-list-cards',
+        !isForcedLayout && variant === 'grid' && 'combat-flow-list-grid',
+        (isForcedLayout || variant === 'grid') && 'combat-flow-list-card-rows',
+        panelListLayout === 'row' && 'combat-flow-list-forced-row',
+        panelListLayout === 'column' && 'combat-flow-list-forced-column',
+        isDragging && 'combat-flow-list-dragging',
         className
       )}
-      data-flow-variant={variant}
+      data-flow-variant={flowVariant}
+      data-list-layout={panelListLayout}
       data-item-count={itemCount}
     >
+      {isDragging ? (
+        <p className="combat-flow-list-drag-hint" aria-live="polite">
+          Drop on the highlighted row
+        </p>
+      ) : null}
       {children}
     </div>
   );
 }
 
-interface CombatFlowRowProps {
+function joinFlowAttrs(
+  badge: string | undefined,
+  meta: string | undefined,
+  badgeAsPill: boolean
+): string | undefined {
+  if (badgeAsPill) return meta;
+  const line = [badge, meta].filter(Boolean).join(' · ');
+  return line || undefined;
+}
+
+interface CombatFlowRowProps extends CombatItemReorderProps {
   badge?: string;
+  /** @default false — badge merges into the attrs line below the title */
+  badgeAsPill?: boolean;
   name: string;
   meta?: string;
   description?: string;
@@ -300,6 +402,8 @@ interface CombatFlowRowProps {
   onToggle?: () => void;
   onTap?: () => void;
   onUsesClick?: () => void;
+  /** Whole-row tap (shortcuts, SRD actions) */
+  onClick?: () => void;
   className?: string;
   /** Persisted close key within the current combat panel */
   itemKey?: string;
@@ -308,6 +412,7 @@ interface CombatFlowRowProps {
 /** Readable combat row — name, meta, description; adapts via container + grid attrs. */
 export function CombatFlowRow({
   badge,
+  badgeAsPill = false,
   name,
   meta,
   description,
@@ -319,18 +424,33 @@ export function CombatFlowRow({
   onToggle,
   onTap,
   onUsesClick,
+  onClick,
   className,
   itemKey,
+  reorderable,
+  orderIndex,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
+  onDragReorderFrom,
+  dragItemKey,
 }: CombatFlowRowProps) {
   const { shelved, shelf, enabled } = useCombatItemShelve(itemKey, name);
   const hasDescription = Boolean(description?.trim());
-  const hasMeta = Boolean(meta?.trim());
   const closable = enabled && Boolean(itemKey);
+  const interactive = Boolean(onClick) && active && !locked;
   const showUses = Boolean(usesLabel);
   const showTap = Boolean(onTap);
   const showToggle = Boolean(onToggle) && !locked;
   const showLock = locked;
   const showActions = showUses || showTap || showToggle || showLock;
+  const attrLine = joinFlowAttrs(badge, meta, badgeAsPill);
+  const rowDrag = useCombatItemRowDrag(
+    reorderable,
+    dragItemKey ?? itemKey,
+    onDragReorderFrom
+  );
 
   if (shelved && closable) {
     return null;
@@ -344,41 +464,76 @@ export function CombatFlowRow({
         !active && 'combat-flow-row-inactive',
         locked && 'combat-flow-row-locked',
         tapped && 'combat-flow-row-tapped',
+        interactive && 'combat-flow-row-clickable',
         !showActions && 'combat-flow-row-no-actions',
+        reorderable && 'combat-flow-row-has-rail',
         closable && 'combat-flow-row-closable',
+        rowDrag.rowClassName,
         className
       )}
+      role={interactive ? 'button' : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      onClick={
+        interactive
+          ? event => {
+              if (event.defaultPrevented) return;
+              onClick?.();
+            }
+          : undefined
+      }
+      onKeyDown={
+        interactive
+          ? event => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onClick?.();
+              }
+            }
+          : undefined
+      }
+      onDragOver={rowDrag.onDragOver}
+      onDragLeave={rowDrag.onDragLeave}
+      onDrop={rowDrag.onDrop}
     >
+      {reorderable ? (
+        <CombatItemReorderRail
+          title={name}
+          reorderable={reorderable}
+          orderIndex={orderIndex}
+          canMoveUp={canMoveUp}
+          canMoveDown={canMoveDown}
+          onMoveUp={onMoveUp}
+          onMoveDown={onMoveDown}
+          dragItemKey={dragItemKey ?? itemKey}
+          className="combat-flow-row-rail"
+        />
+      ) : null}
       {closable ? (
-        <button
-          type="button"
+        <CombatItemMinimizeButton
+          label={name}
+          onClick={shelf}
           className="combat-flow-row-close-btn"
-          aria-label={`Close ${name}`}
-          onClick={event => {
-            event.stopPropagation();
-            shelf();
-          }}
-        >
-          <Minus className="size-3 shrink-0" aria-hidden />
-        </button>
+        />
       ) : null}
-      {badge ? (
-        <span className="combat-flow-row-badge" title={badge}>
-          {badge}
-        </span>
-      ) : null}
-      <div className="combat-flow-row-body">
-        <div className="combat-flow-row-head">
-          <span className="combat-flow-row-name" title={name}>
-            {name}
+      <div className="combat-flow-row-main">
+        {badgeAsPill && badge ? (
+          <span className="combat-flow-row-badge" title={badge}>
+            {badge}
           </span>
-          {hasMeta ? (
-            <span className="combat-flow-row-meta">{meta}</span>
+        ) : null}
+        <div className="combat-flow-row-body">
+          <div className="combat-flow-row-head">
+            <span className="combat-flow-row-name" title={name}>
+              {name}
+            </span>
+          </div>
+          {attrLine ? (
+            <span className="combat-flow-row-attrs">{attrLine}</span>
+          ) : null}
+          {hasDescription ? (
+            <p className="combat-flow-row-desc">{description}</p>
           ) : null}
         </div>
-        {hasDescription ? (
-          <p className="combat-flow-row-desc">{description}</p>
-        ) : null}
       </div>
       {showActions ? (
         <div className="combat-flow-row-actions">

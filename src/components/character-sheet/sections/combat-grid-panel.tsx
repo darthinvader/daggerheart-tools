@@ -17,6 +17,7 @@ import type {
 } from '@/lib/character-sheet/combat-grid-prefs';
 
 import { CombatPanelScope } from './combat-item-collapse-context';
+import { useIsCombatItemDragging } from './combat-item-reorder-chrome';
 import {
   CombatPanelHeaderSettings,
   CombatPanelShelfButton,
@@ -44,6 +45,7 @@ export interface CombatGridPanelProps {
   ) => void;
   onShelfPanel?: (panelId: CombatPanelId) => void;
   fontSizePx: number;
+  headerFontSizePx: number;
   body: ReactNode;
 }
 
@@ -64,8 +66,11 @@ export function CombatGridPanel({
   onPanelChromeBatchChange,
   onShelfPanel,
   fontSizePx,
+  headerFontSizePx,
   body,
 }: CombatGridPanelProps) {
+  const itemDragging = useIsCombatItemDragging();
+
   const applyLayerUpdates = useCallback(
     (
       updates: Partial<
@@ -117,6 +122,7 @@ export function CombatGridPanel({
   );
 
   const handleDragZonePointerEnter = useCallback(() => {
+    if (itemDragging) return;
     const swap = findAdjacentOverlapSwap(
       panelId,
       visibleLayout,
@@ -129,10 +135,20 @@ export function CombatGridPanel({
       [swap.a]: { layerZ: swap.layerA },
       [swap.b]: { layerZ: swap.layerB },
     });
-  }, [applyLayerUpdates, autoLayerById, panelChrome, panelId, visibleLayout]);
+  }, [
+    applyLayerUpdates,
+    autoLayerById,
+    itemDragging,
+    panelChrome,
+    panelId,
+    visibleLayout,
+  ]);
 
   return (
-    <CombatPanelScope panelId={panelId}>
+    <CombatPanelScope
+      panelId={panelId}
+      listLayout={chromeEntry?.listLayout ?? 'auto'}
+    >
       <div
         className="combat-grid-panel-header"
         title={layoutEditable ? 'Drag to move' : COMBAT_PANEL_LABELS[panelId]}
@@ -180,6 +196,7 @@ export function CombatGridPanel({
               <CombatPanelHeaderSettings
                 panelId={panelId}
                 globalFontSizePx={fontSizePx}
+                globalHeaderFontSizePx={headerFontSizePx}
                 autoLayerZ={autoLayerZ}
                 value={chromeEntry ?? {}}
                 chromeDefaults={chromeDefaults}

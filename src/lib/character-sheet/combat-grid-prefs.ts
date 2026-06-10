@@ -330,9 +330,20 @@ export const CombatGridPanelChromeEntrySchema = z.object({
   contentGapPx: z.number().int().min(0).max(16).optional(),
   /** Override sheet default body font size for this panel (px) */
   fontSizePx: z.number().int().min(8).max(18).optional(),
+  /** Override sheet default header font size for this panel (px) */
+  headerFontSizePx: z.number().int().min(8).max(18).optional(),
+  /**
+   * List item layout inside panels with flow rows.
+   * auto = responsive card grid; row = single horizontal strip; column = single vertical stack.
+   */
+  listLayout: z.enum(['auto', 'row', 'column']).optional(),
   /** Stack order when panels overlap — higher draws on top; omit for position-based auto */
   layerZ: z.number().int().min(-10).max(200).optional(),
 });
+
+export type CombatPanelListLayout = NonNullable<
+  CombatGridPanelChromeEntry['listLayout']
+>;
 
 export type CombatGridPanelChromeEntry = z.infer<
   typeof CombatGridPanelChromeEntrySchema
@@ -368,6 +379,7 @@ export const COMBAT_PANEL_LAYER_MAX = 200;
 export const COMBAT_PANEL_FONT_SIZE_MIN = 8;
 export const COMBAT_PANEL_FONT_SIZE_MAX = 18;
 export const COMBAT_PANEL_FONT_SIZE_DEFAULT = 11;
+export const COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT = 8;
 
 export const CombatGridFontSizePxSchema = z
   .number()
@@ -376,6 +388,9 @@ export const CombatGridFontSizePxSchema = z
   .max(COMBAT_PANEL_FONT_SIZE_MAX);
 
 export type CombatGridFontSizePx = z.infer<typeof CombatGridFontSizePxSchema>;
+
+export const CombatGridHeaderFontSizePxSchema = CombatGridFontSizePxSchema;
+export type CombatGridHeaderFontSizePx = CombatGridFontSizePx;
 
 export const COMBAT_FONT_SIZE_PRESETS = [
   { label: 'Small', px: 9 },
@@ -408,23 +423,55 @@ export type ResolvedPanelChrome = {
   paddingPx: number;
   contentGapPx: number;
   fontSizePx: number | null;
+  headerFontSizePx: number | null;
 };
 
-function clampPanelFontSizePx(value: number): number {
+export function clampCombatFontSizePx(value: number): number {
   return Math.min(
     COMBAT_PANEL_FONT_SIZE_MAX,
     Math.max(COMBAT_PANEL_FONT_SIZE_MIN, Math.round(value))
   );
 }
 
+function resolveSheetFontSizePx(
+  value: number | null | undefined,
+  fallback: number
+): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return clampCombatFontSizePx(value);
+  }
+  return fallback;
+}
+
+function resolvePanelFontOverride(
+  chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
+  panelId: CombatPanelId,
+  key: 'fontSizePx' | 'headerFontSizePx',
+  globalPx: number
+): number {
+  const value = chrome?.[panelId]?.[key];
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return clampCombatFontSizePx(value);
+  }
+  return clampCombatFontSizePx(globalPx);
+}
+
 export function resolveCombatGridFontSizePx(prefs?: {
   combatGridFontSizePx?: number | null;
 }): number {
-  const value = prefs?.combatGridFontSizePx;
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    return clampPanelFontSizePx(value);
-  }
-  return COMBAT_PANEL_FONT_SIZE_DEFAULT;
+  return resolveSheetFontSizePx(
+    prefs?.combatGridFontSizePx,
+    COMBAT_PANEL_FONT_SIZE_DEFAULT
+  );
+}
+
+export function resolveCombatGridHeaderFontSizePx(prefs?: {
+  combatGridHeaderFontSizePx?: number | null;
+}): number {
+  return resolveSheetFontSizePx(
+    prefs?.combatGridHeaderFontSizePx,
+    COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT
+  );
 }
 
 function clampPanelLayerZ(value: number): number {
@@ -451,11 +498,25 @@ export function resolvePanelFontSizePx(
   panelId: CombatPanelId,
   globalFontSizePx: number = COMBAT_PANEL_FONT_SIZE_DEFAULT
 ): number {
-  const value = chrome?.[panelId]?.fontSizePx;
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    return clampPanelFontSizePx(value);
-  }
-  return clampPanelFontSizePx(globalFontSizePx);
+  return resolvePanelFontOverride(
+    chrome,
+    panelId,
+    'fontSizePx',
+    globalFontSizePx
+  );
+}
+
+export function resolvePanelHeaderFontSizePx(
+  chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
+  panelId: CombatPanelId,
+  globalHeaderFontSizePx: number = COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT
+): number {
+  return resolvePanelFontOverride(
+    chrome,
+    panelId,
+    'headerFontSizePx',
+    globalHeaderFontSizePx
+  );
 }
 
 function clampPanelPaddingPx(value: number): number {
@@ -663,7 +724,12 @@ export function resolvePanelChrome(
     contentGapPx: resolvePanelContentGapPx(chrome, panelId),
     fontSizePx:
       typeof entry?.fontSizePx === 'number' && Number.isFinite(entry.fontSizePx)
-        ? clampPanelFontSizePx(entry.fontSizePx)
+        ? clampCombatFontSizePx(entry.fontSizePx)
+        : null,
+    headerFontSizePx:
+      typeof entry?.headerFontSizePx === 'number' &&
+      Number.isFinite(entry.headerFontSizePx)
+        ? clampCombatFontSizePx(entry.headerFontSizePx)
         : null,
   };
 }
@@ -717,13 +783,17 @@ export function getPanelChromeColors(
   };
 }
 
+/** Neutral list stripe when header and list colors are both unset (not theme primary). */
+export const COMBAT_PANEL_NEUTRAL_STRIPE =
+  'color-mix(in oklab, var(--foreground), transparent 35%)';
+
 /** List-row left stripe — itemAccent when set, otherwise matches header accent. */
 export function resolveEffectiveItemStripeColor(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   legacyAccents: Partial<Record<string, CombatPanelAccent>> | undefined,
   panelId: CombatPanelId,
   defaults?: Partial<CombatGridChromeDefaults>
-): string | null {
+): string {
   const colors = getPanelChromeColors(chrome, legacyAccents, panelId, defaults);
-  return colors.itemAccent ?? colors.accent;
+  return colors.itemAccent ?? colors.accent ?? COMBAT_PANEL_NEUTRAL_STRIPE;
 }

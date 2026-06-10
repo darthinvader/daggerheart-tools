@@ -74,6 +74,8 @@ interface CombatCellShellProps {
   className?: string;
   /** When set, overrides density-based --combat-cell-gap / row-gap */
   contentGapPx?: number;
+  /** Locked panel body font size (px) — only from sheet / per-panel settings */
+  fontSizePx?: number;
 }
 
 /** Measures the real panel body and exposes pixel-based density for responsive combat UI. */
@@ -83,6 +85,7 @@ export function CombatCellShell({
   gridH,
   className,
   contentGapPx,
+  fontSizePx,
 }: CombatCellShellProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [density, setDensity] = useState<CombatCellDensity>('md');
@@ -118,12 +121,20 @@ export function CombatCellShell({
         data-grid-wide={isGridWide ? '' : undefined}
         data-custom-gap={contentGapPx !== undefined ? '' : undefined}
         style={
-          contentGapPx !== undefined
-            ? ({
-                '--combat-cell-gap': `${contentGapPx}px`,
-                '--combat-cell-row-gap': `${contentGapPx}px`,
-              } as CSSProperties)
-            : undefined
+          {
+            ...(contentGapPx !== undefined
+              ? {
+                  '--combat-cell-gap': `${contentGapPx}px`,
+                  '--combat-cell-row-gap': `${contentGapPx}px`,
+                }
+              : {}),
+            ...(fontSizePx !== undefined
+              ? {
+                  fontSize: `${fontSizePx}px`,
+                  '--combat-panel-font-base': `${fontSizePx}px`,
+                }
+              : {}),
+          } as CSSProperties
         }
       >
         {children}

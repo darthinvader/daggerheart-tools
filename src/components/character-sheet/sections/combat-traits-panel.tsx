@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
 import type { RollExperience } from '@/components/dice-roller';
@@ -16,6 +16,7 @@ import { Check } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
+import { useCombatPanelSortedItems } from './combat-item-order-context';
 import {
   CombatAxis,
   CombatPanel,
@@ -75,6 +76,13 @@ export function CombatTraitsPanel({
     setRollDialogOpen(true);
   }, []);
 
+  const traitItems = useMemo(
+    () => TRAIT_NAMES.map(name => ({ key: name, name })),
+    []
+  );
+  const { sortedItems: sortedTraits, getReorderProps } =
+    useCombatPanelSortedItems(traitItems, trait => trait.key);
+
   const handleMarkToggle = useCallback(
     (name: TraitName) => {
       handlers.setTraits({
@@ -92,7 +100,8 @@ export function CombatTraitsPanel({
     <CombatPanel className={cn('combat-traits-panel', className)}>
       <CombatAxis from="Trait" to="tap to roll" />
       <CombatTileGrid columns={3}>
-        {TRAIT_NAMES.map(name => {
+        {sortedTraits.map((traitItem, index) => {
+          const name = traitItem.name;
           const trait = state.traits[name];
           const equipMod = traitModifiersWithBeastform[name] ?? 0;
           const total = trait.value + trait.bonus + equipMod;
@@ -101,6 +110,7 @@ export function CombatTraitsPanel({
           return (
             <CombatTile
               key={name}
+              itemKey={name}
               value={
                 <>
                   {sign}
@@ -112,6 +122,7 @@ export function CombatTraitsPanel({
               marked={trait.marked}
               onClick={() => handleTraitClick(name, total)}
               onToggle={() => handleMarkToggle(name)}
+              {...getReorderProps(name, index)}
             >
               {equipMod !== 0 ? (
                 <span className="combat-tile-sub">

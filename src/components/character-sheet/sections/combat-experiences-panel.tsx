@@ -3,12 +3,13 @@ import { BookOpen } from 'lucide-react';
 import type { ExperiencesState } from '@/components/experiences';
 import { cn } from '@/lib/utils';
 
+import { useCombatPanelSortedItems } from './combat-item-order-context';
 import {
   CombatAxis,
-  CombatChip,
   CombatEmpty,
+  CombatFlowList,
+  CombatFlowRow,
   CombatPanel,
-  CombatTrack,
 } from './combat-panel-ui';
 
 interface CombatExperiencesPanelProps {
@@ -16,14 +17,18 @@ interface CombatExperiencesPanelProps {
   className?: string;
 }
 
-/** Experience bonuses as chips in a combat track. */
+/** Experience bonuses as compact flow rows (same chrome as features/gear). */
 export function CombatExperiencesPanel({
   experiences,
   className,
 }: CombatExperiencesPanelProps) {
   const items = experiences?.items ?? [];
+  const { sortedItems, getReorderProps } = useCombatPanelSortedItems(
+    items,
+    exp => exp.id
+  );
 
-  if (items.length === 0) {
+  if (sortedItems.length === 0) {
     return (
       <CombatPanel className={cn('combat-experiences-panel', className)}>
         <CombatEmpty
@@ -38,18 +43,21 @@ export function CombatExperiencesPanel({
   return (
     <CombatPanel className={cn('combat-experiences-panel', className)}>
       <CombatAxis from="Use Experience" to="+bonus (1 Hope each)" />
-      <CombatTrack>
-        {items.map(exp => (
-          <CombatChip
+      <CombatFlowList variant="grid" itemCount={sortedItems.length}>
+        {sortedItems.map((exp, index) => (
+          <CombatFlowRow
             key={exp.id}
             itemKey={exp.id}
-            value={`+${exp.value}`}
-            label={exp.name}
+            name={exp.name}
+            badge={`+${exp.value}`}
+            badgeAsPill
+            description="1 Hope per use when applied to a roll"
             tone="experience"
             active
+            {...getReorderProps(exp.id, index)}
           />
         ))}
-      </CombatTrack>
+      </CombatFlowList>
     </CombatPanel>
   );
 }

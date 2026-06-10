@@ -19,6 +19,8 @@ import {
 } from '@/lib/character-sheet/combat-grid-layout';
 import {
   COMBAT_GRID_STORAGE_COLS,
+  COMBAT_PANEL_FONT_SIZE_DEFAULT,
+  COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
   type CombatGridChromeDefaults,
   type CombatGridFontSizePx,
   type CombatGridGapPx,
@@ -35,6 +37,7 @@ import {
   resolveEffectiveItemStripeColor,
   resolvePanelContentGapPx,
   resolvePanelFontSizePx,
+  resolvePanelHeaderFontSizePx,
   resolvePanelLayerZ,
   resolvePanelPaddingPx,
 } from '@/lib/character-sheet/combat-grid-prefs';
@@ -65,6 +68,7 @@ interface CombatGridProps {
   panelRadius?: CombatGridPanelRadius;
   panelScroll?: boolean;
   fontSizePx?: CombatGridFontSizePx;
+  headerFontSizePx?: CombatGridFontSizePx;
   panelAccents?: Partial<Record<string, CombatPanelAccent>>;
   panelChrome?: Partial<Record<string, CombatGridPanelChromeEntry>>;
   onLayoutChange: (layout: CombatGridLayout) => void;
@@ -94,7 +98,8 @@ export function CombatGrid({
   showLabels = true,
   panelRadius = 'rounded',
   panelScroll = true,
-  fontSizePx = 10,
+  fontSizePx = COMBAT_PANEL_FONT_SIZE_DEFAULT,
+  headerFontSizePx = COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
   panelAccents,
   panelChrome,
   onLayoutChange,
@@ -241,7 +246,7 @@ export function CombatGrid({
             enabled: layoutEditable,
             handle: '.combat-grid-panel-drag-zone',
             cancel:
-              '.combat-grid-panel-header-actions, .combat-grid-panel-header-actions *, .combat-panel-header-closed, .combat-panel-header-closed *',
+              '.combat-grid-panel-header-actions, .combat-grid-panel-header-actions *, .combat-panel-header-closed, .combat-panel-header-closed *, .combat-item-reorder-rail, .combat-item-reorder-rail *, .combat-flow-row, .combat-flow-row *, .combat-chip, .combat-chip *, .combat-tile, .combat-tile *',
             bounded: false,
           }}
           resizeConfig={{
@@ -271,9 +276,17 @@ export function CombatGrid({
               panelId,
               fontSizePx
             );
+            const panelHeaderFontPx = resolvePanelHeaderFontSizePx(
+              panelChrome,
+              panelId,
+              headerFontSizePx
+            );
             const hasCustomFont =
               typeof chromeEntry?.fontSizePx === 'number' &&
               Number.isFinite(chromeEntry.fontSizePx);
+            const hasCustomHeaderFont =
+              typeof chromeEntry?.headerFontSizePx === 'number' &&
+              Number.isFinite(chromeEntry.headerFontSizePx);
             const stackRank = stackRankById.get(item.i) ?? 0;
             const autoLayerZ = 2 + (visibleLayout.length - 1 - stackRank);
             const panelZIndex = resolvePanelLayerZ(
@@ -317,6 +330,7 @@ export function CombatGrid({
                 : {}),
               '--combat-panel-padding': `${paddingPx}px`,
               '--combat-panel-font-base': `${panelFontPx}px`,
+              '--combat-panel-header-font-base': `${panelHeaderFontPx}px`,
             } as CSSProperties;
             return (
               <div
@@ -324,6 +338,7 @@ export function CombatGrid({
                 className="combat-grid-panel"
                 data-panel-id={panelId}
                 data-custom-font={hasCustomFont ? '' : undefined}
+                data-custom-header-font={hasCustomHeaderFont ? '' : undefined}
                 style={{
                   ...panelStyle,
                   zIndex: panelZIndex,
@@ -345,11 +360,13 @@ export function CombatGrid({
                   onPanelChromeBatchChange={onPanelChromeBatchChange}
                   onShelfPanel={onShelfPanel}
                   fontSizePx={fontSizePx}
+                  headerFontSizePx={headerFontSizePx}
                   body={
                     <CombatCellShell
                       gridW={storedById.get(panelId)?.w ?? item.w}
                       gridH={storedById.get(panelId)?.h ?? item.h}
                       contentGapPx={contentGapPx}
+                      fontSizePx={panelFontPx}
                     >
                       {panels[panelId]}
                     </CombatCellShell>

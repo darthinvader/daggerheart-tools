@@ -19,7 +19,8 @@ import {
 import type { TableAction } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';
 
-import { CombatChip, CombatTrack } from './combat-panel-ui';
+import { useCombatPanelSortedItems } from './combat-item-order-context';
+import { CombatFlowList, CombatFlowRow } from './combat-panel-ui';
 
 interface CombatTableActionsProps {
   actions: TableAction[];
@@ -111,23 +112,30 @@ export function CombatTableActions({
     [applyAction]
   );
 
-  if (actions.length === 0) return null;
+  const { sortedItems, getReorderProps } = useCombatPanelSortedItems(
+    actions,
+    action => action.id
+  );
+
+  if (sortedItems.length === 0) return null;
 
   const actionList =
     variant === 'combat' ? (
-      <CombatTrack>
-        {actions.map(action => (
-          <CombatChip
+      <CombatFlowList variant="grid" itemCount={sortedItems.length}>
+        {sortedItems.map((action, index) => (
+          <CombatFlowRow
             key={action.id}
             itemKey={action.id}
-            label={action.label}
-            detail={action.costHint}
+            name={action.label}
+            meta={action.costHint}
+            description={action.description}
             tone="action"
             active
             onClick={() => handleTap(action)}
+            {...getReorderProps(action.id, index)}
           />
         ))}
-      </CombatTrack>
+      </CombatFlowList>
     ) : (
       <div className="flex flex-wrap gap-2">
         {actions.map(action => (

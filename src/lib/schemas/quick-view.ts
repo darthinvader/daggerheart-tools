@@ -7,9 +7,11 @@ import {
   DEFAULT_COMBAT_GRID_LAYOUT,
   normalizeCombatGridLayout,
 } from '@/lib/character-sheet/combat-grid-layout';
+import type { CombatPanelId } from '@/lib/character-sheet/combat-grid-layout';
 import {
   COMBAT_GRID_GAP_DEFAULT,
   COMBAT_PANEL_FONT_SIZE_DEFAULT,
+  COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
   type CombatGridChromeDefaults,
   CombatGridChromeDefaultsSchema,
   type CombatGridDensity,
@@ -20,6 +22,7 @@ import {
   type CombatGridGapPx,
   CombatGridGapPxSchema,
   CombatGridGapSchema,
+  CombatGridHeaderFontSizePxSchema,
   CombatGridInsetPxSchema,
   CombatGridPanelAccentsSchema,
   type CombatGridPanelChromeEntry,
@@ -30,6 +33,7 @@ import {
   resolveCombatGridFontSizePx,
   resolveCombatGridGapXPx,
   resolveCombatGridGapYPx,
+  resolveCombatGridHeaderFontSizePx,
   resolveCombatGridInsetLeftPx,
   resolveCombatGridInsetRightPx,
   resolveCombatGridInsetTopPx,
@@ -141,6 +145,10 @@ export const QuickViewPreferencesSchema = z.object({
   combatGridFontSizePx: CombatGridFontSizePxSchema.default(
     COMBAT_PANEL_FONT_SIZE_DEFAULT
   ),
+  /** Base header font size for combat subsection titles (px, 8–18) */
+  combatGridHeaderFontSizePx: CombatGridHeaderFontSizePxSchema.default(
+    COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT
+  ),
   /** Hidden combat panels — restore from header strip */
   combatGridShelved: CombatGridShelvedSchema.optional(),
   /** Per-panel accent color keys (@deprecated — use combatGridPanelChrome) */
@@ -153,6 +161,8 @@ export const QuickViewPreferencesSchema = z.object({
   combatGridItemShelved: z
     .record(z.string(), z.object({ label: z.string() }))
     .optional(),
+  /** Per-panel custom order for list/grid rows — keys are item ids within each panel */
+  combatGridItemOrder: z.record(z.string(), z.array(z.string())).optional(),
   /** @deprecated migrated to combatGridItemShelved */
   combatGridItemCollapsed: z.record(z.string(), z.literal(true)).optional(),
 });
@@ -177,6 +187,7 @@ export type {
   CombatPanelAccent,
 };
 export type { CombatGridPanelChromeEntry };
+export type CombatGridItemOrderMap = Partial<Record<CombatPanelId, string[]>>;
 export { DEFAULT_COMBAT_GRID_LAYOUT, normalizeCombatGridLayout };
 
 function mergePanelChrome(
@@ -281,11 +292,13 @@ export const DEFAULT_QUICK_VIEW_PREFERENCES: QuickViewPreferences = {
   combatGridPanelRadius: 'rounded',
   combatGridPanelScroll: true,
   combatGridFontSizePx: COMBAT_PANEL_FONT_SIZE_DEFAULT,
+  combatGridHeaderFontSizePx: COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
   combatGridShelved: [],
   combatGridPanelAccents: {},
   combatGridPanelChrome: {},
   combatGridChromeDefaults: {},
   combatGridItemShelved: {},
+  combatGridItemOrder: {},
 };
 
 export type NormalizedQuickViewPreferences = Omit<
@@ -328,11 +341,13 @@ export function normalizeQuickViewPreferences(
       combatGridPanelRadius: 'rounded',
       combatGridPanelScroll: true,
       combatGridFontSizePx: COMBAT_PANEL_FONT_SIZE_DEFAULT,
+      combatGridHeaderFontSizePx: COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
       combatGridShelved: [],
       combatGridPanelAccents: {},
       combatGridPanelChrome: {},
       combatGridChromeDefaults: {},
       combatGridItemShelved: {},
+      combatGridItemOrder: {},
     };
   }
   const density: CombatGridDensity = 'ultra';
@@ -368,11 +383,13 @@ export function normalizeQuickViewPreferences(
     combatGridPanelRadius: prefs.combatGridPanelRadius ?? 'rounded',
     combatGridPanelScroll: prefs.combatGridPanelScroll ?? true,
     combatGridFontSizePx: resolveCombatGridFontSizePx(prefs),
+    combatGridHeaderFontSizePx: resolveCombatGridHeaderFontSizePx(prefs),
     combatGridShelved: prefs.combatGridShelved ?? [],
     combatGridPanelChrome,
     combatGridPanelAccents: chromeToLegacyAccents(combatGridPanelChrome),
     combatGridChromeDefaults: prefs.combatGridChromeDefaults ?? {},
     combatGridItemShelved: migrateCombatItemShelved(prefs),
+    combatGridItemOrder: prefs.combatGridItemOrder ?? {},
   };
 }
 

@@ -14,6 +14,7 @@ import {
 import {
   COMBAT_GRID_COLS,
   COMBAT_GRID_STORAGE_COLS,
+  COMBAT_PANEL_NEUTRAL_STRIPE,
   computeCombatGridContentRows,
   computeCombatGridPixelHeight,
   computeCombatRowHeight,
@@ -24,9 +25,11 @@ import {
   resolveCombatGridFreeLayout,
   resolveCombatGridGapXPx,
   resolveCombatGridGapYPx,
+  resolveCombatGridHeaderFontSizePx,
   resolveEffectiveItemStripeColor,
   resolvePanelContentGapPx,
   resolvePanelFontSizePx,
+  resolvePanelHeaderFontSizePx,
   resolvePanelPaddingPx,
   scaleLayoutForDisplay,
   scaleLayoutForStorage,
@@ -89,7 +92,7 @@ describe('combat grid density', () => {
     expect(vitals?.h).toBe(8);
     expect(scores?.h).toBe(8);
     expect(battle?.h).toBe(10);
-    expect(experiences?.h).toBe(6);
+    expect(experiences?.h).toBe(8);
     expect(ancestry?.h).toBe(7);
     expect(community?.h).toBe(7);
     expect(community?.w).toBe(9);
@@ -97,7 +100,7 @@ describe('combat grid density', () => {
     expect(equipment?.h).toBe(11);
     expect(equipment?.w).toBe(29);
     expect(actions?.w).toBe(17);
-    expect(actions?.h).toBe(5);
+    expect(actions?.h).toBe(8);
   });
 
   it('allows 1x1 cells in ultra display mode', () => {
@@ -258,6 +261,18 @@ describe('combat grid density', () => {
         itemAccent: 'emerald',
       })
     ).toBe('#10b981');
+
+    expect(resolveEffectiveItemStripeColor({}, {}, 'loadout')).toBe(
+      COMBAT_PANEL_NEUTRAL_STRIPE
+    );
+
+    expect(
+      resolveEffectiveItemStripeColor(
+        { loadout: { itemAccentHex: '#000000' } },
+        {},
+        'loadout'
+      )
+    ).toBe('#000000');
   });
 
   it('resolves per-panel spacing with defaults', () => {
@@ -293,6 +308,22 @@ describe('combat grid density', () => {
     expect(
       resolvePanelFontSizePx({ loadout: { accent: 'rose' } }, 'loadout', 11)
     ).toBe(11);
+  });
+
+  it('resolves global and per-panel header font size', () => {
+    expect(resolveCombatGridHeaderFontSizePx(undefined)).toBe(8);
+    expect(
+      resolveCombatGridHeaderFontSizePx({ combatGridHeaderFontSizePx: 10 })
+    ).toBe(10);
+    expect(resolvePanelHeaderFontSizePx(undefined, 'equipment')).toBe(8);
+    expect(resolvePanelHeaderFontSizePx(undefined, 'equipment', 9)).toBe(9);
+    expect(
+      resolvePanelHeaderFontSizePx(
+        { equipment: { headerFontSizePx: 12 } },
+        'equipment',
+        8
+      )
+    ).toBe(12);
   });
 
   it('applyCombatPanelLayoutChange only updates the moved panel', () => {

@@ -4941,6 +4941,7 @@ main > div:first-child {
     gap: 0.3125rem 0.375rem;
     flex-shrink: 0;
     min-height: 1.625rem;
+    font-size: var(--combat-panel-header-font-base, 8px);
     padding: 0.25rem 0.5rem 0.25rem 0.4375rem;
     border-bottom: 1px solid
       color-mix(in oklab, var(--foreground), transparent 92%);
@@ -4983,7 +4984,7 @@ main > div:first-child {
   .character-sheet-content .combat-grid-panel-label {
     flex: 1;
     min-width: 0;
-    font-size: max(0.7em, 0.625rem);
+    font-size: 1em;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -4995,7 +4996,7 @@ main > div:first-child {
     flex-shrink: 0;
     padding: 0.0625rem 0.3125rem;
     border-radius: 0.25rem;
-    font-size: 0.5rem;
+    font-size: 0.72em;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.03em;
@@ -5164,6 +5165,10 @@ main > div:first-child {
   }
 
   /* —— Combat panel design system (battle-scores language) —— */
+  .character-sheet-content .combat-cell-shell {
+    font-size: var(--combat-panel-font-base, 11px);
+  }
+
   .character-sheet-content .combat-panel {
     display: flex;
     flex-direction: column;
@@ -5171,7 +5176,7 @@ main > div:first-child {
     height: 100%;
     min-height: 0;
     padding: var(--combat-cell-pad, 0.125rem);
-    font-size: var(--combat-panel-font-base, 11px);
+    font-size: inherit;
     line-height: 1.45;
   }
 
@@ -5364,10 +5369,11 @@ main > div:first-child {
   .character-sheet-content .combat-vitals-panel {
     --vital-bar-width: 3px;
     --vital-bar-height: clamp(2.5rem, 50cqh, 6.5rem);
-    --vital-icon: clamp(0.8125rem, 3.2cqh, 1.0625rem);
-    --vital-read: clamp(0.625rem, 2.35cqh, 0.75rem);
-    --vital-label: clamp(0.5625rem, 1.9cqh, 0.6875rem);
-    --vital-step: clamp(0.9375rem, 3.5cqh, 1.125rem);
+    /* Text steps track sheet font (--combat-panel-font-base); bars/gaps scale with cell */
+    --vital-icon: 1.05em;
+    --vital-read: 0.8em;
+    --vital-label: 0.72em;
+    --vital-step: 1em;
     --vital-identity-w: clamp(1.75rem, 24cqw, 2.375rem);
     --vital-gap: clamp(0.125rem, 1cqh, 0.25rem);
     --vital-meter-gap: clamp(0.125rem, 1.2cqw, 0.25rem);
@@ -5814,10 +5820,6 @@ main > div:first-child {
   @container combat-vitals (max-height: 6.5rem) {
     .character-sheet-content .combat-vitals-panel {
       --vital-bar-height: clamp(1.875rem, 44cqh, 2.75rem);
-      --vital-icon: clamp(0.75rem, 2.8cqh, 0.875rem);
-      --vital-read: clamp(0.5625rem, 2.1cqh, 0.6875rem);
-      --vital-label: clamp(0.5rem, 1.7cqh, 0.625rem);
-      --vital-step: clamp(0.8125rem, 3cqh, 0.9375rem);
       --vital-identity-w: clamp(1.5rem, 22cqw, 2rem);
     }
   }
@@ -5892,7 +5894,7 @@ main > div:first-child {
   }
 
   .character-sheet-content .combat-chip-value {
-    font-size: 0.75rem;
+    font-size: 1.05em;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -5909,7 +5911,7 @@ main > div:first-child {
   }
 
   .character-sheet-content .combat-chip-detail {
-    font-size: 0.5rem;
+    font-size: 0.72em;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -5964,6 +5966,37 @@ main > div:first-child {
     min-height: 0;
     overflow: auto;
     scrollbar-width: thin;
+  }
+
+  .character-sheet-content .combat-flow-list .combat-flow-row {
+    transition:
+      box-shadow 0.2s ease,
+      opacity 0.2s ease,
+      background-color 0.2s ease,
+      outline-color 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .character-sheet-content .combat-flow-list-grid {
+      transition: gap 0.2s ease;
+    }
+
+    .character-sheet-content .combat-flow-list-grid .combat-flow-row {
+      transition:
+        box-shadow 0.22s ease,
+        opacity 0.22s ease,
+        background-color 0.22s ease,
+        outline-color 0.22s ease;
+    }
+  }
+
+  .character-sheet-content .combat-flow-row-clickable {
+    cursor: pointer;
+  }
+
+  .character-sheet-content .combat-flow-row-clickable:hover {
+    border-color: color-mix(in oklab, var(--primary), transparent 55%);
+    background: color-mix(in oklab, var(--primary), transparent 94%);
   }
 
   .character-sheet-content
@@ -6040,10 +6073,10 @@ main > div:first-child {
     scrollbar-width: thin;
   }
 
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row {
+  .character-sheet-content .combat-flow-list-card-rows .combat-flow-row {
     container-type: normal;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr;
     align-items: stretch;
     align-self: stretch;
     width: 100%;
@@ -6055,15 +6088,26 @@ main > div:first-child {
     border-left: 2px solid
       var(
         --combat-panel-item-accent,
-        var(--combat-panel-accent, var(--primary))
+        var(
+          --combat-panel-accent,
+          color-mix(in oklab, var(--foreground), transparent 35%)
+        )
       );
   }
 
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row-no-actions {
-    grid-template-columns: unset;
+  .character-sheet-content
+    .combat-flow-list-card-rows
+    .combat-flow-row-has-rail:not(.combat-flow-row-no-actions) {
+    grid-template-columns: auto 1fr auto;
   }
 
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row-badge {
+  .character-sheet-content
+    .combat-flow-list-card-rows
+    .combat-flow-row-has-rail.combat-flow-row-no-actions {
+    grid-template-columns: auto 1fr;
+  }
+
+  .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-badge {
     align-self: flex-start;
     max-width: 100%;
     white-space: normal;
@@ -6071,7 +6115,7 @@ main > div:first-child {
     word-break: break-word;
   }
 
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row-body {
+  .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-body {
     display: flex;
     flex-direction: column;
     flex: none;
@@ -6081,15 +6125,15 @@ main > div:first-child {
     width: 100%;
   }
 
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row-head {
+  .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-head {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.125rem;
   }
 
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row-name,
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row-meta,
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row-desc {
+  .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-name,
+  .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-meta,
+  .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-desc {
     display: block;
     overflow: visible;
     text-overflow: unset;
@@ -6101,7 +6145,9 @@ main > div:first-child {
     width: 100%;
   }
 
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row-actions {
+  .character-sheet-content
+    .combat-flow-list-card-rows
+    .combat-flow-row-actions {
     flex-direction: row;
     justify-content: flex-end;
     align-self: flex-end;
@@ -6109,22 +6155,73 @@ main > div:first-child {
   }
 
   @container combat-cell (min-width: 18rem) {
-    .character-sheet-content .combat-flow-list-grid {
+    .character-sheet-content
+      .combat-flow-list-grid:not([data-list-layout='row']):not(
+        [data-list-layout='column']
+      ) {
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
     }
   }
 
   @container combat-cell (min-width: 28rem) {
-    .character-sheet-content .combat-flow-list-grid {
+    .character-sheet-content
+      .combat-flow-list-grid:not([data-list-layout='row']):not(
+        [data-list-layout='column']
+      ) {
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
     }
+  }
+
+  /* Per-panel list layout — single row strip or single column stack */
+  .character-sheet-content .combat-flow-list-forced-row,
+  .character-sheet-content .combat-flow-list-forced-column {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: var(--combat-cell-row-gap, 0.5rem);
+    align-content: start;
+    scrollbar-width: thin;
+  }
+
+  .character-sheet-content .combat-flow-list-forced-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .character-sheet-content .combat-flow-list-forced-row .combat-flow-row {
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 12.5rem;
+    min-width: 11.75rem;
+    max-width: 15rem;
+    height: auto;
+    min-height: min-content;
+  }
+
+  .character-sheet-content .combat-flow-list-forced-column {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .character-sheet-content .combat-flow-list-forced-column .combat-flow-row {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-height: min-content;
+    align-self: stretch;
   }
 
   .character-sheet-content .combat-flow-row {
     container-type: size;
     container-name: combat-flow-row;
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 1fr auto;
     align-items: stretch;
     gap: var(--combat-cell-row-gap, 0.4375rem);
     min-width: 0;
@@ -6135,7 +6232,10 @@ main > div:first-child {
     border-left: 2px solid
       var(
         --combat-panel-item-accent,
-        var(--combat-panel-accent, var(--primary))
+        var(
+          --combat-panel-accent,
+          color-mix(in oklab, var(--foreground), transparent 35%)
+        )
       );
     background: var(
       --combat-panel-item-bg,
@@ -6145,7 +6245,288 @@ main > div:first-child {
   }
 
   .character-sheet-content .combat-flow-row-no-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .character-sheet-content
+    .combat-flow-row-has-rail:not(.combat-flow-row-no-actions) {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .character-sheet-content
+    .combat-flow-row-has-rail.combat-flow-row-no-actions {
     grid-template-columns: auto 1fr;
+  }
+
+  /* Row/column layout — lock card rows after generic flow-row defaults */
+  .character-sheet-content
+    .combat-flow-list[data-list-layout='row']
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-flow-list[data-list-layout='column']
+    .combat-flow-row {
+    container-type: normal;
+    flex-shrink: 0;
+    min-height: min-content;
+    height: auto;
+    max-height: none;
+    padding: 0.5rem 0.5625rem;
+    gap: 0.3125rem;
+  }
+
+  .character-sheet-content .combat-flow-row-rail {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+
+  .character-sheet-content .combat-flow-row-has-rail .combat-flow-row-main {
+    grid-column: 2;
+  }
+
+  .character-sheet-content
+    .combat-flow-row-has-rail:not(.combat-flow-row-no-actions)
+    .combat-flow-row-actions {
+    grid-column: 3;
+  }
+
+  .character-sheet-content
+    .combat-flow-row:not(.combat-flow-row-has-rail)
+    .combat-flow-row-main {
+    grid-column: 1;
+  }
+
+  .character-sheet-content
+    .combat-flow-row:not(.combat-flow-row-has-rail):not(
+      .combat-flow-row-no-actions
+    )
+    .combat-flow-row-actions {
+    grid-column: 2;
+  }
+
+  .character-sheet-content .combat-flow-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1875rem;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .character-sheet-content .combat-flow-list-grid .combat-flow-list-drag-hint {
+    grid-column: 1 / -1;
+  }
+
+  .character-sheet-content
+    .combat-flow-list-forced-row
+    .combat-flow-list-drag-hint,
+  .character-sheet-content
+    .combat-flow-list-forced-column
+    .combat-flow-list-drag-hint {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .character-sheet-content .combat-flow-list-drag-hint {
+    flex: 0 0 auto;
+    margin: 0 0 0.3125rem;
+    padding: 0.25rem 0.4375rem;
+    border-radius: 0.3125rem;
+    font-size: 0.85em;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-align: center;
+    color: var(--primary);
+    background: color-mix(in oklab, var(--primary), transparent 90%);
+    border: 1px solid color-mix(in oklab, var(--primary), transparent 72%);
+  }
+
+  .character-sheet-content
+    .combat-flow-list-dragging
+    .combat-flow-row:not(.combat-item-drag-source):not(
+      .combat-item-drop-target
+    ) {
+    opacity: 0.72;
+    transition: opacity 0.18s ease;
+  }
+
+  .character-sheet-content .combat-item-reorder-rail {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 0.125rem;
+  }
+
+  .character-sheet-content .combat-item-reorder-steps {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .character-sheet-content .combat-item-reorder-grip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.05em;
+    height: 1.05em;
+    padding: 0;
+    border: 0;
+    border-radius: 0.1875rem;
+    background: transparent;
+    color: color-mix(in oklab, var(--foreground), transparent 40%);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .character-sheet-content .combat-item-reorder-grip:hover {
+    background: color-mix(in oklab, var(--foreground), transparent 94%);
+    color: color-mix(in oklab, var(--foreground), transparent 20%);
+  }
+
+  .character-sheet-content .combat-item-reorder-grip:active {
+    cursor: grabbing;
+  }
+
+  .character-sheet-content .combat-item-reorder-index {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0.9em;
+    font-size: 0.85em;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: color-mix(in oklab, var(--foreground), transparent 42%);
+    user-select: none;
+  }
+
+  .character-sheet-content .combat-item-reorder-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.05em;
+    height: 0.85em;
+    padding: 0;
+    border: 0;
+    border-radius: 0.15rem;
+    background: transparent;
+    color: color-mix(in oklab, var(--foreground), transparent 40%);
+    cursor: pointer;
+  }
+
+  .character-sheet-content .combat-item-reorder-step:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--foreground), transparent 93%);
+    color: var(--foreground);
+  }
+
+  .character-sheet-content .combat-item-reorder-step:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .character-sheet-content .combat-item-minimize-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.65;
+  }
+
+  .character-sheet-content .combat-item-minimize-btn:hover {
+    opacity: 1;
+    color: var(--primary);
+  }
+
+  .character-sheet-content .combat-flow-row-attrs {
+    display: block;
+    font-size: 0.85em;
+    font-weight: 600;
+    line-height: 1.3;
+    color: color-mix(in oklab, var(--foreground), transparent 38%);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .character-sheet-content .combat-chip-has-rail {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.25rem 0.3125rem;
+  }
+
+  .character-sheet-content .combat-chip-rail {
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+
+  .character-sheet-content .combat-chip-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .character-sheet-content .combat-tile-has-rail {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: stretch;
+    text-align: left;
+  }
+
+  .character-sheet-content .combat-tile-rail {
+    align-self: center;
+  }
+
+  .character-sheet-content .combat-tile-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .character-sheet-content .combat-item-drag-source {
+    opacity: 0.38;
+    outline: 2px dashed color-mix(in oklab, var(--primary), transparent 35%);
+    outline-offset: -2px;
+    transition:
+      opacity 0.18s ease,
+      outline-color 0.18s ease;
+  }
+
+  .character-sheet-content .combat-item-drop-target {
+    position: relative;
+    box-shadow:
+      inset 0 0 0 2px color-mix(in oklab, var(--primary), transparent 18%),
+      0 0 0 1px color-mix(in oklab, var(--primary), transparent 55%);
+    background: color-mix(in oklab, var(--primary), transparent 94%) !important;
+    transition:
+      box-shadow 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .character-sheet-content .combat-item-drop-target::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: 0.25rem;
+    left: 0.25rem;
+    z-index: 2;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--primary);
+    pointer-events: none;
   }
 
   .character-sheet-content .combat-flow-row-badge {
@@ -6304,10 +6685,90 @@ main > div:first-child {
 
   .character-sheet-content
     .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-row-meta,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-row-attrs,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-sm
+    .combat-flow-row-attrs {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-sm
     .combat-flow-row-meta {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Row/column layout — always use full card text (no compact clamps) */
+  .character-sheet-content
+    .combat-cell-shell
+    .combat-flow-list[data-list-layout='row']
+    .combat-flow-row-name,
+  .character-sheet-content
+    .combat-cell-shell
+    .combat-flow-list[data-list-layout='row']
+    .combat-flow-row-meta,
+  .character-sheet-content
+    .combat-cell-shell
+    .combat-flow-list[data-list-layout='row']
+    .combat-flow-row-desc,
+  .character-sheet-content
+    .combat-cell-shell
+    .combat-flow-list[data-list-layout='column']
+    .combat-flow-row-name,
+  .character-sheet-content
+    .combat-cell-shell
+    .combat-flow-list[data-list-layout='column']
+    .combat-flow-row-meta,
+  .character-sheet-content
+    .combat-cell-shell
+    .combat-flow-list[data-list-layout='column']
+    .combat-flow-row-desc {
+    display: block;
+    overflow: visible;
+    text-overflow: unset;
+    white-space: normal;
+    -webkit-line-clamp: unset;
+    -webkit-box-orient: unset;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-list[data-list-layout='column']
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-list[data-list-layout='row']
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-sm
+    .combat-flow-list[data-list-layout='column']
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-sm
+    .combat-flow-list[data-list-layout='row']
+    .combat-flow-row {
+    grid-template-columns: auto 1fr auto;
+    padding: 0.5rem 0.5625rem;
+    min-height: min-content;
+    align-items: stretch;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-list[data-list-layout='column']
+    .combat-flow-row-has-rail.combat-flow-row-no-actions,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-list[data-list-layout='row']
+    .combat-flow-row-has-rail.combat-flow-row-no-actions {
+    grid-template-columns: auto 1fr;
   }
 
   /* Tall grid rows — show full text (loadout-style) */
@@ -6375,36 +6836,8 @@ main > div:first-child {
     white-space: normal;
   }
 
-  /* 2D font scale — grows with panel width and height (applies to all subsections) */
-  @container combat-cell (min-width: 13rem) {
-    .character-sheet-content .combat-panel {
-      font-size: calc(var(--combat-panel-font-base, 10px) * 1.04);
-    }
-  }
-
-  @container combat-cell (min-width: 18rem) {
-    .character-sheet-content .combat-panel {
-      font-size: calc(var(--combat-panel-font-base, 10px) * 1.08);
-    }
-  }
-
-  @container combat-cell (min-height: 9rem) {
-    .character-sheet-content .combat-panel {
-      font-size: calc(var(--combat-panel-font-base, 10px) * 1.06);
-    }
-  }
-
-  @container combat-cell (min-width: 16rem) and (min-height: 11rem) {
-    .character-sheet-content .combat-panel {
-      font-size: calc(var(--combat-panel-font-base, 10px) * 1.12);
-    }
-  }
-
-  @container combat-cell (min-width: 22rem) and (min-height: 14rem) {
-    .character-sheet-content .combat-panel {
-      font-size: calc(var(--combat-panel-font-base, 10px) * 1.18);
-    }
-  }
+  /* Panel font size is fixed via --combat-panel-font-base (sheet or per-panel settings).
+     Responsiveness uses line-clamp, gap/padding tiers, and layout — not font scaling. */
 
   /* Per-row height (Y axis inside shared list space) */
   @container combat-flow-row (min-height: 2.75rem) {
@@ -6479,6 +6912,21 @@ main > div:first-child {
     .character-sheet-content .combat-flow-row-meta {
       display: none;
     }
+
+    .character-sheet-content
+      .combat-flow-list[data-list-layout='row']
+      .combat-flow-row-desc,
+    .character-sheet-content
+      .combat-flow-list[data-list-layout='row']
+      .combat-flow-row-meta,
+    .character-sheet-content
+      .combat-flow-list[data-list-layout='column']
+      .combat-flow-row-desc,
+    .character-sheet-content
+      .combat-flow-list[data-list-layout='column']
+      .combat-flow-row-meta {
+      display: block;
+    }
   }
 
   .character-sheet-content .combat-flow-row-actions {
@@ -6531,7 +6979,7 @@ main > div:first-child {
     padding: 0.0625rem 0.3125rem;
     border: none;
     border-radius: 0.25rem;
-    font-size: 0.5625rem;
+    font-size: 0.85em;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: color-mix(in oklab, var(--foreground), transparent 18%);
@@ -6603,11 +7051,6 @@ main > div:first-child {
     display: none;
   }
 
-  .character-sheet-content .combat-cell-lg .combat-flow-row-name,
-  .character-sheet-content .combat-cell-xl .combat-flow-row-name {
-    font-size: 0.75rem;
-  }
-
   .character-sheet-content
     .combat-community-features-panel
     .combat-flow-row-badge {
@@ -6672,27 +7115,27 @@ main > div:first-child {
     align-self: flex-start;
   }
 
-  /* Grid variant wins over legacy list/flex container queries */
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row,
+  /* Card rows — no flex squash from legacy list/cards containers */
+  .character-sheet-content .combat-flow-list-card-rows .combat-flow-row,
   .character-sheet-content
     .combat-cell-shell[data-grid-tall]
-    .combat-flow-list-grid
+    .combat-flow-list-card-rows
     .combat-flow-row,
   .character-sheet-content
     .combat-cell-shell:not([data-grid-tall])
-    .combat-flow-list-grid
+    .combat-flow-list-card-rows
     .combat-flow-row {
     flex: none;
     min-height: min-content;
     height: auto;
   }
 
-  .character-sheet-content .combat-flow-list-grid .combat-flow-row-desc {
+  .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-desc {
     overflow: visible;
   }
 
   @container combat-cell (max-height: 4.5rem) {
-    .character-sheet-content .combat-flow-list-grid .combat-flow-row-desc {
+    .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-desc {
       -webkit-line-clamp: unset;
       display: block;
       overflow: visible;
@@ -6700,8 +7143,8 @@ main > div:first-child {
   }
 
   @container combat-cell (max-height: 3.25rem) {
-    .character-sheet-content .combat-flow-list-grid .combat-flow-row-desc,
-    .character-sheet-content .combat-flow-list-grid .combat-flow-row-meta {
+    .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-desc,
+    .character-sheet-content .combat-flow-list-card-rows .combat-flow-row-meta {
       display: block;
       overflow: visible;
     }
@@ -6875,8 +7318,9 @@ main > div:first-child {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 1.125rem;
-    padding: 0 0.375rem;
+    gap: 0.25rem;
+    min-height: 1.125rem;
+    padding: 0.125rem 0.375rem;
     border-radius: 0.25rem;
     border: 1px solid color-mix(in oklab, var(--border), transparent 18%);
     background: color-mix(in oklab, var(--background), transparent 6%);
@@ -7033,14 +7477,6 @@ main > div:first-child {
     min-height: 0;
   }
 
-  .character-sheet-content .combat-cell-xs .damage-scale-hp-value {
-    font-size: 0.75rem;
-  }
-
-  .character-sheet-content .combat-cell-xs .damage-scale-damage-value {
-    font-size: 0.625rem;
-  }
-
   .character-sheet-content .combat-cell-xs .damage-scale-tier {
     display: none;
   }
@@ -7117,14 +7553,14 @@ main > div:first-child {
   }
 
   .character-sheet-content .damage-scale-hp-value {
-    font-size: 1rem;
+    font-size: 1.45em;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
   }
 
   .character-sheet-content .damage-scale-hp-marked {
-    font-size: 0.5rem;
+    font-size: 0.72em;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -7140,13 +7576,13 @@ main > div:first-child {
   }
 
   .character-sheet-content .damage-scale-damage-value {
-    font-size: 0.75rem;
+    font-size: 1.05em;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
   .character-sheet-content .damage-scale-damage-label {
-    font-size: 0.5rem;
+    font-size: 0.72em;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -7160,7 +7596,7 @@ main > div:first-child {
     margin-top: 0.125rem;
     padding: 0.0625rem 0.375rem;
     border-radius: 999px;
-    font-size: 0.5rem;
+    font-size: 0.72em;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -7190,7 +7626,7 @@ main > div:first-child {
   }
 
   .character-sheet-content .damage-scale-notch-value {
-    font-size: 0.5625rem;
+    font-size: 0.8em;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     line-height: 1;

@@ -37,6 +37,11 @@ import {
   CombatItemShelveProvider,
   CombatPanelScope,
 } from './combat-item-collapse-context';
+import {
+  type CombatItemOrderMap,
+  CombatItemOrderProvider,
+} from './combat-item-order-context';
+import { CombatItemDragProvider } from './combat-item-reorder-chrome';
 import { CombatTableActions } from './combat-table-actions';
 import { PlayDamageShortcut } from './play-damage-shortcut';
 import { PlayFightStats } from './play-fight-stats';
@@ -315,6 +320,7 @@ function DesktopCombatGrid({ state, handlers }: TabProps) {
         panelRadius={quickView.combatGridPanelRadius}
         panelScroll={quickView.combatGridPanelScroll}
         fontSizePx={quickView.combatGridFontSizePx}
+        headerFontSizePx={quickView.combatGridHeaderFontSizePx}
         panelAccents={quickView.combatGridPanelAccents}
         panelChrome={quickView.combatGridPanelChrome}
         onLayoutChange={handleLayoutChange}
@@ -380,97 +386,117 @@ export function CombatSection({ state, handlers }: TabProps) {
     [handlers, state.quickView]
   );
 
-  const itemShelved = useMemo(
-    () => normalizeQuickViewPreferences(state.quickView).combatGridItemShelved,
+  const handleItemOrderChange = useCallback(
+    (next: CombatItemOrderMap) => {
+      handlers.setQuickView({
+        ...state.quickView,
+        combatGridItemOrder: next,
+      });
+    },
+    [handlers, state.quickView]
+  );
+
+  const normalizedQuickView = useMemo(
+    () => normalizeQuickViewPreferences(state.quickView),
     [state.quickView]
   );
+
+  const itemShelved = normalizedQuickView.combatGridItemShelved;
+  const itemOrder = normalizedQuickView.combatGridItemOrder;
 
   return (
     <>
       <CharacterDeathMoveModal state={state} handlers={handlers} />
-      <CombatItemShelveProvider
-        shelved={itemShelved}
-        onShelvedChange={handleItemShelvedChange}
+      <CombatItemOrderProvider
+        order={itemOrder}
+        onOrderChange={handleItemOrderChange}
       >
-        {isCompact ? (
-          <SheetFlowSurface className="sheet-flow-surface-combat sheet-flow-surface-play sheet-section-combat-mobile-zones">
-            <SheetFlowRail items={[...COMBAT_GROUPS]} />
-            <SheetFlowZones>
-              <SheetFlowZone
-                id="combat-vitals"
-                title="Fight vitals"
-                hint="HP, stress, hope, armor, stats, and trait rolls"
-                variant="lite"
-                defaultOpen
-              >
-                <div className="play-combat-top grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-                  <CombatVitalsColumn
-                    state={state}
-                    handlers={handlers}
-                    bonusHopeSlots={bonusHopeSlots}
-                    onResourcesChange={handleResourcesChange}
-                  />
-                  <CombatStatsColumn state={state} handlers={handlers} />
-                </div>
-                <div className="play-combat-stack mt-4">
-                  <PlayStatusPanel state={state} handlers={handlers} />
-                </div>
-              </SheetFlowZone>
+        <CombatItemDragProvider>
+          <CombatItemShelveProvider
+            shelved={itemShelved}
+            onShelvedChange={handleItemShelvedChange}
+          >
+            {isCompact ? (
+              <SheetFlowSurface className="sheet-flow-surface-combat sheet-flow-surface-play sheet-section-combat-mobile-zones">
+                <SheetFlowRail items={[...COMBAT_GROUPS]} />
+                <SheetFlowZones>
+                  <SheetFlowZone
+                    id="combat-vitals"
+                    title="Fight vitals"
+                    hint="HP, stress, hope, armor, stats, and trait rolls"
+                    variant="lite"
+                    defaultOpen
+                  >
+                    <div className="play-combat-top grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+                      <CombatVitalsColumn
+                        state={state}
+                        handlers={handlers}
+                        bonusHopeSlots={bonusHopeSlots}
+                        onResourcesChange={handleResourcesChange}
+                      />
+                      <CombatStatsColumn state={state} handlers={handlers} />
+                    </div>
+                    <div className="play-combat-stack mt-4">
+                      <PlayStatusPanel state={state} handlers={handlers} />
+                    </div>
+                  </SheetFlowZone>
 
-              <SheetFlowZone
-                id="combat-gear"
-                title="Fight gear"
-                hint="Active loadout and worn equipment"
-                variant="lite"
-                defaultOpen
-              >
-                <div className="play-combat-gear space-y-4">
-                  <CombatGearBlock
-                    state={state}
-                    handlers={handlers}
-                    playLoadout={playLoadout}
-                    tier={tier}
-                    classDomains={classDomains}
-                  />
-                </div>
-              </SheetFlowZone>
+                  <SheetFlowZone
+                    id="combat-gear"
+                    title="Fight gear"
+                    hint="Active loadout and worn equipment"
+                    variant="lite"
+                    defaultOpen
+                  >
+                    <div className="play-combat-gear space-y-4">
+                      <CombatGearBlock
+                        state={state}
+                        handlers={handlers}
+                        playLoadout={playLoadout}
+                        tier={tier}
+                        classDomains={classDomains}
+                      />
+                    </div>
+                  </SheetFlowZone>
 
-              <SheetFlowZone
-                id="combat-heritage"
-                title="Heritage features"
-                hint="Toggle activated features"
-                variant="lite"
-              >
-                <CombatPanelScope panelId="class-features">
-                  <PlayHeritageFeaturesPanel
-                    state={state}
-                    handlers={handlers}
-                  />
-                </CombatPanelScope>
-              </SheetFlowZone>
+                  <SheetFlowZone
+                    id="combat-heritage"
+                    title="Heritage features"
+                    hint="Toggle activated features"
+                    variant="lite"
+                  >
+                    <CombatPanelScope panelId="class-features">
+                      <PlayHeritageFeaturesPanel
+                        state={state}
+                        handlers={handlers}
+                      />
+                    </CombatPanelScope>
+                  </SheetFlowZone>
 
-              <SheetFlowZone
-                id="combat-actions"
-                title="Table actions"
-                hint="SRD and custom shortcuts"
-                variant="lite"
-              >
-                <div className="play-combat-actions space-y-4">
-                  <CombatPanelScope panelId="actions">
-                    <CombatActionsBlock
-                      state={state}
-                      handlers={handlers}
-                      gameActionsCallbacks={gameActionsCallbacks}
-                    />
-                  </CombatPanelScope>
-                </div>
-              </SheetFlowZone>
-            </SheetFlowZones>
-          </SheetFlowSurface>
-        ) : (
-          <DesktopCombatGrid state={state} handlers={handlers} />
-        )}
-      </CombatItemShelveProvider>
+                  <SheetFlowZone
+                    id="combat-actions"
+                    title="Table actions"
+                    hint="SRD and custom shortcuts"
+                    variant="lite"
+                  >
+                    <div className="play-combat-actions space-y-4">
+                      <CombatPanelScope panelId="actions">
+                        <CombatActionsBlock
+                          state={state}
+                          handlers={handlers}
+                          gameActionsCallbacks={gameActionsCallbacks}
+                        />
+                      </CombatPanelScope>
+                    </div>
+                  </SheetFlowZone>
+                </SheetFlowZones>
+              </SheetFlowSurface>
+            ) : (
+              <DesktopCombatGrid state={state} handlers={handlers} />
+            )}
+          </CombatItemShelveProvider>
+        </CombatItemDragProvider>
+      </CombatItemOrderProvider>
     </>
   );
 }

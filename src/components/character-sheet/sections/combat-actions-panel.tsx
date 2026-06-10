@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
@@ -19,11 +19,12 @@ import {
 import { isSheetSectionEnabled } from '@/lib/schemas/quick-view';
 import { cn } from '@/lib/utils';
 
+import { useCombatPanelSortedItems } from './combat-item-order-context';
 import {
   CombatAxis,
-  CombatChip,
+  CombatFlowList,
+  CombatFlowRow,
   CombatPanel,
-  CombatTrack,
 } from './combat-panel-ui';
 import { CombatTableActions } from './combat-table-actions';
 
@@ -55,6 +56,35 @@ function CombatGameActions({
     callbacks.onStressChange(clearStressOnCriticalSuccess(state.currentStress));
   }, [state.currentStress, callbacks]);
 
+  const actionChips = useMemo(
+    () => [
+      {
+        key: 'critical-success',
+        label: 'Critical success',
+        detail: 'clear 1 stress',
+        description: 'After a critical success, clear 1 Stress.',
+        active: state.currentStress > 0,
+        onClick: state.currentStress > 0 ? handleCriticalSuccess : undefined,
+      },
+      {
+        key: 'tag-team',
+        label: 'Tag team',
+        detail: state.tagTeamUsedThisSession
+          ? 'used this session'
+          : `${TAG_TEAM_HOPE_COST} Hope`,
+        description: 'Spend Hope to help an ally attack. Once per session.',
+        active: !state.tagTeamUsedThisSession,
+        onClick: state.tagTeamUsedThisSession
+          ? undefined
+          : () => setShowTagTeamDialog(true),
+      },
+    ],
+    [handleCriticalSuccess, state.currentStress, state.tagTeamUsedThisSession]
+  );
+
+  const { sortedItems: sortedChips, getReorderProps } =
+    useCombatPanelSortedItems(actionChips, chip => chip.key);
+
   const handleTagTeamAttempt = useCallback(() => {
     const result = tryTagTeam(state.currentHope, state.tagTeamUsedThisSession);
     if (result.success) {
@@ -69,30 +99,21 @@ function CombatGameActions({
 
   return (
     <>
-      <CombatTrack>
-        <CombatChip
-          itemKey="critical-success"
-          label="Critical success"
-          detail="clear 1 stress"
-          tone="action"
-          active={state.currentStress > 0}
-          onClick={state.currentStress > 0 ? handleCriticalSuccess : undefined}
-        />
-        <CombatChip
-          itemKey="tag-team"
-          label="Tag team"
-          detail={
-            state.tagTeamUsedThisSession ? 'used' : `${TAG_TEAM_HOPE_COST} hope`
-          }
-          tone="action"
-          active={!state.tagTeamUsedThisSession}
-          onClick={
-            state.tagTeamUsedThisSession
-              ? undefined
-              : () => setShowTagTeamDialog(true)
-          }
-        />
-      </CombatTrack>
+      <CombatFlowList variant="grid" itemCount={sortedChips.length}>
+        {sortedChips.map((chip, index) => (
+          <CombatFlowRow
+            key={chip.key}
+            itemKey={chip.key}
+            name={chip.label}
+            meta={chip.detail}
+            description={chip.description}
+            tone="action"
+            active={chip.active}
+            onClick={chip.onClick}
+            {...getReorderProps(chip.key, index)}
+          />
+        ))}
+      </CombatFlowList>
 
       <Dialog open={showTagTeamDialog} onOpenChange={setShowTagTeamDialog}>
         <DialogContent className="max-w-sm">

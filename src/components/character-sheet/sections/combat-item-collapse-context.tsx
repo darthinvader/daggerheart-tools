@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import type { CombatPanelId } from '@/lib/character-sheet/combat-grid-layout';
+import type { CombatPanelListLayout } from '@/lib/character-sheet/combat-grid-prefs';
 
 export type CombatItemShelvedEntry = { label: string };
 export type CombatItemShelvedMap = Record<string, CombatItemShelvedEntry>;
@@ -19,6 +20,7 @@ const ShelveContext = createContext<{
 } | null>(null);
 
 const PanelContext = createContext<CombatPanelId | null>(null);
+const PanelListLayoutContext = createContext<CombatPanelListLayout>('auto');
 
 export function combatItemShelveKey(
   panelId: CombatPanelId,
@@ -79,14 +81,24 @@ export const CombatItemCollapseProvider = CombatItemShelveProvider;
 
 export function CombatPanelScope({
   panelId,
+  listLayout = 'auto',
   children,
 }: {
   panelId: CombatPanelId;
+  listLayout?: CombatPanelListLayout;
   children: ReactNode;
 }) {
   return (
-    <PanelContext.Provider value={panelId}>{children}</PanelContext.Provider>
+    <PanelContext.Provider value={panelId}>
+      <PanelListLayoutContext.Provider value={listLayout}>
+        {children}
+      </PanelListLayoutContext.Provider>
+    </PanelContext.Provider>
   );
+}
+
+export function useCombatPanelListLayout(): CombatPanelListLayout {
+  return useContext(PanelListLayoutContext);
 }
 
 export function useCombatItemShelve(
@@ -124,7 +136,27 @@ export interface CombatPanelShelvedItem {
   restore: () => void;
 }
 
+export function useCombatPanelShelveState() {
+  const panelId = useContext(PanelContext);
+  const ctx = useContext(ShelveContext);
+
+  const isItemShelved = useCallback(
+    (itemKey: string) => {
+      if (!panelId || !ctx) return false;
+      return ctx.isShelved(combatItemShelveKey(panelId, itemKey));
+    },
+    [ctx, panelId]
+  );
+
+  return { panelId, isItemShelved };
+}
+
 /** Closed items for the current combat panel — drives the in-panel restore strip. */
+export function useCombatPanelItemShelved(itemKey: string): boolean {
+  const { isItemShelved } = useCombatPanelShelveState();
+  return isItemShelved(itemKey);
+}
+
 export function useCombatPanelShelvedItems(): CombatPanelShelvedItem[] {
   const panelId = useContext(PanelContext);
   const ctx = useContext(ShelveContext);

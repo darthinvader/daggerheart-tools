@@ -9,6 +9,7 @@ import { Backpack, Scroll } from '@/lib/icons';
 import type { CardUsageMap } from '@/lib/schemas/card-state';
 
 import { CombatPanelScope } from './combat-item-collapse-context';
+import { useCombatPanelSortedItems } from './combat-item-order-context';
 import {
   CombatEmpty,
   CombatFlowList,
@@ -73,14 +74,17 @@ function firstFeatureLine(
 /** Active domain cards — readable rows with domain, level, uses, description. */
 export function CombatLoadoutPanel({
   state,
-  handlers,
+  handlers: _handlers,
   playLoadout,
 }: Pick<CombatGearPanelsProps, 'state' | 'handlers' | 'playLoadout'>) {
   const cards = (state.loadout.activeCards ?? []).filter(
     card => card.isActivated !== false
   );
 
-  if (cards.length === 0) {
+  const { sortedItems: sortedCards, getReorderProps } =
+    useCombatPanelSortedItems(cards, card => card.name);
+
+  if (sortedCards.length === 0) {
     return (
       <CombatPanel className="combat-loadout-panel">
         <CombatEmpty
@@ -94,8 +98,8 @@ export function CombatLoadoutPanel({
 
   return (
     <CombatPanel className="combat-loadout-panel">
-      <CombatFlowList variant="grid" itemCount={cards.length}>
-        {cards.map(card => {
+      <CombatFlowList variant="grid" itemCount={sortedCards.length}>
+        {sortedCards.map((card, index) => {
           const usage = state.cardUsage?.[card.name];
           const uses = formatUses(card.name, state.cardUsage);
           const meta = [
@@ -113,7 +117,6 @@ export function CombatLoadoutPanel({
             <CombatFlowRow
               key={card.name}
               itemKey={card.name}
-              badge={card.domain.slice(0, 3).toUpperCase()}
               name={card.name}
               meta={meta}
               description={card.description}
@@ -131,6 +134,7 @@ export function CombatLoadoutPanel({
                     }
                   : undefined
               }
+              {...getReorderProps(card.name, index)}
             />
           );
         })}
@@ -192,7 +196,10 @@ export function CombatItemsPanel({
     entry => entry.quantity > 0 && entry.isActivated !== false
   );
 
-  if (entries.length === 0) {
+  const { sortedItems: sortedEntries, getReorderProps } =
+    useCombatPanelSortedItems(entries, entry => entry.id);
+
+  if (sortedEntries.length === 0) {
     return (
       <CombatPanel className="combat-items-panel">
         <CombatEmpty
@@ -206,16 +213,18 @@ export function CombatItemsPanel({
 
   return (
     <CombatPanel className="combat-items-panel">
-      <CombatFlowList variant="grid" itemCount={entries.length}>
-        {entries.map(entry => (
+      <CombatFlowList variant="grid" itemCount={sortedEntries.length}>
+        {sortedEntries.map((entry, index) => (
           <CombatFlowRow
             key={entry.id}
             itemKey={entry.id}
-            badge={inventoryLocationLabel(entry)}
             name={entry.item?.name ?? 'Item'}
-            meta={formatInventoryMeta(entry)}
+            meta={[inventoryLocationLabel(entry), formatInventoryMeta(entry)]
+              .filter(Boolean)
+              .join(' · ')}
             description={firstFeatureLine(entry.item?.features)}
             tone={isInventoryEntryEquipped(entry) ? 'slot' : 'neutral'}
+            {...getReorderProps(entry.id, index)}
           />
         ))}
       </CombatFlowList>
@@ -309,7 +318,8 @@ export function CombatEquipmentPanel({
     });
   }
 
-  const activeSlots = slots;
+  const { sortedItems: activeSlots, getReorderProps } =
+    useCombatPanelSortedItems(slots, slot => slot.id);
 
   if (activeSlots.length === 0) {
     return (
@@ -325,15 +335,15 @@ export function CombatEquipmentPanel({
   return (
     <CombatPanel className="combat-equipment-panel">
       <CombatFlowList variant="grid" itemCount={activeSlots.length}>
-        {activeSlots.map(slot => (
+        {activeSlots.map((slot, index) => (
           <CombatFlowRow
             key={slot.id}
             itemKey={slot.id}
-            badge={slot.label}
             name={slot.name}
-            meta={slot.meta}
+            meta={[slot.label, slot.meta].filter(Boolean).join(' · ')}
             description={slot.description}
             tone="slot"
+            {...getReorderProps(slot.id, index)}
           />
         ))}
       </CombatFlowList>
@@ -346,8 +356,8 @@ export function CombatGearBlock({
   state,
   handlers,
   playLoadout,
-  tier,
-  classDomains,
+  tier: _tier,
+  classDomains: _classDomains,
 }: CombatGearPanelsProps) {
   return (
     <>

@@ -9,6 +9,7 @@ import type {
   CommunitySelection,
 } from '@/lib/schemas/identity';
 
+import { useCombatPanelSortedItems } from './combat-item-order-context';
 import {
   CombatEmpty,
   CombatFlowList,
@@ -62,21 +63,26 @@ function FeatureList({
   className?: string;
   variant?: 'list' | 'single' | 'grid';
 }) {
-  const activeItems = items.filter(item => item.active && !item.locked);
-  if (activeItems.length === 0) return null;
+  const { sortedItems, getReorderProps } = useCombatPanelSortedItems(
+    items,
+    item => item.key,
+    { filter: item => item.active && !item.locked }
+  );
+
+  if (sortedItems.length === 0) return null;
 
   return (
     <CombatPanel className={className}>
-      <CombatFlowList variant={variant} itemCount={activeItems.length}>
-        {activeItems.map(item => (
+      <CombatFlowList variant={variant} itemCount={sortedItems.length}>
+        {sortedItems.map((item, index) => (
           <CombatFlowRow
             key={item.key}
             itemKey={item.key}
-            badge={item.badge}
             name={item.name}
-            meta={item.meta}
+            meta={[item.badge, item.meta].filter(Boolean).join(' · ')}
             description={item.description}
             tone="feature"
+            {...getReorderProps(item.key, index)}
           />
         ))}
       </CombatFlowList>

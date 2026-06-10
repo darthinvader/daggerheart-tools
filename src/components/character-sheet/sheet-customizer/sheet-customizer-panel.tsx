@@ -44,7 +44,6 @@ import {
   normalizeCombatGridLayout,
 } from '@/lib/character-sheet/combat-grid-layout';
 import {
-  COMBAT_FONT_SIZE_PRESETS,
   COMBAT_GRID_DENSITY_CONFIG,
   COMBAT_GRID_GAP_DEFAULT,
   COMBAT_GRID_GAP_MAX,
@@ -56,6 +55,7 @@ import {
   COMBAT_PANEL_FONT_SIZE_DEFAULT,
   COMBAT_PANEL_FONT_SIZE_MAX,
   COMBAT_PANEL_FONT_SIZE_MIN,
+  COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
   type CombatGridChromeDefaults,
   type CombatGridPanelRadius,
   resolveCombatGridInsetLeftPx,
@@ -78,6 +78,7 @@ import {
 import { cn } from '@/lib/utils';
 
 import { EditAllHubLink } from '../edit-all-hub';
+import { CombatFontSizeControl } from '../sections/combat-font-size-control';
 import { CombatGridChromeDefaultsCustomizer } from '../sections/combat-panel-chrome';
 import { SHEET_PRESETS } from './sheet-customizer-presets';
 
@@ -310,6 +311,15 @@ export function SheetCustomizerPanel({
     );
     if (prefs.combatGridFontSizePx === next) return;
     applyPrefs({ ...prefs, combatGridFontSizePx: next });
+  };
+
+  const setCombatHeaderFontSizePx = (headerFontSizePx: number) => {
+    const next = Math.min(
+      COMBAT_PANEL_FONT_SIZE_MAX,
+      Math.max(COMBAT_PANEL_FONT_SIZE_MIN, Math.round(headerFontSizePx))
+    );
+    if (prefs.combatGridHeaderFontSizePx === next) return;
+    applyPrefs({ ...prefs, combatGridHeaderFontSizePx: next });
   };
 
   const insetTopPx = resolveCombatGridInsetTopPx(prefs);
@@ -658,55 +668,37 @@ export function SheetCustomizerPanel({
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <SmartTooltip content="Base font size for all combat subsections. Override per panel from the palette icon on each header. Scales up slightly in wide or tall panels.">
-                  <p className="text-sm font-medium">Subsection font</p>
+              <div className="space-y-3">
+                <SmartTooltip content="Header and body text sizes for all combat subsections. Override either per panel from the palette icon on each header.">
+                  <p className="text-sm font-medium">Subsection typography</p>
                 </SmartTooltip>
                 <p className="text-muted-foreground text-xs">
-                  Shared body text size (8–18px). Per-panel overrides in each
-                  subsection&apos;s palette menu.
+                  Fixed px sizes (8–18). Header defaults smaller than body.
+                  Per-panel overrides in each subsection&apos;s palette menu.
                 </p>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-medium">Size</span>
-                  <span className="text-muted-foreground text-xs tabular-nums">
-                    {prefs.combatGridFontSizePx ??
-                      COMBAT_PANEL_FONT_SIZE_DEFAULT}
-                    px
-                  </span>
-                </div>
-                <Slider
-                  min={COMBAT_PANEL_FONT_SIZE_MIN}
-                  max={COMBAT_PANEL_FONT_SIZE_MAX}
-                  step={1}
-                  value={[
-                    prefs.combatGridFontSizePx ??
-                      COMBAT_PANEL_FONT_SIZE_DEFAULT,
-                  ]}
-                  disabled={readOnly}
-                  onValueChange={([value]) =>
-                    setCombatFontSizePx(value ?? COMBAT_PANEL_FONT_SIZE_DEFAULT)
+                <CombatFontSizeControl
+                  variant="sheet"
+                  label="Header text"
+                  hint="Panel title, layer badge, and header bar controls."
+                  value={
+                    prefs.combatGridHeaderFontSizePx ??
+                    COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT
                   }
-                  aria-label="Combat subsection font size"
+                  onChange={setCombatHeaderFontSizePx}
+                  disabled={readOnly}
+                  ariaLabel="Combat subsection header font size"
                 />
-                <div className="flex flex-wrap gap-2">
-                  {COMBAT_FONT_SIZE_PRESETS.map(preset => (
-                    <Button
-                      key={preset.label}
-                      type="button"
-                      size="sm"
-                      variant={
-                        (prefs.combatGridFontSizePx ??
-                          COMBAT_PANEL_FONT_SIZE_DEFAULT) === preset.px
-                          ? 'default'
-                          : 'outline'
-                      }
-                      disabled={readOnly}
-                      onClick={() => setCombatFontSizePx(preset.px)}
-                    >
-                      {preset.label}
-                    </Button>
-                  ))}
-                </div>
+                <CombatFontSizeControl
+                  variant="sheet"
+                  label="Body text"
+                  hint="Cards, tiles, and list content inside panels."
+                  value={
+                    prefs.combatGridFontSizePx ?? COMBAT_PANEL_FONT_SIZE_DEFAULT
+                  }
+                  onChange={setCombatFontSizePx}
+                  disabled={readOnly}
+                  ariaLabel="Combat subsection body font size"
+                />
               </div>
 
               <div className="space-y-2">

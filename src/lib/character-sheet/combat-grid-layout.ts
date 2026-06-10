@@ -74,9 +74,9 @@ export const COMBAT_PANEL_LABELS: Record<CombatPanelId, string> = {
 /** Tooltip copy for combat grid panel headers and customizer rows. */
 export const COMBAT_PANEL_HINTS: Record<CombatPanelId, string> = {
   vitals: 'HP, stress, hope, and armor at a glance',
-  scores: 'Evasion, proficiency, and core combat numbers',
+  scores: 'Trait modifiers — tap to roll, mark when used',
   experiences: 'Experiences with modifiers for rolls',
-  'battle-scores': 'Active traits and fight-ready scores',
+  'battle-scores': 'Evasion, proficiency, and damage thresholds',
   'class-features': 'Class, subclass, and Hope abilities',
   'ancestry-features': 'Primary and secondary ancestry features',
   'community-features': 'Community feature for your chosen people',
@@ -106,6 +106,10 @@ export function combatPanelSupportsItemColors(panelId: CombatPanelId): boolean {
   );
 }
 
+export function combatPanelSupportsListLayout(panelId: CombatPanelId): boolean {
+  return combatPanelSupportsItemColors(panelId);
+}
+
 /** Smallest resize unit: 1 cell on the 100-column grid. */
 const MIN_PANEL_SIZE = { minW: 1, minH: 1 } as const;
 
@@ -121,7 +125,7 @@ const TOP_ROW_H = {
   vitals: Math.round(DEFAULT_TILE_H / 3),
   scores: Math.round(DEFAULT_TILE_H / 3),
   'battle-scores': Math.round(DEFAULT_TILE_H / 2.5),
-  experiences: Math.round(DEFAULT_TILE_H / 4),
+  experiences: Math.round(DEFAULT_TILE_H / 3),
 } as const;
 
 const TOP_ROW_Y_END = Math.max(...Object.values(TOP_ROW_H));
@@ -143,7 +147,7 @@ const EQUIPMENT_H = Math.round(LEGACY_EQUIPMENT_TILE_H / 3);
 const LEGACY_ACTIONS_TILE_W = 50;
 const LEGACY_ACTIONS_TILE_H = 25;
 const ACTIONS_W = Math.round(LEGACY_ACTIONS_TILE_W / 3);
-const ACTIONS_H = Math.round(LEGACY_ACTIONS_TILE_H / 5);
+const ACTIONS_H = Math.round(LEGACY_ACTIONS_TILE_H / 3);
 
 const FEATURE_ROW_Y = TOP_ROW_Y_END;
 const GEAR_ROW_Y = FEATURE_ROW_Y + FEATURE_ROW_H;
