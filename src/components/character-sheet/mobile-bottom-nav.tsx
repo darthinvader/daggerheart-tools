@@ -6,6 +6,7 @@ import {
   type CharacterSectionId,
   getMobilePrimarySections,
   sectionIconNode,
+  type SectionVisibilityOptions,
 } from '@/lib/character-sheet/sections';
 import { cn } from '@/lib/utils';
 
@@ -14,14 +15,16 @@ import { MobileSectionsDrawer } from './mobile-sections-drawer';
 interface MobileBottomNavProps {
   activeSection: CharacterSectionId;
   onSectionChange: (value: CharacterSectionId) => void;
+  visibility?: SectionVisibilityOptions;
 }
 
 export function MobileBottomNav({
   activeSection,
   onSectionChange,
+  visibility,
 }: MobileBottomNavProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const primarySections = getMobilePrimarySections();
+  const primarySections = getMobilePrimarySections(visibility);
   const isMoreActive = !primarySections.some(s => s.id === activeSection);
 
   return (
@@ -80,6 +83,7 @@ export function MobileBottomNav({
         onOpenChange={setDrawerOpen}
         activeSection={activeSection}
         onSectionChange={onSectionChange}
+        visibility={visibility}
       />
     </>
   );

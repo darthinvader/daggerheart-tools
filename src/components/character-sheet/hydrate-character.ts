@@ -463,7 +463,11 @@ export function hydrateSessionStateHook(
       (getHasCompanionFeatureFromClassDraft(serverData.classDraft) ||
         Boolean(serverData.companion))
   );
-  SessionStateHook.setBeastformEnabled(serverData.beastformEnabled ?? false);
+  const isNativeDruid =
+    (serverData.classDraft?.className ?? '').toLowerCase() === 'druid';
+  SessionStateHook.setBeastformEnabled(
+    serverData.beastformEnabled ?? isNativeDruid
+  );
   SessionStateHook.setScars(serverData.scars || []);
   SessionStateHook.setExtraHopeSlots(serverData.extraHopeSlots ?? 0);
   SessionStateHook.setCompanionHopeFilled(
@@ -488,6 +492,8 @@ export function hydrateSessionStateHook(
   SessionStateHook.setSessions(serverData.sessions || []);
   SessionStateHook.setCurrentSessionId(serverData.currentSessionId ?? null);
   SessionStateHook.setNotes(serverData.notes || []);
+  SessionStateHook.setCampaignNotes(serverData.campaignNotes ?? '');
+  SessionStateHook.setTableActions(serverData.tableActions ?? []);
   SessionStateHook.setDowntimeActivities(serverData.downtimeActivities || []);
   SessionStateHook.setQuickView(
     normalizeQuickViewPreferences(serverData.quickView)

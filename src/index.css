@@ -136,10 +136,7 @@ body {
   overflow-x: hidden;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
+/* Page titles use Tailwind utilities — no global h1 scale (was 3.2em, broke sheet header + hubs) */
 
 /* Remove global button styling to let shadcn/ui variants control appearance */
 
@@ -3695,11 +3692,78 @@ main > div:first-child {
   border: 1px solid color-mix(in oklab, var(--primary), transparent 70%);
 }
 .sheet-customizer-header {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(
     135deg,
     color-mix(in oklab, var(--primary), transparent 92%) 0%,
     transparent 60%
   );
+}
+
+.sheet-customizer-vines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sheet-customizer-header > *:not(.sheet-customizer-vines) {
+  position: relative;
+  z-index: 1;
+}
+
+.sheet-customizer-vines-svg {
+  position: absolute;
+  right: -0.5rem;
+  bottom: 0;
+  width: min(52%, 14rem);
+  height: 115%;
+  transform-origin: 100% 100%;
+  animation: sheet-customizer-vine-grow 2.8s cubic-bezier(0.22, 1, 0.36, 1)
+    forwards;
+  opacity: 0;
+}
+
+.sheet-customizer-vines-leaf {
+  transform-origin: center;
+  animation: sheet-customizer-leaf-unfurl 1.6s ease-out forwards;
+  opacity: 0;
+}
+
+.sheet-customizer-vines-leaf-1 {
+  animation-delay: 0.9s;
+}
+.sheet-customizer-vines-leaf-2 {
+  animation-delay: 1.2s;
+}
+.sheet-customizer-vines-leaf-3 {
+  animation-delay: 1.45s;
+}
+.sheet-customizer-vines-leaf-4 {
+  animation-delay: 1.65s;
+}
+
+@keyframes sheet-customizer-vine-grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 0.42;
+  }
+}
+
+@keyframes sheet-customizer-leaf-unfurl {
+  from {
+    transform: scale(0) rotate(-28deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.85;
+  }
 }
 .sheet-preset-card {
   padding: 1rem;
@@ -4608,4 +4672,2801 @@ main > div:first-child {
 
 .sheet-flow-zone-hint-row {
   margin-top: 0.25rem;
+}
+
+/* Shelved combat panels — rendered in sheet header (outside .character-sheet-content) */
+.combat-shelved-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.25rem;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--muted), transparent 55%);
+  font-size: 0.625rem;
+  line-height: 1.2;
+}
+
+.combat-shelved-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 40%);
+}
+
+.combat-shelved-strip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.combat-shelved-chip {
+  border-left: 2px solid var(--combat-panel-accent, transparent);
+}
+
+.combat-shelved-chip-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(
+    --combat-panel-accent,
+    color-mix(in oklab, var(--foreground), transparent 70%)
+  );
+}
+
+/* Closed items — inline in combat panel title bar */
+.combat-panel-header-closed {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.combat-panel-header-closed-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 0.25rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+  background: color-mix(in oklab, var(--muted), transparent 50%);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 30%);
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.combat-panel-header-closed-toggle:hover {
+  color: var(--primary);
+  border-color: color-mix(in oklab, var(--primary), transparent 60%);
+}
+
+.combat-panel-header-closed-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0.875rem;
+  height: 0.875rem;
+  padding: 0 0.125rem;
+  border-radius: 999px;
+  font-size: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in oklab, var(--primary), transparent 88%);
+  color: color-mix(in oklab, var(--primary), transparent 5%);
+}
+
+.combat-panel-header-closed-chevron {
+  transition: transform 120ms ease;
+}
+
+.combat-panel-header-closed-chevron-open {
+  transform: rotate(180deg);
+}
+
+.combat-panel-header-closed-open {
+  flex: 1 1 100%;
+  order: 10;
+  padding: 0.125rem 0 0;
+}
+
+.combat-panel-header-closed-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  width: 100%;
+}
+
+.combat-panel-header-closed-chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Per-section desktop layouts — unique IA per sidebar section
+   ============================================================ */
+.character-sheet-content {
+  --sheet-chrome-offset: 9rem;
+}
+
+.character-sheet-content .sheet-section {
+  width: 100%;
+}
+
+.character-sheet-content .sheet-section-scroll {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 1024px) {
+  .character-sheet-content > div {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .character-sheet-content .sheet-flow-frame {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .character-sheet-content .sheet-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .character-sheet-content .sheet-section-scroll {
+    overflow-y: auto;
+  }
+
+  /* —— Sheet header (desktop slim + identity) —— */
+  .sheet-character-header .sheet-header-identity-row {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.375rem;
+  }
+
+  .sheet-header-identity-tag {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: baseline;
+    gap: 0.25rem;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 0.25rem;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 45%);
+    background: color-mix(in oklab, var(--background), var(--foreground) 2%);
+    font-size: 0.5625rem;
+    line-height: 1.2;
+  }
+
+  .sheet-header-identity-tag-label {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 48%);
+  }
+
+  .sheet-header-identity-tag-value {
+    font-weight: 600;
+    color: color-mix(in oklab, var(--foreground), transparent 18%);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Shelved strip lives in sheet header — not inside .character-sheet-content */
+  .sheet-character-header .combat-shelved-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.25rem;
+    border-radius: 0.375rem;
+    background: color-mix(in oklab, var(--muted), transparent 55%);
+    font-size: 0.625rem;
+    line-height: 1.2;
+  }
+
+  .sheet-character-header .combat-shelved-strip-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 40%);
+  }
+
+  .sheet-character-header .combat-shelved-strip-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .sheet-character-header .combat-shelved-chip {
+    border-left: 2px solid var(--combat-panel-accent, transparent);
+    font-size: 0.625rem;
+    line-height: 1.2;
+  }
+
+  .sheet-character-header .combat-shelved-chip-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(
+      --combat-panel-accent,
+      color-mix(in oklab, var(--foreground), transparent 70%)
+    );
+  }
+
+  /* —— Combat: full-bleed react-grid-layout dashboard (desktop) —— */
+  .character-sheet-content .sheet-section-enter-combat {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .character-sheet-content .sheet-section-combat-grid {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    width: 100%;
+  }
+
+  .character-sheet-content .combat-grid-host {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--background);
+    isolation: isolate;
+    scrollbar-width: thin;
+  }
+
+  .character-sheet-content .combat-grid-rgl .react-grid-item {
+    transition: none;
+    overflow: hidden;
+  }
+
+  .character-sheet-content
+    .combat-grid-rgl
+    .react-grid-item.react-draggable-dragging,
+  .character-sheet-content .combat-grid-rgl .react-grid-item.resizing {
+    z-index: 120 !important;
+  }
+
+  .character-sheet-content
+    .combat-grid-rgl
+    .react-grid-item.react-draggable-dragging
+    .combat-grid-panel {
+    box-shadow: 0 8px 24px
+      color-mix(in oklab, var(--foreground), transparent 88%);
+  }
+
+  .character-sheet-content
+    .combat-grid-rgl
+    .react-grid-item.react-grid-placeholder {
+    background: color-mix(in oklab, var(--primary), transparent 82%) !important;
+    opacity: 1 !important;
+    border-radius: 0;
+  }
+
+  .character-sheet-content .combat-grid-rgl .react-resizable-handle::after {
+    border-color: color-mix(in oklab, var(--primary), transparent 35%);
+  }
+
+  .character-sheet-content .combat-grid-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--combat-panel-radius, 0.5rem);
+    background: color-mix(in oklab, var(--background), var(--foreground) 1.5%);
+    box-shadow:
+      inset 0 0 0 1px
+        var(
+          --combat-panel-border,
+          color-mix(in oklab, var(--foreground), transparent 92%)
+        ),
+      0 1px 2px color-mix(in oklab, var(--foreground), transparent 96%);
+    backdrop-filter: blur(10px);
+  }
+
+  .character-sheet-content .combat-grid-panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.3125rem;
+    flex-shrink: 0;
+    min-height: 1.375rem;
+    padding: 0.125rem 0.4375rem 0.125rem 0.375rem;
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--foreground), transparent 92%);
+    border-left: 3px solid var(--combat-panel-accent, transparent);
+    background: var(--combat-panel-title-bg, transparent);
+    user-select: none;
+  }
+
+  .character-sheet-content .combat-grid-panel-drag-zone {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    flex: 1;
+    min-width: 0;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .character-sheet-content
+    .combat-grid-rgl
+    .react-grid-item.react-draggable-dragging
+    .combat-grid-panel-drag-zone {
+    cursor: grabbing;
+  }
+
+  .character-sheet-content
+    .combat-grid-rgl
+    .react-grid-item.react-draggable-dragging
+    .combat-grid-panel-header {
+    background: color-mix(in oklab, var(--primary), transparent 96%);
+  }
+
+  .character-sheet-content .combat-grid-panel-grip {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+    color: color-mix(in oklab, var(--foreground), transparent 62%);
+  }
+
+  .character-sheet-content .combat-grid-panel-label {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 28%);
+    line-height: 1.2;
+  }
+
+  .character-sheet-content .combat-grid-panel-layer {
+    flex-shrink: 0;
+    padding: 0.0625rem 0.3125rem;
+    border-radius: 0.25rem;
+    font-size: 0.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+    color: color-mix(in oklab, var(--foreground), transparent 35%);
+    background: color-mix(in oklab, var(--foreground), transparent 94%);
+    border: 1px solid color-mix(in oklab, var(--foreground), transparent 90%);
+    cursor: default;
+    user-select: none;
+  }
+
+  .character-sheet-content .combat-grid-panel-layer[data-custom-layer] {
+    color: color-mix(in oklab, var(--primary), transparent 10%);
+    background: color-mix(in oklab, var(--primary), transparent 92%);
+    border-color: color-mix(in oklab, var(--primary), transparent 75%);
+  }
+
+  .character-sheet-content .combat-grid-panel-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.0625rem;
+    margin-left: auto;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .character-sheet-content .combat-grid-panel-settings,
+  .character-sheet-content .combat-grid-panel-shelf {
+    opacity: 0.55;
+  }
+
+  .character-sheet-content .combat-grid-panel-settings:hover,
+  .character-sheet-content .combat-grid-panel-shelf:hover {
+    opacity: 1;
+  }
+
+  .character-sheet-content .combat-grid-panel-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    padding: var(--combat-panel-padding, 0.25rem);
+    background: var(--combat-panel-content-bg, transparent);
+  }
+
+  .character-sheet-content .combat-grid-scroll-panels .combat-cell-shell {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .character-sheet-content .combat-grid-scroll-panels .combat-panel {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .character-sheet-content .combat-grid-scroll-panels .combat-flow-list {
+    overflow: visible;
+    flex: 0 1 auto;
+  }
+
+  .character-sheet-content .combat-grid-clip-panels .combat-cell-shell,
+  .character-sheet-content .combat-grid-clip-panels .combat-panel,
+  .character-sheet-content .combat-grid-clip-panels .combat-flow-list {
+    overflow: hidden;
+  }
+
+  .character-sheet-content .combat-grid-hide-labels .combat-grid-panel-label {
+    display: none;
+  }
+
+  .character-sheet-content .combat-grid-locked .react-resizable-handle {
+    display: none;
+  }
+
+  .character-sheet-content .combat-grid-locked .combat-grid-panel-drag-zone {
+    cursor: default;
+  }
+
+  .character-sheet-content .combat-grid-locked .combat-grid-panel-grip {
+    opacity: 0.35;
+  }
+
+  .character-sheet-content .combat-cell-shell {
+    --combat-cell-gap: 0.4375rem;
+    --combat-cell-pad: 0.1875rem;
+    --combat-cell-row-gap: 0.3125rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    height: 100%;
+    container-type: size;
+    container-name: combat-cell;
+  }
+
+  .character-sheet-content .combat-cell-xs {
+    --combat-cell-gap: 0.25rem;
+    --combat-cell-pad: 0.125rem;
+    --combat-cell-row-gap: 0.1875rem;
+  }
+
+  .character-sheet-content .combat-cell-sm {
+    --combat-cell-gap: 0.3125rem;
+    --combat-cell-pad: 0.15rem;
+    --combat-cell-row-gap: 0.25rem;
+  }
+
+  .character-sheet-content .combat-cell-md {
+    --combat-cell-gap: 0.4375rem;
+    --combat-cell-row-gap: 0.3125rem;
+  }
+
+  .character-sheet-content .combat-cell-lg {
+    --combat-cell-gap: 0.5rem;
+    --combat-cell-row-gap: 0.375rem;
+  }
+
+  .character-sheet-content .combat-cell-xl {
+    --combat-cell-gap: 0.5625rem;
+    --combat-cell-pad: 0.25rem;
+    --combat-cell-row-gap: 0.4375rem;
+  }
+
+  /* Grid-unit hints — tighten 1×1 / 1×N slivers, open up wide tiles */
+  .character-sheet-content .combat-cell-shell[data-grid-w='1'],
+  .character-sheet-content .combat-cell-shell[data-grid-w='2'] {
+    --combat-cell-gap: 0.1875rem;
+    --combat-cell-row-gap: 0.1875rem;
+  }
+
+  .character-sheet-content .combat-cell-shell[data-grid-h='1'] {
+    --combat-cell-row-gap: 0.25rem;
+  }
+
+  .character-sheet-content .combat-cell-shell[data-grid-area='1'] {
+    --combat-cell-gap: 0.125rem;
+    --combat-cell-pad: 0.0625rem;
+  }
+
+  .character-sheet-content .combat-cell-shell[data-grid-area='2'],
+  .character-sheet-content .combat-cell-shell[data-grid-area='3'] {
+    --combat-cell-gap: 0.25rem;
+  }
+
+  .character-sheet-content .combat-cell-shell[data-grid-w='6'],
+  .character-sheet-content .combat-cell-shell[data-grid-w='12'] {
+    --combat-cell-gap: 0.5rem;
+  }
+
+  .character-sheet-content .combat-cell-shell > * {
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .character-sheet-content .combat-cell-shell > .combat-panel {
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* —— Combat panel design system (battle-scores language) —— */
+  .character-sheet-content .combat-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--combat-cell-gap, 0.375rem);
+    height: 100%;
+    min-height: 0;
+    padding: var(--combat-cell-pad, 0.125rem);
+    font-size: var(--combat-panel-font-base, 10px);
+    line-height: 1.4;
+  }
+
+  .character-sheet-content .combat-axis {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    flex-wrap: wrap;
+    padding: 0.125rem 0.25rem;
+    opacity: 0.72;
+  }
+
+  .character-sheet-content .combat-cell-xs .combat-axis,
+  .character-sheet-content .combat-cell-sm .combat-axis {
+    display: none;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-area='48'].combat-cell-xs
+    .combat-axis,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-area='64'].combat-cell-xs
+    .combat-axis,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-area='96'].combat-cell-xs
+    .combat-axis,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-area='48'].combat-cell-sm
+    .combat-axis,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-area='64'].combat-cell-sm
+    .combat-axis,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-area='96'].combat-cell-sm
+    .combat-axis {
+    display: flex;
+  }
+
+  .character-sheet-content .combat-axis-from,
+  .character-sheet-content .combat-axis-to {
+    font-size: 0.9em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 38%);
+  }
+
+  .character-sheet-content .combat-axis-arrow {
+    font-size: 1.2em;
+    font-weight: 800;
+    color: color-mix(in oklab, var(--primary), transparent 28%);
+    line-height: 1;
+  }
+
+  .character-sheet-content .combat-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--combat-cell-gap, 0.375rem);
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-h='1']
+    .combat-tile-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-w='1']
+    .combat-tile-grid,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-w='2']
+    .combat-tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .character-sheet-content .combat-tile-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .character-sheet-content .combat-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3rem;
+    padding: 0.4375rem 0.3125rem;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in oklab, var(--foreground), transparent 93%);
+    background: color-mix(in oklab, var(--background), var(--foreground) 2%);
+    text-align: center;
+  }
+
+  .character-sheet-content .combat-tile-clickable {
+    cursor: pointer;
+  }
+
+  .character-sheet-content .combat-tile-clickable:hover {
+    border-color: color-mix(in oklab, var(--primary), transparent 55%);
+    background: color-mix(in oklab, var(--primary), transparent 94%);
+  }
+
+  .character-sheet-content .combat-tile-marked {
+    border-color: color-mix(in oklab, var(--primary), transparent 42%);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklab, var(--primary), transparent 65%);
+  }
+
+  .character-sheet-content .combat-tile-inactive {
+    opacity: 0.55;
+  }
+
+  .character-sheet-content .combat-tile-toggle {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 0.875rem;
+    height: 0.875rem;
+    padding: 0;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 35%);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--background), transparent 20%);
+  }
+
+  .character-sheet-content .combat-tile-toggle-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--foreground), transparent 72%);
+  }
+
+  .character-sheet-content
+    .combat-tile:not(.combat-tile-inactive)
+    .combat-tile-toggle-dot {
+    background: var(--primary);
+  }
+
+  .character-sheet-content .combat-tile-icon {
+    width: 0.8125rem;
+    height: 0.8125rem;
+    opacity: 0.9;
+  }
+
+  .character-sheet-content .combat-tile-value {
+    font-size: 1.6em;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .character-sheet-content .combat-tile-label {
+    font-size: 0.9em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 40%);
+  }
+
+  .character-sheet-content .combat-tile-sub {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: color-mix(in oklab, var(--foreground), transparent 50%);
+  }
+
+  .character-sheet-content .combat-tile-sub-marked {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    color: var(--primary);
+  }
+
+  /* Unified tile surface — tone classes only tweak icon weight */
+  .character-sheet-content .combat-tile-evasion .combat-tile-icon,
+  .character-sheet-content .combat-tile-proficiency .combat-tile-icon,
+  .character-sheet-content .combat-tile-trait .combat-tile-icon,
+  .character-sheet-content .combat-tile-slot .combat-tile-icon {
+    color: color-mix(in oklab, var(--foreground), transparent 40%);
+  }
+
+  .character-sheet-content .combat-vitals-grid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, clamp(4.75rem, 38cqw, 8.5rem)), 1fr)
+    );
+    gap: clamp(
+      0.25rem,
+      calc(var(--combat-cell-gap, 0.375rem) + 0.5cqw),
+      0.625rem
+    );
+    min-width: 0;
+    container-type: inline-size;
+    container-name: combat-vitals;
+  }
+
+  .character-sheet-content .combat-vital-row {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.1875rem, 1.5cqi, 0.375rem);
+    min-width: 0;
+    min-height: 0;
+    container-type: inline-size;
+  }
+
+  .character-sheet-content .combat-vital-row-label {
+    font-size: clamp(0.6875rem, 0.5rem + 2.25cqw, 0.9375rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 32%);
+    line-height: 1.1;
+  }
+
+  .character-sheet-content .combat-vital-row-body {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(0.25rem, 3cqi, 0.5rem);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .character-sheet-content .combat-vital-row-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.0625rem, 1.5cqi, 0.1875rem);
+    flex-shrink: 0;
+    width: clamp(2rem, 28cqi, 3.5rem);
+  }
+
+  .character-sheet-content .combat-vital-row-icon {
+    width: clamp(0.875rem, 0.65rem + 3cqw, 1.375rem);
+    height: clamp(0.875rem, 0.65rem + 3cqw, 1.375rem);
+    flex-shrink: 0;
+  }
+
+  .character-sheet-content .combat-vital-row-reading {
+    font-size: clamp(0.6875rem, 0.5rem + 2.5cqi, 1rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .character-sheet-content .combat-vital-row-max {
+    font-size: 0.85em;
+    font-weight: 600;
+    color: color-mix(in oklab, var(--foreground), transparent 48%);
+  }
+
+  .character-sheet-content .combat-vital-row-stepper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: clamp(0.0625rem, 1.5cqi, 0.1875rem);
+  }
+
+  .character-sheet-content .combat-vital-row-stepper-readonly {
+    justify-content: center;
+  }
+
+  .character-sheet-content .combat-vital-row-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    flex: 1;
+    width: clamp(4px, 2.75cqi, 7px);
+    min-height: clamp(1.25rem, 0.75rem + 8cqh, 3rem);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--foreground), transparent 90%);
+    overflow: hidden;
+  }
+
+  .character-sheet-content .combat-vital-row-fill {
+    width: 100%;
+    border-radius: inherit;
+    transition: height 200ms ease;
+  }
+
+  .character-sheet-content .combat-vital-row-fill-hp-high {
+    background: oklch(0.723 0.219 149.579);
+  }
+
+  .character-sheet-content .combat-vital-row-fill-hp-mid {
+    background: oklch(0.795 0.184 86.047);
+  }
+
+  .character-sheet-content .combat-vital-row-fill-hp-low {
+    background: oklch(0.637 0.237 25.331);
+  }
+
+  .character-sheet-content .combat-vital-row-fill-armor {
+    background: var(--primary);
+  }
+
+  .character-sheet-content .combat-vital-row-fill-stress {
+    background: oklch(0.75 0.18 65);
+  }
+
+  .character-sheet-content .combat-vital-row-fill-hope {
+    background: oklch(0.627 0.265 303.9);
+  }
+
+  .character-sheet-content .combat-vital-row-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(1.125rem, 0.85rem + 2.5cqi, 1.625rem);
+    height: clamp(1.125rem, 0.85rem + 2.5cqi, 1.625rem);
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: color-mix(in oklab, var(--foreground), transparent 30%);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background 120ms ease,
+      color 120ms ease;
+  }
+
+  .character-sheet-content .combat-vital-row-step:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--foreground), transparent 92%);
+    color: var(--foreground);
+  }
+
+  .character-sheet-content .combat-vital-row-step:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .character-sheet-content .combat-vital-row-step-icon {
+    width: clamp(0.6875rem, 55%, 0.9375rem);
+    height: clamp(0.6875rem, 55%, 0.9375rem);
+  }
+
+  @container combat-vitals (max-width: 5.5rem) {
+    .character-sheet-content .combat-vital-row-label {
+      font-size: clamp(0.625rem, 11cqi, 0.75rem);
+    }
+
+    .character-sheet-content .combat-vital-row-reading {
+      font-size: clamp(0.625rem, 14cqi, 0.8125rem);
+    }
+  }
+
+  @container combat-cell (min-width: 200px) {
+    .character-sheet-content .combat-vitals-panel .combat-vital-row-label {
+      font-size: clamp(0.75rem, 0.55rem + 2.5cqw, 1rem);
+    }
+
+    .character-sheet-content .combat-vitals-panel .combat-vital-row-icon {
+      width: clamp(1rem, 0.7rem + 3.5cqw, 1.5rem);
+      height: clamp(1rem, 0.7rem + 3.5cqw, 1.5rem);
+    }
+
+    .character-sheet-content .combat-vitals-panel .combat-vital-row-reading {
+      font-size: clamp(0.75rem, 0.55rem + 2.75cqi, 1.0625rem);
+    }
+  }
+
+  @container combat-cell (max-height: 96px) {
+    .character-sheet-content .combat-vitals-panel .combat-vital-row-bar {
+      min-height: clamp(1rem, 12cqh, 1.375rem);
+    }
+  }
+
+  @container combat-cell (min-height: 160px) {
+    .character-sheet-content .combat-vitals-panel .combat-vital-row-bar {
+      min-height: clamp(2rem, 0.75rem + 14cqh, 3.25rem);
+    }
+  }
+
+  .character-sheet-content .combat-track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--combat-cell-row-gap, 0.3125rem);
+    padding: var(--combat-cell-pad, 0.25rem);
+    border-radius: 0.4375rem;
+    border: none;
+    background: transparent;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  .character-sheet-content .combat-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.0625rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.3125rem 0.4375rem;
+    border-radius: 0.375rem;
+    border: none;
+    background: var(
+      --combat-panel-item-bg,
+      color-mix(in oklab, var(--foreground), transparent 94%)
+    );
+    text-align: left;
+  }
+
+  .character-sheet-content .combat-chip-clickable {
+    cursor: pointer;
+  }
+
+  .character-sheet-content .combat-chip-clickable:hover {
+    border-color: color-mix(in oklab, var(--primary), transparent 50%);
+  }
+
+  .character-sheet-content .combat-chip-inactive {
+    opacity: 0.5;
+  }
+
+  .character-sheet-content .combat-chip-optional {
+    border-style: dashed;
+  }
+
+  .character-sheet-content .combat-chip-value {
+    font-size: 0.75rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .character-sheet-content .combat-chip-label {
+    font-size: 1em;
+    font-weight: 600;
+    line-height: 1.2;
+    max-width: 8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .character-sheet-content .combat-chip-detail {
+    font-size: 0.5rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 48%);
+  }
+
+  .character-sheet-content .combat-empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3125rem;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    min-height: 0;
+  }
+
+  .character-sheet-content .combat-panel > .combat-flow-list,
+  .character-sheet-content .combat-panel > .combat-tile-grid,
+  .character-sheet-content .combat-panel > .combat-track {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .character-sheet-content .combat-empty-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: color-mix(in oklab, var(--muted-foreground), transparent 20%);
+  }
+
+  .character-sheet-content .combat-empty-title {
+    font-size: 1.2em;
+    font-weight: 700;
+    color: color-mix(in oklab, var(--foreground), transparent 22%);
+  }
+
+  .character-sheet-content .combat-empty-hint {
+    max-width: 12rem;
+    font-size: 1em;
+    line-height: 1.35;
+    color: color-mix(in oklab, var(--muted-foreground), transparent 5%);
+  }
+
+  /* Flow rows — density + content variant driven */
+  .character-sheet-content .combat-flow-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--combat-cell-row-gap, 0.3125rem);
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  .character-sheet-content
+    .combat-flow-list[data-flow-variant='list']
+    .combat-flow-row {
+    flex: 0 1 auto;
+    min-height: min-content;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-list[data-flow-variant='list'][data-item-count='1']
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-list-single
+    .combat-flow-row {
+    flex: 1 1 auto;
+    min-height: 2rem;
+  }
+
+  .character-sheet-content .combat-flow-list-single {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .character-sheet-content .combat-flow-list-single .combat-flow-row {
+    flex: 0 1 auto;
+    min-height: min-content;
+    border-bottom: none;
+    align-content: stretch;
+  }
+
+  .character-sheet-content .combat-flow-list-single .combat-flow-row-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .character-sheet-content .combat-flow-list-cards {
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+  }
+
+  .character-sheet-content .combat-flow-list-cards .combat-flow-row {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-height: min-content;
+  }
+
+  .character-sheet-content .combat-flow-list-cards .combat-flow-row-body {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: min-content;
+  }
+
+  /* Responsive feature/gear grid — each item sizes to its content (no flex squash) */
+  .character-sheet-content .combat-flow-list-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+    grid-auto-rows: min-content;
+    align-content: start;
+    align-items: start;
+    gap: var(--combat-cell-row-gap, 0.375rem);
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row {
+    container-type: normal;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    min-height: min-content;
+    max-height: none;
+    padding: 0.375rem 0.4375rem;
+    gap: 0.25rem;
+  }
+
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row-no-actions {
+    grid-template-columns: unset;
+  }
+
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row-badge {
+    align-self: flex-start;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row-body {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    gap: 0.1875rem;
+    min-height: min-content;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+  }
+
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row-name,
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row-meta,
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row-desc {
+    display: block;
+    overflow: visible;
+    text-overflow: unset;
+    white-space: normal;
+    -webkit-line-clamp: unset;
+    -webkit-box-orient: unset;
+    flex: none;
+    min-height: min-content;
+    width: 100%;
+  }
+
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-self: flex-end;
+    margin-top: 0.125rem;
+  }
+
+  @container combat-cell (min-width: 18rem) {
+    .character-sheet-content .combat-flow-list-grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    }
+  }
+
+  @container combat-cell (min-width: 28rem) {
+    .character-sheet-content .combat-flow-list-grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+    }
+  }
+
+  .character-sheet-content .combat-flow-row {
+    container-type: size;
+    container-name: combat-flow-row;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: stretch;
+    gap: var(--combat-cell-row-gap, 0.3125rem);
+    min-width: 0;
+    min-height: 0;
+    padding: 0.3125rem 0.375rem;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in oklab, var(--foreground), transparent 93%);
+    border-left: 2px solid
+      color-mix(
+        in oklab,
+        var(--combat-panel-accent, var(--primary)),
+        transparent 55%
+      );
+    background: var(
+      --combat-panel-item-bg,
+      color-mix(in oklab, var(--background), var(--foreground) 2%)
+    );
+    box-shadow: none;
+  }
+
+  .character-sheet-content .combat-flow-row-no-actions {
+    grid-template-columns: auto 1fr;
+  }
+
+  .character-sheet-content .combat-flow-row-badge {
+    align-self: start;
+    flex-shrink: 0;
+    padding: 0.125rem 0.3125rem;
+    border-radius: 0.25rem;
+    font-size: 0.85em;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 35%);
+    background: color-mix(in oklab, var(--foreground), transparent 94%);
+  }
+
+  .character-sheet-content .combat-flow-row-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .character-sheet-content .combat-flow-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.375rem;
+    min-width: 0;
+  }
+
+  .character-sheet-content .combat-flow-row-closable {
+    position: relative;
+    padding-top: 0.125rem;
+    padding-right: 1.125rem;
+  }
+
+  .character-sheet-content .combat-flow-row-close-btn {
+    position: absolute;
+    top: 0.15rem;
+    right: 0.15rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1rem;
+    min-height: 1rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.2rem;
+    background: color-mix(in oklab, var(--background), transparent 15%);
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.65;
+  }
+
+  .character-sheet-content .combat-flow-row-close-btn:hover {
+    opacity: 1;
+    color: var(--primary);
+    background: color-mix(in oklab, var(--primary), transparent 92%);
+  }
+
+  .character-sheet-content .combat-chip-closable {
+    position: relative;
+    padding-top: 0.375rem;
+    padding-right: 0.875rem;
+  }
+
+  .character-sheet-content .combat-chip-close-btn {
+    position: absolute;
+    top: 0.05rem;
+    right: 0.05rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0.875rem;
+    min-height: 0.875rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.15rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.65;
+  }
+
+  .character-sheet-content .combat-chip-close-btn:hover {
+    opacity: 1;
+    color: var(--primary);
+  }
+
+  .character-sheet-content .combat-flow-row-name {
+    font-size: 1.1em;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .character-sheet-content .combat-flow-row-meta {
+    font-size: 0.9em;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: color-mix(in oklab, var(--foreground), transparent 42%);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .character-sheet-content .combat-flow-row-desc {
+    margin: 0;
+    font-size: 1em;
+    line-height: 1.4;
+    color: color-mix(in oklab, var(--foreground), transparent 32%);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    flex: 0 1 auto;
+    min-height: min-content;
+  }
+
+  /* —— 2D responsive text: compact only in genuinely tiny cells —— */
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall])
+    .combat-flow-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall])
+    .combat-flow-row-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-row-desc,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-sm
+    .combat-flow-row-desc {
+    -webkit-line-clamp: 1;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-row-name {
+    -webkit-line-clamp: 1;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-row-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Tall grid rows — show full text (loadout-style) */
+  .character-sheet-content .combat-cell-shell[data-grid-tall] .combat-flow-list,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-list-single,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-list-cards {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-list[data-flow-variant='list'][data-item-count='1']
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-list-single
+    .combat-flow-row {
+    flex: 1 1 auto;
+    min-height: 2.5rem;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-list[data-flow-variant='list']:not([data-item-count='1'])
+    .combat-flow-row {
+    flex: 0 0 auto;
+    min-height: min-content;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-list-cards
+    .combat-flow-row {
+    flex: 0 0 auto;
+    min-height: min-content;
+    height: auto;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-row-desc {
+    display: block;
+    flex: 0 1 auto;
+    min-height: min-content;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    -webkit-box-orient: unset;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-row-name,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-row-meta {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    -webkit-box-orient: unset;
+    white-space: normal;
+  }
+
+  /* 2D font scale — grows with panel width and height (applies to all subsections) */
+  @container combat-cell (min-width: 13rem) {
+    .character-sheet-content .combat-panel {
+      font-size: calc(var(--combat-panel-font-base, 10px) * 1.04);
+    }
+  }
+
+  @container combat-cell (min-width: 18rem) {
+    .character-sheet-content .combat-panel {
+      font-size: calc(var(--combat-panel-font-base, 10px) * 1.08);
+    }
+  }
+
+  @container combat-cell (min-height: 9rem) {
+    .character-sheet-content .combat-panel {
+      font-size: calc(var(--combat-panel-font-base, 10px) * 1.06);
+    }
+  }
+
+  @container combat-cell (min-width: 16rem) and (min-height: 11rem) {
+    .character-sheet-content .combat-panel {
+      font-size: calc(var(--combat-panel-font-base, 10px) * 1.12);
+    }
+  }
+
+  @container combat-cell (min-width: 22rem) and (min-height: 14rem) {
+    .character-sheet-content .combat-panel {
+      font-size: calc(var(--combat-panel-font-base, 10px) * 1.18);
+    }
+  }
+
+  /* Per-row height (Y axis inside shared list space) */
+  @container combat-flow-row (min-height: 2.75rem) {
+    .character-sheet-content .combat-flow-row-desc {
+      display: block;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-line-clamp: unset;
+      -webkit-box-orient: unset;
+    }
+  }
+
+  @container combat-flow-row (min-height: 2rem) {
+    .character-sheet-content .combat-flow-row-name {
+      -webkit-line-clamp: unset;
+      display: block;
+      overflow: visible;
+    }
+  }
+
+  @container combat-flow-row (max-width: 8.5rem) {
+    .character-sheet-content .combat-flow-row-badge {
+      display: none;
+    }
+  }
+
+  /* Panel-level 2D (X + Y pixels from container-type: size on shell) */
+  @container combat-cell (min-height: 7rem) {
+    .character-sheet-content .combat-flow-list .combat-flow-row-desc {
+      display: block;
+      flex: 0 1 auto;
+      min-height: min-content;
+      overflow: visible;
+      -webkit-line-clamp: unset;
+      -webkit-box-orient: unset;
+    }
+
+    .character-sheet-content
+      .combat-flow-list[data-flow-variant='list'][data-item-count='1']
+      .combat-flow-row {
+      flex: 1 1 auto;
+      min-height: 2.25rem;
+    }
+
+    .character-sheet-content
+      .combat-flow-list[data-flow-variant='list']:not([data-item-count='1'])
+      .combat-flow-row {
+      flex: 0 0 auto;
+      min-height: min-content;
+    }
+
+    .character-sheet-content
+      .combat-flow-list[data-flow-variant='cards']
+      .combat-flow-row {
+      flex: 0 0 auto;
+      min-height: min-content;
+    }
+  }
+
+  @container combat-cell (max-height: 4.5rem) {
+    .character-sheet-content .combat-flow-row-desc {
+      -webkit-line-clamp: 1;
+    }
+  }
+
+  @container combat-cell (max-height: 3.25rem) {
+    .character-sheet-content .combat-flow-row-desc {
+      display: none;
+    }
+
+    .character-sheet-content .combat-flow-row-meta {
+      display: none;
+    }
+  }
+
+  .character-sheet-content .combat-flow-row-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+
+  .character-sheet-content .combat-flow-row-toggle,
+  .character-sheet-content .combat-flow-row-tap {
+    width: 0.875rem;
+    height: 0.875rem;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--foreground), transparent 88%);
+    cursor: pointer;
+  }
+
+  .character-sheet-content .combat-flow-row-toggle[aria-pressed='true'],
+  .character-sheet-content
+    .combat-flow-row:not(.combat-flow-row-inactive)
+    .combat-flow-row-toggle {
+    background: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary), transparent 70%);
+  }
+
+  .character-sheet-content .combat-flow-row-inactive .combat-flow-row-toggle {
+    background: color-mix(in oklab, var(--foreground), transparent 82%);
+    box-shadow: none;
+  }
+
+  .character-sheet-content .combat-flow-row-tap {
+    border-radius: 0.1875rem;
+    transform: rotate(0deg);
+    transition:
+      transform 120ms ease,
+      opacity 120ms ease;
+  }
+
+  .character-sheet-content .combat-flow-row-tapped .combat-flow-row-tap {
+    transform: rotate(45deg);
+    opacity: 0.55;
+    background: color-mix(in oklab, #f59e0b, transparent 55%);
+  }
+
+  .character-sheet-content .combat-flow-row-uses {
+    padding: 0.0625rem 0.3125rem;
+    border: none;
+    border-radius: 0.25rem;
+    font-size: 0.5625rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in oklab, var(--foreground), transparent 18%);
+    background: color-mix(in oklab, var(--primary), transparent 90%);
+    cursor: pointer;
+  }
+
+  .character-sheet-content .combat-flow-row-uses:disabled {
+    cursor: default;
+    opacity: 0.85;
+  }
+
+  .character-sheet-content .combat-flow-row-lock {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 0.125rem;
+    background: color-mix(in oklab, var(--foreground), transparent 78%);
+    opacity: 0.45;
+  }
+
+  .character-sheet-content .combat-flow-row-inactive {
+    opacity: 0.58;
+  }
+
+  .character-sheet-content .combat-flow-row-locked {
+    opacity: 0.72;
+  }
+
+  /* Shallow cells only — compact layout (tall cells use full-text rules above) */
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall])
+    .combat-cell-xs
+    .combat-flow-list-single
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall])
+    .combat-cell-sm
+    .combat-flow-list-single
+    .combat-flow-row {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 0.1875rem 0.125rem;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-list-single
+    .combat-flow-row-desc,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-sm
+    .combat-flow-list-single
+    .combat-flow-row-desc {
+    display: none;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-list[data-flow-variant='list']
+    .combat-flow-row {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 0.1875rem 0.125rem;
+    min-height: 1.375rem;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-row-desc {
+    display: none;
+  }
+
+  .character-sheet-content .combat-cell-lg .combat-flow-row-name,
+  .character-sheet-content .combat-cell-xl .combat-flow-row-name {
+    font-size: 0.75rem;
+  }
+
+  .character-sheet-content
+    .combat-community-features-panel
+    .combat-flow-row-badge {
+    max-width: 5.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Loadout cards: horizontal strip only when shallow */
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-list-cards,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-sm
+    .combat-flow-list-cards {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-xs
+    .combat-flow-list-cards
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall]).combat-cell-sm
+    .combat-flow-list-cards
+    .combat-flow-row {
+    flex: 0 0 auto;
+    width: min(10rem, 88%);
+  }
+
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall])[data-grid-h='1']
+    .combat-flow-list-cards,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall])[data-grid-h='2']
+    .combat-flow-list-cards {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: var(--combat-cell-gap, 0.375rem);
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-h='1']
+    .combat-flow-list-cards
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-h='2']
+    .combat-flow-list-cards
+    .combat-flow-row {
+    flex: 0 0 auto;
+    width: min(11rem, 42vw);
+    height: auto;
+    min-height: min-content;
+    align-self: flex-start;
+  }
+
+  /* Grid variant wins over legacy list/flex container queries */
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-tall]
+    .combat-flow-list-grid
+    .combat-flow-row,
+  .character-sheet-content
+    .combat-cell-shell:not([data-grid-tall])
+    .combat-flow-list-grid
+    .combat-flow-row {
+    flex: none;
+    min-height: min-content;
+    height: auto;
+  }
+
+  .character-sheet-content .combat-flow-list-grid .combat-flow-row-desc {
+    overflow: visible;
+  }
+
+  @container combat-cell (max-height: 4.5rem) {
+    .character-sheet-content .combat-flow-list-grid .combat-flow-row-desc {
+      -webkit-line-clamp: unset;
+      display: block;
+      overflow: visible;
+    }
+  }
+
+  @container combat-cell (max-height: 3.25rem) {
+    .character-sheet-content .combat-flow-list-grid .combat-flow-row-desc,
+    .character-sheet-content .combat-flow-list-grid .combat-flow-row-meta {
+      display: block;
+      overflow: visible;
+    }
+  }
+
+  /* Shelved strip under compact combat header */
+  .character-sheet-content .combat-shelved-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.375rem;
+    border-radius: 0.375rem;
+    background: color-mix(in oklab, var(--muted), transparent 55%);
+  }
+
+  .character-sheet-content .combat-shelved-strip-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 40%);
+  }
+
+  .character-sheet-content .combat-shelved-strip-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .character-sheet-content .combat-shelved-chip {
+    border-left: 2px solid var(--combat-panel-accent, transparent);
+  }
+
+  .character-sheet-content .combat-shelved-chip-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(
+      --combat-panel-accent,
+      color-mix(in oklab, var(--foreground), transparent 70%)
+    );
+  }
+
+  /* Accent picker (sheet customizer + future inline) */
+  .combat-accent-picker {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .combat-accent-swatch {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .combat-accent-swatch-default {
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--foreground), transparent 88%),
+      color-mix(in oklab, var(--foreground), transparent 94%)
+    );
+  }
+
+  .combat-accent-swatch-active {
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+
+  .combat-accent-custom {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    border: 1px dashed color-mix(in oklab, var(--primary), transparent 35%);
+    background: color-mix(in oklab, var(--primary), transparent 92%);
+    cursor: pointer;
+    color: var(--primary);
+    overflow: hidden;
+  }
+
+  .combat-accent-custom-icon {
+    width: 0.625rem;
+    height: 0.625rem;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  .combat-accent-custom-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+  }
+
+  .combat-accent-custom:has(.combat-accent-custom-input:focus-visible) {
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+
+  .combat-panel-chrome-customizer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .combat-panel-color-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3125rem;
+  }
+
+  .combat-panel-color-field-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.0625rem;
+  }
+
+  .combat-panel-color-hint {
+    margin: 0;
+    font-size: 0.625rem;
+    line-height: 1.35;
+    color: color-mix(in oklab, var(--foreground), transparent 48%);
+  }
+
+  .combat-panel-chrome-label {
+    width: 2.75rem;
+    flex-shrink: 0;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 45%);
+  }
+
+  .combat-panel-chrome-label-wide {
+    width: auto;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.6875rem;
+    color: color-mix(in oklab, var(--foreground), transparent 22%);
+  }
+
+  .combat-panel-settings-popover {
+    overflow: hidden;
+  }
+
+  .combat-panel-settings-intro {
+    padding: 0.75rem 0.875rem 0.625rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 30%);
+    background: color-mix(in oklab, var(--primary), transparent 94%);
+  }
+
+  .combat-panel-settings-intro-title {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .combat-panel-settings-intro-hint {
+    margin: 0.25rem 0 0;
+    font-size: 0.625rem;
+    line-height: 1.4;
+    color: color-mix(in oklab, var(--foreground), transparent 42%);
+  }
+
+  .combat-panel-settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    max-height: min(70vh, 24rem);
+    overflow-y: auto;
+  }
+
+  .combat-panel-settings-section {
+    padding: 0.5rem 0.5625rem;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 35%);
+    background: color-mix(in oklab, var(--card), transparent 8%);
+  }
+
+  .combat-panel-settings-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0 0 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 30%);
+  }
+
+  .character-sheet-content .combat-companion-panel .quick-companion-card,
+  .character-sheet-content .combat-beastform-panel > * {
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 42%);
+    background: color-mix(in oklab, var(--muted), transparent 84%);
+  }
+
+  .character-sheet-content .combat-battle-scores-panel {
+    min-height: 0;
+  }
+
+  .character-sheet-content .combat-battle-scores-panel .combat-tile-grid {
+    flex: 0 0 auto;
+    align-content: start;
+  }
+
+  .character-sheet-content .combat-battle-scores-panel .damage-scale {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .character-sheet-content .combat-cell-xs .damage-scale-hp-value {
+    font-size: 0.75rem;
+  }
+
+  .character-sheet-content .combat-cell-xs .damage-scale-damage-value {
+    font-size: 0.625rem;
+  }
+
+  .character-sheet-content .combat-cell-xs .damage-scale-tier {
+    display: none;
+  }
+
+  .character-sheet-content
+    .combat-cell-shell[data-grid-area='48'].combat-cell-xs
+    .damage-scale-tier,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-area='64'].combat-cell-xs
+    .damage-scale-tier,
+  .character-sheet-content
+    .combat-cell-shell[data-grid-area='96'].combat-cell-xs
+    .damage-scale-tier {
+    display: inline-flex;
+  }
+
+  .character-sheet-content .combat-cell-xs .combat-axis {
+    display: none;
+  }
+
+  /* Segmented damage ruler — damage bands → HP marked */
+  .character-sheet-content .damage-scale {
+    container-type: inline-size;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--combat-cell-gap, 0.4375rem);
+  }
+
+  .character-sheet-content .damage-scale-ruler {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .character-sheet-content .damage-scale-track {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: stretch;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 38%);
+    background: color-mix(in oklab, var(--background), var(--muted) 10%);
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 color-mix(in oklab, white, transparent 94%);
+  }
+
+  .character-sheet-content .damage-scale-segment {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1875rem;
+    padding: 0.4375rem 0.25rem 0.5rem;
+    text-align: center;
+    border-right: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+    background: color-mix(in oklab, var(--background), var(--foreground) 2%);
+  }
+
+  .character-sheet-content .damage-scale-segment:last-of-type {
+    border-right: none;
+  }
+
+  .character-sheet-content .damage-scale-hp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    line-height: 1.1;
+  }
+
+  .character-sheet-content .damage-scale-hp-value {
+    font-size: 1rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .character-sheet-content .damage-scale-hp-marked {
+    font-size: 0.5rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 48%);
+  }
+
+  .character-sheet-content .damage-scale-damage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    line-height: 1.15;
+  }
+
+  .character-sheet-content .damage-scale-damage-value {
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .character-sheet-content .damage-scale-damage-label {
+    font-size: 0.5rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 52%);
+  }
+
+  .character-sheet-content .damage-scale-tier {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1875rem;
+    margin-top: 0.125rem;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 999px;
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .character-sheet-content .damage-scale-tier-icon {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex-shrink: 0;
+  }
+
+  .character-sheet-content .damage-scale-notch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 1.375rem;
+    padding-bottom: 0.3125rem;
+    background: color-mix(in oklab, var(--background), var(--muted) 16%);
+  }
+
+  .character-sheet-content .damage-scale-notch-line {
+    width: 1px;
+    flex: 1;
+    min-height: 0.75rem;
+    background: color-mix(in oklab, var(--foreground), transparent 72%);
+  }
+
+  .character-sheet-content .damage-scale-notch-value {
+    font-size: 0.5625rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: color-mix(in oklab, var(--foreground), transparent 32%);
+  }
+
+  .character-sheet-content
+    .damage-scale-notch-optional
+    .damage-scale-notch-line {
+    border-left: 1px dashed color-mix(in oklab, var(--border), transparent 35%);
+    width: 0;
+  }
+
+  .character-sheet-content .damage-scale-segment-major .damage-scale-tier,
+  .character-sheet-content .damage-scale-segment-severe .damage-scale-tier,
+  .character-sheet-content .damage-scale-segment-massive .damage-scale-tier {
+    color: color-mix(in oklab, var(--foreground), transparent 30%);
+    background: color-mix(in oklab, var(--foreground), transparent 94%);
+    border: 1px solid color-mix(in oklab, var(--border), transparent 35%);
+  }
+
+  .character-sheet-content .damage-scale-segment-massive,
+  .character-sheet-content .damage-scale-segment-optional {
+    outline: 1px dashed color-mix(in oklab, var(--border), transparent 35%);
+    outline-offset: -2px;
+  }
+
+  @container (max-width: 17.5rem) {
+    .character-sheet-content .damage-scale-track {
+      flex-direction: column;
+      border-radius: 0.4375rem;
+    }
+
+    .character-sheet-content .damage-scale-segment {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      padding: 0.375rem 0.5rem;
+      border-right: none;
+      border-bottom: 1px solid
+        color-mix(in oklab, var(--border), transparent 55%);
+    }
+
+    .character-sheet-content .damage-scale-segment:last-of-type {
+      border-bottom: none;
+    }
+
+    .character-sheet-content .damage-scale-hp,
+    .character-sheet-content .damage-scale-damage {
+      align-items: flex-start;
+    }
+
+    .character-sheet-content .damage-scale-tier {
+      margin-top: 0;
+      margin-left: auto;
+    }
+
+    .character-sheet-content .damage-scale-notch {
+      flex: 0 0 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      padding: 0.1875rem 0.5rem;
+      border-bottom: 1px dashed
+        color-mix(in oklab, var(--border), transparent 42%);
+    }
+
+    .character-sheet-content .damage-scale-notch-line {
+      flex: 1;
+      min-height: 0;
+      height: 1px;
+      min-width: 1.5rem;
+    }
+
+    .character-sheet-content .damage-scale-notch-value {
+      flex-shrink: 0;
+    }
+  }
+
+  /* —— Combat (legacy mobile zones) —— */
+  .character-sheet-content .sheet-section-combat {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'hero-vitals hero-stats'
+      'hero-status hero-status'
+      'hero-gear hero-side';
+    gap: 0.625rem 0.875rem;
+    padding-top: 0.25rem;
+  }
+
+  .character-sheet-content .sheet-section-combat-vitals {
+    grid-area: hero-vitals;
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-combat-stats {
+    grid-area: hero-stats;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-combat-status {
+    grid-area: hero-status;
+    border-block: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+    padding-block: 0.375rem;
+  }
+
+  .character-sheet-content .sheet-section-combat-gear {
+    grid-area: hero-gear;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .character-sheet-content .sheet-section-combat-side {
+    grid-area: hero-side;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .character-sheet-content .sheet-section-combat-side-heritage {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* —— Rest: twin cards + downtime strip —— */
+  .character-sheet-content .sheet-section-rest {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  .character-sheet-content .sheet-section-rest-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .character-sheet-content .sheet-section-rest-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 35%);
+    background: color-mix(in oklab, var(--muted), transparent 65%);
+    padding: 1rem 1.125rem;
+    text-align: left;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .character-sheet-content .sheet-section-rest-card:hover {
+    border-color: color-mix(in oklab, var(--primary), transparent 55%);
+    background: color-mix(in oklab, var(--primary), transparent 94%);
+  }
+
+  .character-sheet-content .sheet-section-rest-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .character-sheet-content .sheet-section-rest-card-desc {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: color-mix(in oklab, var(--foreground), transparent 42%);
+  }
+
+  .character-sheet-content .sheet-section-rest-downtime {
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 45%);
+  }
+
+  .character-sheet-content .sheet-section-rest-downtime > section {
+    height: 100%;
+    max-height: none;
+  }
+
+  /* —— Equipment: gold strip + worn row + inventory split —— */
+  .character-sheet-content .sheet-section-equipment {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 0.625rem;
+    padding-top: 0.25rem;
+  }
+
+  .character-sheet-content .sheet-section-equipment .equipment-gold-strip {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin-bottom: 0;
+  }
+
+  .character-sheet-content
+    .sheet-section-equipment
+    .sheet-equipment-grid.lg\:grid-cols-3 {
+    gap: 0.375rem;
+  }
+
+  .character-sheet-content .sheet-section-equipment-kit {
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-equipment-inventory {
+    min-height: 0;
+    overflow-y: auto;
+    border-top: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+    padding-top: 0.5rem;
+  }
+
+  /* —— Stats: dashboard grid —— */
+  .character-sheet-content .sheet-section-stats {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.625rem;
+    padding-top: 0.25rem;
+  }
+
+  .character-sheet-content .sheet-section-stats-heritage {
+    max-height: min(11rem, 32vh);
+    min-height: 0;
+    overflow-y: auto;
+    border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+    padding-bottom: 0.5rem;
+  }
+
+  .character-sheet-content .sheet-section-stats-dashboard {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 0.625rem;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .character-sheet-content .sheet-section-stats-vitals {
+    grid-column: span 4;
+  }
+
+  .character-sheet-content .sheet-section-stats-traits {
+    grid-column: span 4;
+  }
+
+  .character-sheet-content .sheet-section-stats-thresholds {
+    grid-column: span 4;
+  }
+
+  .character-sheet-content .sheet-section-stats-core {
+    grid-column: span 3;
+  }
+
+  .character-sheet-content .sheet-section-stats-experiences {
+    grid-column: span 5;
+  }
+
+  .character-sheet-content .sheet-section-stats-identity {
+    grid-column: span 4;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .character-sheet-content .sheet-section-stats-panel {
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 60%);
+    padding: 0.625rem 0.75rem;
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-stats-panel-label {
+    margin-bottom: 0.375rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 38%);
+  }
+
+  /* —— Features: tabbed source grid —— */
+  .character-sheet-content .sheet-section-features {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+  }
+
+  .character-sheet-content .sheet-section-features-tabs {
+    justify-content: flex-start;
+    gap: 0.25rem;
+    overflow-x: auto;
+  }
+
+  .character-sheet-content .sheet-section-features-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .character-sheet-content .sheet-section-features-hint {
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    color: color-mix(in oklab, var(--foreground), transparent 42%);
+  }
+
+  /* —— Domain: active scroll + vault row —— */
+  .character-sheet-content .sheet-section-domain {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding-top: 0.25rem;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .character-sheet-content .sheet-section-domain .sheet-loadout-block {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 0.375rem;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .character-sheet-content .sheet-section-domain #loadout-active {
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-bottom: 0;
+    padding-bottom: 0.25rem;
+  }
+
+  .character-sheet-content
+    .sheet-section-domain
+    #loadout-active
+    .sheet-loadout-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .character-sheet-content
+    .sheet-section-domain
+    #loadout-active
+    .sheet-loadout-grid
+    > * {
+    flex: 0 0 min(14rem, 38vw);
+  }
+
+  .character-sheet-content .sheet-section-domain #loadout-vault {
+    min-height: 0;
+    overflow-y: auto;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .character-sheet-content
+    .sheet-section-domain
+    #loadout-vault
+    .sheet-loadout-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .character-sheet-content
+    .sheet-section-domain
+    #loadout-vault
+    .sheet-loadout-grid
+    > * {
+    flex: 0 0 auto;
+    max-width: 11rem;
+  }
+
+  /* —— Level: hero badge + footer split —— */
+  .character-sheet-content .sheet-section-level {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'hero hero'
+      'picker footer';
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-level-hero {
+    grid-area: hero;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+    padding-bottom: 0.75rem;
+  }
+
+  .character-sheet-content .sheet-section-level-badge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .character-sheet-content .sheet-section-level-ring {
+    position: relative;
+    display: flex;
+    size: 5.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 3px solid color-mix(in oklab, var(--primary), transparent 45%);
+    background: color-mix(in oklab, var(--primary), transparent 92%);
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .character-sheet-content .sheet-section-level-picker {
+    grid-area: picker;
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-level-footer {
+    grid-area: footer;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-level-history {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* —— Notes: three-column editors —— */
+  .character-sheet-content .sheet-section-notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-notes-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+  }
+
+  .character-sheet-content .sheet-section-notes-col-header {
+    flex-shrink: 0;
+    border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground), transparent 30%);
+  }
+
+  .character-sheet-content .sheet-section-notes-col-body {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .character-sheet-content .sheet-section-notes-col-body textarea {
+    min-height: 8rem;
+    resize: none;
+  }
+
+  .character-sheet-content .sheet-section-notes-col-body > section {
+    height: 100%;
+    max-height: none;
+  }
+
+  /* —— Countdowns: compact card grid —— */
+  .character-sheet-content .sheet-section-countdowns {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-countdowns > section {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    background: transparent;
+    min-height: 0;
+  }
+
+  .character-sheet-content .sheet-section-countdowns .space-y-4 {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* —— Actions: split list + reference —— */
+  .character-sheet-content .sheet-section-actions {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.625rem;
+    padding-top: 0.25rem;
+  }
+
+  .character-sheet-content .sheet-section-actions-list {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .character-sheet-content .sheet-section-actions-ref {
+    border-radius: 0.5rem;
+    border: 1px dashed color-mix(in oklab, var(--border), transparent 35%);
+    padding: 0.625rem 0.75rem;
+    font-size: 0.75rem;
+    color: color-mix(in oklab, var(--foreground), transparent 42%);
+  }
+
+  /* —— Companion / Beastform: compact desktop grid —— */
+  .character-sheet-content .sheet-section-companion,
+  .character-sheet-content .sheet-section-beastform {
+    min-height: 0;
+    overflow: hidden;
+    padding-top: 0.25rem;
+  }
+
+  .character-sheet-content .sheet-section-companion > section,
+  .character-sheet-content .sheet-section-beastform > section {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .character-sheet-content .sheet-section-companion [class*='bodyPadded'] {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .character-sheet-content
+    .sheet-section-companion
+    [class*='bodyPadded']
+    > :is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child(6)) {
+    grid-column: 1 / -1;
+  }
+
+  .character-sheet-content .sheet-section-beastform [class*='bodyPadded'] {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  /* Hide redundant in-section rails on desktop */
+  .character-sheet-content .sheet-section .sheet-flow-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .character-sheet-content .sheet-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .character-sheet-content .sheet-section-combat-mobile-zones {
+    padding-top: 0.75rem;
+  }
 }

@@ -1284,7 +1284,7 @@ export function PlayersTabContent({
                           <Link
                             to="/character/view/$characterId"
                             params={{ characterId: player.characterId }}
-                            search={{ tab: 'stats' }}
+                            search={{ tab: 'combat' }}
                           >
                             View
                           </Link>

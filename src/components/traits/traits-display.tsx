@@ -2,6 +2,8 @@ import { Check, Dice5 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useState } from 'react';
 
 import {
+  allowsTraitScoreEdit,
+  resolveEditSurface,
   type SheetDisplayModeProps,
   showsHeaderEditButton,
   showsInlineEditButton,
@@ -272,6 +274,8 @@ export function TraitsDisplay({
     compact,
     canChange: Boolean(onChange),
   };
+  const surface = resolveEditSurface(editCtx);
+  const canEditScores = allowsTraitScoreEdit(surface) && Boolean(onChange);
   const allowRolls = !readOnly && (playMode || onChange);
   const allowMarks = !readOnly && onChange;
 
@@ -281,8 +285,8 @@ export function TraitsDisplay({
       icon={Dice5}
       isEditing={isEditing}
       onEditToggle={isEditing ? handleEditToggle : handleOpen}
-      showEditButton={showsHeaderEditButton(editCtx)}
-      showInlineEdit={showsInlineEditButton(editCtx)}
+      showEditButton={showsHeaderEditButton(editCtx) && canEditScores}
+      showInlineEdit={showsInlineEditButton(editCtx) && canEditScores}
       editButtonLabel="Edit scores"
       hideHeader={hideHeader}
       modalSize="md"

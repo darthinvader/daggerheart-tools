@@ -1,9 +1,6 @@
 import type { TabProps } from '@/components/demo/demo-types';
 import { QuickVitalsInfo } from '@/components/quick-view/quick-vitals-info';
 import { ResourcesDisplay } from '@/components/resources';
-import { CharacterSectionLink } from '@/components/shared/character-section-link';
-import { GEAR_ZONES } from '@/lib/character-sheet/section-zones';
-
 import { CharacterSectionPane } from '../section-layout';
 import { PlayDamageShortcut } from './play-damage-shortcut';
 import { PlayFightStats } from './play-fight-stats';
@@ -46,25 +43,16 @@ export function CoreStatsSection({ state, handlers }: TabProps) {
               handlers={handlers}
               className="w-auto"
             />
-            <div className="flex flex-wrap items-center gap-2">
-              <ResourcesDisplay
-                resources={state.resources}
-                onChange={handleResourcesChange}
-                playMode
-                maintenanceOnly
-                hideHeader
-              />
-              <CharacterSectionLink
-                section="gear"
-                zoneId={GEAR_ZONES.kit}
-                label="Kit & gold"
-                variant="inline"
-              />
-            </div>
+            <ResourcesDisplay
+              resources={state.resources}
+              onChange={handleResourcesChange}
+              buildMode
+              hideHeader
+            />
           </div>
         </div>
         <PlayHopeScarsPanel state={state} handlers={handlers} />
-        <PlayFightStats state={state} handlers={handlers} />
+        <PlayFightStats state={state} />
         <PlayTraitsPanel state={state} handlers={handlers} compact />
       </CharacterSectionPane>
     </>

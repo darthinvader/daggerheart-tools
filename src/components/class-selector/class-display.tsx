@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { CharacterSectionLink } from '@/components/shared/character-section-link';
 import { EditableSection } from '@/components/shared/editable-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,10 +36,14 @@ interface ClassDisplayProps extends SheetDisplayModeProps {
   onChange?: (selection: ClassSelection) => void;
   className?: string;
   readOnly?: boolean;
-  /** Features reference only — no class picker (used in Gear) */
+  /** Features reference only — no class picker (used in Features / Combat) */
   abilitiesOnly?: boolean;
+  /** Alias for abilitiesOnly */
+  featuresOnly?: boolean;
   /** Hide card header when parent section supplies the title */
   hideHeader?: boolean;
+  /** Combat: toggles only — no class card, subclass label, or stat readouts */
+  toggleOnly?: boolean;
   unlockedSubclassFeatures?: Record<string, string[]>;
 }
 
@@ -136,6 +139,7 @@ function ClassContent({
   onEdit,
   disabledFeatures,
   onToggleFeatureActivation,
+  toggleOnly = false,
 }: {
   selection: ClassSelection | null;
   unlockState: FeatureUnlockState;
@@ -143,6 +147,7 @@ function ClassContent({
   onEdit?: () => void;
   disabledFeatures?: Set<string>;
   onToggleFeatureActivation?: (featureName: string) => void;
+  toggleOnly?: boolean;
 }) {
   if (!selection || !selection.className) {
     return <EmptyClass onEdit={onEdit} />;
@@ -158,17 +163,20 @@ function ClassContent({
 
   return (
     <div className="space-y-4">
-      {selection.isMulticlass && <MulticlassHeader classPairs={classPairs} />}
+      {!toggleOnly && selection.isMulticlass ? (
+        <MulticlassHeader classPairs={classPairs} />
+      ) : null}
 
       {classPairs.map((pair, index) => (
         <div key={pair.className}>
-          {index > 0 && <Separator className="my-4" />}
+          {!toggleOnly && index > 0 ? <Separator className="my-4" /> : null}
           <SingleClassDetails
             data={buildClassDetailsData(pair, selection)}
             unlockState={unlockState}
             onToggleUnlock={onToggleUnlock}
             disabledFeatures={disabledFeatures}
             onToggleFeatureActivation={onToggleFeatureActivation}
+            toggleOnly={toggleOnly}
           />
         </div>
       ))}
@@ -181,12 +189,15 @@ export function ClassDisplay({
   onChange,
   className,
   readOnly = false,
-  abilitiesOnly = false,
+  abilitiesOnly: abilitiesOnlyProp = false,
+  featuresOnly = false,
   hideHeader = false,
+  toggleOnly = false,
   playMode = false,
   buildMode = false,
   unlockedSubclassFeatures = {},
 }: ClassDisplayProps) {
+  const abilitiesOnly = abilitiesOnlyProp || featuresOnly;
   const [isEditing, setIsEditing] = useState(false);
   const [draftSelection, setDraftSelection] = useState<ClassDraft>({
     mode: selection?.mode ?? 'standard',
@@ -314,6 +325,7 @@ export function ClassDisplay({
       onEdit={!readOnly && !abilitiesOnly ? handleEditToggle : undefined}
       disabledFeatures={disabledFeatures}
       onToggleFeatureActivation={handleToggleFeatureActivation}
+      toggleOnly={toggleOnly}
     />
   );
 
@@ -321,17 +333,9 @@ export function ClassDisplay({
     return (
       <div className={cn('space-y-4', className)}>
         {buildMode && !readOnly ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-muted-foreground text-sm">
-              Toggle features for play — change class or subclass in Character
-            </p>
-            <CharacterSectionLink
-              section="character"
-              zoneId="char-heritage"
-              label="Edit class"
-              variant="inline"
-            />
-          </div>
+          <p className="text-muted-foreground text-sm">
+            Toggle features for play — change class or subclass in Stats build.
+          </p>
         ) : null}
         {classContent}
       </div>

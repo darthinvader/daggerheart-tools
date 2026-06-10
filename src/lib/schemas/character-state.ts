@@ -141,6 +141,20 @@ export const CustomFeatureSchema = z.object({
 });
 export const CustomFeaturesSchema = z.array(CustomFeatureSchema);
 
+/** Player-defined one-tap table shortcuts (SRD GameActions stay fixed in Combat). */
+export const TableActionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1).max(40),
+  description: z.string().max(200).optional(),
+  /** Optional resource spend hint shown on the button */
+  costHint: z.string().max(40).optional(),
+  /** Hope change applied on tap (negative = spend) */
+  hopeDelta: z.number().int().optional(),
+  /** Stress change applied on tap (negative = clear); overflow applies to HP */
+  stressDelta: z.number().int().optional(),
+});
+export const TableActionsSchema = z.array(TableActionSchema);
+
 // Thresholds settings
 export const ThresholdsSettingsSchema = z.object({
   auto: z.boolean().default(true),
@@ -209,6 +223,8 @@ export type ExperienceDraft = z.infer<typeof ExperienceEntrySchema>;
 export type ExperiencesDraft = z.infer<typeof ExperiencesSchema>;
 export type CustomFeature = z.infer<typeof CustomFeatureSchema>;
 export type CustomFeatures = z.infer<typeof CustomFeaturesSchema>;
+export type TableAction = z.infer<typeof TableActionSchema>;
+export type TableActions = z.infer<typeof TableActionsSchema>;
 export type ThresholdsSettings = z.infer<typeof ThresholdsSettingsSchema>;
 export type BackgroundQAPair = z.infer<typeof BackgroundQAPairSchema>;
 export type Background = z.infer<typeof BackgroundSchema>;

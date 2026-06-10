@@ -100,6 +100,8 @@ export function createDefaultCharacter(id: string): CharacterRecord {
     sessions: [],
     currentSessionId: null,
     notes: [],
+    campaignNotes: '',
+    tableActions: [],
     downtimeActivities: [],
     quickView: DEFAULT_QUICK_VIEW_PREFERENCES,
     beastform: DEFAULT_BEASTFORM_STATE,

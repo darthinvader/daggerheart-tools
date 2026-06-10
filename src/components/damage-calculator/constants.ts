@@ -16,9 +16,10 @@ export const DAMAGE_TYPES: {
   { value: 'magic', label: 'Magic', icon: DamageTypeIcons.magic },
 ];
 
+/** HP outcomes — not armor thresholds (SRD only has Major + Severe on armor). */
 export const SEVERITY_LEVELS = [
   {
-    name: 'Minor',
+    name: 'Below Major',
     threshold: 'minor',
     color: 'text-yellow-500',
     bg: 'bg-yellow-500/10',

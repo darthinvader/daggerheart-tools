@@ -2,17 +2,16 @@ import { useCallback, useMemo } from 'react';
 
 import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
 import { patchCardUsageMap } from '@/lib/character-sheet/card-usage';
+import { applyStressWithOverflow } from '@/lib/mechanics/stress-hp-utils';
 import type { CardUsageState } from '@/lib/schemas/card-state';
 import { getLoadoutRulesForTier } from '@/lib/schemas/loadout';
 
-import {
-  createQuickSwapToActiveHandler,
-  createQuickSwapToVaultHandler,
-} from './loadout-handlers';
+import { quickSwapToActive } from './loadout-card-operations';
+import { createQuickSwapToVaultHandler } from './loadout-handlers';
 
 export function usePlayLoadoutHandlers(
-  state: Pick<DemoState, 'loadout' | 'cardUsage' | 'progression'>,
-  handlers: Pick<DemoHandlers, 'setLoadout' | 'setCardUsage'>
+  state: Pick<DemoState, 'loadout' | 'cardUsage' | 'progression' | 'resources'>,
+  handlers: Pick<DemoHandlers, 'setLoadout' | 'setCardUsage' | 'setResources'>
 ) {
   const rules = useMemo(
     () => getLoadoutRulesForTier(state.progression.currentTier),
@@ -34,10 +33,38 @@ export function usePlayLoadoutHandlers(
     [state.loadout, rules, handlers.setLoadout]
   );
 
-  const handleSwapToActive = useMemo(
-    () =>
-      createQuickSwapToActiveHandler(state.loadout, rules, handlers.setLoadout),
-    [state.loadout, rules, handlers.setLoadout]
+  const handleSwapToActive = useCallback(
+    (cardName: string) => {
+      const vaultCard = state.loadout.vaultCards.find(c => c.name === cardName);
+      if (!vaultCard) return;
+
+      const result = quickSwapToActive(
+        cardName,
+        state.loadout.activeCards,
+        state.loadout.vaultCards,
+        rules
+      );
+      if (!result) return;
+
+      handlers.setLoadout({ ...state.loadout, ...result });
+
+      const recallCost = vaultCard.recallCost ?? vaultCard.hopeCost ?? 0;
+      if (recallCost > 0) {
+        const targetStress = state.resources.stress.current + recallCost;
+        const { newStress, newHp } = applyStressWithOverflow(
+          state.resources.stress.current,
+          state.resources.stress.max,
+          state.resources.hp.current,
+          targetStress
+        );
+        handlers.setResources({
+          ...state.resources,
+          stress: { ...state.resources.stress, current: newStress },
+          hp: { ...state.resources.hp, current: newHp },
+        });
+      }
+    },
+    [handlers, rules, state.loadout, state.resources]
   );
 
   const canSwapToActive =

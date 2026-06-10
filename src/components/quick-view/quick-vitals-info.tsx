@@ -32,6 +32,8 @@ interface QuickVitalsInfoProps {
   conditions?: ConditionsState;
   /** Callback when conditions should change (for auto-Vulnerable) */
   onConditionsChange?: (conditions: ConditionsState) => void;
+  /** Combat: current +/- only — max values read-only */
+  currentOnly?: boolean;
 }
 
 interface VitalBarProps {
@@ -178,6 +180,7 @@ export function QuickVitalsInfo({
   className,
   conditions,
   onConditionsChange,
+  currentOnly = false,
 }: QuickVitalsInfoProps) {
   const extraSlots = hopeState.extraSlots ?? 0;
   const effectiveMax = hopeState.max + extraSlots;

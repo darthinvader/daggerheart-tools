@@ -1,7 +1,10 @@
 import { createContext, type ReactNode, useCallback, useContext } from 'react';
 
 import { LEGACY_TAB_ZONE_HINTS } from '@/lib/character-sheet/section-zones';
-import type { CharacterSectionId } from '@/lib/character-sheet/sections';
+import {
+  type CharacterSectionId,
+  normalizeCharacterSection,
+} from '@/lib/character-sheet/sections';
 
 import { scrollToFlowZone } from './sheet-flow-layout';
 
@@ -37,23 +40,7 @@ export function CharacterSectionNavProvider({
   const goToLegacyTab = useCallback(
     (legacyTab: string) => {
       const zoneId = LEGACY_TAB_ZONE_HINTS[legacyTab];
-      const section =
-        legacyTab.includes('session') ||
-        legacyTab === 'notes' ||
-        legacyTab === 'journal'
-          ? 'session'
-          : legacyTab === 'downtime' ||
-              legacyTab === 'countdowns' ||
-              legacyTab === 'rest' ||
-              legacyTab.includes('stats') ||
-              legacyTab === 'overview'
-            ? 'stats'
-            : legacyTab === 'loadout' ||
-                legacyTab === 'inventory' ||
-                legacyTab === 'equipment' ||
-                legacyTab === 'abilities'
-              ? 'gear'
-              : 'character';
+      const section = normalizeCharacterSection(legacyTab);
       goToSection(section, zoneId);
     },
     [goToSection]

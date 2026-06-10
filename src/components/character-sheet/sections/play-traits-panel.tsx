@@ -1,9 +1,7 @@
 import { useCallback } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
-import { CharacterSectionLink } from '@/components/shared/character-section-link';
 import { TraitsDisplay } from '@/components/traits/traits-display';
-import { CHARACTER_BUILD_ZONES } from '@/lib/character-sheet/section-zones';
 
 import { usePlayModifiers } from './play-utils';
 
@@ -12,7 +10,7 @@ interface PlayTraitsPanelProps extends TabProps {
   compact?: boolean;
 }
 
-/** At-table traits — rolls, marks, no score edit modal. */
+/** At-table traits — rolls and marks only; scores edit in Stats build. */
 export function PlayTraitsPanel({
   state,
   handlers,
@@ -56,12 +54,6 @@ export function PlayTraitsPanel({
         experiences={state.experiences.items}
         onHopeChange={handleRollHopeChange}
         onSpendHope={handleSpendHope}
-      />
-      <CharacterSectionLink
-        section="character"
-        zoneId={CHARACTER_BUILD_ZONES.progression}
-        label="Edit scores"
-        variant="footer"
       />
     </div>
   );

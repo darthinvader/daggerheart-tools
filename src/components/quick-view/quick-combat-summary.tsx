@@ -1,6 +1,10 @@
 import { Footprints, Shield, Swords, Target, Zap } from 'lucide-react';
 
 import type { CoreScoresState } from '@/components/core-scores';
+import {
+  getDisplayMassiveThreshold,
+  shouldShowMassiveThreshold,
+} from '@/lib/character-sheet/threshold-display';
 import type { ThresholdsSettings } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';
 
@@ -50,15 +54,15 @@ export function QuickCombatSummary({
         </span>
         <span className="quick-combat-summary-label">Severe</span>
       </div>
-      {thresholds.enableCritical && (
+      {shouldShowMassiveThreshold(thresholds) && (
         <>
           <span className="quick-combat-summary-dot">·</span>
           <div className="quick-combat-summary-item">
             <Zap className="size-3 text-red-400" />
             <span className="quick-combat-summary-value">
-              {thresholds.values.critical ?? '—'}+
+              {getDisplayMassiveThreshold(thresholds)}+
             </span>
-            <span className="quick-combat-summary-label">Crit</span>
+            <span className="quick-combat-summary-label">2× Severe</span>
           </div>
         </>
       )}

@@ -82,6 +82,16 @@ const UNDOABLE_FIELDS = [
   },
   { key: 'notes', setter: 'setNotes', label: 'Update notes' },
   {
+    key: 'campaignNotes',
+    setter: 'setCampaignNotes',
+    label: 'Update campaign notes',
+  },
+  {
+    key: 'tableActions',
+    setter: 'setTableActions',
+    label: 'Update table actions',
+  },
+  {
     key: 'countdowns',
     setter: 'setCountdowns',
     label: 'Update countdowns',

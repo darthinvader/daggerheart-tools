@@ -1,12 +1,13 @@
 import { lazy, Suspense, useCallback } from 'react';
 
 import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
-import { CharacterSectionLink } from '@/components/shared/character-section-link';
+import { useIsMobile } from '@/hooks/use-mobile';
 import type { SheetSectionMode } from '@/lib/character-sheet/section-mode';
 import { Shield } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { EquipmentCardsGrid } from './equipment-cards-grid';
+import { SlotEditorPanel } from './slot-editor-panel';
 
 const EquipmentEditDialog = lazy(() =>
   import('./equipment-edit-dialog').then(m => ({
@@ -26,8 +27,11 @@ interface EquipmentDisplayProps {
   hideDialogHeader?: boolean;
   /** Hide card header when parent section supplies the title */
   hideHeader?: boolean;
+  /** Desktop build: inline slot panel instead of modal */
+  inlineEditor?: boolean;
   allowedTiers?: string[];
   campaignId?: string;
+  characterLevel?: number;
 }
 
 export function EquipmentDisplay({
@@ -38,9 +42,13 @@ export function EquipmentDisplay({
   mode = 'build',
   hideDialogHeader = false,
   hideHeader = false,
+  inlineEditor = false,
   allowedTiers,
   campaignId,
+  characterLevel,
 }: EquipmentDisplayProps) {
+  const isMobile = useIsMobile();
+  const useInlinePanel = inlineEditor && !isMobile;
   const shell = useSheetShellClasses(className);
   const slotReadOnly = readOnly || mode === 'play';
   const showActivationToggles = mode === 'play' && !readOnly;
@@ -115,17 +123,6 @@ export function EquipmentDisplay({
           </div>
         ) : null}
 
-        {mode === 'play' && !readOnly ? (
-          <div className="sheet-inline-edit-row flex justify-end pb-2">
-            <CharacterSectionLink
-              section="gear"
-              zoneId="gear-kit"
-              label="Edit equipment"
-              variant="inline"
-            />
-          </div>
-        ) : null}
-
         <div
           className={cn(shell.body, 'overflow-y-auto', hideHeader && 'pt-0')}
         >
@@ -158,8 +155,8 @@ export function EquipmentDisplay({
       </section>
 
       {!slotReadOnly && editingSection ? (
-        <Suspense fallback={null}>
-          <EquipmentEditDialog
+        useInlinePanel ? (
+          <SlotEditorPanel
             editingSection={editingSection}
             draftEquipment={draftEquipment}
             updateDraft={updateDraft}
@@ -169,8 +166,23 @@ export function EquipmentDisplay({
             hideDialogHeader={hideDialogHeader}
             allowedTiers={allowedTiers}
             campaignId={campaignId}
+            characterLevel={characterLevel}
           />
-        </Suspense>
+        ) : (
+          <Suspense fallback={null}>
+            <EquipmentEditDialog
+              editingSection={editingSection}
+              draftEquipment={draftEquipment}
+              updateDraft={updateDraft}
+              handleAddCustomSlot={handleAddCustomSlot}
+              closeSection={closeSection}
+              handleSave={handleSave}
+              hideDialogHeader={hideDialogHeader}
+              allowedTiers={allowedTiers}
+              campaignId={campaignId}
+            />
+          </Suspense>
+        )
       ) : null}
     </>
   );

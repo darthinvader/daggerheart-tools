@@ -23,6 +23,51 @@ export function scrollToFlowZone(sectionId: string) {
 /** @deprecated use scrollToFlowZone */
 export const scrollToMergedSection = scrollToFlowZone;
 
+const PLAY_CONTEXT_SECTIONS: CharacterSectionId[] = ['combat', 'quick'];
+
+/** Section chrome — intro header mobile only; desktop uses sidebar labels. */
+export function SheetSectionFrame({
+  sectionId,
+  state,
+  children,
+  className,
+}: {
+  sectionId: CharacterSectionId;
+  state?: DemoState;
+  children: ReactNode;
+  className?: string;
+}) {
+  const isMobile = useCompactSheet();
+  const section = getCharacterSection(sectionId);
+  const Icon = section.icon;
+  const showContext =
+    isMobile && state && PLAY_CONTEXT_SECTIONS.includes(sectionId);
+
+  return (
+    <div
+      className={cn(
+        'sheet-flow-frame',
+        isMobile && 'sheet-flow-frame-mobile',
+        className
+      )}
+    >
+      {isMobile ? (
+        <header className="sheet-flow-intro">
+          <div className="sheet-flow-intro-icon" aria-hidden>
+            <Icon className="size-4" />
+          </div>
+          <div className="sheet-flow-intro-copy">
+            <h2 className="sheet-flow-intro-title">{section.label}</h2>
+            <p className="sheet-flow-intro-summary">{section.purpose}</p>
+          </div>
+        </header>
+      ) : null}
+      {showContext ? <SheetContextStrip state={state} /> : null}
+      {children}
+    </div>
+  );
+}
+
 function SheetContextStrip({ state }: { state: DemoState }) {
   const hopeMax =
     state.hopeWithScars.max +
@@ -68,48 +113,6 @@ function SheetContextStrip({ state }: { state: DemoState }) {
           <span className="sheet-flow-context-value">{chip.value}</span>
         </div>
       ))}
-    </div>
-  );
-}
-
-const PLAY_SECTIONS: CharacterSectionId[] = ['stats', 'combat'];
-
-/** Section chrome — title ties sidebar nav to content. */
-export function SheetSectionFrame({
-  sectionId,
-  state,
-  children,
-  className,
-}: {
-  sectionId: CharacterSectionId;
-  state?: DemoState;
-  children: ReactNode;
-  className?: string;
-}) {
-  const isMobile = useCompactSheet();
-  const section = getCharacterSection(sectionId);
-  const Icon = section.icon;
-  const showContext = state && PLAY_SECTIONS.includes(sectionId);
-
-  return (
-    <div
-      className={cn(
-        'sheet-flow-frame',
-        isMobile && 'sheet-flow-frame-mobile',
-        className
-      )}
-    >
-      <header className="sheet-flow-intro">
-        <div className="sheet-flow-intro-icon" aria-hidden>
-          <Icon className="size-4" />
-        </div>
-        <div className="sheet-flow-intro-copy">
-          <h2 className="sheet-flow-intro-title">{section.label}</h2>
-          <p className="sheet-flow-intro-summary">{section.purpose}</p>
-        </div>
-      </header>
-      {showContext ? <SheetContextStrip state={state} /> : null}
-      {children}
     </div>
   );
 }
@@ -184,21 +187,26 @@ export function SheetFlowZone({
   actions?: ReactNode;
   children: ReactNode;
   defaultOpen?: boolean;
-  /** `lite` — flat play zones without timeline chrome or heavy borders */
+  /** `lite` — flat play zones; zone titles hidden on desktop */
   variant?: 'default' | 'lite';
   className?: string;
 }) {
+  const isMobile = useCompactSheet();
+  const showZoneHeader = isMobile || variant !== 'lite';
+
   if (variant === 'lite') {
     return (
       <section
         id={id}
         className={cn('sheet-flow-zone sheet-flow-zone-lite', className)}
       >
-        <header className="sheet-flow-zone-lite-header">
-          <span className="sheet-flow-zone-title">{title}</span>
-          {hint ? <span className="sheet-flow-zone-hint">{hint}</span> : null}
-          {actions}
-        </header>
+        {showZoneHeader ? (
+          <header className="sheet-flow-zone-lite-header">
+            <span className="sheet-flow-zone-title">{title}</span>
+            {hint ? <span className="sheet-flow-zone-hint">{hint}</span> : null}
+            {actions}
+          </header>
+        ) : null}
         <div className="sheet-flow-zone-body">{children}</div>
       </section>
     );

@@ -33,7 +33,10 @@ export const campaignKeys = {
 export function useCampaign(campaignId: string | undefined) {
   return useQuery({
     queryKey: campaignKeys.detail(campaignId ?? ''),
-    queryFn: () => (campaignId ? getCampaign(campaignId) : undefined),
+    queryFn: async () => {
+      if (!campaignId) return null;
+      return (await getCampaign(campaignId)) ?? null;
+    },
     enabled: !!campaignId,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
@@ -57,8 +60,10 @@ export function useCampaigns() {
 export function useCharacterCampaign(characterId: string | undefined) {
   return useQuery({
     queryKey: campaignKeys.forCharacter(characterId ?? ''),
-    queryFn: () =>
-      characterId ? getCampaignForCharacter(characterId) : undefined,
+    queryFn: async () => {
+      if (!characterId) return null;
+      return (await getCampaignForCharacter(characterId)) ?? null;
+    },
     enabled: !!characterId,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });

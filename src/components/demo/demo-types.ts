@@ -24,6 +24,7 @@ import type {
   Gold,
   IdentityFormValues,
   LevelUpEntry,
+  TableAction,
   ThresholdsSettings,
 } from '@/lib/schemas/character-state';
 import type { ClassSelection } from '@/lib/schemas/class-selection';
@@ -58,6 +59,8 @@ export interface DemoState {
   companionEnabled: boolean;
   beastformEnabled: boolean;
   notes: CharacterNote[];
+  campaignNotes: string;
+  tableActions: TableAction[];
   restState: RestState;
   countdowns: Countdown[];
   downtimeActivities: DowntimeActivity[];
@@ -92,6 +95,8 @@ export interface DemoHandlers {
   setCompanionEnabled: (v: boolean) => void;
   setBeastformEnabled: (v: boolean) => void;
   setNotes: (v: CharacterNote[]) => void;
+  setCampaignNotes: (v: string) => void;
+  setTableActions: (v: TableAction[]) => void;
   setRestState: (v: RestState) => void;
   setCountdowns: (v: Countdown[]) => void;
   setDowntimeActivities: (v: DowntimeActivity[]) => void;

@@ -4,6 +4,7 @@
  * Includes Fear gain mechanics per Chapter 3.
  */
 import { ArrowLeft, Flame, Moon, Sun } from 'lucide-react';
+import { useEffect } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ export function RestModal({
   showFearGain = false,
   activeEffects,
   onActiveEffectsChange,
+  initialRestType,
 }: RestModalProps) {
   const rest = useRest({
     tier,
@@ -64,6 +66,13 @@ export function RestModal({
   });
 
   const shortRestDisabled = shortRestsToday >= MAX_SHORT_RESTS;
+
+  useEffect(() => {
+    if (!isOpen || !initialRestType) return;
+    if (initialRestType === 'short' && shortRestDisabled) return;
+    rest.selectRestType(initialRestType);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- select on open only
+  }, [isOpen, initialRestType, shortRestDisabled]);
 
   const handleClose = () => {
     rest.reset();

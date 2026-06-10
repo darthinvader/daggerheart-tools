@@ -8,6 +8,7 @@ import {
   CustomFeaturesSchema,
   LevelUpEntrySchema,
   ResourcesSchema,
+  TableActionsSchema,
   ThresholdsSettingsSchema,
   TraitStateSchema,
 } from '@/lib/schemas/character-state';
@@ -95,6 +96,8 @@ export const CharacterRecordSchema = z.object({
   sessions: z.array(SessionEntrySchema).nullish(),
   currentSessionId: z.string().nullable().optional(),
   notes: z.array(CharacterNoteSchema).nullish(),
+  campaignNotes: z.string().nullish(),
+  tableActions: TableActionsSchema.nullish(),
   downtimeActivities: z.array(DowntimeActivitySchema).nullish(),
   quickView: QuickViewPreferencesSchema.nullish(),
   beastform: BeastformStateSchema.nullish(),
@@ -171,6 +174,8 @@ function mapDbRowToCharacter(row: Record<string, unknown>): CharacterRecord {
     sessions: row.sessions as CharacterRecord['sessions'],
     currentSessionId: row.current_session_id as string | null,
     notes: row.notes as CharacterRecord['notes'],
+    campaignNotes: (row.campaign_notes as string) ?? '',
+    tableActions: (row.table_actions as CharacterRecord['tableActions']) ?? [],
     downtimeActivities:
       row.downtime_activities as CharacterRecord['downtimeActivities'],
     quickView:
@@ -227,6 +232,8 @@ function mapCharacterToDbRow(
   if (char.currentSessionId !== undefined)
     row.current_session_id = char.currentSessionId;
   if (char.notes !== undefined) row.notes = char.notes;
+  if (char.campaignNotes !== undefined) row.campaign_notes = char.campaignNotes;
+  if (char.tableActions !== undefined) row.table_actions = char.tableActions;
   if (char.downtimeActivities !== undefined)
     row.downtime_activities = char.downtimeActivities;
   if (char.quickView !== undefined) row.quick_view = char.quickView;

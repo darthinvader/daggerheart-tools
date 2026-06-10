@@ -35,6 +35,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
+import { getCharacterIdentitySummary } from '@/lib/character-sheet/character-identity';
+import type { CombatPanelId } from '@/lib/character-sheet/combat-grid-layout';
+import { restoreCombatPanel } from '@/lib/character-sheet/combat-grid-prefs';
 import type { Campaign } from '@/lib/schemas/campaign';
 import {
   DEFAULT_SHOP_SETTINGS,
@@ -46,14 +49,16 @@ import {
 } from '@/lib/schemas/quick-view';
 import type { UndoActions } from '@/lib/undo';
 import { cn } from '@/lib/utils';
+
 import { CharacterSectionNavProvider } from './character-section-nav-context';
 import { CharacterSectionRenderer } from './character-section-renderer';
 import { CharacterSettingsDialog } from './character-settings-dialog';
 import { CharacterSheetContentProvider } from './character-sheet-content-context';
 import { CharacterSheetSidebar } from './character-sheet-sidebar';
-import { EditAllHub, EditAllHubTrigger } from './edit-all-hub';
+import { EditAllHub } from './edit-all-hub';
 import { EnhancedCharacterHeader } from './enhanced-header';
 import { MobileBottomNav } from './mobile-bottom-nav';
+import { CombatShelvedStrip } from './sections/combat-shelved-strip';
 import type { CharacterSheetHandlers, CharacterSheetState } from './types.ts';
 import { UndoRedoFab } from './undo-redo-fab';
 import { useHasCompanionFeature } from './use-character-sheet-api';
@@ -158,6 +163,7 @@ export function CharacterSheetLayout({
   const [editAllOpen, setEditAllOpen] = useState(false);
   const isCompactSheet = useCompactSheet();
   const activeSection = normalizeCharacterSection(activeTab);
+  const isCombatDesktop = !isCompactSheet && activeSection === 'combat';
   const tier = getTierNumber(state.progression.currentLevel);
 
   useScrollToSectionZone(activeSection, activeZone);
@@ -194,24 +200,35 @@ export function CharacterSheetLayout({
     [handleSectionChange]
   );
 
-  const heritageLine = [
-    state.classSelection?.className,
-    state.ancestry?.mode === 'standard'
-      ? state.ancestry.ancestry?.name
-      : state.ancestry?.mode === 'mixed'
-        ? state.ancestry.mixedAncestry?.name
-        : undefined,
-    state.community?.mode === 'standard'
-      ? state.community.community?.name
-      : undefined,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const identity = getCharacterIdentitySummary(state);
 
   const isNativeDruid =
     (state.classSelection?.className ?? '').toLowerCase() === 'druid';
 
   const hasCompanionFeature = useHasCompanionFeature(state);
+
+  const handleRestoreCombatPanel = useCallback(
+    (panelId: CombatPanelId) => {
+      handlers.setQuickView({
+        ...state.quickView,
+        combatGridShelved: restoreCombatPanel(
+          state.quickView.combatGridShelved,
+          panelId
+        ),
+      });
+    },
+    [handlers, state.quickView]
+  );
+
+  const combatShelvedFooter =
+    isCombatDesktop && (state.quickView.combatGridShelved?.length ?? 0) > 0 ? (
+      <CombatShelvedStrip
+        shelved={state.quickView.combatGridShelved as CombatPanelId[]}
+        accents={state.quickView.combatGridPanelAccents}
+        chrome={state.quickView.combatGridPanelChrome}
+        onRestore={handleRestoreCombatPanel}
+      />
+    ) : null;
 
   const handleQuickViewChange = useCallback(
     (next: QuickViewPreferences) => {
@@ -302,18 +319,15 @@ export function CharacterSheetLayout({
       <EnhancedCharacterHeader
         characterName={state.identity.name || 'New Character'}
         characterTitle={state.identity.calling}
-        heritageLine={heritageLine}
+        identity={identity}
         level={state.progression.currentLevel}
         tier={tier}
+        footer={combatShelvedFooter}
         readOnly={readOnly}
         isSaving={isSaving}
         lastSaved={lastSaved}
         onLevelUp={onLevelUp}
-        editSection={
-          !readOnly ? (
-            <EditAllHubTrigger onClick={() => setEditAllOpen(true)} />
-          ) : undefined
-        }
+        editSection={undefined}
         campaignSection={
           <CharacterCampaignSection
             campaigns={campaignSummary}
@@ -339,12 +353,22 @@ export function CharacterSheetLayout({
         <CharacterSheetSidebar
           activeSection={activeSection}
           onSectionChange={handleSectionChange}
+          visibility={{
+            companionEnabled: state.companionEnabled || hasCompanionFeature,
+            beastformEnabled: state.beastformEnabled || isNativeDruid,
+          }}
         />
         <main
           className={cn(
-            'character-sheet-content min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain',
-            'bg-background lg:bg-muted/10',
-            isCompactSheet ? 'px-0 py-0' : sheetContentPadding
+            'character-sheet-content min-h-0 min-w-0 flex-1 overscroll-contain',
+            isCombatDesktop
+              ? 'bg-background overflow-hidden p-0'
+              : isCompactSheet
+                ? 'bg-background overflow-y-auto px-0 py-0'
+                : cn(
+                    'bg-background lg:bg-muted/10 overflow-y-auto',
+                    sheetContentPadding
+                  )
           )}
         >
           <CharacterSheetContentProvider>
@@ -356,6 +380,7 @@ export function CharacterSheetLayout({
                 key={activeSection}
                 className={cn(
                   'sheet-section-enter',
+                  isCombatDesktop && 'sheet-section-enter-combat',
                   readOnly &&
                     'relative opacity-80 [&_[role=slider]]:pointer-events-none [&_button]:pointer-events-none [&_input]:pointer-events-none [&_select]:pointer-events-none [&_textarea]:pointer-events-none'
                 )}
@@ -399,6 +424,10 @@ export function CharacterSheetLayout({
       <MobileBottomNav
         activeSection={activeSection}
         onSectionChange={handleSectionChange}
+        visibility={{
+          companionEnabled: state.companionEnabled || hasCompanionFeature,
+          beastformEnabled: state.beastformEnabled || isNativeDruid,
+        }}
       />
       {editAllHub}
     </div>

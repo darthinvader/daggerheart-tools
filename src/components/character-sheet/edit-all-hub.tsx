@@ -16,7 +16,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import { useCompactSheet } from '@/hooks/use-compact-sheet';
 import {
@@ -115,8 +114,8 @@ export function EditAllHub({
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="max-h-[90vh] pb-[env(safe-area-inset-bottom,0px)]">
-          <DrawerHeader className="text-left">
+        <DrawerContent className="flex max-h-[90vh] flex-col overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+          <DrawerHeader className="shrink-0 text-left">
             <DrawerTitle className="flex items-center gap-2">
               <LayoutGrid className="text-primary size-5" />
               Edit all
@@ -126,7 +125,7 @@ export function EditAllHub({
               sections stay focused; this hub never removes full edit access.
             </DrawerDescription>
           </DrawerHeader>
-          {body}
+          <div className="flex min-h-0 flex-1 flex-col">{body}</div>
         </DrawerContent>
       </Drawer>
     );
@@ -135,7 +134,7 @@ export function EditAllHub({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
-        <DialogHeader className="space-y-2 px-5 pt-5 pb-3">
+        <DialogHeader className="shrink-0 space-y-2 px-5 pt-5 pb-3">
           <DialogTitle className="flex items-center gap-2 text-lg">
             <LayoutGrid className="text-primary size-5" />
             Edit all
@@ -145,7 +144,7 @@ export function EditAllHub({
             sections stay focused; this hub never removes full edit access.
           </DialogDescription>
         </DialogHeader>
-        {body}
+        <div className="flex min-h-0 flex-1 flex-col">{body}</div>
       </DialogContent>
     </Dialog>
   );
@@ -164,7 +163,7 @@ function EditAllHubBody({
 }) {
   return (
     <>
-      <ScrollArea className="min-h-0 flex-1 px-4 pb-2 sm:px-5">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 sm:px-5">
         <div className="space-y-4 pb-2">
           {EDIT_DESTINATION_GROUPS.map(group => {
             const destinations = getEditDestinationsByGroup(group.id);
@@ -189,7 +188,7 @@ function EditAllHubBody({
             );
           })}
         </div>
-      </ScrollArea>
+      </div>
       {!readOnly && (
         <div className="flex shrink-0 flex-wrap gap-2 border-t px-4 py-3 sm:px-5">
           {onLevelUp && (
@@ -224,24 +223,26 @@ function DestinationRow({
 }) {
   return (
     <li>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={onSelect}
-        className={cn(
-          'group flex min-h-11 w-full touch-manipulation items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors',
-          'hover:border-border/60 hover:bg-muted/50',
-          disabled && 'pointer-events-none opacity-50'
-        )}
-      >
-        <div className="min-w-0 flex-1">
-          <span className="text-sm font-medium">{destination.label}</span>
-          <p className="text-muted-foreground mt-0.5 text-xs leading-snug">
-            {destination.hint}
-          </p>
-        </div>
-        <ChevronRight className="text-muted-foreground size-4 shrink-0 opacity-60 group-hover:opacity-100" />
-      </button>
+      <SmartTooltip content={destination.hint} side="left">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onSelect}
+          className={cn(
+            'group flex min-h-11 w-full touch-manipulation items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors',
+            'hover:border-border/60 hover:bg-muted/50',
+            disabled && 'pointer-events-none opacity-50'
+          )}
+        >
+          <div className="min-w-0 flex-1">
+            <span className="text-sm font-medium">{destination.label}</span>
+            <p className="text-muted-foreground mt-0.5 text-xs leading-snug">
+              {destination.hint}
+            </p>
+          </div>
+          <ChevronRight className="text-muted-foreground size-4 shrink-0 opacity-60 group-hover:opacity-100" />
+        </button>
+      </SmartTooltip>
     </li>
   );
 }

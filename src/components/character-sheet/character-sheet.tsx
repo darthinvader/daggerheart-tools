@@ -125,7 +125,7 @@ export function CharacterSheet({
   const handleFinishOnboarding = useCallback(() => {
     setHasDismissedOnboarding(true);
     setIsNewCharacter(false);
-    onTabChange('character');
+    onTabChange('build-stats');
   }, [onTabChange, setIsNewCharacter]);
 
   const handleLevelUpClose = useCallback(() => {

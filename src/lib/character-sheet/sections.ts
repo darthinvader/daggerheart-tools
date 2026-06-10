@@ -1,42 +1,69 @@
-import type { LucideIcon } from 'lucide-react';
-import { Backpack, BarChart3, Clock, Swords, User, Zap } from 'lucide-react';
+import {
+  Backpack,
+  BarChart3,
+  BookOpen,
+  Clock,
+  Layers,
+  type LucideIcon,
+  PawPrint,
+  ScrollText,
+  Sparkles,
+  Swords,
+  Timer,
+  Wand2,
+  Zap,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
 
+import type { EditSurface } from './section-mode';
+
 /**
- * Canonical character sheet sections.
+ * Canonical character sheet sections (~12 + quick).
  *
- * Each section is a mini-app for one job the player needs now — not a tab
- * stuffed with unrelated editors.
+ * Each section is a mini-app for one job the player needs now.
  */
 export const CHARACTER_SECTION_IDS = [
   'quick',
   'combat',
-  'stats',
-  'gear',
-  'character',
-  'session',
+  'rest',
+  'equipment',
+  'build-stats',
+  'features',
+  'domain',
+  'level',
+  'companion',
+  'beastform',
+  'actions',
+  'notes',
+  'countdowns',
 ] as const;
 
 export type CharacterSectionId = (typeof CHARACTER_SECTION_IDS)[number];
 
 export type CharacterSectionGroup = 'play' | 'build' | 'session';
 
+export type CharacterSectionConditional = 'companion' | 'beastform';
+
 export interface CharacterSectionDef {
   id: CharacterSectionId;
   label: string;
   /** Short line for sidebar / drawer nav */
   summary: string;
-  /** Fuller job description — shown in section intro header */
+  /** Fuller job description — shown in section intro header (mobile) */
   purpose: string;
   icon: LucideIcon;
   group: CharacterSectionGroup;
+  /** Primary edit surface for policy propagation */
+  editSurface: EditSurface;
   /** Sort order within desktop sidebar group (lower first) */
   order: number;
   /** Hidden from desktop sidebar — mobile quick sheet only */
   mobileOnly?: boolean;
   /** Shown in mobile bottom bar (remainder live in More drawer) */
   mobileNav?: 'primary' | 'drawer';
+  /** Nav hidden unless the matching sheet feature is enabled */
+  conditional?: CharacterSectionConditional;
 }
 
 const icon = (Icon: LucideIcon) => createElement(Icon, { className: 'size-4' });
@@ -47,9 +74,10 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     label: 'Quick',
     summary: 'At-table mobile dashboard',
     purpose:
-      'Purpose-built phone dashboard — vitals, traits, worn gear, and fight actions in one thumb-friendly flow. Not a shrunk desktop sheet.',
+      'Purpose-built phone dashboard — vitals, traits, worn gear, and fight actions in one thumb-friendly flow.',
     icon: Zap,
     group: 'play',
+    editSurface: 'combat',
     order: 0,
     mobileOnly: true,
     mobileNav: 'primary',
@@ -59,54 +87,142 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     label: 'Combat',
     summary: 'Fight-ready vitals, gear & cards',
     purpose:
-      'Fight-ready only — HP, stress, hope, conditions, worn equipment, and active domain cards. No rest, traits, or kit editing.',
+      'Fight-ready only — HP, stress, hope, conditions, worn equipment, and active domain cards. Direct controls only.',
     icon: Swords,
     group: 'play',
+    editSurface: 'combat',
     order: 0,
     mobileNav: 'primary',
   },
   {
-    id: 'stats',
-    label: 'Stats',
-    summary: 'Vitals, traits, rest, downtime & actions',
+    id: 'rest',
+    label: 'Rest',
+    summary: 'Scene rest & downtime journal',
     purpose:
-      'Core vitals, traits, conditions, rest recovery, downtime projects, countdowns, and table shortcuts — between-fight play without opening the gear locker.',
-    icon: BarChart3,
+      'Short and long rest recovery plus downtime project log — between scenes, not mid-fight.',
+    icon: Clock,
     group: 'play',
+    editSurface: 'rest',
     order: 1,
-    mobileNav: 'primary',
+    mobileNav: 'drawer',
   },
   {
-    id: 'gear',
-    label: 'Gear',
-    summary: 'Maintain inventory, loadout & kit',
+    id: 'equipment',
+    label: 'Equipment',
+    summary: 'Kit, inventory, gold & shop',
     purpose:
-      'Kit maintenance between fights — edit equipment, inventory, gold, domain loadout (active + vault), and class abilities.',
+      'Maintain worn gear, carried inventory, gold, and campaign shop between sessions.',
     icon: Backpack,
     group: 'build',
+    editSurface: 'build-inline',
     order: 0,
     mobileNav: 'drawer',
   },
   {
-    id: 'character',
-    label: 'Character',
-    summary: 'Heritage, identity, progression & companion',
+    id: 'build-stats',
+    label: 'Stats',
+    summary: 'Heritage, vitals, traits & identity',
     purpose:
-      'Character building between sessions — ancestry, class, identity, level progression, and companion or beastform setup.',
-    icon: User,
+      'Build your character sheet — heritage picks, max vitals, trait scores, thresholds, experiences, and identity.',
+    icon: BarChart3,
     group: 'build',
+    editSurface: 'build-inline',
     order: 1,
     mobileNav: 'drawer',
   },
   {
-    id: 'session',
-    label: 'Session',
-    summary: 'Session log & journal notes',
+    id: 'features',
+    label: 'Features',
+    summary: 'Class, ancestry & community abilities',
     purpose:
-      'Between-session record — session history and personal journal notes.',
-    icon: Clock,
+      'Review and customize ability text and unlock toggles from your heritage sources.',
+    icon: Sparkles,
+    group: 'build',
+    editSurface: 'build-inline',
+    order: 2,
+    mobileNav: 'drawer',
+  },
+  {
+    id: 'domain',
+    label: 'Domain Cards',
+    summary: 'Active loadout & vault roster',
+    purpose:
+      'Build your domain card loadout — active hand and vault storage between sessions.',
+    icon: Layers,
+    group: 'build',
+    editSurface: 'build-inline',
+    order: 3,
+    mobileNav: 'drawer',
+  },
+  {
+    id: 'level',
+    label: 'Level',
+    summary: 'Level, tier, XP & advancement',
+    purpose:
+      'Track level, tier, experience points, level history, and level-up choices.',
+    icon: ScrollText,
+    group: 'build',
+    editSurface: 'build-inline',
+    order: 4,
+    mobileNav: 'drawer',
+  },
+  {
+    id: 'companion',
+    label: 'Companion',
+    summary: 'Companion sheet & training',
+    purpose: 'Set up and maintain your companion between sessions.',
+    icon: PawPrint,
+    group: 'build',
+    editSurface: 'build-inline',
+    order: 5,
+    mobileNav: 'drawer',
+    conditional: 'companion',
+  },
+  {
+    id: 'beastform',
+    label: 'Beastform',
+    summary: 'Shapeshift forms & stats',
+    purpose: 'Configure beastform options and forms between sessions.',
+    icon: Wand2,
+    group: 'build',
+    editSurface: 'build-inline',
+    order: 6,
+    mobileNav: 'drawer',
+    conditional: 'beastform',
+  },
+  {
+    id: 'actions',
+    label: 'Actions',
+    summary: 'Custom table shortcuts',
+    purpose:
+      'Define custom one-tap table actions. Built-in SRD actions stay fixed in Combat.',
+    icon: Zap,
+    group: 'build',
+    editSurface: 'build-inline',
+    order: 7,
+    mobileNav: 'drawer',
+  },
+  {
+    id: 'notes',
+    label: 'Notes',
+    summary: 'Session log & journal',
+    purpose:
+      'Session history, personal journal, and campaign notes for this character.',
+    icon: BookOpen,
     group: 'session',
+    editSurface: 'build-inline',
     order: 0,
+    mobileNav: 'drawer',
+  },
+  {
+    id: 'countdowns',
+    label: 'Countdowns',
+    summary: 'Scene & session trackers',
+    purpose: 'Track countdown clocks used during play.',
+    icon: Timer,
+    group: 'session',
+    editSurface: 'build-inline',
+    order: 1,
     mobileNav: 'drawer',
   },
 ];
@@ -120,55 +236,78 @@ export const CHARACTER_SECTION_GROUPS: {
   { id: 'session', label: 'Session' },
 ];
 
+export interface SectionVisibilityOptions {
+  companionEnabled?: boolean;
+  beastformEnabled?: boolean;
+}
+
+function isSectionVisible(
+  section: CharacterSectionDef,
+  options: SectionVisibilityOptions = {}
+): boolean {
+  if (section.conditional === 'companion') {
+    return Boolean(options.companionEnabled);
+  }
+  if (section.conditional === 'beastform') {
+    return Boolean(options.beastformEnabled);
+  }
+  return true;
+}
+
 /** Maps legacy `?tab=` values from the old multi-tab sheet to canonical sections. */
 const LEGACY_TAB_MAP: Record<string, CharacterSectionId> = {
   // Canonical ids
   quick: 'quick',
   combat: 'combat',
-  stats: 'stats',
-  gear: 'gear',
-  character: 'character',
-  session: 'session',
+  rest: 'rest',
+  equipment: 'equipment',
+  'build-stats': 'build-stats',
+  features: 'features',
+  domain: 'domain',
+  level: 'level',
+  companion: 'companion',
+  beastform: 'beastform',
+  actions: 'actions',
+  notes: 'notes',
+  countdowns: 'countdowns',
 
-  // Old top-level tabs
-  overview: 'stats',
+  // Legacy top-level tabs
+  stats: 'combat',
+  overview: 'build-stats',
+  gear: 'equipment',
+  character: 'build-stats',
+  session: 'notes',
 
-  // Stats section zones
-  'core-stats': 'stats',
-  'status-bonuses': 'stats',
-  rest: 'stats',
-  'play-actions': 'stats',
-  actions: 'stats',
+  // Stats section zones (legacy play)
+  'core-stats': 'build-stats',
+  'status-bonuses': 'combat',
+  'play-actions': 'actions',
+  downtime: 'rest',
 
   // Combat aliases
   fight: 'combat',
 
   // Character build zones
-  'heritage-class': 'character',
-  'identity-story': 'character',
-  identity: 'character',
-  progression: 'character',
-  'companion-forms': 'character',
-  companion: 'character',
-  build: 'character',
-  'character-build': 'character',
+  'heritage-class': 'build-stats',
+  'identity-story': 'build-stats',
+  identity: 'build-stats',
+  progression: 'level',
+  'companion-forms': 'companion',
+  build: 'build-stats',
+  'character-build': 'build-stats',
 
   // Gear zones
-  'equipment-items': 'gear',
-  items: 'gear',
-  inventory: 'gear',
-  equipment: 'gear',
-  loadout: 'gear',
-  'spells-abilities': 'gear',
-  abilities: 'gear',
+  'equipment-items': 'equipment',
+  items: 'equipment',
+  inventory: 'equipment',
+  loadout: 'domain',
+  'spells-abilities': 'features',
+  abilities: 'features',
 
   // Session zones
-  'session-log': 'session',
-  'notes-journal': 'session',
-  notes: 'session',
-  journal: 'session',
-  downtime: 'stats',
-  countdowns: 'stats',
+  'session-log': 'notes',
+  'notes-journal': 'notes',
+  journal: 'notes',
 
   // Quick aliases
   'quick-view': 'quick',
@@ -194,35 +333,64 @@ export function getCharacterSection(
   );
 }
 
+export function getSectionEditSurface(id: CharacterSectionId): EditSurface {
+  return getCharacterSection(id).editSurface;
+}
+
 function sortByOrder(sections: CharacterSectionDef[]): CharacterSectionDef[] {
   return [...sections].sort((a, b) => a.order - b.order);
 }
 
-export function getDesktopSections(): CharacterSectionDef[] {
-  return sortByOrder(CHARACTER_SECTIONS.filter(section => !section.mobileOnly));
+function filterVisible(
+  sections: CharacterSectionDef[],
+  options?: SectionVisibilityOptions
+): CharacterSectionDef[] {
+  return sections.filter(section => isSectionVisible(section, options));
+}
+
+export function getDesktopSections(
+  options?: SectionVisibilityOptions
+): CharacterSectionDef[] {
+  return sortByOrder(
+    filterVisible(
+      CHARACTER_SECTIONS.filter(section => !section.mobileOnly),
+      options
+    )
+  );
 }
 
 export function getDesktopSectionsByGroup(
-  group: CharacterSectionGroup
+  group: CharacterSectionGroup,
+  options?: SectionVisibilityOptions
 ): CharacterSectionDef[] {
   return sortByOrder(
-    getDesktopSections().filter(section => section.group === group)
+    getDesktopSections(options).filter(section => section.group === group)
   );
 }
 
-export function getMobilePrimarySections(): CharacterSectionDef[] {
+export function getMobilePrimarySections(
+  options?: SectionVisibilityOptions
+): CharacterSectionDef[] {
   return sortByOrder(
-    CHARACTER_SECTIONS.filter(section => section.mobileNav === 'primary')
+    filterVisible(
+      CHARACTER_SECTIONS.filter(section => section.mobileNav === 'primary'),
+      options
+    )
   );
 }
 
-export function getMobileDrawerSections(): CharacterSectionDef[] {
+export function getMobileDrawerSections(
+  options?: SectionVisibilityOptions
+): CharacterSectionDef[] {
   return sortByOrder(
-    CHARACTER_SECTIONS.filter(section => section.mobileNav === 'drawer')
+    filterVisible(
+      CHARACTER_SECTIONS.filter(section => section.mobileNav === 'drawer'),
+      options
+    )
   );
 }
 
-/** Landing section by viewport — quick on mobile, stats on desktop. */
+/** Landing section by viewport — quick on mobile, combat on desktop. */
 export function getDefaultSection(isMobile: boolean): CharacterSectionId {
   return isMobile ? DEFAULT_MOBILE_SECTION : DEFAULT_DESKTOP_SECTION;
 }
@@ -231,8 +399,8 @@ export function sectionIconNode(section: CharacterSectionDef): ReactNode {
   return icon(section.icon);
 }
 
-/** Desktop landing section — overview of vitals and traits */
-export const DEFAULT_DESKTOP_SECTION: CharacterSectionId = 'stats';
+/** Desktop landing section — combat at the table */
+export const DEFAULT_DESKTOP_SECTION: CharacterSectionId = 'combat';
 
 /** Mobile landing section — purpose-built at-table dashboard */
 export const DEFAULT_MOBILE_SECTION: CharacterSectionId = 'quick';

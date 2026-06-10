@@ -11,6 +11,7 @@ import {
   CHARACTER_SECTION_GROUPS,
   type CharacterSectionId,
   getMobileDrawerSections,
+  type SectionVisibilityOptions,
 } from '@/lib/character-sheet/sections';
 
 import { CharacterSectionList } from './character-sheet-sidebar';
@@ -20,6 +21,7 @@ interface MobileSectionsDrawerProps {
   onOpenChange: (open: boolean) => void;
   activeSection: CharacterSectionId;
   onSectionChange: (id: CharacterSectionId) => void;
+  visibility?: SectionVisibilityOptions;
 }
 
 export function MobileSectionsDrawer({
@@ -27,13 +29,14 @@ export function MobileSectionsDrawer({
   onOpenChange,
   activeSection,
   onSectionChange,
+  visibility,
 }: MobileSectionsDrawerProps) {
   const handleSelect = (id: CharacterSectionId) => {
     onSectionChange(id);
     onOpenChange(false);
   };
 
-  const allSections = getMobileDrawerSections();
+  const allSections = getMobileDrawerSections(visibility);
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -44,8 +47,8 @@ export function MobileSectionsDrawer({
             All sheet sections
           </DrawerTitle>
           <DrawerDescription>
-            Gear, Character, and Session — maintenance, build, and log. Combat,
-            Stats, and Quick stay in the bottom bar.
+            Build, rest, and session sections. Combat and Quick stay in the
+            bottom bar.
           </DrawerDescription>
         </DrawerHeader>
         <div className="overflow-y-auto overscroll-contain pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">

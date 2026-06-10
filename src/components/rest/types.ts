@@ -152,4 +152,6 @@ export interface RestModalProps {
   onActiveEffectsChange?: (
     effects: import('@/lib/schemas/equipment').ActiveEffect[]
   ) => void;
+  /** Skip type selection and open directly on this rest type */
+  initialRestType?: RestType;
 }

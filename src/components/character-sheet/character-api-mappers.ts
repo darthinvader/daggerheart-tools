@@ -447,6 +447,16 @@ export function mapNotesToApi(v: CharacterNote[]): Partial<CharacterRecord> {
   return { notes: v };
 }
 
+export function mapCampaignNotesToApi(v: string): Partial<CharacterRecord> {
+  return { campaignNotes: v };
+}
+
+export function mapTableActionsToApi(
+  v: import('@/lib/schemas/character-state').TableAction[]
+): Partial<CharacterRecord> {
+  return { tableActions: v };
+}
+
 /**
  * Maps downtime activities to API format
  */

@@ -1,5 +1,34 @@
 import { z } from 'zod';
 
+import {
+  type CombatGridLayout,
+  CombatGridLayoutSchema,
+  CombatGridShelvedSchema,
+  DEFAULT_COMBAT_GRID_LAYOUT,
+  normalizeCombatGridLayout,
+} from '@/lib/character-sheet/combat-grid-layout';
+import {
+  COMBAT_GRID_GAP_DEFAULT,
+  COMBAT_PANEL_FONT_SIZE_DEFAULT,
+  type CombatGridDensity,
+  CombatGridDensitySchema,
+  type CombatGridFontSizePx,
+  CombatGridFontSizePxSchema,
+  type CombatGridGap,
+  type CombatGridGapPx,
+  CombatGridGapPxSchema,
+  CombatGridGapSchema,
+  CombatGridPanelAccentsSchema,
+  type CombatGridPanelChromeEntry,
+  CombatGridPanelChromeSchema,
+  type CombatGridPanelRadius,
+  CombatGridPanelRadiusSchema,
+  type CombatPanelAccent,
+  resolveCombatGridFontSizePx,
+  resolveCombatGridGapXPx,
+  resolveCombatGridGapYPx,
+} from '@/lib/character-sheet/combat-grid-prefs';
+
 /** Mobile quick-view collapsible blocks */
 export const QuickViewSectionsSchema = z.object({
   traits: z.boolean().default(true),
@@ -54,6 +83,8 @@ export const IdentityFieldPreferencesSchema = z.object({
 /** Optional full-sheet sections players can hide */
 export const SheetSectionPreferencesSchema = z.object({
   notes: z.boolean().default(true),
+  campaignNotes: z.boolean().default(true),
+  tableActions: z.boolean().default(true),
   sessions: z.boolean().default(true),
   countdowns: z.boolean().default(true),
   downtime: z.boolean().default(true),
@@ -72,6 +103,44 @@ export const QuickViewPreferencesSchema = z.object({
   sections: QuickViewSectionsSchema.default(DEFAULT_QUICK_VIEW_SECTIONS),
   identityFields: IdentityFieldPreferencesSchema.optional(),
   sheetSections: SheetSectionPreferencesSchema.optional(),
+  /** Desktop combat subsection grid (drag/resize) */
+  combatGridLayout: CombatGridLayoutSchema.optional(),
+  /** @deprecated — display is always 48×48 fine grid */
+  combatGridDensity: CombatGridDensitySchema.default('ultra'),
+  /** Always free placement — kept for save compat */
+  combatGridFreeLayout: z.boolean().default(true),
+  /** Horizontal space between combat subsection panels (px, 0–24) */
+  combatGridGapXPx: CombatGridGapPxSchema.default(COMBAT_GRID_GAP_DEFAULT),
+  /** Vertical space between combat subsection panels (px, 0–24) */
+  combatGridGapYPx: CombatGridGapPxSchema.default(COMBAT_GRID_GAP_DEFAULT),
+  /** @deprecated — migrated to combatGridGapXPx / combatGridGapYPx */
+  combatGridGapPx: CombatGridGapPxSchema.optional(),
+  /** @deprecated — migrated to combatGridGapXPx / combatGridGapYPx */
+  combatGridGap: CombatGridGapSchema.optional(),
+  /** Prevent drag/resize while playing */
+  combatGridLocked: z.boolean().default(false),
+  /** Subsection title text in panel headers */
+  combatGridShowLabels: z.boolean().default(true),
+  /** Panel corner rounding */
+  combatGridPanelRadius: CombatGridPanelRadiusSchema.default('rounded'),
+  /** Scroll inside panels when content exceeds cell size */
+  combatGridPanelScroll: z.boolean().default(true),
+  /** Base body font size for all combat subsections (px, 8–18) */
+  combatGridFontSizePx: CombatGridFontSizePxSchema.default(
+    COMBAT_PANEL_FONT_SIZE_DEFAULT
+  ),
+  /** Hidden combat panels — restore from header strip */
+  combatGridShelved: CombatGridShelvedSchema.optional(),
+  /** Per-panel accent color keys (@deprecated — use combatGridPanelChrome) */
+  combatGridPanelAccents: CombatGridPanelAccentsSchema,
+  /** Per-panel border, title, and accent chrome */
+  combatGridPanelChrome: CombatGridPanelChromeSchema,
+  /** Closed combat panel items — keys are `panelId:itemKey`; restore from panel strip */
+  combatGridItemShelved: z
+    .record(z.string(), z.object({ label: z.string() }))
+    .optional(),
+  /** @deprecated migrated to combatGridItemShelved */
+  combatGridItemCollapsed: z.record(z.string(), z.literal(true)).optional(),
 });
 
 export type QuickViewSections = z.infer<typeof QuickViewSectionsSchema>;
@@ -82,6 +151,46 @@ export type SheetSectionPreferences = z.infer<
   typeof SheetSectionPreferencesSchema
 >;
 export type QuickViewPreferences = z.infer<typeof QuickViewPreferencesSchema>;
+
+export type {
+  CombatGridDensity,
+  CombatGridFontSizePx,
+  CombatGridGap,
+  CombatGridGapPx,
+  CombatGridLayout,
+  CombatGridPanelRadius,
+  CombatPanelAccent,
+};
+export type { CombatGridPanelChromeEntry };
+export { DEFAULT_COMBAT_GRID_LAYOUT, normalizeCombatGridLayout };
+
+function mergePanelChrome(
+  prefs: QuickViewPreferences
+): Record<string, CombatGridPanelChromeEntry> {
+  const chrome: Record<string, CombatGridPanelChromeEntry> = {
+    ...(prefs.combatGridPanelChrome ?? {}),
+  };
+  for (const [panelId, accent] of Object.entries(
+    prefs.combatGridPanelAccents ?? {}
+  )) {
+    if (accent && accent !== 'default') {
+      chrome[panelId] = { ...chrome[panelId], accent };
+    }
+  }
+  return chrome;
+}
+
+function chromeToLegacyAccents(
+  chrome: Record<string, CombatGridPanelChromeEntry>
+): Record<string, CombatPanelAccent> {
+  const accents: Record<string, CombatPanelAccent> = {};
+  for (const [panelId, entry] of Object.entries(chrome)) {
+    if (entry.accent && entry.accent !== 'default') {
+      accents[panelId] = entry.accent;
+    }
+  }
+  return accents;
+}
 
 export const DEFAULT_IDENTITY_FIELD_PREFERENCES: IdentityFieldPreferences = {
   pronouns: true,
@@ -96,6 +205,8 @@ export const DEFAULT_IDENTITY_FIELD_PREFERENCES: IdentityFieldPreferences = {
 
 export const DEFAULT_SHEET_SECTION_PREFERENCES: SheetSectionPreferences = {
   notes: true,
+  campaignNotes: true,
+  tableActions: true,
   sessions: true,
   countdowns: true,
   downtime: true,
@@ -114,19 +225,68 @@ export const DEFAULT_QUICK_VIEW_PREFERENCES: QuickViewPreferences = {
   sections: DEFAULT_QUICK_VIEW_SECTIONS,
   identityFields: DEFAULT_IDENTITY_FIELD_PREFERENCES,
   sheetSections: DEFAULT_SHEET_SECTION_PREFERENCES,
+  combatGridDensity: 'ultra',
+  combatGridFreeLayout: true,
+  combatGridGapXPx: COMBAT_GRID_GAP_DEFAULT,
+  combatGridGapYPx: COMBAT_GRID_GAP_DEFAULT,
+  combatGridLocked: false,
+  combatGridShowLabels: true,
+  combatGridPanelRadius: 'rounded',
+  combatGridPanelScroll: true,
+  combatGridFontSizePx: COMBAT_PANEL_FONT_SIZE_DEFAULT,
+  combatGridShelved: [],
+  combatGridPanelAccents: {},
+  combatGridPanelChrome: {},
+  combatGridItemShelved: {},
 };
+
+export type NormalizedQuickViewPreferences = Omit<
+  Required<QuickViewPreferences>,
+  'combatGridGap' | 'combatGridGapPx' | 'combatGridItemCollapsed'
+>;
+
+function migrateCombatItemShelved(
+  prefs: QuickViewPreferences
+): Record<string, { label: string }> {
+  const shelved = { ...(prefs.combatGridItemShelved ?? {}) };
+  for (const key of Object.keys(prefs.combatGridItemCollapsed ?? {})) {
+    if (shelved[key]) continue;
+    const colon = key.indexOf(':');
+    const label = colon >= 0 ? key.slice(colon + 1) : key;
+    shelved[key] = { label };
+  }
+  return shelved;
+}
 
 /** Merge stored preferences with defaults (handles older saves missing new keys). */
 export function normalizeQuickViewPreferences(
   prefs?: QuickViewPreferences | null
-): Required<QuickViewPreferences> {
+): NormalizedQuickViewPreferences {
   if (!prefs) {
     return {
       sections: DEFAULT_QUICK_VIEW_SECTIONS,
       identityFields: DEFAULT_IDENTITY_FIELD_PREFERENCES,
       sheetSections: DEFAULT_SHEET_SECTION_PREFERENCES,
+      combatGridLayout: DEFAULT_COMBAT_GRID_LAYOUT,
+      combatGridDensity: 'ultra',
+      combatGridFreeLayout: true,
+      combatGridGapXPx: COMBAT_GRID_GAP_DEFAULT,
+      combatGridGapYPx: COMBAT_GRID_GAP_DEFAULT,
+      combatGridLocked: false,
+      combatGridShowLabels: true,
+      combatGridPanelRadius: 'rounded',
+      combatGridPanelScroll: true,
+      combatGridFontSizePx: COMBAT_PANEL_FONT_SIZE_DEFAULT,
+      combatGridShelved: [],
+      combatGridPanelAccents: {},
+      combatGridPanelChrome: {},
+      combatGridItemShelved: {},
     };
   }
+  const density: CombatGridDensity = 'ultra';
+  const combatGridPanelChrome = mergePanelChrome(prefs);
+  const combatGridGapXPx = resolveCombatGridGapXPx(prefs);
+  const combatGridGapYPx = resolveCombatGridGapYPx(prefs);
   return {
     sections: { ...DEFAULT_QUICK_VIEW_SECTIONS, ...prefs.sections },
     identityFields: {
@@ -137,6 +297,23 @@ export function normalizeQuickViewPreferences(
       ...DEFAULT_SHEET_SECTION_PREFERENCES,
       ...prefs.sheetSections,
     },
+    combatGridLayout: normalizeCombatGridLayout(
+      prefs.combatGridLayout,
+      density
+    ),
+    combatGridDensity: density,
+    combatGridFreeLayout: true,
+    combatGridGapXPx,
+    combatGridGapYPx,
+    combatGridLocked: prefs.combatGridLocked ?? false,
+    combatGridShowLabels: prefs.combatGridShowLabels ?? true,
+    combatGridPanelRadius: prefs.combatGridPanelRadius ?? 'rounded',
+    combatGridPanelScroll: prefs.combatGridPanelScroll ?? true,
+    combatGridFontSizePx: resolveCombatGridFontSizePx(prefs),
+    combatGridShelved: prefs.combatGridShelved ?? [],
+    combatGridPanelChrome,
+    combatGridPanelAccents: chromeToLegacyAccents(combatGridPanelChrome),
+    combatGridItemShelved: migrateCombatItemShelved(prefs),
   };
 }
 

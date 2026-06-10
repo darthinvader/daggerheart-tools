@@ -10,6 +10,8 @@ interface SingleClassDetailsProps {
   onToggleUnlock: (featureName: string) => void;
   disabledFeatures?: Set<string>;
   onToggleFeatureActivation?: (featureName: string) => void;
+  /** Combat: feature toggles only — no class card, stats, or descriptions */
+  toggleOnly?: boolean;
 }
 
 export function SingleClassDetails({
@@ -18,10 +20,11 @@ export function SingleClassDetails({
   onToggleUnlock,
   disabledFeatures,
   onToggleFeatureActivation,
+  toggleOnly = false,
 }: SingleClassDetailsProps) {
   return (
     <div className="space-y-4">
-      <CompactClassInfo data={data} />
+      {!toggleOnly ? <CompactClassInfo data={data} /> : null}
 
       {data.classFeatures && data.classFeatures.length > 0 && (
         <ClassFeaturesCard

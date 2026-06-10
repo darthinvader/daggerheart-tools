@@ -5,6 +5,7 @@ import {
   BonusSummaryDisplay,
   type ToggleBonusSourceCallback,
 } from '@/components/bonus-summary';
+import { useAutoUpdateScores } from '@/components/character-sheet/use-auto-update-scores';
 import { ClassDisplay } from '@/components/class-selector';
 import { CommunityDisplay } from '@/components/community-selector';
 import { ConditionsDisplay } from '@/components/conditions';
@@ -271,73 +272,6 @@ function useAutoUpdateResources({
       });
     }
   }, [isHydrated, autoArmorScore, armorMax]);
-}
-
-interface AutoUpdateScoresConfig {
-  isHydrated: boolean | undefined;
-  autoEvasion: number;
-  autoThresholdsMajor: number;
-  autoThresholdsSevere: number;
-  state: TabProps['state'];
-  handlers: TabProps['handlers'];
-}
-
-/**
- * Hook to auto-update Evasion and Thresholds when auto-calculate is enabled.
- */
-function useAutoUpdateScores({
-  isHydrated,
-  autoEvasion,
-  autoThresholdsMajor,
-  autoThresholdsSevere,
-  state,
-  handlers,
-}: AutoUpdateScoresConfig) {
-  const stateRef = useLatestRef(state);
-  const handlersRef = useLatestRef(handlers);
-
-  // Extract primitives for stable deps
-  const evasion = state.coreScores.evasion;
-  const thresholdMajor = state.thresholds.values.major;
-  const thresholdSevere = state.thresholds.values.severe;
-
-  useEffect(() => {
-    if (!isHydrated) return;
-    const { coreScores } = stateRef.current;
-    if (
-      coreScores.autoCalculateEvasion === true &&
-      coreScores.evasion !== autoEvasion
-    ) {
-      handlersRef.current.setCoreScores({
-        ...coreScores,
-        evasion: autoEvasion,
-      });
-    }
-  }, [isHydrated, autoEvasion, evasion]);
-
-  useEffect(() => {
-    if (!isHydrated) return;
-    const { thresholds } = stateRef.current;
-    const needsUpdate =
-      thresholds.values.major !== autoThresholdsMajor ||
-      thresholds.values.severe !== autoThresholdsSevere;
-    if (thresholds.auto === true && needsUpdate) {
-      handlersRef.current.setThresholds({
-        ...thresholds,
-        values: {
-          ...thresholds.values,
-          major: autoThresholdsMajor,
-          severe: autoThresholdsSevere,
-        },
-      });
-    }
-  }, [
-    isHydrated,
-    autoThresholdsMajor,
-    autoThresholdsSevere,
-    thresholdMajor,
-    thresholdSevere,
-  ]);
 }
 
 export function IdentityProgressionGrid({ state, handlers }: TabProps) {

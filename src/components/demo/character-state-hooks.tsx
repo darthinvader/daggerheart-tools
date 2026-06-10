@@ -86,6 +86,8 @@ export interface CharacterSheetState {
   companionEnabled: boolean;
   beastformEnabled: boolean;
   notes: CharacterNote[];
+  campaignNotes: string;
+  tableActions: import('@/lib/schemas/character-state').TableAction[];
   restState: RestState;
   countdowns: Countdown[];
   downtimeActivities: DowntimeActivity[];
@@ -232,6 +234,10 @@ function useCompanionSessionState() {
 /** Session tracking: notes, rest, countdowns, downtime, entries. */
 function useSessionTrackingState() {
   const [notes, setNotes] = useState<CharacterNote[]>([]);
+  const [campaignNotes, setCampaignNotes] = useState('');
+  const [tableActions, setTableActions] = useState<
+    import('@/lib/schemas/character-state').TableAction[]
+  >([]);
   const [restState, setRestState] = useState<RestState>({
     lastShortRest: null,
     lastLongRest: null,
@@ -247,6 +253,10 @@ function useSessionTrackingState() {
     () => ({
       notes,
       setNotes,
+      campaignNotes,
+      setCampaignNotes,
+      tableActions,
+      setTableActions,
       restState,
       setRestState,
       countdowns,
@@ -260,6 +270,8 @@ function useSessionTrackingState() {
     }),
     [
       notes,
+      campaignNotes,
+      tableActions,
       restState,
       countdowns,
       downtimeActivities,

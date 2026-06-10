@@ -1,10 +1,5 @@
 import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
 import { usePlayLoadoutHandlers } from '@/components/loadout-selector/use-play-loadout-handlers';
-import { CharacterSectionLink } from '@/components/shared/character-section-link';
-import {
-  CHARACTER_BUILD_ZONES,
-  GEAR_ZONES,
-} from '@/lib/character-sheet/section-zones';
 import {
   isQuickViewSectionEnabled,
   type QuickViewSections,
@@ -33,25 +28,6 @@ interface SectionProps {
   isMobile: boolean;
   isSectionOpen: (id: QuickSectionKey) => boolean;
   onToggle: (id: QuickSectionKey) => void;
-}
-
-function SectionEditLink({
-  section,
-  zoneId,
-  label,
-}: {
-  section: 'character' | 'gear' | 'stats' | 'session';
-  zoneId?: string;
-  label: string;
-}) {
-  return (
-    <CharacterSectionLink
-      section={section}
-      zoneId={zoneId}
-      label={label}
-      variant="footer"
-    />
-  );
 }
 
 /** Vitals hero — always visible on mobile quick dashboard. */
@@ -87,7 +63,7 @@ export function QuickViewHeroSection({
   );
 }
 
-/** Combat scores — read-only at table; edit thresholds in Gear/Stats if needed. */
+/** Combat scores — read-only at table. */
 export function QuickViewCombatBlocks({
   state,
   isMobile,
@@ -135,7 +111,7 @@ export function QuickViewCombatBlocks({
   );
 }
 
-/** Heritage cards — read-only reference; edit in Character section. */
+/** Heritage cards — read-only reference at the table. */
 export function QuickViewIdentityBlocks({
   state,
   isMobile,
@@ -161,11 +137,6 @@ export function QuickViewIdentityBlocks({
             className="quick-flow-block"
           >
             <QuickAncestryInfo selection={state.ancestry} />
-            <SectionEditLink
-              section="character"
-              zoneId={CHARACTER_BUILD_ZONES.heritage}
-              label="Edit heritage"
-            />
           </QuickSection>
         ) : null}
         {showCommunity ? (
@@ -179,11 +150,6 @@ export function QuickViewIdentityBlocks({
             className="quick-flow-block"
           >
             <QuickCommunityInfo selection={state.community} />
-            <SectionEditLink
-              section="character"
-              zoneId={CHARACTER_BUILD_ZONES.heritage}
-              label="Edit community"
-            />
           </QuickSection>
         ) : null}
         {showClass ? (
@@ -200,11 +166,6 @@ export function QuickViewIdentityBlocks({
               selection={state.classSelection}
               unlockedSubclassFeatures={state.unlockedSubclassFeatures}
             />
-            <SectionEditLink
-              section="character"
-              zoneId={CHARACTER_BUILD_ZONES.heritage}
-              label="Edit class"
-            />
           </QuickSection>
         ) : null}
       </div>
@@ -212,7 +173,7 @@ export function QuickViewIdentityBlocks({
   );
 }
 
-/** Session-adjacent play state — gold inline; companion read-only with edit link. */
+/** Session-adjacent play state — gold and companion inline where enabled. */
 export function QuickViewSessionBlocks({
   state,
   handlers,
@@ -284,11 +245,6 @@ export function QuickViewSessionBlocks({
             companion={state.companion}
             onChange={handlers.setCompanion}
           />
-          <SectionEditLink
-            section="character"
-            zoneId={CHARACTER_BUILD_ZONES.companion}
-            label="Edit companion"
-          />
         </QuickSection>
       ) : null}
 
@@ -303,18 +259,13 @@ export function QuickViewSessionBlocks({
           className="quick-flow-block"
         >
           <QuickExperiencesInfo experiences={state.experiences} />
-          <SectionEditLink
-            section="character"
-            zoneId={CHARACTER_BUILD_ZONES.progression}
-            label="Edit experiences"
-          />
         </QuickSection>
       ) : null}
     </div>
   );
 }
 
-/** Fight gear — worn equipment read-only; inventory edits in Gear. */
+/** Fight gear — worn equipment and loadout with direct play controls only. */
 export function QuickViewGearBlocks({
   state,
   handlers,
@@ -341,11 +292,6 @@ export function QuickViewGearBlocks({
           className="quick-flow-block"
         >
           <QuickEquipmentInfo equipment={state.equipment} />
-          <SectionEditLink
-            section="gear"
-            zoneId={GEAR_ZONES.kit}
-            label="Edit equipment"
-          />
         </QuickSection>
       ) : null}
 
@@ -368,11 +314,6 @@ export function QuickViewGearBlocks({
             onSwapToActive={playLoadout.handleSwapToActive}
             canSwapToActive={playLoadout.canSwapToActive}
           />
-          <SectionEditLink
-            section="stats"
-            zoneId="stats-loadout"
-            label="Full loadout"
-          />
         </QuickSection>
       ) : null}
 
@@ -389,11 +330,6 @@ export function QuickViewGearBlocks({
           <QuickInventoryInfo
             inventory={state.inventory}
             onChange={handlers.setInventory}
-          />
-          <SectionEditLink
-            section="gear"
-            zoneId={GEAR_ZONES.kit}
-            label="Full inventory"
           />
         </QuickSection>
       ) : null}

@@ -28,7 +28,7 @@ function NewCharacter() {
         void navigate({
           to: '/character/$characterId',
           params: { characterId: data.id },
-          search: { tab: 'character' },
+          search: { tab: 'build-stats' },
         });
       },
     });
@@ -110,7 +110,7 @@ function NewCharacter() {
                       void navigate({
                         to: '/character/$characterId',
                         params: { characterId: data.id },
-                        search: { tab: 'character' },
+                        search: { tab: 'build-stats' },
                       });
                     },
                   });

@@ -47,6 +47,7 @@ import {
   mapAncestryToApi,
   mapBeastformEnabledToApi,
   mapBeastformToApi,
+  mapCampaignNotesToApi,
   mapClassSelectionToApi,
   mapCommunityToApi,
   mapCompanionEnabledToApi,
@@ -69,6 +70,7 @@ import {
   mapQuickViewToApi,
   mapResourcesToApi,
   mapSessionsToApi,
+  mapTableActionsToApi,
   mapThresholdsToApi,
   mapTraitsToApi,
 } from './character-api-mappers';
@@ -561,6 +563,18 @@ function buildAutoSaveHandlers({
       scheduleSave,
       isHydrated
     ),
+    setCampaignNotes: createAutoSaveHandler(
+      sessionState.setCampaignNotes,
+      mapCampaignNotesToApi,
+      scheduleSave,
+      isHydrated
+    ),
+    setTableActions: createAutoSaveHandler(
+      sessionState.setTableActions,
+      mapTableActionsToApi,
+      scheduleSave,
+      isHydrated
+    ),
     setDowntimeActivities: createAutoSaveHandler(
       sessionState.setDowntimeActivities,
       mapDowntimeActivitiesToApi,
@@ -634,6 +648,32 @@ function useAutoEnableCompanion({
     state.companion,
     state.companionEnabled,
     setCompanionEnabledRef,
+  ]);
+}
+
+function useAutoEnableBeastform({
+  isHydrated,
+  state,
+  setBeastformEnabled,
+}: {
+  isHydrated: boolean;
+  state: ReturnType<typeof buildCharacterSheetState>;
+  setBeastformEnabled: (value: boolean) => void;
+}) {
+  const setBeastformEnabledRef = useLatestRef(setBeastformEnabled);
+  const isNativeDruid =
+    (state.classSelection?.className ?? '').toLowerCase() === 'druid';
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    if (!state.beastformEnabled && isNativeDruid) {
+      setBeastformEnabledRef.current(true);
+    }
+  }, [
+    isHydrated,
+    isNativeDruid,
+    state.beastformEnabled,
+    setBeastformEnabledRef,
   ]);
 }
 
@@ -721,6 +761,8 @@ const buildReadOnlyHandlers = (): ReturnType<
   setCompanionEnabled: () => {},
   setBeastformEnabled: () => {},
   setNotes: () => {},
+  setCampaignNotes: () => {},
+  setTableActions: () => {},
   setRestState: () => {},
   setCountdowns: () => {},
   setDowntimeActivities: () => {},
@@ -937,6 +979,12 @@ export function useCharacterSheetWithApi(
     state,
     hasCompanionFeature,
     setCompanionEnabled: handlers.setCompanionEnabled,
+  });
+
+  useAutoEnableBeastform({
+    isHydrated,
+    state,
+    setBeastformEnabled: handlers.setBeastformEnabled,
   });
 
   useHydrateCharacterState({

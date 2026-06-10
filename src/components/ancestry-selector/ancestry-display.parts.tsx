@@ -75,6 +75,10 @@ interface AncestryDisplayProps extends SheetDisplayModeProps {
   onChange?: (selection: AncestrySelection) => void;
   className?: string;
   readOnly?: boolean;
+  /** Features reference only — no ancestry picker (used in Features / Combat) */
+  featuresOnly?: boolean;
+  /** Combat: toggle rows only — no ancestry name, lore, or physical traits */
+  toggleOnly?: boolean;
 }
 
 function EmptyAncestry({ onEdit }: { onEdit?: () => void }) {
@@ -94,15 +98,61 @@ function EmptyAncestry({ onEdit }: { onEdit?: () => void }) {
   );
 }
 
+function AncestryFeatureToggles({
+  primary,
+  secondary,
+  disabledFeatures,
+  onToggleFeature,
+}: {
+  primary: Ancestry['primaryFeature'];
+  secondary: Ancestry['secondaryFeature'];
+  disabledFeatures?: Set<string>;
+  onToggleFeature?: (featureName: string) => void;
+}) {
+  return (
+    <div className="grid gap-2">
+      <FeatureCard
+        feature={primary}
+        variant="primary"
+        isActivated={!disabledFeatures?.has(primary.name)}
+        onToggleActivated={
+          onToggleFeature ? () => onToggleFeature(primary.name) : undefined
+        }
+      />
+      <FeatureCard
+        feature={secondary}
+        variant="secondary"
+        isActivated={!disabledFeatures?.has(secondary.name)}
+        onToggleActivated={
+          onToggleFeature ? () => onToggleFeature(secondary.name) : undefined
+        }
+      />
+    </div>
+  );
+}
+
 function StandardAncestryContent({
   ancestry,
   disabledFeatures,
   onToggleFeature,
+  toggleOnly = false,
 }: {
   ancestry: Ancestry;
   disabledFeatures?: Set<string>;
   onToggleFeature?: (featureName: string) => void;
+  toggleOnly?: boolean;
 }) {
+  if (toggleOnly) {
+    return (
+      <AncestryFeatureToggles
+        primary={ancestry.primaryFeature}
+        secondary={ancestry.secondaryFeature}
+        disabledFeatures={disabledFeatures}
+        onToggleFeature={onToggleFeature}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -188,11 +238,24 @@ function MixedAncestryContent({
   mixedAncestry,
   disabledFeatures,
   onToggleFeature,
+  toggleOnly = false,
 }: {
   mixedAncestry: MixedAncestry;
   disabledFeatures?: Set<string>;
   onToggleFeature?: (featureName: string) => void;
+  toggleOnly?: boolean;
 }) {
+  if (toggleOnly) {
+    return (
+      <AncestryFeatureToggles
+        primary={mixedAncestry.primaryFeature}
+        secondary={mixedAncestry.secondaryFeature}
+        disabledFeatures={disabledFeatures}
+        onToggleFeature={onToggleFeature}
+      />
+    );
+  }
+
   const parentAncestries = mixedAncestry.parentAncestries ?? [];
   const primaryParent = parentAncestries[0]
     ? getAncestryByName(parentAncestries[0])
@@ -316,11 +379,13 @@ function AncestryContent({
   onEdit,
   disabledFeatures,
   onToggleFeature,
+  toggleOnly = false,
 }: {
   selection: AncestrySelection;
   onEdit?: () => void;
   disabledFeatures?: Set<string>;
   onToggleFeature?: (featureName: string) => void;
+  toggleOnly?: boolean;
 }) {
   if (!selection) {
     return <EmptyAncestry onEdit={onEdit} />;
@@ -334,6 +399,7 @@ function AncestryContent({
           ancestry={selection.ancestry}
           disabledFeatures={disabledFeatures}
           onToggleFeature={onToggleFeature}
+          toggleOnly={toggleOnly}
         />
       );
     case 'mixed':
@@ -343,10 +409,21 @@ function AncestryContent({
           mixedAncestry={selection.mixedAncestry}
           disabledFeatures={disabledFeatures}
           onToggleFeature={onToggleFeature}
+          toggleOnly={toggleOnly}
         />
       );
     case 'homebrew':
       if (!selection.homebrew) return <EmptyAncestry onEdit={onEdit} />;
+      if (toggleOnly) {
+        return (
+          <AncestryFeatureToggles
+            primary={selection.homebrew.primaryFeature}
+            secondary={selection.homebrew.secondaryFeature}
+            disabledFeatures={disabledFeatures}
+            onToggleFeature={onToggleFeature}
+          />
+        );
+      }
       return <HomebrewAncestryContent ancestry={selection.homebrew} />;
     default:
       return <EmptyAncestry onEdit={onEdit} />;
@@ -360,6 +437,8 @@ export function AncestryDisplay({
   readOnly = false,
   playMode = false,
   buildMode = false,
+  featuresOnly = false,
+  toggleOnly = false,
 }: AncestryDisplayProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftSelection, setDraftSelection] =
@@ -411,6 +490,20 @@ export function AncestryDisplay({
     setDraftSelection(newSelection);
   }, []);
 
+  const ancestryContent = (
+    <AncestryContent
+      selection={selection}
+      onEdit={!readOnly && !featuresOnly ? handleEditToggle : undefined}
+      disabledFeatures={disabledFeatures}
+      onToggleFeature={handleToggleFeature}
+      toggleOnly={toggleOnly}
+    />
+  );
+
+  if (featuresOnly) {
+    return <div className={cn('space-y-4', className)}>{ancestryContent}</div>;
+  }
+
   return (
     <EditableSection
       title="Ancestry"
@@ -429,12 +522,7 @@ export function AncestryDisplay({
         <AncestrySelector value={draftSelection} onChange={handleChange} />
       }
     >
-      <AncestryContent
-        selection={selection}
-        onEdit={!readOnly ? handleEditToggle : undefined}
-        disabledFeatures={disabledFeatures}
-        onToggleFeature={handleToggleFeature}
-      />
+      {ancestryContent}
     </EditableSection>
   );
 }

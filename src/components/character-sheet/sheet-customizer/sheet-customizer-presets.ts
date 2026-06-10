@@ -17,6 +17,7 @@ export interface SheetPreset {
 const allOn = DEFAULT_QUICK_VIEW_PREFERENCES;
 
 const narrativeFocus: QuickViewPreferences = {
+  ...DEFAULT_QUICK_VIEW_PREFERENCES,
   sections: { ...DEFAULT_QUICK_VIEW_SECTIONS },
   identityFields: { ...DEFAULT_IDENTITY_FIELD_PREFERENCES },
   sheetSections: {
@@ -32,6 +33,7 @@ const narrativeFocus: QuickViewPreferences = {
 };
 
 const atTheTable: QuickViewPreferences = {
+  ...DEFAULT_QUICK_VIEW_PREFERENCES,
   sections: {
     ...DEFAULT_QUICK_VIEW_SECTIONS,
     inventory: false,
@@ -52,6 +54,8 @@ const atTheTable: QuickViewPreferences = {
   },
   sheetSections: {
     notes: false,
+    campaignNotes: false,
+    tableActions: true,
     sessions: false,
     countdowns: false,
     downtime: false,
@@ -68,6 +72,7 @@ const atTheTable: QuickViewPreferences = {
 };
 
 const minimal: QuickViewPreferences = {
+  ...DEFAULT_QUICK_VIEW_PREFERENCES,
   sections: {
     traits: true,
     vitals: true,
@@ -97,6 +102,8 @@ const minimal: QuickViewPreferences = {
   },
   sheetSections: {
     notes: false,
+    campaignNotes: false,
+    tableActions: false,
     sessions: false,
     countdowns: false,
     downtime: false,

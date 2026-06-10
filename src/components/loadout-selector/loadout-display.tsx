@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 
-import { CharacterSectionLink } from '@/components/shared/character-section-link';
 import { EditableSection } from '@/components/shared/editable-section';
 import {
   modeToDisplayProps,
@@ -199,16 +198,6 @@ export function LoadoutDisplay({
         />
       }
     >
-      {isPlay && !readOnly ? (
-        <div className="sheet-inline-edit-row flex justify-end pb-2">
-          <CharacterSectionLink
-            section="gear"
-            zoneId="loadout-active"
-            label="Edit loadout"
-            variant="inline"
-          />
-        </div>
-      ) : null}
       <LoadoutContent
         selection={selection}
         mode={mode}

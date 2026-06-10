@@ -11,28 +11,63 @@ const QuickViewTab = lazy(() =>
     default: m.QuickViewTab,
   }))
 );
-const StatsSection = lazy(() =>
-  import('./sections/stats-section').then(m => ({
-    default: m.StatsSection,
-  }))
-);
-const CharacterBuildSection = lazy(() =>
-  import('./sections/character-build-section').then(m => ({
-    default: m.CharacterBuildSection,
-  }))
-);
-const GearSection = lazy(() =>
-  import('./sections/gear-section').then(m => ({
-    default: m.GearSection,
-  }))
-);
-const SessionSection = lazy(() =>
-  import('./sections/session-section').then(m => ({
-    default: m.SessionSection,
-  }))
-);
 const CombatSection = lazy(() =>
   import('./sections/combat-section').then(m => ({ default: m.CombatSection }))
+);
+const RestFullSection = lazy(() =>
+  import('./sections/rest-full-section').then(m => ({
+    default: m.RestFullSection,
+  }))
+);
+const EquipmentSection = lazy(() =>
+  import('./sections/equipment-section').then(m => ({
+    default: m.EquipmentSection,
+  }))
+);
+const BuildStatsSection = lazy(() =>
+  import('./sections/build-stats-section').then(m => ({
+    default: m.BuildStatsSection,
+  }))
+);
+const FeaturesSection = lazy(() =>
+  import('./sections/features-section').then(m => ({
+    default: m.FeaturesSection,
+  }))
+);
+const DomainSection = lazy(() =>
+  import('./sections/domain-section').then(m => ({
+    default: m.DomainSection,
+  }))
+);
+const LevelSection = lazy(() =>
+  import('./sections/level-section').then(m => ({
+    default: m.LevelSection,
+  }))
+);
+const CompanionSheetSection = lazy(() =>
+  import('./sections/companion-section').then(m => ({
+    default: m.CompanionSheetSection,
+  }))
+);
+const BeastformSheetSection = lazy(() =>
+  import('./sections/beastform-section').then(m => ({
+    default: m.BeastformSheetSection,
+  }))
+);
+const ActionsSection = lazy(() =>
+  import('./sections/actions-section').then(m => ({
+    default: m.ActionsSection,
+  }))
+);
+const NotesSection = lazy(() =>
+  import('./sections/notes-section').then(m => ({
+    default: m.NotesSection,
+  }))
+);
+const CountdownsSection = lazy(() =>
+  import('./sections/countdowns-section').then(m => ({
+    default: m.CountdownsSection,
+  }))
 );
 
 export interface CharacterSectionRendererProps extends TabProps {
@@ -57,18 +92,32 @@ export function CharacterSectionRenderer({
     switch (section) {
       case 'quick':
         return <QuickViewTab {...props} />;
-      case 'stats':
-        return <StatsSection {...props} />;
-      case 'character':
-        return <CharacterBuildSection {...props} />;
       case 'combat':
         return <CombatSection {...props} />;
-      case 'gear':
-        return <GearSection {...props} />;
-      case 'session':
-        return <SessionSection {...props} />;
+      case 'rest':
+        return <RestFullSection {...props} />;
+      case 'equipment':
+        return <EquipmentSection {...props} />;
+      case 'build-stats':
+        return <BuildStatsSection {...props} />;
+      case 'features':
+        return <FeaturesSection {...props} />;
+      case 'domain':
+        return <DomainSection {...props} />;
+      case 'level':
+        return <LevelSection {...props} />;
+      case 'companion':
+        return <CompanionSheetSection {...props} />;
+      case 'beastform':
+        return <BeastformSheetSection {...props} />;
+      case 'actions':
+        return <ActionsSection {...props} />;
+      case 'notes':
+        return <NotesSection {...props} />;
+      case 'countdowns':
+        return <CountdownsSection {...props} />;
       default:
-        return <StatsSection {...props} />;
+        return <CombatSection {...props} />;
     }
   })();
 

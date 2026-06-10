@@ -41,6 +41,10 @@ interface CommunityDisplayProps extends SheetDisplayModeProps {
   onChange?: (selection: CommunitySelection) => void;
   className?: string;
   readOnly?: boolean;
+  /** Features reference only — no community picker (used in Features / Combat) */
+  featuresOnly?: boolean;
+  /** Combat: community feature toggle only */
+  toggleOnly?: boolean;
 }
 
 function EmptyCommunity({ onEdit }: { onEdit?: () => void }) {
@@ -64,11 +68,24 @@ function StandardCommunityContent({
   community,
   isFeatureDisabled,
   onToggleFeature,
+  toggleOnly = false,
 }: {
   community: Community;
   isFeatureDisabled?: boolean;
   onToggleFeature?: () => void;
+  toggleOnly?: boolean;
 }) {
+  if (toggleOnly) {
+    return (
+      <CommunityFeatureDisplay
+        feature={community.feature}
+        communityName={community.name}
+        isActivated={!isFeatureDisabled}
+        onToggleActivated={onToggleFeature}
+      />
+    );
+  }
+
   const colors = getCommunityColors(community.name);
   const icon = getCommunityIcon(community.name);
 
@@ -132,11 +149,23 @@ function HomebrewCommunityContent({
   community,
   isFeatureDisabled,
   onToggleFeature,
+  toggleOnly = false,
 }: {
   community: Community;
   isFeatureDisabled?: boolean;
   onToggleFeature?: () => void;
+  toggleOnly?: boolean;
 }) {
+  if (toggleOnly && community.feature?.name) {
+    return (
+      <CommunityFeatureDisplay
+        feature={community.feature}
+        isActivated={!isFeatureDisabled}
+        onToggleActivated={onToggleFeature}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -207,11 +236,13 @@ function CommunityContent({
   onEdit,
   isFeatureDisabled,
   onToggleFeature,
+  toggleOnly = false,
 }: {
   selection: CommunitySelection;
   onEdit?: () => void;
   isFeatureDisabled?: boolean;
   onToggleFeature?: () => void;
+  toggleOnly?: boolean;
 }) {
   if (!selection) {
     return <EmptyCommunity onEdit={onEdit} />;
@@ -225,6 +256,7 @@ function CommunityContent({
           community={selection.community}
           isFeatureDisabled={isFeatureDisabled}
           onToggleFeature={onToggleFeature}
+          toggleOnly={toggleOnly}
         />
       );
     case 'homebrew':
@@ -234,6 +266,7 @@ function CommunityContent({
           community={selection.homebrew}
           isFeatureDisabled={isFeatureDisabled}
           onToggleFeature={onToggleFeature}
+          toggleOnly={toggleOnly}
         />
       );
     default:
@@ -248,6 +281,8 @@ export function CommunityDisplay({
   readOnly = false,
   playMode = false,
   buildMode = false,
+  featuresOnly = false,
+  toggleOnly = false,
 }: CommunityDisplayProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftSelection, setDraftSelection] =
@@ -308,6 +343,20 @@ export function CommunityDisplay({
     setDraftSelection(newSelection);
   }, []);
 
+  const communityContent = (
+    <CommunityContent
+      selection={selection}
+      onEdit={!readOnly && !featuresOnly ? handleEditToggle : undefined}
+      isFeatureDisabled={isFeatureDisabled}
+      onToggleFeature={handleToggleFeature}
+      toggleOnly={toggleOnly}
+    />
+  );
+
+  if (featuresOnly) {
+    return <div className={cn('space-y-4', className)}>{communityContent}</div>;
+  }
+
   return (
     <EditableSection
       title="Community"
@@ -326,12 +375,7 @@ export function CommunityDisplay({
         <CommunitySelector value={draftSelection} onChange={handleChange} />
       }
     >
-      <CommunityContent
-        selection={selection}
-        onEdit={!readOnly ? handleEditToggle : undefined}
-        isFeatureDisabled={isFeatureDisabled}
-        onToggleFeature={handleToggleFeature}
-      />
+      {communityContent}
     </EditableSection>
   );
 }

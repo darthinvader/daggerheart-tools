@@ -1,3 +1,7 @@
+import {
+  getDisplayMassiveThreshold,
+  shouldShowMassiveThreshold,
+} from '@/lib/character-sheet/threshold-display';
 import type { ThresholdsSettings } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';
 
@@ -38,16 +42,16 @@ export function QuickThresholdsInfo({
           <span className="quick-threshold-label">Severe</span>
         </div>
       </div>
-      {thresholds.enableCritical && thresholds.values.critical && (
+      {shouldShowMassiveThreshold(thresholds) && (
         <>
           <div className="quick-thresholds-divider" />
           <div className="quick-threshold-item">
             <span className="quick-threshold-pip bg-red-500/20 text-red-500" />
             <div className="quick-threshold-data">
               <span className="quick-threshold-value text-red-500">
-                {thresholds.values.critical}+
+                {getDisplayMassiveThreshold(thresholds)}+
               </span>
-              <span className="quick-threshold-label">Massive</span>
+              <span className="quick-threshold-label">2× Severe</span>
             </div>
           </div>
         </>

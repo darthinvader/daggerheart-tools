@@ -1,53 +1,113 @@
 import type { CharacterSectionId } from './sections';
 
-/** Flow-zone ids inside the Character build section */
+/** Flow-zone ids inside Build Stats */
+export const BUILD_STATS_ZONES = {
+  heritage: 'build-heritage',
+  vitals: 'build-vitals',
+  traits: 'build-traits',
+  thresholds: 'build-thresholds',
+  experiences: 'build-experiences',
+  core: 'build-core',
+  identity: 'build-identity',
+} as const;
+
+/** Flow-zone ids inside Equipment */
+export const EQUIPMENT_ZONES = {
+  kit: 'equipment-kit',
+  inventory: 'equipment-inventory',
+  gold: 'equipment-gold',
+} as const;
+
+/** Flow-zone ids inside Domain Cards */
+export const DOMAIN_ZONES = {
+  active: 'domain-active',
+  vault: 'domain-vault',
+} as const;
+
+/** Flow-zone ids inside Features */
+export const FEATURES_ZONES = {
+  class: 'features-class',
+  ancestry: 'features-ancestry',
+  community: 'features-community',
+  custom: 'features-custom',
+} as const;
+
+/** Flow-zone ids inside Level */
+export const LEVEL_ZONES = {
+  overview: 'level-overview',
+  points: 'level-points',
+  history: 'level-history',
+} as const;
+
+/** Flow-zone ids inside Rest */
+export const REST_ZONES = {
+  recovery: 'rest-recovery',
+  downtime: 'rest-downtime',
+} as const;
+
+/** Flow-zone ids inside Notes */
+export const NOTES_ZONES = {
+  log: 'notes-log',
+  journal: 'notes-journal',
+  campaign: 'notes-campaign',
+} as const;
+
+/** Flow-zone ids inside Countdowns */
+export const COUNTDOWNS_ZONES = {
+  tracker: 'countdowns-tracker',
+} as const;
+
+/** @deprecated use BUILD_STATS_ZONES */
 export const CHARACTER_BUILD_ZONES = {
-  heritage: 'char-heritage',
-  identity: 'char-identity',
-  progression: 'char-progression',
+  heritage: BUILD_STATS_ZONES.heritage,
+  identity: BUILD_STATS_ZONES.identity,
+  progression: LEVEL_ZONES.overview,
   companion: 'char-companion',
 } as const;
 
-/** Flow-zone ids inside Stats (downtime + countdowns live here per sections.ts) */
+/** @deprecated use BUILD_STATS_ZONES / REST_ZONES */
 export const STATS_ZONES = {
-  core: 'stats-core',
-  status: 'stats-status',
-  rest: 'stats-rest',
-  downtime: 'stats-downtime',
-  actions: 'stats-actions',
+  core: BUILD_STATS_ZONES.vitals,
+  status: 'combat-status',
+  rest: REST_ZONES.recovery,
+  downtime: REST_ZONES.downtime,
+  actions: 'actions-custom',
 } as const;
 
-/** Flow-zone ids inside Gear */
+/** @deprecated use EQUIPMENT_ZONES / DOMAIN_ZONES */
 export const GEAR_ZONES = {
-  kit: 'gear-kit',
-  loadoutActive: 'loadout-active',
-  loadoutVault: 'loadout-vault',
-  abilities: 'gear-abilities',
+  kit: EQUIPMENT_ZONES.kit,
+  loadoutActive: DOMAIN_ZONES.active,
+  loadoutVault: DOMAIN_ZONES.vault,
+  abilities: FEATURES_ZONES.class,
 } as const;
 
-/** Flow-zone ids inside Session */
+/** @deprecated use NOTES_ZONES */
 export const SESSION_ZONES = {
-  log: 'session-log',
-  notes: 'session-notes',
+  log: NOTES_ZONES.log,
+  notes: NOTES_ZONES.journal,
 } as const;
 
 /** Legacy ?tab= values that imply a zone scroll after section normalization */
 export const LEGACY_TAB_ZONE_HINTS: Record<string, string> = {
-  'heritage-class': CHARACTER_BUILD_ZONES.heritage,
-  identity: CHARACTER_BUILD_ZONES.identity,
-  'identity-story': CHARACTER_BUILD_ZONES.identity,
-  progression: CHARACTER_BUILD_ZONES.progression,
+  'heritage-class': BUILD_STATS_ZONES.heritage,
+  identity: BUILD_STATS_ZONES.identity,
+  'identity-story': BUILD_STATS_ZONES.identity,
+  progression: LEVEL_ZONES.overview,
   companion: CHARACTER_BUILD_ZONES.companion,
   'companion-forms': CHARACTER_BUILD_ZONES.companion,
-  'session-log': SESSION_ZONES.log,
-  'notes-journal': SESSION_ZONES.notes,
-  notes: SESSION_ZONES.notes,
-  downtime: STATS_ZONES.downtime,
-  countdowns: STATS_ZONES.actions,
-  rest: STATS_ZONES.rest,
-  loadout: GEAR_ZONES.loadoutActive,
-  inventory: GEAR_ZONES.kit,
-  equipment: GEAR_ZONES.kit,
+  'session-log': NOTES_ZONES.log,
+  'notes-journal': NOTES_ZONES.journal,
+  notes: NOTES_ZONES.journal,
+  downtime: REST_ZONES.downtime,
+  countdowns: COUNTDOWNS_ZONES.tracker,
+  rest: REST_ZONES.recovery,
+  loadout: DOMAIN_ZONES.active,
+  inventory: EQUIPMENT_ZONES.kit,
+  equipment: EQUIPMENT_ZONES.kit,
+  'equipment-items': EQUIPMENT_ZONES.kit,
+  'core-stats': BUILD_STATS_ZONES.vitals,
+  'stats-loadout': DOMAIN_ZONES.active,
 };
 
 export type SectionNavTarget = {

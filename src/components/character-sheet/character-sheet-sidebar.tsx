@@ -5,12 +5,14 @@ import {
   type CharacterSectionId,
   getDesktopSectionsByGroup,
   sectionIconNode,
+  type SectionVisibilityOptions,
 } from '@/lib/character-sheet/sections';
 import { cn } from '@/lib/utils';
 
 interface CharacterSheetSidebarProps {
   activeSection: CharacterSectionId;
   onSectionChange: (value: CharacterSectionId) => void;
+  visibility?: SectionVisibilityOptions;
   className?: string;
 }
 
@@ -98,11 +100,12 @@ function SectionGroup({
 export function CharacterSheetSidebar({
   activeSection,
   onSectionChange,
+  visibility,
   className,
 }: CharacterSheetSidebarProps) {
   const sectionsByGroup = CHARACTER_SECTION_GROUPS.reduce(
     (acc, group) => {
-      acc[group.id] = getDesktopSectionsByGroup(group.id);
+      acc[group.id] = getDesktopSectionsByGroup(group.id, visibility);
       return acc;
     },
     {} as Record<CharacterSectionGroup, CharacterSectionDef[]>
