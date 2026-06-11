@@ -68,7 +68,7 @@ function HopeCounter({
   return (
     <div>
       <Label className="mb-2 block font-medium">Current Hope</Label>
-      <div className="flex items-center gap-2">
+      <div className="sheet-hope-counter flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
           size="icon"
@@ -77,7 +77,7 @@ function HopeCounter({
         >
           -
         </Button>
-        <span className="min-w-12 text-center text-xl font-bold">
+        <span className="min-w-12 text-center text-xl font-bold tabular-nums">
           {current} / {max}
         </span>
         <Button
@@ -180,7 +180,7 @@ export function HopeEditor({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="sheet-hope-editor space-y-4">
       <HopeCounter
         current={state.current}
         max={effectiveMax}

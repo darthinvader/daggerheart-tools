@@ -7,7 +7,6 @@ import {
   DEFAULT_COMBAT_GRID_LAYOUT,
   normalizeCombatGridLayout,
 } from '@/lib/character-sheet/combat-grid-layout';
-import type { CombatPanelId } from '@/lib/character-sheet/combat-grid-layout';
 import {
   COMBAT_GRID_GAP_DEFAULT,
   COMBAT_PANEL_FONT_SIZE_DEFAULT,
@@ -38,6 +37,17 @@ import {
   resolveCombatGridInsetRightPx,
   resolveCombatGridInsetTopPx,
 } from '@/lib/character-sheet/combat-grid-prefs';
+import {
+  DEFAULT_REST_DICE_PREFERENCES,
+  normalizeRestDicePreferences,
+  type RestDicePreferences,
+  RestDicePreferencesSchema,
+} from '@/lib/character-sheet/rest-dice-prefs';
+import {
+  migrateSectionGridsPrefs,
+  SECTION_GRID_PREFS_VERSION,
+  SectionGridsSchema,
+} from '@/lib/character-sheet/section-grid/prefs';
 
 /** Mobile quick-view collapsible blocks */
 export const QuickViewSectionsSchema = z.object({
@@ -137,6 +147,10 @@ export const QuickViewPreferencesSchema = z.object({
   combatGridLocked: z.boolean().default(false),
   /** Subsection title text in panel headers */
   combatGridShowLabels: z.boolean().default(true),
+  /** Fuse subsection chrome into the grid (combat section override) */
+  combatGridPanelFusion: z.boolean().optional(),
+  /** Sheet-wide default — fuse subsection borders/headers until hover */
+  gridPanelFusion: z.boolean().default(false),
   /** Panel corner rounding */
   combatGridPanelRadius: CombatGridPanelRadiusSchema.default('rounded'),
   /** Scroll inside panels when content exceeds cell size */
@@ -165,6 +179,12 @@ export const QuickViewPreferencesSchema = z.object({
   combatGridItemOrder: z.record(z.string(), z.array(z.string())).optional(),
   /** @deprecated migrated to combatGridItemShelved */
   combatGridItemCollapsed: z.record(z.string(), z.literal(true)).optional(),
+  /** Per-section desktop grid prefs (all sections except combat legacy keys) */
+  sectionGrids: SectionGridsSchema,
+  /** Bumped when subsection grid defaults or shelve rules change */
+  sectionGridPrefsVersion: z.number().optional(),
+  /** 3D physics dice for rest recovery rolls */
+  restDice: RestDicePreferencesSchema.optional(),
 });
 
 export type QuickViewSections = z.infer<typeof QuickViewSectionsSchema>;
@@ -175,6 +195,7 @@ export type SheetSectionPreferences = z.infer<
   typeof SheetSectionPreferencesSchema
 >;
 export type QuickViewPreferences = z.infer<typeof QuickViewPreferencesSchema>;
+export type { RestDicePreferences };
 
 export type {
   CombatGridChromeDefaults,
@@ -187,7 +208,7 @@ export type {
   CombatPanelAccent,
 };
 export type { CombatGridPanelChromeEntry };
-export type CombatGridItemOrderMap = Partial<Record<CombatPanelId, string[]>>;
+export type CombatGridItemOrderMap = Partial<Record<string, string[]>>;
 export { DEFAULT_COMBAT_GRID_LAYOUT, normalizeCombatGridLayout };
 
 function mergePanelChrome(
@@ -289,6 +310,7 @@ export const DEFAULT_QUICK_VIEW_PREFERENCES: QuickViewPreferences = {
   combatGridGapYPx: COMBAT_GRID_GAP_DEFAULT,
   combatGridLocked: false,
   combatGridShowLabels: true,
+  gridPanelFusion: false,
   combatGridPanelRadius: 'rounded',
   combatGridPanelScroll: true,
   combatGridFontSizePx: COMBAT_PANEL_FONT_SIZE_DEFAULT,
@@ -299,12 +321,19 @@ export const DEFAULT_QUICK_VIEW_PREFERENCES: QuickViewPreferences = {
   combatGridChromeDefaults: {},
   combatGridItemShelved: {},
   combatGridItemOrder: {},
+  sectionGrids: {},
+  restDice: DEFAULT_REST_DICE_PREFERENCES,
 };
 
 export type NormalizedQuickViewPreferences = Omit<
   Required<QuickViewPreferences>,
-  'combatGridGap' | 'combatGridGapPx' | 'combatGridItemCollapsed'
->;
+  | 'combatGridGap'
+  | 'combatGridGapPx'
+  | 'combatGridItemCollapsed'
+  | 'combatGridPanelFusion'
+> & {
+  combatGridPanelFusion?: boolean;
+};
 
 function migrateCombatItemShelved(
   prefs: QuickViewPreferences
@@ -338,6 +367,7 @@ export function normalizeQuickViewPreferences(
       combatGridInsetRightPx: resolveCombatGridInsetRightPx(),
       combatGridLocked: false,
       combatGridShowLabels: true,
+      gridPanelFusion: false,
       combatGridPanelRadius: 'rounded',
       combatGridPanelScroll: true,
       combatGridFontSizePx: COMBAT_PANEL_FONT_SIZE_DEFAULT,
@@ -348,9 +378,16 @@ export function normalizeQuickViewPreferences(
       combatGridChromeDefaults: {},
       combatGridItemShelved: {},
       combatGridItemOrder: {},
+      sectionGrids: {},
+      sectionGridPrefsVersion: SECTION_GRID_PREFS_VERSION,
+      restDice: DEFAULT_REST_DICE_PREFERENCES,
     };
   }
   const density: CombatGridDensity = 'ultra';
+  const sectionGridsMigration = migrateSectionGridsPrefs(
+    prefs.sectionGrids,
+    prefs.sectionGridPrefsVersion
+  );
   const combatGridPanelChrome = mergePanelChrome(prefs);
   const combatGridGapXPx = resolveCombatGridGapXPx(prefs);
   const combatGridGapYPx = resolveCombatGridGapYPx(prefs);
@@ -380,6 +417,8 @@ export function normalizeQuickViewPreferences(
     combatGridInsetRightPx,
     combatGridLocked: prefs.combatGridLocked ?? false,
     combatGridShowLabels: prefs.combatGridShowLabels ?? true,
+    gridPanelFusion: prefs.gridPanelFusion ?? false,
+    combatGridPanelFusion: prefs.combatGridPanelFusion,
     combatGridPanelRadius: prefs.combatGridPanelRadius ?? 'rounded',
     combatGridPanelScroll: prefs.combatGridPanelScroll ?? true,
     combatGridFontSizePx: resolveCombatGridFontSizePx(prefs),
@@ -390,6 +429,9 @@ export function normalizeQuickViewPreferences(
     combatGridChromeDefaults: prefs.combatGridChromeDefaults ?? {},
     combatGridItemShelved: migrateCombatItemShelved(prefs),
     combatGridItemOrder: prefs.combatGridItemOrder ?? {},
+    sectionGrids: sectionGridsMigration.sectionGrids,
+    sectionGridPrefsVersion: sectionGridsMigration.sectionGridPrefsVersion,
+    restDice: normalizeRestDicePreferences(prefs.restDice),
   };
 }
 

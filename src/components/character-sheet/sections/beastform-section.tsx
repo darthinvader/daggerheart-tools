@@ -1,18 +1,45 @@
+import { useMemo } from 'react';
+
 import { BeastformSection } from '@/components/beastform';
 import type { TabProps } from '@/components/demo/demo-types';
-import { useCompactSheet } from '@/hooks/use-compact-sheet';
 
 import { CharacterSectionPane } from '../section-layout';
+import {
+  BeastformActivePanel,
+  BeastformControlsPanel,
+} from './beastform-grid-panels';
+import { CombatPanel } from './combat-panel-ui';
+import { SheetSectionGridShell } from './sheet-section-grid-shell';
 
 /** Build: beastform setup — nav hidden unless enabled. */
 export function BeastformSheetSection({ state, handlers }: TabProps) {
-  const isCompact = useCompactSheet();
-
   const content = <BeastformSection state={state} handlers={handlers} />;
 
-  if (isCompact) {
-    return <CharacterSectionPane>{content}</CharacterSectionPane>;
-  }
+  const panels = useMemo(
+    () => ({
+      controls: (
+        <CombatPanel>
+          <BeastformControlsPanel state={state} handlers={handlers} />
+        </CombatPanel>
+      ),
+      'active-form': (
+        <CombatPanel>
+          <BeastformActivePanel state={state} handlers={handlers} />
+        </CombatPanel>
+      ),
+    }),
+    [state, handlers]
+  );
 
-  return <div className="sheet-section sheet-section-beastform">{content}</div>;
+  const mobile = <CharacterSectionPane>{content}</CharacterSectionPane>;
+
+  return (
+    <SheetSectionGridShell
+      sectionId="beastform"
+      state={state}
+      handlers={handlers}
+      panels={panels}
+      mobile={mobile}
+    />
+  );
 }

@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { type LucideIcon, Minus, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -38,6 +38,57 @@ interface CombatPanelProps {
 /** Root layout for every combat grid subsection — matches battle-scores rhythm. */
 export function CombatPanel({ children, className }: CombatPanelProps) {
   return <div className={cn('combat-panel', className)}>{children}</div>;
+}
+
+interface CombatInlineStepperProps {
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  compact?: boolean;
+  className?: string;
+}
+
+/** Compact +/- control — matches vital row steps and flow-row actions. */
+export function CombatInlineStepper({
+  value,
+  onChange,
+  min = -Infinity,
+  max = Infinity,
+  compact = false,
+  className,
+}: CombatInlineStepperProps) {
+  return (
+    <div
+      className={cn(
+        'combat-inline-stepper',
+        compact && 'combat-inline-stepper-compact',
+        className
+      )}
+      onClick={e => e.stopPropagation()}
+      onKeyDown={e => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        className="combat-vital-row-step"
+        disabled={value <= min}
+        aria-label="Decrease"
+        onClick={() => onChange(Math.max(min, value - 1))}
+      >
+        <Minus className="combat-vital-row-step-icon" aria-hidden />
+      </button>
+      <span className="combat-inline-stepper-value">{value}</span>
+      <button
+        type="button"
+        className="combat-vital-row-step"
+        disabled={value >= max}
+        aria-label="Increase"
+        onClick={() => onChange(Math.min(max, value + 1))}
+      >
+        <Plus className="combat-vital-row-step-icon" aria-hidden />
+      </button>
+    </div>
+  );
 }
 
 interface CombatAxisProps {

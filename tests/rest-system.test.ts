@@ -10,6 +10,9 @@ import {
   LONG_REST_MOVES,
   SHORT_REST_MOVES,
 } from '@/components/rest/constants';
+import type { RestCharacterResources } from '@/components/rest/rest-character-resources';
+import { previewRestSelection } from '@/components/rest/rest-preview';
+import { clearRestMoveSlot } from '@/components/rest/rest-selection-utils';
 import {
   calculateFearGain,
   createRestResult,
@@ -23,6 +26,7 @@ import type {
   FearGainResult,
   RestMove,
   RestMoveResult,
+  RestMoveSelection,
 } from '@/components/rest/types';
 
 describe('Rest System Constants', () => {
@@ -245,6 +249,17 @@ describe('Rest System Utilities', () => {
     it('should set target correctly', () => {
       const result = executeRestMove(shortHealMove, 1, 5, 'Ally Name');
       expect(result.target).toBe('Ally Name');
+    });
+
+    it('should use a manual tray roll when provided', () => {
+      const result = executeRestMove(shortHealMove, 2, 10, 'Self', false, {
+        diceRoll: 3,
+        tierBonus: 2,
+        total: 5,
+      });
+      expect(result.diceRoll).toBe(3);
+      expect(result.tierBonus).toBe(2);
+      expect(result.amount).toBe(5);
     });
   });
 
@@ -570,6 +585,93 @@ describe('Fear Gain on Rest', () => {
       expect(formatted).toContain('Long Rest');
       expect(formatted).not.toContain('Fear');
     });
+  });
+});
+
+describe('Rest slot selection', () => {
+  it('clears a single slot without touching the other', () => {
+    const heal = SHORT_REST_MOVES.find(m => m.id === 'tend-wounds-short')!;
+    const stress = SHORT_REST_MOVES.find(m => m.id === 'clear-stress-short')!;
+    const selection = {
+      move1: heal,
+      move2: stress,
+      target1: 'Self',
+      target2: 'Self',
+    };
+    expect(clearRestMoveSlot(selection, 1).move1).toBeNull();
+    expect(clearRestMoveSlot(selection, 1).move2).toEqual(stress);
+  });
+});
+
+describe('Rest inline preview', () => {
+  const resources: RestCharacterResources = {
+    hpMarked: 5,
+    hpMax: 10,
+    stressCurrent: 3,
+    stressMax: 6,
+    armorMarked: 2,
+    armorTotal: 4,
+    hopeCurrent: 1,
+    hopeMax: 6,
+  };
+
+  const emptySelection: RestMoveSelection = {
+    move1: null,
+    move2: null,
+    target1: 'Self',
+    target2: 'Self',
+  };
+
+  it('prompts to pick moves when nothing is selected', () => {
+    const lines = previewRestSelection(
+      'short',
+      emptySelection,
+      2,
+      resources,
+      false
+    );
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.title).toBe('Pick two moves');
+  });
+
+  it('shows roll range for short rest healing', () => {
+    const healMove = SHORT_REST_MOVES.find(m => m.id === 'tend-wounds-short')!;
+    const selection: RestMoveSelection = {
+      move1: healMove,
+      move2: healMove,
+      target1: 'Self',
+      target2: 'Self',
+    };
+    const lines = previewRestSelection('short', selection, 2, resources, false);
+    expect(lines.some(line => line.note?.includes('1d4+2'))).toBe(true);
+    expect(lines.some(line => line.title === healMove.name)).toBe(true);
+  });
+
+  it('shows full clear for long rest healing', () => {
+    const healMove = LONG_REST_MOVES.find(m => m.id === 'tend-wounds-long')!;
+    const selection: RestMoveSelection = {
+      move1: healMove,
+      move2: SHORT_REST_MOVES.find(m => m.id === 'prepare')!,
+      target1: 'Self',
+      target2: 'Self',
+    };
+    const lines = previewRestSelection('long', selection, 2, resources, false);
+    expect(lines.some(line => line.after.includes('0 of 10 HP marked'))).toBe(
+      true
+    );
+    expect(lines.some(line => line.title === 'Short rest counter')).toBe(true);
+  });
+
+  it('shows party prepare bonus in preview', () => {
+    const prepare = SHORT_REST_MOVES.find(m => m.id === 'prepare')!;
+    const selection: RestMoveSelection = {
+      move1: prepare,
+      move2: prepare,
+      target1: 'Self',
+      target2: 'Self',
+    };
+    const lines = previewRestSelection('short', selection, 2, resources, true);
+    expect(lines.every(line => line.after.includes('3 of 6 Hope'))).toBe(true);
   });
 });
 

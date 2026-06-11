@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
 
   // Transpile ESM packages
   transpilePackages: [
+    '@3d-dice/dice-box-threejs',
     'lucide-react',
     '@radix-ui/react-dialog',
     '@radix-ui/react-dropdown-menu',
@@ -36,6 +37,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_DEV_AUTH_EMAIL: process.env.VITE_DEV_AUTH_EMAIL,
     NEXT_PUBLIC_DEV_AUTH_PASSWORD: process.env.VITE_DEV_AUTH_PASSWORD,
+    NEXT_PUBLIC_DICE_BOX_ASSET_PATH:
+      process.env.NEXT_PUBLIC_DICE_BOX_ASSET_PATH,
   },
 
   typescript: {

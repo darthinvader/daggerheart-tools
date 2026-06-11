@@ -60,7 +60,7 @@ function AutoCalculateToggles({
   onToggle: (field: AutoToggleField) => void;
 }) {
   return (
-    <div className="bg-muted/50 flex flex-wrap gap-4 rounded-lg border p-4">
+    <div className="sheet-resources-auto-toggles bg-muted/50 flex flex-wrap gap-3 rounded-lg border p-3">
       <AutoToggleItem
         id="auto-hp"
         checked={resources.autoCalculateHp ?? true}
@@ -116,7 +116,7 @@ export function ResourcesEditor({
         />
       )}
 
-      <div className="grid gap-6 sm:grid-cols-3">
+      <div className="sheet-resources-grid grid gap-4">
         {RESOURCE_CONFIG.map(({ key, label }) => {
           const resource = resources[key];
           if (!resource || typeof resource === 'boolean') return null;

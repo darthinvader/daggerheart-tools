@@ -14,6 +14,7 @@ export const COMBAT_PANEL_IDS = [
   'scores',
   'experiences',
   'battle-scores',
+  'status',
   'class-features',
   'ancestry-features',
   'community-features',
@@ -27,9 +28,7 @@ export const COMBAT_PANEL_IDS = [
 
 export type CombatPanelId = (typeof COMBAT_PANEL_IDS)[number];
 
-export const CombatGridShelvedSchema = z
-  .array(z.enum(COMBAT_PANEL_IDS))
-  .default([]);
+export const CombatGridShelvedSchema = z.array(z.string()).default([]);
 
 const LEGACY_PANEL_ID_MAP: Record<string, CombatPanelId> = {
   features: 'class-features',
@@ -60,6 +59,7 @@ export const COMBAT_PANEL_LABELS: Record<CombatPanelId, string> = {
   scores: 'Scores',
   experiences: 'Experiences',
   'battle-scores': 'Battle scores',
+  status: 'Status & bonuses',
   'class-features': 'Class features',
   'ancestry-features': 'Ancestry features',
   'community-features': 'Community features',
@@ -77,6 +77,7 @@ export const COMBAT_PANEL_HINTS: Record<CombatPanelId, string> = {
   scores: 'Trait modifiers — tap to roll, mark when used',
   experiences: 'Experiences with modifiers for rolls',
   'battle-scores': 'Evasion, proficiency, and damage thresholds',
+  status: 'Conditions, active effects, and play bonuses',
   'class-features': 'Class, subclass, and Hope abilities',
   'ancestry-features': 'Primary and secondary ancestry features',
   'community-features': 'Community feature for your chosen people',
@@ -182,6 +183,14 @@ export const DEFAULT_COMBAT_GRID_LAYOUT: CombatGridLayout = [
   {
     i: 'experiences',
     x: COMPACT_W * 3,
+    y: 0,
+    w: COMPACT_W,
+    h: TOP_ROW_H.experiences,
+    ...MIN_PANEL_SIZE,
+  },
+  {
+    i: 'status',
+    x: COMPACT_W * 4,
     y: 0,
     w: COMPACT_W,
     h: TOP_ROW_H.experiences,

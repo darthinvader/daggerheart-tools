@@ -1,12 +1,12 @@
 import type { TabProps } from '@/components/demo/demo-types';
 import { LoadoutDisplay } from '@/components/loadout-selector';
-import { useCompactSheet } from '@/hooks/use-compact-sheet';
 
 import { SheetFlowSurface } from '../section-layout';
+import { useDomainLoadoutPanels } from './domain-loadout-grid';
+import { SheetSectionGridShell } from './sheet-section-grid-shell';
 
 /** Build: domain card loadout — active row and vault. */
 export function DomainSection(props: TabProps) {
-  const isCompact = useCompactSheet();
   const tier = props.state.progression.currentTier as
     | '1'
     | '2-4'
@@ -16,6 +16,8 @@ export function DomainSection(props: TabProps) {
     'Arcana',
     'Codex',
   ];
+
+  const { panels, chrome } = useDomainLoadoutPanels(props);
 
   const loadout = (
     <LoadoutDisplay
@@ -29,9 +31,18 @@ export function DomainSection(props: TabProps) {
     />
   );
 
-  if (isCompact) {
-    return <SheetFlowSurface>{loadout}</SheetFlowSurface>;
-  }
+  const mobile = <SheetFlowSurface>{loadout}</SheetFlowSurface>;
 
-  return <div className="sheet-section sheet-section-domain">{loadout}</div>;
+  return (
+    <>
+      {chrome}
+      <SheetSectionGridShell
+        sectionId="domain"
+        state={props.state}
+        handlers={props.handlers}
+        panels={panels}
+        mobile={mobile}
+      />
+    </>
+  );
 }

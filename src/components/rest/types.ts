@@ -98,6 +98,19 @@ export interface RestResult {
   fearGain?: FearGainResult;
 }
 
+/** Manual d4 recovery roll (short rest studio). */
+export interface RestRecoveryRoll {
+  diceRoll: number;
+  tierBonus: number;
+  total: number;
+}
+
+export type RestManualRolls = {
+  move1?: RestRecoveryRoll;
+  move2?: RestRecoveryRoll;
+  fear?: { diceRoll: number; total: number; partyBonus: number };
+};
+
 /** Tracks when character last rested */
 export interface RestState {
   /** ISO timestamp of last short rest */

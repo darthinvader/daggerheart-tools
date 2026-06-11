@@ -21,11 +21,21 @@ import {
 } from './companion-ui-parts';
 import { type CompanionState, DEFAULT_COMPANION_STATE } from './types';
 
+export type CompanionDisplayVariant =
+  | 'full'
+  | 'profile'
+  | 'stress'
+  | 'training';
+
 interface CompanionDisplayProps {
   companion: CompanionState | undefined;
   onChange: (companion: CompanionState | undefined) => void;
   isHomebrew?: boolean;
   onDisable?: () => void;
+  /** Grid panels render one subsection at a time. */
+  variant?: CompanionDisplayVariant;
+  /** Hide outer section chrome when nested in a grid panel. */
+  hideShell?: boolean;
 }
 
 interface CompanionEditDialogProps {
@@ -124,6 +134,8 @@ export function CompanionDisplay({
   onChange,
   isHomebrew,
   onDisable,
+  variant = 'full',
+  hideShell = false,
 }: CompanionDisplayProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<CompanionState>(DEFAULT_COMPANION_STATE);
@@ -186,20 +198,14 @@ export function CompanionDisplay({
     });
   };
 
-  return (
-    <>
-      <section className={shell.shell}>
-        <div className={shell.header}>
-          <div className="flex items-center gap-2">
-            <PawPrint className="size-5" />
-            <h3 className={shell.title}>Companion</h3>
-            {isHomebrew && (
-              <span className="text-muted-foreground text-xs">(Homebrew)</span>
-            )}
-          </div>
-        </div>
+  const showProfile = variant === 'full' || variant === 'profile';
+  const showStress = variant === 'full' || variant === 'stress';
+  const showTraining = variant === 'full' || variant === 'training';
 
-        <div className={cn(shell.bodyPadded, 'space-y-4')}>
+  const body = (
+    <div className={cn(!hideShell && shell.bodyPadded, 'space-y-4')}>
+      {showProfile ? (
+        <>
           <CompanionHeader
             name={companion.name}
             type={companion.type}
@@ -221,18 +227,47 @@ export function CompanionDisplay({
             range={companion.range}
             standardAttack={companion.standardAttack}
           />
+        </>
+      ) : null}
 
-          <CompanionStressTracker
-            markedStress={companion.markedStress}
-            totalSlots={totalStressSlots}
-            onStressChange={handleStressChange}
-            onSlotClick={handleSlotClick}
-          />
+      {showStress ? (
+        <CompanionStressTracker
+          markedStress={companion.markedStress}
+          totalSlots={totalStressSlots}
+          onStressChange={handleStressChange}
+          onSlotClick={handleSlotClick}
+        />
+      ) : null}
 
+      {showTraining ? (
+        <>
           <CompanionExperiencesBadges experiences={companion.experiences} />
           <CompanionTrainingBadges training={companion.training} />
-        </div>
-      </section>
+        </>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <>
+      {hideShell ? (
+        body
+      ) : (
+        <section className={shell.shell}>
+          <div className={shell.header}>
+            <div className="flex items-center gap-2">
+              <PawPrint className="size-5" />
+              <h3 className={shell.title}>Companion</h3>
+              {isHomebrew && (
+                <span className="text-muted-foreground text-xs">
+                  (Homebrew)
+                </span>
+              )}
+            </div>
+          </div>
+          {body}
+        </section>
+      )}
 
       <CompanionEditDialog
         isOpen={isEditing}

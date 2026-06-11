@@ -1,6 +1,5 @@
-import type { CombatPanelId } from '@/lib/character-sheet/combat-grid-layout';
 
-export type CombatItemOrderMap = Partial<Record<CombatPanelId, string[]>>;
+export type CombatItemOrderMap = Partial<Record<string, string[]>>;
 
 /** Merge stored order with live keys — unknown keys append in source order. */
 export function mergePanelItemOrder(

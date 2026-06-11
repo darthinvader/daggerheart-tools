@@ -1,7 +1,7 @@
 import type { LayoutItem } from 'react-grid-layout';
 import { z } from 'zod';
 
-import type { CombatGridLayout, CombatPanelId } from './combat-grid-layout';
+import type { CombatGridLayout } from './combat-grid-layout';
 
 export const CombatGridDensitySchema = z.enum(['coarse', 'fine', 'ultra']);
 export type CombatGridDensity = z.infer<typeof CombatGridDensitySchema>;
@@ -339,7 +339,23 @@ export const CombatGridPanelChromeEntrySchema = z.object({
   listLayout: z.enum(['auto', 'row', 'column']).optional(),
   /** Stack order when panels overlap — higher draws on top; omit for position-based auto */
   layerZ: z.number().int().min(-10).max(200).optional(),
+  /**
+   * Fuse panel chrome into the grid background (hide border/header until hover).
+   * Omit to inherit section default; false forces framed chrome.
+   */
+  fusion: z.boolean().optional(),
 });
+
+/** Resolve whether a panel should use fusion chrome (sheet → section → panel). */
+export function resolvePanelFusionMode(
+  globalFusion: boolean,
+  sectionFusion?: boolean,
+  panelFusion?: boolean
+): boolean {
+  if (typeof panelFusion === 'boolean') return panelFusion;
+  if (typeof sectionFusion === 'boolean') return sectionFusion;
+  return globalFusion;
+}
 
 export type CombatPanelListLayout = NonNullable<
   CombatGridPanelChromeEntry['listLayout']
@@ -445,7 +461,7 @@ function resolveSheetFontSizePx(
 
 function resolvePanelFontOverride(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
-  panelId: CombatPanelId,
+  panelId: string,
   key: 'fontSizePx' | 'headerFontSizePx',
   globalPx: number
 ): number {
@@ -483,7 +499,7 @@ function clampPanelLayerZ(value: number): number {
 
 export function resolvePanelLayerZ(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
-  panelId: CombatPanelId,
+  panelId: string,
   autoLayerZ: number
 ): number {
   const value = chrome?.[panelId]?.layerZ;
@@ -495,7 +511,7 @@ export function resolvePanelLayerZ(
 
 export function resolvePanelFontSizePx(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
-  panelId: CombatPanelId,
+  panelId: string,
   globalFontSizePx: number = COMBAT_PANEL_FONT_SIZE_DEFAULT
 ): number {
   return resolvePanelFontOverride(
@@ -508,7 +524,7 @@ export function resolvePanelFontSizePx(
 
 export function resolvePanelHeaderFontSizePx(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
-  panelId: CombatPanelId,
+  panelId: string,
   globalHeaderFontSizePx: number = COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT
 ): number {
   return resolvePanelFontOverride(
@@ -535,7 +551,7 @@ function clampPanelContentGapPx(value: number): number {
 
 export function resolvePanelPaddingPx(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
-  panelId: CombatPanelId
+  panelId: string
 ): number {
   const value = chrome?.[panelId]?.paddingPx;
   if (typeof value === 'number' && Number.isFinite(value)) {
@@ -546,7 +562,7 @@ export function resolvePanelPaddingPx(
 
 export function resolvePanelContentGapPx(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
-  panelId: CombatPanelId
+  panelId: string
 ): number {
   const value = chrome?.[panelId]?.contentGapPx;
   if (typeof value === 'number' && Number.isFinite(value)) {
@@ -662,25 +678,25 @@ export function clampCombatLayoutItem(
 
 export function isCombatPanelShelved(
   shelved: readonly string[] | undefined,
-  panelId: CombatPanelId
+  panelId: string
 ): boolean {
   return (shelved ?? []).includes(panelId);
 }
 
 export function shelfCombatPanel(
   shelved: readonly string[] | undefined,
-  panelId: CombatPanelId
-): CombatPanelId[] {
-  const list = [...(shelved ?? [])] as CombatPanelId[];
+  panelId: string
+): string[] {
+  const list = [...(shelved ?? [])];
   if (!list.includes(panelId)) list.push(panelId);
   return list;
 }
 
 export function restoreCombatPanel(
   shelved: readonly string[] | undefined,
-  panelId: CombatPanelId
-): CombatPanelId[] {
-  return (shelved ?? []).filter(id => id !== panelId) as CombatPanelId[];
+  panelId: string
+): string[] {
+  return (shelved ?? []).filter(id => id !== panelId);
 }
 
 export function mergePanelChromeColors(
@@ -707,7 +723,7 @@ export function mergePanelChromeColors(
 export function resolvePanelChrome(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   legacyAccents: Partial<Record<string, CombatPanelAccent>> | undefined,
-  panelId: CombatPanelId,
+  panelId: string,
   defaults?: Partial<CombatGridChromeDefaults>
 ): ResolvedPanelChrome {
   const entry = chrome?.[panelId];
@@ -736,7 +752,7 @@ export function resolvePanelChrome(
 
 export function getPanelAccentColor(
   accents: Partial<Record<string, CombatPanelAccent>> | undefined,
-  panelId: CombatPanelId
+  panelId: string
 ): string | null {
   const key = accents?.[panelId] ?? 'default';
   return COMBAT_PANEL_ACCENT_COLORS[key] ?? null;
@@ -753,7 +769,7 @@ function resolveChromePaintColor(
 export function getPanelChromeColors(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   legacyAccents: Partial<Record<string, CombatPanelAccent>> | undefined,
-  panelId: CombatPanelId,
+  panelId: string,
   defaults?: Partial<CombatGridChromeDefaults>
 ): {
   accent: string | null;
@@ -791,7 +807,7 @@ export const COMBAT_PANEL_NEUTRAL_STRIPE =
 export function resolveEffectiveItemStripeColor(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   legacyAccents: Partial<Record<string, CombatPanelAccent>> | undefined,
-  panelId: CombatPanelId,
+  panelId: string,
   defaults?: Partial<CombatGridChromeDefaults>
 ): string {
   const colors = getPanelChromeColors(chrome, legacyAccents, panelId, defaults);

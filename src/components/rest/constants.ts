@@ -115,6 +115,9 @@ export function getMovesForRestType(restType: 'short' | 'long'): RestMove[] {
   return LONG_REST_MOVES;
 }
 
+/** SRD: up to three short rests between long rests. */
+export const MAX_SHORT_RESTS = 3;
+
 /**
  * Category labels for display.
  */

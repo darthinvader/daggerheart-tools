@@ -24,25 +24,42 @@ export function PlayStatusPanel({ state, handlers }: TabProps) {
   }, [handlers]);
 
   return (
-    <div className="play-status-panel flex flex-col">
-      <ConditionsDisplay
-        conditions={state.conditions}
-        onChange={handlers.setConditions}
-      />
-      <SheetSectionGuard section="activeEffects" preferences={state.quickView}>
-        <ActiveEffectsDisplay
-          effects={state.activeEffects ?? []}
-          onChange={handleActiveEffectsChange}
-          onClearAll={handleClearEffects}
-          showWhenEmpty
+    <div className="play-status-panel flex flex-col gap-3">
+      <section className="play-status-block">
+        <p className="text-muted-foreground mb-2 text-[10px] font-semibold tracking-wide uppercase">
+          Conditions
+        </p>
+        <ConditionsDisplay
+          conditions={state.conditions}
+          onChange={handlers.setConditions}
+          embedded
         />
+      </section>
+      <SheetSectionGuard section="activeEffects" preferences={state.quickView}>
+        <section className="play-status-block">
+          <p className="text-muted-foreground mb-2 text-[10px] font-semibold tracking-wide uppercase">
+            Active effects
+          </p>
+          <ActiveEffectsDisplay
+            effects={state.activeEffects ?? []}
+            onChange={handleActiveEffectsChange}
+            onClearAll={handleClearEffects}
+            showWhenEmpty
+            embedded
+          />
+        </section>
       </SheetSectionGuard>
       {isQuickViewSectionEnabled(state.quickView, 'experiences') ? (
-        <div className="play-experiences-block flex flex-col gap-2">
+        <section className="play-status-block">
+          <p className="text-muted-foreground mb-2 text-[10px] font-semibold tracking-wide uppercase">
+            Experiences
+          </p>
           <QuickExperiencesInfo experiences={state.experiences} />
-        </div>
+        </section>
       ) : null}
-      <PlayBonusPanel state={state} handlers={handlers} />
+      <section className="play-status-block">
+        <PlayBonusPanel state={state} handlers={handlers} />
+      </section>
     </div>
   );
 }

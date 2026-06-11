@@ -1,13 +1,10 @@
-import { BookOpen, Plus, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { BookOpen, Plus } from 'lucide-react';
+import { useCallback, useState } from 'react';
 
-import { EXPERIENCE_SUGGESTIONS } from '@/components/identity-editor/trait-suggestions';
+import { BuildExperiencesEditor } from '@/components/character-sheet/sections/build-combat-editors';
 import { EditableSection } from '@/components/shared/editable-section';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { cn, generateId } from '@/lib/utils';
-
-import { NumberControl } from '../shared/labeled-counter/number-control';
+import { cn } from '@/lib/utils';
 
 export interface ExperienceItem {
   id: string;
@@ -92,126 +89,8 @@ export function ExperiencesEditor({
   experiences,
   onChange,
 }: ExperiencesEditorProps) {
-  const [newName, setNewName] = useState('');
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const items = experiences?.items ?? [];
-
-  useEffect(() => {
-    return () => {
-      if (blurTimeoutRef.current) {
-        clearTimeout(blurTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const filteredSuggestions = EXPERIENCE_SUGGESTIONS.filter(
-    s =>
-      s.toLowerCase().includes(newName.toLowerCase()) &&
-      !items.some(item => item.name.toLowerCase() === s.toLowerCase())
-  );
-
-  const addExperience = (name?: string) => {
-    const experienceName = name ?? newName;
-    if (!experienceName.trim()) return;
-    onChange({
-      items: [
-        ...items,
-        { id: generateId(), name: experienceName.trim(), value: 2 },
-      ],
-    });
-    setNewName('');
-    setShowSuggestions(false);
-  };
-
-  const updateExperience = (id: string, updates: Partial<ExperienceItem>) => {
-    onChange({
-      items: items.map(exp => (exp.id === id ? { ...exp, ...updates } : exp)),
-    });
-  };
-
-  const removeExperience = (id: string) => {
-    onChange({
-      items: items.filter(exp => exp.id !== id),
-    });
-  };
-
   return (
-    <div className="min-h-100 space-y-4">
-      <div className="relative flex gap-2">
-        <div className="relative flex-1">
-          <Input
-            placeholder="Experience name..."
-            value={newName}
-            onChange={e => {
-              setNewName(e.target.value);
-              setShowSuggestions(true);
-            }}
-            onFocus={() => setShowSuggestions(true)}
-            onBlur={() => {
-              blurTimeoutRef.current = setTimeout(
-                () => setShowSuggestions(false),
-                200
-              );
-            }}
-            onKeyDown={e => e.key === 'Enter' && addExperience()}
-          />
-          {showSuggestions && filteredSuggestions.length > 0 && (
-            <div className="bg-popover absolute z-10 mt-1 max-h-96 w-full overflow-auto rounded-md border shadow-md">
-              {filteredSuggestions.map(suggestion => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  className="hover:bg-muted w-full px-3 py-1 text-left text-sm"
-                  onMouseDown={() => addExperience(suggestion)}
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <Button onClick={() => addExperience()} disabled={!newName.trim()}>
-          <Plus className="mr-1 size-4" />
-          Add
-        </Button>
-      </div>
-
-      {items.length === 0 ? (
-        <p className="text-muted-foreground py-4 text-center text-sm">
-          No experiences yet. Add one above.
-        </p>
-      ) : (
-        <div className="space-y-2">
-          {items.map(exp => (
-            <div
-              key={exp.id}
-              className="flex items-center gap-3 rounded-lg border p-3"
-            >
-              <Input
-                value={exp.name}
-                onChange={e =>
-                  updateExperience(exp.id, { name: e.target.value })
-                }
-                className="flex-1"
-              />
-              <NumberControl
-                value={exp.value}
-                onChange={val => updateExperience(exp.id, { value: val })}
-                min={1}
-              />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => removeExperience(exp.id)}
-              >
-                <Trash2 className="text-destructive size-4" />
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <BuildExperiencesEditor experiences={experiences} onChange={onChange} />
   );
 }
 

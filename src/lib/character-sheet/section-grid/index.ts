@@ -1,0 +1,35 @@
+export {
+  applySectionPanelLayoutChange,
+  clampSectionGridLayout,
+  compactSectionGridLayout,
+  createDefaultSectionLayout,
+  mergeRestoredPanelLayout,
+  normalizeSectionGridLayout,
+  restoreSectionPanel,
+  type SheetGridLayout,
+  SheetGridLayoutSchema,
+  shelfSectionPanel,
+} from './layout';
+export {
+  defaultSectionGridLayout,
+  getGridSectionLabel,
+  getSectionGridConfig,
+  GRID_SECTION_IDS,
+  type GridSectionId,
+  isGridSectionId,
+  SECTION_GRID_CONFIGS,
+  type SectionGridConfig,
+  sectionPanelSupportsItemColors,
+} from './registry';
+export {
+  applySectionPanelChromePatches,
+  getSectionGridPrefs,
+  migrateSectionGridsPrefs,
+  type NormalizedSectionGridPrefs,
+  patchSectionGridPrefs,
+  SECTION_GRID_PREFS_VERSION,
+  type SectionGridPrefs,
+  SectionGridPrefsSchema,
+  type SectionGrids,
+  SectionGridsSchema,
+} from './prefs';

@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
-import { REST_MOVE_CATEGORY_ICONS } from './constants';
+import { MAX_SHORT_RESTS, REST_MOVE_CATEGORY_ICONS } from './constants';
 import { getFearGainSummary, getRestMoveResultSummary } from './rest-utils';
 import type {
   FearGainResult,
@@ -28,9 +28,6 @@ import type {
   RestMoveResult,
 } from './types';
 import { useRest } from './use-rest';
-
-/** Max short rests before a long rest is required per SRD */
-const MAX_SHORT_RESTS = 3;
 
 export function RestModal({
   isOpen,

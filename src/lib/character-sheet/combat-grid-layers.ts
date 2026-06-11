@@ -1,6 +1,5 @@
 import type { LayoutItem } from 'react-grid-layout';
 
-import type { CombatPanelId } from './combat-grid-layout';
 import {
   COMBAT_PANEL_LAYER_MAX,
   COMBAT_PANEL_LAYER_MIN,
@@ -15,7 +14,7 @@ export function layoutItemsOverlap(a: LayoutItem, b: LayoutItem): boolean {
 }
 
 export function resolveCombatPanelLayerZ(
-  panelId: CombatPanelId,
+  panelId: string,
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   autoLayerById: ReadonlyMap<string, number>
 ): number {
@@ -24,13 +23,13 @@ export function resolveCombatPanelLayerZ(
 
 /** Swap stack layers when two overlapping panels differ by exactly 1. */
 export function findAdjacentOverlapSwap(
-  hoveredId: CombatPanelId,
+  hoveredId: string,
   visibleLayout: readonly LayoutItem[],
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   autoLayerById: ReadonlyMap<string, number>
 ): {
-  a: CombatPanelId;
-  b: CombatPanelId;
+  a: string;
+  b: string;
   layerA: number;
   layerB: number;
 } | null {
@@ -43,7 +42,7 @@ export function findAdjacentOverlapSwap(
     if (other.i === hoveredId) continue;
     if (!layoutItemsOverlap(hoveredItem, other)) continue;
 
-    const otherId = other.i as CombatPanelId;
+    const otherId = other.i;
     const otherZ = resolveCombatPanelLayerZ(otherId, chrome, autoLayerById);
 
     if (Math.abs(hoveredZ - otherZ) === 1) {
@@ -63,15 +62,15 @@ export type LayerAdjustResult =
   | { kind: 'set'; layerZ: number }
   | {
       kind: 'swap';
-      a: CombatPanelId;
-      b: CombatPanelId;
+      a: string;
+      b: string;
       layerA: number;
       layerB: number;
     };
 
 /** Bring forward / send back — swaps when an overlapping panel is exactly one layer away. */
 export function computeLayerAdjust(
-  panelId: CombatPanelId,
+  panelId: string,
   direction: 'forward' | 'back',
   visibleLayout: readonly LayoutItem[],
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
@@ -91,7 +90,7 @@ export function computeLayerAdjust(
     if (other.i === panelId) continue;
     if (!layoutItemsOverlap(panelItem, other)) continue;
 
-    const otherId = other.i as CombatPanelId;
+    const otherId = other.i;
     const otherZ = resolveCombatPanelLayerZ(otherId, chrome, autoLayerById);
     if (otherZ !== targetZ) continue;
 

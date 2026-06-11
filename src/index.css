@@ -4285,6 +4285,1090 @@ main > div:first-child {
   border-bottom: 0;
   padding-bottom: 0;
 }
+
+/* Rest studio — layout tiers swap entire UI trees (sliver / compact / standard / expansive) */
+.character-sheet-content .rest-studio-measure {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.character-sheet-content .rest-studio-measure-flow {
+  height: auto;
+  overflow: visible;
+}
+.character-sheet-content .rest-studio-header-flow {
+  gap: 0.375rem;
+}
+.character-sheet-content .rest-studio-header-flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.character-sheet-content .rest-studio-compact-flow .rest-studio-moves-tiles {
+  grid-template-columns: minmax(0, 1fr);
+}
+.character-sheet-content .rest-studio-apply-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82em;
+  color: color-mix(in oklab, var(--foreground), transparent 40%);
+}
+.character-sheet-content .rest-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  font-size: inherit;
+  line-height: 1.4;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.character-sheet-content .rest-studio-short {
+  --rest-tone: rgb(245 158 11);
+  --rest-tone-bg: color-mix(in oklab, rgb(245 158 11), transparent 92%);
+}
+.character-sheet-content .rest-studio-long {
+  --rest-tone: rgb(129 140 248);
+  --rest-tone-bg: color-mix(in oklab, rgb(129 140 248), transparent 92%);
+}
+
+/* Header + step rail */
+.character-sheet-content .rest-studio-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.character-sheet-content .rest-studio-header-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.character-sheet-content .rest-studio-header-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+}
+.character-sheet-content .rest-studio-header-copy {
+  flex: 1;
+  min-width: 0;
+}
+.character-sheet-content .rest-studio-header-title {
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.character-sheet-content .rest-studio-header-blurb {
+  margin: 0.125rem 0 0;
+  font-size: 0.88em;
+  color: color-mix(in oklab, var(--foreground), transparent 32%);
+}
+.character-sheet-content .rest-studio-counter {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.78em;
+  font-weight: 700;
+  background: var(--rest-tone-bg);
+  color: var(--rest-tone);
+}
+.character-sheet-content .rest-studio-counter-blocked {
+  background: color-mix(in oklab, var(--destructive), transparent 88%);
+  color: var(--destructive);
+}
+.character-sheet-content .rest-studio-blocked {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--destructive);
+}
+.character-sheet-content .rest-studio-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.character-sheet-content .rest-studio-step {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75em;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 50%);
+}
+.character-sheet-content .rest-studio-step-active {
+  color: var(--rest-tone);
+}
+.character-sheet-content .rest-studio-step-done {
+  color: color-mix(in oklab, var(--foreground), transparent 25%);
+}
+.character-sheet-content .rest-studio-step-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  background: transparent;
+}
+.character-sheet-content .rest-studio-step-active .rest-studio-step-dot,
+.character-sheet-content .rest-studio-step-done .rest-studio-step-dot {
+  background: currentColor;
+}
+.character-sheet-content .rest-studio-step-line {
+  width: 1.25rem;
+  height: 2px;
+  margin: 0 0.25rem;
+  background: color-mix(in oklab, var(--border), transparent 20%);
+}
+
+/* Vitals */
+.character-sheet-content .rest-studio-vitals {
+  flex-shrink: 0;
+}
+.character-sheet-content .rest-studio-vitals-row,
+.character-sheet-content .rest-studio-vitals-grid,
+.character-sheet-content .rest-studio-vitals-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.character-sheet-content .rest-studio-vitals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+}
+.character-sheet-content .rest-studio-vitals-chips {
+  gap: 0.25rem;
+}
+.character-sheet-content .rest-studio-vital {
+  border-radius: 0.4375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 30%);
+  background: color-mix(in oklab, var(--muted), transparent 50%);
+  padding: 0.3125rem 0.5rem;
+  min-width: 0;
+}
+.character-sheet-content .rest-studio-vitals-chips .rest-studio-vital {
+  padding: 0.1875rem 0.375rem;
+  font-size: 0.82em;
+}
+.character-sheet-content .rest-studio-vital-label {
+  display: block;
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 42%);
+}
+.character-sheet-content .rest-studio-vital-value {
+  font-size: 0.92em;
+  font-weight: 700;
+}
+
+/* Slots */
+.character-sheet-content .rest-studio-slots-bar,
+.character-sheet-content .rest-studio-slots-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.character-sheet-content .rest-studio-slots-chips {
+  gap: 0.25rem;
+}
+.character-sheet-content .rest-studio-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.125rem;
+  border-radius: 0.4375rem;
+  border: 1px dashed color-mix(in oklab, var(--border), transparent 15%);
+  padding: 0.3125rem 0.4375rem;
+  font-size: 0.85em;
+}
+.character-sheet-content .rest-studio-slot-filled {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 50%);
+  background: var(--rest-tone-bg);
+}
+.character-sheet-content .rest-studio-slot-badge {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.68em;
+  font-weight: 800;
+  background: var(--rest-tone);
+  color: var(--background);
+}
+.character-sheet-content .rest-studio-slot-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .rest-studio-slot-empty {
+  flex: 1;
+  text-align: center;
+  color: color-mix(in oklab, var(--foreground), transparent 45%);
+}
+.character-sheet-content .rest-studio-slot-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  flex-shrink: 0;
+  border-radius: 0.375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 25%);
+  background: var(--background);
+  cursor: pointer;
+}
+.character-sheet-content .rest-studio-slot-clear:hover {
+  border-color: color-mix(in oklab, var(--destructive), transparent 40%);
+  color: var(--destructive);
+}
+@media (hover: hover) and (pointer: fine) {
+  .character-sheet-content
+    .rest-studio-slot-filled:not(:hover)
+    .rest-studio-slot-clear:not(:focus-visible) {
+    opacity: 0;
+  }
+}
+
+/* Move picker densities */
+.character-sheet-content .rest-studio-moves-icons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3125rem;
+}
+.character-sheet-content .rest-studio-moves-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.375rem;
+}
+.character-sheet-content .rest-studio-moves-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.5rem;
+}
+.character-sheet-content .rest-studio-move {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4375rem;
+  text-align: left;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 22%);
+  background: var(--background);
+  padding: 0.4375rem 0.5rem;
+  font-size: 0.88em;
+  line-height: 1.3;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.12s;
+  touch-action: manipulation;
+}
+.character-sheet-content .rest-studio-moves-icons .rest-studio-move {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.5rem 0.25rem;
+  min-height: 4.25rem;
+}
+.character-sheet-content .rest-studio-move:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 35%);
+}
+.character-sheet-content .rest-studio-move-picked {
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 20%);
+  background: var(--rest-tone-bg);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--rest-tone), transparent 55%);
+}
+.character-sheet-content .rest-studio-move:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.character-sheet-content .rest-studio-move-icon {
+  font-size: 1.15em;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.character-sheet-content .rest-studio-move-short {
+  font-size: 0.72em;
+  font-weight: 600;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.character-sheet-content .rest-studio-move-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.character-sheet-content .rest-studio-move-name {
+  font-weight: 700;
+}
+.character-sheet-content .rest-studio-move-desc {
+  font-size: 0.82em;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+}
+.character-sheet-content .rest-studio-move-tag {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  font-size: 0.65em;
+  padding: 0 0.25rem;
+  min-height: 1rem;
+}
+
+/* Panes */
+.character-sheet-content .rest-studio-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+.character-sheet-content .rest-studio-pane-title {
+  margin: 0;
+  font-size: 0.92em;
+  font-weight: 700;
+}
+.character-sheet-content .rest-studio-pane-hint {
+  margin: -0.25rem 0 0;
+  font-size: 0.82em;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+}
+
+/* Dice theater */
+.character-sheet-content .rest-studio-dice {
+  border-radius: 0.5625rem;
+  border: 1px dashed color-mix(in oklab, var(--rest-tone), transparent 45%);
+  background: color-mix(in oklab, var(--rest-tone), transparent 94%);
+  padding: 0.5rem 0.625rem;
+}
+.character-sheet-content .rest-studio-dice-stage {
+  padding: 0.75rem;
+}
+.character-sheet-content .rest-studio-dice-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.5rem;
+}
+.character-sheet-content .rest-studio-dice-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+.character-sheet-content .rest-studio-dice-title {
+  font-size: 0.82em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.character-sheet-content .rest-studio-dice-formula {
+  font-size: 0.78em;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+}
+.character-sheet-content .rest-studio-dice-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.character-sheet-content .rest-studio-dice-stage .rest-studio-dice-slots {
+  gap: 0.75rem;
+}
+.character-sheet-content .rest-studio-dice-slot {
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 28%);
+  background: var(--background);
+  padding: 0.5rem;
+}
+.character-sheet-content .rest-studio-dice-slot-label {
+  display: block;
+  font-size: 0.75em;
+  font-weight: 600;
+  margin-bottom: 0.375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .rest-studio-dice-slot-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.character-sheet-content .rest-studio-dice-equation {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9em;
+}
+.character-sheet-content .rest-studio-dice-btn {
+  min-height: 2.25rem;
+  touch-action: manipulation;
+}
+.character-sheet-content .rest-studio-dice-fear {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+}
+.character-sheet-content .rest-studio-dice-fear-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.88em;
+}
+.character-sheet-content .rest-studio-die-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.35rem;
+  border-radius: 0.5rem;
+  border: 2px solid color-mix(in oklab, var(--rest-tone), transparent 30%);
+  background: linear-gradient(
+    145deg,
+    var(--background),
+    color-mix(in oklab, var(--rest-tone), transparent 88%)
+  );
+  font-size: 1.05em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.character-sheet-content .rest-studio-dice-prompt {
+  font-size: 0.82em;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+}
+
+/* Physics d4 — one fixed stage: UI mount (z1) + WebGL canvas (z2) */
+.rest-dice-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+.rest-dice-stage--visible {
+  opacity: 1;
+}
+.rest-dice-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: transparent;
+  transition: background 180ms ease;
+}
+.rest-dice-ui-mount {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.rest-dice-engine-host {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  background: transparent !important;
+}
+.rest-dice-engine-host canvas {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  filter: none !important;
+  transform: translateZ(0);
+}
+
+.rest-dice-reveal-glow-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: min(52vw, 15rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.32;
+}
+.rest-dice-reveal-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in oklab, var(--rest-dice-glow-inner, #f5d17a), transparent 90%)
+      0%,
+    color-mix(in oklab, var(--rest-dice-glow-mid, #d4a84b), transparent 94%) 36%,
+    transparent 68%
+  );
+  filter: blur(20px);
+  animation: rest-dice-reveal-glow-pulse 3.2s ease-in-out infinite;
+}
+.rest-dice-reveal-dust {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.rest-dice-reveal-dust-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: color-mix(
+    in oklab,
+    var(--rest-dice-glow-dust, #ffe7a8),
+    transparent 35%
+  );
+  box-shadow: 0 0 6px
+    color-mix(in oklab, var(--rest-dice-glow-mid, #f5d17a), transparent 55%);
+  opacity: 0;
+  animation: rest-dice-dust-float 3.2s ease-out infinite;
+  animation-delay: calc(var(--dust-i) * 0.12s);
+  transform: rotate(calc(var(--dust-i) * 24deg))
+    translateX(calc(36px + (var(--dust-i) % 5) * 14px));
+}
+.rest-dice-reveal-sparkles {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    color-mix(in oklab, var(--rest-dice-glow-spark, #fff6d8), transparent 88%),
+    transparent,
+    color-mix(in oklab, var(--rest-dice-glow-mid, #f0c96e), transparent 90%),
+    transparent
+  );
+  opacity: 0.22;
+  animation: rest-dice-reveal-sparkle-spin 8s linear infinite;
+  mask-image: radial-gradient(circle at 50% 50%, black 18%, transparent 66%);
+}
+.rest-dice-reveal-caption {
+  position: absolute;
+  top: calc(50% + min(26vw, 8rem));
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  width: min(92vw, 26rem);
+  padding: 0;
+  transform: translateX(-50%);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: rest-dice-reveal-caption-rise 520ms cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+  pointer-events: none;
+}
+.rest-dice-reveal-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+}
+.rest-dice-reveal-lines-multi {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.75rem 0.85rem;
+}
+.rest-dice-reveal-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 5.75rem;
+  padding: 0;
+  background: transparent;
+}
+.rest-dice-reveal-lines-multi .rest-dice-reveal-line {
+  flex: 1 1 7.5rem;
+  max-width: 10rem;
+}
+.rest-dice-reveal-sublabel {
+  margin: 0;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+}
+.rest-dice-reveal-label {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(
+    in oklab,
+    var(--rest-dice-glow-mid, #d4a84b),
+    var(--foreground) 45%
+  );
+}
+.rest-dice-reveal-roll-stack,
+.rest-dice-reveal-total-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+.rest-dice-reveal-die-label,
+.rest-dice-reveal-total-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 52%);
+}
+.rest-dice-reveal-die {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: color-mix(in oklab, var(--foreground), transparent 10%);
+  text-shadow: 0 1px 0 color-mix(in oklab, var(--background), transparent 20%);
+}
+.rest-dice-reveal-modifiers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+.rest-dice-reveal-mod {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: color-mix(
+    in oklab,
+    var(--rest-dice-glow-mid, #f0c96e),
+    transparent 94%
+  );
+  color: color-mix(in oklab, var(--foreground), transparent 22%);
+}
+.rest-dice-reveal-mod-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: color-mix(
+    in oklab,
+    var(--rest-dice-glow-mid, #f0c96e),
+    var(--primary) 25%
+  );
+}
+.rest-dice-reveal-mod-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+}
+.rest-dice-reveal-eq {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in oklab, var(--foreground), transparent 58%);
+}
+.rest-dice-reveal-total {
+  margin: 0;
+  font-size: clamp(2.35rem, 7vw, 2.85rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: color-mix(
+    in oklab,
+    var(--rest-dice-glow-total, #f0c96e),
+    var(--primary) 28%
+  );
+  text-shadow:
+    0 0 20px
+      color-mix(in oklab, var(--rest-dice-glow-mid, #f5d17a), transparent 72%),
+    0 2px 8px color-mix(in oklab, var(--background), transparent 15%);
+}
+
+@keyframes rest-dice-reveal-glow-pulse {
+  0%,
+  100% {
+    transform: scale(0.98);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 0.72;
+  }
+}
+@keyframes rest-dice-dust-float {
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--dust-i) * 24deg)) translate(0, 0) scale(0.4);
+  }
+  18% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--dust-i) * 24deg + 40deg))
+      translate(calc(-18px + (var(--dust-i) % 3) * 12px), -72px) scale(0.15);
+  }
+}
+@keyframes rest-dice-reveal-sparkle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rest-dice-reveal-caption-rise {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.rest-dice-bounce-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.rest-dice-bounce-layer--awaiting-dismiss {
+  pointer-events: none;
+}
+.rest-dice-bounce-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+.rest-dice-bounce-layer--awaiting-dismiss .rest-dice-bounce-backdrop {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.rest-dice-bounce-dismiss-btn {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  z-index: 4;
+  pointer-events: auto;
+  box-shadow: 0 2px 12px color-mix(in oklab, var(--background), transparent 20%);
+}
+.rest-dice-bounce-dismiss-hint {
+  position: absolute;
+  top: max(3.25rem, calc(env(safe-area-inset-top) + 2.5rem));
+  left: 50%;
+  z-index: 4;
+  width: min(92vw, 24rem);
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: color-mix(in oklab, var(--foreground), transparent 46%);
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+
+.rest-dice-bounce-hud {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.rest-dice-bounce-label {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 28%);
+  text-shadow: 0 1px 8px color-mix(in oklab, var(--background), transparent 20%);
+}
+.rest-dice-bounce-status {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 22%);
+}
+.rest-dice-bounce-result {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--rest-tone, var(--primary));
+  text-shadow: 0 2px 12px
+    color-mix(in oklab, var(--background), transparent 10%);
+}
+/* Outcome receipt */
+.character-sheet-content .rest-studio-outcome {
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 32%);
+  background: color-mix(in oklab, var(--muted), transparent 62%);
+  padding: 0.5rem 0.625rem;
+  min-height: 0;
+}
+.character-sheet-content .rest-studio-outcome-hero {
+  background: color-mix(in oklab, var(--rest-tone), transparent 94%);
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 65%);
+}
+.character-sheet-content .rest-studio-outcome-title {
+  margin: 0 0 0.375rem;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+}
+.character-sheet-content .rest-studio-outcome-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.character-sheet-content
+  .rest-studio-outcome-compact
+  .rest-studio-outcome-list {
+  max-height: 7rem;
+}
+.character-sheet-content .rest-studio-outcome-row {
+  display: flex;
+  gap: 0.4375rem;
+  align-items: flex-start;
+  font-size: 0.85em;
+}
+.character-sheet-content .rest-studio-outcome-icon {
+  flex-shrink: 0;
+  font-size: 1em;
+}
+.character-sheet-content .rest-studio-outcome-name {
+  font-weight: 700;
+}
+.character-sheet-content .rest-studio-outcome-delta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+  color: color-mix(in oklab, var(--foreground), transparent 28%);
+}
+.character-sheet-content .rest-studio-outcome-delta strong {
+  color: color-mix(in oklab, var(--rest-tone), transparent 5%);
+}
+.character-sheet-content .rest-studio-outcome-note {
+  margin: 0.125rem 0 0;
+  font-size: 0.78em;
+  color: color-mix(in oklab, var(--foreground), transparent 42%);
+}
+
+/* Prepare + apply */
+.character-sheet-content .rest-studio-prepare {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  font-size: 0.85em;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 28%);
+  padding: 0.4375rem 0.5625rem;
+}
+.character-sheet-content .rest-studio-prepare-title {
+  display: block;
+  font-weight: 600;
+}
+.character-sheet-content .rest-studio-prepare-hint {
+  display: block;
+  font-size: 0.88em;
+  color: color-mix(in oklab, var(--foreground), transparent 40%);
+}
+.character-sheet-content .rest-studio-apply {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  flex-shrink: 0;
+}
+.character-sheet-content .rest-studio-apply-sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 0.375rem;
+  background: linear-gradient(
+    to top,
+    var(--background) 70%,
+    color-mix(in oklab, var(--background), transparent 100%)
+  );
+}
+.character-sheet-content .rest-studio-apply-btn {
+  width: 100%;
+  font-weight: 700;
+}
+.character-sheet-content .rest-studio-apply-fear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 0.75em;
+  color: color-mix(in oklab, var(--foreground), transparent 45%);
+}
+
+/* Layout: sliver — icon grid, sticky apply */
+.character-sheet-content .rest-studio-sliver {
+  gap: 0.375rem;
+  padding-bottom: 0.25rem;
+}
+.character-sheet-content .rest-studio-sliver .rest-studio-header-min {
+  gap: 0.25rem;
+}
+
+/* Layout: compact — stacked panes */
+.character-sheet-content .rest-studio-compact-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.character-sheet-content .rest-studio-compact .rest-studio-pane {
+  position: relative;
+  z-index: 0;
+  flex-shrink: 0;
+}
+.character-sheet-content
+  .rest-studio-compact
+  .rest-studio-pane
+  + .rest-studio-pane {
+  z-index: 2;
+}
+.character-sheet-content .rest-studio-compact .rest-studio-moves-tiles {
+  max-height: 8.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.character-sheet-content .rest-studio-compact .rest-studio-dice {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+}
+
+/* Layout: expansive — hero + 2-column dashboard */
+.character-sheet-content .rest-studio-expansive {
+  gap: 0.75rem;
+  overflow: hidden;
+  flex: 1;
+}
+.character-sheet-content .rest-studio-hero {
+  flex-shrink: 0;
+  border-radius: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  background: linear-gradient(
+    135deg,
+    var(--rest-tone-bg),
+    color-mix(in oklab, var(--background), transparent 8%)
+  );
+  border: 1px solid color-mix(in oklab, var(--rest-tone), transparent 55%);
+}
+.character-sheet-content .rest-studio-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(11rem, 0.85fr);
+  gap: 0.75rem;
+  flex: 1;
+  min-height: 10rem;
+  overflow: hidden;
+  align-items: stretch;
+}
+.character-sheet-content .rest-studio-split-main {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.125rem;
+}
+.character-sheet-content .rest-studio-split-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: 0.5625rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 35%);
+  background: color-mix(in oklab, var(--muted), transparent 70%);
+  padding: 0.625rem;
+}
+
+.character-sheet-content .play-rest-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
 .character-sheet-content .sheet-flow-zone-lite-header {
   display: flex;
   flex-wrap: wrap;
@@ -4852,6 +5936,36 @@ main > div:first-child {
     );
   }
 
+  /* —— Desktop sheet split: sidebar + content resize in one frame —— */
+  .character-sheet-split {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    min-height: 0;
+    transition: none;
+  }
+
+  @media (min-width: 1280px) {
+    .character-sheet-split {
+      grid-template-columns: 320px minmax(0, 1fr);
+    }
+  }
+
+  .character-sheet-split--collapsed {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .character-sheet-sidebar {
+    width: 100%;
+    min-width: 0;
+    transition: none;
+  }
+
+  .character-sheet-split .character-sheet-content {
+    width: 100%;
+    min-width: 0;
+    transition: none;
+  }
+
   /* —— Combat: full-bleed react-grid-layout dashboard (desktop) —— */
   .character-sheet-content .sheet-section-enter-combat {
     display: flex;
@@ -4861,13 +5975,22 @@ main > div:first-child {
     height: 100%;
   }
 
-  .character-sheet-content .sheet-section-combat-grid {
+  .character-sheet-content .sheet-section-combat-grid,
+  .character-sheet-content .sheet-section-grid {
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
     height: 100%;
     width: 100%;
+  }
+
+  .character-sheet-content .sheet-section-enter-grid {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    height: 100%;
   }
 
   .character-sheet-content .combat-grid-host {
@@ -5074,6 +6197,92 @@ main > div:first-child {
     display: none;
   }
 
+  .character-sheet-content .combat-grid-panel-fusion {
+    position: relative;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    border-radius: 0;
+  }
+
+  .character-sheet-content .combat-grid-panel-fusion .combat-grid-panel-header {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 5;
+    max-height: 0;
+    min-height: 0;
+    padding-block: 0;
+    padding-inline: 0.5rem;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    transform: translateY(-2px);
+    transition:
+      max-height 0.16s ease,
+      opacity 0.16s ease,
+      padding 0.16s ease,
+      border-width 0.16s ease,
+      transform 0.16s ease,
+      background 0.16s ease;
+  }
+
+  .character-sheet-content .combat-grid-panel-fusion .combat-grid-panel-body {
+    background: transparent;
+  }
+
+  .character-sheet-content
+    .combat-grid-panel-fusion:hover
+    .combat-grid-panel-header,
+  .character-sheet-content
+    .combat-grid-panel-fusion:focus-within
+    .combat-grid-panel-header,
+  .character-sheet-content
+    .combat-grid-panel-fusion[data-panel-chrome-pinned]
+    .combat-grid-panel-header,
+  .character-sheet-content
+    .combat-grid-rgl
+    .react-grid-item.react-draggable-dragging
+    .combat-grid-panel-fusion
+    .combat-grid-panel-header {
+    max-height: 3rem;
+    min-height: 1.625rem;
+    padding-block: 0.25rem;
+    opacity: 1;
+    pointer-events: auto;
+    border-bottom-width: 1px;
+    border-left-width: 3px;
+    transform: translateY(0);
+    background: var(
+      --combat-panel-title-bg,
+      color-mix(in oklab, var(--background), var(--foreground) 2%)
+    );
+    box-shadow: 0 4px 12px
+      color-mix(in oklab, var(--foreground), transparent 94%);
+  }
+
+  .character-sheet-content .combat-grid-panel-fusion:hover,
+  .character-sheet-content .combat-grid-panel-fusion:focus-within,
+  .character-sheet-content .combat-grid-panel-fusion[data-panel-chrome-pinned],
+  .character-sheet-content
+    .combat-grid-rgl
+    .react-grid-item.react-draggable-dragging
+    .combat-grid-panel-fusion {
+    background: color-mix(in oklab, var(--background), var(--foreground) 1.5%);
+    box-shadow:
+      inset 0 0 0 1px
+        var(
+          --combat-panel-border,
+          color-mix(in oklab, var(--foreground), transparent 92%)
+        ),
+      0 1px 2px color-mix(in oklab, var(--foreground), transparent 96%);
+    border-radius: var(--combat-panel-radius, 0.5rem);
+    backdrop-filter: blur(10px);
+  }
+
   .character-sheet-content .combat-grid-locked .react-resizable-handle {
     display: none;
   }
@@ -5178,6 +6387,203 @@ main > div:first-child {
     padding: var(--combat-cell-pad, 0.125rem);
     font-size: inherit;
     line-height: 1.45;
+  }
+
+  /* —— Build / section grid panels: container-aware layout (not viewport breakpoints) —— */
+  .character-sheet-content .sheet-resources-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container combat-cell (min-width: 14rem) {
+    .character-sheet-content .sheet-resources-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container combat-cell (min-width: 26rem) {
+    .character-sheet-content .sheet-resources-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container combat-cell (max-width: 16rem) {
+    .character-sheet-content .sheet-resources-auto-toggles {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .character-sheet-content .sheet-hope-editor .sheet-hope-counter {
+      justify-content: center;
+      width: 100%;
+    }
+
+    .character-sheet-content .sheet-experiences-add {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .character-sheet-content .sheet-experiences-add > button {
+      width: 100%;
+    }
+
+    .character-sheet-content .sheet-experience-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .character-sheet-content .sheet-experience-row > .flex.shrink-0 {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @container combat-cell (max-width: 11rem) {
+    .character-sheet-content .sheet-panel-vitals .sheet-resources-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .character-sheet-content .sheet-experiences-editor {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* —— Build editors: combat-flow / combat-tile chrome —— */
+  .character-sheet-content .combat-flow-row-build-edit {
+    align-items: stretch;
+  }
+
+  .character-sheet-content .combat-flow-row-name-input,
+  .character-sheet-content .combat-flow-row-desc-input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1.25;
+    padding: 0;
+    outline: none;
+  }
+
+  .character-sheet-content .combat-flow-row-name-input {
+    font-weight: 600;
+    font-size: inherit;
+  }
+
+  .character-sheet-content .combat-flow-row-name-input::placeholder {
+    color: color-mix(in oklab, var(--foreground), transparent 55%);
+    font-weight: 500;
+  }
+
+  .character-sheet-content .combat-flow-row-desc-input {
+    margin-top: 0.1875rem;
+    font-size: 0.85em;
+    opacity: 0.88;
+    resize: vertical;
+    min-height: 2rem;
+  }
+
+  .character-sheet-content .combat-inline-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .character-sheet-content
+    .combat-inline-stepper-compact
+    .combat-vital-row-step {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .character-sheet-content .combat-inline-stepper-value {
+    min-width: 1.25rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+
+  .character-sheet-content .combat-build-add-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+  }
+
+  .character-sheet-content .combat-build-add-row-center {
+    justify-content: center;
+  }
+
+  .character-sheet-content .combat-build-add-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 8rem;
+  }
+
+  .character-sheet-content .combat-build-suggestions {
+    position: absolute;
+    z-index: 20;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 0.125rem;
+    max-height: 10rem;
+    overflow: auto;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in oklab, var(--foreground), transparent 88%);
+    background: var(--popover);
+    box-shadow: 0 4px 12px
+      color-mix(in oklab, var(--foreground), transparent 90%);
+  }
+
+  .character-sheet-content .combat-build-suggestion {
+    display: block;
+    width: 100%;
+    padding: 0.3125rem 0.5rem;
+    text-align: left;
+    font-size: 0.75rem;
+  }
+
+  .character-sheet-content .combat-build-suggestion:hover {
+    background: color-mix(in oklab, var(--foreground), transparent 94%);
+  }
+
+  .character-sheet-content .combat-build-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 0.25rem;
+    color: color-mix(in oklab, var(--destructive), transparent 10%);
+    opacity: 0.85;
+  }
+
+  .character-sheet-content .combat-build-remove-btn:hover {
+    opacity: 1;
+    background: color-mix(in oklab, var(--destructive), transparent 90%);
+  }
+
+  .character-sheet-content .combat-build-traits .combat-tile-value {
+    display: flex;
+    justify-content: center;
+  }
+
+  .character-sheet-content .sheet-session-tracker-embedded,
+  .character-sheet-content .sheet-countdown-embedded,
+  .character-sheet-content .sheet-notes-embedded,
+  .character-sheet-content .sheet-downtime-embedded {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .character-sheet-content .sheet-hope-editor {
+    min-height: 0;
+    overflow: auto;
   }
 
   .character-sheet-content .combat-axis {
@@ -7709,7 +9115,7 @@ main > div:first-child {
   }
 
   /* —— Combat (legacy mobile zones) —— */
-  .character-sheet-content .sheet-section-combat {
+  .character-sheet-content .sheet-section-combat:not(.sheet-section-grid) {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     grid-template-rows: auto auto minmax(0, 1fr);

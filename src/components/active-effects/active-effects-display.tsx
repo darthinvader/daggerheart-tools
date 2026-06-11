@@ -6,11 +6,7 @@ import {
 } from '@/components/character-sheet/character-sheet-content-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Tooltip,
   TooltipContent,
@@ -27,6 +23,8 @@ interface ActiveEffectsDisplayProps {
   /** Show an empty panel instead of hiding when there are no effects */
   showWhenEmpty?: boolean;
   className?: string;
+  /** Compact layout inside combat grid panels */
+  embedded?: boolean;
 }
 
 function getDurationLabel(durationType: EffectDurationType): string {
@@ -223,6 +221,7 @@ export function ActiveEffectsDisplay({
   onClearAll,
   showWhenEmpty = false,
   className,
+  embedded = false,
 }: ActiveEffectsDisplayProps) {
   const variant = useSheetContentVariant();
   const shell = useSheetShellClasses(className);
@@ -261,13 +260,19 @@ export function ActiveEffectsDisplay({
       ))
     );
 
-  if (variant === 'flat') {
+  if (variant === 'flat' || embedded) {
     return (
-      <div className={shell.inlinePanel}>
-        <div className="mb-3">
+      <div className={cn(embedded ? undefined : shell.inlinePanel, className)}>
+        <div className={embedded ? 'mb-2' : 'mb-3'}>
           <ActiveEffectsHeader
             onClearAll={onClearAll}
             hasEffects={effects.length > 0}
+            titleClassName={
+              embedded
+                ? 'text-[10px] font-semibold uppercase tracking-wide'
+                : undefined
+            }
+            descriptionClassName={embedded ? 'sr-only' : undefined}
           />
         </div>
         <div className="space-y-0">{effectList}</div>

@@ -6,14 +6,11 @@ import {
   computeLayerAdjust,
   findAdjacentOverlapSwap,
 } from '@/lib/character-sheet/combat-grid-layers';
+import type { CombatPanelId } from '@/lib/character-sheet/combat-grid-layout';
 import {
-  COMBAT_PANEL_HINTS,
-  COMBAT_PANEL_LABELS,
-  type CombatPanelId,
-} from '@/lib/character-sheet/combat-grid-layout';
-import type {
-  CombatGridChromeDefaults,
-  CombatGridPanelChromeEntry,
+  type CombatGridChromeDefaults,
+  type CombatGridPanelChromeEntry,
+  resolvePanelFusionMode,
 } from '@/lib/character-sheet/combat-grid-prefs';
 
 import { CombatPanelScope } from './combat-item-collapse-context';
@@ -25,7 +22,9 @@ import {
 import { CombatPanelHeaderClosedBar } from './combat-panel-header-closed-bar';
 
 export interface CombatGridPanelProps {
-  panelId: CombatPanelId;
+  panelId: string;
+  panelLabel: string;
+  panelHint: string;
   panelZIndex: number;
   hasCustomLayer: boolean;
   autoLayerZ: number;
@@ -37,21 +36,25 @@ export interface CombatGridPanelProps {
   autoLayerById: ReadonlyMap<string, number>;
   panelChrome?: Partial<Record<string, CombatGridPanelChromeEntry>>;
   onPanelChromeChange?: (
-    panelId: CombatPanelId,
+    panelId: string,
     patch: Partial<CombatGridPanelChromeEntry>
   ) => void;
   onPanelChromeBatchChange?: (
-    updates: Partial<Record<CombatPanelId, Partial<CombatGridPanelChromeEntry>>>
+    updates: Partial<Record<string, Partial<CombatGridPanelChromeEntry>>>
   ) => void;
-  onShelfPanel?: (panelId: CombatPanelId) => void;
+  onShelfPanel?: (panelId: string) => void;
   fontSizePx: number;
   headerFontSizePx: number;
+  globalPanelFusion?: boolean;
+  sectionPanelFusion?: boolean;
   body: ReactNode;
 }
 
 /** Panel chrome + body — must live inside a native grid child div (see combat-grid.tsx). */
 export function CombatGridPanel({
   panelId,
+  panelLabel,
+  panelHint,
   panelZIndex,
   hasCustomLayer,
   autoLayerZ,
@@ -67,9 +70,15 @@ export function CombatGridPanel({
   onShelfPanel,
   fontSizePx,
   headerFontSizePx,
+  globalPanelFusion = false,
+  sectionPanelFusion,
   body,
 }: CombatGridPanelProps) {
   const itemDragging = useIsCombatItemDragging();
+  const inheritedPanelFusion = resolvePanelFusionMode(
+    globalPanelFusion,
+    sectionPanelFusion
+  );
 
   const applyLayerUpdates = useCallback(
     (
@@ -82,7 +91,7 @@ export function CombatGridPanel({
         return;
       }
       for (const [id, patch] of Object.entries(updates) as Array<
-        [CombatPanelId, Partial<CombatGridPanelChromeEntry>]
+        [string, Partial<CombatGridPanelChromeEntry>]
       >) {
         onPanelChromeChange?.(id, patch);
       }
@@ -146,12 +155,12 @@ export function CombatGridPanel({
 
   return (
     <CombatPanelScope
-      panelId={panelId}
+      panelId={panelId as CombatPanelId}
       listLayout={chromeEntry?.listLayout ?? 'auto'}
     >
       <div
         className="combat-grid-panel-header"
-        title={layoutEditable ? 'Drag to move' : COMBAT_PANEL_LABELS[panelId]}
+        title={layoutEditable ? 'Drag to move' : panelLabel}
       >
         <div
           className="combat-grid-panel-drag-zone"
@@ -162,17 +171,15 @@ export function CombatGridPanel({
             content={
               layoutEditable
                 ? 'Drag to reposition — hover grip to swap stack with a panel one layer away'
-                : COMBAT_PANEL_HINTS[panelId]
+                : panelHint
             }
           >
             <span className="inline-flex shrink-0">
               <GripHorizontal className="combat-grid-panel-grip" aria-hidden />
             </span>
           </SmartTooltip>
-          <SmartTooltip content={COMBAT_PANEL_HINTS[panelId]}>
-            <span className="combat-grid-panel-label">
-              {COMBAT_PANEL_LABELS[panelId]}
-            </span>
+          <SmartTooltip content={panelHint}>
+            <span className="combat-grid-panel-label">{panelLabel}</span>
           </SmartTooltip>
         </div>
         <CombatPanelHeaderClosedBar />
@@ -194,12 +201,13 @@ export function CombatGridPanel({
           <div className="combat-grid-panel-header-actions">
             {!readOnly && onPanelChromeChange ? (
               <CombatPanelHeaderSettings
-                panelId={panelId}
+                panelId={panelId as CombatPanelId}
                 globalFontSizePx={fontSizePx}
                 globalHeaderFontSizePx={headerFontSizePx}
                 autoLayerZ={autoLayerZ}
                 value={chromeEntry ?? {}}
                 chromeDefaults={chromeDefaults}
+                inheritedPanelFusion={inheritedPanelFusion}
                 onChange={patch => onPanelChromeChange(panelId, patch)}
                 onLayerAdjust={handleLayerAdjust}
               />

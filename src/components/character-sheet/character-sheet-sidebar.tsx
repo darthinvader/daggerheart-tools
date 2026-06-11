@@ -1,3 +1,6 @@
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 import {
   CHARACTER_SECTION_GROUPS,
   type CharacterSectionDef,
@@ -13,6 +16,9 @@ interface CharacterSheetSidebarProps {
   activeSection: CharacterSectionId;
   onSectionChange: (value: CharacterSectionId) => void;
   visibility?: SectionVisibilityOptions;
+  collapsed?: boolean;
+  onCollapse?: () => void;
+  onExpand?: () => void;
   className?: string;
 }
 
@@ -101,6 +107,9 @@ export function CharacterSheetSidebar({
   activeSection,
   onSectionChange,
   visibility,
+  collapsed = false,
+  onCollapse,
+  onExpand,
   className,
 }: CharacterSheetSidebarProps) {
   const sectionsByGroup = CHARACTER_SECTION_GROUPS.reduce(
@@ -111,18 +120,56 @@ export function CharacterSheetSidebar({
     {} as Record<CharacterSectionGroup, CharacterSectionDef[]>
   );
 
+  if (collapsed) {
+    return (
+      <aside
+        className={cn(
+          'character-sheet-sidebar character-sheet-sidebar--collapsed border-border/60 bg-muted/20 hidden h-full min-h-0 min-w-0 flex-col items-center overflow-hidden border-r lg:flex',
+          className
+        )}
+        aria-label="Sheet sections"
+        aria-hidden={false}
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="mt-3 shrink-0"
+          aria-label="Show sheet sections"
+          title="Show sheet sections"
+          onClick={onExpand}
+        >
+          <PanelLeftOpen className="size-4" aria-hidden />
+        </Button>
+      </aside>
+    );
+  }
+
   return (
     <aside
       className={cn(
-        'border-border/60 bg-muted/20 hidden h-full min-h-0 w-[280px] shrink-0 flex-col overflow-hidden border-r lg:flex xl:w-[320px]',
+        'character-sheet-sidebar border-border/60 bg-muted/20 hidden h-full min-h-0 min-w-0 flex-col overflow-hidden border-r lg:flex',
         className
       )}
       aria-label="Sheet sections"
     >
-      <div className="border-border/60 border-b px-4 py-3">
+      <div className="border-border/60 flex items-center justify-between gap-2 border-b px-3 py-2.5 pl-4">
         <p className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
           Sheet sections
         </p>
+        {onCollapse ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground shrink-0"
+            aria-label="Hide sheet sections"
+            title="Hide sheet sections"
+            onClick={onCollapse}
+          >
+            <PanelLeftClose className="size-4" aria-hidden />
+          </Button>
+        ) : null}
       </div>
       <nav
         role="tablist"

@@ -35,6 +35,8 @@ interface ConditionsDisplayProps {
   onChange?: (conditions: ConditionsState) => void;
   className?: string;
   readOnly?: boolean;
+  /** Hide inner title when parent panel supplies chrome */
+  embedded?: boolean;
 }
 
 function ConditionInput({
@@ -299,6 +301,7 @@ export function ConditionsDisplay({
   onChange,
   className,
   readOnly = false,
+  embedded = false,
 }: ConditionsDisplayProps) {
   const shell = useSheetShellClasses(className);
   const handleAdd = useCallback(
@@ -345,11 +348,13 @@ export function ConditionsDisplay({
   );
 
   return (
-    <div className={cn(shell.inlinePanel, className)}>
-      <div className="mb-3 flex items-center gap-2">
-        <Zap className="size-5" />
-        <h3 className={shell.title}>Conditions</h3>
-      </div>
+    <div className={cn(embedded ? undefined : shell.inlinePanel, className)}>
+      {!embedded ? (
+        <div className="mb-3 flex items-center gap-2">
+          <Zap className="size-5" />
+          <h3 className={shell.title}>Conditions</h3>
+        </div>
+      ) : null}
       <ConditionsDetailedDisplay
         conditions={conditions}
         onAdd={!readOnly && onChange ? handleAdd : undefined}

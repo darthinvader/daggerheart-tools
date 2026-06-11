@@ -1,13 +1,15 @@
+import { useMemo } from 'react';
+
 import { CompanionSection } from '@/components/demo/companion-section';
 import type { TabProps } from '@/components/demo/demo-types';
-import { useCompactSheet } from '@/hooks/use-compact-sheet';
 
 import { CharacterSectionPane } from '../section-layout';
+import { CombatPanel } from './combat-panel-ui';
 import { useHasCompanionFeature } from './shared';
+import { SheetSectionGridShell } from './sheet-section-grid-shell';
 
 /** Build: companion sheet and training — nav hidden unless enabled. */
 export function CompanionSheetSection({ state, handlers }: TabProps) {
-  const isCompact = useCompactSheet();
   const hasCompanionFeature = useHasCompanionFeature(state.classSelection);
 
   const content = (
@@ -20,9 +22,66 @@ export function CompanionSheetSection({ state, handlers }: TabProps) {
     />
   );
 
-  if (isCompact) {
-    return <CharacterSectionPane>{content}</CharacterSectionPane>;
-  }
+  const panels = useMemo(
+    () => ({
+      profile: (
+        <CombatPanel>
+          <CompanionSection
+            hasCompanionFeature={hasCompanionFeature}
+            companionEnabled={state.companionEnabled}
+            companion={state.companion}
+            setCompanion={handlers.setCompanion}
+            setCompanionEnabled={handlers.setCompanionEnabled}
+            variant="profile"
+            hideShell
+          />
+        </CombatPanel>
+      ),
+      stress: (
+        <CombatPanel>
+          <CompanionSection
+            hasCompanionFeature={hasCompanionFeature}
+            companionEnabled={state.companionEnabled}
+            companion={state.companion}
+            setCompanion={handlers.setCompanion}
+            setCompanionEnabled={handlers.setCompanionEnabled}
+            variant="stress"
+            hideShell
+          />
+        </CombatPanel>
+      ),
+      training: (
+        <CombatPanel>
+          <CompanionSection
+            hasCompanionFeature={hasCompanionFeature}
+            companionEnabled={state.companionEnabled}
+            companion={state.companion}
+            setCompanion={handlers.setCompanion}
+            setCompanionEnabled={handlers.setCompanionEnabled}
+            variant="training"
+            hideShell
+          />
+        </CombatPanel>
+      ),
+    }),
+    [
+      hasCompanionFeature,
+      state.companion,
+      state.companionEnabled,
+      handlers.setCompanion,
+      handlers.setCompanionEnabled,
+    ]
+  );
 
-  return <div className="sheet-section sheet-section-companion">{content}</div>;
+  const mobile = <CharacterSectionPane>{content}</CharacterSectionPane>;
+
+  return (
+    <SheetSectionGridShell
+      sectionId="companion"
+      state={state}
+      handlers={handlers}
+      panels={panels}
+      mobile={mobile}
+    />
+  );
 }

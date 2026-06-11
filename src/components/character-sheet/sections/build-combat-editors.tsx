@@ -1,0 +1,466 @@
+import { BookOpen, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import type { CoreScoresState } from '@/components/core-scores';
+import type { CoreScoresAutoContext } from '@/components/core-scores/core-scores-display';
+import type {
+  ExperienceItem,
+  ExperiencesState,
+} from '@/components/experiences/experiences-display';
+import { EXPERIENCE_SUGGESTIONS } from '@/components/identity-editor/trait-suggestions';
+import type {
+  TraitName,
+  TraitsState,
+} from '@/components/traits/traits-display';
+import type { CustomFeature } from '@/lib/schemas/character-state';
+import { cn, generateId } from '@/lib/utils';
+
+import {
+  CombatAxis,
+  CombatChip,
+  CombatEmpty,
+  CombatFlowList,
+  CombatInlineStepper,
+  CombatPanel,
+  CombatTile,
+  CombatTileGrid,
+} from './combat-panel-ui';
+
+const TRAIT_NAMES: TraitName[] = [
+  'Agility',
+  'Strength',
+  'Finesse',
+  'Instinct',
+  'Presence',
+  'Knowledge',
+];
+
+function computeAutoEvasion(ctx: CoreScoresAutoContext): number {
+  return (
+    (ctx.classEvasion ?? 10) +
+    (ctx.armorEvasionModifier ?? 0) +
+    (ctx.equipmentEvasionModifier ?? 0) +
+    (ctx.bonusEvasionModifier ?? 0) +
+    (ctx.beastformEvasionModifier ?? 0)
+  );
+}
+
+interface ExperienceEditRowProps {
+  exp: ExperienceItem;
+  onUpdate: (patch: Partial<ExperienceItem>) => void;
+  onRemove: () => void;
+}
+
+function ExperienceEditRow({
+  exp,
+  onUpdate,
+  onRemove,
+}: ExperienceEditRowProps) {
+  return (
+    <article
+      className={cn(
+        'combat-flow-row combat-flow-row-experience combat-flow-row-build-edit'
+      )}
+    >
+      <div className="combat-flow-row-main">
+        <div className="combat-flow-row-body">
+          <input
+            type="text"
+            className="combat-flow-row-name-input"
+            value={exp.name}
+            placeholder="Experience name"
+            onChange={e => onUpdate({ name: e.target.value })}
+          />
+        </div>
+      </div>
+      <div className="combat-flow-row-actions">
+        <CombatInlineStepper
+          value={exp.value}
+          onChange={val => onUpdate({ value: val })}
+          min={1}
+          max={99}
+        />
+        <button
+          type="button"
+          className="combat-build-remove-btn"
+          aria-label={`Remove ${exp.name || 'experience'}`}
+          onClick={onRemove}
+        >
+          <Trash2 className="size-3" aria-hidden />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+/** Experiences — compact combat flow rows with inline name + bonus stepper. */
+export function BuildExperiencesEditor({
+  experiences,
+  onChange,
+}: {
+  experiences: ExperiencesState;
+  onChange: (experiences: ExperiencesState) => void;
+}) {
+  const [newName, setNewName] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const items = experiences?.items ?? [];
+
+  useEffect(() => {
+    return () => {
+      if (blurTimeoutRef.current) clearTimeout(blurTimeoutRef.current);
+    };
+  }, []);
+
+  const filteredSuggestions = EXPERIENCE_SUGGESTIONS.filter(
+    s =>
+      s.toLowerCase().includes(newName.toLowerCase()) &&
+      !items.some(item => item.name.toLowerCase() === s.toLowerCase())
+  );
+
+  const addExperience = (name?: string) => {
+    const experienceName = name ?? newName;
+    if (!experienceName.trim()) return;
+    onChange({
+      items: [
+        ...items,
+        { id: generateId(), name: experienceName.trim(), value: 2 },
+      ],
+    });
+    setNewName('');
+    setShowSuggestions(false);
+  };
+
+  const updateExperience = (id: string, updates: Partial<ExperienceItem>) => {
+    onChange({
+      items: items.map(exp => (exp.id === id ? { ...exp, ...updates } : exp)),
+    });
+  };
+
+  const removeExperience = (id: string) => {
+    onChange({ items: items.filter(exp => exp.id !== id) });
+  };
+
+  return (
+    <CombatPanel className="combat-build-experiences">
+      <CombatAxis from="Experience" to="+bonus" />
+      {items.length === 0 ? (
+        <CombatEmpty
+          icon={BookOpen}
+          title="No experiences"
+          hint="Add a named bonus below."
+        />
+      ) : (
+        <CombatFlowList variant="grid" itemCount={items.length}>
+          {items.map(exp => (
+            <ExperienceEditRow
+              key={exp.id}
+              exp={exp}
+              onUpdate={patch => updateExperience(exp.id, patch)}
+              onRemove={() => removeExperience(exp.id)}
+            />
+          ))}
+        </CombatFlowList>
+      )}
+      <div className="combat-build-add-row">
+        <div className="combat-build-add-input-wrap">
+          <input
+            type="text"
+            className="combat-flow-row-name-input"
+            placeholder="New experience…"
+            value={newName}
+            onChange={e => {
+              setNewName(e.target.value);
+              setShowSuggestions(true);
+            }}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => {
+              blurTimeoutRef.current = setTimeout(
+                () => setShowSuggestions(false),
+                200
+              );
+            }}
+            onKeyDown={e => e.key === 'Enter' && addExperience()}
+          />
+          {showSuggestions && filteredSuggestions.length > 0 ? (
+            <div className="combat-build-suggestions">
+              {filteredSuggestions.slice(0, 8).map(suggestion => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  className="combat-build-suggestion"
+                  onMouseDown={() => addExperience(suggestion)}
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          className="combat-flow-row-uses"
+          disabled={!newName.trim()}
+          onClick={() => addExperience()}
+        >
+          <Plus className="mr-0.5 inline size-3" aria-hidden />
+          Add
+        </button>
+      </div>
+    </CombatPanel>
+  );
+}
+
+/** Traits — combat tile grid with score stepper + mark toggle. */
+export function BuildTraitsEditor({
+  traits,
+  onChange,
+}: {
+  traits: TraitsState;
+  onChange: (traits: TraitsState) => void;
+}) {
+  const updateTrait = useCallback(
+    (name: TraitName, updates: Partial<TraitsState[TraitName]>) => {
+      onChange({ ...traits, [name]: { ...traits[name], ...updates } });
+    },
+    [onChange, traits]
+  );
+
+  return (
+    <CombatPanel className="combat-build-traits">
+      <CombatAxis from="Score" to="tap dot to mark" />
+      <CombatTileGrid columns={3}>
+        {TRAIT_NAMES.map(name => {
+          const trait = traits[name];
+          const sign = trait.value >= 0 ? '+' : '';
+          return (
+            <CombatTile
+              key={name}
+              itemKey={name}
+              value={
+                <CombatInlineStepper
+                  value={trait.value}
+                  onChange={val => updateTrait(name, { value: val })}
+                  min={-5}
+                  max={5}
+                  compact
+                />
+              }
+              label={name.slice(0, 3)}
+              tone="trait"
+              marked={trait.marked}
+              active={!trait.marked}
+              onToggle={() => updateTrait(name, { marked: !trait.marked })}
+            >
+              {trait.bonus !== 0 ? (
+                <span className="combat-tile-sub">
+                  {trait.bonus > 0 ? '+' : ''}
+                  {trait.bonus} bonus
+                </span>
+              ) : (
+                <span className="combat-tile-sub">
+                  {sign}
+                  {trait.value} base
+                </span>
+              )}
+            </CombatTile>
+          );
+        })}
+      </CombatTileGrid>
+    </CombatPanel>
+  );
+}
+
+/** Core scores — evasion + proficiency tiles (matches battle-scores). */
+export function BuildCoreScoresEditor({
+  scores,
+  onChange,
+  autoContext,
+}: {
+  scores: CoreScoresState;
+  onChange: (scores: CoreScoresState) => void;
+  autoContext?: CoreScoresAutoContext;
+}) {
+  const autoEvasion = computeAutoEvasion(autoContext ?? {});
+  const hasAutoContext = Boolean(autoContext);
+  const isAutoEvasion = hasAutoContext && (scores.autoCalculateEvasion ?? true);
+
+  const handleAutoToggle = () => {
+    const newAutoValue = !(scores.autoCalculateEvasion ?? true);
+    onChange({
+      ...scores,
+      autoCalculateEvasion: newAutoValue,
+      evasion: newAutoValue ? autoEvasion : scores.evasion,
+    });
+  };
+
+  return (
+    <CombatPanel className="combat-build-core">
+      {hasAutoContext ? (
+        <CombatChip
+          label="Auto evasion"
+          detail={`${autoEvasion} from class + armor`}
+          tone="neutral"
+          active={scores.autoCalculateEvasion ?? true}
+          onClick={handleAutoToggle}
+        />
+      ) : null}
+      <CombatTileGrid columns={2}>
+        <CombatTile
+          value={
+            isAutoEvasion ? (
+              autoEvasion
+            ) : (
+              <CombatInlineStepper
+                value={scores.evasion}
+                onChange={val => onChange({ ...scores, evasion: val })}
+                min={0}
+                compact
+              />
+            )
+          }
+          label="Evasion"
+          tone="neutral"
+          active={!isAutoEvasion}
+        />
+        <CombatTile
+          value={
+            <CombatInlineStepper
+              value={scores.proficiency}
+              onChange={val => onChange({ ...scores, proficiency: val })}
+              min={0}
+              compact
+            />
+          }
+          label="Prof"
+          tone="neutral"
+        />
+      </CombatTileGrid>
+    </CombatPanel>
+  );
+}
+
+function CustomFeatureEditRow({
+  feature,
+  index,
+  onChange,
+  onRemove,
+}: {
+  feature: CustomFeature;
+  index: number;
+  onChange: (index: number, feature: CustomFeature) => void;
+  onRemove: (index: number) => void;
+}) {
+  return (
+    <article className="combat-flow-row combat-flow-row-feature combat-flow-row-build-edit">
+      <div className="combat-flow-row-main">
+        <div className="combat-flow-row-body">
+          <input
+            type="text"
+            className="combat-flow-row-name-input"
+            value={feature.name}
+            placeholder="Feature name"
+            onChange={e =>
+              onChange(index, { ...feature, name: e.target.value })
+            }
+          />
+          <textarea
+            className="combat-flow-row-desc-input"
+            value={feature.description}
+            placeholder="What does it do?"
+            rows={2}
+            onChange={e =>
+              onChange(index, { ...feature, description: e.target.value })
+            }
+          />
+          {feature.unlockCondition ? (
+            <span className="combat-flow-row-attrs">
+              Unlock: {feature.unlockCondition}
+            </span>
+          ) : null}
+        </div>
+      </div>
+      <div className="combat-flow-row-actions">
+        <CombatInlineStepper
+          value={feature.level}
+          onChange={val => onChange(index, { ...feature, level: val })}
+          min={1}
+          max={10}
+          compact
+        />
+        <button
+          type="button"
+          className="combat-build-remove-btn"
+          aria-label={`Remove ${feature.name || 'feature'}`}
+          onClick={() => onRemove(index)}
+        >
+          <Trash2 className="size-3" aria-hidden />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+/** Custom features — combat flow rows with inline fields. */
+export function BuildCustomFeaturesEditor({
+  features,
+  onChange,
+  className,
+}: {
+  features: CustomFeature[];
+  onChange: (features: CustomFeature[]) => void;
+  className?: string;
+}) {
+  const addFeature = useCallback(() => {
+    onChange([...features, { name: '', description: '', level: 1 }]);
+  }, [features, onChange]);
+
+  const updateFeature = useCallback(
+    (index: number, feature: CustomFeature) => {
+      onChange(features.map((f, i) => (i === index ? feature : f)));
+    },
+    [features, onChange]
+  );
+
+  const removeFeature = useCallback(
+    (index: number) => {
+      onChange(features.filter((_, i) => i !== index));
+    },
+    [features, onChange]
+  );
+
+  return (
+    <CombatPanel className={cn('combat-build-custom-features', className)}>
+      <CombatAxis from="Custom" to="level gained" />
+      {features.length === 0 ? (
+        <CombatEmpty
+          icon={Sparkles}
+          title="No custom features"
+          hint="House rules and campaign gifts go here."
+        />
+      ) : (
+        <CombatFlowList variant="grid" itemCount={features.length}>
+          {features.map((feature, index) => (
+            <CustomFeatureEditRow
+              key={index}
+              feature={feature}
+              index={index}
+              onChange={updateFeature}
+              onRemove={removeFeature}
+            />
+          ))}
+        </CombatFlowList>
+      )}
+      <div className="combat-build-add-row combat-build-add-row-center">
+        <button
+          type="button"
+          className="combat-flow-row-uses"
+          onClick={addFeature}
+        >
+          <Plus className="mr-0.5 inline size-3" aria-hidden />
+          Add feature
+        </button>
+      </div>
+    </CombatPanel>
+  );
+}

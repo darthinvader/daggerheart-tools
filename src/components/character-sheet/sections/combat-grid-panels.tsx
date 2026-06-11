@@ -24,6 +24,7 @@ import {
 import { CombatEmpty, CombatPanel } from './combat-panel-ui';
 import { CombatTraitsPanel } from './combat-traits-panel';
 import { CombatVitalsPanel } from './combat-vitals-panel';
+import { PlayStatusPanel } from './play-status-panel';
 
 interface CombatGridPanelsProps extends TabProps {
   bonusHopeSlots: number;
@@ -132,6 +133,11 @@ export function buildCombatGridPanels({
         coreScores={state.coreScores}
         thresholds={state.thresholds}
       />
+    ),
+    status: (
+      <CombatPanel className="combat-status-panel">
+        <PlayStatusPanel state={state} handlers={handlers} />
+      </CombatPanel>
     ),
     'class-features': (
       <CombatClassFeaturesPanel state={state} handlers={handlers} />

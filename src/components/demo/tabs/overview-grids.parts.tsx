@@ -296,7 +296,7 @@ export function AncestryClassGrid({
   buildMode = false,
 }: TabProps & { buildMode?: boolean }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+    <div className="heritage-class-grid grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-3">
       <AncestryDisplay
         selection={state.ancestry}
         onChange={handlers.setAncestry}

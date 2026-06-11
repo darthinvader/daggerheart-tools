@@ -1,6 +1,7 @@
 import { Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
+import { BuildCustomFeaturesEditor } from '@/components/character-sheet/sections/build-combat-editors';
 import { EditableSection } from '@/components/shared/editable-section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -130,6 +131,26 @@ function FeatureList({ features }: { features: CustomFeature[] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Always-inline editor for grid panels — matches ExperiencesEditor rhythm. */
+export function CustomFeaturesEditor({
+  features,
+  onChange,
+  className,
+  readOnly = false,
+}: CustomFeaturesDisplayProps) {
+  if (readOnly || !onChange) {
+    return <FeatureList features={features} />;
+  }
+
+  return (
+    <BuildCustomFeaturesEditor
+      features={features}
+      onChange={onChange}
+      className={className}
+    />
   );
 }
 

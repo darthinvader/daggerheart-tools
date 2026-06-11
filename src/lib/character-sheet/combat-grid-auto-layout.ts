@@ -19,9 +19,9 @@ const DEFAULT_BY_ID = new Map(
 
 export type CombatLayoutPackOptions = {
   /** Shelved panels are parked below the active grid (not reflowed). */
-  shelved?: readonly CombatPanelId[];
+  shelved?: readonly string[];
   /** Active panels to pack. Defaults to all panels except shelved. */
-  visible?: readonly CombatPanelId[];
+  visible?: readonly string[];
   /**
    * When true (default), auto-layout uses hand-tuned default widths/heights
    * instead of preserving awkward user resizes.

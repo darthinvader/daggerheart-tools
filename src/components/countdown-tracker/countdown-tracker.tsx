@@ -3,12 +3,21 @@ import { useCallback, useState } from 'react';
 
 import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import { AddCountdownDialog } from './add-countdown-dialog';
 import { CountdownCard } from './countdown-card';
 import {
   advanceCountdownWithResult,
+  createCountdown,
   resetCountdown,
   sortCountdowns,
   undoLastAdvancement,
@@ -88,9 +97,81 @@ function CountdownCardList({
 
 // --- Main component ---
 
+function CountdownQuickAdd({
+  onAdd,
+  onMoreOptions,
+}: {
+  onAdd: (name: string, segments: number, type: Countdown['type']) => void;
+  onMoreOptions: () => void;
+}) {
+  const [name, setName] = useState('');
+  const [segments, setSegments] = useState('6');
+  const [type, setType] = useState<Countdown['type']>('neutral');
+
+  const handleAdd = () => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const seg = Math.max(2, Math.min(24, Number.parseInt(segments, 10) || 6));
+    onAdd(trimmed, seg, type);
+    setName('');
+  };
+
+  return (
+    <div className="combat-build-add-row">
+      <div className="combat-build-add-input-wrap">
+        <input
+          type="text"
+          className="combat-flow-row-name-input"
+          placeholder="Clock name…"
+          value={name}
+          onChange={e => setName(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && handleAdd()}
+        />
+      </div>
+      <input
+        type="number"
+        min={2}
+        max={24}
+        className="combat-inline-stepper-value w-10 rounded border px-1 py-0.5 text-center"
+        value={segments}
+        onChange={e => setSegments(e.target.value)}
+        aria-label="Segments"
+      />
+      <Select value={type} onValueChange={v => setType(v as Countdown['type'])}>
+        <SelectTrigger className="h-7 w-[6.5rem] text-xs">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="threat">Threat</SelectItem>
+          <SelectItem value="opportunity">Opportunity</SelectItem>
+          <SelectItem value="neutral">Neutral</SelectItem>
+        </SelectContent>
+      </Select>
+      <button
+        type="button"
+        className="combat-flow-row-uses"
+        disabled={!name.trim()}
+        onClick={handleAdd}
+      >
+        <Plus className="mr-0.5 inline size-3" aria-hidden />
+        Add
+      </button>
+      <button
+        type="button"
+        className="combat-flow-row-uses"
+        onClick={onMoreOptions}
+      >
+        More…
+      </button>
+    </div>
+  );
+}
+
 interface CountdownTrackerProps {
   countdowns: Countdown[];
   onChange: (countdowns: Countdown[]) => void;
+  /** Strip outer shell when parent CombatPanel supplies chrome */
+  embedded?: boolean;
   /** Optional callback when a countdown trigger fires */
   onTriggerFired?: (countdown: Countdown) => void;
   /** Optional callback when a countdown completes */
@@ -102,10 +183,13 @@ interface CountdownTrackerProps {
 export function CountdownTracker({
   countdowns,
   onChange,
+  embedded = false,
   onTriggerFired,
   onCountdownComplete,
   onCountdownLoop,
 }: CountdownTrackerProps) {
+  const isMobile = useIsMobile();
+  const useInlineAdd = embedded && !isMobile;
   const [isAdding, setIsAdding] = useState(false);
 
   const handleAdd = useCallback(
@@ -180,24 +264,58 @@ export function CountdownTracker({
   const shell = useSheetShellClasses('h-[400px] overflow-hidden md:h-112');
   const sorted = sortCountdowns(countdowns);
 
+  const handleQuickAdd = useCallback(
+    (name: string, segments: number, type: Countdown['type']) => {
+      handleAdd(createCountdown(name, segments, type));
+    },
+    [handleAdd]
+  );
+
+  const cardList =
+    sorted.length === 0 ? (
+      <CountdownEmptyState />
+    ) : (
+      <CountdownCardList
+        countdowns={sorted}
+        onAdvance={handleAdvance}
+        onDelete={handleDelete}
+        onToggleSegment={handleToggleSegment}
+        onReset={handleReset}
+        onUndo={handleUndo}
+      />
+    );
+
+  if (embedded) {
+    return (
+      <div className="sheet-countdown-embedded flex min-h-0 flex-col gap-3">
+        {useInlineAdd ? (
+          <CountdownQuickAdd
+            onAdd={handleQuickAdd}
+            onMoreOptions={openDialog}
+          />
+        ) : (
+          <div className="flex justify-end">
+            <Button type="button" size="sm" onClick={openDialog}>
+              <Plus className="mr-1 size-3.5" />
+              Add countdown
+            </Button>
+          </div>
+        )}
+        <div className="min-h-0 flex-1 overflow-y-auto">{cardList}</div>
+        <AddCountdownDialog
+          isOpen={isAdding}
+          onClose={closeDialog}
+          onAdd={handleAdd}
+        />
+      </div>
+    );
+  }
+
   return (
     <section className={shell.shell}>
       <CountdownHeader count={countdowns.length} onAdd={openDialog} />
 
-      <div className={cn(shell.body, 'overflow-y-auto')}>
-        {sorted.length === 0 ? (
-          <CountdownEmptyState />
-        ) : (
-          <CountdownCardList
-            countdowns={sorted}
-            onAdvance={handleAdvance}
-            onDelete={handleDelete}
-            onToggleSegment={handleToggleSegment}
-            onReset={handleReset}
-            onUndo={handleUndo}
-          />
-        )}
-      </div>
+      <div className={cn(shell.body, 'overflow-y-auto')}>{cardList}</div>
 
       <AddCountdownDialog
         isOpen={isAdding}

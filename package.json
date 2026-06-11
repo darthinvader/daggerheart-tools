@@ -13,6 +13,11 @@
     "ensure:dev": "node ./scripts/ensure-dev-env.mjs",
     "dev:auth:seed": "node ./scripts/confirm-dev-user.mjs",
     "qa:character-sheet": "node ./scripts/character-sheet-qa.mjs",
+    "qa:character-sheet:sections": "node ./scripts/character-sheet-sections-qa.mjs",
+    "qa:rest-studio": "node ./scripts/rest-studio-qa.mjs",
+    "qa:rest-studio:manual": "node ./scripts/rest-studio-manual-qa.mjs",
+    "qa:rest-dice-looks": "node ./scripts/rest-dice-looks-qa.mjs",
+    "qa:rest-dice-customizer": "node ./scripts/rest-dice-customizer-qa.mjs",
     "qa:sheet-visual": "node ./scripts/sheet-visual-check.mjs",
     "dev:agent": "concurrently -n dev,cdpilot -c blue,magenta \"pnpm dev\" \"npx -y cdpilot launch\"",
     "build": "next build --webpack",
@@ -34,6 +39,8 @@
     "preview": "next start -p 5173",
     "preview:build": "pnpm build && pnpm start",
     "prepare": "husky",
+    "dice-assets:upload": "node ./scripts/upload-dice-box-assets.mjs",
+    "dice-assets:upload:dry": "node ./scripts/upload-dice-box-assets.mjs --dry-run",
     "analyze:bundle": "cross-env ANALYZE=true next build --webpack",
     "analyze:deps": "madge --extensions ts,tsx,js,jsx --warning --circular --summary src",
     "analyze:graph": "madge --extensions ts,tsx,js,jsx --image madge-graph.svg src",
@@ -50,6 +57,7 @@
     "complexity:worst": "node ./scripts/complexity-report.mjs --min-rank=D --top=30"
   },
   "dependencies": {
+    "@3d-dice/dice-box-threejs": "^0.0.12",
     "@supabase/supabase-js": "^2.106.0",
     "@tanstack/react-form": "^1.32.0",
     "@tanstack/react-query": "^5.101.0",

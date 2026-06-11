@@ -8,6 +8,7 @@ import {
   BookMarked,
   BookOpen,
   Check,
+  Dices,
   LayoutGrid,
   RotateCcw,
   SlidersHorizontal,
@@ -27,43 +28,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
-import { Slider } from '@/components/ui/slider';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  autoLayoutCombatGridLayout,
-  compactCombatGridLayout,
-} from '@/lib/character-sheet/combat-grid-auto-layout';
-import {
-  COMBAT_PANEL_HINTS,
-  COMBAT_PANEL_IDS,
-  COMBAT_PANEL_LABELS,
-  type CombatPanelId,
-  DEFAULT_COMBAT_GRID_LAYOUT,
-  normalizeCombatGridLayout,
-} from '@/lib/character-sheet/combat-grid-layout';
-import {
-  COMBAT_GRID_DENSITY_CONFIG,
-  COMBAT_GRID_GAP_DEFAULT,
-  COMBAT_GRID_GAP_MAX,
-  COMBAT_GRID_GAP_MIN,
-  COMBAT_GRID_GAP_PRESETS,
-  COMBAT_GRID_INSET_MAX,
-  COMBAT_GRID_INSET_MIN,
-  COMBAT_GRID_PANEL_RADIUS_CONFIG,
-  COMBAT_PANEL_FONT_SIZE_DEFAULT,
-  COMBAT_PANEL_FONT_SIZE_MAX,
-  COMBAT_PANEL_FONT_SIZE_MIN,
-  COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
-  type CombatGridChromeDefaults,
-  type CombatGridPanelRadius,
-  resolveCombatGridInsetLeftPx,
-  resolveCombatGridInsetRightPx,
-  resolveCombatGridInsetTopPx,
-  restoreCombatPanel,
-  shelfCombatPanel,
-} from '@/lib/character-sheet/combat-grid-prefs';
+  type GridSectionId,
+  isGridSectionId,
+} from '@/lib/character-sheet/section-grid';
 import {
   DEFAULT_IDENTITY_FIELD_PREFERENCES,
   DEFAULT_QUICK_VIEW_PREFERENCES,
@@ -78,8 +49,11 @@ import {
 import { cn } from '@/lib/utils';
 
 import { EditAllHubLink } from '../edit-all-hub';
-import { CombatFontSizeControl } from '../sections/combat-font-size-control';
-import { CombatGridChromeDefaultsCustomizer } from '../sections/combat-panel-chrome';
+import { RestDiceSettingsPage } from './rest-dice-settings-page';
+import {
+  SectionGridCustomizer,
+  SectionGridSectionPicker,
+} from './section-grid-customizer';
 import { SHEET_PRESETS } from './sheet-customizer-presets';
 
 interface SheetCustomizerPanelProps {
@@ -95,61 +69,21 @@ interface SheetCustomizerPanelProps {
   hasNativeCompanion: boolean;
   readOnly: boolean;
   onOpenEditAll?: () => void;
+  /** Desktop section in view — pre-selects the Grid tab section picker */
+  activeGridSection?: GridSectionId;
 }
 
 type CustomizerTab =
   | 'presets'
-  | 'combat'
+  | 'grid'
   | 'features'
+  | 'dice'
   | 'identity'
   | 'journal'
   | 'quick';
 
 function countEnabled(obj: Record<string, boolean>): number {
   return Object.values(obj).filter(Boolean).length;
-}
-
-function CombatGridToggle({
-  id,
-  label,
-  description,
-  hint,
-  checked,
-  disabled,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  description?: string;
-  hint?: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  const labelEl = (
-    <label htmlFor={id} className="text-sm font-medium">
-      {label}
-    </label>
-  );
-
-  return (
-    <div className="sheet-combat-toggle flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
-      <div className="min-w-0 flex-1">
-        {hint ? <SmartTooltip content={hint}>{labelEl}</SmartTooltip> : labelEl}
-        {description ? (
-          <p className="text-muted-foreground text-[10px] leading-snug">
-            {description}
-          </p>
-        ) : null}
-      </div>
-      <Switch
-        id={id}
-        checked={checked}
-        disabled={disabled}
-        onCheckedChange={onChange}
-      />
-    </div>
-  );
 }
 
 function OptionCard({
@@ -223,6 +157,7 @@ export function SheetCustomizerPanel({
   hasNativeCompanion,
   readOnly,
   onOpenEditAll,
+  activeGridSection = 'combat',
 }: SheetCustomizerPanelProps) {
   const [activeTab, setActiveTab] = useState<CustomizerTab>('presets');
   const prefs = useMemo(
@@ -271,113 +206,16 @@ export function SheetCustomizerPanel({
     });
   };
 
-  const setCombatGapXPx = (gapXPx: number) => {
-    const next = Math.min(
-      COMBAT_GRID_GAP_MAX,
-      Math.max(COMBAT_GRID_GAP_MIN, Math.round(gapXPx))
-    );
-    if (prefs.combatGridGapXPx === next) return;
-    applyPrefs({ ...prefs, combatGridGapXPx: next });
-  };
+  const [gridSectionId, setGridSectionId] =
+    useState<GridSectionId>(activeGridSection);
+  const [prevOpen, setPrevOpen] = useState(open);
 
-  const setCombatGapYPx = (gapYPx: number) => {
-    const next = Math.min(
-      COMBAT_GRID_GAP_MAX,
-      Math.max(COMBAT_GRID_GAP_MIN, Math.round(gapYPx))
-    );
-    if (prefs.combatGridGapYPx === next) return;
-    applyPrefs({ ...prefs, combatGridGapYPx: next });
-  };
-
-  const setCombatGapBothPx = (gapPx: number) => {
-    const next = Math.min(
-      COMBAT_GRID_GAP_MAX,
-      Math.max(COMBAT_GRID_GAP_MIN, Math.round(gapPx))
-    );
-    if (prefs.combatGridGapXPx === next && prefs.combatGridGapYPx === next) {
-      return;
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open && activeGridSection && isGridSectionId(activeGridSection)) {
+      setGridSectionId(activeGridSection);
     }
-    applyPrefs({
-      ...prefs,
-      combatGridGapXPx: next,
-      combatGridGapYPx: next,
-    });
-  };
-
-  const setCombatFontSizePx = (fontSizePx: number) => {
-    const next = Math.min(
-      COMBAT_PANEL_FONT_SIZE_MAX,
-      Math.max(COMBAT_PANEL_FONT_SIZE_MIN, Math.round(fontSizePx))
-    );
-    if (prefs.combatGridFontSizePx === next) return;
-    applyPrefs({ ...prefs, combatGridFontSizePx: next });
-  };
-
-  const setCombatHeaderFontSizePx = (headerFontSizePx: number) => {
-    const next = Math.min(
-      COMBAT_PANEL_FONT_SIZE_MAX,
-      Math.max(COMBAT_PANEL_FONT_SIZE_MIN, Math.round(headerFontSizePx))
-    );
-    if (prefs.combatGridHeaderFontSizePx === next) return;
-    applyPrefs({ ...prefs, combatGridHeaderFontSizePx: next });
-  };
-
-  const insetTopPx = resolveCombatGridInsetTopPx(prefs);
-  const insetLeftPx = resolveCombatGridInsetLeftPx(prefs);
-  const insetRightPx = resolveCombatGridInsetRightPx(prefs);
-
-  const setCombatInsetTopPx = (value: number) => {
-    const next = Math.min(
-      COMBAT_GRID_INSET_MAX,
-      Math.max(COMBAT_GRID_INSET_MIN, Math.round(value))
-    );
-    if (prefs.combatGridInsetTopPx === next) return;
-    applyPrefs({ ...prefs, combatGridInsetTopPx: next });
-  };
-
-  const setCombatInsetLeftPx = (value: number) => {
-    const next = Math.min(
-      COMBAT_GRID_INSET_MAX,
-      Math.max(COMBAT_GRID_INSET_MIN, Math.round(value))
-    );
-    if (prefs.combatGridInsetLeftPx === next) return;
-    applyPrefs({ ...prefs, combatGridInsetLeftPx: next });
-  };
-
-  const setCombatInsetRightPx = (value: number) => {
-    const next = Math.min(
-      COMBAT_GRID_INSET_MAX,
-      Math.max(COMBAT_GRID_INSET_MIN, Math.round(value))
-    );
-    if (prefs.combatGridInsetRightPx === next) return;
-    applyPrefs({ ...prefs, combatGridInsetRightPx: next });
-  };
-
-  const patchChromeDefaults = (patch: Partial<CombatGridChromeDefaults>) => {
-    applyPrefs({
-      ...prefs,
-      combatGridChromeDefaults: {
-        ...(prefs.combatGridChromeDefaults ?? {}),
-        ...patch,
-      },
-    });
-  };
-
-  const patchCombatGrid = <K extends keyof QuickViewPreferences>(
-    key: K,
-    value: QuickViewPreferences[K]
-  ) => {
-    applyPrefs({ ...prefs, [key]: value });
-  };
-
-  const setPanelShelved = (panelId: CombatPanelId, shelved: boolean) => {
-    applyPrefs({
-      ...prefs,
-      combatGridShelved: shelved
-        ? shelfCombatPanel(prefs.combatGridShelved, panelId)
-        : restoreCombatPanel(prefs.combatGridShelved, panelId),
-    });
-  };
+  }
 
   const enableAll = () =>
     applyPrefs(normalizeQuickViewPreferences(DEFAULT_QUICK_VIEW_PREFERENCES));
@@ -423,15 +261,18 @@ export function SheetCustomizerPanel({
           onValueChange={v => setActiveTab(v as CustomizerTab)}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <TabsList className="mx-5 grid w-auto shrink-0 grid-cols-3 sm:grid-cols-6">
+          <TabsList className="mx-5 grid w-auto shrink-0 grid-cols-4 lg:grid-cols-7">
             <TabsTrigger value="presets" className="text-xs sm:text-sm">
               Presets
             </TabsTrigger>
-            <TabsTrigger value="combat" className="text-xs sm:text-sm">
-              Combat
+            <TabsTrigger value="grid" className="text-xs sm:text-sm">
+              Grid
             </TabsTrigger>
             <TabsTrigger value="features" className="text-xs sm:text-sm">
               Features
+            </TabsTrigger>
+            <TabsTrigger value="dice" className="text-xs sm:text-sm">
+              Dice
             </TabsTrigger>
             <TabsTrigger value="identity" className="text-xs sm:text-sm">
               Identity
@@ -477,450 +318,42 @@ export function SheetCustomizerPanel({
             </TabsContent>
 
             <TabsContent
-              value="combat"
+              value="grid"
               className="mt-0 space-y-4 data-[state=inactive]:hidden"
             >
-              <div className="border-primary/15 bg-primary/5 text-muted-foreground rounded-lg border px-3 py-2.5 text-xs leading-relaxed">
-                <p className="text-foreground font-medium">Combat layout 101</p>
-                <p className="mt-1">
-                  Drag a panel by the{' '}
-                  <strong className="font-medium">grip</strong> on its title
-                  bar. Resize from the corner handles. Open the{' '}
-                  <strong className="font-medium">palette</strong> on any panel
-                  for its own colors and spacing.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <SmartTooltip content="100-column square grid — drag and resize panels freely. Row height scales with width so cells stay square and fill the viewport.">
-                  <p className="text-sm font-medium">Grid spacing & size</p>
-                </SmartTooltip>
-                <p className="text-muted-foreground text-xs">
-                  {COMBAT_GRID_DENSITY_CONFIG.ultra.label} — gap between panels
-                  and default text size for the whole combat tab.
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <SmartTooltip content="Space between panel edges horizontally and vertically (0–24px each).">
-                  <p className="text-sm font-medium">Panel spacing</p>
-                </SmartTooltip>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <SmartTooltip content="Horizontal gap between adjacent panels.">
-                      <label
-                        htmlFor="combat-gap-x"
-                        className="text-xs font-medium"
-                      >
-                        Horizontal (X)
-                      </label>
-                    </SmartTooltip>
-                    <span className="text-muted-foreground text-xs tabular-nums">
-                      {prefs.combatGridGapXPx ?? COMBAT_GRID_GAP_DEFAULT}px
-                    </span>
-                  </div>
-                  <Slider
-                    id="combat-gap-x"
-                    min={COMBAT_GRID_GAP_MIN}
-                    max={COMBAT_GRID_GAP_MAX}
-                    step={1}
-                    value={[prefs.combatGridGapXPx ?? COMBAT_GRID_GAP_DEFAULT]}
-                    disabled={readOnly}
-                    onValueChange={([value]) => setCombatGapXPx(value ?? 0)}
-                    aria-label="Horizontal panel spacing"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <SmartTooltip content="Vertical gap between stacked panel rows.">
-                      <label
-                        htmlFor="combat-gap-y"
-                        className="text-xs font-medium"
-                      >
-                        Vertical (Y)
-                      </label>
-                    </SmartTooltip>
-                    <span className="text-muted-foreground text-xs tabular-nums">
-                      {prefs.combatGridGapYPx ?? COMBAT_GRID_GAP_DEFAULT}px
-                    </span>
-                  </div>
-                  <Slider
-                    id="combat-gap-y"
-                    min={COMBAT_GRID_GAP_MIN}
-                    max={COMBAT_GRID_GAP_MAX}
-                    step={1}
-                    value={[prefs.combatGridGapYPx ?? COMBAT_GRID_GAP_DEFAULT]}
-                    disabled={readOnly}
-                    onValueChange={([value]) => setCombatGapYPx(value ?? 0)}
-                    aria-label="Vertical panel spacing"
-                  />
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {COMBAT_GRID_GAP_PRESETS.map(preset => (
-                    <Button
-                      key={preset.label}
-                      type="button"
-                      size="sm"
-                      variant={
-                        (prefs.combatGridGapXPx ?? COMBAT_GRID_GAP_DEFAULT) ===
-                          preset.px &&
-                        (prefs.combatGridGapYPx ?? COMBAT_GRID_GAP_DEFAULT) ===
-                          preset.px
-                          ? 'default'
-                          : 'outline'
-                      }
-                      disabled={readOnly}
-                      onClick={() => setCombatGapBothPx(preset.px)}
-                    >
-                      {preset.label}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <SmartTooltip content="Padding between the combat grid edge and your panels. Bottom stays flush so the grid can scroll.">
-                  <p className="text-sm font-medium">Grid margins</p>
-                </SmartTooltip>
-                <p className="text-muted-foreground text-xs">
-                  Top, left, and right inset inside the combat area (0–32px).
-                  Bottom is intentionally unset so content can scroll to the
-                  edge.
-                </p>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-3">
+              <div className="sheet-combat-toggle flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <SmartTooltip content="Applies to every grid section unless a section or panel overrides it">
                     <label
-                      htmlFor="combat-inset-top"
-                      className="text-xs font-medium"
+                      htmlFor="sheet-grid-panel-fusion"
+                      className="text-sm font-medium"
                     >
-                      Top
+                      Fused panels (sheet default)
                     </label>
-                    <span className="text-muted-foreground text-xs tabular-nums">
-                      {insetTopPx}px
-                    </span>
-                  </div>
-                  <Slider
-                    id="combat-inset-top"
-                    min={COMBAT_GRID_INSET_MIN}
-                    max={COMBAT_GRID_INSET_MAX}
-                    step={1}
-                    value={[insetTopPx]}
-                    disabled={readOnly}
-                    onValueChange={([value]) => setCombatInsetTopPx(value ?? 0)}
-                    aria-label="Top grid margin"
-                  />
+                  </SmartTooltip>
+                  <p className="text-muted-foreground text-[10px] leading-snug">
+                    Hide subsection borders and headers until you hover a panel
+                  </p>
                 </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <label
-                      htmlFor="combat-inset-left"
-                      className="text-xs font-medium"
-                    >
-                      Left
-                    </label>
-                    <span className="text-muted-foreground text-xs tabular-nums">
-                      {insetLeftPx}px
-                    </span>
-                  </div>
-                  <Slider
-                    id="combat-inset-left"
-                    min={COMBAT_GRID_INSET_MIN}
-                    max={COMBAT_GRID_INSET_MAX}
-                    step={1}
-                    value={[insetLeftPx]}
-                    disabled={readOnly}
-                    onValueChange={([value]) =>
-                      setCombatInsetLeftPx(value ?? 0)
-                    }
-                    aria-label="Left grid margin"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <label
-                      htmlFor="combat-inset-right"
-                      className="text-xs font-medium"
-                    >
-                      Right
-                    </label>
-                    <span className="text-muted-foreground text-xs tabular-nums">
-                      {insetRightPx}px
-                    </span>
-                  </div>
-                  <Slider
-                    id="combat-inset-right"
-                    min={COMBAT_GRID_INSET_MIN}
-                    max={COMBAT_GRID_INSET_MAX}
-                    step={1}
-                    value={[insetRightPx]}
-                    disabled={readOnly}
-                    onValueChange={([value]) =>
-                      setCombatInsetRightPx(value ?? 0)
-                    }
-                    aria-label="Right grid margin"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <SmartTooltip content="Header and body text sizes for all combat subsections. Override either per panel from the palette icon on each header.">
-                  <p className="text-sm font-medium">Subsection typography</p>
-                </SmartTooltip>
-                <p className="text-muted-foreground text-xs">
-                  Fixed px sizes (8–18). Header defaults smaller than body.
-                  Per-panel overrides in each subsection&apos;s palette menu.
-                </p>
-                <CombatFontSizeControl
-                  variant="sheet"
-                  label="Header text"
-                  hint="Panel title, layer badge, and header bar controls."
-                  value={
-                    prefs.combatGridHeaderFontSizePx ??
-                    COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT
+                <Switch
+                  id="sheet-grid-panel-fusion"
+                  checked={quickView.gridPanelFusion ?? false}
+                  disabled={readOnly}
+                  onCheckedChange={gridPanelFusion =>
+                    applyPrefs({ ...quickView, gridPanelFusion })
                   }
-                  onChange={setCombatHeaderFontSizePx}
-                  disabled={readOnly}
-                  ariaLabel="Combat subsection header font size"
-                />
-                <CombatFontSizeControl
-                  variant="sheet"
-                  label="Body text"
-                  hint="Cards, tiles, and list content inside panels."
-                  value={
-                    prefs.combatGridFontSizePx ?? COMBAT_PANEL_FONT_SIZE_DEFAULT
-                  }
-                  onChange={setCombatFontSizePx}
-                  disabled={readOnly}
-                  ariaLabel="Combat subsection body font size"
                 />
               </div>
-
-              <div className="space-y-2">
-                <SmartTooltip content="Round the outer corners of each combat subsection card.">
-                  <p className="text-sm font-medium">Panel corners</p>
-                </SmartTooltip>
-                <p className="text-muted-foreground text-xs">
-                  Round the edges of each combat subsection card.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    Object.keys(
-                      COMBAT_GRID_PANEL_RADIUS_CONFIG
-                    ) as CombatGridPanelRadius[]
-                  ).map(key => (
-                    <Button
-                      key={key}
-                      type="button"
-                      size="sm"
-                      variant={
-                        (prefs.combatGridPanelRadius ?? 'rounded') === key
-                          ? 'default'
-                          : 'outline'
-                      }
-                      disabled={readOnly}
-                      onClick={() =>
-                        patchCombatGrid('combatGridPanelRadius', key)
-                      }
-                    >
-                      {COMBAT_GRID_PANEL_RADIUS_CONFIG[key].label}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <SmartTooltip content="Default colors for every combat subsection — header stripe, outline, title bar, body, list stripe, and row fill. Override per panel from its palette menu.">
-                  <p className="text-sm font-medium">Default panel colors</p>
-                </SmartTooltip>
-                <p className="text-muted-foreground text-xs">
-                  Sheet-wide defaults for all subsections. Per-panel palette
-                  menus still override individual panels.
-                </p>
-                <CombatGridChromeDefaultsCustomizer
-                  value={prefs.combatGridChromeDefaults ?? {}}
-                  disabled={readOnly}
-                  onChange={patchChromeDefaults}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Grid behavior</p>
-                <div className="space-y-2">
-                  <CombatGridToggle
-                    id="combat-grid-locked"
-                    label="Lock layout"
-                    description="Disable drag and resize while at the table"
-                    hint="Prevents accidental moves during play — unlock to rearrange panels."
-                    checked={prefs.combatGridLocked ?? false}
-                    disabled={readOnly}
-                    onChange={v => patchCombatGrid('combatGridLocked', v)}
-                  />
-                  <CombatGridToggle
-                    id="combat-grid-labels"
-                    label="Show panel titles"
-                    description="Subsection names in each header bar"
-                    hint="Hide titles for a cleaner look when you know your layout by heart."
-                    checked={prefs.combatGridShowLabels ?? true}
-                    disabled={readOnly}
-                    onChange={v => patchCombatGrid('combatGridShowLabels', v)}
-                  />
-                  <CombatGridToggle
-                    id="combat-grid-scroll"
-                    label="Scroll panel content"
-                    description="Let cramped panels scroll instead of clipping"
-                    hint="When off, overflowing text is clipped — useful for minimal tiles."
-                    checked={prefs.combatGridPanelScroll ?? true}
-                    disabled={readOnly}
-                    onChange={v => patchCombatGrid('combatGridPanelScroll', v)}
-                  />
-                </div>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <SmartTooltip content="Reflow visible panels into the default fight rows (vitals strip → features → gear → actions) using hand-tuned sizes. Shelved panels park below the grid.">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={readOnly}
-                      onClick={() =>
-                        patchCombatGrid(
-                          'combatGridLayout',
-                          normalizeCombatGridLayout(
-                            autoLayoutCombatGridLayout(
-                              prefs.combatGridLayout ??
-                                DEFAULT_COMBAT_GRID_LAYOUT,
-                              {
-                                shelved: prefs.combatGridShelved ?? [],
-                                visible: COMBAT_PANEL_IDS.filter(
-                                  id =>
-                                    !(prefs.combatGridShelved ?? []).includes(
-                                      id
-                                    )
-                                ),
-                              }
-                            ),
-                            'ultra'
-                          )
-                        )
-                      }
-                    >
-                      Auto layout
-                    </Button>
-                  </SmartTooltip>
-                  <SmartTooltip content="Pull panels upward to close vertical gaps without changing their horizontal positions — uses the same compaction algorithm as Grafana-style dashboards.">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={readOnly}
-                      onClick={() =>
-                        patchCombatGrid(
-                          'combatGridLayout',
-                          normalizeCombatGridLayout(
-                            compactCombatGridLayout(
-                              prefs.combatGridLayout ??
-                                DEFAULT_COMBAT_GRID_LAYOUT,
-                              {
-                                shelved: prefs.combatGridShelved ?? [],
-                                visible: COMBAT_PANEL_IDS.filter(
-                                  id =>
-                                    !(prefs.combatGridShelved ?? []).includes(
-                                      id
-                                    )
-                                ),
-                              }
-                            ),
-                            'ultra'
-                          )
-                        )
-                      }
-                    >
-                      Compact gaps
-                    </Button>
-                  </SmartTooltip>
-                  <SmartTooltip content="Restore the default combat grid panel sizes and positions.">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={readOnly}
-                      onClick={() =>
-                        patchCombatGrid(
-                          'combatGridLayout',
-                          normalizeCombatGridLayout(
-                            DEFAULT_COMBAT_GRID_LAYOUT,
-                            'ultra'
-                          )
-                        )
-                      }
-                    >
-                      <RotateCcw className="mr-1 size-3.5" />
-                      Reset layout
-                    </Button>
-                  </SmartTooltip>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <SmartTooltip content="Hide panels from the grid without losing data — restore from the shelved strip on Combat.">
-                  <p className="text-sm font-medium">Which panels show up?</p>
-                </SmartTooltip>
-                <p className="text-muted-foreground text-xs">
-                  <strong className="text-foreground font-medium">Shelf</strong>{' '}
-                  hides a panel from the grid (your data stays).{' '}
-                  <strong className="text-foreground font-medium">
-                    Palette
-                  </strong>{' '}
-                  on each panel header opens colors, spacing, and overlap for
-                  that subsection only.
-                </p>
-                <div className="space-y-2">
-                  {COMBAT_PANEL_IDS.map(panelId => {
-                    const shelved = (prefs.combatGridShelved ?? []).includes(
-                      panelId
-                    );
-                    return (
-                      <div
-                        key={panelId}
-                        className="sheet-combat-panel-row flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <SmartTooltip content={COMBAT_PANEL_HINTS[panelId]}>
-                            <p className="text-sm font-medium">
-                              {COMBAT_PANEL_LABELS[panelId]}
-                            </p>
-                          </SmartTooltip>
-                          <p className="text-muted-foreground text-[10px]">
-                            {shelved ? 'Shelved' : 'On combat grid'}
-                          </p>
-                        </div>
-                        <SmartTooltip
-                          content={
-                            shelved
-                              ? 'Return this panel to the combat grid'
-                              : 'Hide this panel from the grid (shelf it)'
-                          }
-                        >
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={shelved ? 'secondary' : 'outline'}
-                            disabled={readOnly}
-                            onClick={() => setPanelShelved(panelId, !shelved)}
-                          >
-                            {shelved ? 'Restore' : 'Shelf'}
-                          </Button>
-                        </SmartTooltip>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <SectionGridSectionPicker
+                value={gridSectionId}
+                onChange={setGridSectionId}
+              />
+              <SectionGridCustomizer
+                sectionId={gridSectionId}
+                quickView={quickView}
+                onQuickViewChange={onQuickViewChange}
+                readOnly={readOnly}
+              />
             </TabsContent>
 
             <TabsContent
@@ -981,6 +414,27 @@ export function SheetCustomizerPanel({
                 onChange={v => patchSheet('weightTracking', v)}
               />
               <OptionCard
+                id="feat-dice"
+                label="Dice theater"
+                description="3D rest rolls, cinematic reveal, quality & themes"
+                icon={Dices}
+                checked={prefs.restDice.enabled}
+                disabled={readOnly}
+                onChange={enabled =>
+                  applyPrefs({
+                    ...prefs,
+                    restDice: { ...prefs.restDice, enabled },
+                  })
+                }
+              />
+              <button
+                type="button"
+                className="text-primary hover:text-primary/80 w-full rounded-lg border border-dashed px-3 py-2 text-left text-xs font-medium transition-colors"
+                onClick={() => setActiveTab('dice')}
+              >
+                Open full Dice settings →
+              </button>
+              <OptionCard
                 id="feat-scars"
                 label="Scars & extra Hope"
                 description="Hope slots replaced by narrative scars"
@@ -1006,6 +460,17 @@ export function SheetCustomizerPanel({
                 checked={prefs.sheetSections.levelHistory}
                 disabled={readOnly}
                 onChange={v => patchSheet('levelHistory', v)}
+              />
+            </TabsContent>
+
+            <TabsContent
+              value="dice"
+              className="mt-0 data-[state=inactive]:hidden"
+            >
+              <RestDiceSettingsPage
+                quickView={quickView}
+                onQuickViewChange={onQuickViewChange}
+                readOnly={readOnly}
               />
             </TabsContent>
 
@@ -1126,6 +591,7 @@ export function SheetCustomizerTrigger({
   hasNativeCompanion,
   readOnly,
   onOpenEditAll,
+  activeGridSection,
 }: Omit<SheetCustomizerPanelProps, 'open' | 'onOpenChange'>) {
   const [open, setOpen] = useState(false);
 
@@ -1156,6 +622,7 @@ export function SheetCustomizerTrigger({
         hasNativeCompanion={hasNativeCompanion}
         readOnly={readOnly}
         onOpenEditAll={onOpenEditAll}
+        activeGridSection={activeGridSection}
       />
     </>
   );

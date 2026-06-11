@@ -1,5 +1,12 @@
 import { Check, Loader2, Unlink, Users } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from 'react';
 
 import { UndoRedoControls } from '@/components/battle-tracker/undo-redo-controls';
 import type { LevelUpResult } from '@/components/level-up';
@@ -44,6 +51,11 @@ import {
   normalizeCombatGridLayout,
 } from '@/lib/character-sheet/combat-grid-layout';
 import { restoreCombatPanel } from '@/lib/character-sheet/combat-grid-prefs';
+import {
+  getSectionGridPrefs,
+  type GridSectionId,
+  isGridSectionId,
+} from '@/lib/character-sheet/section-grid';
 import type { Campaign } from '@/lib/schemas/campaign';
 import {
   DEFAULT_SHOP_SETTINGS,
@@ -64,7 +76,8 @@ import { CharacterSheetSidebar } from './character-sheet-sidebar';
 import { EditAllHub } from './edit-all-hub';
 import { EnhancedCharacterHeader } from './enhanced-header';
 import { MobileBottomNav } from './mobile-bottom-nav';
-import { CombatShelvedStrip } from './sections/combat-shelved-strip';
+import { restoreSectionGridPanel } from './sections/sheet-section-grid-shell';
+import { SheetSectionShelvedStrip } from './sections/sheet-section-shelved-strip';
 import type { CharacterSheetHandlers, CharacterSheetState } from './types.ts';
 import { UndoRedoFab } from './undo-redo-fab';
 import { useHasCompanionFeature } from './use-character-sheet-api';
@@ -168,13 +181,22 @@ export function CharacterSheetLayout({
   onSelectCampaign,
 }: CharacterSheetLayoutProps) {
   const [editAllOpen, setEditAllOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const isCompactSheet = useCompactSheet();
   const activeSection = normalizeCharacterSection(activeTab);
-  const isCombatDesktop = !isCompactSheet && activeSection === 'combat';
+  const isGridSectionDesktop =
+    !isCompactSheet && isGridSectionId(activeSection);
+  const activeGridPrefs = isGridSectionDesktop
+    ? getSectionGridPrefs(state.quickView, activeSection)
+    : null;
   const tier = getTierNumber(state.progression.currentLevel);
 
   useScrollToSectionZone(activeSection, activeZone);
   useCharacterSheetAutoSync({ isHydrated, state, handlers });
+
+  useLayoutEffect(() => {
+    window.dispatchEvent(new Event('resize'));
+  }, [sidebarCollapsed]);
 
   useEffect(() => {
     if (!isCompactSheet && activeSection === 'quick') {
@@ -215,40 +237,49 @@ export function CharacterSheetLayout({
 
   const hasCompanionFeature = useHasCompanionFeature(state);
 
-  const handleRestoreCombatPanel = useCallback(
-    (panelId: CombatPanelId) => {
-      const nextShelved = restoreCombatPanel(
-        state.quickView.combatGridShelved,
-        panelId
-      );
-      const visible = COMBAT_PANEL_IDS.filter(
-        id => !(nextShelved as readonly string[]).includes(id)
-      );
-      const nextLayout = normalizeCombatGridLayout(
-        autoLayoutCombatGridLayout(
-          state.quickView.combatGridLayout ?? DEFAULT_COMBAT_GRID_LAYOUT,
-          { shelved: nextShelved as CombatPanelId[], visible }
-        ),
-        'ultra'
-      );
+  const handleRestoreGridPanel = (panelId: string) => {
+    if (activeSection === 'combat') {
+      handlers.setQuickView(prev => {
+        const nextShelved = restoreCombatPanel(
+          prev.combatGridShelved,
+          panelId as CombatPanelId
+        );
+        const visible = COMBAT_PANEL_IDS.filter(
+          id => !(nextShelved as readonly string[]).includes(id)
+        );
+        const nextLayout = normalizeCombatGridLayout(
+          autoLayoutCombatGridLayout(
+            prev.combatGridLayout ?? DEFAULT_COMBAT_GRID_LAYOUT,
+            { shelved: nextShelved as CombatPanelId[], visible }
+          ),
+          'ultra'
+        );
 
-      handlers.setQuickView({
-        ...state.quickView,
-        combatGridShelved: nextShelved,
-        combatGridLayout: nextLayout,
+        return {
+          ...prev,
+          combatGridShelved: nextShelved,
+          combatGridLayout: nextLayout,
+        };
       });
-    },
-    [handlers, state.quickView]
-  );
+      return;
+    }
 
-  const combatShelvedFooter =
-    isCombatDesktop && (state.quickView.combatGridShelved?.length ?? 0) > 0 ? (
-      <CombatShelvedStrip
-        shelved={state.quickView.combatGridShelved as CombatPanelId[]}
-        accents={state.quickView.combatGridPanelAccents}
-        chrome={state.quickView.combatGridPanelChrome}
-        chromeDefaults={state.quickView.combatGridChromeDefaults}
-        onRestore={handleRestoreCombatPanel}
+    handlers.setQuickView(prev =>
+      restoreSectionGridPanel(prev, activeSection as GridSectionId, panelId)
+    );
+  };
+
+  const gridShelvedFooter =
+    isGridSectionDesktop &&
+    activeGridPrefs &&
+    activeGridPrefs.shelved.length > 0 ? (
+      <SheetSectionShelvedStrip
+        sectionId={activeSection as GridSectionId}
+        shelved={activeGridPrefs.shelved}
+        accents={activeGridPrefs.panelAccents}
+        chrome={activeGridPrefs.panelChrome}
+        chromeDefaults={activeGridPrefs.chromeDefaults}
+        onRestore={handleRestoreGridPanel}
       />
     ) : null;
 
@@ -287,6 +318,9 @@ export function CharacterSheetLayout({
       hasNativeCompanion={hasCompanionFeature}
       readOnly={readOnly}
       onOpenEditAll={() => setEditAllOpen(true)}
+      activeGridSection={
+        isGridSectionId(activeSection) ? activeSection : 'combat'
+      }
     />
   ) : undefined;
 
@@ -344,7 +378,7 @@ export function CharacterSheetLayout({
         identity={identity}
         level={state.progression.currentLevel}
         tier={tier}
-        footer={combatShelvedFooter}
+        footer={gridShelvedFooter}
         readOnly={readOnly}
         isSaving={isSaving}
         lastSaved={lastSaved}
@@ -371,10 +405,18 @@ export function CharacterSheetLayout({
         undoControls={undoControls}
       />
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div
+        className={cn(
+          'character-sheet-split min-h-0 flex-1 overflow-hidden',
+          sidebarCollapsed && 'character-sheet-split--collapsed'
+        )}
+      >
         <CharacterSheetSidebar
           activeSection={activeSection}
           onSectionChange={handleSectionChange}
+          collapsed={sidebarCollapsed}
+          onCollapse={() => setSidebarCollapsed(true)}
+          onExpand={() => setSidebarCollapsed(false)}
           visibility={{
             companionEnabled: state.companionEnabled || hasCompanionFeature,
             beastformEnabled: state.beastformEnabled || isNativeDruid,
@@ -383,7 +425,7 @@ export function CharacterSheetLayout({
         <main
           className={cn(
             'character-sheet-content min-h-0 min-w-0 flex-1 overscroll-contain',
-            isCombatDesktop
+            isGridSectionDesktop
               ? 'bg-background overflow-hidden p-0'
               : isCompactSheet
                 ? 'bg-background overflow-y-auto px-0 py-0'
@@ -402,7 +444,7 @@ export function CharacterSheetLayout({
                 key={activeSection}
                 className={cn(
                   'sheet-section-enter',
-                  isCombatDesktop && 'sheet-section-enter-combat',
+                  isGridSectionDesktop && 'sheet-section-enter-grid',
                   readOnly &&
                     'relative opacity-80 [&_[role=slider]]:pointer-events-none [&_button]:pointer-events-none [&_input]:pointer-events-none [&_select]:pointer-events-none [&_textarea]:pointer-events-none'
                 )}

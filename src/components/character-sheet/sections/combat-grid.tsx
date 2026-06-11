@@ -11,12 +11,8 @@ import GridLayout, {
   useContainerWidth,
 } from 'react-grid-layout';
 
-import {
-  applyCombatPanelLayoutChange,
-  type CombatGridLayout,
-  type CombatPanelId,
-  normalizeCombatGridLayout,
-} from '@/lib/character-sheet/combat-grid-layout';
+import type { CombatGridLayout } from '@/lib/character-sheet/combat-grid-layout';
+import { normalizeCombatGridLayout } from '@/lib/character-sheet/combat-grid-layout';
 import {
   COMBAT_GRID_STORAGE_COLS,
   COMBAT_PANEL_FONT_SIZE_DEFAULT,
@@ -37,10 +33,15 @@ import {
   resolveEffectiveItemStripeColor,
   resolvePanelContentGapPx,
   resolvePanelFontSizePx,
+  resolvePanelFusionMode,
   resolvePanelHeaderFontSizePx,
   resolvePanelLayerZ,
   resolvePanelPaddingPx,
 } from '@/lib/character-sheet/combat-grid-prefs';
+import {
+  applySectionPanelLayoutChange,
+  clampSectionGridLayout,
+} from '@/lib/character-sheet/section-grid/layout';
 import { cn } from '@/lib/utils';
 
 import { CombatCellShell } from './combat-cell-shell';
@@ -65,6 +66,10 @@ interface CombatGridProps {
   chromeDefaults?: Partial<CombatGridChromeDefaults>;
   locked?: boolean;
   showLabels?: boolean;
+  /** Sheet-wide default for fused panel chrome */
+  globalPanelFusion?: boolean;
+  /** Section override — omit to inherit globalPanelFusion */
+  sectionPanelFusion?: boolean;
   panelRadius?: CombatGridPanelRadius;
   panelScroll?: boolean;
   fontSizePx?: CombatGridFontSizePx;
@@ -73,17 +78,21 @@ interface CombatGridProps {
   panelChrome?: Partial<Record<string, CombatGridPanelChromeEntry>>;
   onLayoutChange: (layout: CombatGridLayout) => void;
   onPanelChromeChange?: (
-    panelId: CombatPanelId,
+    panelId: string,
     patch: Partial<CombatGridPanelChromeEntry>
   ) => void;
   onPanelChromeBatchChange?: (
-    updates: Partial<Record<CombatPanelId, Partial<CombatGridPanelChromeEntry>>>
+    updates: Partial<Record<string, Partial<CombatGridPanelChromeEntry>>>
   ) => void;
-  onShelfPanel?: (panelId: CombatPanelId) => void;
-  visiblePanels: Set<CombatPanelId>;
-  panels: Record<CombatPanelId, ReactNode>;
+  onShelfPanel?: (panelId: string) => void;
+  visiblePanels: Set<string>;
+  panels: Record<string, ReactNode>;
+  panelLabels?: Record<string, string>;
+  panelHints?: Record<string, string>;
   readOnly?: boolean;
   className?: string;
+  /** Combat merges layout to combat panel ids; section keeps arbitrary panel ids. */
+  gridVariant?: 'combat' | 'section';
 }
 
 export function CombatGrid({
@@ -96,6 +105,8 @@ export function CombatGrid({
   chromeDefaults,
   locked = false,
   showLabels = true,
+  globalPanelFusion = false,
+  sectionPanelFusion,
   panelRadius = 'rounded',
   panelScroll = true,
   fontSizePx = COMBAT_PANEL_FONT_SIZE_DEFAULT,
@@ -108,15 +119,20 @@ export function CombatGrid({
   onShelfPanel,
   visiblePanels,
   panels,
+  panelLabels,
+  panelHints,
   readOnly = false,
   className,
+  gridVariant = 'combat',
 }: CombatGridProps) {
   const { width, containerRef, mounted } = useContainerWidth();
 
-  const storedLayout = useMemo(
-    () => normalizeCombatGridLayout(layout, 'ultra'),
-    [layout]
-  );
+  const storedLayout = useMemo(() => {
+    if (gridVariant === 'section') {
+      return clampSectionGridLayout(layout);
+    }
+    return normalizeCombatGridLayout(layout, 'ultra');
+  }, [gridVariant, layout]);
 
   const storedById = useMemo(
     () => new Map(storedLayout.map(item => [item.i, item])),
@@ -124,8 +140,7 @@ export function CombatGrid({
   );
 
   const visibleLayout = useMemo(
-    () =>
-      storedLayout.filter(item => visiblePanels.has(item.i as CombatPanelId)),
+    () => storedLayout.filter(item => visiblePanels.has(item.i)),
     [storedLayout, visiblePanels]
   );
 
@@ -182,7 +197,7 @@ export function CombatGrid({
     (item: LayoutItem | null | undefined) => {
       if (!item) return;
       onLayoutChange(
-        applyCombatPanelLayoutChange(storedLayout, visiblePanels, item)
+        applySectionPanelLayoutChange(storedLayout, visiblePanels, item)
       );
     },
     [onLayoutChange, storedLayout, visiblePanels]
@@ -261,7 +276,7 @@ export function CombatGrid({
           onResizeStop={handleResizeStop}
         >
           {visibleLayout.map(item => {
-            const panelId = item.i as CombatPanelId;
+            const panelId = item.i;
             const colors = getPanelChromeColors(
               panelChrome,
               panelAccents,
@@ -303,6 +318,11 @@ export function CombatGrid({
               panelId,
               chromeDefaults
             );
+            const panelFusion = resolvePanelFusionMode(
+              globalPanelFusion,
+              sectionPanelFusion,
+              chromeEntry?.fusion
+            );
             const panelStyle = {
               ...(colors.accent
                 ? { '--combat-panel-accent': colors.accent }
@@ -335,8 +355,12 @@ export function CombatGrid({
             return (
               <div
                 key={item.i}
-                className="combat-grid-panel"
+                className={cn(
+                  'combat-grid-panel',
+                  panelFusion && 'combat-grid-panel-fusion'
+                )}
                 data-panel-id={panelId}
+                data-panel-fusion={panelFusion ? '' : undefined}
                 data-custom-font={hasCustomFont ? '' : undefined}
                 data-custom-header-font={hasCustomHeaderFont ? '' : undefined}
                 style={{
@@ -346,6 +370,8 @@ export function CombatGrid({
               >
                 <CombatGridPanel
                   panelId={panelId}
+                  panelLabel={panelLabels?.[panelId] ?? panelId}
+                  panelHint={panelHints?.[panelId] ?? ''}
                   panelZIndex={panelZIndex}
                   hasCustomLayer={hasCustomLayer}
                   autoLayerZ={autoLayerZ}
@@ -359,8 +385,10 @@ export function CombatGrid({
                   onPanelChromeChange={onPanelChromeChange}
                   onPanelChromeBatchChange={onPanelChromeBatchChange}
                   onShelfPanel={onShelfPanel}
-                  fontSizePx={fontSizePx}
-                  headerFontSizePx={headerFontSizePx}
+                  fontSizePx={panelFontPx}
+                  headerFontSizePx={panelHeaderFontPx}
+                  globalPanelFusion={globalPanelFusion}
+                  sectionPanelFusion={sectionPanelFusion}
                   body={
                     <CombatCellShell
                       gridW={storedById.get(panelId)?.w ?? item.w}

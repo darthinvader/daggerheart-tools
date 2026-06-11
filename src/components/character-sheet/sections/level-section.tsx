@@ -1,7 +1,7 @@
 import { ChevronUp, Crown, Flame, Sprout, Star, Sword } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { TabProps } from '@/components/demo/demo-types';
-import { ExperiencesDisplay } from '@/components/experiences';
+import { ExperiencesEditor } from '@/components/experiences/experiences-display';
 import { LevelHistoryDisplay } from '@/components/level-history/level-history-display';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import {
@@ -15,7 +15,6 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { useCompactSheet } from '@/hooks/use-compact-sheet';
 import { LEVEL_ZONES } from '@/lib/character-sheet/section-zones';
 import { getTierForLevel } from '@/lib/schemas/core';
 import { cn } from '@/lib/utils';
@@ -26,6 +25,8 @@ import {
   SheetFlowZone,
   SheetFlowZones,
 } from '../section-layout';
+import { CombatPanel } from './combat-panel-ui';
+import { SheetSectionGridShell } from './sheet-section-grid-shell';
 
 const LEVEL_RAIL = [
   { id: LEVEL_ZONES.overview, label: 'Overview' },
@@ -122,7 +123,6 @@ function InlineLevelPicker({
 
 /** Build: level, tier, XP, and advancement history. */
 export function LevelSection({ state, handlers }: TabProps) {
-  const isCompact = useCompactSheet();
   const { progression } = state;
   const tier = progression.currentTier;
   const TierIcon = TIER_ICONS[tier] ?? Star;
@@ -166,73 +166,29 @@ export function LevelSection({ state, handlers }: TabProps) {
     </div>
   );
 
-  if (isCompact) {
-    return (
-      <SheetFlowSurface>
-        <SheetFlowRail items={[...LEVEL_RAIL]} />
-        <SheetFlowZones>
-          <SheetFlowZone
-            id={LEVEL_ZONES.overview}
-            title="Level & progression"
-            hint="Level, tier, and level-up"
-            variant="lite"
-            defaultOpen
-          >
-            <div className="space-y-4">
-              {heroBlock}
-              <InlineLevelPicker
-                level={progression.currentLevel}
-                onSelect={handleLevelSelect}
-              />
-            </div>
-          </SheetFlowZone>
-          <SheetFlowZone
-            id={LEVEL_ZONES.points}
-            title="Experiences"
-            hint="Experience bonuses from advancement"
-            variant="lite"
-          >
-            <ExperiencesDisplay
-              experiences={state.experiences}
-              onChange={handlers.setExperiences}
-            />
-          </SheetFlowZone>
-          <SheetFlowZone
-            id={LEVEL_ZONES.history}
-            title="Level history"
-            hint="Past level-up selections"
-            variant="lite"
-          >
-            <SheetSectionGuard
-              section="levelHistory"
-              preferences={state.quickView}
-            >
-              <LevelHistoryDisplay
-                entries={state.leveling}
-                currentLevel={progression.currentLevel}
-              />
-            </SheetSectionGuard>
-          </SheetFlowZone>
-        </SheetFlowZones>
-      </SheetFlowSurface>
-    );
-  }
-
-  return (
-    <div className="sheet-section sheet-section-level">
-      {heroBlock}
-      <div className="sheet-section-level-picker">
+  const overviewPanel = (
+    <CombatPanel>
+      <div className="space-y-4">
+        {heroBlock}
         <InlineLevelPicker
           level={progression.currentLevel}
           onSelect={handleLevelSelect}
         />
       </div>
-      <div className="sheet-section-level-footer">
-        <ExperiencesDisplay
+    </CombatPanel>
+  );
+
+  const panels = useMemo(
+    () => ({
+      overview: overviewPanel,
+      points: (
+        <ExperiencesEditor
           experiences={state.experiences}
           onChange={handlers.setExperiences}
         />
-        <div className="sheet-section-level-history">
+      ),
+      history: (
+        <CombatPanel>
           <SheetSectionGuard
             section="levelHistory"
             preferences={state.quickView}
@@ -240,10 +196,73 @@ export function LevelSection({ state, handlers }: TabProps) {
             <LevelHistoryDisplay
               entries={state.leveling}
               currentLevel={progression.currentLevel}
+              embedded
             />
           </SheetSectionGuard>
-        </div>
-      </div>
-    </div>
+        </CombatPanel>
+      ),
+    }),
+    [overviewPanel, state, handlers, progression.currentLevel]
+  );
+
+  const mobile = (
+    <SheetFlowSurface>
+      <SheetFlowRail items={[...LEVEL_RAIL]} />
+      <SheetFlowZones>
+        <SheetFlowZone
+          id={LEVEL_ZONES.overview}
+          title="Level & progression"
+          hint="Level, tier, and level-up"
+          variant="lite"
+          defaultOpen
+        >
+          <div className="space-y-4">
+            {heroBlock}
+            <InlineLevelPicker
+              level={progression.currentLevel}
+              onSelect={handleLevelSelect}
+            />
+          </div>
+        </SheetFlowZone>
+        <SheetFlowZone
+          id={LEVEL_ZONES.points}
+          title="Experiences"
+          hint="Experience bonuses from advancement"
+          variant="lite"
+        >
+          <ExperiencesEditor
+            experiences={state.experiences}
+            onChange={handlers.setExperiences}
+          />
+        </SheetFlowZone>
+        <SheetFlowZone
+          id={LEVEL_ZONES.history}
+          title="Level history"
+          hint="Past level-up selections"
+          variant="lite"
+        >
+          <SheetSectionGuard
+            section="levelHistory"
+            preferences={state.quickView}
+          >
+            <LevelHistoryDisplay
+              entries={state.leveling}
+              currentLevel={progression.currentLevel}
+              embedded
+            />
+          </SheetSectionGuard>
+        </SheetFlowZone>
+      </SheetFlowZones>
+    </SheetFlowSurface>
+  );
+
+  return (
+    <SheetSectionGridShell
+      sectionId="level"
+      state={state}
+      handlers={handlers}
+      panels={panels}
+      mobile={mobile}
+    />
   );
 }

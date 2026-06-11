@@ -14,9 +14,9 @@ const DualityRollDialog = lazy(() =>
     default: m.DualityRollDialog,
   }))
 );
+import { BuildTraitsEditor } from '@/components/character-sheet/sections/build-combat-editors';
 import type { RollExperience } from '@/components/dice-roller';
 import { EditableSection } from '@/components/shared/editable-section';
-import { LabeledCounter } from '@/components/shared/labeled-counter';
 import { cn } from '@/lib/utils';
 
 export interface TraitValue {
@@ -184,29 +184,7 @@ interface TraitsEditorProps {
 }
 
 export function TraitsEditor({ traits, onChange }: TraitsEditorProps) {
-  const updateTrait = (
-    name: keyof TraitsState,
-    updates: Partial<TraitValue>
-  ) => {
-    onChange({ ...traits, [name]: { ...traits[name], ...updates } });
-  };
-
-  return (
-    <div className="grid gap-6 sm:grid-cols-2">
-      {TRAIT_NAMES.map(name => (
-        <LabeledCounter
-          key={name}
-          label={name}
-          value={traits[name].value}
-          onChange={val => updateTrait(name, { value: val })}
-          min={-5}
-          checkboxLabel="Marked"
-          checkboxChecked={traits[name].marked}
-          onCheckboxChange={checked => updateTrait(name, { marked: checked })}
-        />
-      ))}
-    </div>
-  );
+  return <BuildTraitsEditor traits={traits} onChange={onChange} />;
 }
 
 export function TraitsDisplay({

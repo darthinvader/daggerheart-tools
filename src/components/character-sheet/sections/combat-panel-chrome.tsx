@@ -5,11 +5,12 @@ import {
   List,
   Minus,
   Palette,
+  PanelTop,
   Pipette,
   Ruler,
   Sparkles,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -618,6 +619,65 @@ function CombatPanelLayerControls({
   );
 }
 
+export function CombatPanelFusionCustomizer({
+  value,
+  inheritedFusion,
+  onChange,
+  disabled,
+}: {
+  value?: boolean;
+  inheritedFusion: boolean;
+  onChange: (fusion: boolean | undefined) => void;
+  disabled?: boolean;
+}) {
+  const mode = value === undefined ? 'default' : value ? 'fused' : 'framed';
+  const effective = value ?? inheritedFusion;
+
+  return (
+    <div className="space-y-2">
+      <CombatPanelSettingFieldHead
+        label="Panel chrome"
+        meta={
+          mode === 'default'
+            ? `Default · ${effective ? 'fused' : 'framed'}`
+            : mode === 'fused'
+              ? 'Fused'
+              : 'Framed'
+        }
+        onAuto={mode !== 'default' ? () => onChange(undefined) : undefined}
+        autoDisabled={disabled}
+      />
+      <p className="combat-panel-color-hint">
+        Fused panels hide borders and headers until you hover — content blends
+        into the grid.
+      </p>
+      <div className="combat-panel-settings-chip-row">
+        <CombatPanelSettingsChip
+          active={mode === 'default'}
+          disabled={disabled}
+          onClick={() => onChange(undefined)}
+        >
+          Default
+        </CombatPanelSettingsChip>
+        <CombatPanelSettingsChip
+          active={mode === 'fused'}
+          disabled={disabled}
+          onClick={() => onChange(true)}
+        >
+          Fused
+        </CombatPanelSettingsChip>
+        <CombatPanelSettingsChip
+          active={mode === 'framed'}
+          disabled={disabled}
+          onClick={() => onChange(false)}
+        >
+          Framed
+        </CombatPanelSettingsChip>
+      </div>
+    </div>
+  );
+}
+
 function CombatPanelSettingsSection({
   icon: Icon,
   title,
@@ -645,6 +705,7 @@ interface CombatPanelHeaderSettingsProps {
   globalFontSizePx?: number;
   globalHeaderFontSizePx?: number;
   autoLayerZ?: number;
+  inheritedPanelFusion?: boolean;
   onChange: (patch: Partial<CombatGridPanelChromeEntry>) => void;
   onLayerAdjust?: (direction: 'forward' | 'back') => void;
   disabled?: boolean;
@@ -658,14 +719,32 @@ export function CombatPanelHeaderSettings({
   globalFontSizePx = COMBAT_PANEL_FONT_SIZE_DEFAULT,
   globalHeaderFontSizePx = COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
   autoLayerZ = 1,
+  inheritedPanelFusion = false,
   onChange,
   onLayerAdjust,
   disabled,
 }: CombatPanelHeaderSettingsProps) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const panel = triggerRef.current?.closest('.combat-grid-panel');
+    if (!panel) return;
+    if (open) {
+      panel.setAttribute('data-panel-chrome-pinned', '');
+    } else {
+      panel.removeAttribute('data-panel-chrome-pinned');
+    }
+    return () => {
+      panel.removeAttribute('data-panel-chrome-pinned');
+    };
+  }, [open]);
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          ref={triggerRef}
           type="button"
           variant="ghost"
           size="icon"
@@ -696,6 +775,14 @@ export function CombatPanelHeaderSettings({
           </p>
         </div>
         <div className="combat-panel-settings-body">
+          <CombatPanelSettingsSection icon={PanelTop} title="Chrome">
+            <CombatPanelFusionCustomizer
+              value={value.fusion}
+              inheritedFusion={inheritedPanelFusion}
+              disabled={disabled}
+              onChange={fusion => onChange({ fusion })}
+            />
+          </CombatPanelSettingsSection>
           <CombatPanelSettingsSection icon={Sparkles} title="Colors">
             <CombatPanelChromeCustomizer
               panelId={panelId}

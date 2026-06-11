@@ -41,6 +41,9 @@ export const LEVEL_ZONES = {
 
 /** Flow-zone ids inside Rest */
 export const REST_ZONES = {
+  shortRest: 'rest-short-rest',
+  longRest: 'rest-long-rest',
+  /** @deprecated — use shortRest / longRest */
   recovery: 'rest-recovery',
   downtime: 'rest-downtime',
 } as const;
@@ -69,7 +72,7 @@ export const CHARACTER_BUILD_ZONES = {
 export const STATS_ZONES = {
   core: BUILD_STATS_ZONES.vitals,
   status: 'combat-status',
-  rest: REST_ZONES.recovery,
+  rest: REST_ZONES.shortRest,
   downtime: REST_ZONES.downtime,
   actions: 'actions-custom',
 } as const;
@@ -101,7 +104,7 @@ export const LEGACY_TAB_ZONE_HINTS: Record<string, string> = {
   notes: NOTES_ZONES.journal,
   downtime: REST_ZONES.downtime,
   countdowns: COUNTDOWNS_ZONES.tracker,
-  rest: REST_ZONES.recovery,
+  rest: REST_ZONES.shortRest,
   loadout: DOMAIN_ZONES.active,
   inventory: EQUIPMENT_ZONES.kit,
   equipment: EQUIPMENT_ZONES.kit,

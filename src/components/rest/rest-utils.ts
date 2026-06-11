@@ -93,7 +93,12 @@ export function executeRestMove(
   tier: number,
   currentValue: number,
   target: string = 'Self',
-  preparingWithParty: boolean = false
+  preparingWithParty: boolean = false,
+  manualRecovery?: {
+    diceRoll: number;
+    tierBonus: number;
+    total: number;
+  }
 ): RestMoveResult {
   // Handle "Prepare" move specially
   if (move.id === 'prepare') {
@@ -129,9 +134,9 @@ export function executeRestMove(
     };
   }
 
-  // 1d4+Tier recovery (short rest)
-  const { diceRoll, tierBonus, total } = rollRestRecovery(tier);
-  // Cap at how much can actually be recovered
+  // 1d4+Tier recovery (short rest) — use tray roll when provided
+  const { diceRoll, tierBonus, total } =
+    manualRecovery ?? rollRestRecovery(tier);
   const actualRecovery = Math.min(total, currentValue);
 
   return {

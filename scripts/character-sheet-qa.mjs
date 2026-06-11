@@ -34,9 +34,11 @@ const BASE = process.env.QA_BASE_URL || 'http://localhost:5173';
 const QA_EMAIL =
   process.env.QA_EMAIL?.trim() ||
   process.env.VITE_DEV_AUTH_EMAIL?.trim() ||
-  'dev@daggerheart.local';
+  'qa@daggerheart.local';
 const QA_PASSWORD =
-  process.env.QA_PASSWORD || process.env.VITE_DEV_AUTH_PASSWORD || 'DevTestPass123!';
+  process.env.QA_PASSWORD ||
+  process.env.VITE_DEV_AUTH_PASSWORD ||
+  'QaTestPass123!';
 const MAX_CHARACTERS = Number(process.env.QA_MAX_CHARACTERS || 4);
 const OUT_DIR = resolve(process.cwd(), '.mcp_screenshot/character-qa');
 
@@ -164,31 +166,16 @@ async function setFineGrid(page, slug) {
     await page.waitForTimeout(300);
   }
 
-  const fineBtn = dialog.getByRole('button', { name: /24.*2y.*fine/i });
-  if (!(await fineBtn.isVisible().catch(() => false))) {
-    fail(`${slug}: fine grid`, '24×2y button not found');
-    await page.keyboard.press('Escape').catch(() => {});
-    return;
-  }
-
-  const vitalsBefore = await page.locator('[data-panel-id="vitals"]').boundingBox();
-  await fineBtn.click();
-  await page.waitForTimeout(700);
-
   const vitals = page.locator('[data-panel-id="vitals"]');
   const box = await vitals.boundingBox().catch(() => null);
   if (!box || box.width < 80) {
-    fail(`${slug}: fine grid width`, `vitals panel too narrow (${box?.width ?? 0}px)`);
+    fail(`${slug}: combat grid`, `vitals panel too narrow (${box?.width ?? 0}px)`);
   } else {
-    pass(`${slug}: fine grid vitals width ${Math.round(box.width)}px`);
-  }
-
-  if (vitalsBefore && box && Math.abs(box.width - vitalsBefore.width) < 2) {
-    pass(`${slug}: fine grid keeps panel footprint (${Math.round(box.width)}px)`);
+    pass(`${slug}: combat grid vitals width ${Math.round(box.width)}px`);
   }
 
   await page.screenshot({
-    path: `${OUT_DIR}/${slug}-combat-fine-grid.png`,
+    path: `${OUT_DIR}/${slug}-combat-grid.png`,
     fullPage: true,
   });
 

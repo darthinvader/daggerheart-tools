@@ -1,5 +1,6 @@
 import { BookOpen, Coins, Plus, Search, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
+
 import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import { SessionCard } from './session-card';
@@ -26,18 +28,44 @@ interface SessionTrackerProps {
   sessions: SessionEntry[];
   currentSessionId: string | null;
   onChange: (sessions: SessionEntry[], currentId: string | null) => void;
+  /** Strip outer shell when parent CombatPanel supplies chrome */
+  embedded?: boolean;
+}
+
+function SessionStatsRow({
+  stats,
+}: {
+  stats: ReturnType<typeof getSessionStats>;
+}) {
+  return (
+    <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <span>{stats.count} sessions</span>
+      <span className="flex items-center gap-1">
+        <Star className="h-4 w-4 text-amber-500" />
+        {stats.totalXp} total XP
+      </span>
+      <span className="flex items-center gap-1">
+        <Coins className="h-4 w-4 text-yellow-500" />
+        {stats.totalGold} total gold
+      </span>
+    </div>
+  );
 }
 
 export function SessionTracker({
   sessions,
   currentSessionId,
   onChange,
+  embedded = false,
 }: SessionTrackerProps) {
+  const isMobile = useIsMobile();
+  const useInlineEdit = embedded && !isMobile;
   const shell = useSheetShellClasses('max-h-[28rem] overflow-hidden');
   const safeSessions = sessions ?? [];
   const [editingSession, setEditingSession] = useState<SessionEntry | null>(
     null
   );
+  const [activeId, setActiveId] = useState<string | null>(currentSessionId);
   const [searchQuery, setSearchQuery] = useState('');
 
   const stats = getSessionStats(safeSessions);
@@ -60,18 +88,27 @@ export function SessionTracker({
   const handleNew = () => {
     const session = createSession(getNextSessionNumber(safeSessions));
     onChange([...safeSessions, session], session.id);
-    setEditingSession(session);
+    if (useInlineEdit) {
+      setActiveId(session.id);
+    } else {
+      setEditingSession(session);
+    }
   };
 
   const handleSelect = (session: SessionEntry) => {
     onChange(safeSessions, session.id);
-    setEditingSession(session);
+    if (useInlineEdit) {
+      setActiveId(session.id);
+    } else {
+      setEditingSession(session);
+    }
   };
 
   const handleDelete = (id: string) => {
     const newSessions = safeSessions.filter(s => s.id !== id);
     const newCurrentId = currentSessionId === id ? null : currentSessionId;
     onChange(newSessions, newCurrentId);
+    if (activeId === id) setActiveId(null);
   };
 
   const handleSave = () => {
@@ -90,71 +127,151 @@ export function SessionTracker({
     setEditingSession(null);
   };
 
-  return (
-    <>
-      <section className={shell.shell}>
-        <div className={cn(shell.header, 'gap-2')}>
-          <div className="flex items-center gap-2">
-            <BookOpen className="size-5" />
-            <h3 className={shell.title}>Session Log</h3>
-          </div>
-          <Button size="sm" onClick={handleNew}>
+  const handleInlineUpdate = (updated: SessionEntry) => {
+    onChange(
+      safeSessions.map(s => (s.id === updated.id ? updated : s)),
+      currentSessionId
+    );
+  };
+
+  const activeSession =
+    safeSessions.find(s => s.id === (activeId ?? currentSessionId)) ?? null;
+
+  const listBody = (
+    <div className="space-y-4">
+      <SessionStatsRow stats={stats} />
+      {safeSessions.length > 0 ? (
+        <div className="relative">
+          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+          <Input
+            placeholder="Search sessions..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="pl-8"
+          />
+        </div>
+      ) : null}
+      {filteredSessions.length === 0 ? (
+        <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
+          {searchQuery.trim()
+            ? 'No sessions match your search'
+            : 'No sessions recorded yet'}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {filteredSessions.map(session => (
+            <SessionCard
+              key={session.id}
+              session={session}
+              isCurrent={
+                session.id ===
+                (useInlineEdit
+                  ? (activeId ?? currentSessionId)
+                  : currentSessionId)
+              }
+              onSelect={() => handleSelect(session)}
+              onDelete={() => handleDelete(session.id)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  if (useInlineEdit) {
+    return (
+      <div className="sheet-session-tracker-embedded flex min-h-0 flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <SessionStatsRow stats={stats} />
+          <Button type="button" size="sm" onClick={handleNew}>
             <Plus className="mr-1 h-4 w-4" />
-            New Session
+            New
           </Button>
         </div>
-
-        <div className={cn(shell.body, 'space-y-4 overflow-y-auto')}>
-          {/* Stats */}
-          <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <span>{stats.count} sessions</span>
-            <span className="flex items-center gap-1">
-              <Star className="h-4 w-4 text-amber-500" />
-              {stats.totalXp} total XP
-            </span>
-            <span className="flex items-center gap-1">
-              <Coins className="h-4 w-4 text-yellow-500" />
-              {stats.totalGold} total gold
-            </span>
-          </div>
-
-          {/* Search */}
-          {safeSessions.length > 0 && (
-            <div className="relative">
-              <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-              <Input
-                placeholder="Search sessions..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="pl-8"
-              />
-            </div>
-          )}
-
-          {/* Sessions List */}
-          {filteredSessions.length === 0 ? (
-            <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-              {searchQuery.trim()
-                ? 'No sessions match your search'
-                : 'No sessions recorded yet'}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredSessions.map(session => (
-                <SessionCard
-                  key={session.id}
-                  session={session}
-                  isCurrent={session.id === currentSessionId}
-                  onSelect={() => handleSelect(session)}
-                  onDelete={() => handleDelete(session.id)}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto lg:max-w-[45%]">
+            {safeSessions.length > 0 ? (
+              <div className="relative">
+                <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+                <Input
+                  placeholder="Search sessions..."
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  className="pl-8"
                 />
-              ))}
+              </div>
+            ) : null}
+            {filteredSessions.length === 0 ? (
+              <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-center text-sm">
+                {searchQuery.trim()
+                  ? 'No sessions match your search'
+                  : 'No sessions yet — add one to start logging.'}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {filteredSessions.map(session => (
+                  <SessionCard
+                    key={session.id}
+                    session={session}
+                    isCurrent={session.id === (activeId ?? currentSessionId)}
+                    onSelect={() => handleSelect(session)}
+                    onDelete={() => handleDelete(session.id)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border p-3">
+            {activeSession ? (
+              <SessionEditor
+                session={activeSession}
+                onChange={handleInlineUpdate}
+              />
+            ) : (
+              <p className="text-muted-foreground py-6 text-center text-sm">
+                Select a session or create a new one to edit inline.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <section className={embedded ? undefined : shell.shell}>
+        {!embedded ? (
+          <div className={cn(shell.header, 'gap-2')}>
+            <div className="flex items-center gap-2">
+              <BookOpen className="size-5" />
+              <h3 className={shell.title}>Session Log</h3>
             </div>
+            <Button size="sm" onClick={handleNew}>
+              <Plus className="mr-1 h-4 w-4" />
+              New Session
+            </Button>
+          </div>
+        ) : (
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <SessionStatsRow stats={stats} />
+            <Button size="sm" onClick={handleNew}>
+              <Plus className="mr-1 h-4 w-4" />
+              New
+            </Button>
+          </div>
+        )}
+
+        <div
+          className={cn(
+            embedded ? undefined : shell.body,
+            'space-y-4 overflow-y-auto'
           )}
+        >
+          {listBody}
         </div>
       </section>
 
-      {/* Edit Dialog */}
       <Dialog
         open={editingSession !== null}
         onOpenChange={() => setEditingSession(null)}
@@ -169,12 +286,12 @@ export function SessionTracker({
             </DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto px-1">
-            {editingSession && (
+            {editingSession ? (
               <SessionEditor
                 session={editingSession}
                 onChange={setEditingSession}
               />
-            )}
+            ) : null}
           </div>
           <DialogFooter className="shrink-0 border-t pt-4">
             <Button variant="outline" onClick={() => setEditingSession(null)}>
