@@ -10,15 +10,7 @@ import {
   handfulsToGoldParts,
   subtractGold,
 } from '@/features/shop/gold-math';
-
-const baseGold = {
-  handfuls: 0,
-  bags: 0,
-  chests: 0,
-  coins: 0,
-  showCoins: false,
-  displayDenomination: 'handfuls' as const,
-};
+import { baseGold } from './fixtures/gold';
 
 describe('goldToCoins', () => {
   it('converts handfuls only', () => {

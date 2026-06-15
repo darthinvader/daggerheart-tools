@@ -1,5 +1,5 @@
+import { matchSorter, rankings } from 'match-sorter';
 import type { DomainCard } from '@/lib/schemas/domains';
-import { rankAdvanced, rankings } from '@/lib/utils/search/rank';
 
 export type DomainFilterOptions = {
   allowedDomains?: string[]; // if provided, only cards from these domains pass
@@ -29,16 +29,14 @@ export function filterCards(cards: DomainCard[], opts: DomainFilterOptions) {
   });
   if (!s) return filtered;
   // Rank matching cards by relevance across key fields; also filters to matches
-  return rankAdvanced<DomainCard>(
-    filtered,
-    s,
-    [
+  return matchSorter(filtered, s, {
+    keys: [
       'name',
       (c: DomainCard) => String(c.description ?? ''),
       (c: DomainCard) => String(c.domain),
       (c: DomainCard) => String(c.type),
       (c: DomainCard) => (Array.isArray(c.tags) ? c.tags.join(' ') : ''),
     ],
-    rankings.CONTAINS
-  );
+    threshold: rankings.CONTAINS,
+  });
 }

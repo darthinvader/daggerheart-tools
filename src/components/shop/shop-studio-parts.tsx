@@ -4,11 +4,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { CompactList } from '@/components/references/browser/compact-list';
 import type { RestStudioLayout } from '@/components/rest/rest-studio-context';
 import {
+  GearBazaarCatalogSection,
   GearBazaarFilterBar,
   GearBazaarFocusFrame,
   GearBazaarRowShell,
   GearBazaarSearchField,
-  GearBazaarStudioShell,
+  GearBazaarShell,
   GearItemFocusBadges,
   GearItemFocusIcon,
   GearItemReferenceDetail,
@@ -359,48 +360,38 @@ export function ShopBazaar({
   }, []);
 
   return (
-    <GearBazaarStudioShell
+    <GearBazaarShell
       detailOpen={detailOpen}
       dense={dense}
       sliver={layoutTier === 'sliver'}
+      tierDataAttr={{ 'data-shop-tier': layoutTier }}
       cartOpen={cartExpanded}
-      tierAttr={{ 'data-shop-tier': layoutTier }}
-      focus={
-        previewItem ? (
-          <ShopFocusPanel
-            item={previewItem}
+      controls={
+        <>
+          <ShopBazaarToolbar
             studio={studio}
-            inventory={inventory}
-            gold={gold}
+            campaignName={campaignName}
+            isStandaloneShop={isStandaloneShop}
+            onDisableStandalone={onDisableStandalone}
+            onCartToggle={toggleCart}
+            cartExpanded={cartExpanded}
           />
-        ) : null
+          {!cartExpanded ? (
+            <GearBazaarFilterBar
+              aria-label="Shop filters"
+              selectedCategories={filterState.selectedCategories}
+              selectedRarities={filterState.selectedRarities}
+              onToggleCategory={filterState.toggleCategory}
+              onToggleRarity={filterState.toggleRarity}
+              onClear={filterState.clearFilters}
+              showClear={activeFilterCount > 0 || Boolean(filterState.search)}
+            />
+          ) : null}
+        </>
       }
-    >
-      <div className="gear-bazaar-controls">
-        <ShopBazaarToolbar
-          studio={studio}
-          campaignName={campaignName}
-          isStandaloneShop={isStandaloneShop}
-          onDisableStandalone={onDisableStandalone}
-          onCartToggle={toggleCart}
-          cartExpanded={cartExpanded}
-        />
-        {!cartExpanded ? (
-          <GearBazaarFilterBar
-            aria-label="Shop filters"
-            selectedCategories={filterState.selectedCategories}
-            selectedRarities={filterState.selectedRarities}
-            onToggleCategory={filterState.toggleCategory}
-            onToggleRarity={filterState.toggleRarity}
-            onClear={filterState.clearFilters}
-            showClear={activeFilterCount > 0 || Boolean(filterState.search)}
-          />
-        ) : null}
-      </div>
-
-      {!cartExpanded ? (
-        <div className="gear-bazaar-main">
-          <section className="gear-bazaar-catalog" aria-label="Shop catalog">
+      main={
+        !cartExpanded ? (
+          <GearBazaarCatalogSection ariaLabel="Shop catalog">
             {groups.length === 0 ? (
               <p className="gear-bazaar-empty">No items match your filters.</p>
             ) : (
@@ -423,16 +414,27 @@ export function ShopBazaar({
                 }
               />
             )}
-          </section>
-        </div>
-      ) : null}
-
-      <ShopBazaarCart
-        studio={studio}
-        gold={gold}
-        expanded={cartExpanded}
-        onCollapse={() => setCartExpanded(false)}
-      />
-    </GearBazaarStudioShell>
+          </GearBazaarCatalogSection>
+        ) : null
+      }
+      footer={
+        <ShopBazaarCart
+          studio={studio}
+          gold={gold}
+          expanded={cartExpanded}
+          onCollapse={() => setCartExpanded(false)}
+        />
+      }
+      focus={
+        previewItem ? (
+          <ShopFocusPanel
+            item={previewItem}
+            studio={studio}
+            inventory={inventory}
+            gold={gold}
+          />
+        ) : null
+      }
+    />
   );
 }

@@ -1,7 +1,7 @@
 export * from './feature-modifiers-section';
 export { FeaturesEditor } from './features-editor/features-editor';
 export { FormField } from './form-fields';
-export { GearBazaarQueryBar, GearBazaarRow } from './gear-bazaar';
+export { GearBazaarQueryBar } from './gear-bazaar';
 export {
   GearBazaarFilterBar,
   GearBazaarFocusFrame,

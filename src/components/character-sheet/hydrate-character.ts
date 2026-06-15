@@ -1,7 +1,7 @@
 import type {
   CountdownBehavior,
   VarianceMode,
-} from '@/components/countdown-tracker';
+} from '@/components/countdown-tracker/types';
 import { DEFAULT_EQUIPMENT_STATE } from '@/components/equipment/constants';
 /**
  * Hydration logic for mapping server CharacterRecord to local state

@@ -105,21 +105,3 @@ export function mergeItemsIntoInventory(
     itemsAdded,
   };
 }
-
-/**
- * Shop checkout merge — stacks freely (ignores per-item maxQuantity) and adds
- * quantity in one step instead of unit-by-unit slot simulation.
- */
-export function mergeShopPurchaseIntoInventory(
-  inventory: InventoryState,
-  entries: Array<{ item: AnyItem; quantity: number }>
-): MergeInventoryResult {
-  return mergeItemsIntoInventory(
-    {
-      ...inventory,
-      unlimitedSlots: true,
-      unlimitedQuantity: true,
-    },
-    entries
-  );
-}

@@ -5,7 +5,7 @@ import type {
   StandardArmor,
 } from '@/lib/schemas/equipment';
 
-import type { EquipmentMode } from '../equipment-mode-tabs';
+import type { EquipmentMode } from '../equipment-types';
 
 export type WeaponDisplayData = ReturnType<typeof getWeaponData>;
 export type ArmorDisplayData = ReturnType<typeof getArmorData>;

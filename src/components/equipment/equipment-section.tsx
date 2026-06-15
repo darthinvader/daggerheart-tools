@@ -14,7 +14,6 @@ interface EquipmentSectionProps<T extends { name: string; tier: string }> {
   allowedTiers?: string[];
   studio?: boolean;
   pickerKind: EquipmentPickerKind;
-  stripeClass?: string;
   goldDisplay?: Pick<Gold, 'displayDenomination' | 'showCoins'>;
 }
 
@@ -27,7 +26,6 @@ export function EquipmentSection<T extends { name: string; tier: string }>({
   allowedTiers,
   studio = false,
   pickerKind,
-  stripeClass,
   goldDisplay,
 }: EquipmentSectionProps<T>) {
   const layout = useRestStudioLayout();
@@ -52,7 +50,6 @@ export function EquipmentSection<T extends { name: string; tier: string }>({
             key={item.name}
             item={item}
             kind={pickerKind}
-            stripeClass={stripeClass}
             isSelected={item.name === selectedItem?.name}
             dense={compactRows}
             goldDisplay={goldDisplay}

@@ -1,6 +1,3 @@
-import { Check } from 'lucide-react';
-import type { ReactNode } from 'react';
-
 import type { FilterChip } from '@/components/references/browser/filter-chip-bar';
 import { cn } from '@/lib/utils';
 
@@ -77,69 +74,6 @@ export function GearBazaarQueryBar({
           ))}
         </div>
       ) : null}
-    </div>
-  );
-}
-
-interface GearBazaarRowProps {
-  id: string;
-  name: string;
-  stripeClass: string;
-  icon: ReactNode;
-  meta: ReactNode;
-  snippet?: string;
-  selected?: boolean;
-  onClick: () => void;
-  rightContent?: ReactNode;
-  dense?: boolean;
-}
-
-export function GearBazaarRow({
-  id,
-  name,
-  stripeClass,
-  icon,
-  meta,
-  snippet,
-  selected = false,
-  onClick,
-  rightContent,
-  dense,
-}: GearBazaarRowProps) {
-  return (
-    <div
-      role="option"
-      aria-selected={selected}
-      data-item-id={id}
-      tabIndex={0}
-      className={cn('gear-bazaar-row', selected && 'gear-bazaar-row-selected')}
-      onClick={onClick}
-      onKeyDown={event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onClick();
-        }
-      }}
-    >
-      <span className={cn('gear-bazaar-row-stripe', stripeClass)} aria-hidden />
-      <span className="gear-bazaar-row-icon">{icon}</span>
-      <div className="gear-bazaar-row-body">
-        <div className="gear-bazaar-row-title-line">
-          <span className="gear-bazaar-row-title">{name}</span>
-        </div>
-        <div className="gear-bazaar-row-meta">{meta}</div>
-        {!dense && snippet ? (
-          <p className="gear-bazaar-row-snippet">{snippet}</p>
-        ) : null}
-      </div>
-      <div className="gear-bazaar-row-side">
-        {selected ? (
-          <span className="gear-bazaar-row-check" aria-hidden>
-            <Check className="size-3.5" />
-          </span>
-        ) : null}
-        {rightContent}
-      </div>
     </div>
   );
 }

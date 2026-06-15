@@ -9,11 +9,17 @@
  * Screenshots: .mcp_screenshot/sheet-review/
  */
 
-import { chromium } from 'playwright';
-import { mkdirSync, readFileSync, existsSync } from 'fs';
+import { mkdirSync } from 'fs';
 import { resolve } from 'path';
 
-const BASE = process.env.QA_BASE_URL || 'http://localhost:5173';
+import {
+  BASE,
+  exitWithResults,
+  fail,
+  launchBrowser,
+  pass,
+} from './qa/_bootstrap.mjs';
+
 const OUT = resolve(process.cwd(), '.mcp_screenshot/sheet-review');
 mkdirSync(OUT, { recursive: true });
 
@@ -23,33 +29,7 @@ const MOCK_NEW_CHAR_ID = 'qa-char-new';
 const MOCK_CREATED_CHAR_ID = 'qa-char-created';
 const MOCK_CAMPAIGN_ID = 'qa-campaign-001';
 
-const results = [];
 const consoleErrors = [];
-
-function pass(name) {
-  results.push({ name, ok: true });
-  console.log(`✓ ${name}`);
-}
-
-function fail(name, detail) {
-  results.push({ name, ok: false, detail });
-  console.error(`✗ ${name}: ${detail}`);
-}
-
-function loadEnvFile() {
-  const p = resolve(process.cwd(), '.env');
-  if (!existsSync(p)) return;
-  for (const line of readFileSync(p, 'utf8').split('\n')) {
-    const t = line.trim();
-    if (!t || t.startsWith('#')) continue;
-    const i = t.indexOf('=');
-    if (i === -1) continue;
-    const k = t.slice(0, i).trim();
-    const v = t.slice(i + 1).trim().replace(/^["']|["']$/g, '');
-    if (!process.env[k]) process.env[k] = v;
-  }
-}
-loadEnvFile();
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
 const storageKey = supabaseUrl
@@ -312,8 +292,7 @@ const FLOW_RAILS = {
   session: ['Log', 'Notes'],
 };
 
-const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+const { browser, page } = await launchBrowser({ width: 1280, height: 800 });
 
 page.on('console', msg => {
   if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -673,16 +652,13 @@ try {
     fail('Mobile Edit all hub', 'Trigger not found in header');
   }
 
-  const failed = results.filter(r => !r.ok);
-  console.log(`\nScreenshots: ${OUT}`);
-  console.log(`${results.length - failed.length}/${results.length} checks passed`);
   if (consoleErrors.length) {
     console.log('\nConsole errors:');
     for (const err of [...new Set(consoleErrors)].slice(0, 8)) {
       console.log(`  - ${err.slice(0, 200)}`);
     }
   }
-  process.exit(failed.length ? 1 : 0);
+  exitWithResults({ outDir: OUT });
 } catch (e) {
   await shot('error.png');
   fail('Unexpected error', e instanceof Error ? e.message : String(e));

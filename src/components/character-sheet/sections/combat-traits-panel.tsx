@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
-import type { RollExperience } from '@/components/dice-roller';
+import type { RollExperience } from '@/components/dice-roller/duality-roll-dialog';
 import type { TraitName } from '@/components/traits/traits-display';
 
 const TRAIT_NAMES: TraitName[] = [
@@ -26,7 +26,7 @@ import {
 import { usePlayModifiers } from './play-utils';
 
 const DualityRollDialog = lazy(() =>
-  import('@/components/dice-roller').then(m => ({
+  import('@/components/dice-roller/duality-roll-dialog').then(m => ({
     default: m.DualityRollDialog,
   }))
 );

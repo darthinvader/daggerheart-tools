@@ -1,6 +1,14 @@
 import { useCallback, useState } from 'react';
 
-import { HomebrewContentBrowser } from '@/components/shared';
+import {
+  CustomIcon,
+  HomebrewContentBrowser,
+  HomebrewIcon,
+  MixedIcon,
+  type ModeOption,
+  ModeTabs,
+  StandardIcon,
+} from '@/components/shared';
 import type {
   Ancestry,
   AncestryMode,
@@ -10,11 +18,17 @@ import type {
   MixedAncestry,
 } from '@/lib/schemas/identity';
 
-import { AncestryModeTabs } from './ancestry-mode-tabs';
 import { HomebrewAncestryCard } from './homebrew-ancestry-card';
 import { HomebrewAncestryForm } from './homebrew-ancestry-form';
 import { MixedAncestrySelector } from './mixed-ancestry-selector';
 import { StandardAncestryList } from './standard-ancestry-list';
+
+const ANCESTRY_MODES: ModeOption<AncestryMode>[] = [
+  { value: 'standard', label: 'Standard', icon: <StandardIcon /> },
+  { value: 'mixed', label: 'Mixed', icon: <MixedIcon /> },
+  { value: 'homebrew', label: 'Homebrew', icon: <HomebrewIcon /> },
+  { value: 'custom', label: 'Custom', icon: <CustomIcon /> },
+];
 
 interface AncestrySelectorProps {
   value?: AncestrySelection;
@@ -89,7 +103,8 @@ export function AncestrySelector({
 
   return (
     <div className="space-y-6">
-      <AncestryModeTabs
+      <ModeTabs
+        modes={ANCESTRY_MODES}
         activeMode={activeMode}
         onModeChange={handleModeChange}
       />

@@ -1,6 +1,7 @@
+import { browserStorage } from '@/lib/ssr-safe';
+
 import {
   emptyProgressData,
-  emptyTrackStore,
   HISTORY_LIMIT,
   type RulesHistoryEntry,
   type RulesProgressData,
@@ -10,23 +11,11 @@ import {
 
 const STORAGE_KEY = 'daggerheart-rules-progress';
 
-interface StoredProgressV2 {
-  version: 2;
-  player: string[];
-  gm: string[];
-}
-
 interface StoredProgressV3 {
   version: 3;
   player: Record<string, number>;
   gm: Record<string, number>;
   history: RulesHistoryEntry[];
-}
-
-function isV2(value: unknown): value is StoredProgressV2 {
-  if (!value || typeof value !== 'object') return false;
-  const r = value as Record<string, unknown>;
-  return r.version === 2 && Array.isArray(r.player) && Array.isArray(r.gm);
 }
 
 function isV3(value: unknown): value is StoredProgressV3 {
@@ -40,14 +29,6 @@ function isV3(value: unknown): value is StoredProgressV3 {
   );
 }
 
-function keysToTrackStore(keys: string[], readAt: number) {
-  const store = emptyTrackStore();
-  for (const key of keys) {
-    store[key] = { readAt };
-  }
-  return store;
-}
-
 function trackStoreToTimestampMap(
   track: RulesProgressStore[RulesProgressTrack]
 ) {
@@ -58,48 +39,25 @@ function trackStoreToTimestampMap(
   return map;
 }
 
-function migrateToV3(parsed: unknown): RulesProgressData | null {
-  const now = Date.now();
-
-  if (Array.isArray(parsed)) {
-    const legacy = parsed.filter((k): k is string => typeof k === 'string');
-    const store = {
-      player: keysToTrackStore(legacy, now),
-      gm: keysToTrackStore(legacy, now),
-    };
-    return { store, history: buildHistoryFromStore(store) };
-  }
-
-  if (isV2(parsed)) {
-    const store = {
-      player: keysToTrackStore(parsed.player, now),
-      gm: keysToTrackStore(parsed.gm, now),
-    };
-    return { store, history: buildHistoryFromStore(store) };
-  }
-
-  if (isV3(parsed)) {
-    const store: RulesProgressStore = {
-      player: {},
-      gm: {},
-    };
-    for (const [key, readAt] of Object.entries(parsed.player)) {
-      if (typeof readAt === 'number') {
-        store.player[key] = { readAt };
-      }
+function parseV3(parsed: StoredProgressV3): RulesProgressData {
+  const store: RulesProgressStore = {
+    player: {},
+    gm: {},
+  };
+  for (const [key, readAt] of Object.entries(parsed.player)) {
+    if (typeof readAt === 'number') {
+      store.player[key] = { readAt };
     }
-    for (const [key, readAt] of Object.entries(parsed.gm)) {
-      if (typeof readAt === 'number') {
-        store.gm[key] = { readAt };
-      }
-    }
-    return {
-      store,
-      history: parsed.history.slice(0, HISTORY_LIMIT),
-    };
   }
-
-  return null;
+  for (const [key, readAt] of Object.entries(parsed.gm)) {
+    if (typeof readAt === 'number') {
+      store.gm[key] = { readAt };
+    }
+  }
+  return {
+    store,
+    history: parsed.history.slice(0, HISTORY_LIMIT),
+  };
 }
 
 export function buildHistoryFromStore(
@@ -122,28 +80,23 @@ export function buildHistoryFromStore(
 }
 
 export function loadLocalRulesProgress(): RulesProgressData {
-  if (typeof window === 'undefined') return emptyProgressData();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = browserStorage.getItem(STORAGE_KEY);
     if (!raw) return emptyProgressData();
-    const migrated = migrateToV3(JSON.parse(raw) as unknown);
-    return migrated ?? emptyProgressData();
+    const parsed = JSON.parse(raw) as unknown;
+    if (!isV3(parsed)) return emptyProgressData();
+    return parseV3(parsed);
   } catch {
     return emptyProgressData();
   }
 }
 
 export function saveLocalRulesProgress(data: RulesProgressData): void {
-  if (typeof window === 'undefined') return;
-  try {
-    const payload: StoredProgressV3 = {
-      version: 3,
-      player: trackStoreToTimestampMap(data.store.player),
-      gm: trackStoreToTimestampMap(data.store.gm),
-      history: data.history.slice(0, HISTORY_LIMIT),
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  } catch {
-    // Ignore quota errors
-  }
+  const payload: StoredProgressV3 = {
+    version: 3,
+    player: trackStoreToTimestampMap(data.store.player),
+    gm: trackStoreToTimestampMap(data.store.gm),
+    history: data.history.slice(0, HISTORY_LIMIT),
+  };
+  browserStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }

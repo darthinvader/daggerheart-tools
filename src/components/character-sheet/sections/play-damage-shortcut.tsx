@@ -1,12 +1,12 @@
 import { Swords } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import {
-  type ArmorState,
-  DamageCalculator,
-  type DamageResult,
-  type HealthState,
-} from '@/components/damage-calculator';
+import { DamageCalculator } from '@/components/damage-calculator/damage-calculator';
+import type {
+  ArmorState,
+  DamageResult,
+  HealthState,
+} from '@/components/damage-calculator/types';
 import { createDamageHandler } from '@/components/demo/demo-handlers';
 import type { TabProps } from '@/components/demo/demo-types';
 import { Button } from '@/components/ui/button';

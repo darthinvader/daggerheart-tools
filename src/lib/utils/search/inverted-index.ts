@@ -1,4 +1,4 @@
-import { rankAdvanced, rankings } from '@/lib/utils/search/rank';
+import { matchSorter, rankings } from 'match-sorter';
 import { rankByRelevance } from '@/lib/utils/search/score';
 import {
   cleanedQueryPhrase,
@@ -110,12 +110,10 @@ export function searchIndexed<T>(
 
   if (candidates.length === 0) {
     const fuzzyQuery = cleanedQueryPhrase(trimmed) || trimmed;
-    candidates = rankAdvanced(
-      pool,
-      fuzzyQuery,
-      [getTitle ?? getText, getText],
-      rankings.MATCHES
-    );
+    candidates = matchSorter(pool, fuzzyQuery, {
+      keys: [getTitle ?? getText, getText],
+      threshold: rankings.MATCHES,
+    });
     forceApproximate = true;
   }
 

@@ -10,82 +10,23 @@
  *   QA_EMAIL=you@example.com QA_PASSWORD=secret pnpm qa:character-sheet
  */
 
-import { chromium } from 'playwright';
-import { existsSync, mkdirSync, readFileSync } from 'fs';
+import { mkdirSync } from 'fs';
 import { resolve } from 'path';
 
-function loadEnv() {
-  const envPath = resolve(process.cwd(), '.env');
-  if (!existsSync(envPath)) return;
-  for (const line of readFileSync(envPath, 'utf8').split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eq = trimmed.indexOf('=');
-    if (eq === -1) continue;
-    const key = trimmed.slice(0, eq).trim();
-    const value = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
-    if (!process.env[key]) process.env[key] = value;
-  }
-}
+import {
+  BASE,
+  exitWithResults,
+  fail,
+  getResults,
+  launchBrowser,
+  login,
+  pass,
+} from './qa/_bootstrap.mjs';
 
-loadEnv();
-
-const BASE = process.env.QA_BASE_URL || 'http://localhost:5173';
-const QA_EMAIL =
-  process.env.QA_EMAIL?.trim() ||
-  process.env.VITE_DEV_AUTH_EMAIL?.trim() ||
-  'qa@daggerheart.local';
-const QA_PASSWORD =
-  process.env.QA_PASSWORD ||
-  process.env.VITE_DEV_AUTH_PASSWORD ||
-  'QaTestPass123!';
 const MAX_CHARACTERS = Number(process.env.QA_MAX_CHARACTERS || 4);
 const OUT_DIR = resolve(process.cwd(), '.mcp_screenshot/character-qa');
 
 mkdirSync(OUT_DIR, { recursive: true });
-
-const results = [];
-
-function pass(name) {
-  results.push({ name, ok: true });
-  console.log(`✓ ${name}`);
-}
-
-function fail(name, detail) {
-  results.push({ name, ok: false, detail });
-  console.error(`✗ ${name}: ${detail}`);
-}
-
-async function login(page) {
-  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.screenshot({ path: `${OUT_DIR}/01-login.png`, fullPage: true });
-
-  const devBtn = page.getByRole('button', { name: 'Dev quick login' });
-  if (await devBtn.isVisible().catch(() => false)) {
-    await devBtn.click();
-    await page.waitForURL(url => !url.pathname.includes('/login'), {
-      timeout: 15000,
-    });
-    pass('Dev quick login');
-    return;
-  }
-
-  await page.getByRole('textbox', { name: 'Email' }).fill(QA_EMAIL);
-  await page.getByRole('textbox', { name: 'Password' }).fill(QA_PASSWORD);
-  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-  try {
-    await page.waitForURL(url => !url.pathname.includes('/login'), {
-      timeout: 15000,
-    });
-    pass(`Email/password login (${QA_EMAIL})`);
-  } catch {
-    fail(
-      'Login',
-      `Could not sign in as ${QA_EMAIL}. Check QA_EMAIL/QA_PASSWORD or run pnpm dev:auth:seed`
-    );
-    throw new Error('auth failed');
-  }
-}
 
 async function openCombatSection(page) {
   if (await page.locator('.combat-grid-host').isVisible().catch(() => false)) {
@@ -128,11 +69,6 @@ async function assertCombatGrid(page, slug) {
 }
 
 async function setFineGrid(page, slug) {
-  const settingsBtn = page
-    .locator('button[aria-label="Customize character sheet"]')
-    .or(page.getByRole('button', { name: /customize character sheet|^Sheet$/i }))
-    .first();
-
   const hasCustomizer = await page.evaluate(
     () =>
       !!document.querySelector(
@@ -208,11 +144,13 @@ async function exerciseCharacter(page, href, index) {
   await setFineGrid(page, slug);
 }
 
-const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+const { browser, page } = await launchBrowser();
 
 try {
-  await login(page);
+  await login(page, {
+    mode: 'dev-or-signin',
+    screenshotPath: `${OUT_DIR}/01-login.png`,
+  });
 
   await page.goto(`${BASE}/character`, { waitUntil: 'networkidle' });
   await page.screenshot({ path: `${OUT_DIR}/02-character-list.png`, fullPage: true });
@@ -253,7 +191,7 @@ try {
     }
   }
 } catch (err) {
-  if (!results.some(r => !r.ok)) {
+  if (!getResults().some(r => !r.ok)) {
     fail('Unexpected error', err instanceof Error ? err.message : String(err));
   }
   await page.screenshot({ path: `${OUT_DIR}/error.png`, fullPage: true }).catch(() => {});
@@ -261,7 +199,4 @@ try {
   await browser.close();
 }
 
-const failed = results.filter(r => !r.ok);
-console.log(`\nScreenshots: ${OUT_DIR}`);
-console.log(`${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+exitWithResults({ outDir: OUT_DIR });

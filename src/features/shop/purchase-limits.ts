@@ -1,4 +1,4 @@
-import { mergeShopPurchaseIntoInventory } from '@/features/inventory/merge-inventory-items';
+import { mergeItemsIntoInventory } from '@/features/inventory/merge-inventory-items';
 import { canAfford } from '@/features/shop/gold-math';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
@@ -24,9 +24,14 @@ export function computeMaxPurchaseQuantity(
     ) {
       break;
     }
-    const result = mergeShopPurchaseIntoInventory(inventory, [
-      { item, quantity },
-    ]);
+    const result = mergeItemsIntoInventory(
+      {
+        ...inventory,
+        unlimitedSlots: true,
+        unlimitedQuantity: true,
+      },
+      [{ item, quantity }]
+    );
     if (!result.success) break;
     max = quantity;
   }
@@ -46,8 +51,14 @@ export function canPurchaseQuantity(
   if (unitPriceHandfuls > 0 && !canAfford(gold, lineCost + reservedHandfuls)) {
     return false;
   }
-  return mergeShopPurchaseIntoInventory(inventory, [{ item, quantity }])
-    .success;
+  return mergeItemsIntoInventory(
+    {
+      ...inventory,
+      unlimitedSlots: true,
+      unlimitedQuantity: true,
+    },
+    [{ item, quantity }]
+  ).success;
 }
 
 /** Clamp cart line quantity (allows 0 to remove). */

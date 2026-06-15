@@ -43,12 +43,7 @@ export function costToHandfuls(cost: EstimatedCost): number {
 
 /** Check whether the player can afford a price (in handfuls). */
 export function canAfford(gold: Gold, priceHandfuls: number): boolean {
-  const totalHandfuls =
-    gold.handfuls +
-    gold.bags * 10 +
-    gold.chests * 100 +
-    Math.floor((gold.coins ?? 0) / 10);
-  return totalHandfuls >= priceHandfuls;
+  return goldToCoins(gold) >= priceHandfuls * 10;
 }
 
 /**
@@ -83,12 +78,7 @@ export function handfulsToGoldParts(totalHandfuls: number): {
   handfuls: number;
   coins: number;
 } {
-  const safe = Math.max(0, totalHandfuls);
-  const totalCoins = Math.round(safe * 10);
-  const coins = totalCoins % 10;
-  const wholeHandfuls = Math.floor(totalCoins / 10);
-  const { handfuls, bags, chests } = normalizeHandfuls(wholeHandfuls);
-  return { chests, bags, handfuls, coins };
+  return coinsToGold(Math.round(Math.max(0, totalHandfuls) * 10));
 }
 
 /** Convert denomination parts back to a total handful count. */

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
-import type { Countdown } from '@/components/countdown-tracker';
 import { advanceCountdownWithResult } from '@/components/countdown-tracker/countdown-utils';
+import type { Countdown } from '@/components/countdown-tracker/types';
 
 import { WORK_ON_PROJECT_MOVE } from './constants';
 import { createDowntimeActivity, sortActivities } from './downtime-utils';

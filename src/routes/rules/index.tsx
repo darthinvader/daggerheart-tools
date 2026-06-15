@@ -10,9 +10,9 @@ import {
 import * as React from 'react';
 
 import { RulesIndexWelcome } from '@/components/rules/rules-beginner-guide';
+import { useRulesProgress } from '@/components/rules/rules-progress-context';
 import { RulesResumeBar } from '@/components/rules/rules-recent-history';
 import { RulesSectionIcons } from '@/components/rules/rules-section-icons';
-import { useRulesProgress } from '@/components/rules/use-rules-progress';
 import {
   HubGlossaryStrip,
   HubGuideIntro,

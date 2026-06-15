@@ -1,7 +1,7 @@
 import type { TabProps } from '@/components/demo/demo-types';
-import { EquipmentSubsectionPanel } from '@/components/equipment/equipment-subsection-panel';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
 import {
+  RestStudioPanelRoot,
   RestStudioPanelShell,
   useRestStudioPanelLayout,
 } from '@/components/rest/rest-studio-panel-shell';
@@ -52,8 +52,8 @@ function EquipmentKitStudioBody({
 /** Worn equipment — adaptive studio panel with inline slot editing. */
 export function EquipmentKitPanel(props: EquipmentKitPanelProps) {
   return (
-    <EquipmentSubsectionPanel surface={props.surface}>
+    <RestStudioPanelRoot surface={props.surface}>
       <EquipmentKitStudioBody {...props} />
-    </EquipmentSubsectionPanel>
+    </RestStudioPanelRoot>
   );
 }

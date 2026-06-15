@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
-import { GameActions } from '@/components/game-actions';
+import { GameActions } from '@/components/game-actions/game-actions';
 import { usePlayLoadoutHandlers } from '@/components/loadout-selector/use-play-loadout-handlers';
 import { QuickVitalsInfo } from '@/components/quick-view/quick-vitals-info';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';

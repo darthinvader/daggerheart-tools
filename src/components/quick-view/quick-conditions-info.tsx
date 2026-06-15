@@ -1,8 +1,8 @@
 import { Plus, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
-import type { ConditionsState } from '@/components/conditions';
 import { DEFAULT_CONDITION_STYLE } from '@/components/conditions/condition-defaults';
+import type { ConditionsState } from '@/components/conditions/conditions-display';
 import { CONDITION_ICON_MAP } from '@/components/conditions/custom-condition-dialog';
 import { CONDITION_SUGGESTIONS } from '@/components/identity-editor/trait-suggestions';
 import { Badge } from '@/components/ui/badge';

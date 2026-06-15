@@ -1,5 +1,5 @@
 import type { TabProps } from '@/components/demo/demo-types';
-import { GameActions } from '@/components/game-actions';
+import { GameActions } from '@/components/game-actions/game-actions';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 
 import { CharacterSectionPane } from '../section-layout';

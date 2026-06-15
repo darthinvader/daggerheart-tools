@@ -1,7 +1,7 @@
 import { Sparkles, X } from 'lucide-react';
 import * as React from 'react';
 
-import { useRulesProgress } from '@/components/rules/use-rules-progress';
+import { useRulesProgress } from '@/components/rules/rules-progress-context';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { RULES_INDEX_WELCOME } from '@/lib/data/rules/rules-workflow-tips';

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 import { type CustomEquipment, CustomSlotEditor } from '../custom-slot-editor';
 
-interface CustomEquipmentSectionProps {
+interface CustomEquipmentSlotSectionProps {
   slots: CustomEquipment[];
   onAdd: () => void;
   onUpdate: (id: string, equipment: CustomEquipment) => void;
@@ -14,14 +14,14 @@ interface CustomEquipmentSectionProps {
   studio?: boolean;
 }
 
-export function CustomEquipmentSection({
+export function CustomEquipmentSlotSection({
   slots,
   onAdd,
   onUpdate,
   onDelete,
   hideTitle = false,
   studio = false,
-}: CustomEquipmentSectionProps) {
+}: CustomEquipmentSlotSectionProps) {
   const addButton = (
     <Button
       variant={studio ? 'outline' : 'outline'}

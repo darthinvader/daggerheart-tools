@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 
-import { CharacterNotesDisplay } from '@/components/character-notes';
+import { CharacterNotesDisplay } from '@/components/character-notes/character-notes-display';
 import type { TabProps } from '@/components/demo/demo-types';
-import { SessionTracker } from '@/components/session-tracker';
+import { SessionTracker } from '@/components/session-tracker/session-tracker';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';

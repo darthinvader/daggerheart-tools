@@ -10,12 +10,10 @@ import {
 } from './rest-studio-context';
 import {
   RestApplyBar,
-  RestDiceTheater,
-  RestMovePicker,
   RestOutcomeReceipt,
-  RestPrepareToggle,
-  RestSlotDock,
   RestStepRail,
+  RestStudioMovePhase,
+  RestStudioRollPhase,
   RestVitalsBoard,
 } from './rest-studio-parts';
 import type { RestResult, RestType } from './types';
@@ -162,40 +160,30 @@ function RestStudioSliver({
         }
         variant="chips"
       />
-      <RestSlotDock
+      <RestStudioMovePhase
         selection={studio.selection}
-        disabled={studio.shortRestBlocked}
-        onClear={studio.handleClearSlot}
-        variant="chips"
-      />
-      <RestMovePicker
-        moves={studio.availableMoves}
-        selection={studio.selection}
-        disabled={studio.shortRestBlocked}
-        onToggle={studio.handleToggleMove}
+        shortRestBlocked={studio.shortRestBlocked}
+        availableMoves={studio.availableMoves}
+        hasPrepareSelected={studio.hasPrepareSelected}
+        preparingWithParty={studio.preparingWithParty}
+        setPreparingWithParty={studio.setPreparingWithParty}
+        handleClearSlot={studio.handleClearSlot}
+        handleToggleMove={studio.handleToggleMove}
         density="icons"
+        prepareCompact
       />
-      {studio.hasPrepareSelected ? (
-        <RestPrepareToggle
-          checked={studio.preparingWithParty}
-          onChange={studio.setPreparingWithParty}
-          compact
-        />
-      ) : null}
       {studio.picksComplete ? (
-        <>
-          <RestDiceTheater
-            restType={restType}
-            tier={studio.tier}
-            move1={studio.selection.move1}
-            move2={studio.selection.move2}
-            rolls={studio.manualRolls}
-            onRollsChange={studio.setManualRolls}
-            layout="inline"
-            dicePrefs={studio.dicePrefs}
-          />
-          <RestOutcomeReceipt lines={studio.previewLines} variant="compact" />
-        </>
+        <RestStudioRollPhase
+          restType={restType}
+          tier={studio.tier}
+          selection={studio.selection}
+          manualRolls={studio.manualRolls}
+          onRollsChange={studio.setManualRolls}
+          dicePrefs={studio.dicePrefs}
+          layout="inline"
+          receiptVariant="compact"
+          lines={studio.previewLines}
+        />
       ) : null}
       <RestApplyBar
         restType={restType}
@@ -242,41 +230,33 @@ function RestStudioCompact({
         variant="row"
       />
       <div className="rest-studio-compact-body">
-        <section className="rest-studio-pane">
-          <h4 className="rest-studio-pane-title">Your 2 moves</h4>
-          <RestSlotDock
-            selection={studio.selection}
-            disabled={studio.shortRestBlocked}
-            onClear={studio.handleClearSlot}
-          />
-          <RestMovePicker
-            moves={studio.availableMoves}
-            selection={studio.selection}
-            disabled={studio.shortRestBlocked}
-            onToggle={studio.handleToggleMove}
-            density="tiles"
-          />
-          {studio.hasPrepareSelected ? (
-            <RestPrepareToggle
-              checked={studio.preparingWithParty}
-              onChange={studio.setPreparingWithParty}
-              compact
-            />
-          ) : null}
-        </section>
+        <RestStudioMovePhase
+          selection={studio.selection}
+          shortRestBlocked={studio.shortRestBlocked}
+          availableMoves={studio.availableMoves}
+          hasPrepareSelected={studio.hasPrepareSelected}
+          preparingWithParty={studio.preparingWithParty}
+          setPreparingWithParty={studio.setPreparingWithParty}
+          handleClearSlot={studio.handleClearSlot}
+          handleToggleMove={studio.handleToggleMove}
+          title="Your 2 moves"
+          density="tiles"
+          prepareCompact
+          pane
+        />
         {studio.picksComplete ? (
           <section className="rest-studio-pane">
-            <RestDiceTheater
+            <RestStudioRollPhase
               restType={restType}
               tier={studio.tier}
-              move1={studio.selection.move1}
-              move2={studio.selection.move2}
-              rolls={studio.manualRolls}
+              selection={studio.selection}
+              manualRolls={studio.manualRolls}
               onRollsChange={studio.setManualRolls}
-              layout="dock"
               dicePrefs={studio.dicePrefs}
+              layout="dock"
+              receiptVariant="compact"
+              lines={studio.previewLines}
             />
-            <RestOutcomeReceipt lines={studio.previewLines} variant="compact" />
           </section>
         ) : null}
         {flow ? (
@@ -322,40 +302,34 @@ function RestStudioStandard({
         }
         variant="grid"
       />
-      <section className="rest-studio-pane">
-        <h4 className="rest-studio-pane-title">Pick two downtime moves</h4>
-        <RestSlotDock
-          selection={studio.selection}
-          disabled={studio.shortRestBlocked}
-          onClear={studio.handleClearSlot}
-        />
-        <RestMovePicker
-          moves={studio.availableMoves}
-          selection={studio.selection}
-          disabled={studio.shortRestBlocked}
-          onToggle={studio.handleToggleMove}
-          density="tiles"
-        />
-        {studio.hasPrepareSelected ? (
-          <RestPrepareToggle
-            checked={studio.preparingWithParty}
-            onChange={studio.setPreparingWithParty}
-          />
-        ) : null}
-      </section>
+      <RestStudioMovePhase
+        selection={studio.selection}
+        shortRestBlocked={studio.shortRestBlocked}
+        availableMoves={studio.availableMoves}
+        hasPrepareSelected={studio.hasPrepareSelected}
+        preparingWithParty={studio.preparingWithParty}
+        setPreparingWithParty={studio.setPreparingWithParty}
+        handleClearSlot={studio.handleClearSlot}
+        handleToggleMove={studio.handleToggleMove}
+        title="Pick two downtime moves"
+        density="tiles"
+        pane
+      />
       {studio.picksComplete ? (
-        <RestDiceTheater
+        <RestStudioRollPhase
           restType={restType}
           tier={studio.tier}
-          move1={studio.selection.move1}
-          move2={studio.selection.move2}
-          rolls={studio.manualRolls}
+          selection={studio.selection}
+          manualRolls={studio.manualRolls}
           onRollsChange={studio.setManualRolls}
-          layout="dock"
           dicePrefs={studio.dicePrefs}
+          layout="dock"
+          receiptVariant="list"
+          lines={studio.previewLines}
         />
-      ) : null}
-      <RestOutcomeReceipt lines={studio.previewLines} variant="list" />
+      ) : (
+        <RestOutcomeReceipt lines={studio.previewLines} variant="list" />
+      )}
       <RestApplyBar
         restType={restType}
         disabled={!studio.canApply}
@@ -399,46 +373,38 @@ function RestStudioExpansive({
 
       <div className="rest-studio-split">
         <div className="rest-studio-split-main">
-          <section className="rest-studio-pane">
-            <h4 className="rest-studio-pane-title">Pick two downtime moves</h4>
-            <p className="rest-studio-pane-hint">
-              Tap to fill slot 1, then slot 2. Clear a slot with the × on hover.
-            </p>
-            <RestSlotDock
-              selection={studio.selection}
-              disabled={studio.shortRestBlocked}
-              onClear={studio.handleClearSlot}
-            />
-            <RestMovePicker
-              moves={studio.availableMoves}
-              selection={studio.selection}
-              disabled={studio.shortRestBlocked}
-              onToggle={studio.handleToggleMove}
-              density="cards"
-            />
-            {studio.hasPrepareSelected ? (
-              <RestPrepareToggle
-                checked={studio.preparingWithParty}
-                onChange={studio.setPreparingWithParty}
-              />
-            ) : null}
-          </section>
+          <RestStudioMovePhase
+            selection={studio.selection}
+            shortRestBlocked={studio.shortRestBlocked}
+            availableMoves={studio.availableMoves}
+            hasPrepareSelected={studio.hasPrepareSelected}
+            preparingWithParty={studio.preparingWithParty}
+            setPreparingWithParty={studio.setPreparingWithParty}
+            handleClearSlot={studio.handleClearSlot}
+            handleToggleMove={studio.handleToggleMove}
+            title="Pick two downtime moves"
+            hint="Tap to fill slot 1, then slot 2. Clear a slot with the × on hover."
+            density="cards"
+            pane
+          />
         </div>
 
         <aside className="rest-studio-split-side">
           {studio.picksComplete ? (
-            <RestDiceTheater
+            <RestStudioRollPhase
               restType={restType}
               tier={studio.tier}
-              move1={studio.selection.move1}
-              move2={studio.selection.move2}
-              rolls={studio.manualRolls}
+              selection={studio.selection}
+              manualRolls={studio.manualRolls}
               onRollsChange={studio.setManualRolls}
-              layout="stage"
               dicePrefs={studio.dicePrefs}
+              layout="stage"
+              receiptVariant="hero"
+              lines={studio.previewLines}
             />
-          ) : null}
-          <RestOutcomeReceipt lines={studio.previewLines} variant="hero" />
+          ) : (
+            <RestOutcomeReceipt lines={studio.previewLines} variant="hero" />
+          )}
           <RestApplyBar
             restType={restType}
             disabled={!studio.canApply}
@@ -499,12 +465,4 @@ export function RestTypeInlinePanel({
       <RestStudioBody restType={restType} surface={surface} {...props} />
     </RestStudioMeasure>
   );
-}
-
-export function RestShortRestPanel(props: RestRecoveryPanelProps) {
-  return <RestTypeInlinePanel restType="short" {...props} />;
-}
-
-export function RestLongRestPanel(props: RestRecoveryPanelProps) {
-  return <RestTypeInlinePanel restType="long" {...props} />;
 }

@@ -4,20 +4,20 @@ import { AncestryDisplay } from '@/components/ancestry-selector';
 import {
   BonusSummaryDisplay,
   type ToggleBonusSourceCallback,
-} from '@/components/bonus-summary';
+} from '@/components/bonus-summary/bonus-summary-display';
 import { useAutoUpdateScores } from '@/components/character-sheet/use-auto-update-scores';
 import { ClassDisplay } from '@/components/class-selector';
 import { CommunityDisplay } from '@/components/community-selector';
-import { ConditionsDisplay } from '@/components/conditions';
+import { ConditionsDisplay } from '@/components/conditions/conditions-display';
 import { CoreScoresDisplay } from '@/components/core-scores';
 import type { EquipmentState } from '@/components/equipment';
 import { ExperiencesDisplay } from '@/components/experiences';
 import { IdentityDisplay } from '@/components/identity-editor';
 import { ResourcesDisplay } from '@/components/resources';
 import { computeAutoResources } from '@/components/resources/resources-utils';
-import { HopeWithScarsDisplay } from '@/components/scars';
+import { HopeWithScarsDisplay } from '@/components/scars/hope-with-scars-display';
 import { ProgressionDisplay } from '@/components/shared/progression-display';
-import { ThresholdsEditableSection } from '@/components/thresholds-editor';
+import { ThresholdsEditableSection } from '@/components/thresholds-editor/thresholds-editable-section';
 import { TraitsDisplay } from '@/components/traits';
 import { Label } from '@/components/ui/label';
 import {

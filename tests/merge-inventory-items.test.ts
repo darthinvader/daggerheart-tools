@@ -1,19 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { mergeItemsIntoInventory } from '@/features/inventory/merge-inventory-items';
-import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
-
-function makeItem(name: string, maxQuantity = 1): AnyItem {
-  return {
-    name,
-    tier: '1',
-    rarity: 'Common',
-    features: [],
-    type: 'Weapon',
-    description: '',
-    maxQuantity,
-  } as AnyItem;
-}
+import type { InventoryState } from '@/lib/schemas/equipment';
+import { makeItem } from './fixtures/shop-fixtures';
 
 const emptyInventory: InventoryState = { items: [], maxSlots: 5 };
 

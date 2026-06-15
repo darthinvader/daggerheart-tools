@@ -6,27 +6,11 @@ import {
   computeMaxPurchaseQuantity,
 } from '@/features/shop/purchase-limits';
 import type { Gold } from '@/lib/schemas/character-state';
-import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
+import type { InventoryState } from '@/lib/schemas/equipment';
+import { baseGold } from './fixtures/gold';
+import { makeItem } from './fixtures/shop-fixtures';
 
-function makeItem(name: string): AnyItem {
-  return {
-    name,
-    tier: '1',
-    rarity: 'Common',
-    features: [],
-    type: 'Weapon',
-    description: '',
-    maxQuantity: 1,
-  } as AnyItem;
-}
-
-const gold: Gold = {
-  handfuls: 10,
-  bags: 0,
-  chests: 0,
-  coins: 0,
-  displayDenomination: 'handfuls',
-};
+const gold: Gold = { ...baseGold, handfuls: 10 };
 
 describe('purchase-limits', () => {
   it('allows repurchasing items already in inventory (stack)', () => {

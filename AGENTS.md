@@ -26,7 +26,7 @@ The app is built **mobile-first** with responsive design, bottom drawers, touch-
 | Layer                   | Libraries / Tools                                                                                                                       |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | UI Framework            | React 19, React DOM 19                                                                                                                  |
-| Router                  | `@tanstack/react-router`, `@tanstack/router-plugin`                                                                                     |
+| Router                  | `@tanstack/react-router`, `@tanstack/router-cli` (`tsr`)                                                                                |
 | Data Fetching / Caching | `@tanstack/react-query`                                                                                                                 |
 | Forms                   | `@tanstack/react-form`                                                                                                                  |
 | Virtualization          | `@tanstack/react-virtual` (reference list browsers)                                                                                     |
@@ -36,13 +36,12 @@ The app is built **mobile-first** with responsive design, bottom drawers, touch-
 | Validation              | Zod v4                                                                                                                                  |
 | Backend                 | Supabase JS client (`@supabase/supabase-js`)                                                                                            |
 | Build / Dev             | Next.js 16 — **Turbopack** for `pnpm dev`, **webpack** for `pnpm build`                                                                 |
-| Test Runner             | Vitest 4 with jsdom, `@testing-library/react`, `@testing-library/jest-dom`                                                              |
+| Test Runner             | Vitest 4 with jsdom, `@testing-library/react`                                                                                           |
 | Linting                 | ESLint 9 flat config, `typescript-eslint`, plus plugins for React, hooks, accessibility, regexp, sonarjs, perfectionist, unused imports |
 | Formatting              | Prettier 3 + `prettier-plugin-tailwindcss`                                                                                              |
-| Git Hooks               | Husky + lint-staged                                                                                                                     |
-| Commit Messages         | Commitlint loaded but **all conventional-commit rules disabled** (messages are mostly free-form)                                        |
-| Bundle Analysis         | `rollup-plugin-visualizer`, `@size-limit/file`                                                                                          |
-| Dependency Analysis     | `dependency-cruiser`, `madge`, `knip`                                                                                                   |
+| Git Hooks               | Husky + lint-staged (pre-commit only)                                                                                                   |
+| Bundle Analysis         | `@size-limit/file`, `pnpm size:report`                                                                                                  |
+| Dependency Analysis     | `dependency-cruiser`, `knip`                                                                                                            |
 | Spell Check             | `cspell`                                                                                                                                |
 
 ---
@@ -150,12 +149,11 @@ All commands use **pnpm**.
 | `pnpm dev`               | Start Next.js dev server on port 5173 (**Turbopack**)               |
 | `pnpm dev:webpack`       | Dev server with webpack (fallback if Turbopack issues)              |
 | `pnpm dev:clean`         | Kill port 5173 + stale Playwright Chrome, then `pnpm dev`           |
-| `pnpm redev`             | Kill port, clear `.next`, restart dev                               |
 | `pnpm ensure:dev`        | Ensure dev server is running (used by agent browser workflow)       |
 | `pnpm dev:agent`         | `pnpm dev` + cdpilot launcher (concurrent)                          |
 | `pnpm build`             | Production build (`next build --webpack`) → `.next/`                |
-| `pnpm preview`           | Serve production build locally (port 5173)                          |
-| `pnpm preview:build`     | Build + preview in one command                                      |
+| `pnpm start`             | Serve production build locally (port 5173)                          |
+| `pnpm preview:build`     | Build + start in one command                                        |
 | `pnpm type-check`        | TypeScript `--noEmit` (incremental)                                 |
 | `pnpm test`              | Vitest single run (`--run`)                                         |
 | `pnpm lint` / `lint:fix` | ESLint (cached; `src app tests scripts` only — never `.next/`)      |
@@ -166,6 +164,8 @@ All commands use **pnpm**.
 | `pnpm routes:gen`        | Regenerate `routeTree.gen.ts` **required after route file changes** |
 | `pnpm routes:watch`      | Watch mode for route generation                                     |
 | `scripts/check.sh`       | Same as `pnpm check` (parallel)                                     |
+
+**Agent browser QA** (requires `pnpm ensure:dev` first): `pnpm qa:character-sheet`, `pnpm qa:rest-studio`, `pnpm qa:rest-studio:responsive`, `pnpm qa:rest-dice`, `pnpm qa:downtime-projects`. Shared bootstrap: `scripts/qa/_bootstrap.mjs`.
 
 **Performance tips**
 

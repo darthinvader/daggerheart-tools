@@ -1,4 +1,4 @@
-import type { ConditionsState } from '@/components/conditions';
+import type { ConditionsState } from '@/components/conditions/conditions-display';
 import type { CharacterRecord } from '@/lib/api/characters';
 import {
   buildEngineInput,

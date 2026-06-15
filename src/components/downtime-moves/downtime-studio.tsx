@@ -1,4 +1,4 @@
-import type { Countdown } from '@/components/countdown-tracker';
+import type { Countdown } from '@/components/countdown-tracker/types';
 import {
   RestStudioMeasure,
   type RestStudioSurface,

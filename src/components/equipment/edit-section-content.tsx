@@ -1,7 +1,7 @@
 import type { Gold } from '@/lib/schemas/character-state';
 
 import type { EquipmentState } from './equipment-types';
-import { CustomEquipmentSection } from './sections/custom-equipment-section';
+import { CustomEquipmentSlotSection } from './sections/custom-equipment-slot-section';
 import { StandardGearSlotSection } from './sections/standard-gear-slot-section';
 import { WheelchairSection } from './sections/wheelchair-section';
 import type { EditingSection } from './use-equipment-editor';
@@ -108,7 +108,7 @@ export function EditSectionContent({
       );
     case 'custom':
       return (
-        <CustomEquipmentSection
+        <CustomEquipmentSlotSection
           slots={draftEquipment.customSlots ?? []}
           onAdd={handleAddCustomSlot}
           onUpdate={(id, eq) =>

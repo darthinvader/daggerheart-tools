@@ -1,11 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { CustomIcon, type ModeOption, ModeTabs } from '@/components/shared';
 import { useHomebrewForCharacter } from '@/features/homebrew/use-homebrew-query';
-import { Package, Scroll, Zap } from '@/lib/icons';
+import { Library, type LucideIcon, Package, Scroll, Star, Wrench, Zap } from '@/lib/icons';
 import type { DomainCard } from '@/lib/schemas/domains';
 import type { HomebrewDomainCard as HomebrewDomainCardContent } from '@/lib/schemas/homebrew';
 import type {
   HomebrewDomainCard,
+  LoadoutMode,
   LoadoutSelection,
 } from '@/lib/schemas/loadout';
 
@@ -14,9 +16,41 @@ import { CardGrid } from './card-grid';
 import { DomainFilter } from './domain-filter';
 import { HomebrewCardForm } from './homebrew-card-form';
 import { HomebrewFromCardModal } from './homebrew-from-card-modal';
-import { LoadoutModeTabs } from './loadout-mode-tabs';
 import { campaignHomebrewToDomainCard } from './loadout-utils';
 import { useLoadoutState } from './use-loadout-state';
+
+const LOADOUT_MODE_ICONS: Record<string, LucideIcon> = {
+  standard: Library,
+  allCards: Star,
+  homebrew: Wrench,
+};
+
+const LOADOUT_MODES: ModeOption<LoadoutMode>[] = [
+  {
+    value: 'class-domains',
+    label: 'Class Domains',
+    shortLabel: 'Class',
+    icon: <LOADOUT_MODE_ICONS.standard size={16} />,
+  },
+  {
+    value: 'all-domains',
+    label: 'All Domains',
+    shortLabel: 'All',
+    icon: <LOADOUT_MODE_ICONS.allCards size={16} />,
+  },
+  {
+    value: 'homebrew',
+    label: 'Homebrew',
+    shortLabel: 'Homebrew',
+    icon: <LOADOUT_MODE_ICONS.homebrew size={16} />,
+  },
+  {
+    value: 'custom',
+    label: 'Custom',
+    shortLabel: 'Custom',
+    icon: <CustomIcon size={16} />,
+  },
+];
 
 interface LoadoutSelectorProps {
   value?: LoadoutSelection;
@@ -159,10 +193,10 @@ export function LoadoutSelector({
         />
       )}
 
-      <LoadoutModeTabs
+      <ModeTabs
+        modes={LOADOUT_MODES}
         activeMode={state.mode}
         onModeChange={state.handleModeChange}
-        classDomains={classDomains}
       />
 
       {state.mode === 'custom' && (

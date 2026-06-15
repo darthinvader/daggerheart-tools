@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { CartEntry } from '@/features/shop/cart-types';
+import type { CartEntry } from '@/features/shop/build-cart-entries';
 import { usePurchaseHandler } from '@/features/shop/use-purchase-handler';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';

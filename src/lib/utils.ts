@@ -1,35 +1,10 @@
+import clsx, { type ClassValue } from 'clsx';
 import { toast } from 'sonner';
 import { twMerge } from 'tailwind-merge';
 
-type ClassInput =
-  | string
-  | undefined
-  | null
-  | false
-  | 0
-  | 0n
-  | Record<string, unknown>
-  | ClassInput[];
-
-/** Flatten class inputs: strings pass through, objects resolve to truthy keys. */
-function resolveClass(input: ClassInput): string {
-  if (!input) return '';
-  if (typeof input === 'string') return input;
-  if (Array.isArray(input)) {
-    return input.map(resolveClass).filter(Boolean).join(' ');
-  }
-  return Object.entries(input)
-    .filter(([, v]) => v)
-    .map(([k]) => k)
-    .join(' ');
-}
-
-/**
- * Merge Tailwind classes with conflict resolution.
- * Drop-in replacement for clsx + twMerge, handles strings, objects, and falsy values.
- */
-export function cn(...inputs: ClassInput[]): string {
-  return twMerge(inputs.map(resolveClass).filter(Boolean).join(' '));
+/** Merge Tailwind classes with conflict resolution. */
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs));
 }
 
 // Generates a stable unique ID using the Web Crypto API when available,

@@ -1,6 +1,13 @@
 import { useCallback, useState } from 'react';
 
-import { HomebrewContentBrowser } from '@/components/shared';
+import {
+  CustomIcon,
+  HomebrewContentBrowser,
+  HomebrewIcon,
+  type ModeOption,
+  ModeTabs,
+  StandardIcon,
+} from '@/components/shared';
 import type {
   Community,
   CommunityMode,
@@ -9,10 +16,15 @@ import type {
   HomebrewCommunity,
 } from '@/lib/schemas/identity';
 
-import { CommunityModeTabs } from './community-mode-tabs';
 import { HomebrewCommunityCard } from './homebrew-community-card';
 import { HomebrewCommunityForm } from './homebrew-community-form';
 import { StandardCommunityList } from './standard-community-list';
+
+const COMMUNITY_MODES: ModeOption<CommunityMode>[] = [
+  { value: 'standard', label: 'Standard', icon: <StandardIcon /> },
+  { value: 'homebrew', label: 'Homebrew', icon: <HomebrewIcon /> },
+  { value: 'custom', label: 'Custom', icon: <CustomIcon /> },
+];
 
 interface CommunitySelectorProps {
   value?: CommunitySelection;
@@ -76,7 +88,8 @@ export function CommunitySelector({
 
   return (
     <div className="space-y-6">
-      <CommunityModeTabs
+      <ModeTabs
+        modes={COMMUNITY_MODES}
         activeMode={activeMode}
         onModeChange={handleModeChange}
       />

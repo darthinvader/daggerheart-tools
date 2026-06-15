@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { BeastformSection } from '@/components/beastform';
+import { BeastformSection } from '@/components/beastform/beastform-section';
 import type { TabProps } from '@/components/demo/demo-types';
 
 import { CharacterSectionPane } from '../section-layout';

@@ -2,17 +2,17 @@
  * Mapper functions for converting local state to CharacterRecord API format
  */
 import type { AncestrySelection } from '@/components/ancestry-selector';
-import type { CharacterNote } from '@/components/character-notes';
+import type { CharacterNote } from '@/components/character-notes/types';
 import type { CompanionState } from '@/components/companion';
-import type { ConditionsState } from '@/components/conditions';
+import type { ConditionsState } from '@/components/conditions/conditions-display';
 import type { CoreScoresState } from '@/components/core-scores';
-import type { Countdown } from '@/components/countdown-tracker';
+import type { Countdown } from '@/components/countdown-tracker/types';
 import type { DowntimeActivity } from '@/components/downtime-moves';
 import type { EquipmentState } from '@/components/equipment';
 import type { ExperiencesState } from '@/components/experiences';
 import type { InventoryState } from '@/components/inventory';
 import type { ResourcesState } from '@/components/resources';
-import type { SessionEntry } from '@/components/session-tracker';
+import type { SessionEntry } from '@/components/session-tracker/types';
 import type { ProgressionState } from '@/components/shared/progression-display';
 import type { TraitsState } from '@/components/traits';
 import type { CharacterRecord } from '@/lib/api/characters';

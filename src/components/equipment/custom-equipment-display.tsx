@@ -3,15 +3,15 @@ import { Gem } from '@/lib/icons';
 import type { CustomEquipment } from './custom-slot-editor';
 import { CustomEquipmentSummaryCard } from './summary/custom-equipment-summary-card';
 
-interface CustomEquipmentSectionProps {
+interface CustomEquipmentDisplayProps {
   customSlots: CustomEquipment[];
   onToggleActivated?: (slotId: string) => void;
 }
 
-export function CustomEquipmentSection({
+export function CustomEquipmentDisplay({
   customSlots,
   onToggleActivated,
-}: CustomEquipmentSectionProps) {
+}: CustomEquipmentDisplayProps) {
   return (
     <div className="rounded-lg border p-4">
       <div className="mb-3 flex items-center justify-between">

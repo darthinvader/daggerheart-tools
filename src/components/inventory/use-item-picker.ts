@@ -1,3 +1,4 @@
+import { matchSorter } from 'match-sorter';
 import {
   useCallback,
   useDeferredValue,
@@ -6,7 +7,6 @@ import {
   useRef,
   useState,
 } from 'react';
-
 import {
   ALL_ARMOR_MODIFICATIONS,
   ALL_CONSUMABLES,
@@ -16,7 +16,6 @@ import {
   ALL_WEAPON_MODIFICATIONS,
 } from '@/lib/data/equipment';
 import type { AnyItem, EquipmentTier, Rarity } from '@/lib/schemas/equipment';
-import { rankBy } from '@/lib/utils/search/rank';
 
 import type { ItemCategory } from './constants';
 
@@ -68,11 +67,13 @@ function filterItems(
   }
 
   if (search.trim()) {
-    result = rankBy(result, search, [
-      'name',
-      item => item.features?.map(f => f.name).join(' ') ?? '',
-      item => item.features?.map(f => f.description).join(' ') ?? '',
-    ]);
+    result = matchSorter(result, search, {
+      keys: [
+        'name',
+        item => item.features?.map(f => f.name).join(' ') ?? '',
+        item => item.features?.map(f => f.description).join(' ') ?? '',
+      ],
+    });
   }
 
   return result;

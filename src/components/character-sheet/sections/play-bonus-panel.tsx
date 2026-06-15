@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import {
   BonusSummaryDisplay,
   type ToggleBonusSourceCallback,
-} from '@/components/bonus-summary';
+} from '@/components/bonus-summary/bonus-summary-display';
 import type { TabProps } from '@/components/demo/demo-types';
 import type { EquipmentState } from '@/components/equipment';
 import type { ExperiencesState } from '@/components/experiences';

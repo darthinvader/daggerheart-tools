@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
 
-import { mergeShopPurchaseIntoInventory } from '@/features/inventory/merge-inventory-items';
+import { mergeItemsIntoInventory } from '@/features/inventory/merge-inventory-items';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
 
-import type { CartEntry } from './cart-types';
+import type { CartEntry } from './build-cart-entries';
 import { subtractGold } from './gold-math';
 
 interface UsePurchaseHandlerOptions {
@@ -44,8 +44,12 @@ export function usePurchaseHandler({
         0
       );
 
-      const mergeResult = mergeShopPurchaseIntoInventory(
-        inventory,
+      const mergeResult = mergeItemsIntoInventory(
+        {
+          ...inventory,
+          unlimitedSlots: true,
+          unlimitedQuantity: true,
+        },
         entries.map(entry => ({
           item: entry.item,
           quantity: entry.quantity,

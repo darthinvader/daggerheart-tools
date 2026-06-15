@@ -2,11 +2,11 @@ import { Check, Dices, Minus, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { CombatInlineStepper } from '@/components/character-sheet/sections/combat-panel-ui';
-import type { Countdown } from '@/components/countdown-tracker';
 import {
   advanceCountdownWithResult,
   createCountdown,
 } from '@/components/countdown-tracker/countdown-utils';
+import type { Countdown } from '@/components/countdown-tracker/types';
 import type { ResolvedDualityRoll } from '@/lib/schemas/dice';
 import { cn } from '@/lib/utils';
 

@@ -1,7 +1,6 @@
-export { GearBazaarQueryBar, GearBazaarRow } from './gear-bazaar';
+export { GearBazaarQueryBar } from './gear-bazaar';
 export {
   getShopItemCategory,
-  groupGearByCategory,
   groupInventoryCatalog,
   groupShopCatalog,
   type InventoryEntry,
@@ -14,7 +13,6 @@ export {
   GearItemReferenceDetail,
   getGearItemFeatureEntries,
 } from './gear-bazaar-item-detail';
-export { GearBazaarStudioShell } from './gear-bazaar-studio-shell';
 export {
   GEAR_RARITIES,
   GearBazaarFilterBar,
@@ -27,3 +25,7 @@ export {
   RARITY_CHIP,
   stopGearRowClick,
 } from './gear-bazaar-catalog-parts';
+export {
+  GearBazaarCatalogSection,
+  GearBazaarShell,
+} from './gear-bazaar-shell-layout';

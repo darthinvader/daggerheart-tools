@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronDown, Clock } from 'lucide-react';
 import * as React from 'react';
 
-import { useRulesProgress } from '@/components/rules/use-rules-progress';
+import { useRulesProgress } from '@/components/rules/rules-progress-context';
 import {
   Collapsible,
   CollapsibleContent,

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import type { Countdown } from '@/components/countdown-tracker';
+import type { Countdown } from '@/components/countdown-tracker/types';
 import {
   normalizeRestDicePreferences,
   type RestDicePreferences,

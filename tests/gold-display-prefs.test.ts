@@ -6,15 +6,9 @@ import {
   resolveGoldShowCoins,
   totalCoinsRespectingShowCoins,
 } from '@/features/shop/gold-math';
-import type { Gold } from '@/lib/schemas/character-state';
+import { displayPrefsGold } from './fixtures/gold';
 
-const baseGold: Gold = {
-  handfuls: 3,
-  bags: 1,
-  chests: 0,
-  coins: 4,
-  displayDenomination: 'handfuls',
-};
+const baseGold = displayPrefsGold;
 
 describe('gold display prefs', () => {
   it('merges campaign showCoins when character has no override', () => {

@@ -10,12 +10,12 @@ import {
 } from '@/lib/character-sheet/section-mode';
 
 const DualityRollDialog = lazy(() =>
-  import('@/components/dice-roller').then(m => ({
+  import('@/components/dice-roller/duality-roll-dialog').then(m => ({
     default: m.DualityRollDialog,
   }))
 );
 import { BuildTraitsEditor } from '@/components/character-sheet/sections/build-combat-editors';
-import type { RollExperience } from '@/components/dice-roller';
+import type { RollExperience } from '@/components/dice-roller/duality-roll-dialog';
 import { EditableSection } from '@/components/shared/editable-section';
 import { cn } from '@/lib/utils';
 

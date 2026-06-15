@@ -1,7 +1,7 @@
 import type { TabProps } from '@/components/demo/demo-types';
-import { EquipmentSubsectionPanel } from '@/components/equipment/equipment-subsection-panel';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
 import {
+  RestStudioPanelRoot,
   RestStudioPanelShell,
   useRestStudioPanelLayout,
 } from '@/components/rest/rest-studio-panel-shell';
@@ -43,8 +43,8 @@ function EquipmentGoldStudioBody({
 /** Treasury vault — adaptive wealth editor for the equipment gold grid cell. */
 export function EquipmentGoldPanel(props: EquipmentGoldPanelProps) {
   return (
-    <EquipmentSubsectionPanel surface={props.surface}>
+    <RestStudioPanelRoot surface={props.surface}>
       <EquipmentGoldStudioBody {...props} />
-    </EquipmentSubsectionPanel>
+    </RestStudioPanelRoot>
   );
 }

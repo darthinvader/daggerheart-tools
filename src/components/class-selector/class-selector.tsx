@@ -1,6 +1,13 @@
 import { useEffect } from 'react';
 
-import { HomebrewContentBrowser } from '@/components/shared';
+import {
+  CustomIcon,
+  HomebrewContentBrowser,
+  HomebrewIcon,
+  type ModeOption,
+  ModeTabs,
+  StandardIcon,
+} from '@/components/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -17,16 +24,22 @@ import {
 } from '@/lib/icons';
 import type {
   ClassDraft,
+  ClassMode,
   ClassSelection,
   HomebrewClass,
 } from '@/lib/schemas/class-selection';
 
 import { ClassList } from './class-list';
-import { ClassModeTabs } from './class-mode-tabs';
 import { HomebrewClassCard } from './homebrew-class-card';
 import { HomebrewClassForm } from './homebrew-class-form';
 import { SubclassModal } from './subclass-modal';
 import { useClassSelectorState } from './use-class-selector-state';
+
+const CLASS_MODES: ModeOption<ClassMode>[] = [
+  { value: 'standard', label: 'Standard Classes', icon: <StandardIcon /> },
+  { value: 'homebrew', label: 'Homebrew', icon: <HomebrewIcon /> },
+  { value: 'custom', label: 'Custom', icon: <CustomIcon /> },
+];
 
 interface StandardModeContentProps {
   isMulticlass: boolean;
@@ -187,7 +200,11 @@ export function ClassSelector({
 
   return (
     <div className="space-y-6">
-      <ClassModeTabs activeMode={mode} onModeChange={handleModeChange} />
+      <ModeTabs
+        modes={CLASS_MODES}
+        activeMode={mode}
+        onModeChange={handleModeChange}
+      />
 
       {mode === 'standard' && (
         <StandardModeContent

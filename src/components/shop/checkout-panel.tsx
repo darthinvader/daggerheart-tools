@@ -3,7 +3,7 @@ import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import type { CartEntry } from '@/features/shop/cart-types';
+import type { CartEntry } from '@/features/shop/build-cart-entries';
 import type { Gold } from '@/lib/schemas/character-state';
 import { canAfford } from '../../features/shop/gold-math';
 

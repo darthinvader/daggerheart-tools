@@ -1,15 +1,42 @@
+import {
+  CustomIcon,
+  HomebrewIcon,
+  ModeTabs,
+  StandardIcon,
+} from '@/components/shared';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ALL_COMBAT_WHEELCHAIRS } from '@/lib/data/equipment';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { CombatWheelchair } from '@/lib/schemas/equipment';
 
-import { type EquipmentMode, EquipmentModeTabs } from '../equipment-mode-tabs';
 import { EquipmentSection } from '../equipment-section';
 import { patchEquipStandardWheelchair } from '../equipment-slot-equip';
+import type { EquipmentMode } from '../equipment-types';
 import type { EquipmentState } from '../equipment-types';
 import { HomebrewEquipmentBrowser } from '../homebrew-equipment-browser';
 import { HomebrewWeaponForm } from '../homebrew-weapon-form';
+
+const EQUIPMENT_MODES = [
+  {
+    value: 'standard' as const,
+    label: 'Standard',
+    shortLabel: 'SRD',
+    icon: <StandardIcon />,
+  },
+  {
+    value: 'homebrew' as const,
+    label: 'Homebrew',
+    shortLabel: 'Brew',
+    icon: <HomebrewIcon />,
+  },
+  {
+    value: 'custom' as const,
+    label: 'Custom',
+    shortLabel: 'Make',
+    icon: <CustomIcon />,
+  },
+];
 
 function DisabledMessage() {
   return (
@@ -84,7 +111,6 @@ export function WheelchairSection({
       allowedTiers={allowedTiers}
       studio={studio}
       pickerKind="wheelchair"
-      stripeClass="bg-purple-500"
       goldDisplay={goldDisplay}
     />
   );
@@ -119,7 +145,11 @@ export function WheelchairSection({
   if (hideTitle) {
     return (
       <div className="flex min-h-0 flex-1 flex-col space-y-4">
-        <EquipmentModeTabs activeMode={mode} onModeChange={onModeChange} />
+        <ModeTabs
+          modes={EQUIPMENT_MODES}
+          activeMode={mode}
+          onModeChange={onModeChange}
+        />
         <div className="flex items-center justify-end">{enableSwitch}</div>
         {!enabled ? <DisabledMessage /> : wheelchairContent}
       </div>
@@ -136,7 +166,11 @@ export function WheelchairSection({
         <DisabledMessage />
       ) : (
         <>
-          <EquipmentModeTabs activeMode={mode} onModeChange={onModeChange} />
+          <ModeTabs
+          modes={EQUIPMENT_MODES}
+          activeMode={mode}
+          onModeChange={onModeChange}
+        />
           {wheelchairContent}
         </>
       )}

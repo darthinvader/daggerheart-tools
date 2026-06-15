@@ -28,8 +28,8 @@ import {
   buildPublicHomebrewHits,
   collectCampaignBattleRefs,
 } from './build-user-hits';
-import { loadReferenceSearchHits } from './load-reference-hits';
-import { getStaticGlobalSearchHits } from './static-hits';
+import { getStaticGlobalSearchHits } from './hub-search';
+import { useLazyReferenceHits } from './use-lazy-reference-hits';
 
 const EMPTY_HITS: GlobalSearchHit[] = [];
 
@@ -44,23 +44,8 @@ export function useGlobalSearch({ active, query }: UseGlobalSearchOptions) {
   const trimmedQuery = query.trim();
 
   const staticHits = getStaticGlobalSearchHits();
-
-  const [referenceHits, setReferenceHits] = React.useState(EMPTY_HITS);
-  const [referencesLoading, setReferencesLoading] = React.useState(false);
-  const loadStartedRef = React.useRef(false);
-
-  const loadReferences = React.useCallback(() => {
-    if (loadStartedRef.current || referenceHits.length > 0) return;
-    loadStartedRef.current = true;
-    setReferencesLoading(true);
-    void loadReferenceSearchHits()
-      .then(hits => {
-        setReferenceHits(hits);
-      })
-      .finally(() => {
-        setReferencesLoading(false);
-      });
-  }, [referenceHits.length]);
+  const { referenceHits, referencesLoading, referencesReady, loadReferences } =
+    useLazyReferenceHits();
 
   const { data: characters = [], isLoading: charactersLoading } = useQuery({
     queryKey: characterQueryKeys.list(),
@@ -172,7 +157,7 @@ export function useGlobalSearch({ active, query }: UseGlobalSearchOptions) {
   return {
     search,
     referencesLoading,
-    referencesReady: referenceHits.length > 0,
+    referencesReady,
     userContentLoading:
       isAuthenticated &&
       (charactersLoading ||

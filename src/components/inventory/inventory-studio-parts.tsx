@@ -5,11 +5,12 @@ import { CompactList } from '@/components/references/browser/compact-list';
 import { MetaBadge } from '@/components/references/browser/reference-detail-layout';
 import type { RestStudioLayout } from '@/components/rest/rest-studio-context';
 import {
+  GearBazaarCatalogSection,
   GearBazaarFilterBar,
   GearBazaarFocusFrame,
   GearBazaarRowShell,
   GearBazaarSearchField,
-  GearBazaarStudioShell,
+  GearBazaarShell,
   GearItemFocusBadges,
   GearItemFocusIcon,
   GearItemReferenceDetail,
@@ -314,75 +315,66 @@ export function InventoryBazaar({
   const isCarried = studio.mode === 'carried';
 
   return (
-    <GearBazaarStudioShell
+    <GearBazaarShell
       detailOpen={detailOpen}
       panelClassName="inventory-bazaar"
       dense={dense}
       sliver={layoutTier === 'sliver'}
-      tierAttr={{ 'data-inventory-tier': layoutTier }}
-      focus={
-        detailOpen ? (
-          <InventoryFocusPanel
+      tierDataAttr={{ 'data-inventory-tier': layoutTier }}
+      controls={
+        <>
+          <InventoryBazaarToolbar
             studio={studio}
-            onCreateCustom={onCreateCustom}
+            search={
+              isCarried ? studio.carriedSearch : studio.catalogFilterState.search
+            }
+            onSearchChange={
+              isCarried
+                ? studio.setCarriedSearch
+                : studio.catalogFilterState.setSearch
+            }
+            searchPlaceholder={
+              isCarried ? 'Search carried items…' : 'Search SRD items…'
+            }
+            searchLabel={isCarried ? 'Search carried items' : 'Search SRD items'}
           />
-        ) : null
+          {isCarried ? (
+            <GearBazaarFilterBar
+              aria-label="Inventory filters"
+              selectedCategories={studio.carriedFilters.categories}
+              selectedRarities={studio.carriedFilters.rarities}
+              onToggleCategory={studio.toggleCarriedCategory}
+              onToggleRarity={studio.toggleCarriedRarity}
+              onClear={studio.clearCarriedFilters}
+              showClear={
+                studio.carriedActiveFilterCount > 0 ||
+                Boolean(studio.carriedSearch)
+              }
+            />
+          ) : (
+            <GearBazaarFilterBar
+              aria-label="Catalog filters"
+              selectedCategories={studio.catalogFilterState.selectedCategories}
+              selectedRarities={studio.catalogFilterState.selectedRarities}
+              onToggleCategory={studio.catalogFilterState.toggleCategory}
+              onToggleRarity={studio.catalogFilterState.toggleRarity}
+              onClear={studio.catalogFilterState.clearFilters}
+              showClear={
+                studio.catalogActiveFilterCount > 0 ||
+                Boolean(studio.catalogFilterState.search)
+              }
+            />
+          )}
+          {!isCarried && studio.catalogError ? (
+            <p className="shop-bazaar-cart-error" role="alert">
+              {studio.catalogError}
+            </p>
+          ) : null}
+        </>
       }
-    >
-      <div className="gear-bazaar-controls">
-        <InventoryBazaarToolbar
-          studio={studio}
-          search={
-            isCarried ? studio.carriedSearch : studio.catalogFilterState.search
-          }
-          onSearchChange={
-            isCarried
-              ? studio.setCarriedSearch
-              : studio.catalogFilterState.setSearch
-          }
-          searchPlaceholder={
-            isCarried ? 'Search carried items…' : 'Search SRD items…'
-          }
-          searchLabel={isCarried ? 'Search carried items' : 'Search SRD items'}
-        />
-        {isCarried ? (
-          <GearBazaarFilterBar
-            aria-label="Inventory filters"
-            selectedCategories={studio.carriedFilters.categories}
-            selectedRarities={studio.carriedFilters.rarities}
-            onToggleCategory={studio.toggleCarriedCategory}
-            onToggleRarity={studio.toggleCarriedRarity}
-            onClear={studio.clearCarriedFilters}
-            showClear={
-              studio.carriedActiveFilterCount > 0 ||
-              Boolean(studio.carriedSearch)
-            }
-          />
-        ) : (
-          <GearBazaarFilterBar
-            aria-label="Catalog filters"
-            selectedCategories={studio.catalogFilterState.selectedCategories}
-            selectedRarities={studio.catalogFilterState.selectedRarities}
-            onToggleCategory={studio.catalogFilterState.toggleCategory}
-            onToggleRarity={studio.catalogFilterState.toggleRarity}
-            onClear={studio.catalogFilterState.clearFilters}
-            showClear={
-              studio.catalogActiveFilterCount > 0 ||
-              Boolean(studio.catalogFilterState.search)
-            }
-          />
-        )}
-        {!isCarried && studio.catalogError ? (
-          <p className="shop-bazaar-cart-error" role="alert">
-            {studio.catalogError}
-          </p>
-        ) : null}
-      </div>
-
-      <div className="gear-bazaar-main">
-        <section
-          className="gear-bazaar-catalog"
-          aria-label={isCarried ? 'Carried inventory' : 'SRD catalog'}
+      main={
+        <GearBazaarCatalogSection
+          ariaLabel={isCarried ? 'Carried inventory' : 'SRD catalog'}
         >
           {isCarried ? (
             studio.carriedGroups.length === 0 ? (
@@ -452,19 +444,25 @@ export function InventoryBazaar({
               }
             />
           )}
-        </section>
-      </div>
-
-      {studio.customFormOpen ? (
-        <Suspense fallback={null}>
-          <CustomItemForm
-            open={studio.customFormOpen}
-            onOpenChange={studio.handleCustomFormClose}
-            onSave={studio.handleAddCustomItem}
-            initialItem={studio.editingItem}
-          />
-        </Suspense>
-      ) : null}
-    </GearBazaarStudioShell>
+        </GearBazaarCatalogSection>
+      }
+      footer={
+        studio.customFormOpen ? (
+          <Suspense fallback={null}>
+            <CustomItemForm
+              open={studio.customFormOpen}
+              onOpenChange={studio.handleCustomFormClose}
+              onSave={studio.handleAddCustomItem}
+              initialItem={studio.editingItem}
+            />
+          </Suspense>
+        ) : null
+      }
+      focus={
+        detailOpen ? (
+          <InventoryFocusPanel studio={studio} onCreateCustom={onCreateCustom} />
+        ) : null
+      }
+    />
   );
 }

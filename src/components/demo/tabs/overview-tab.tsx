@@ -1,14 +1,14 @@
 import { useMemo } from 'react';
 
-import { BeastformSection } from '@/components/beastform';
-import { CharacterNotesDisplay } from '@/components/character-notes';
+import { BeastformSection } from '@/components/beastform/beastform-section';
+import { CharacterNotesDisplay } from '@/components/character-notes/character-notes-display';
 import { CharacterHeroBanner } from '@/components/character-sheet/character-hero-banner';
 import { CustomFeaturesDisplay } from '@/components/custom-features/custom-features-display';
 import { DeathMoveModal } from '@/components/death-move';
 import { InventoryDisplay } from '@/components/inventory';
 import { LevelHistoryDisplay } from '@/components/level-history/level-history-display';
 import { LoadoutDisplay } from '@/components/loadout-selector';
-import { SessionTracker } from '@/components/session-tracker';
+import { SessionTracker } from '@/components/session-tracker/session-tracker';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import { ShopButton } from '@/components/shop';
 import { getSubclassByName } from '@/lib/data/classes';

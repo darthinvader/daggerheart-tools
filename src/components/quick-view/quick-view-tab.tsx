@@ -8,7 +8,7 @@ import {
 } from '@/components/character-sheet/sections/shared';
 import { QuickFlowShell } from '@/components/character-sheet/sheet-flow-layout';
 import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
-import { GameActions } from '@/components/game-actions';
+import { GameActions } from '@/components/game-actions/game-actions';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import { useCompactSheet } from '@/hooks/use-compact-sheet';
 import type { ActiveEffect } from '@/lib/schemas/equipment';

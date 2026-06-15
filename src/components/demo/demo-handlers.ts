@@ -1,9 +1,9 @@
 import type { CompanionState } from '@/components/companion';
-import type { DamageResult } from '@/components/damage-calculator';
+import type { DamageResult } from '@/components/damage-calculator/types';
 import type { DeathMoveState } from '@/components/death-move';
 import type { ResourcesState } from '@/components/resources';
 import type { RestResult, RestState } from '@/components/rest';
-import type { HopeWithScarsState } from '@/components/scars';
+import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
 
 interface RestHandlerParams {
   resources: ResourcesState;

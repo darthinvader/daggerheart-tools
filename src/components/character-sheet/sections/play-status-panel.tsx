@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 
-import { ActiveEffectsDisplay } from '@/components/active-effects';
-import { ConditionsDisplay } from '@/components/conditions';
+import { ActiveEffectsDisplay } from '@/components/active-effects/active-effects-display';
+import { ConditionsDisplay } from '@/components/conditions/conditions-display';
 import type { TabProps } from '@/components/demo/demo-types';
 import { QuickExperiencesInfo } from '@/components/quick-view/quick-experiences-info';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';

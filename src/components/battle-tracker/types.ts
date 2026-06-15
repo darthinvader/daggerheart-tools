@@ -1,4 +1,4 @@
-import type { ConditionsState } from '@/components/conditions';
+import type { ConditionsState } from '@/components/conditions/conditions-display';
 import type { Adversary } from '@/lib/schemas/adversaries';
 import type { Environment } from '@/lib/schemas/environments';
 

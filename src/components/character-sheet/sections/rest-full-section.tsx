@@ -2,10 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
 import { DowntimePanel } from '@/components/downtime-moves';
-import {
-  RestLongRestPanel,
-  RestShortRestPanel,
-} from '@/components/rest/rest-studio';
+import { RestTypeInlinePanel } from '@/components/rest/rest-studio';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import { REST_ZONES } from '@/lib/character-sheet/section-zones';
 import { isSheetSectionEnabled } from '@/lib/schemas/quick-view';
@@ -81,7 +78,8 @@ export function RestFullSection({ state, handlers }: TabProps) {
       'short-rest': (
         <CombatPanel className="rest-short-panel">
           <SheetSectionGuard section="rest" preferences={state.quickView}>
-            <RestShortRestPanel
+            <RestTypeInlinePanel
+              restType="short"
               state={state}
               handlers={handlers}
               onRest={handleRest}
@@ -92,7 +90,8 @@ export function RestFullSection({ state, handlers }: TabProps) {
       'long-rest': (
         <CombatPanel className="rest-long-panel">
           <SheetSectionGuard section="rest" preferences={state.quickView}>
-            <RestLongRestPanel
+            <RestTypeInlinePanel
+              restType="long"
               state={state}
               handlers={handlers}
               onRest={handleRest}
@@ -116,7 +115,8 @@ export function RestFullSection({ state, handlers }: TabProps) {
           defaultOpen
         >
           <SheetSectionGuard section="rest" preferences={state.quickView}>
-            <RestShortRestPanel
+            <RestTypeInlinePanel
+              restType="short"
               state={state}
               handlers={handlers}
               onRest={handleRest}
@@ -131,11 +131,11 @@ export function RestFullSection({ state, handlers }: TabProps) {
           variant="lite"
         >
           <SheetSectionGuard section="rest" preferences={state.quickView}>
-            <RestLongRestPanel
+            <RestTypeInlinePanel
+              restType="long"
               state={state}
               handlers={handlers}
               onRest={handleRest}
-              surface="flow"
             />
           </SheetSectionGuard>
         </SheetFlowZone>

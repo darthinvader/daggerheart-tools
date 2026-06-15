@@ -8,7 +8,7 @@ import {
 } from '@/lib/character-sheet/search-schema';
 
 const CharacterSheet = lazy(() =>
-  import('@/components/character-sheet').then(m => ({
+  import('@/components/character-sheet/character-sheet').then(m => ({
     default: m.CharacterSheet,
   }))
 );

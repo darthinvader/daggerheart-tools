@@ -1,9 +1,6 @@
 import type { TabProps } from '@/components/demo/demo-types';
 import type { RestResult } from '@/components/rest';
-import {
-  RestLongRestPanel,
-  RestShortRestPanel,
-} from '@/components/rest/rest-studio';
+import { RestTypeInlinePanel } from '@/components/rest/rest-studio';
 
 interface PlayRestShortcutProps {
   state: TabProps['state'];
@@ -21,8 +18,8 @@ export function PlayRestShortcut({
 
   return (
     <div className="play-rest-inline">
-      <RestShortRestPanel {...recoveryProps} />
-      <RestLongRestPanel {...recoveryProps} />
+      <RestTypeInlinePanel restType="short" {...recoveryProps} />
+      <RestTypeInlinePanel restType="long" {...recoveryProps} />
     </div>
   );
 }

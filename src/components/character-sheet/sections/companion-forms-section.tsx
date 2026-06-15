@@ -1,4 +1,4 @@
-import { BeastformSection } from '@/components/beastform';
+import { BeastformSection } from '@/components/beastform/beastform-section';
 import { CompanionSection } from '@/components/demo/companion-section';
 import type { TabProps } from '@/components/demo/demo-types';
 

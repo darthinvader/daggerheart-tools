@@ -1,12 +1,12 @@
 import { Moon, Sparkles, Sun } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { ActiveEffectsDisplay } from '@/components/active-effects';
+import { ActiveEffectsDisplay } from '@/components/active-effects/active-effects-display';
 import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { DeathMoveModal } from '@/components/death-move';
 import { DowntimePanel } from '@/components/downtime-moves';
-import { GameActions } from '@/components/game-actions';
+import { GameActions } from '@/components/game-actions/game-actions';
 import { RestModal } from '@/components/rest';
-import { SessionTracker } from '@/components/session-tracker';
+import { SessionTracker } from '@/components/session-tracker/session-tracker';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

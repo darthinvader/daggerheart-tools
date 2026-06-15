@@ -1,8 +1,6 @@
-import { ALL_CLASSES } from '@/lib/data/classes';
+import { getClassByName, getSubclassByName } from '@/lib/data/classes';
 import type {
-  BaseClass,
   BaseFeature,
-  BaseSubclass,
   CharacterTier,
   SubclassFeature,
 } from '@/lib/schemas/core';
@@ -19,19 +17,6 @@ export type FeatureView = {
   unlockCondition?: string;
   source: FeatureSource;
 };
-
-export function getClassByName(name: string): BaseClass | undefined {
-  return (ALL_CLASSES as unknown as BaseClass[]).find(c => c.name === name);
-}
-
-export function getSubclassByName(
-  cls: BaseClass | undefined,
-  subclassName: string
-): BaseSubclass | undefined {
-  const list = (cls as unknown as { subclasses?: BaseSubclass[] })?.subclasses;
-  return list?.find(s => s.name === subclassName);
-}
-
 function gateLevelFromFeature(f: BaseFeature | SubclassFeature): number {
   // Prefer explicit level when present, otherwise use availability.minLevel, default 1
   const explicit = (f as SubclassFeature).level;
@@ -59,9 +44,10 @@ export function deriveFeatureUnlocks(
 ): FeatureView[] {
   const cls = getClassByName(className);
   if (!cls) return [];
-  const sub = getSubclassByName(cls, subclassName);
-  const classFeatures = (cls.classFeatures ?? []) as BaseFeature[];
-  const subclassFeatures = (sub?.features ?? []) as SubclassFeature[];
+  const sub = getSubclassByName(className, subclassName);
+  const classFeatures = (cls.classFeatures ?? []) as unknown as BaseFeature[];
+  const subclassFeatures = (sub?.features ??
+    []) as unknown as SubclassFeature[];
   const mapped: FeatureView[] = [
     ...classFeatures.map(f => ({
       name: f.name,

@@ -1,6 +1,12 @@
 import type { ComponentType, ReactNode } from 'react';
 
 import {
+  CustomIcon,
+  HomebrewIcon,
+  ModeTabs,
+  StandardIcon,
+} from '@/components/shared';
+import {
   ALL_PRIMARY_WEAPONS,
   ALL_SECONDARY_WEAPONS,
   ALL_STANDARD_ARMOR,
@@ -13,17 +19,37 @@ import type {
   StandardArmor,
 } from '@/lib/schemas/equipment';
 
-import { type EquipmentMode, EquipmentModeTabs } from '../equipment-mode-tabs';
 import { EquipmentSection } from '../equipment-section';
 import {
   patchEquipStandardArmor,
   patchEquipStandardPrimary,
   patchEquipStandardSecondary,
 } from '../equipment-slot-equip';
-import type { EquipmentState } from '../equipment-types';
+import type { EquipmentMode, EquipmentState } from '../equipment-types';
 import { HomebrewArmorForm } from '../homebrew-armor-form';
 import { HomebrewEquipmentBrowser } from '../homebrew-equipment-browser';
 import { HomebrewWeaponForm } from '../homebrew-weapon-form';
+
+const EQUIPMENT_MODES = [
+  {
+    value: 'standard' as const,
+    label: 'Standard',
+    shortLabel: 'SRD',
+    icon: <StandardIcon />,
+  },
+  {
+    value: 'homebrew' as const,
+    label: 'Homebrew',
+    shortLabel: 'Brew',
+    icon: <HomebrewIcon />,
+  },
+  {
+    value: 'custom' as const,
+    label: 'Custom',
+    shortLabel: 'Make',
+    icon: <CustomIcon />,
+  },
+];
 
 export type StandardGearSlot = 'primary' | 'secondary' | 'armor';
 
@@ -53,7 +79,6 @@ const WEAPON_SLOT_CONFIG = {
     title: 'Primary Weapons',
     items: ALL_PRIMARY_WEAPONS,
     patch: patchEquipStandardPrimary,
-    stripeClass: 'bg-red-500',
     weaponType: 'Primary' as const,
     emptyMessage: 'No homebrew primary weapons found.',
     icon: Sword,
@@ -62,7 +87,6 @@ const WEAPON_SLOT_CONFIG = {
     title: 'Secondary Weapons',
     items: ALL_SECONDARY_WEAPONS,
     patch: patchEquipStandardSecondary,
-    stripeClass: 'bg-blue-500',
     weaponType: 'Secondary' as const,
     emptyMessage: 'No homebrew secondary weapons found.',
     icon: Axe,
@@ -75,7 +99,6 @@ const WEAPON_SLOT_CONFIG = {
     patch: (
       item: PrimaryWeapon | SecondaryWeapon | null
     ) => Partial<EquipmentState>;
-    stripeClass: string;
     weaponType: 'Primary' | 'Secondary';
     emptyMessage: string;
     icon: ComponentType<{ className?: string }>;
@@ -141,7 +164,6 @@ export function StandardGearSlotSection({
             allowedTiers={allowedTiers}
             studio
             pickerKind="armor"
-            stripeClass="bg-slate-500"
             goldDisplay={goldDisplay}
           />
         </SlotShell>
@@ -150,7 +172,11 @@ export function StandardGearSlotSection({
 
     return (
       <SlotShell studio={false}>
-        <EquipmentModeTabs activeMode={mode} onModeChange={onModeChange} />
+        <ModeTabs
+          modes={EQUIPMENT_MODES}
+          activeMode={mode}
+          onModeChange={onModeChange}
+        />
         {mode === 'custom' ? (
           <HomebrewArmorForm
             value={homebrewArmor ?? {}}
@@ -172,7 +198,6 @@ export function StandardGearSlotSection({
             onSelect={pickStandard}
             allowedTiers={allowedTiers}
             pickerKind="armor"
-            stripeClass="bg-slate-500"
             goldDisplay={goldDisplay}
           />
         )}
@@ -200,7 +225,6 @@ export function StandardGearSlotSection({
           allowedTiers={allowedTiers}
           studio
           pickerKind="weapon"
-          stripeClass={config.stripeClass}
           goldDisplay={goldDisplay}
         />
       </SlotShell>
@@ -209,7 +233,11 @@ export function StandardGearSlotSection({
 
   return (
     <SlotShell studio={false}>
-      <EquipmentModeTabs activeMode={mode} onModeChange={onModeChange} />
+      <ModeTabs
+        modes={EQUIPMENT_MODES}
+        activeMode={mode}
+        onModeChange={onModeChange}
+      />
       {mode === 'custom' ? (
         <HomebrewWeaponForm
           weaponType={config.weaponType}
@@ -232,7 +260,6 @@ export function StandardGearSlotSection({
           onSelect={pickStandard}
           allowedTiers={allowedTiers}
           pickerKind="weapon"
-          stripeClass={config.stripeClass}
           goldDisplay={goldDisplay}
         />
       )}

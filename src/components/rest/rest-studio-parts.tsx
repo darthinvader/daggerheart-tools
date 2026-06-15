@@ -566,3 +566,100 @@ export function RestApplyBar({
     </div>
   );
 }
+
+export function RestStudioMovePhase({
+  selection,
+  shortRestBlocked,
+  availableMoves,
+  hasPrepareSelected,
+  preparingWithParty,
+  setPreparingWithParty,
+  handleClearSlot,
+  handleToggleMove,
+  title,
+  hint,
+  density,
+  prepareCompact,
+  pane,
+}: {
+  selection: RestMoveSelection;
+  shortRestBlocked: boolean;
+  availableMoves: RestMove[];
+  hasPrepareSelected: boolean;
+  preparingWithParty: boolean;
+  setPreparingWithParty: (value: boolean) => void;
+  handleClearSlot: (slot: 1 | 2) => void;
+  handleToggleMove: (move: RestMove) => void;
+  title?: string;
+  hint?: string;
+  density: 'tiles' | 'cards' | 'icons';
+  prepareCompact?: boolean;
+  pane?: boolean;
+}) {
+  const body = (
+    <>
+      {title ? <h4 className="rest-studio-pane-title">{title}</h4> : null}
+      {hint ? <p className="rest-studio-pane-hint">{hint}</p> : null}
+      <RestSlotDock
+        selection={selection}
+        disabled={shortRestBlocked}
+        onClear={handleClearSlot}
+        variant={density === 'icons' ? 'chips' : undefined}
+      />
+      <RestMovePicker
+        moves={availableMoves}
+        selection={selection}
+        disabled={shortRestBlocked}
+        onToggle={handleToggleMove}
+        density={density}
+      />
+      {hasPrepareSelected ? (
+        <RestPrepareToggle
+          checked={preparingWithParty}
+          onChange={setPreparingWithParty}
+          compact={prepareCompact}
+        />
+      ) : null}
+    </>
+  );
+
+  return pane ? <section className="rest-studio-pane">{body}</section> : body;
+}
+
+export function RestStudioRollPhase({
+  restType,
+  tier,
+  selection,
+  manualRolls,
+  onRollsChange,
+  dicePrefs,
+  layout,
+  receiptVariant,
+  lines,
+}: {
+  restType: RestType;
+  tier: number;
+  selection: RestMoveSelection;
+  manualRolls: RestManualRolls;
+  onRollsChange: (rolls: RestManualRolls) => void;
+  dicePrefs: RestDicePreferences;
+  layout: 'inline' | 'dock' | 'stage';
+  receiptVariant: 'compact' | 'hero' | 'list';
+  lines: RestPreviewLine[];
+}) {
+  return (
+    <>
+      <RestDiceTheater
+        restType={restType}
+        tier={tier}
+        move1={selection.move1}
+        move2={selection.move2}
+        rolls={manualRolls}
+        onRollsChange={onRollsChange}
+        layout={layout}
+        dicePrefs={dicePrefs}
+      />
+      <RestOutcomeReceipt lines={lines} variant={receiptVariant} />
+    </>
+  );
+}

@@ -3,7 +3,7 @@ import { Switch } from '@/components/ui/switch';
 import { Wheelchair } from '@/lib/icons';
 
 import { ClickableCard } from './clickable-card';
-import { CustomEquipmentSection } from './custom-equipment-section';
+import { CustomEquipmentDisplay } from './custom-equipment-display';
 import {
   EquipmentGrid2x2,
   EquipmentGrid3Col,
@@ -117,7 +117,7 @@ export function EquipmentCardsGrid({
           onClick={() => openSection('custom')}
           disabled={readOnly}
         >
-          <CustomEquipmentSection
+          <CustomEquipmentDisplay
             customSlots={equipment.customSlots ?? []}
             onToggleActivated={onToggleCustomSlotActivated}
           />

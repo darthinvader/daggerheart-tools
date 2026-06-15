@@ -1,5 +1,5 @@
 import type { TabProps } from '@/components/demo/demo-types';
-import { HopeWithScarsDisplay } from '@/components/scars';
+import { HopeWithScarsDisplay } from '@/components/scars/hope-with-scars-display';
 
 /** Scar detail and hope slot edit — shown when scars exist or companion hope applies. */
 export function PlayHopeScarsPanel({ state, handlers }: TabProps) {

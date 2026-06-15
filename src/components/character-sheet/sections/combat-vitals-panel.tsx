@@ -9,9 +9,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useCallback } from 'react';
-import type { ConditionsState } from '@/components/conditions';
+import type { ConditionsState } from '@/components/conditions/conditions-display';
 import type { ResourcesState } from '@/components/resources';
-import type { HopeWithScarsState } from '@/components/scars';
+import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
 import {
   applyStressWithOverflow,
   shouldAddVulnerableFromStress,

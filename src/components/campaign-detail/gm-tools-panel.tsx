@@ -40,7 +40,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
-import { LootGenerator } from '@/components/loot-generator';
+import LootGenerator from '@/components/loot-generator/loot-generator';
 import {
   AlertDialog,
   AlertDialogAction,

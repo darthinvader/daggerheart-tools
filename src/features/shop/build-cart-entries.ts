@@ -1,7 +1,12 @@
 import type { ShopPricingConfig } from '@/features/shop/resolve-item-price';
 import { resolveItemPrice } from '@/features/shop/resolve-item-price';
 import type { AnyItem, Item } from '@/lib/schemas/equipment';
-import type { CartEntry } from './cart-types';
+
+export interface CartEntry {
+  item: AnyItem;
+  quantity: number;
+  unitPrice: number; // in handfuls
+}
 
 /** Merge catalog-visible items with cart lines so prices stay available when filtered out. */
 export function collectShopItemsForPricing(

@@ -16,6 +16,7 @@ import {
   RulesDetailPane,
   RulesEmptyDetailState,
 } from '@/components/rules/rules-detail-pane';
+import { useRulesProgress } from '@/components/rules/rules-progress-context';
 import { RulesReadView } from '@/components/rules/rules-read-view';
 import { RulesResumeBar } from '@/components/rules/rules-recent-history';
 import type { RulesTopicSearch } from '@/components/rules/rules-search-schema';
@@ -24,7 +25,6 @@ import {
   getSectionReadState,
   RulesSectionStatus,
 } from '@/components/rules/rules-section-status';
-import { useRulesProgress } from '@/components/rules/use-rules-progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

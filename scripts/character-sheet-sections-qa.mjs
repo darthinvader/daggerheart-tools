@@ -9,38 +9,20 @@
  *   QA_EMAIL=qa@daggerheart.local QA_PASSWORD='QaTestPass123!'
  */
 
-import { chromium } from 'playwright';
-import { existsSync, mkdirSync, readFileSync } from 'fs';
+import { mkdirSync } from 'fs';
 import { resolve } from 'path';
 
-function loadEnv() {
-  const envPath = resolve(process.cwd(), '.env');
-  if (!existsSync(envPath)) return;
-  for (const line of readFileSync(envPath, 'utf8').split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eq = trimmed.indexOf('=');
-    if (eq === -1) continue;
-    const key = trimmed.slice(0, eq).trim();
-    const value = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
-    if (!process.env[key]) process.env[key] = value;
-  }
-}
+import {
+  BASE,
+  DEFAULT_CHARACTER_PATH,
+  exitWithResults,
+  fail,
+  launchBrowser,
+  login,
+  pass,
+} from './qa/_bootstrap.mjs';
 
-loadEnv();
-
-const BASE = process.env.QA_BASE_URL || 'http://localhost:5173';
-const QA_EMAIL =
-  process.env.QA_EMAIL?.trim() ||
-  process.env.VITE_DEV_AUTH_EMAIL?.trim() ||
-  'qa@daggerheart.local';
-const QA_PASSWORD =
-  process.env.QA_PASSWORD ||
-  process.env.VITE_DEV_AUTH_PASSWORD ||
-  'QaTestPass123!';
-const CHARACTER_PATH =
-  process.env.QA_CHARACTER_PATH ||
-  '/character/d760d427-f6c1-4d8f-bd8d-ac429d018678';
+const CHARACTER_PATH = DEFAULT_CHARACTER_PATH;
 const OUT_DIR = resolve(process.cwd(), '.mcp_screenshot/section-qa');
 
 mkdirSync(OUT_DIR, { recursive: true });
@@ -56,29 +38,6 @@ const SECTIONS = [
   { id: 'actions', label: /Actions/i, minPanels: 1 },
   { id: 'notes', label: /Notes/i, minPanels: 2 },
 ];
-
-const results = [];
-
-function pass(name) {
-  results.push({ name, ok: true });
-  console.log(`✓ ${name}`);
-}
-
-function fail(name, detail) {
-  results.push({ name, ok: false, detail });
-  console.error(`✗ ${name}: ${detail}`);
-}
-
-async function login(page) {
-  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.getByRole('textbox', { name: 'Email' }).fill(QA_EMAIL);
-  await page.getByRole('textbox', { name: 'Password' }).fill(QA_PASSWORD);
-  await page.locator('form').evaluate(f => f.requestSubmit());
-  await page.waitForURL(url => !url.pathname.includes('/login'), {
-    timeout: 20000,
-  });
-  pass(`Login (${QA_EMAIL})`);
-}
 
 async function openSection(page, section) {
   const tab = page.getByRole('tab', { name: section.label }).first();
@@ -176,11 +135,10 @@ async function testSidebarCollapse(page) {
   );
 }
 
-const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+const { browser, page } = await launchBrowser();
 
 try {
-  await login(page);
+  await login(page, { mode: 'form' });
   await page.goto(`${BASE}${CHARACTER_PATH}?tab=combat`, {
     waitUntil: 'networkidle',
   });
@@ -200,7 +158,4 @@ try {
   await browser.close();
 }
 
-const failed = results.filter(r => !r.ok);
-console.log(`\nScreenshots: ${OUT_DIR}`);
-console.log(`${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+exitWithResults({ outDir: OUT_DIR });

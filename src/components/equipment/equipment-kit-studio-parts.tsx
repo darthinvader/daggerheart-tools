@@ -2,10 +2,7 @@ import { Check, Plus } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { RuleDeviationBanner } from '@/components/character-sheet/rule-deviation-banner';
-import {
-  GearBazaarFocusFrame,
-  GearBazaarStudioShell,
-} from '@/components/shared/gear-bazaar';
+import { GearBazaarFocusFrame } from '@/components/shared/gear-bazaar';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -183,71 +180,77 @@ export function EquipmentKitHub({
   const detailOpen = Boolean(editingSection);
 
   return (
-    <GearBazaarStudioShell
-      detailOpen={detailOpen}
-      panelClassName="equipment-kit-bazaar"
-      dense={compact}
-      sliver={sliver}
-      tierAttr={{ 'data-kit-tier': layoutTier }}
-      focus={
-        editingSection ? (
-          <EquipmentKitFocus
-            editingSection={editingSection}
-            studio={studio}
-            characterLevel={characterLevel}
-            campaignId={campaignId}
-          />
-        ) : null
-      }
+    <div
+      className={cn(
+        'gear-bazaar-shell',
+        detailOpen && 'gear-bazaar-detail-open'
+      )}
     >
-      {!detailOpen ? (
-        <>
-          <div className="gear-bazaar-controls">
-            <header className="shop-bazaar-toolbar equipment-kit-toolbar">
-              <div className="equipment-kit-toolbar-start">
-                <Shield
-                  className="size-3.5 shrink-0 text-indigo-400"
-                  aria-hidden
-                />
-                <span className="equipment-kit-toolbar-label">Worn gear</span>
-                <span
-                  className="equipment-kit-slot-count"
-                  aria-label={`${filledCount} of ${slots.length} slots filled`}
-                >
-                  {filledCount}/{slots.length}
-                </span>
-              </div>
-              <div className="equipment-kit-toolbar-end">
-                <Label
-                  htmlFor="equipment-kit-wheelchair"
-                  className="equipment-kit-wheelchair-label"
-                >
-                  <Wheelchair className="size-3.5" aria-hidden />
-                  <span>Wheelchair</span>
-                </Label>
-                <Switch
-                  id="equipment-kit-wheelchair"
-                  checked={useCombatWheelchair}
-                  onCheckedChange={toggleWheelchair}
-                />
-              </div>
-            </header>
-          </div>
-
-          <div className="gear-bazaar-main">
-            <div className="equipment-kit-stack">
-              {slots.map(slot => (
-                <section key={slot.id} className="equipment-kit-slot">
-                  <EquipmentKitSlotRow
-                    slot={slot}
-                    onOpen={() => openSection(slot.id)}
+      <div
+        className={cn(
+          'shop-bazaar gear-bazaar equipment-kit-bazaar',
+          compact && 'shop-bazaar-dense',
+          sliver && 'shop-bazaar-sliver'
+        )}
+        data-kit-tier={layoutTier}
+      >
+        {!detailOpen ? (
+          <>
+            <div className="gear-bazaar-controls">
+              <header className="shop-bazaar-toolbar equipment-kit-toolbar">
+                <div className="equipment-kit-toolbar-start">
+                  <Shield
+                    className="size-3.5 shrink-0 text-indigo-400"
+                    aria-hidden
                   />
-                </section>
-              ))}
+                  <span className="equipment-kit-toolbar-label">Worn gear</span>
+                  <span
+                    className="equipment-kit-slot-count"
+                    aria-label={`${filledCount} of ${slots.length} slots filled`}
+                  >
+                    {filledCount}/{slots.length}
+                  </span>
+                </div>
+                <div className="equipment-kit-toolbar-end">
+                  <Label
+                    htmlFor="equipment-kit-wheelchair"
+                    className="equipment-kit-wheelchair-label"
+                  >
+                    <Wheelchair className="size-3.5" aria-hidden />
+                    <span>Wheelchair</span>
+                  </Label>
+                  <Switch
+                    id="equipment-kit-wheelchair"
+                    checked={useCombatWheelchair}
+                    onCheckedChange={toggleWheelchair}
+                  />
+                </div>
+              </header>
             </div>
-          </div>
-        </>
+
+            <div className="gear-bazaar-main">
+              <div className="equipment-kit-stack">
+                {slots.map(slot => (
+                  <section key={slot.id} className="equipment-kit-slot">
+                    <EquipmentKitSlotRow
+                      slot={slot}
+                      onOpen={() => openSection(slot.id)}
+                    />
+                  </section>
+                ))}
+              </div>
+            </div>
+          </>
+        ) : null}
+      </div>
+      {editingSection ? (
+        <EquipmentKitFocus
+          editingSection={editingSection}
+          studio={studio}
+          characterLevel={characterLevel}
+          campaignId={campaignId}
+        />
       ) : null}
-    </GearBazaarStudioShell>
+    </div>
   );
 }

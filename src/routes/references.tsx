@@ -5,8 +5,8 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 
-import { ReferencePageSkeleton } from '@/components/references';
 import { ReferenceBreadcrumb } from '@/components/references/browser/reference-breadcrumb';
+import { ReferencePageSkeleton } from '@/components/references/reference-page-skeleton';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { TooltipProvider } from '@/components/ui/tooltip';
 

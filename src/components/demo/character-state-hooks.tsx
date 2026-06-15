@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 
 import type { AncestrySelection } from '@/components/ancestry-selector';
-import type { CharacterNote } from '@/components/character-notes';
+import type { CharacterNote } from '@/components/character-notes/types';
 import type { CompanionState } from '@/components/companion';
-import type { ConditionsState } from '@/components/conditions';
+import type { ConditionsState } from '@/components/conditions/conditions-display';
 import {
   type CoreScoresState,
   DEFAULT_CORE_SCORES,
 } from '@/components/core-scores';
-import type { Countdown } from '@/components/countdown-tracker';
+import type { Countdown } from '@/components/countdown-tracker/types';
 import type { DeathMoveState } from '@/components/death-move';
 import type { DowntimeActivity } from '@/components/downtime-moves';
 import {
@@ -22,7 +22,7 @@ import type {
   ResourcesState,
 } from '@/components/resources';
 import type { RestState } from '@/components/rest';
-import type { SessionEntry } from '@/components/session-tracker';
+import type { SessionEntry } from '@/components/session-tracker/types';
 import type { ProgressionState } from '@/components/shared/progression-display';
 import { DEFAULT_TRAITS_STATE, type TraitsState } from '@/components/traits';
 import {

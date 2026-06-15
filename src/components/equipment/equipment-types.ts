@@ -6,7 +6,9 @@ import type {
 } from '@/lib/schemas/equipment';
 
 import type { CustomEquipment } from './custom-slot-editor';
-import type { EquipmentMode } from './equipment-mode-tabs';
+
+/** 'standard' = SRD; 'homebrew' = library; 'custom' = inline creator */
+export type EquipmentMode = 'standard' | 'homebrew' | 'custom';
 
 export interface EquipmentState {
   primaryWeapon: PrimaryWeapon | null;

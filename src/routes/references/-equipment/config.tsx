@@ -1,5 +1,3 @@
-import { Shield, Sword } from 'lucide-react';
-
 import {
   CompareColumn,
   CompareGrid,
@@ -9,11 +7,12 @@ import {
   type ReferencePageConfig,
 } from '@/components/references/browser';
 import type { ComparisonItem } from '@/components/references/compare-context';
-import { GearBazaarRow } from '@/components/shared/gear-bazaar';
-import type { PrimaryWeapon, SecondaryWeapon } from '@/lib/schemas/equipment';
+import { GearBazaarRowShell } from '@/components/shared/gear-bazaar';
+import type { AnyItem, PrimaryWeapon, SecondaryWeapon } from '@/lib/schemas/equipment';
+import type { ItemCategory } from '@/lib/schemas/homebrew';
 import { tierColors } from '@/lib/utils/tier-colors';
 
-import { traitColors, typeColorStripe } from './constants';
+import { traitColors } from './constants';
 import { EquipmentDetailMeta, ItemDetail } from './detail';
 import {
   EQUIPMENT_SORTERS,
@@ -25,6 +24,20 @@ import {
   groupItems,
 } from './helpers';
 import type { EquipmentItem } from './types';
+
+const TYPE_CATEGORY: Record<EquipmentItem['type'], ItemCategory> = {
+  primary: 'Weapon Modification',
+  secondary: 'Weapon Modification',
+  armor: 'Armor Modification',
+  wheelchair: 'Relic',
+};
+
+function equipmentStub(item: EquipmentItem): AnyItem {
+  return {
+    name: item.data.name,
+    category: TYPE_CATEGORY[item.type],
+  } as AnyItem;
+}
 
 function EquipmentListItem({
   item,
@@ -38,55 +51,56 @@ function EquipmentListItem({
   compareButton: React.ReactNode;
 }) {
   const { type, data } = item;
-  const Icon = type === 'armor' ? Shield : Sword;
-
-  const meta = (
-    <>
-      <MetaBadge
-        compact
-        hint={getTierValueHint(data.tier)}
-        className={tierColors[data.tier]}
-        variant="outline"
-      >
-        T{data.tier}
-      </MetaBadge>
-      {type === 'armor' ? (
-        <MetaBadge compact variant="outline">
-          Armor
-        </MetaBadge>
-      ) : type === 'wheelchair' ? (
-        <MetaBadge compact variant="outline">
-          Wheelchair
-        </MetaBadge>
-      ) : (
-        <MetaBadge
-          compact
-          hint={getReferenceEquipmentTooltip(
-            (data as PrimaryWeapon | SecondaryWeapon).trait
-          )}
-          variant="outline"
-          className={
-            traitColors[(data as PrimaryWeapon | SecondaryWeapon).trait]
-          }
-        >
-          {(data as PrimaryWeapon | SecondaryWeapon).trait}
-        </MetaBadge>
-      )}
-    </>
-  );
+  const stub = equipmentStub(item);
+  const subtitle = getItemSubtitle(item);
 
   return (
-    <GearBazaarRow
+    <GearBazaarRowShell
       id={getEquipmentId(item)}
-      name={data.name}
-      stripeClass={typeColorStripe[type]}
-      icon={<Icon className="size-3.5" aria-hidden />}
-      meta={meta}
-      snippet={getItemSubtitle(item)}
+      item={stub}
       selected={isSelected}
-      onClick={onClick}
-      rightContent={compareButton}
-    />
+      onActivate={onClick}
+      actions={compareButton}
+    >
+      <div className="gear-bazaar-row-title-line">
+        <span className="gear-bazaar-row-title">{data.name}</span>
+      </div>
+      <div className="gear-bazaar-row-meta">
+        <MetaBadge
+          compact
+          hint={getTierValueHint(data.tier)}
+          className={tierColors[data.tier]}
+          variant="outline"
+        >
+          T{data.tier}
+        </MetaBadge>
+        {type === 'armor' ? (
+          <MetaBadge compact variant="outline">
+            Armor
+          </MetaBadge>
+        ) : type === 'wheelchair' ? (
+          <MetaBadge compact variant="outline">
+            Wheelchair
+          </MetaBadge>
+        ) : (
+          <MetaBadge
+            compact
+            hint={getReferenceEquipmentTooltip(
+              (data as PrimaryWeapon | SecondaryWeapon).trait
+            )}
+            variant="outline"
+            className={
+              traitColors[(data as PrimaryWeapon | SecondaryWeapon).trait]
+            }
+          >
+            {(data as PrimaryWeapon | SecondaryWeapon).trait}
+          </MetaBadge>
+        )}
+      </div>
+      {subtitle ? (
+        <p className="gear-bazaar-row-snippet">{subtitle}</p>
+      ) : null}
+    </GearBazaarRowShell>
   );
 }
 

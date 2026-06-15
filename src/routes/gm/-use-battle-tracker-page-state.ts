@@ -22,7 +22,7 @@ import {
   battleEnvironmentsToTrackers,
 } from '@/components/battle-tracker/use-campaign-battle';
 import { useUndoableRosterState } from '@/components/battle-tracker/use-undoable-roster-state';
-import type { ConditionsState } from '@/components/conditions';
+import type { ConditionsState } from '@/components/conditions/conditions-display';
 import {
   createBattle,
   createStandaloneBattle,

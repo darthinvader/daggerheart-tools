@@ -1,5 +1,5 @@
-import type { HopeWithScarsState } from '@/components/scars';
-import type { SessionEntry } from '@/components/session-tracker';
+import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
+import type { SessionEntry } from '@/components/session-tracker/types';
 
 import type {
   useCharacterState,

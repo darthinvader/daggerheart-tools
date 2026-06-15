@@ -5,19 +5,7 @@ import {
   collectShopItemsForPricing,
   sumCartHandfuls,
 } from '@/features/shop/build-cart-entries';
-import type { AnyItem } from '@/lib/schemas/equipment';
-
-function makeItem(name: string): AnyItem {
-  return {
-    name,
-    tier: '1',
-    rarity: 'Common',
-    features: [],
-    type: 'Weapon',
-    description: '',
-    maxQuantity: 1,
-  } as AnyItem;
-}
+import { makeItem } from './fixtures/shop-fixtures';
 
 describe('build-cart-entries', () => {
   it('keeps cart lines priced when filtered out of catalog', () => {

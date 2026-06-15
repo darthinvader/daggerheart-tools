@@ -1,4 +1,4 @@
-import type { ConditionsState } from '@/components/conditions';
+import type { ConditionsState } from '@/components/conditions/conditions-display';
 import type { ExperiencesState } from '@/components/experiences';
 import type { ProgressionState } from '@/components/shared/progression-display';
 import { getClassByName, getSubclassByName } from '@/lib/data/classes';
