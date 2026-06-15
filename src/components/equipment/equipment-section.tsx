@@ -1,5 +1,3 @@
-import type { ComponentType } from 'react';
-
 import { useRestStudioLayout } from '@/components/rest/rest-studio-context';
 import type { Gold } from '@/lib/schemas/character-state';
 
@@ -7,11 +5,8 @@ import type { EquipmentPickerKind } from './equipment-picker-filters';
 import { EquipmentPickerItemRow } from './equipment-picker-item-row';
 import { EquipmentPickerShell } from './equipment-picker-shell';
 
-type IconComponent = ComponentType<{ className?: string }>;
-
 interface EquipmentSectionProps<T extends { name: string; tier: string }> {
   title: string;
-  icon: IconComponent;
   items: T[];
   selectedItem: T | null;
   onSelect: (item: T | null) => void;
@@ -25,7 +20,6 @@ interface EquipmentSectionProps<T extends { name: string; tier: string }> {
 
 export function EquipmentSection<T extends { name: string; tier: string }>({
   title,
-  icon: _Icon,
   items,
   selectedItem,
   onSelect,
@@ -36,7 +30,6 @@ export function EquipmentSection<T extends { name: string; tier: string }>({
   stripeClass,
   goldDisplay,
 }: EquipmentSectionProps<T>) {
-  void _Icon;
   const layout = useRestStudioLayout();
   const compactRows = studio && (layout === 'sliver' || layout === 'compact');
 

@@ -1,6 +1,6 @@
 import { Axe, Gem, Shield, Sword, Wheelchair } from '@/lib/icons';
 
-import type { EquipmentState } from './equipment-editor';
+import type { EquipmentState } from './equipment-types';
 import {
   getArmorData,
   getWeaponData,

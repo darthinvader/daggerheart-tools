@@ -1,0 +1,241 @@
+import type { ComponentType, ReactNode } from 'react';
+
+import {
+  ALL_PRIMARY_WEAPONS,
+  ALL_SECONDARY_WEAPONS,
+  ALL_STANDARD_ARMOR,
+} from '@/lib/data/equipment';
+import { Axe, Sword } from '@/lib/icons';
+import type { Gold } from '@/lib/schemas/character-state';
+import type {
+  PrimaryWeapon,
+  SecondaryWeapon,
+  StandardArmor,
+} from '@/lib/schemas/equipment';
+
+import { type EquipmentMode, EquipmentModeTabs } from '../equipment-mode-tabs';
+import { EquipmentSection } from '../equipment-section';
+import {
+  patchEquipStandardArmor,
+  patchEquipStandardPrimary,
+  patchEquipStandardSecondary,
+} from '../equipment-slot-equip';
+import type { EquipmentState } from '../equipment-types';
+import { HomebrewArmorForm } from '../homebrew-armor-form';
+import { HomebrewEquipmentBrowser } from '../homebrew-equipment-browser';
+import { HomebrewWeaponForm } from '../homebrew-weapon-form';
+
+export type StandardGearSlot = 'primary' | 'secondary' | 'armor';
+
+type WeaponSlot = 'primary' | 'secondary';
+
+interface SlotShellProps {
+  studio?: boolean;
+  children: ReactNode;
+}
+
+function SlotShell({ studio = true, children }: SlotShellProps) {
+  if (!studio) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col space-y-4">{children}</div>
+    );
+  }
+
+  return (
+    <div className="equipment-slot-studio flex min-h-0 flex-1 flex-col gap-1.5">
+      {children}
+    </div>
+  );
+}
+
+const WEAPON_SLOT_CONFIG = {
+  primary: {
+    title: 'Primary Weapons',
+    items: ALL_PRIMARY_WEAPONS,
+    patch: patchEquipStandardPrimary,
+    stripeClass: 'bg-red-500',
+    weaponType: 'Primary' as const,
+    emptyMessage: 'No homebrew primary weapons found.',
+    icon: Sword,
+  },
+  secondary: {
+    title: 'Secondary Weapons',
+    items: ALL_SECONDARY_WEAPONS,
+    patch: patchEquipStandardSecondary,
+    stripeClass: 'bg-blue-500',
+    weaponType: 'Secondary' as const,
+    emptyMessage: 'No homebrew secondary weapons found.',
+    icon: Axe,
+  },
+} satisfies Record<
+  WeaponSlot,
+  {
+    title: string;
+    items: PrimaryWeapon[] | SecondaryWeapon[];
+    patch: (
+      item: PrimaryWeapon | SecondaryWeapon | null
+    ) => Partial<EquipmentState>;
+    stripeClass: string;
+    weaponType: 'Primary' | 'Secondary';
+    emptyMessage: string;
+    icon: ComponentType<{ className?: string }>;
+  }
+>;
+
+export interface StandardGearSlotSectionProps {
+  slot: StandardGearSlot;
+  mode: EquipmentMode;
+  onModeChange: (mode: EquipmentMode) => void;
+  allowedTiers?: string[];
+  campaignId?: string;
+  studio?: boolean;
+  commitPatch?: (updates: Partial<EquipmentState>, close?: boolean) => void;
+  goldDisplay?: Pick<Gold, 'displayDenomination' | 'showCoins'>;
+  weapon?: PrimaryWeapon | SecondaryWeapon | null;
+  onWeaponChange?: (weapon: PrimaryWeapon | SecondaryWeapon | null) => void;
+  homebrewWeapon?: Partial<PrimaryWeapon | SecondaryWeapon>;
+  onHomebrewWeaponChange?: (
+    value: Partial<PrimaryWeapon | SecondaryWeapon>
+  ) => void;
+  armor?: StandardArmor | null;
+  onArmorChange?: (armor: StandardArmor | null) => void;
+  homebrewArmor?: Partial<StandardArmor>;
+  onHomebrewArmorChange?: (value: Partial<StandardArmor>) => void;
+}
+
+export function StandardGearSlotSection({
+  slot,
+  mode,
+  onModeChange,
+  allowedTiers,
+  campaignId,
+  studio,
+  commitPatch,
+  goldDisplay,
+  weapon,
+  onWeaponChange,
+  homebrewWeapon,
+  onHomebrewWeaponChange,
+  armor,
+  onArmorChange,
+  homebrewArmor,
+  onHomebrewArmorChange,
+}: StandardGearSlotSectionProps) {
+  if (slot === 'armor') {
+    const pickStandard = (item: StandardArmor | null) => {
+      if (studio && commitPatch) {
+        commitPatch(patchEquipStandardArmor(item), item !== null);
+        return;
+      }
+      onArmorChange?.(item);
+    };
+
+    if (studio) {
+      return (
+        <SlotShell studio>
+          <EquipmentSection
+            title="Armor"
+            items={ALL_STANDARD_ARMOR}
+            selectedItem={armor ?? null}
+            onSelect={pickStandard}
+            allowedTiers={allowedTiers}
+            studio
+            pickerKind="armor"
+            stripeClass="bg-slate-500"
+            goldDisplay={goldDisplay}
+          />
+        </SlotShell>
+      );
+    }
+
+    return (
+      <SlotShell studio={false}>
+        <EquipmentModeTabs activeMode={mode} onModeChange={onModeChange} />
+        {mode === 'custom' ? (
+          <HomebrewArmorForm
+            value={homebrewArmor ?? {}}
+            onChange={value => onHomebrewArmorChange?.(value)}
+          />
+        ) : mode === 'homebrew' ? (
+          <HomebrewEquipmentBrowser<StandardArmor>
+            equipmentType="armor"
+            campaignId={campaignId}
+            selectedItem={armor ?? null}
+            onSelect={(item, _contentId) => onArmorChange?.(item)}
+            emptyMessage="No homebrew armor found."
+          />
+        ) : (
+          <EquipmentSection
+            title="Armor"
+            items={ALL_STANDARD_ARMOR}
+            selectedItem={armor ?? null}
+            onSelect={pickStandard}
+            allowedTiers={allowedTiers}
+            pickerKind="armor"
+            stripeClass="bg-slate-500"
+            goldDisplay={goldDisplay}
+          />
+        )}
+      </SlotShell>
+    );
+  }
+
+  const config = WEAPON_SLOT_CONFIG[slot];
+  const pickStandard = (item: PrimaryWeapon | SecondaryWeapon | null) => {
+    if (studio && commitPatch) {
+      commitPatch(config.patch(item), item !== null);
+      return;
+    }
+    onWeaponChange?.(item);
+  };
+
+  if (studio) {
+    return (
+      <SlotShell studio>
+        <EquipmentSection
+          title={config.title}
+          items={config.items}
+          selectedItem={weapon ?? null}
+          onSelect={pickStandard}
+          allowedTiers={allowedTiers}
+          studio
+          pickerKind="weapon"
+          stripeClass={config.stripeClass}
+          goldDisplay={goldDisplay}
+        />
+      </SlotShell>
+    );
+  }
+
+  return (
+    <SlotShell studio={false}>
+      <EquipmentModeTabs activeMode={mode} onModeChange={onModeChange} />
+      {mode === 'custom' ? (
+        <HomebrewWeaponForm
+          weaponType={config.weaponType}
+          value={homebrewWeapon ?? {}}
+          onChange={value => onHomebrewWeaponChange?.(value)}
+        />
+      ) : mode === 'homebrew' ? (
+        <HomebrewEquipmentBrowser<PrimaryWeapon | SecondaryWeapon>
+          equipmentType="weapon"
+          campaignId={campaignId}
+          selectedItem={weapon ?? null}
+          onSelect={(item, _contentId) => onWeaponChange?.(item)}
+          emptyMessage={config.emptyMessage}
+        />
+      ) : (
+        <EquipmentSection
+          title={config.title}
+          items={config.items}
+          selectedItem={weapon ?? null}
+          onSelect={pickStandard}
+          allowedTiers={allowedTiers}
+          pickerKind="weapon"
+          stripeClass={config.stripeClass}
+          goldDisplay={goldDisplay}
+        />
+      )}
+    </SlotShell>
+  );
+}

@@ -31,12 +31,3 @@ export const browserStorage = {
     }
   },
 };
-
-export const browserWindow = {
-  get document(): Document | undefined {
-    return isClient ? window.document : undefined;
-  },
-  get matchMedia(): ((query: string) => MediaQueryList) | undefined {
-    return isClient ? window.matchMedia.bind(window) : undefined;
-  },
-};

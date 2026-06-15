@@ -14,7 +14,3 @@ export function getDevAuthCredentials(): DevAuthCredentials | null {
   if (!email || !password) return null;
   return { email, password };
 }
-
-export function isDevAuthEnabled(): boolean {
-  return getDevAuthCredentials() !== null;
-}

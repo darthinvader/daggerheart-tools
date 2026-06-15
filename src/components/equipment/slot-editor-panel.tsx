@@ -6,7 +6,7 @@ import { detectEquipmentSlotAdvisories } from '@/lib/character-sheet/equipment-a
 import { Axe, Gem, Shield, Sword, Wheelchair } from '@/lib/icons';
 
 import { EditSectionContent } from './edit-section-content';
-import type { EquipmentState } from './equipment-editor';
+import type { EquipmentState } from './equipment-types';
 import { type EditingSection, getSectionTitle } from './use-equipment-editor';
 
 function renderSectionIcon(section: EditingSection) {

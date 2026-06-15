@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react';
 
+import type { ShopStudioCore } from '@/components/shop/shop-studio-panel';
 import { canAfford } from '@/features/shop/gold-math';
-import type { ShopStudioCore } from '@/features/shop/use-shop-studio-core';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem } from '@/lib/schemas/equipment';
 

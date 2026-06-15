@@ -4,7 +4,6 @@ import {
   filterCharacters,
   getCharacterListStats,
   getFeaturedCharacter,
-  getMostRecentCharacter,
   getUniqueClassNames,
   isPlaceholderCharacterName,
   sortCharacters,
@@ -66,11 +65,6 @@ describe('character-list-utils', () => {
 
   it('lists unique class names', () => {
     expect(getUniqueClassNames(sample)).toEqual(['Bard', 'Warrior']);
-  });
-
-  it('picks most recent character', () => {
-    expect(getMostRecentCharacter(sample)?.id).toBe('2');
-    expect(getMostRecentCharacter([])).toBeNull();
   });
 
   it('skips placeholder names for featured pick', () => {

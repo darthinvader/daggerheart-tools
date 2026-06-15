@@ -1,8 +1,8 @@
 import { CombatChip } from '@/components/character-sheet/sections/combat-panel-ui';
 import type { TabProps } from '@/components/demo/demo-types';
+import { EquipmentSubsectionPanel } from '@/components/equipment/equipment-subsection-panel';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
 import {
-  RestStudioPanelRoot,
   RestStudioPanelShell,
   useRestStudioPanelLayout,
 } from '@/components/rest/rest-studio-panel-shell';
@@ -110,8 +110,8 @@ function EquipmentShopStudioBody({
 /** Campaign market — reference-style browse + cart for the equipment shop cell. */
 export function EquipmentShopPanel(props: EquipmentShopPanelProps) {
   return (
-    <RestStudioPanelRoot surface={props.surface}>
+    <EquipmentSubsectionPanel surface={props.surface}>
       <EquipmentShopStudioBody {...props} />
-    </RestStudioPanelRoot>
+    </EquipmentSubsectionPanel>
   );
 }

@@ -1,4 +1,4 @@
-import type { EquipmentState } from '@/components/equipment/equipment-editor';
+import type { EquipmentState } from '@/components/equipment/equipment-types';
 import type { EditingSection } from '@/components/equipment/use-equipment-editor';
 import { getTierFromLevel } from '@/lib/character-stats-engine/adapters';
 

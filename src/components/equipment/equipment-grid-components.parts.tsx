@@ -7,7 +7,7 @@ import { Axe, Power, Sword, Wheelchair } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { ClickableCard } from './clickable-card';
-import type { EquipmentState } from './equipment-editor';
+import type { EquipmentState } from './equipment-types';
 import { ArmorSummaryCard } from './summary/armor-summary-card';
 import type {
   ArmorDisplayData,

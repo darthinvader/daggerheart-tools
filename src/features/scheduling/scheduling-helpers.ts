@@ -57,21 +57,6 @@ export function getRespondedPlayerIds(poll: SchedulingPoll): Set<string> {
   return ids;
 }
 
-export function getMissingPlayers<T extends { id: string }>(
-  poll: SchedulingPoll,
-  players: T[]
-): T[] {
-  const responded = getRespondedPlayerIds(poll);
-  return players.filter(p => !responded.has(p.id));
-}
-
-export function hasQuorum(poll: SchedulingPoll): boolean {
-  return poll.slots.some(slot => {
-    const available = slot.votes.filter(v => v.value === 'available').length;
-    return available >= poll.quorum;
-  });
-}
-
 /** Get a player's current vote for a specific slot, or undefined */
 export function getPlayerVote(
   slot: PollSlot,

@@ -50,15 +50,6 @@ export function canPurchaseQuantity(
     .success;
 }
 
-/** Clamp stash / buy quantity (minimum 1 when max allows). */
-export function clampPurchaseQuantity(
-  quantity: number,
-  maxQuantity: number
-): number {
-  if (maxQuantity <= 0) return 0;
-  return Math.min(Math.max(1, quantity), maxQuantity);
-}
-
 /** Clamp cart line quantity (allows 0 to remove). */
 export function clampCartQuantity(
   quantity: number,

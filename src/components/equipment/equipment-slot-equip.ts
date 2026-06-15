@@ -12,8 +12,14 @@ import type {
 import { generateId } from '@/lib/utils';
 
 import type { CustomEquipment } from './custom-slot-editor';
-import type { EquipmentState } from './equipment-editor';
-import type { HomebrewCreatorKind } from './equipment-homebrew-creator';
+import type { EquipmentState } from './equipment-types';
+
+export type HomebrewCreatorKind =
+  | 'weapon-primary'
+  | 'weapon-secondary'
+  | 'armor'
+  | 'wheelchair'
+  | 'custom-gear';
 
 export function homebrewCustomToSlot(
   content: HomebrewCustomEquipmentContent

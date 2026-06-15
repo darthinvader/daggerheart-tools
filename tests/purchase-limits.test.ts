@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   canPurchaseQuantity,
   clampCartQuantity,
-  clampPurchaseQuantity,
   computeMaxPurchaseQuantity,
 } from '@/features/shop/purchase-limits';
 import type { Gold } from '@/lib/schemas/character-state';
@@ -136,7 +135,6 @@ describe('purchase-limits', () => {
   });
 
   it('clamp helpers respect zero max', () => {
-    expect(clampPurchaseQuantity(5, 0)).toBe(0);
     expect(clampCartQuantity(5, 0)).toBe(0);
     expect(clampCartQuantity(3, 2)).toBe(2);
   });

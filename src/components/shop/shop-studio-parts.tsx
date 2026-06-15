@@ -16,8 +16,8 @@ import {
   getGearRowHint,
   groupShopCatalog,
 } from '@/components/shared/gear-bazaar';
+import type { ShopStudioCore } from '@/components/shop/shop-studio-panel';
 import { canAfford } from '@/features/shop/gold-math';
-import type { ShopStudioCore } from '@/features/shop/use-shop-studio-core';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
 import { cn } from '@/lib/utils';

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { ActiveEffectsDisplay } from '@/components/active-effects';
 import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { DeathMoveModal } from '@/components/death-move';
-import { DowntimeMoves } from '@/components/downtime-moves';
+import { DowntimePanel } from '@/components/downtime-moves';
 import { GameActions } from '@/components/game-actions';
 import { RestModal } from '@/components/rest';
 import { SessionTracker } from '@/components/session-tracker';
@@ -193,7 +193,7 @@ export function SessionTab({
 
       <div className="animate-fade-up stagger-3">
         <SheetSectionGuard section="downtime" preferences={state.quickView}>
-          <DowntimeMoves
+          <DowntimePanel
             activities={state.downtimeActivities}
             onChange={handlers.setDowntimeActivities}
             countdowns={state.countdowns}

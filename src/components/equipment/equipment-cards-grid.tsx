@@ -4,11 +4,11 @@ import { Wheelchair } from '@/lib/icons';
 
 import { ClickableCard } from './clickable-card';
 import { CustomEquipmentSection } from './custom-equipment-section';
-import type { EquipmentState } from './equipment-editor';
 import {
   EquipmentGrid2x2,
   EquipmentGrid3Col,
 } from './equipment-grid-components';
+import type { EquipmentState } from './equipment-types';
 import {
   getArmorData,
   getWeaponData,

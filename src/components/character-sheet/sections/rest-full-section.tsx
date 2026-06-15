@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
-import { DowntimeMoves } from '@/components/downtime-moves';
+import { DowntimePanel } from '@/components/downtime-moves';
 import {
   RestLongRestPanel,
   RestShortRestPanel,
@@ -72,7 +72,7 @@ export function RestFullSection({ state, handlers }: TabProps) {
 
   const downtimePanel = showDowntime ? (
     <CombatPanel className="rest-downtime-panel">
-      <DowntimeMoves {...downtimeSharedProps} embedded />
+      <DowntimePanel {...downtimeSharedProps} />
     </CombatPanel>
   ) : null;
 
@@ -146,7 +146,7 @@ export function RestFullSection({ state, handlers }: TabProps) {
             hint="Work on a Project during long rest — one pick advances a progress clock"
             variant="lite"
           >
-            <DowntimeMoves {...downtimeSharedProps} surface="flow" />
+            <DowntimePanel {...downtimeSharedProps} surface="flow" />
           </SheetFlowZone>
         ) : null}
       </SheetFlowZones>

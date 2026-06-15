@@ -5082,34 +5082,6 @@ main > div:first-child {
   flex: 1;
   min-height: 0;
 }
-.character-sheet-content .equipment-homebrew-panel-toolbar {
-  display: flex;
-  justify-content: flex-end;
-}
-.character-sheet-content .equipment-homebrew-creator {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  min-height: 0;
-  flex: 1;
-}
-.character-sheet-content .equipment-homebrew-creator-hint {
-  margin: 0;
-  font-size: 0.7rem;
-  color: var(--muted-foreground);
-}
-.character-sheet-content .equipment-homebrew-creator-form {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-.character-sheet-content .equipment-homebrew-creator-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.25rem;
-  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
-}
 .character-sheet-content .equipment-custom-gear-equipped {
   display: flex;
   flex-direction: column;

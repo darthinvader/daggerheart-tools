@@ -1,11 +1,10 @@
 import type { TabProps } from '@/components/demo/demo-types';
+import { EquipmentSubsectionPanel } from '@/components/equipment/equipment-subsection-panel';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
 import {
-  RestStudioPanelRoot,
   RestStudioPanelShell,
   useRestStudioPanelLayout,
 } from '@/components/rest/rest-studio-panel-shell';
-
 import { InventoryBazaar } from './inventory-studio-parts';
 import { useInventoryStudioCore } from './use-inventory-studio-core';
 
@@ -52,8 +51,8 @@ function EquipmentInventoryStudioBody({
 /** Carried gear — reference-style browse + stack management for the inventory cell. */
 export function EquipmentInventoryPanel(props: EquipmentInventoryPanelProps) {
   return (
-    <RestStudioPanelRoot surface={props.surface}>
+    <EquipmentSubsectionPanel surface={props.surface}>
       <EquipmentInventoryStudioBody {...props} />
-    </RestStudioPanelRoot>
+    </EquipmentSubsectionPanel>
   );
 }

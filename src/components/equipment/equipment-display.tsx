@@ -14,7 +14,7 @@ const EquipmentEditDialog = lazy(() =>
     default: m.EquipmentEditDialog,
   }))
 );
-import type { EquipmentState } from './equipment-editor';
+import type { EquipmentState } from './equipment-types';
 import { useEquipmentEditor } from './use-equipment-editor';
 
 interface EquipmentDisplayProps {

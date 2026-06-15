@@ -6,8 +6,8 @@ import { useStudioDensity } from '@/components/rest/rest-studio-panel-shell';
 import { resolveGoldDisplayPrefs } from '@/features/shop/gold-math';
 import type { Gold } from '@/lib/schemas/character-state';
 
-import type { EquipmentState } from './equipment-editor';
 import { buildKitSlots } from './equipment-kit-utils';
+import type { EquipmentState } from './equipment-types';
 import { useEquipmentEditor } from './use-equipment-editor';
 
 export interface EquipmentKitStudioCoreInput {

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { generateId } from '@/lib/utils';
 
 import type { CustomEquipment } from './custom-slot-editor';
-import type { EquipmentState } from './equipment-editor';
+import type { EquipmentState } from './equipment-types';
 
 type EditingSection =
   | 'primary'

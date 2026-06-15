@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { EquipmentState } from '@/components/equipment/equipment-editor';
 import { buildKitSlots } from '@/components/equipment/equipment-kit-utils';
+import type { EquipmentState } from '@/components/equipment/equipment-types';
 
 const emptyEquipment: EquipmentState = {
   primaryWeaponMode: 'none',

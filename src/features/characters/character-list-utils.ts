@@ -102,10 +102,3 @@ export function getFeaturedCharacter(
   const sorted = sortCharacters(characters, 'recent', 'desc');
   return sorted.find(c => !isPlaceholderCharacterName(c.name)) ?? null;
 }
-
-export function getMostRecentCharacter(
-  characters: CharacterSummary[]
-): CharacterSummary | null {
-  if (characters.length === 0) return null;
-  return sortCharacters(characters, 'recent', 'desc')[0] ?? null;
-}

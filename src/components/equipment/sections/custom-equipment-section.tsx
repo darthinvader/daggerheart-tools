@@ -4,7 +4,6 @@ import { Gem, Plus } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { type CustomEquipment, CustomSlotEditor } from '../custom-slot-editor';
-import { EquipmentSlotStudio } from '../equipment-slot-studio';
 
 interface CustomEquipmentSectionProps {
   slots: CustomEquipment[];
@@ -81,7 +80,14 @@ export function CustomEquipmentSection({
     );
 
   if (hideTitle) {
-    return <EquipmentSlotStudio studio={studio}>{body}</EquipmentSlotStudio>;
+    if (studio) {
+      return (
+        <div className="equipment-slot-studio flex min-h-0 flex-1 flex-col gap-1.5">
+          {body}
+        </div>
+      );
+    }
+    return <div className="flex min-h-0 flex-1 flex-col space-y-4">{body}</div>;
   }
 
   return (

@@ -4,8 +4,8 @@ import { mergeShopPurchaseIntoInventory } from '@/features/inventory/merge-inven
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
 
+import type { CartEntry } from './cart-types';
 import { subtractGold } from './gold-math';
-import type { CartEntry } from './use-shop-cart';
 
 interface UsePurchaseHandlerOptions {
   gold: Gold;

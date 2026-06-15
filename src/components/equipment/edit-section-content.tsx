@@ -1,10 +1,8 @@
 import type { Gold } from '@/lib/schemas/character-state';
 
-import type { EquipmentState } from './equipment-editor';
-import { ArmorSection } from './sections/armor-section';
+import type { EquipmentState } from './equipment-types';
 import { CustomEquipmentSection } from './sections/custom-equipment-section';
-import { PrimaryWeaponSection } from './sections/primary-weapon-section';
-import { SecondaryWeaponSection } from './sections/secondary-weapon-section';
+import { StandardGearSlotSection } from './sections/standard-gear-slot-section';
 import { WheelchairSection } from './sections/wheelchair-section';
 import type { EditingSection } from './use-equipment-editor';
 
@@ -40,13 +38,16 @@ export function EditSectionContent({
   switch (editingSection) {
     case 'primary':
       return (
-        <PrimaryWeaponSection
+        <StandardGearSlotSection
+          slot="primary"
           mode={draftEquipment.primaryWeaponMode}
           onModeChange={mode => updateDraft({ primaryWeaponMode: mode })}
           weapon={draftEquipment.primaryWeapon}
           onWeaponChange={weapon => updateDraft({ primaryWeapon: weapon })}
           homebrewWeapon={draftEquipment.homebrewPrimaryWeapon}
-          onHomebrewChange={v => updateDraft({ homebrewPrimaryWeapon: v })}
+          onHomebrewWeaponChange={v =>
+            updateDraft({ homebrewPrimaryWeapon: v })
+          }
           allowedTiers={allowedTiers}
           campaignId={campaignId}
           goldDisplay={goldDisplay}
@@ -55,13 +56,16 @@ export function EditSectionContent({
       );
     case 'secondary':
       return (
-        <SecondaryWeaponSection
+        <StandardGearSlotSection
+          slot="secondary"
           mode={draftEquipment.secondaryWeaponMode}
           onModeChange={mode => updateDraft({ secondaryWeaponMode: mode })}
           weapon={draftEquipment.secondaryWeapon}
           onWeaponChange={weapon => updateDraft({ secondaryWeapon: weapon })}
           homebrewWeapon={draftEquipment.homebrewSecondaryWeapon}
-          onHomebrewChange={v => updateDraft({ homebrewSecondaryWeapon: v })}
+          onHomebrewWeaponChange={v =>
+            updateDraft({ homebrewSecondaryWeapon: v })
+          }
           allowedTiers={allowedTiers}
           campaignId={campaignId}
           goldDisplay={goldDisplay}
@@ -70,13 +74,14 @@ export function EditSectionContent({
       );
     case 'armor':
       return (
-        <ArmorSection
+        <StandardGearSlotSection
+          slot="armor"
           mode={draftEquipment.armorMode}
           onModeChange={mode => updateDraft({ armorMode: mode })}
           armor={draftEquipment.armor}
           onArmorChange={armor => updateDraft({ armor })}
           homebrewArmor={draftEquipment.homebrewArmor}
-          onHomebrewChange={v => updateDraft({ homebrewArmor: v })}
+          onHomebrewArmorChange={v => updateDraft({ homebrewArmor: v })}
           allowedTiers={allowedTiers}
           campaignId={campaignId}
           goldDisplay={goldDisplay}

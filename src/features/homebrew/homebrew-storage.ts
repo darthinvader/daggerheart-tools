@@ -713,24 +713,6 @@ export async function updateHomebrewVisibility(
   return updateHomebrewContent(id, { visibility });
 }
 
-/**
- * Make homebrew content public
- */
-export async function publishHomebrewContent(
-  id: string
-): Promise<HomebrewContent | undefined> {
-  return updateHomebrewVisibility(id, 'public');
-}
-
-/**
- * Make homebrew content private
- */
-export async function unpublishHomebrewContent(
-  id: string
-): Promise<HomebrewContent | undefined> {
-  return updateHomebrewVisibility(id, 'private');
-}
-
 // =====================================================================================
 // Batch Operations
 // =====================================================================================

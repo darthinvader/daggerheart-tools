@@ -21,7 +21,7 @@ import { Axe, Gem, Shield, Sword, Wheelchair } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { EditSectionContent } from './edit-section-content';
-import type { EquipmentState } from './equipment-editor';
+import type { EquipmentState } from './equipment-types';
 import { type EditingSection, getSectionTitle } from './use-equipment-editor';
 
 function renderSectionIcon(section: EditingSection) {

@@ -42,36 +42,3 @@ export function filterCards(cards: DomainCard[], opts: DomainFilterOptions) {
     rankings.CONTAINS
   );
 }
-
-export function countByType(cards: DomainCard[]) {
-  const map = new Map<string, number>();
-  for (const c of cards) {
-    const key = String(c.type);
-    map.set(key, (map.get(key) ?? 0) + 1);
-  }
-  return Array.from(map.entries()).map(([type, count]) => ({ type, count }));
-}
-
-export function groupByDomain(cards: DomainCard[]) {
-  const map = new Map<string, number>();
-  for (const c of cards) {
-    const key = String(c.domain);
-    map.set(key, (map.get(key) ?? 0) + 1);
-  }
-  return Array.from(map.entries()).map(([domain, count]) => ({
-    domain,
-    count,
-  }));
-}
-
-// Shared limits for loadout sizing
-export const STARTING_LOADOUT_LIMIT = 2;
-export const SOFT_LOADOUT_LIMIT = 6;
-
-export function getMaxAllowed(
-  creationComplete: boolean,
-  startingLimit = STARTING_LOADOUT_LIMIT,
-  softLimit = SOFT_LOADOUT_LIMIT
-) {
-  return creationComplete ? softLimit : startingLimit;
-}

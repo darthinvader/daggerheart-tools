@@ -5,6 +5,5 @@
     "tests/**",
     "tests/fixtures/**",
     "vitest.setup.ts"
-  ],
-  "ignoreDependencies": ["json-server"]
+  ]
 }

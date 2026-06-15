@@ -1,15 +1,13 @@
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ALL_COMBAT_WHEELCHAIRS } from '@/lib/data/equipment';
-import { Wheelchair } from '@/lib/icons';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { CombatWheelchair } from '@/lib/schemas/equipment';
 
-import type { EquipmentState } from '../equipment-editor';
 import { type EquipmentMode, EquipmentModeTabs } from '../equipment-mode-tabs';
 import { EquipmentSection } from '../equipment-section';
 import { patchEquipStandardWheelchair } from '../equipment-slot-equip';
-import { EquipmentSlotStudio } from '../equipment-slot-studio';
+import type { EquipmentState } from '../equipment-types';
 import { HomebrewEquipmentBrowser } from '../homebrew-equipment-browser';
 import { HomebrewWeaponForm } from '../homebrew-weapon-form';
 
@@ -80,7 +78,6 @@ export function WheelchairSection({
   const srdPicker = (
     <EquipmentSection
       title="Combat Wheelchairs"
-      icon={Wheelchair}
       items={ALL_COMBAT_WHEELCHAIRS}
       selectedItem={wheelchair}
       onSelect={pickStandard}
@@ -93,7 +90,11 @@ export function WheelchairSection({
   );
 
   if (studio) {
-    return <EquipmentSlotStudio studio>{srdPicker}</EquipmentSlotStudio>;
+    return (
+      <div className="equipment-slot-studio flex min-h-0 flex-1 flex-col gap-1.5">
+        {srdPicker}
+      </div>
+    );
   }
 
   const wheelchairContent =
@@ -117,11 +118,11 @@ export function WheelchairSection({
 
   if (hideTitle) {
     return (
-      <EquipmentSlotStudio studio={false}>
+      <div className="flex min-h-0 flex-1 flex-col space-y-4">
         <EquipmentModeTabs activeMode={mode} onModeChange={onModeChange} />
         <div className="flex items-center justify-end">{enableSwitch}</div>
         {!enabled ? <DisabledMessage /> : wheelchairContent}
-      </EquipmentSlotStudio>
+      </div>
     );
   }
 

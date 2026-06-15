@@ -4,10 +4,8 @@ import {
   buildVoteMap,
   computeBestSlots,
   computeSlotSummaries,
-  getMissingPlayers,
   getPlayerVote,
   getRespondedPlayerIds,
-  hasQuorum,
 } from '../src/features/scheduling/scheduling-helpers';
 import type { PollSlot, SchedulingPoll } from '../src/lib/schemas/scheduling';
 import { SchedulingPollSchema } from '../src/lib/schemas/scheduling';
@@ -240,76 +238,6 @@ describe('getRespondedPlayerIds', () => {
     expect(ids.size).toBe(2);
     expect(ids.has('p1')).toBe(true);
     expect(ids.has('p2')).toBe(true);
-  });
-});
-
-describe('getMissingPlayers', () => {
-  it('returns players who have not voted in any slot', () => {
-    const poll = makePoll({
-      slots: [
-        makeSlot({
-          votes: [
-            {
-              playerId: 'p1',
-              playerName: 'Alice',
-              value: 'available',
-              updatedAt: '2025-07-01T00:00:00Z',
-            },
-          ],
-        }),
-      ],
-    });
-    const missing = getMissingPlayers(poll, PLAYERS);
-    expect(missing).toHaveLength(2);
-    expect(missing.map(p => p.id)).toContain('p2');
-    expect(missing.map(p => p.id)).toContain('p3');
-  });
-});
-
-describe('hasQuorum', () => {
-  it('returns true when at least one slot meets quorum', () => {
-    const poll = makePoll({
-      quorum: 2,
-      slots: [
-        makeSlot({
-          votes: [
-            {
-              playerId: 'p1',
-              playerName: 'Alice',
-              value: 'available',
-              updatedAt: '2025-07-01T00:00:00Z',
-            },
-            {
-              playerId: 'p2',
-              playerName: 'Bob',
-              value: 'available',
-              updatedAt: '2025-07-01T00:00:00Z',
-            },
-          ],
-        }),
-        makeSlot({ votes: [] }),
-      ],
-    });
-    expect(hasQuorum(poll)).toBe(true);
-  });
-
-  it('returns false when no slot meets quorum', () => {
-    const poll = makePoll({
-      quorum: 3,
-      slots: [
-        makeSlot({
-          votes: [
-            {
-              playerId: 'p1',
-              playerName: 'Alice',
-              value: 'available',
-              updatedAt: '2025-07-01T00:00:00Z',
-            },
-          ],
-        }),
-      ],
-    });
-    expect(hasQuorum(poll)).toBe(false);
   });
 });
 
