@@ -1,7 +1,6 @@
 import { Shield, Sword } from 'lucide-react';
 
 import {
-  CompactListItem,
   CompareColumn,
   CompareGrid,
   getReferenceEquipmentTooltip,
@@ -10,6 +9,7 @@ import {
   type ReferencePageConfig,
 } from '@/components/references/browser';
 import type { ComparisonItem } from '@/components/references/compare-context';
+import { GearBazaarRow } from '@/components/shared/gear-bazaar';
 import type { PrimaryWeapon, SecondaryWeapon } from '@/lib/schemas/equipment';
 import { tierColors } from '@/lib/utils/tier-colors';
 
@@ -38,56 +38,53 @@ function EquipmentListItem({
   compareButton: React.ReactNode;
 }) {
   const { type, data } = item;
+  const Icon = type === 'armor' ? Shield : Sword;
+
+  const meta = (
+    <>
+      <MetaBadge
+        compact
+        hint={getTierValueHint(data.tier)}
+        className={tierColors[data.tier]}
+        variant="outline"
+      >
+        T{data.tier}
+      </MetaBadge>
+      {type === 'armor' ? (
+        <MetaBadge compact variant="outline">
+          Armor
+        </MetaBadge>
+      ) : type === 'wheelchair' ? (
+        <MetaBadge compact variant="outline">
+          Wheelchair
+        </MetaBadge>
+      ) : (
+        <MetaBadge
+          compact
+          hint={getReferenceEquipmentTooltip(
+            (data as PrimaryWeapon | SecondaryWeapon).trait
+          )}
+          variant="outline"
+          className={
+            traitColors[(data as PrimaryWeapon | SecondaryWeapon).trait]
+          }
+        >
+          {(data as PrimaryWeapon | SecondaryWeapon).trait}
+        </MetaBadge>
+      )}
+    </>
+  );
 
   return (
-    <CompactListItem
+    <GearBazaarRow
       id={getEquipmentId(item)}
-      isSelected={isSelected}
+      name={data.name}
+      stripeClass={typeColorStripe[type]}
+      icon={<Icon className="size-3.5" aria-hidden />}
+      meta={meta}
+      snippet={getItemSubtitle(item)}
+      selected={isSelected}
       onClick={onClick}
-      colorStripe={typeColorStripe[type]}
-      icon={
-        type === 'armor' ? (
-          <Shield className="size-4" />
-        ) : (
-          <Sword className="size-4" />
-        )
-      }
-      title={data.name}
-      subtitle={getItemSubtitle(item)}
-      badges={
-        <>
-          <MetaBadge
-            compact
-            hint={getTierValueHint(data.tier)}
-            className={tierColors[data.tier]}
-            variant="outline"
-          >
-            Tier {data.tier}
-          </MetaBadge>
-          {type === 'armor' ? (
-            <MetaBadge compact variant="outline">
-              Armor
-            </MetaBadge>
-          ) : type === 'wheelchair' ? (
-            <MetaBadge compact variant="outline">
-              Wheelchair
-            </MetaBadge>
-          ) : (
-            <MetaBadge
-              compact
-              hint={getReferenceEquipmentTooltip(
-                (data as PrimaryWeapon | SecondaryWeapon).trait
-              )}
-              variant="outline"
-              className={
-                traitColors[(data as PrimaryWeapon | SecondaryWeapon).trait]
-              }
-            >
-              {(data as PrimaryWeapon | SecondaryWeapon).trait}
-            </MetaBadge>
-          )}
-        </>
-      }
       rightContent={compareButton}
     />
   );

@@ -1,0 +1,20 @@
+---
+description: Ponytail lazy-dev mode (always on). Full skill at .cursor/skills/ponytail/. Companions: ponytail-review, ponytail-audit, ponytail-debt, ponytail-help.
+globs:
+alwaysApply: true
+---
+
+# Ponytail (always on)
+
+Follow `.cursor/skills/ponytail/SKILL.md` at **full** intensity unless the user says "stop ponytail" / "normal mode" or sets `/ponytail lite|ultra`.
+
+Companion skills (invoke on demand):
+
+| Skill | When |
+|-------|------|
+| `ponytail-review` | Review a diff for over-engineering |
+| `ponytail-audit` | Whole-repo bloat / deletion audit |
+| `ponytail-debt` | Ledger of `ponytail:` shortcut comments |
+| `ponytail-help` | Command / mode reference card |
+
+Source: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT).

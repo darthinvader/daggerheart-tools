@@ -274,7 +274,7 @@ export function SectionGridCustomizer({
       </div>
 
       <div className="space-y-2">
-        <SmartTooltip content="100-column square grid — row height scales with width so cells stay square.">
+        <SmartTooltip content="100-column × 100-row grid — column tiles scale with width, row tiles scale with height. Resizing the sidebar only changes horizontal tile size.">
           <p className="text-sm font-medium">Grid spacing & size</p>
         </SmartTooltip>
         <p className="text-muted-foreground text-xs">

@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
+import { EquipmentKitPanel } from '@/components/equipment/equipment-kit-studio';
+import { EquipmentGoldPanel } from '@/components/gold/gold-studio';
+import { EquipmentInventoryPanel } from '@/components/inventory/inventory-studio';
+import { EquipmentShopPanel } from '@/components/shop/shop-studio';
 import { EQUIPMENT_ZONES } from '@/lib/character-sheet/section-zones';
 
 import {
@@ -10,32 +14,37 @@ import {
   SheetFlowZones,
 } from '../section-layout';
 import { CombatPanel } from './combat-panel-ui';
-import { EquipmentItemsSection } from './equipment-items-section';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';
 
 const EQUIPMENT_RAIL = [
   { id: EQUIPMENT_ZONES.gold, label: 'Gold' },
+  { id: EQUIPMENT_ZONES.shop, label: 'Shop' },
   { id: EQUIPMENT_ZONES.kit, label: 'Kit' },
   { id: EQUIPMENT_ZONES.inventory, label: 'Inventory' },
 ] as const;
 
-/** Build: equipment, inventory, gold, and shop — inline editors. */
+/** Build: gold, shop, worn equipment, and inventory — inline editors. */
 export function EquipmentSection(props: TabProps) {
   const panels = useMemo(
     () => ({
       gold: (
-        <CombatPanel>
-          <EquipmentItemsSection {...props} zone="gold" />
+        <CombatPanel className="equipment-gold-panel">
+          <EquipmentGoldPanel {...props} surface="grid" />
+        </CombatPanel>
+      ),
+      shop: (
+        <CombatPanel className="equipment-shop-panel">
+          <EquipmentShopPanel {...props} surface="grid" />
         </CombatPanel>
       ),
       kit: (
-        <CombatPanel>
-          <EquipmentItemsSection {...props} zone="kit" />
+        <CombatPanel className="equipment-kit-panel">
+          <EquipmentKitPanel {...props} surface="grid" />
         </CombatPanel>
       ),
       inventory: (
-        <CombatPanel>
-          <EquipmentItemsSection {...props} zone="inventory" />
+        <CombatPanel className="equipment-inventory-panel">
+          <EquipmentInventoryPanel {...props} surface="grid" />
         </CombatPanel>
       ),
     }),
@@ -43,17 +52,25 @@ export function EquipmentSection(props: TabProps) {
   );
 
   const mobile = (
-    <SheetFlowSurface>
+    <SheetFlowSurface className="sheet-flow-surface-play">
       <SheetFlowRail items={[...EQUIPMENT_RAIL]} />
       <SheetFlowZones>
         <SheetFlowZone
           id={EQUIPMENT_ZONES.gold}
-          title="Gold & shop"
-          hint="Currency and campaign shop"
+          title="Gold"
+          hint="Wealth denominations, coin tracking, and totals"
           variant="lite"
           defaultOpen
         >
-          <EquipmentItemsSection {...props} zone="gold" />
+          <EquipmentGoldPanel {...props} surface="flow" />
+        </SheetFlowZone>
+        <SheetFlowZone
+          id={EQUIPMENT_ZONES.shop}
+          title="Shop"
+          hint="Campaign-priced gear — buy or cart checkout"
+          variant="lite"
+        >
+          <EquipmentShopPanel {...props} surface="flow" />
         </SheetFlowZone>
         <SheetFlowZone
           id={EQUIPMENT_ZONES.kit}
@@ -61,15 +78,15 @@ export function EquipmentSection(props: TabProps) {
           hint="Weapons, armor, and slots"
           variant="lite"
         >
-          <EquipmentItemsSection {...props} zone="kit" />
+          <EquipmentKitPanel {...props} surface="flow" />
         </SheetFlowZone>
         <SheetFlowZone
           id={EQUIPMENT_ZONES.inventory}
           title="Inventory"
-          hint="Carried items and weight"
+          hint="Carried gear — browse, add, and manage stacks"
           variant="lite"
         >
-          <EquipmentItemsSection {...props} zone="inventory" />
+          <EquipmentInventoryPanel {...props} surface="flow" />
         </SheetFlowZone>
       </SheetFlowZones>
     </SheetFlowSurface>

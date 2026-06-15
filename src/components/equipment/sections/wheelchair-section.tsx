@@ -2,13 +2,16 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ALL_COMBAT_WHEELCHAIRS } from '@/lib/data/equipment';
 import { Wheelchair } from '@/lib/icons';
+import type { Gold } from '@/lib/schemas/character-state';
 import type { CombatWheelchair } from '@/lib/schemas/equipment';
 
+import type { EquipmentState } from '../equipment-editor';
 import { type EquipmentMode, EquipmentModeTabs } from '../equipment-mode-tabs';
 import { EquipmentSection } from '../equipment-section';
+import { patchEquipStandardWheelchair } from '../equipment-slot-equip';
+import { EquipmentSlotStudio } from '../equipment-slot-studio';
 import { HomebrewEquipmentBrowser } from '../homebrew-equipment-browser';
 import { HomebrewWeaponForm } from '../homebrew-weapon-form';
-import { WheelchairCardCompact } from '../wheelchair-card-compact';
 
 function DisabledMessage() {
   return (
@@ -30,6 +33,9 @@ interface WheelchairSectionProps {
   hideTitle?: boolean;
   allowedTiers?: string[];
   campaignId?: string;
+  studio?: boolean;
+  commitPatch?: (updates: Partial<EquipmentState>, close?: boolean) => void;
+  goldDisplay?: Pick<Gold, 'displayDenomination' | 'showCoins'>;
 }
 
 export function WheelchairSection({
@@ -44,6 +50,9 @@ export function WheelchairSection({
   hideTitle = false,
   allowedTiers,
   campaignId,
+  studio,
+  commitPatch,
+  goldDisplay,
 }: WheelchairSectionProps) {
   const handleHomebrewChange = (v: Partial<CombatWheelchair>) => {
     onHomebrewChange({
@@ -53,22 +62,13 @@ export function WheelchairSection({
     });
   };
 
-  const handleHomebrewSelect = (item: CombatWheelchair, _contentId: string) => {
+  const pickStandard = (item: CombatWheelchair | null) => {
+    if (studio && commitPatch) {
+      commitPatch(patchEquipStandardWheelchair(item), item !== null);
+      return;
+    }
     onWheelchairChange(item);
   };
-
-  const renderWheelchairCard = (
-    chair: CombatWheelchair,
-    isSelected: boolean,
-    onSelect: () => void
-  ) => (
-    <WheelchairCardCompact
-      key={chair.name}
-      wheelchair={chair}
-      isSelected={isSelected}
-      onClick={onSelect}
-    />
-  );
 
   const enableSwitch = (
     <div className="flex items-center gap-2">
@@ -76,6 +76,25 @@ export function WheelchairSection({
       <Switch checked={enabled} onCheckedChange={onEnabledChange} />
     </div>
   );
+
+  const srdPicker = (
+    <EquipmentSection
+      title="Combat Wheelchairs"
+      icon={Wheelchair}
+      items={ALL_COMBAT_WHEELCHAIRS}
+      selectedItem={wheelchair}
+      onSelect={pickStandard}
+      allowedTiers={allowedTiers}
+      studio={studio}
+      pickerKind="wheelchair"
+      stripeClass="bg-purple-500"
+      goldDisplay={goldDisplay}
+    />
+  );
+
+  if (studio) {
+    return <EquipmentSlotStudio studio>{srdPicker}</EquipmentSlotStudio>;
+  }
 
   const wheelchairContent =
     mode === 'custom' ? (
@@ -89,28 +108,20 @@ export function WheelchairSection({
         equipmentType="wheelchair"
         campaignId={campaignId}
         selectedItem={wheelchair}
-        onSelect={handleHomebrewSelect}
+        onSelect={(item, _contentId) => onWheelchairChange(item)}
         emptyMessage="No homebrew combat wheelchairs found."
       />
     ) : (
-      <EquipmentSection
-        title="Combat Wheelchairs"
-        icon={Wheelchair}
-        items={ALL_COMBAT_WHEELCHAIRS}
-        selectedItem={wheelchair}
-        onSelect={onWheelchairChange}
-        allowedTiers={allowedTiers}
-        renderCard={renderWheelchairCard}
-      />
+      srdPicker
     );
 
   if (hideTitle) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col space-y-4">
+      <EquipmentSlotStudio studio={false}>
         <EquipmentModeTabs activeMode={mode} onModeChange={onModeChange} />
         <div className="flex items-center justify-end">{enableSwitch}</div>
         {!enabled ? <DisabledMessage /> : wheelchairContent}
-      </div>
+      </EquipmentSlotStudio>
     );
   }
 

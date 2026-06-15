@@ -1,8 +1,10 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Gem, Plus } from '@/lib/icons';
+import { cn } from '@/lib/utils';
 
 import { type CustomEquipment, CustomSlotEditor } from '../custom-slot-editor';
+import { EquipmentSlotStudio } from '../equipment-slot-studio';
 
 interface CustomEquipmentSectionProps {
   slots: CustomEquipment[];
@@ -10,6 +12,7 @@ interface CustomEquipmentSectionProps {
   onUpdate: (id: string, equipment: CustomEquipment) => void;
   onDelete: (id: string) => void;
   hideTitle?: boolean;
+  studio?: boolean;
 }
 
 export function CustomEquipmentSection({
@@ -18,28 +21,42 @@ export function CustomEquipmentSection({
   onUpdate,
   onDelete,
   hideTitle = false,
+  studio = false,
 }: CustomEquipmentSectionProps) {
   const addButton = (
-    <Button variant="outline" size="sm" onClick={onAdd}>
-      <Plus className="mr-1 h-4 w-4" />
-      Add Slot
+    <Button
+      variant={studio ? 'outline' : 'outline'}
+      size="sm"
+      className={cn(studio && 'h-7 text-xs')}
+      onClick={onAdd}
+    >
+      <Plus className="mr-1 size-3.5" />
+      {studio && slots.length === 0 ? 'Add item' : 'Add slot'}
     </Button>
   );
 
   const slotsList = (
-    <div className="space-y-4">
+    <div className={cn(studio ? 'equipment-custom-slots-studio' : 'space-y-4')}>
       {slots.map(slot => (
         <CustomSlotEditor
           key={slot.id}
           equipment={slot}
           onUpdate={eq => onUpdate(slot.id, eq)}
           onDelete={() => onDelete(slot.id)}
+          studio={studio}
         />
       ))}
     </div>
   );
 
-  const emptyState = (
+  const emptyState = studio ? (
+    <div className="equipment-custom-empty-studio">
+      <p className="equipment-custom-empty-copy">
+        Rings, necklaces, cloaks, and other worn charms.
+      </p>
+      {addButton}
+    </div>
+  ) : (
     <div className="py-8 text-center">
       <p className="text-muted-foreground mb-2">No custom equipment yet</p>
       <Button variant="outline" onClick={onAdd}>
@@ -49,19 +66,22 @@ export function CustomEquipmentSection({
     </div>
   );
 
-  if (hideTitle) {
-    return (
-      <div className="flex min-h-0 flex-1 flex-col space-y-4">
-        {slots.length === 0 ? (
-          emptyState
-        ) : (
-          <>
-            {slotsList}
-            <div className="flex justify-center">{addButton}</div>
-          </>
-        )}
-      </div>
+  const body =
+    slots.length === 0 ? (
+      emptyState
+    ) : (
+      <>
+        {slotsList}
+        <div
+          className={cn('flex', studio ? 'justify-start' : 'justify-center')}
+        >
+          {addButton}
+        </div>
+      </>
     );
+
+  if (hideTitle) {
+    return <EquipmentSlotStudio studio={studio}>{body}</EquipmentSlotStudio>;
   }
 
   return (
@@ -80,7 +100,7 @@ export function CustomEquipmentSection({
       <p className="text-muted-foreground text-xs">
         Rings, necklaces, cloaks, and other custom gear
       </p>
-      {slots.length === 0 ? emptyState : slotsList}
+      {body}
     </div>
   );
 }

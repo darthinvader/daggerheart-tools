@@ -142,11 +142,11 @@ export const EDIT_DESTINATIONS: EditDestination[] = [
   },
   {
     id: COUNTDOWNS_ZONES.tracker,
-    section: 'countdowns',
-    label: 'Countdowns',
-    hint: 'Scene and session trackers',
-    group: 'session',
-    ensureSheetSection: 'countdowns',
+    section: 'rest',
+    label: 'Project countdowns',
+    hint: 'Downtime project clocks',
+    group: 'play',
+    ensureSheetSection: 'downtime',
   },
   {
     id: NOTES_ZONES.log,

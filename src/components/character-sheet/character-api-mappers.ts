@@ -277,8 +277,8 @@ export function mapInventoryToApi(
       })),
       maxItems: v.maxSlots ?? 50,
       currentWeight: baseInventory?.currentWeight ?? 0,
-      unlimitedSlots: v.unlimitedSlots ?? false,
-      unlimitedQuantity: v.unlimitedQuantity ?? false,
+      unlimitedSlots: v.unlimitedSlots ?? true,
+      unlimitedQuantity: v.unlimitedQuantity ?? true,
       metadata: baseInventory?.metadata ?? {},
     },
   };

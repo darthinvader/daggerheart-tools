@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 
+import { mergeItemsIntoInventory } from '@/features/inventory/merge-inventory-items';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
 import { generateId } from '@/lib/utils';
 
@@ -18,10 +19,7 @@ function useQuantityHandler(
         ...inventory,
         items: inventory.items.map(item => {
           if (item.id !== id) return item;
-          const maxQty = inventory.unlimitedQuantity
-            ? Infinity
-            : item.item.maxQuantity;
-          const newQty = Math.max(1, Math.min(maxQty, item.quantity + delta));
+          const newQty = Math.max(1, item.quantity + delta);
           return { ...item, quantity: newQty };
         }),
       };
@@ -76,39 +74,13 @@ function useItemHandlers(
 
   const handleAddItems = useCallback(
     (items: AnyItem[]) => {
-      const updatedItems = [...inventory.items];
-      let currentTotalQuantity = updatedItems.reduce(
-        (sum, i) => sum + i.quantity,
-        0
+      const result = mergeItemsIntoInventory(
+        inventory,
+        items.map(item => ({ item, quantity: 1 }))
       );
-
-      for (const item of items) {
-        const existingIndex = updatedItems.findIndex(
-          i => i.item.name === item.name && !i.isCustom
-        );
-        if (existingIndex >= 0) {
-          const existing = updatedItems[existingIndex];
-          const maxQty = inventory.unlimitedQuantity
-            ? Infinity
-            : existing.item.maxQuantity;
-          const newQty = Math.min(maxQty, existing.quantity + 1);
-          if (newQty > existing.quantity) {
-            updatedItems[existingIndex] = { ...existing, quantity: newQty };
-            currentTotalQuantity++;
-          }
-        } else {
-          updatedItems.push({
-            id: generateId(),
-            item,
-            quantity: 1,
-            isEquipped: false,
-            location: 'backpack',
-          });
-          currentTotalQuantity++;
-        }
+      if (result.success) {
+        onChange?.(result.inventory);
       }
-
-      onChange?.({ ...inventory, items: updatedItems });
     },
     [inventory, onChange]
   );
@@ -210,10 +182,17 @@ export function useInventoryHandlers({
     [itemHandlers]
   );
 
+  const openCreateCustomForm = useCallback(() => {
+    itemHandlers.setEditingItemId(null);
+    itemHandlers.setPickerHomebrewItem(null);
+    setCustomFormOpen(true);
+  }, [itemHandlers]);
+
   return {
     pickerOpen,
     setPickerOpen,
     customFormOpen,
+    openCreateCustomForm,
     editingItem: itemHandlers.editingItem,
     handleQuantityChange,
     handleUnlimitedQuantityChange: slotHandlers.handleUnlimitedQuantityChange,

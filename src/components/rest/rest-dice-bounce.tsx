@@ -22,6 +22,8 @@ export interface RestDiceBounceRequest {
   id: string;
   label?: string;
   dice: RestDiceBounceDie[];
+  /** Override default d4 notation (e.g. `2d12@5,8`). */
+  notation?: string;
   presentation: RestDiceRollPresentation;
   onApply: () => void;
   onDismiss: () => void;
@@ -57,14 +59,16 @@ export function RestDiceBounceLayer({
   const [presentation, setPresentation] =
     useState<RestDiceRollPresentation | null>(null);
   const [showResultUi, setShowResultUi] = useState(false);
-  const [trackedRequestId, setTrackedRequestId] = useState<string | null>(null);
+  const lastRequestIdRef = useRef<string | null>(null);
 
-  if (request?.id !== trackedRequestId) {
-    setTrackedRequestId(request?.id ?? null);
-    if (settledRollId !== null) setSettledRollId(null);
-    if (presentation !== null) setPresentation(null);
-    if (showResultUi) setShowResultUi(false);
-  }
+  useEffect(() => {
+    const nextId = request?.id ?? null;
+    if (nextId === lastRequestIdRef.current) return;
+    lastRequestIdRef.current = nextId;
+    setSettledRollId(null);
+    setPresentation(null);
+    setShowResultUi(false);
+  }, [request?.id]);
 
   useEffect(() => {
     requestRef.current = request;
@@ -111,7 +115,7 @@ export function RestDiceBounceLayer({
     activeIdRef.current = active.id;
     appliedRef.current = false;
 
-    const notation = buildRestDiceNotation(active.dice);
+    const notation = active.notation ?? buildRestDiceNotation(active.dice);
     let cancelled = false;
 
     void (async () => {

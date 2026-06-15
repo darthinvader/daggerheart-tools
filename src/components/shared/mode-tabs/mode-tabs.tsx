@@ -14,6 +14,7 @@ export interface ModeTabsProps<T extends string> {
   activeMode: T;
   onModeChange: (mode: T) => void;
   className?: string;
+  compact?: boolean;
 }
 
 export function ModeTabs<T extends string>({
@@ -21,6 +22,7 @@ export function ModeTabs<T extends string>({
   activeMode,
   onModeChange,
   className,
+  compact,
 }: ModeTabsProps<T>) {
   return (
     <div
@@ -40,6 +42,7 @@ export function ModeTabs<T extends string>({
           onClick={() => onModeChange(value)}
           className={cn(
             'flex flex-1 items-center justify-center gap-2 rounded-md px-2 py-2 text-sm font-medium transition-all sm:px-4',
+            compact && 'px-2 py-1.5 text-xs sm:px-2',
             'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
             activeMode === value
               ? 'bg-background text-foreground shadow-sm'
@@ -47,8 +50,16 @@ export function ModeTabs<T extends string>({
           )}
         >
           {icon}
-          <span className="hidden sm:inline">{label}</span>
-          {shortLabel && <span className="sm:hidden">{shortLabel}</span>}
+          {compact && shortLabel ? (
+            <span>{shortLabel}</span>
+          ) : (
+            <>
+              <span className="hidden sm:inline">{label}</span>
+              {shortLabel ? (
+                <span className="sm:hidden">{shortLabel}</span>
+              ) : null}
+            </>
+          )}
         </button>
       ))}
     </div>

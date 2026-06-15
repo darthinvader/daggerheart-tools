@@ -109,7 +109,11 @@ export const DowntimeActivitySchema = z.object({
   moveId: z.string(),
   moveName: z.string(),
   notes: z.string().default(''),
-  hoursSpent: z.number().default(0),
+  countdownId: z.string().optional(),
+  countdownAdvance: z.number().int().min(1).default(1),
+  advanceMode: z.enum(['auto', 'roll']).optional(),
+  /** @deprecated Legacy hour tracking */
+  hoursSpent: z.number().optional(),
   completed: z.boolean().default(false),
   outcome: z.string().optional(),
   sessionDate: z.string(),

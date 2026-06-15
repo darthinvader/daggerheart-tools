@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { CartEntry } from '@/features/shop/cart-types';
 import { usePurchaseHandler } from '@/features/shop/use-purchase-handler';
-import type { CartEntry } from '@/features/shop/use-shop-cart';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
 
@@ -154,7 +154,7 @@ describe('usePurchaseHandler', () => {
     ).toBe(1);
   });
 
-  it('fails when inventory is full', () => {
+  it('allows shop purchase even when inventory slots are full', () => {
     const setGold = vi.fn();
     const setInventory = vi.fn();
     const pushUndo = vi.fn();
@@ -175,6 +175,7 @@ describe('usePurchaseHandler', () => {
         location: 'backpack' as const,
       })),
       maxSlots: 20,
+      unlimitedSlots: false,
     };
 
     const { result } = renderHook(() =>
@@ -192,10 +193,9 @@ describe('usePurchaseHandler', () => {
       purchaseResult = result.current.purchase([makeEntry('Dagger', 1)]);
     });
 
-    expect(purchaseResult!.success).toBe(false);
-    expect(purchaseResult!.error).toBe('Inventory is full');
-    expect(setGold).not.toHaveBeenCalled();
-    expect(setInventory).not.toHaveBeenCalled();
+    expect(purchaseResult!.success).toBe(true);
+    expect(setGold).toHaveBeenCalled();
+    expect(setInventory).toHaveBeenCalled();
   });
 
   it('stacks duplicate items instead of creating separate entries', () => {

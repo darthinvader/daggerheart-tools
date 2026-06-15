@@ -1,4 +1,4 @@
-import { Check, Clock, Trash2 } from 'lucide-react';
+import { Check, Trash2, TrendingUp } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,8 +35,10 @@ export function DowntimeActivityCard({
         )}
 
         <div className="text-muted-foreground flex items-center gap-2 text-sm">
-          <Clock className="h-4 w-4" />
-          {activity.hoursSpent} hours
+          <TrendingUp className="h-4 w-4" />
+          {activity.advanceMode === 'roll' && !activity.completed
+            ? 'Awaiting action roll'
+            : `+${activity.countdownAdvance ?? activity.hoursSpent ?? 1} on project`}
         </div>
 
         {activity.outcome && (

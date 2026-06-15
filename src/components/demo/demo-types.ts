@@ -114,10 +114,12 @@ export interface TabProps {
   isHydrated?: boolean;
   /** Optional: for compound undo in shop purchases */
   pushUndo?: (label: string) => void;
-  /** Shop pricing config from active campaign */
+  /** Shop pricing config from active campaign or standalone local shop */
   shopSettings?: ShopSettings;
   /** Active campaign name for shop header */
   campaignName?: string;
+  /** Campaign has shop enabled (vs standalone local shop) */
+  campaignShopActive?: boolean;
   /** Active campaign ID for homebrew equipment/items */
   campaignId?: string;
   /** Navigate to another sheet section (optionally with flow zone) */

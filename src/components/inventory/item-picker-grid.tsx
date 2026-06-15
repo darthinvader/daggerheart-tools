@@ -84,11 +84,8 @@ export function ItemPickerGrid({
 
               const inventoryEntry = inventoryByName.get(item.name);
               const currentQty = inventoryEntry?.quantity ?? 0;
-              const isAtMax =
-                !unlimitedQuantity && currentQty >= item.maxQuantity;
-              const availableToAdd = unlimitedQuantity
-                ? Infinity
-                : item.maxQuantity - currentQty;
+              const isAtMax = false;
+              const availableToAdd = Infinity;
 
               return (
                 <PickerItemCard

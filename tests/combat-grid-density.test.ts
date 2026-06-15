@@ -14,7 +14,9 @@ import {
 import {
   COMBAT_GRID_COLS,
   COMBAT_GRID_STORAGE_COLS,
+  COMBAT_GRID_STORAGE_ROWS,
   COMBAT_PANEL_NEUTRAL_STRIPE,
+  computeCombatColWidth,
   computeCombatGridContentRows,
   computeCombatGridPixelHeight,
   computeCombatRowHeight,
@@ -55,10 +57,19 @@ describe('combat grid density', () => {
     expect(display).toEqual(stored);
   });
 
-  it('computes square row height from container width', () => {
+  it('computes column width from container width', () => {
+    expect(computeCombatColWidth(1000, 6)).toBe(9);
+    expect(computeCombatColWidth(0, 0)).toBe(12);
+    expect(computeCombatColWidth(100, 0)).toBe(8);
+  });
+
+  it('computes row height from container height independently of width', () => {
+    expect(COMBAT_GRID_STORAGE_ROWS).toBe(100);
     expect(computeCombatRowHeight(1000, 6)).toBe(9);
     expect(computeCombatRowHeight(0, 0)).toBe(12);
     expect(computeCombatRowHeight(100, 0)).toBe(8);
+    expect(computeCombatColWidth(1200, 6)).toBe(11);
+    expect(computeCombatRowHeight(1000, 6)).toBe(9);
   });
 
   it('computes content rows from layout extent', () => {

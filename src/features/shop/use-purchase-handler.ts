@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { mergeItemsIntoInventory } from '@/features/inventory/merge-inventory-items';
+import { mergeShopPurchaseIntoInventory } from '@/features/inventory/merge-inventory-items';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
 
@@ -44,7 +44,7 @@ export function usePurchaseHandler({
         0
       );
 
-      const mergeResult = mergeItemsIntoInventory(
+      const mergeResult = mergeShopPurchaseIntoInventory(
         inventory,
         entries.map(entry => ({
           item: entry.item,

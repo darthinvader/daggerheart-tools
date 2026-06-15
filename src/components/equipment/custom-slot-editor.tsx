@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { DynamicIcon, EquipmentSlotIcons, Sparkles } from '@/lib/icons';
+import { cn } from '@/lib/utils';
 import { getSlotIcon } from './constants';
 import { SlotTypeSelector } from './slot-type-selector';
 
@@ -24,6 +25,7 @@ interface CustomSlotEditorProps {
   equipment: CustomEquipment;
   onUpdate: (equipment: CustomEquipment) => void;
   onDelete: () => void;
+  studio?: boolean;
 }
 
 /**
@@ -34,6 +36,7 @@ export function CustomSlotEditor({
   equipment,
   onUpdate,
   onDelete,
+  studio = false,
 }: CustomSlotEditorProps) {
   const update = <K extends keyof CustomEquipment>(
     key: K,
@@ -43,8 +46,15 @@ export function CustomSlotEditor({
   };
 
   return (
-    <div className="border-primary/20 from-primary/5 relative rounded-lg border-2 border-dashed bg-gradient-to-br to-transparent p-4">
-      <DragHandle />
+    <div
+      className={cn(
+        'relative rounded-lg border border-dashed',
+        studio
+          ? 'equipment-custom-slot-studio border-primary/25 bg-primary/5 p-3'
+          : 'border-primary/20 from-primary/5 border-2 bg-gradient-to-br to-transparent p-4'
+      )}
+    >
+      {!studio ? <DragHandle /> : null}
 
       <Header
         equipment={equipment}
@@ -52,9 +62,10 @@ export function CustomSlotEditor({
           onUpdate({ ...equipment, slotName, slotIconKey })
         }
         onDelete={onDelete}
+        studio={studio}
       />
 
-      <div className="space-y-3">
+      <div className={cn(studio ? 'space-y-2' : 'space-y-3')}>
         <TextField
           label="Item Name"
           id={`name-${equipment.id}`}
@@ -70,7 +81,7 @@ export function CustomSlotEditor({
             value={equipment.description}
             onChange={e => update('description', e.target.value)}
             placeholder="Describe its appearance, origin, or lore..."
-            className="min-h-15 resize-none"
+            className={cn('resize-none', studio ? 'min-h-12' : 'min-h-15')}
           />
         </div>
 
@@ -80,7 +91,7 @@ export function CustomSlotEditor({
         />
       </div>
 
-      <Preview equipment={equipment} />
+      {!studio ? <Preview equipment={equipment} /> : null}
     </div>
   );
 }
@@ -97,11 +108,17 @@ interface HeaderProps {
   equipment: CustomEquipment;
   onSlotChange: (slotName: string, slotIconKey: string) => void;
   onDelete: () => void;
+  studio?: boolean;
 }
 
-function Header({ equipment, onSlotChange, onDelete }: HeaderProps) {
+function Header({ equipment, onSlotChange, onDelete, studio }: HeaderProps) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
+    <div
+      className={cn(
+        'flex items-start justify-between gap-3',
+        studio ? 'mb-2' : 'mb-4'
+      )}
+    >
       <SlotTypeSelector
         slotName={equipment.slotName}
         slotIconKey={equipment.slotIconKey}

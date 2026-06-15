@@ -16,9 +16,20 @@ export type MergeInventoryResult =
   | InventoryMergeSuccess
   | InventoryMergeFailure;
 
+function findStackIndex(
+  items: InventoryState['items'],
+  itemName: string
+): number {
+  const nonCustomIndex = items.findIndex(
+    entry => entry.item.name === itemName && entry.isCustom !== true
+  );
+  if (nonCustomIndex >= 0) return nonCustomIndex;
+  return items.findIndex(entry => entry.item.name === itemName);
+}
+
 /**
- * Add items to inventory respecting stack limits and slot caps.
- * Mirrors the item picker "Add Items" behavior.
+ * Add items to inventory. Stacks freely (ignores per-item maxQuantity for now)
+ * and respects slot caps unless unlimitedSlots is enabled.
  */
 export function mergeItemsIntoInventory(
   inventory: InventoryState,
@@ -29,10 +40,6 @@ export function mergeItemsIntoInventory(
   }
 
   const updatedItems = [...inventory.items];
-  let currentTotalQuantity = updatedItems.reduce(
-    (sum, item) => sum + item.quantity,
-    0
-  );
   let itemsAdded = 0;
   const requestedTotal = entries.reduce(
     (sum, entry) => sum + entry.quantity,
@@ -40,51 +47,45 @@ export function mergeItemsIntoInventory(
   );
 
   for (const { item, quantity } of entries) {
-    for (let unit = 0; unit < quantity; unit++) {
-      const existingIndex = updatedItems.findIndex(
-        entry => entry.item.name === item.name && !entry.isCustom
-      );
+    if (quantity <= 0) continue;
 
-      if (existingIndex >= 0) {
-        const existing = updatedItems[existingIndex];
-        const maxQty = inventory.unlimitedQuantity
-          ? Infinity
-          : existing.item.maxQuantity;
-        if (existing.quantity >= maxQty) {
-          continue;
-        }
-        updatedItems[existingIndex] = {
-          ...existing,
-          quantity: existing.quantity + 1,
-        };
-        currentTotalQuantity++;
-        itemsAdded++;
-        continue;
-      }
+    const existingIndex = findStackIndex(updatedItems, item.name);
 
-      if (
-        !inventory.unlimitedSlots &&
-        currentTotalQuantity >= inventory.maxSlots
-      ) {
-        if (itemsAdded === 0) {
-          return { success: false, error: 'Inventory is full' };
-        }
-        return {
-          success: false,
-          error: 'Not enough inventory space for full purchase',
-        };
-      }
-
-      updatedItems.push({
-        id: generateId(),
-        item,
-        quantity: 1,
-        isEquipped: false,
-        location: 'backpack',
-      });
-      currentTotalQuantity++;
-      itemsAdded++;
+    if (existingIndex >= 0) {
+      const existing = updatedItems[existingIndex];
+      updatedItems[existingIndex] = {
+        ...existing,
+        quantity: existing.quantity + quantity,
+      };
+      itemsAdded += quantity;
+      continue;
     }
+
+    const currentTotal = updatedItems.reduce(
+      (sum, row) => sum + row.quantity,
+      0
+    );
+    if (
+      !inventory.unlimitedSlots &&
+      currentTotal + quantity > inventory.maxSlots
+    ) {
+      if (itemsAdded === 0) {
+        return { success: false, error: 'Inventory is full' };
+      }
+      return {
+        success: false,
+        error: 'Not enough inventory space for full purchase',
+      };
+    }
+
+    updatedItems.push({
+      id: generateId(),
+      item,
+      quantity,
+      isEquipped: false,
+      location: 'backpack',
+    });
+    itemsAdded += quantity;
   }
 
   if (itemsAdded === 0) {
@@ -103,4 +104,22 @@ export function mergeItemsIntoInventory(
     inventory: { ...inventory, items: updatedItems },
     itemsAdded,
   };
+}
+
+/**
+ * Shop checkout merge — stacks freely (ignores per-item maxQuantity) and adds
+ * quantity in one step instead of unit-by-unit slot simulation.
+ */
+export function mergeShopPurchaseIntoInventory(
+  inventory: InventoryState,
+  entries: Array<{ item: AnyItem; quantity: number }>
+): MergeInventoryResult {
+  return mergeItemsIntoInventory(
+    {
+      ...inventory,
+      unlimitedSlots: true,
+      unlimitedQuantity: true,
+    },
+    entries
+  );
 }

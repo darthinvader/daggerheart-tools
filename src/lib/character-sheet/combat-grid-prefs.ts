@@ -9,20 +9,36 @@ export type CombatGridDensity = z.infer<typeof CombatGridDensitySchema>;
 /** Layout is always persisted in 100-column coordinates. */
 export const COMBAT_GRID_STORAGE_COLS = 100;
 
+/** Row tile count — mirrors column count so each axis scales independently. */
+export const COMBAT_GRID_STORAGE_ROWS = 100;
+
 /** Single display grid — same as storage column count. */
 export const COMBAT_GRID_COLS = COMBAT_GRID_STORAGE_COLS;
 
-/** Square row height from container width (width / 100 minus horizontal padding). */
-export function computeCombatRowHeight(
+/** Column tile width in px (container width / 100 minus horizontal padding). */
+export function computeCombatColWidth(
   containerWidth: number,
   paddingX = 0
 ): number {
   if (containerWidth <= 0) return 12;
   const pad = paddingX * 2;
-  return Math.max(8, Math.floor((containerWidth - pad) / COMBAT_GRID_COLS));
+  return Math.max(
+    8,
+    Math.floor((containerWidth - pad) / COMBAT_GRID_STORAGE_COLS)
+  );
 }
 
-/** How many square rows fit in the viewport without a partial overflow row. */
+/** Row tile height in px (container height / 100 minus top inset). */
+export function computeCombatRowHeight(
+  containerHeight: number,
+  paddingY = 0
+): number {
+  if (containerHeight <= 0) return 12;
+  const inner = containerHeight - paddingY;
+  return Math.max(8, Math.floor(inner / COMBAT_GRID_STORAGE_ROWS));
+}
+
+/** How many row tiles fit in the viewport without a partial overflow row. */
 export function computeCombatVisibleRows(
   containerHeight: number,
   rowHeight: number,
@@ -68,7 +84,7 @@ export const COMBAT_GRID_DISPLAY_SCALE: Record<CombatGridDensity, number> = {
 export const COMBAT_GRID_DENSITY_CONFIG = {
   coarse: { cols: 12, rowHeight: 50, label: '12×y (standard)' },
   fine: { cols: 24, rowHeight: 25, label: '24×2y (fine)' },
-  ultra: { cols: 100, rowHeight: 12.5, label: '100×y (square)' },
+  ultra: { cols: 100, rowHeight: 12.5, label: '100×100 (independent axes)' },
 } as const;
 
 export const CombatGridGapSchema = z.enum(['none', 'tight', 'normal', 'loose']);

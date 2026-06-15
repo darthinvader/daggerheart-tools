@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { useCampaignHomebrewContentData } from '@/hooks/use-campaign-homebrew-content-data';
 import type { HomebrewContent } from '@/lib/schemas/homebrew';
 
-type EquipmentTypeFilter = 'weapon' | 'armor' | 'wheelchair';
+type EquipmentTypeFilter = 'weapon' | 'armor' | 'wheelchair' | 'custom';
 
 interface UseHomebrewEquipmentDataOptions {
   equipmentType: EquipmentTypeFilter;

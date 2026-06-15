@@ -293,8 +293,8 @@ export function hydrateInventory(
   setInventory({
     items: inventoryItems as unknown as InventoryItemEntry[],
     maxSlots: serverData.inventory?.maxItems ?? 50,
-    unlimitedSlots: serverData.inventory?.unlimitedSlots ?? false,
-    unlimitedQuantity: serverData.inventory?.unlimitedQuantity ?? false,
+    unlimitedSlots: serverData.inventory?.unlimitedSlots ?? true,
+    unlimitedQuantity: serverData.inventory?.unlimitedQuantity ?? true,
   });
 }
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
 import { DowntimeMoves } from '@/components/downtime-moves';
@@ -8,6 +8,7 @@ import {
 } from '@/components/rest/rest-studio';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import { REST_ZONES } from '@/lib/character-sheet/section-zones';
+import { isSheetSectionEnabled } from '@/lib/schemas/quick-view';
 
 import {
   SheetFlowSurface,
@@ -18,9 +19,62 @@ import { CombatPanel } from './combat-panel-ui';
 import { useRestHandler } from './shared';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';
 
-/** At-table rest — inline short/long recovery + downtime journal. */
+/** At-table rest — inline short/long recovery + project countdowns. */
 export function RestFullSection({ state, handlers }: TabProps) {
   const handleRest = useRestHandler(state, handlers);
+  const showDowntime =
+    isSheetSectionEnabled(state.quickView, 'downtime') ||
+    isSheetSectionEnabled(state.quickView, 'countdowns');
+
+  const onDowntimeHopeChange = useCallback(
+    (delta: number) => {
+      handlers.setHopeWithScars({
+        ...state.hopeWithScars,
+        current: Math.min(
+          state.hopeWithScars.max,
+          state.hopeWithScars.current + delta
+        ),
+      });
+    },
+    [handlers, state.hopeWithScars]
+  );
+
+  const onDowntimeStressClear = useCallback(() => {
+    if (state.resources.stress.current <= 0) return;
+    handlers.setResources({
+      ...state.resources,
+      stress: {
+        ...state.resources.stress,
+        current: Math.max(0, state.resources.stress.current - 1),
+      },
+    });
+  }, [handlers, state.resources]);
+
+  const downtimeSharedProps = useMemo(
+    () => ({
+      activities: state.downtimeActivities,
+      onChange: handlers.setDowntimeActivities,
+      countdowns: state.countdowns,
+      onCountdownsChange: handlers.setCountdowns,
+      dicePrefs: state.quickView.restDice,
+      onHopeChange: onDowntimeHopeChange,
+      onStressClear: onDowntimeStressClear,
+    }),
+    [
+      state.downtimeActivities,
+      state.countdowns,
+      state.quickView.restDice,
+      handlers,
+      onDowntimeHopeChange,
+      onDowntimeStressClear,
+    ]
+  );
+
+  const downtimePanel = showDowntime ? (
+    <CombatPanel className="rest-downtime-panel">
+      <DowntimeMoves {...downtimeSharedProps} embedded />
+    </CombatPanel>
+  ) : null;
 
   const panels = useMemo(
     () => ({
@@ -46,19 +100,9 @@ export function RestFullSection({ state, handlers }: TabProps) {
           </SheetSectionGuard>
         </CombatPanel>
       ),
-      downtime: (
-        <CombatPanel>
-          <SheetSectionGuard section="downtime" preferences={state.quickView}>
-            <DowntimeMoves
-              activities={state.downtimeActivities}
-              onChange={handlers.setDowntimeActivities}
-              embedded
-            />
-          </SheetSectionGuard>
-        </CombatPanel>
-      ),
+      downtime: downtimePanel,
     }),
-    [state, handlers, handleRest]
+    [state.quickView, handlers, handleRest, downtimePanel, downtimeSharedProps]
   );
 
   const mobile = (
@@ -95,19 +139,16 @@ export function RestFullSection({ state, handlers }: TabProps) {
             />
           </SheetSectionGuard>
         </SheetFlowZone>
-        <SheetFlowZone
-          id={REST_ZONES.downtime}
-          title="Downtime moves"
-          hint="Between-session projects and recovery"
-          variant="lite"
-        >
-          <SheetSectionGuard section="downtime" preferences={state.quickView}>
-            <DowntimeMoves
-              activities={state.downtimeActivities}
-              onChange={handlers.setDowntimeActivities}
-            />
-          </SheetSectionGuard>
-        </SheetFlowZone>
+        {showDowntime ? (
+          <SheetFlowZone
+            id={REST_ZONES.downtime}
+            title="Long-term projects"
+            hint="Work on a Project during long rest — one pick advances a progress clock"
+            variant="lite"
+          >
+            <DowntimeMoves {...downtimeSharedProps} surface="flow" />
+          </SheetFlowZone>
+        ) : null}
       </SheetFlowZones>
     </SheetFlowSurface>
   );

@@ -1,12 +1,15 @@
 import { ALL_PRIMARY_WEAPONS } from '@/lib/data/equipment';
 import { Sword } from '@/lib/icons';
+import type { Gold } from '@/lib/schemas/character-state';
 import type { PrimaryWeapon } from '@/lib/schemas/equipment';
 
+import type { EquipmentState } from '../equipment-editor';
 import { type EquipmentMode, EquipmentModeTabs } from '../equipment-mode-tabs';
 import { EquipmentSection } from '../equipment-section';
+import { patchEquipStandardPrimary } from '../equipment-slot-equip';
+import { EquipmentSlotStudio } from '../equipment-slot-studio';
 import { HomebrewEquipmentBrowser } from '../homebrew-equipment-browser';
 import { HomebrewWeaponForm } from '../homebrew-weapon-form';
-import { WeaponCardCompact } from '../weapon-card-compact';
 
 interface PrimaryWeaponSectionProps {
   mode: EquipmentMode;
@@ -17,6 +20,9 @@ interface PrimaryWeaponSectionProps {
   onHomebrewChange: (value: Partial<PrimaryWeapon>) => void;
   allowedTiers?: string[];
   campaignId?: string;
+  studio?: boolean;
+  commitPatch?: (updates: Partial<EquipmentState>, close?: boolean) => void;
+  goldDisplay?: Pick<Gold, 'displayDenomination' | 'showCoins'>;
 }
 
 export function PrimaryWeaponSection({
@@ -28,9 +34,39 @@ export function PrimaryWeaponSection({
   onHomebrewChange,
   allowedTiers,
   campaignId,
+  studio,
+  commitPatch,
+  goldDisplay,
 }: PrimaryWeaponSectionProps) {
+  const pickStandard = (item: PrimaryWeapon | null) => {
+    if (studio && commitPatch) {
+      commitPatch(patchEquipStandardPrimary(item), item !== null);
+      return;
+    }
+    onWeaponChange(item);
+  };
+
+  if (studio) {
+    return (
+      <EquipmentSlotStudio studio>
+        <EquipmentSection
+          title="Primary Weapons"
+          icon={Sword}
+          items={ALL_PRIMARY_WEAPONS}
+          selectedItem={weapon}
+          onSelect={pickStandard}
+          allowedTiers={allowedTiers}
+          studio
+          pickerKind="weapon"
+          stripeClass="bg-red-500"
+          goldDisplay={goldDisplay}
+        />
+      </EquipmentSlotStudio>
+    );
+  }
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col space-y-4">
+    <EquipmentSlotStudio studio={false}>
       <EquipmentModeTabs activeMode={mode} onModeChange={onModeChange} />
       {mode === 'custom' ? (
         <HomebrewWeaponForm
@@ -52,18 +88,13 @@ export function PrimaryWeaponSection({
           icon={Sword}
           items={ALL_PRIMARY_WEAPONS}
           selectedItem={weapon}
-          onSelect={onWeaponChange}
+          onSelect={pickStandard}
           allowedTiers={allowedTiers}
-          renderCard={(w, isSelected, onSelect) => (
-            <WeaponCardCompact
-              key={w.name}
-              weapon={w}
-              isSelected={isSelected}
-              onClick={onSelect}
-            />
-          )}
+          pickerKind="weapon"
+          stripeClass="bg-red-500"
+          goldDisplay={goldDisplay}
         />
       )}
-    </div>
+    </EquipmentSlotStudio>
   );
 }

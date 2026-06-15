@@ -1,14 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
-
 import { ItemFilters } from '@/components/inventory/item-filters';
 import { ItemPickerGrid } from '@/components/inventory/item-picker-grid';
 import { ItemSearchHeader } from '@/components/inventory/item-search-header';
-import {
-  useItemFilters,
-  useItemSelection,
-  usePickerFiltersState,
-  usePickerReset,
-} from '@/components/inventory/use-item-picker';
+import type { usePickerFiltersState } from '@/components/inventory/use-item-picker';
 import {
   Dialog,
   DialogContent,
@@ -17,10 +10,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { canAfford, formatGoldAmount } from '@/features/shop/gold-math';
-import { usePurchaseHandler } from '@/features/shop/use-purchase-handler';
-import type { CartEntry } from '@/features/shop/use-shop-cart';
-import { useShopPricing } from '@/features/shop/use-shop-pricing';
+import { useShopBrowseFilters } from '@/features/shop/use-shop-browse-filters';
+import { useShopCartCore } from '@/features/shop/use-shop-cart-core';
 import type { ShopSettings } from '@/lib/schemas/campaign';
 import type { Gold } from '@/lib/schemas/character-state';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
@@ -60,6 +51,7 @@ function ShopDialogHeader({ campaignName }: { campaignName?: string }) {
 
 interface ShopBrowsePanelProps {
   filterState: ReturnType<typeof usePickerFiltersState>;
+  activeFilterCount: number;
   filteredItems: AnyItem[];
   tempSelected: Map<string, { item: AnyItem; quantity: number }>;
   toggleItem: (item: AnyItem) => void;
@@ -77,6 +69,7 @@ interface ShopBrowsePanelProps {
 
 function ShopBrowsePanel({
   filterState,
+  activeFilterCount,
   filteredItems,
   tempSelected,
   toggleItem,
@@ -87,11 +80,6 @@ function ShopBrowsePanel({
   onQuickPurchase,
   canQuickPurchase,
 }: ShopBrowsePanelProps) {
-  const activeFilterCount =
-    filterState.selectedCategories.length +
-    filterState.selectedRarities.length +
-    filterState.selectedTiers.length;
-
   return (
     <div className="flex min-h-0 flex-1 flex-col border-r">
       <div className="shrink-0 border-b px-4 py-3">
@@ -150,165 +138,22 @@ export function ShopModal({
   shopSettings,
   campaignName,
 }: ShopModalProps) {
-  const [purchaseError, setPurchaseError] = useState<string>();
+  const { filterState, filteredItems, activeFilterCount } =
+    useShopBrowseFilters();
 
-  // Reuse existing inventory filter hooks
-  const filterState = usePickerFiltersState();
-  const filteredItems = useItemFilters(
-    filterState.selectedCategories,
-    filterState.selectedRarities,
-    filterState.selectedTiers,
-    filterState.search
-  );
-
-  // Pricing — build a formatted price map for display on cards
-  const pricingConfig = shopSettings ?? {};
-  const prices = useShopPricing(filteredItems, pricingConfig);
-
-  const priceMap = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const [name, resolved] of prices) {
-      m.set(name, formatGoldAmount(resolved.handfuls));
-    }
-    return m;
-  }, [prices]);
-
-  // Use the same selection hook as the item picker — selected items = cart
-  const currentInventoryQuantity = inventory.items.reduce(
-    (sum, i) => sum + i.quantity,
-    0
-  );
-  const availableSlots = inventory.unlimitedSlots
-    ? Infinity
-    : Math.max(0, inventory.maxSlots - currentInventoryQuantity);
-
-  const {
-    tempSelected,
-    toggleItem,
-    handleQuantityChange,
-    totalQuantity,
-    reset,
-  } = useItemSelection(availableSlots);
-
-  usePickerReset(open, () => {
-    reset();
-    setPurchaseError(undefined);
-    filterState.clearFilters();
-  });
-
-  // Purchase handler
-  const { purchase, purchaseOne } = usePurchaseHandler({
+  const cart = useShopCartCore({
     gold,
-    inventory,
     setGold,
+    inventory,
     setInventory,
     pushUndo,
-    onSuccess: () => {
-      reset();
-      setPurchaseError(undefined);
+    shopSettings,
+    browseItems: filteredItems,
+    resetWhen: open,
+    onReset: () => {
+      filterState.clearFilters();
     },
   });
-
-  // Convert selection map to CartEntry[] for the checkout panel
-  const cartEntries = useMemo<CartEntry[]>(() => {
-    const entries: CartEntry[] = [];
-    for (const [, { item, quantity }] of tempSelected) {
-      const price = prices.get(item.name);
-      if (price) {
-        entries.push({ item, quantity, unitPrice: price.handfuls });
-      }
-    }
-    return entries;
-  }, [tempSelected, prices]);
-
-  const totalPrice = cartEntries.reduce(
-    (sum, e) => sum + e.unitPrice * e.quantity,
-    0
-  );
-
-  const handlePurchase = useCallback(() => {
-    const result = purchase(cartEntries);
-    if (!result.success) {
-      setPurchaseError(result.error);
-    }
-  }, [purchase, cartEntries]);
-
-  const canQuickPurchaseItem = useCallback(
-    (item: AnyItem) => {
-      const price = prices.get(item.name);
-      if (!price) return false;
-      if (!canAfford(gold, price.handfuls)) return false;
-
-      const inventoryEntry = inventory.items.find(
-        entry => entry.item.name === item.name
-      );
-      const currentQty = inventoryEntry?.quantity ?? 0;
-      if (!inventory.unlimitedQuantity && currentQty >= item.maxQuantity) {
-        return false;
-      }
-
-      if (inventory.unlimitedSlots) return true;
-
-      const currentTotal = inventory.items.reduce(
-        (sum, entry) => sum + entry.quantity,
-        0
-      );
-      const wouldStack =
-        Boolean(inventoryEntry) &&
-        (inventory.unlimitedQuantity || currentQty < item.maxQuantity);
-      if (wouldStack) return true;
-
-      return currentTotal < inventory.maxSlots;
-    },
-    [prices, gold, inventory]
-  );
-
-  const handleQuickPurchase = useCallback(
-    (item: AnyItem) => {
-      const price = prices.get(item.name);
-      if (!price) {
-        setPurchaseError('Unable to price this item');
-        return;
-      }
-
-      const result = purchaseOne(item, price.handfuls);
-      if (!result.success) {
-        setPurchaseError(result.error);
-        return;
-      }
-
-      setPurchaseError(undefined);
-    },
-    [prices, purchaseOne]
-  );
-
-  const handleUpdateQuantity = useCallback(
-    (itemName: string, quantity: number) => {
-      const entry = tempSelected.get(itemName);
-      if (!entry) return;
-      if (quantity <= 0) {
-        toggleItem(entry.item);
-      } else {
-        const delta = quantity - entry.quantity;
-        const maxAllowed = inventory.unlimitedQuantity ? Infinity : undefined;
-        handleQuantityChange(entry.item, delta, maxAllowed);
-      }
-    },
-    [
-      tempSelected,
-      toggleItem,
-      handleQuantityChange,
-      inventory.unlimitedQuantity,
-    ]
-  );
-
-  const handleRemoveFromCart = useCallback(
-    (itemName: string) => {
-      const entry = tempSelected.get(itemName);
-      if (entry) toggleItem(entry.item);
-    },
-    [tempSelected, toggleItem]
-  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -318,28 +163,30 @@ export function ShopModal({
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <ShopBrowsePanel
             filterState={filterState}
+            activeFilterCount={activeFilterCount}
             filteredItems={filteredItems}
-            tempSelected={tempSelected}
-            toggleItem={toggleItem}
-            handleQuantityChange={handleQuantityChange}
+            tempSelected={cart.tempSelected}
+            toggleItem={cart.toggleItem}
+            handleQuantityChange={cart.handleQuantityChange}
             inventoryItems={inventory.items}
             unlimitedQuantity={inventory.unlimitedQuantity}
-            priceMap={priceMap}
-            onQuickPurchase={handleQuickPurchase}
-            canQuickPurchase={canQuickPurchaseItem}
+            priceMap={cart.priceMap}
+            onQuickPurchase={cart.handleQuickPurchase}
+            canQuickPurchase={cart.canQuickPurchase}
           />
 
           <div className="flex w-72 shrink-0 flex-col p-4">
             <CheckoutPanel
-              entries={cartEntries}
-              totalPrice={totalPrice}
-              totalItems={totalQuantity}
+              entries={cart.cartEntries}
+              totalPrice={cart.totalPrice}
+              totalItems={cart.totalQuantity}
               gold={gold}
-              onUpdateQuantity={handleUpdateQuantity}
-              onRemove={handleRemoveFromCart}
-              onClear={reset}
-              onPurchase={handlePurchase}
-              purchaseError={purchaseError}
+              formatPrice={cart.formatPrice}
+              onUpdateQuantity={cart.handleUpdateQuantity}
+              onRemove={cart.handleRemoveFromCart}
+              onClear={cart.reset}
+              onPurchase={cart.handlePurchase}
+              purchaseError={cart.purchaseError}
             />
           </div>
         </div>

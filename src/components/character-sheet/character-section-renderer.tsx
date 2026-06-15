@@ -64,11 +64,6 @@ const NotesSection = lazy(() =>
     default: m.NotesSection,
   }))
 );
-const CountdownsSection = lazy(() =>
-  import('./sections/countdowns-section').then(m => ({
-    default: m.CountdownsSection,
-  }))
-);
 
 export interface CharacterSectionRendererProps extends TabProps {
   section: CharacterSectionId;
@@ -114,8 +109,6 @@ export function CharacterSectionRenderer({
         return <ActionsSection {...props} />;
       case 'notes':
         return <NotesSection {...props} />;
-      case 'countdowns':
-        return <CountdownsSection {...props} />;
       default:
         return <CombatSection {...props} />;
     }

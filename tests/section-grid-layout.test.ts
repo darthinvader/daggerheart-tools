@@ -45,9 +45,19 @@ describe('section grid layout', () => {
   });
 
   it('clampSectionGridLayout preserves non-combat panel ids', () => {
-    const layout = createDefaultSectionLayout(['gold', 'kit', 'inventory']);
+    const layout = createDefaultSectionLayout([
+      'gold',
+      'shop',
+      'kit',
+      'inventory',
+    ]);
     const clamped = clampSectionGridLayout(layout);
-    expect(clamped.map(item => item.i)).toEqual(['gold', 'kit', 'inventory']);
+    expect(clamped.map(item => item.i)).toEqual([
+      'gold',
+      'shop',
+      'kit',
+      'inventory',
+    ]);
   });
 
   it('defaults every grid section to visible panels when sectionGrids is empty', () => {

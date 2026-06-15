@@ -185,6 +185,8 @@ export const QuickViewPreferencesSchema = z.object({
   sectionGridPrefsVersion: z.number().optional(),
   /** 3D physics dice for rest recovery rolls */
   restDice: RestDicePreferencesSchema.optional(),
+  /** Browse/purchase gear with default SRD pricing when no campaign shop is linked */
+  standaloneShopEnabled: z.boolean().optional(),
 });
 
 export type QuickViewSections = z.infer<typeof QuickViewSectionsSchema>;
@@ -323,6 +325,7 @@ export const DEFAULT_QUICK_VIEW_PREFERENCES: QuickViewPreferences = {
   combatGridItemOrder: {},
   sectionGrids: {},
   restDice: DEFAULT_REST_DICE_PREFERENCES,
+  standaloneShopEnabled: false,
 };
 
 export type NormalizedQuickViewPreferences = Omit<
@@ -381,6 +384,7 @@ export function normalizeQuickViewPreferences(
       sectionGrids: {},
       sectionGridPrefsVersion: SECTION_GRID_PREFS_VERSION,
       restDice: DEFAULT_REST_DICE_PREFERENCES,
+      standaloneShopEnabled: false,
     };
   }
   const density: CombatGridDensity = 'ultra';
@@ -432,6 +436,7 @@ export function normalizeQuickViewPreferences(
     sectionGrids: sectionGridsMigration.sectionGrids,
     sectionGridPrefsVersion: sectionGridsMigration.sectionGridPrefsVersion,
     restDice: normalizeRestDicePreferences(prefs.restDice),
+    standaloneShopEnabled: prefs.standaloneShopEnabled ?? false,
   };
 }
 

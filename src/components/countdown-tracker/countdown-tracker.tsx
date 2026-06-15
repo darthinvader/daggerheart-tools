@@ -50,13 +50,26 @@ function CountdownHeader({
   );
 }
 
-function CountdownEmptyState() {
+function CountdownEmptyState({ projectsOnly }: { projectsOnly?: boolean }) {
   return (
-    <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-      <p>No active countdowns</p>
-      <p className="mt-2 text-xs">
-        Track threats, opportunities, and timed events with dynamic advancement
-      </p>
+    <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-center text-sm">
+      {projectsOnly ? (
+        <>
+          <p>No projects yet</p>
+          <p className="mt-1.5 text-xs leading-snug">
+            Add a progress clock with GM approval. Each long-rest{' '}
+            <em>Work on a Project</em> pick fills a segment.
+          </p>
+        </>
+      ) : (
+        <>
+          <p>No active countdowns</p>
+          <p className="mt-2 text-xs">
+            Track threats, opportunities, and timed events with dynamic
+            advancement
+          </p>
+        </>
+      )}
     </div>
   );
 }
@@ -100,19 +113,21 @@ function CountdownCardList({
 function CountdownQuickAdd({
   onAdd,
   onMoreOptions,
+  projectsOnly,
 }: {
   onAdd: (name: string, segments: number, type: Countdown['type']) => void;
   onMoreOptions: () => void;
+  projectsOnly?: boolean;
 }) {
   const [name, setName] = useState('');
   const [segments, setSegments] = useState('6');
-  const [type, setType] = useState<Countdown['type']>('neutral');
+  const [type, setType] = useState<Countdown['type']>('opportunity');
 
   const handleAdd = () => {
     const trimmed = name.trim();
     if (!trimmed) return;
     const seg = Math.max(2, Math.min(24, Number.parseInt(segments, 10) || 6));
-    onAdd(trimmed, seg, type);
+    onAdd(trimmed, seg, projectsOnly ? 'opportunity' : type);
     setName('');
   };
 
@@ -122,7 +137,7 @@ function CountdownQuickAdd({
         <input
           type="text"
           className="combat-flow-row-name-input"
-          placeholder="Clock name…"
+          placeholder={projectsOnly ? 'Project name…' : 'Clock name…'}
           value={name}
           onChange={e => setName(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleAdd()}
@@ -135,18 +150,23 @@ function CountdownQuickAdd({
         className="combat-inline-stepper-value w-10 rounded border px-1 py-0.5 text-center"
         value={segments}
         onChange={e => setSegments(e.target.value)}
-        aria-label="Segments"
+        aria-label={projectsOnly ? 'Project segments' : 'Segments'}
       />
-      <Select value={type} onValueChange={v => setType(v as Countdown['type'])}>
-        <SelectTrigger className="h-7 w-[6.5rem] text-xs">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="threat">Threat</SelectItem>
-          <SelectItem value="opportunity">Opportunity</SelectItem>
-          <SelectItem value="neutral">Neutral</SelectItem>
-        </SelectContent>
-      </Select>
+      {projectsOnly ? null : (
+        <Select
+          value={type}
+          onValueChange={v => setType(v as Countdown['type'])}
+        >
+          <SelectTrigger className="h-7 w-[6.5rem] text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="threat">Threat</SelectItem>
+            <SelectItem value="opportunity">Opportunity</SelectItem>
+            <SelectItem value="neutral">Neutral</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
       <button
         type="button"
         className="combat-flow-row-uses"
@@ -156,13 +176,15 @@ function CountdownQuickAdd({
         <Plus className="mr-0.5 inline size-3" aria-hidden />
         Add
       </button>
-      <button
-        type="button"
-        className="combat-flow-row-uses"
-        onClick={onMoreOptions}
-      >
-        More…
-      </button>
+      {projectsOnly ? null : (
+        <button
+          type="button"
+          className="combat-flow-row-uses"
+          onClick={onMoreOptions}
+        >
+          More…
+        </button>
+      )}
     </div>
   );
 }
@@ -172,6 +194,8 @@ interface CountdownTrackerProps {
   onChange: (countdowns: Countdown[]) => void;
   /** Strip outer shell when parent CombatPanel supplies chrome */
   embedded?: boolean;
+  /** Long-term project clocks — simpler add row and copy */
+  projectsOnly?: boolean;
   /** Optional callback when a countdown trigger fires */
   onTriggerFired?: (countdown: Countdown) => void;
   /** Optional callback when a countdown completes */
@@ -184,6 +208,7 @@ export function CountdownTracker({
   countdowns,
   onChange,
   embedded = false,
+  projectsOnly = false,
   onTriggerFired,
   onCountdownComplete,
   onCountdownLoop,
@@ -273,7 +298,7 @@ export function CountdownTracker({
 
   const cardList =
     sorted.length === 0 ? (
-      <CountdownEmptyState />
+      <CountdownEmptyState projectsOnly={projectsOnly} />
     ) : (
       <CountdownCardList
         countdowns={sorted}
@@ -292,12 +317,13 @@ export function CountdownTracker({
           <CountdownQuickAdd
             onAdd={handleQuickAdd}
             onMoreOptions={openDialog}
+            projectsOnly={projectsOnly}
           />
         ) : (
           <div className="flex justify-end">
             <Button type="button" size="sm" onClick={openDialog}>
               <Plus className="mr-1 size-3.5" />
-              Add countdown
+              {projectsOnly ? 'Add project' : 'Add countdown'}
             </Button>
           </div>
         )}

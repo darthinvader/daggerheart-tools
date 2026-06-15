@@ -4339,6 +4339,2743 @@ main > div:first-child {
   --rest-tone: rgb(129 140 248);
   --rest-tone-bg: color-mix(in oklab, rgb(129 140 248), transparent 92%);
 }
+.character-sheet-content .rest-studio-downtime {
+  --rest-tone: rgb(16 185 129);
+  --rest-tone-bg: color-mix(in oklab, rgb(16 185 129), transparent 92%);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Grid cell — size-aware scrolling */
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .rest-studio-downtime {
+  container-type: size;
+  container-name: rest-downtime;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Mobile flow zones — natural height, no flex collapse */
+.character-sheet-content .rest-studio-measure-flow .rest-studio-downtime {
+  container-type: inline-size;
+  container-name: downtime-hub;
+  height: auto;
+  overflow: visible;
+  flex: none;
+}
+
+.character-sheet-content .downtime-project-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: downtime-hub;
+}
+
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .downtime-project-hub {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.character-sheet-content .rest-studio-measure-flow .downtime-project-hub {
+  flex: none;
+  overflow: visible;
+}
+.character-sheet-content .downtime-project-hub.is-compact {
+  gap: 0.375rem;
+}
+.character-sheet-content .downtime-project-hub-lede {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: clamp(0.78em, 2.5cqi, 0.85em);
+  line-height: 1.45;
+  color: color-mix(in oklab, var(--foreground), transparent 22%);
+}
+.character-sheet-content
+  .downtime-project-hub.is-compact
+  .downtime-project-hub-lede {
+  font-size: 0.78em;
+  line-height: 1.35;
+}
+.character-sheet-content .downtime-project-hub-badge {
+  display: inline-block;
+  margin-right: 0.375rem;
+  border-radius: 999px;
+  padding: 0.0625rem 0.4375rem;
+  font-size: 0.85em;
+  font-weight: 700;
+  vertical-align: baseline;
+  color: var(--rest-tone);
+  background: var(--rest-tone-bg);
+}
+
+/* Equipment gold & shop studio */
+.character-sheet-content .rest-studio-gold {
+  --rest-tone: rgb(245 158 11);
+  --rest-tone-bg: color-mix(in oklab, rgb(245 158 11), transparent 92%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  min-width: 0;
+}
+.character-sheet-content .rest-studio-shop {
+  --rest-tone: rgb(16 185 129);
+  --rest-tone-bg: color-mix(in oklab, rgb(16 185 129), transparent 92%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  min-width: 0;
+}
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .rest-studio-gold,
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .rest-studio-shop {
+  container-type: size;
+  flex: 1;
+  overflow: hidden;
+}
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .rest-studio-gold {
+  container-name: equipment-gold;
+}
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .rest-studio-shop {
+  container-name: equipment-shop equipment-gear-bazaar;
+}
+.character-sheet-content .rest-studio-measure-flow .rest-studio-gold,
+.character-sheet-content .rest-studio-measure-flow .rest-studio-shop {
+  container-type: inline-size;
+  height: auto;
+  overflow: visible;
+  flex: none;
+}
+.character-sheet-content .rest-studio-measure-flow .rest-studio-gold {
+  container-name: equipment-gold-flow;
+}
+.character-sheet-content .rest-studio-measure-flow .rest-studio-shop {
+  container-name: equipment-shop-flow;
+}
+
+/* Equipment inventory studio */
+.character-sheet-content .rest-studio-inventory {
+  --rest-tone: rgb(14 165 233);
+  --rest-tone-bg: color-mix(in oklab, rgb(14 165 233), transparent 92%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .rest-studio-inventory {
+  container-type: size;
+  flex: 1;
+  overflow: hidden;
+  container-name: equipment-inventory equipment-gear-bazaar;
+}
+.character-sheet-content .rest-studio-measure-flow .rest-studio-inventory {
+  container-type: inline-size;
+  height: auto;
+  overflow: visible;
+  flex: none;
+  container-name: equipment-inventory-flow;
+}
+.character-sheet-content .inventory-studio-scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.character-sheet-content .equipment-kit-scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.character-sheet-content .gear-bazaar-shell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.character-sheet-content .gear-bazaar-shell.gear-bazaar-detail-open {
+  overflow: hidden;
+}
+.character-sheet-content .gear-bazaar {
+  --bazaar-tone: var(--shop-tone, rgb(245 158 11));
+  --bazaar-tone-bg: var(
+    --shop-tone-soft,
+    color-mix(in oklab, rgb(245 158 11), transparent 88%)
+  );
+  gap: 0 !important;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.character-sheet-content .inventory-bazaar {
+  --shop-tone: rgb(14 165 233);
+  --bazaar-tone: rgb(14 165 233);
+  --bazaar-tone-bg: color-mix(in oklab, rgb(14 165 233), transparent 92%);
+}
+.character-sheet-content .equipment-kit-bazaar {
+  --bazaar-tone: rgb(99 102 241);
+  --bazaar-tone-bg: color-mix(in oklab, rgb(99 102 241), transparent 92%);
+}
+.character-sheet-content .equipment-kit-toolbar {
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.5rem;
+}
+.character-sheet-content .equipment-kit-toolbar-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.character-sheet-content .equipment-kit-toolbar-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.character-sheet-content .equipment-kit-slot-count {
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding: 0.125rem 0.4375rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, rgb(99 102 241), transparent 55%);
+  background: color-mix(in oklab, rgb(99 102 241), transparent 90%);
+  color: color-mix(in oklab, rgb(99 102 241), transparent 5%);
+  flex-shrink: 0;
+}
+.character-sheet-content .equipment-kit-toolbar-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+.character-sheet-content .equipment-kit-wheelchair-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 30%);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.character-sheet-content .gear-bazaar-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  padding-bottom: 0.25rem;
+}
+.character-sheet-content .gear-bazaar-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-catalog {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 0.4375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 44%);
+  background: color-mix(in oklab, var(--card), transparent 4%);
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-catalog > .flex,
+.character-sheet-content .gear-bazaar .gear-bazaar-catalog [role='listbox'] {
+  min-height: 0;
+  flex: 1;
+}
+.character-sheet-content
+  .gear-bazaar
+  .gear-bazaar-catalog
+  .bg-background.text-muted-foreground {
+  padding: 0.3125rem 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+}
+
+.character-sheet-content .gear-bazaar .gear-bazaar-row {
+  display: grid;
+  grid-template-columns: 3px auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 0;
+  padding: 0.4375rem 0.5rem 0.4375rem 0.25rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 58%);
+  cursor: pointer;
+  transition: background 100ms ease;
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row:hover {
+  background: color-mix(in oklab, var(--muted), transparent 58%);
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-selected {
+  background: color-mix(in oklab, var(--bazaar-tone-bg), transparent 25%);
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-cart {
+  box-shadow: inset 2px 0 0
+    color-mix(in oklab, var(--bazaar-tone), transparent 35%);
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-tone {
+  box-shadow: inset 2px 0 0 var(--bazaar-tone);
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-stripe {
+  align-self: stretch;
+  width: 3px;
+  border-radius: 999px;
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-icon {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-body {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-actions {
+  grid-column: 4;
+  grid-row: 1;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3125rem;
+  min-width: 0;
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-title {
+  font-size: 0.74rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-qty {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--bazaar-tone);
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-meta-line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1875rem;
+  font-size: 0.6rem;
+  line-height: 1.2;
+  color: color-mix(in oklab, var(--foreground), transparent 40%);
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-flag {
+  color: color-mix(in oklab, var(--bazaar-tone), transparent 10%);
+  font-weight: 650;
+}
+.character-sheet-content .gear-bazaar .gear-bazaar-row-hint {
+  grid-column: 3 / -1;
+  grid-row: 2;
+  margin: 0;
+  font-size: 0.6rem;
+  line-height: 1.35;
+  color: color-mix(in oklab, var(--foreground), transparent 48%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .gear-bazaar-rarity-chip {
+  min-width: 1.75rem;
+  font-size: 0.58rem;
+}
+.character-sheet-content .gear-bazaar-pill-muted {
+  pointer-events: none;
+}
+.character-sheet-content .gear-bazaar-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+.character-sheet-content .gear-bazaar-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.character-sheet-content .gear-bazaar-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 35%);
+  background: color-mix(in oklab, var(--muted), transparent 50%);
+}
+.character-sheet-content .gear-bazaar-action-btn-danger {
+  color: rgb(220 38 38);
+  border-color: color-mix(in oklab, rgb(220 38 38), transparent 70%);
+}
+.character-sheet-content .gear-bazaar-focus {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 0.4375rem;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--bazaar-tone), transparent 55%),
+    0 8px 24px color-mix(in oklab, var(--background), transparent 20%);
+  overflow: hidden;
+  animation: gear-bazaar-focus-in 140ms ease;
+}
+@keyframes gear-bazaar-focus-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.character-sheet-content .gear-bazaar-focus-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+  background: color-mix(in oklab, var(--bazaar-tone-bg), transparent 35%);
+}
+.character-sheet-content .gear-bazaar-focus-back,
+.character-sheet-content .gear-bazaar-focus-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 1.625rem;
+  padding: 0 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+  background: color-mix(in oklab, var(--background), transparent 8%);
+  font-size: 0.68rem;
+  font-weight: 650;
+  color: color-mix(in oklab, var(--foreground), transparent 12%);
+}
+.character-sheet-content .gear-bazaar-focus-close {
+  padding: 0;
+  width: 1.625rem;
+}
+.character-sheet-content .gear-bazaar-focus-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.character-sheet-content .gear-bazaar-focus-icon,
+.character-sheet-content .gear-bazaar-focus-icon-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.character-sheet-content .gear-bazaar-focus-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .gear-bazaar-focus-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.625rem 0.75rem;
+}
+.character-sheet-content .gear-bazaar-focus-intro {
+  margin-bottom: 0.375rem;
+}
+.character-sheet-content .gear-bazaar-focus-detail > section + section {
+  margin-top: 0.625rem;
+}
+.character-sheet-content .gear-bazaar-focus-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  padding: 0.5rem 0.625rem;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+  background: color-mix(in oklab, var(--muted), transparent 72%);
+}
+
+@container equipment-gear-bazaar (max-height: 11rem) {
+  .character-sheet-content .gear-bazaar .gear-bazaar-filters,
+  .character-sheet-content .shop-bazaar-filters {
+    display: none;
+  }
+  .character-sheet-content .gear-bazaar .gear-bazaar-row-hint {
+    display: none;
+  }
+}
+@container equipment-gear-bazaar (max-width: 11.5rem) {
+  .character-sheet-content .gear-bazaar-pill-muted {
+    display: none;
+  }
+  .character-sheet-content .gear-bazaar .gear-bazaar-row-hint {
+    display: none;
+  }
+}
+@container equipment-gear-bazaar (max-width: 10rem) {
+  .character-sheet-content .gear-bazaar .gear-bazaar-row {
+    grid-template-columns: 3px minmax(0, 1fr) auto;
+  }
+  .character-sheet-content .gear-bazaar .gear-bazaar-row-icon {
+    display: none;
+  }
+  .character-sheet-content .gear-bazaar .gear-bazaar-row-body {
+    grid-column: 2;
+  }
+}
+@container equipment-gear-bazaar (max-aspect-ratio: 0.6) and (min-height: 14rem) {
+  .character-sheet-content .gear-bazaar .gear-bazaar-row {
+    grid-template-columns: 3px auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+  .character-sheet-content .gear-bazaar .gear-bazaar-row-actions {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-content: flex-end;
+    padding-top: 0.125rem;
+  }
+  .character-sheet-content .gear-bazaar .gear-bazaar-row-hint {
+    grid-column: 2 / -1;
+    grid-row: 3;
+  }
+}
+
+.character-sheet-content .rest-studio-measure-flow .gear-bazaar,
+.character-sheet-content .rest-studio-measure-flow .inventory-bazaar {
+  flex: none;
+  overflow: hidden;
+  max-height: min(78vh, 34rem);
+}
+.character-sheet-content .rest-studio-measure-flow .gear-bazaar-catalog,
+.character-sheet-content .rest-studio-measure-flow .inventory-bazaar-catalog {
+  max-height: min(44vh, 18rem);
+}
+.character-sheet-content .rest-studio-measure-flow .gear-bazaar-focus {
+  position: absolute;
+}
+
+/* Equipment kit (worn gear) studio */
+.character-sheet-content .rest-studio-kit {
+  --rest-tone: rgb(99 102 241);
+  --rest-tone-bg: color-mix(in oklab, rgb(99 102 241), transparent 92%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .rest-studio-kit {
+  container-type: size;
+  flex: 1;
+  overflow: hidden;
+}
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .rest-studio-kit {
+  container-name: equipment-kit;
+}
+.character-sheet-content .rest-studio-measure-flow .rest-studio-kit {
+  container-type: inline-size;
+  height: auto;
+  overflow: visible;
+  flex: none;
+  container-name: equipment-kit-flow;
+}
+.character-sheet-content .equipment-kit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.125rem;
+}
+.character-sheet-content .equipment-kit-slot {
+  border-radius: 0.5625rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+  background: color-mix(in oklab, var(--card), transparent 8%);
+  overflow: hidden;
+}
+.character-sheet-content .equipment-kit-slot-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: inherit;
+}
+.character-sheet-content .equipment-kit-slot-row:hover {
+  background: color-mix(in oklab, var(--muted), transparent 70%);
+}
+.character-sheet-content .equipment-kit-slot-row-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--rest-tone-bg), transparent 30%);
+  color: var(--rest-tone);
+}
+.character-sheet-content .equipment-kit-slot-row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.character-sheet-content .equipment-kit-slot-row-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.character-sheet-content .equipment-kit-slot-row-value {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content
+  .equipment-kit-slot-row-empty
+  .equipment-kit-slot-row-value {
+  font-weight: 500;
+  font-size: 0.76rem;
+  color: var(--muted-foreground);
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.character-sheet-content .equipment-kit-slot-row-meta {
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .equipment-kit-slot-row-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--rest-tone);
+  flex-shrink: 0;
+}
+.character-sheet-content
+  .equipment-kit-bazaar
+  .gear-bazaar-focus-scroll
+  .equipment-kit-focus-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.character-sheet-content
+  .equipment-kit-bazaar
+  .gear-bazaar-focus-scroll
+  .equipment-kit-focus-body
+  .equipment-slot-studio {
+  flex: 1;
+  min-height: 0;
+}
+.character-sheet-content
+  .equipment-kit-bazaar
+  .gear-bazaar-focus
+  .equipment-picker-list {
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+}
+.character-sheet-content .equipment-homebrew-panel-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+.character-sheet-content .equipment-homebrew-creator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-height: 0;
+  flex: 1;
+}
+.character-sheet-content .equipment-homebrew-creator-hint {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+.character-sheet-content .equipment-homebrew-creator-form {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.character-sheet-content .equipment-homebrew-creator-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 50%);
+}
+.character-sheet-content .equipment-custom-gear-equipped {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.character-sheet-content .equipment-custom-gear-equipped-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.4rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 45%);
+  background: color-mix(in oklab, var(--card), transparent 6%);
+}
+.character-sheet-content .equipment-custom-gear-equipped-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .equipment-custom-gear-equipped-meta {
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+}
+.character-sheet-content .equipment-slot-studio {
+  min-height: 0;
+  min-width: 0;
+}
+.character-sheet-content .equipment-studio-form-shell {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.125rem;
+}
+.character-sheet-content .equipment-studio-form label,
+.character-sheet-content .equipment-studio-form .text-xs {
+  font-size: 0.68rem;
+}
+.character-sheet-content .equipment-studio-form input,
+.character-sheet-content .equipment-studio-form textarea,
+.character-sheet-content .equipment-studio-form select,
+.character-sheet-content .equipment-studio-form button[role='combobox'] {
+  min-height: 2rem;
+  font-size: 0.78rem;
+}
+.character-sheet-content .equipment-custom-slots-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.character-sheet-content .equipment-custom-slot-studio .features-editor,
+.character-sheet-content .equipment-custom-slot-studio [class*='features'] {
+  font-size: 0.78rem;
+}
+.character-sheet-content .rest-studio-measure-flow .equipment-kit-stack {
+  overflow: visible;
+  flex: none;
+}
+.character-sheet-content .equipment-custom-empty-studio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.character-sheet-content .equipment-custom-empty-copy {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+/* Gear bazaar — shared shop-style rows for equipment picker + references */
+.gear-bazaar-query {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.gear-bazaar-query-top {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.gear-bazaar-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.gear-bazaar-search-icon {
+  position: absolute;
+  left: 0.4375rem;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  color: color-mix(in oklab, var(--foreground), transparent 45%);
+  pointer-events: none;
+}
+.gear-bazaar-search input {
+  width: 100%;
+  height: 1.5rem;
+  padding: 0 1.5rem 0 1.625rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 18%);
+  background: color-mix(in oklab, var(--background), transparent 6%);
+  font-size: 0.68rem;
+  outline: none;
+}
+.gear-bazaar-search input:focus {
+  border-color: color-mix(in oklab, var(--primary), transparent 45%);
+}
+.gear-bazaar-search-clear {
+  position: absolute;
+  right: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.gear-bazaar-filters-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: 0.0625rem;
+}
+.gear-bazaar-filters-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1875rem;
+  min-width: 0;
+}
+.gear-bazaar-filters-scroll::-webkit-scrollbar {
+  display: none;
+}
+.gear-bazaar-chip {
+  flex-shrink: 0;
+  min-height: 1.375rem;
+  padding: 0 0.4375rem;
+  border-radius: 999px;
+  border: none;
+  background: color-mix(in oklab, var(--muted), transparent 35%);
+  color: color-mix(in oklab, var(--foreground), transparent 30%);
+  font-size: 0.62rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 100ms ease,
+    color 100ms ease;
+}
+.gear-bazaar-chip-on {
+  background: color-mix(in oklab, var(--primary), transparent 18%);
+  color: color-mix(in oklab, var(--primary), transparent 5%);
+}
+.gear-bazaar-query-clear {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+  padding: 0.125rem 0.25rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.gear-bazaar-query-count {
+  flex-shrink: 0;
+  min-width: 1.35rem;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  padding: 0.15rem 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--muted), transparent 55%);
+}
+.gear-bazaar-catalog {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0.4375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 44%);
+  background: color-mix(in oklab, var(--card), transparent 4%);
+  scrollbar-width: thin;
+}
+.gear-bazaar-empty {
+  margin: 0;
+  padding: 1.25rem 0.75rem;
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.gear-bazaar-row {
+  display: grid;
+  grid-template-columns: 3px auto 1fr auto;
+  align-items: stretch;
+  gap: 0;
+  min-height: 2.625rem;
+  cursor: pointer;
+  border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+  transition: background 100ms ease;
+}
+.gear-bazaar-row:last-child {
+  border-bottom: none;
+}
+.gear-bazaar-row:hover {
+  background: color-mix(in oklab, var(--muted), transparent 72%);
+}
+.gear-bazaar-row-selected {
+  background: color-mix(in oklab, var(--primary), transparent 92%);
+}
+.gear-bazaar-row-stripe {
+  width: 3px;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+.gear-bazaar-row-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.625rem;
+  margin: 0 0.25rem 0 0.375rem;
+  align-self: center;
+  flex-shrink: 0;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+}
+.gear-bazaar-row-body {
+  min-width: 0;
+  padding: 0.375rem 0.25rem 0.375rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.gear-bazaar-row-title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.gear-bazaar-row-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gear-bazaar-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1875rem;
+}
+.gear-bazaar-row-snippet {
+  margin: 0;
+  font-size: 0.66rem;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gear-bazaar-row-side {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem 0 0.25rem;
+  flex-shrink: 0;
+}
+.gear-bazaar-row-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary), transparent 88%);
+}
+.gear-bazaar-row-price {
+  display: inline-flex;
+  align-items: center;
+}
+.gold-price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 35%);
+  background: color-mix(in oklab, var(--muted), transparent 45%);
+  font-size: 0.62rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gold-price-badge-icon {
+  width: 0.72rem;
+  height: 0.72rem;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+.gold-price-badge-value {
+  line-height: 1;
+}
+.gold-price-badge-coin {
+  color: color-mix(in oklab, #a8a29e, var(--foreground) 25%);
+  border-color: color-mix(in oklab, #a8a29e, transparent 55%);
+  background: color-mix(in oklab, #a8a29e, transparent 88%);
+}
+.gold-price-badge-handful {
+  color: color-mix(in oklab, #f59e0b, var(--foreground) 20%);
+  border-color: color-mix(in oklab, #f59e0b, transparent 55%);
+  background: color-mix(in oklab, #f59e0b, transparent 88%);
+}
+.gold-price-badge-bag {
+  color: color-mix(in oklab, #3b82f6, var(--foreground) 20%);
+  border-color: color-mix(in oklab, #3b82f6, transparent 55%);
+  background: color-mix(in oklab, #3b82f6, transparent 88%);
+}
+.gold-price-badge-chest {
+  color: color-mix(in oklab, #a855f7, var(--foreground) 20%);
+  border-color: color-mix(in oklab, #a855f7, transparent 55%);
+  background: color-mix(in oklab, #a855f7, transparent 88%);
+}
+
+.character-sheet-content .gear-bazaar-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 0;
+  flex: 1;
+}
+.character-sheet-content .equipment-picker .gear-bazaar-catalog {
+  display: block;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+.character-sheet-content .equipment-picker .gear-bazaar-row {
+  display: grid;
+  grid-template-columns: 3px auto minmax(0, 1fr) auto;
+  grid-template-rows: none;
+  align-items: stretch;
+  gap: 0;
+  min-height: 2.625rem;
+  padding: 0;
+}
+.character-sheet-content .equipment-picker .gear-bazaar-row-stripe {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+}
+.character-sheet-content .equipment-picker .gear-bazaar-row-icon {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+.character-sheet-content .equipment-picker .gear-bazaar-row-body {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+}
+.character-sheet-content .equipment-picker .gear-bazaar-row-side {
+  grid-column: 4;
+  grid-row: 1;
+  align-self: center;
+}
+.character-sheet-content .equipment-picker-studio .gear-bazaar-catalog {
+  max-height: none;
+  flex: 1;
+}
+.character-sheet-content
+  .equipment-kit-bazaar
+  .gear-bazaar-focus
+  .gear-bazaar-catalog {
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Equipment picker — reference-style browse UI */
+.character-sheet-content .equipment-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-height: 0;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: equipment-picker;
+}
+.character-sheet-content .equipment-picker-studio {
+  gap: 0.3rem;
+}
+.character-sheet-content .equipment-picker-mode-tabs {
+  padding: 0.125rem;
+  gap: 0.125rem;
+}
+.character-sheet-content .equipment-picker-mode-tabs [role='tab'] {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.68rem;
+  gap: 0.25rem;
+}
+.character-sheet-content .equipment-picker-mode-tabs [role='tab'] svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.character-sheet-content .equipment-picker-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.character-sheet-content .equipment-picker-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.character-sheet-content .equipment-picker-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.55rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.character-sheet-content .equipment-picker-search-input {
+  height: 2rem;
+  padding-left: 1.85rem;
+  padding-right: 1.75rem;
+  font-size: 0.78rem;
+}
+.character-sheet-content .equipment-picker-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 0.35rem;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.character-sheet-content .equipment-picker-search-clear:hover {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--muted), transparent 55%);
+}
+.character-sheet-content .equipment-picker-count {
+  flex-shrink: 0;
+  min-width: 1.5rem;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  padding: 0.2rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--muted), transparent 60%);
+}
+.character-sheet-content .equipment-picker-selection {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.45rem;
+  background: color-mix(in oklab, var(--primary), transparent 92%);
+  border: 1px solid color-mix(in oklab, var(--primary), transparent 75%);
+}
+.character-sheet-content .equipment-picker-selection-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.character-sheet-content .equipment-picker-selection-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .equipment-picker-selection-clear {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.character-sheet-content .equipment-picker-selection-clear:hover {
+  color: var(--foreground);
+}
+.character-sheet-content
+  .equipment-picker
+  [role='group'][aria-label='Filters'] {
+  padding: 0.125rem 0;
+  gap: 0.25rem;
+}
+.character-sheet-content
+  .equipment-picker
+  [role='group'][aria-label='Filters']
+  button {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.64rem;
+}
+.character-sheet-content .equipment-picker-list {
+  min-height: 0;
+  max-height: min(52vh, 16rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 40%);
+  background: color-mix(in oklab, var(--card), transparent 4%);
+  scrollbar-width: thin;
+}
+.character-sheet-content .equipment-picker-studio .equipment-picker-list {
+  max-height: min(44vh, 13rem);
+}
+.character-sheet-content
+  .rest-studio-kit
+  .equipment-picker-studio
+  .equipment-picker-list,
+.character-sheet-content
+  .rest-studio-kit
+  .gear-bazaar-focus
+  .gear-bazaar-catalog {
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+}
+@container equipment-kit (min-height: 14rem) {
+  .character-sheet-content
+    .equipment-kit-bazaar
+    .gear-bazaar-focus
+    .gear-bazaar-row {
+    min-height: 2.75rem;
+  }
+  .character-sheet-content .equipment-kit-bazaar .equipment-kit-slot-row {
+    padding: 0.5625rem 0.6875rem;
+  }
+}
+@container equipment-kit (min-height: 20rem) {
+  .character-sheet-content .equipment-picker-layout-standard .gear-bazaar-row,
+  .character-sheet-content .equipment-picker-layout-expansive .gear-bazaar-row {
+    min-height: 3rem;
+  }
+  .character-sheet-content
+    .equipment-picker-layout-expansive
+    .gear-bazaar-row-title {
+    font-size: 0.8rem;
+  }
+}
+@container equipment-kit (min-height: 26rem) {
+  .character-sheet-content .equipment-picker-layout-expansive .gear-bazaar-row {
+    min-height: 3.25rem;
+  }
+  .character-sheet-content
+    .equipment-picker-layout-expansive
+    .gear-bazaar-search
+    input {
+    height: 1.625rem;
+    font-size: 0.72rem;
+  }
+  .character-sheet-content
+    .equipment-picker-layout-expansive
+    .gear-bazaar-chip {
+    min-height: 1.5rem;
+    padding: 0 0.5rem;
+    font-size: 0.66rem;
+  }
+}
+@container equipment-kit (min-width: 18rem) {
+  .character-sheet-content
+    .equipment-kit-bazaar
+    .gear-bazaar-focus
+    .gear-bazaar-search
+    input {
+    height: 1.625rem;
+    font-size: 0.72rem;
+  }
+}
+@container equipment-kit-flow (min-width: 20rem) {
+  .character-sheet-content
+    .rest-studio-measure-flow
+    .rest-studio-kit
+    .equipment-picker-studio
+    .equipment-picker-list {
+    max-height: min(58vh, 30rem);
+  }
+}
+.character-sheet-content .equipment-picker-list [role='option']:last-child {
+  border-bottom: none;
+}
+.character-sheet-content .equipment-picker-empty {
+  margin: 0;
+  padding: 1.25rem 0.75rem;
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.character-sheet-content .equipment-picker-row-check {
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary), transparent 88%);
+}
+.character-sheet-content .equipment-picker-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.375rem;
+}
+.character-sheet-content .equipment-picker-skeleton-row {
+  height: 2.5rem;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--muted), transparent 55%);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@container equipment-picker (min-width: 22rem) {
+  .character-sheet-content .equipment-picker-list {
+    max-height: min(56vh, 18rem);
+  }
+}
+@container equipment-picker (max-width: 14rem) {
+  .character-sheet-content
+    .equipment-picker
+    [role='group'][aria-label='Filters']
+    button {
+    padding: 0.18rem 0.4rem;
+    font-size: 0.6rem;
+  }
+}
+
+/* Gold vault — treasury studio */
+.character-sheet-content .gold-studio-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.character-sheet-content .rest-studio-measure-flow .gold-studio-scroll {
+  flex: none;
+  overflow: visible;
+}
+
+.character-sheet-content .gold-vault {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  --gold-coin: rgb(251 191 36);
+  --gold-handful: rgb(245 158 11);
+  --gold-bag: rgb(217 119 6);
+  --gold-chest: rgb(180 83 9);
+}
+.character-sheet-content .gold-vault-compact {
+  gap: 0.375rem;
+}
+.character-sheet-content .gold-vault-sliver {
+  gap: 0.25rem;
+}
+
+.character-sheet-content .gold-vault-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.75rem 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--gold-handful), transparent 55%);
+  background:
+    radial-gradient(
+      ellipse 120% 80% at 50% -20%,
+      color-mix(in oklab, var(--gold-handful), transparent 55%),
+      transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--gold-chest), transparent 88%) 0%,
+      color-mix(in oklab, var(--background), transparent 0%) 100%
+    );
+  flex-shrink: 0;
+}
+.character-sheet-content .gold-vault-hero-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  margin-bottom: 0.125rem;
+}
+.character-sheet-content .gold-vault-hero-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 0;
+  flex: 1;
+}
+.character-sheet-content .gold-vault-coins-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  min-height: 1.25rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 22%);
+  background: color-mix(in oklab, var(--muted), transparent 55%);
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background 100ms ease,
+    border-color 100ms ease,
+    color 100ms ease;
+}
+.character-sheet-content .gold-vault-coins-toggle:hover {
+  border-color: color-mix(in oklab, var(--gold-coin), transparent 45%);
+  color: color-mix(in oklab, var(--foreground), transparent 12%);
+}
+.character-sheet-content .gold-vault-coins-toggle-on {
+  border-color: color-mix(in oklab, var(--gold-coin), transparent 35%);
+  background: color-mix(in oklab, var(--gold-coin), transparent 88%);
+  color: color-mix(in oklab, var(--gold-chest), transparent 8%);
+}
+.character-sheet-content .gold-vault-hero-mark {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: color-mix(in oklab, var(--gold-handful), transparent 15%);
+  opacity: 0.85;
+}
+.character-sheet-content .gold-vault-hero-kicker {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--gold-handful), transparent 10%);
+}
+.character-sheet-content .gold-vault-hero-amount {
+  position: relative;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.75rem, 8cqi, 2.75rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  text-shadow: 0 1px 0 color-mix(in oklab, var(--gold-handful), transparent 80%);
+}
+.character-sheet-content .gold-vault-hero-sub {
+  position: relative;
+  margin: 0.25rem 0 0.375rem;
+  text-align: center;
+  font-size: clamp(0.68rem, 2.2cqi, 0.78rem);
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+}
+.character-sheet-content .gold-vault-hero-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+.character-sheet-content .gold-vault-hero-pill {
+  min-width: 1.75rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 20%);
+  background: color-mix(in oklab, var(--background), transparent 15%);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: color-mix(in oklab, var(--foreground), transparent 25%);
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+.character-sheet-content .gold-vault-hero-pill-active {
+  border-color: color-mix(in oklab, var(--gold-handful), transparent 35%);
+  background: color-mix(in oklab, var(--gold-handful), transparent 82%);
+  color: color-mix(in oklab, var(--gold-chest), transparent 5%);
+}
+
+.character-sheet-content .gold-vault-drawers {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.character-sheet-content .gold-vault-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  padding: 0.4375rem 0.5rem;
+  border-radius: 0.625rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 25%);
+  background: color-mix(in oklab, var(--card), transparent 8%);
+  min-width: 0;
+}
+.character-sheet-content .gold-vault-drawer-coin {
+  border-color: color-mix(in oklab, var(--gold-coin), transparent 65%);
+}
+.character-sheet-content .gold-vault-drawer-handful {
+  border-color: color-mix(in oklab, var(--gold-handful), transparent 65%);
+}
+.character-sheet-content .gold-vault-drawer-bag {
+  border-color: color-mix(in oklab, var(--gold-bag), transparent 65%);
+}
+.character-sheet-content .gold-vault-drawer-chest {
+  border-color: color-mix(in oklab, var(--gold-chest), transparent 65%);
+}
+.character-sheet-content .gold-vault-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.character-sheet-content .gold-vault-drawer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 0.5rem;
+  flex-shrink: 0;
+}
+.character-sheet-content .gold-vault-drawer-icon svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.character-sheet-content .gold-vault-icon-coin {
+  color: var(--gold-coin);
+  background: color-mix(in oklab, var(--gold-coin), transparent 88%);
+}
+.character-sheet-content .gold-vault-icon-handful {
+  color: var(--gold-handful);
+  background: color-mix(in oklab, var(--gold-handful), transparent 88%);
+}
+.character-sheet-content .gold-vault-icon-bag {
+  color: var(--gold-bag);
+  background: color-mix(in oklab, var(--gold-bag), transparent 88%);
+}
+.character-sheet-content .gold-vault-icon-chest {
+  color: var(--gold-chest);
+  background: color-mix(in oklab, var(--gold-chest), transparent 88%);
+}
+.character-sheet-content .gold-vault-drawer-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.character-sheet-content .gold-vault-drawer-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.character-sheet-content .gold-vault-drawer-factor {
+  font-size: 0.58rem;
+  line-height: 1.2;
+  color: color-mix(in oklab, var(--foreground), transparent 42%);
+}
+.character-sheet-content .gold-vault-drawer-value {
+  font-size: 1.375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 1.5rem;
+  text-align: right;
+}
+
+.character-sheet-content .gold-vault-segments {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.1875rem;
+}
+.character-sheet-content .gold-vault-segments-compact {
+  gap: 0.125rem;
+}
+.character-sheet-content .gold-vault-segment {
+  height: 0.4375rem;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: color-mix(in oklab, var(--border), transparent 15%);
+  transition:
+    background 100ms ease,
+    transform 100ms ease;
+}
+.character-sheet-content .gold-vault-segment:active {
+  transform: scaleY(0.85);
+}
+.character-sheet-content .gold-vault-segment-coin.gold-vault-segment-on {
+  background: var(--gold-coin);
+}
+.character-sheet-content .gold-vault-segment-handful.gold-vault-segment-on {
+  background: var(--gold-handful);
+}
+.character-sheet-content .gold-vault-segment-bag.gold-vault-segment-on {
+  background: var(--gold-bag);
+}
+.character-sheet-content .gold-vault-segment-chest.gold-vault-segment-on {
+  background: var(--gold-chest);
+}
+
+.character-sheet-content .gold-vault-drawer-stepper {
+  width: 100%;
+}
+
+.character-sheet-content .gold-vault-drawer-compact {
+  padding: 0.3125rem 0.4375rem;
+  gap: 0.25rem;
+}
+.character-sheet-content .gold-vault-drawer-compact .gold-vault-drawer-value {
+  font-size: 1.125rem;
+}
+.character-sheet-content .gold-vault-drawer-sliver {
+  padding: 0.25rem 0.375rem;
+  min-width: 7.5rem;
+  flex: 0 0 auto;
+}
+.character-sheet-content .gold-vault-drawer-sliver .gold-vault-drawer-factor {
+  display: none;
+}
+
+@container equipment-gold (min-width: 16rem) and (min-height: 14rem) {
+  .character-sheet-content .gold-vault-drawers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container equipment-gold (min-aspect-ratio: 5/3) and (max-height: 14rem) {
+  .character-sheet-content .gold-vault {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.3125rem;
+    align-items: start;
+  }
+  .character-sheet-content .gold-vault-hero {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.5rem;
+  }
+  .character-sheet-content .gold-vault-drawers {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .character-sheet-content .gold-vault-hero-sub {
+    display: none;
+  }
+  .character-sheet-content .gold-vault-hero-amount {
+    font-size: clamp(1.25rem, 6cqi, 1.75rem);
+  }
+}
+@container equipment-gold (max-height: 12rem) {
+  .character-sheet-content .gold-vault-hero-sub,
+  .character-sheet-content .gold-vault-hero-mark {
+    display: none;
+  }
+  .character-sheet-content .gold-vault-hero {
+    padding: 0.375rem 0.5rem;
+  }
+  .character-sheet-content .gold-vault-hero-amount {
+    font-size: clamp(1.25rem, 7cqi, 1.625rem);
+  }
+  .character-sheet-content .gold-vault-drawers {
+    grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
+  }
+  .character-sheet-content .gold-vault-drawer-factor {
+    display: none;
+  }
+}
+@container equipment-gold (max-width: 13rem) {
+  .character-sheet-content .gold-vault-drawer-label {
+    font-size: 0.65rem;
+  }
+}
+@container equipment-gold (max-aspect-ratio: 3/4) and (min-height: 18rem) {
+  .character-sheet-content .gold-vault-drawers {
+    grid-template-columns: 1fr;
+  }
+}
+
+.character-sheet-content .shop-studio-empty {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px dashed color-mix(in oklab, var(--border), transparent 28%);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+}
+.character-sheet-content .shop-studio-empty-compact {
+  font-size: 0.78rem;
+  padding: 0.5rem;
+}
+
+.character-sheet-content .shop-standalone-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  border: 1px dashed
+    color-mix(in oklab, var(--shop-tone, rgb(16 185 129)), transparent 45%);
+  background: color-mix(
+    in oklab,
+    var(--shop-tone, rgb(16 185 129)),
+    transparent 94%
+  );
+}
+.character-sheet-content .shop-standalone-gate-compact {
+  padding: 0.5rem;
+  gap: 0.375rem;
+}
+.character-sheet-content .shop-standalone-gate-copy {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: color-mix(in oklab, var(--foreground), transparent 22%);
+}
+
+.character-sheet-content .shop-studio-panel {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.character-sheet-content
+  .rest-studio-measure:not(.rest-studio-measure-flow)
+  .rest-studio-shop
+  .shop-studio-panel {
+  flex: 1;
+}
+.character-sheet-content .shop-studio-launcher {
+  display: flex;
+  justify-content: flex-start;
+}
+.character-sheet-content .shop-studio-launcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 20%);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: color-mix(in oklab, var(--card), transparent 10%);
+}
+.character-sheet-content .rest-studio-measure-flow .shop-studio-panel {
+  flex: none;
+  overflow: visible;
+}
+
+/* Shop bazaar — compact reference browse + responsive split */
+.character-sheet-content .shop-bazaar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  --shop-tone: rgb(245 158 11);
+  --shop-tone-soft: color-mix(in oklab, rgb(245 158 11), transparent 88%);
+}
+.character-sheet-content .shop-bazaar-dense {
+  gap: 0.1875rem;
+}
+.character-sheet-content .shop-bazaar-sliver {
+  gap: 0.125rem;
+}
+
+.character-sheet-content .shop-bazaar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+.character-sheet-content .shop-bazaar-toolbar-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1875rem;
+  flex-shrink: 0;
+}
+.character-sheet-content .shop-bazaar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.5rem;
+  padding: 0 0.4375rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 18%);
+  background: color-mix(in oklab, var(--card), transparent 8%);
+  font-size: 0.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+.character-sheet-content .shop-bazaar-pill-wallet {
+  color: color-mix(in oklab, var(--shop-tone), transparent 8%);
+  border-color: color-mix(in oklab, var(--shop-tone), transparent 62%);
+  background: var(--shop-tone-soft);
+}
+.character-sheet-content .shop-bazaar-pill-cart {
+  cursor: pointer;
+}
+.character-sheet-content .shop-bazaar-pill-cart-active {
+  border-color: color-mix(in oklab, var(--shop-tone), transparent 42%);
+  background: color-mix(in oklab, var(--shop-tone), transparent 84%);
+  color: color-mix(in oklab, var(--shop-tone), transparent 5%);
+}
+.character-sheet-content .shop-bazaar-pill-chevron {
+  width: 0.75rem;
+  height: 0.75rem;
+  opacity: 0.65;
+  transition: transform 120ms ease;
+}
+.character-sheet-content .shop-bazaar-pill-chevron-open {
+  transform: rotate(180deg);
+}
+.character-sheet-content .shop-bazaar-pill-local,
+.character-sheet-content .shop-bazaar-pill-source {
+  max-width: 5.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: color-mix(in oklab, var(--foreground), transparent 28%);
+}
+.character-sheet-content .shop-bazaar-pill-local {
+  cursor: pointer;
+  border-color: color-mix(in oklab, var(--shop-tone), transparent 55%);
+}
+
+.character-sheet-content .gear-bazaar-search {
+  flex: 1;
+  min-width: 5.5rem;
+}
+.character-sheet-content .gear-bazaar-search input:focus {
+  border-color: color-mix(
+    in oklab,
+    var(--bazaar-tone, var(--shop-tone)),
+    transparent 45%
+  );
+}
+.character-sheet-content .gear-bazaar-chip-on {
+  background: color-mix(
+    in oklab,
+    var(--bazaar-tone, var(--shop-tone)),
+    transparent 18%
+  );
+  color: color-mix(
+    in oklab,
+    var(--bazaar-tone, var(--shop-tone)),
+    transparent 5%
+  );
+}
+
+.character-sheet-content .shop-bazaar-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  min-width: 0;
+}
+.character-sheet-content .shop-bazaar-filters-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: 0.0625rem;
+}
+.character-sheet-content .shop-bazaar-filters-scroll::-webkit-scrollbar {
+  display: none;
+}
+.character-sheet-content .shop-bazaar-filter-divider {
+  width: 1px;
+  height: 0.875rem;
+  margin: 0 0.125rem;
+  background: color-mix(in oklab, var(--border), transparent 10%);
+  flex-shrink: 0;
+}
+.character-sheet-content .shop-bazaar-filters-clear {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+  padding: 0.125rem 0.25rem;
+}
+
+.character-sheet-content .shop-bazaar-row-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 12%);
+  background: color-mix(in oklab, var(--muted), transparent 35%);
+  color: color-mix(in oklab, var(--foreground), transparent 12%);
+  flex-shrink: 0;
+}
+.character-sheet-content .shop-bazaar-row-add:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--shop-tone), transparent 82%);
+  border-color: color-mix(in oklab, var(--shop-tone), transparent 55%);
+}
+.character-sheet-content .shop-bazaar-row-add:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Unified buy strip: price + − qty + + Buy (single row, no wrap) */
+.character-sheet-content .shop-bazaar-buy-strip {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.1875rem;
+  max-width: 100%;
+}
+.character-sheet-content .shop-bazaar-buy-strip-compact {
+  gap: 0.125rem;
+}
+.character-sheet-content .shop-bazaar-buy-control {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  flex-shrink: 0;
+  max-width: 100%;
+  border-radius: 0.4375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 12%);
+  background: color-mix(in oklab, var(--card), transparent 4%);
+  overflow: hidden;
+}
+.character-sheet-content .shop-bazaar-buy-price {
+  font-size: 0.62rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--shop-tone), transparent 5%);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.character-sheet-content .shop-bazaar-buy-price-warn {
+  color: color-mix(in oklab, var(--foreground), transparent 45%);
+  text-decoration: line-through;
+}
+.character-sheet-content .shop-bazaar-buy-line-total {
+  font-weight: 700;
+  color: color-mix(in oklab, var(--shop-tone), transparent 8%);
+}
+.character-sheet-content .shop-bazaar-buy-qty {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.0625rem;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  padding: 0.0625rem 0.0625rem 0.0625rem 0.125rem;
+}
+.character-sheet-content .shop-bazaar-buy-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: none;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: color-mix(in oklab, var(--foreground), transparent 10%);
+  flex-shrink: 0;
+}
+.character-sheet-content .shop-bazaar-buy-step:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--muted), transparent 20%);
+}
+.character-sheet-content .shop-bazaar-buy-step:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.character-sheet-content .shop-bazaar-buy-value {
+  min-width: 1.125rem;
+  padding: 0 0.125rem;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  flex-shrink: 0;
+  color: color-mix(in oklab, var(--foreground), transparent 8%);
+}
+.character-sheet-content .shop-bazaar-buy-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.375rem;
+  min-width: 2.25rem;
+  padding: 0 0.5rem;
+  border: none;
+  border-left: 1px solid color-mix(in oklab, var(--border), transparent 12%);
+  border-radius: 0;
+  background: color-mix(in oklab, var(--shop-tone), transparent 88%);
+  color: color-mix(in oklab, var(--gold-chest, rgb(180 83 9)), transparent 5%);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.character-sheet-content .shop-bazaar-buy-submit:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--shop-tone), transparent 78%);
+}
+.character-sheet-content .shop-bazaar-buy-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.character-sheet-content
+  .shop-bazaar-buy-strip-stepper-only
+  .shop-bazaar-buy-control {
+  border-color: color-mix(in oklab, var(--border), transparent 18%);
+  background: color-mix(in oklab, var(--background), transparent 6%);
+}
+.character-sheet-content
+  .shop-bazaar-buy-strip-stepper-only
+  .shop-bazaar-buy-step,
+.character-sheet-content
+  .shop-bazaar-buy-strip-stepper-only
+  .shop-bazaar-buy-value {
+  color: color-mix(in oklab, var(--foreground), transparent 18%);
+}
+
+.character-sheet-content .shop-bazaar-cart {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-radius: 0.4375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 44%);
+  padding: 0.3125rem 0.375rem;
+  background: color-mix(in oklab, var(--card), transparent 6%);
+  max-height: min(38%, 9.5rem);
+  min-height: 0;
+}
+.character-sheet-content .shop-bazaar.shop-bazaar-cart-open {
+  flex: 1;
+  min-height: 0;
+}
+.character-sheet-content .shop-bazaar.shop-bazaar-cart-open .shop-bazaar-cart {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+.character-sheet-content
+  .shop-bazaar.shop-bazaar-cart-open
+  .shop-bazaar-cart-lines {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+  overflow-y: auto;
+}
+.character-sheet-content
+  .shop-bazaar.shop-bazaar-cart-open
+  .shop-bazaar-cart-foot {
+  flex-shrink: 0;
+}
+.character-sheet-content .shop-bazaar-cart-line-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: none;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: color-mix(in oklab, var(--destructive), transparent 15%);
+  flex-shrink: 0;
+}
+.character-sheet-content .shop-bazaar-cart-line-remove:hover {
+  background: color-mix(in oklab, var(--destructive), transparent 88%);
+}
+.character-sheet-content .gear-bazaar-row-actions .shop-bazaar-buy-strip {
+  max-width: 100%;
+}
+.character-sheet-content .shop-bazaar-focus-buy {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.125rem;
+}
+.character-sheet-content .shop-bazaar-cart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+.character-sheet-content .shop-bazaar-cart-head-actions {
+  display: inline-flex;
+  gap: 0.375rem;
+  font-size: 0.62rem;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+}
+.character-sheet-content .shop-bazaar-cart-empty {
+  margin: 0;
+  font-size: 0.65rem;
+  color: color-mix(in oklab, var(--foreground), transparent 42%);
+  text-align: center;
+}
+.character-sheet-content .shop-bazaar-cart-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: 4.75rem;
+  scrollbar-width: thin;
+}
+.character-sheet-content .shop-bazaar-cart-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25rem;
+}
+.character-sheet-content .shop-bazaar-cart-lines .shop-bazaar-buy-strip {
+  justify-self: end;
+}
+.character-sheet-content .shop-bazaar-cart-line-name {
+  font-size: 0.65rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .shop-bazaar-cart-line-price {
+  font-size: 0.62rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--shop-tone), transparent 8%);
+}
+.character-sheet-content .shop-bazaar-cart-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 48%);
+  padding-top: 0.25rem;
+}
+.character-sheet-content .shop-bazaar-cart-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.character-sheet-content .shop-bazaar-cart-total-warn {
+  color: var(--destructive);
+}
+.character-sheet-content .shop-bazaar-cart-error {
+  margin: 0;
+  font-size: 0.62rem;
+  color: var(--destructive);
+}
+.character-sheet-content .shop-bazaar-cart-checkout {
+  min-height: 1.625rem;
+  border-radius: 0.375rem;
+  border: none;
+  background: color-mix(in oklab, var(--shop-tone), transparent 12%);
+  color: var(--primary-foreground, #fff);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.character-sheet-content .shop-bazaar-cart-checkout:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@container equipment-shop (min-aspect-ratio: 1.6) and (max-height: 13.5rem) {
+  .character-sheet-content .shop-bazaar-buy-price {
+    display: none;
+  }
+}
+@container equipment-shop (max-width: 12rem) {
+  .character-sheet-content .shop-bazaar-pill-source {
+    display: none;
+  }
+}
+
+.character-sheet-content .rest-studio-measure-flow .shop-bazaar {
+  flex: none;
+  overflow: visible;
+  max-height: min(74vh, 32rem);
+}
+
+.character-sheet-content .downtime-project-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.character-sheet-content .downtime-project-add-row {
+  margin-top: 0;
+}
+.character-sheet-content .downtime-project-add-segments {
+  width: 2.75rem;
+  text-align: center;
+}
+.character-sheet-content .downtime-project-add-stepper {
+  flex-shrink: 0;
+}
+.character-sheet-content .downtime-project-add-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.character-sheet-content .downtime-project-empty {
+  margin: 0;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.4375rem;
+  border: 1px dashed color-mix(in oklab, var(--border), transparent 28%);
+  font-size: 0.8em;
+  line-height: 1.4;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+  text-align: center;
+}
+.character-sheet-content .downtime-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.character-sheet-content .downtime-project-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  padding: 0.4375rem 0.5rem;
+  border-radius: 0.4375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 32%);
+  background: color-mix(in oklab, var(--background), transparent 6%);
+}
+.character-sheet-content .downtime-project-item-complete {
+  opacity: 0.72;
+}
+.character-sheet-content .downtime-project-item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.character-sheet-content .downtime-project-item-name {
+  min-width: 0;
+  font-size: 0.86em;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .downtime-project-item-count {
+  flex-shrink: 0;
+  font-size: 0.72em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+}
+.character-sheet-content .downtime-project-segments {
+  display: flex;
+  gap: 0.1875rem;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.0625rem 0;
+}
+.character-sheet-content .downtime-project-segment {
+  flex: 1 1 0;
+  min-width: 0.375rem;
+  max-width: 1.125rem;
+  height: 0.3125rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0;
+  background: color-mix(in oklab, var(--rest-tone), transparent 82%);
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    transform 0.1s;
+}
+.character-sheet-content .downtime-project-segment.is-filled {
+  background: var(--rest-tone);
+}
+.character-sheet-content .downtime-project-segment.is-complete.is-filled {
+  background: color-mix(in oklab, var(--rest-tone), transparent 15%);
+}
+.character-sheet-content .downtime-project-segment:hover {
+  transform: scaleY(1.35);
+}
+.character-sheet-content .downtime-project-item-rail {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+.character-sheet-content .downtime-project-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  min-height: 1.625rem;
+  padding: 0 0.4375rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 28%);
+  background: color-mix(in oklab, var(--muted), transparent 50%);
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in oklab, var(--foreground), transparent 22%);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.character-sheet-content .downtime-project-chip-primary {
+  color: var(--rest-tone);
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 55%);
+  background: var(--rest-tone-bg);
+}
+.character-sheet-content .downtime-project-chip-primary:hover {
+  background: color-mix(in oklab, var(--rest-tone), transparent 86%);
+}
+.character-sheet-content .downtime-project-chip-ghost {
+  padding: 0 0.375rem;
+  color: color-mix(in oklab, var(--foreground), transparent 40%);
+}
+.character-sheet-content .downtime-project-chip.is-active {
+  color: var(--rest-tone);
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 45%);
+  background: var(--rest-tone-bg);
+}
+.character-sheet-content .downtime-project-item-awaiting {
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 45%);
+  background: color-mix(in oklab, var(--rest-tone-bg), transparent 40%);
+}
+.character-sheet-content .downtime-project-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.character-sheet-content .downtime-project-mode-label {
+  font-size: 0.72em;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+  margin-right: 0.125rem;
+}
+.character-sheet-content .downtime-project-mode-btn {
+  border: 1px solid color-mix(in oklab, var(--border), transparent 28%);
+  border-radius: 999px;
+  padding: 0.1875rem 0.4375rem;
+  min-height: 1.5rem;
+  font-size: 0.72em;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 30%);
+  background: color-mix(in oklab, var(--muted), transparent 55%);
+  cursor: pointer;
+}
+.character-sheet-content .downtime-project-mode-btn.is-active {
+  color: var(--rest-tone);
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 45%);
+  background: var(--rest-tone-bg);
+}
+.character-sheet-content .downtime-project-step-hint {
+  margin: 0;
+  font-size: 0.72em;
+  line-height: 1.4;
+  color: color-mix(in oklab, var(--foreground), transparent 40%);
+}
+.character-sheet-content .downtime-project-roll-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  padding: 0.375rem 0.4375rem;
+  border-radius: 0.375rem;
+  border: 1px solid color-mix(in oklab, var(--rest-tone), transparent 50%);
+  background: color-mix(in oklab, var(--rest-tone-bg), transparent 25%);
+}
+.character-sheet-content .downtime-project-roll-summary {
+  margin: 0;
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+.character-sheet-content .downtime-project-roll-dice {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.88em;
+  font-weight: 500;
+  color: color-mix(in oklab, var(--foreground), transparent 32%);
+}
+.character-sheet-content .downtime-project-roll-hint {
+  margin: 0;
+  font-size: 0.72em;
+  line-height: 1.4;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+}
+.character-sheet-content .downtime-project-roll-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3125rem;
+}
+.character-sheet-content .downtime-project-chip-roll {
+  color: var(--rest-tone);
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 45%);
+  background: var(--rest-tone-bg);
+  font-weight: 700;
+  padding-inline: 0.5625rem;
+}
+.character-sheet-content .downtime-project-chip-success {
+  color: color-mix(in oklab, var(--rest-tone), transparent 5%);
+  border-color: color-mix(in oklab, var(--rest-tone), transparent 35%);
+  background: color-mix(in oklab, var(--rest-tone), transparent 88%);
+}
+.character-sheet-content .downtime-project-chip-muted {
+  color: color-mix(in oklab, var(--foreground), transparent 28%);
+  border-color: color-mix(in oklab, var(--border), transparent 22%);
+  background: color-mix(in oklab, var(--muted), transparent 45%);
+}
+.character-sheet-content .downtime-project-chip-muted:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.character-sheet-content .downtime-project-chip-danger {
+  margin-left: auto;
+  padding: 0 0.375rem;
+  color: color-mix(in oklab, var(--destructive), transparent 10%);
+  border-color: color-mix(in oklab, var(--destructive), transparent 70%);
+  background: color-mix(in oklab, var(--destructive), transparent 92%);
+}
+.character-sheet-content .downtime-project-hub-log-hint {
+  margin: 0;
+  font-size: 0.72em;
+  line-height: 1.4;
+  color: color-mix(in oklab, var(--foreground), transparent 42%);
+}
+.character-sheet-content .downtime-project-done-label {
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--rest-tone);
+}
+.character-sheet-content .downtime-project-note-input {
+  margin-top: 0.0625rem;
+}
+.character-sheet-content .downtime-project-hub-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  flex-shrink: 0;
+  border-top: 1px solid color-mix(in oklab, var(--border), transparent 35%);
+  padding-top: 0.4375rem;
+}
+.character-sheet-content .downtime-project-hub-log-title {
+  margin: 0;
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--foreground), transparent 42%);
+}
+
+@container rest-downtime (max-height: 9rem) {
+  .character-sheet-content
+    .rest-studio-measure:not(.rest-studio-measure-flow)
+    .downtime-project-hub-lede {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+.character-sheet-content .downtime-studio-view-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.125rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 25%);
+  background: color-mix(in oklab, var(--muted), transparent 55%);
+}
+.character-sheet-content .downtime-studio-view-toggle.is-compact {
+  width: 100%;
+}
+.character-sheet-content .downtime-studio-view-tab {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground), transparent 35%);
+  background: transparent;
+  cursor: pointer;
+}
+.character-sheet-content .downtime-studio-view-tab-active {
+  color: var(--rest-tone);
+  background: var(--rest-tone-bg);
+}
+.character-sheet-content .downtime-studio-empty {
+  margin: 0;
+  border-radius: 0.4375rem;
+  border: 1px dashed color-mix(in oklab, var(--border), transparent 20%);
+  padding: 0.75rem;
+  text-align: center;
+  font-size: 0.85em;
+  color: color-mix(in oklab, var(--foreground), transparent 38%);
+}
+.character-sheet-content .downtime-studio-activities {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-height: 0;
+}
+.character-sheet-content .downtime-studio-activities-cards {
+  gap: 0.5rem;
+}
+.character-sheet-content .downtime-studio-activity {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: 0.4375rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 30%);
+  background: color-mix(in oklab, var(--background), transparent 4%);
+  padding: 0.4375rem 0.5rem;
+}
+.character-sheet-content .downtime-studio-activity-done {
+  opacity: 0.72;
+}
+.character-sheet-content .downtime-studio-activity-main {
+  min-width: 0;
+  flex: 1;
+}
+.character-sheet-content .downtime-studio-activity-name {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.character-sheet-content .downtime-studio-activity-notes {
+  margin: 0.25rem 0 0;
+  font-size: 0.82em;
+  color: color-mix(in oklab, var(--foreground), transparent 32%);
+}
+.character-sheet-content .downtime-studio-activity-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 0.75em;
+  color: color-mix(in oklab, var(--foreground), transparent 42%);
+}
+.character-sheet-content .downtime-studio-activity-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+}
+.character-sheet-content .downtime-studio-activity-btn {
+  border: 0;
+  border-radius: 0.375rem;
+  padding: 0.1875rem 0.4375rem;
+  font-size: 0.75em;
+  font-weight: 600;
+  color: var(--rest-tone);
+  background: var(--rest-tone-bg);
+  cursor: pointer;
+}
+.character-sheet-content .downtime-studio-activity-btn-danger {
+  color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive), transparent 88%);
+}
+.character-sheet-content .downtime-studio-move-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.character-sheet-content .downtime-studio-move-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 0.375rem;
+  font-size: 0.82em;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--foreground), transparent 25%);
+}
+.character-sheet-content .downtime-studio-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+.character-sheet-content .rest-studio-downtime .rest-studio-move-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* Header + step rail */
 .character-sheet-content .rest-studio-header {

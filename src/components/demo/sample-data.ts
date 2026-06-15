@@ -105,6 +105,8 @@ export const SAMPLE_THRESHOLDS: ThresholdsSettings = {
 
 export const SAMPLE_INVENTORY: InventoryState = {
   maxSlots: 30,
+  unlimitedSlots: true,
+  unlimitedQuantity: true,
   items: [],
 };
 

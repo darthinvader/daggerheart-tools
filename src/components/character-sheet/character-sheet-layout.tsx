@@ -350,9 +350,13 @@ export function CharacterSheetLayout({
       />
     ) : undefined;
 
-  const shopSettings: ShopSettings | undefined = campaign?.shopEnabled
-    ? (campaign.shopSettings ?? DEFAULT_SHOP_SETTINGS)
-    : undefined;
+  const campaignShopActive = Boolean(campaign?.shopEnabled);
+  const standaloneShopEnabled = Boolean(state.quickView.standaloneShopEnabled);
+  const shopSettings: ShopSettings | undefined = campaignShopActive
+    ? (campaign!.shopSettings ?? DEFAULT_SHOP_SETTINGS)
+    : standaloneShopEnabled
+      ? DEFAULT_SHOP_SETTINGS
+      : undefined;
 
   return (
     <div
@@ -457,6 +461,7 @@ export function CharacterSheetLayout({
                   pushUndo={pushUndo}
                   shopSettings={shopSettings}
                   campaignName={campaign?.name}
+                  campaignShopActive={campaignShopActive}
                   campaignId={campaignId}
                 />
               </div>

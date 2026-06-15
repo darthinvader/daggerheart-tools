@@ -1,5 +1,3 @@
-import { Clock } from 'lucide-react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,19 +28,16 @@ export function DowntimeMoveCard({ move, onSelect }: DowntimeMoveCardProps) {
             <category.icon className="size-4" /> {category.label}
           </Badge>
         </div>
-        <CardDescription className="line-clamp-2">
+        <CardDescription className="line-clamp-3">
           {move.description}
         </CardDescription>
       </CardHeader>
       <CardContent className="mt-auto flex items-center justify-between">
-        {move.defaultHoursRequired && (
-          <span className="text-muted-foreground flex items-center gap-1 text-sm">
-            <Clock className="h-4 w-4" />
-            {move.defaultHoursRequired}h
-          </span>
-        )}
+        {move.longRestOnly ? (
+          <span className="text-muted-foreground text-sm">Long rest</span>
+        ) : null}
         <Button size="sm" onClick={onSelect}>
-          Start Activity
+          Log project work
         </Button>
       </CardContent>
     </Card>

@@ -9,7 +9,6 @@ import {
   ScrollText,
   Sparkles,
   Swords,
-  Timer,
   Wand2,
   Zap,
 } from 'lucide-react';
@@ -36,7 +35,6 @@ export const CHARACTER_SECTION_IDS = [
   'beastform',
   'actions',
   'notes',
-  'countdowns',
 ] as const;
 
 export type CharacterSectionId = (typeof CHARACTER_SECTION_IDS)[number];
@@ -99,7 +97,7 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     label: 'Rest',
     summary: 'Scene rest & downtime journal',
     purpose:
-      'Short and long rest recovery plus downtime project log — between scenes, not mid-fight.',
+      'Short and long rest recovery plus project countdowns and downtime moves.',
     icon: Clock,
     group: 'play',
     editSurface: 'rest',
@@ -214,17 +212,6 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     order: 0,
     mobileNav: 'drawer',
   },
-  {
-    id: 'countdowns',
-    label: 'Countdowns',
-    summary: 'Scene & session trackers',
-    purpose: 'Track countdown clocks used during play.',
-    icon: Timer,
-    group: 'session',
-    editSurface: 'build-inline',
-    order: 1,
-    mobileNav: 'drawer',
-  },
 ];
 
 export const CHARACTER_SECTION_GROUPS: {
@@ -269,7 +256,7 @@ const LEGACY_TAB_MAP: Record<string, CharacterSectionId> = {
   beastform: 'beastform',
   actions: 'actions',
   notes: 'notes',
-  countdowns: 'countdowns',
+  countdowns: 'rest',
 
   // Legacy top-level tabs
   stats: 'combat',

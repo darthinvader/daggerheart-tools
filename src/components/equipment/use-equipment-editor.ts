@@ -1,13 +1,4 @@
 import { useCallback, useState } from 'react';
-
-import {
-  Axe,
-  Gem,
-  type LucideIcon,
-  Shield,
-  Sword,
-  Wheelchair,
-} from '@/lib/icons';
 import { generateId } from '@/lib/utils';
 
 import type { CustomEquipment } from './custom-slot-editor';
@@ -50,6 +41,18 @@ export function useEquipmentEditor(
     setDraftEquipment(prev => ({ ...prev, ...updates }));
   }, []);
 
+  const commitPatch = useCallback(
+    (updates: Partial<EquipmentState>, close = false) => {
+      setDraftEquipment(prev => {
+        const next = { ...prev, ...updates };
+        onChange?.(next);
+        return next;
+      });
+      if (close) setEditingSection(null);
+    },
+    [onChange]
+  );
+
   const handleAddCustomSlot = useCallback(() => {
     const newSlot: CustomEquipment = {
       id: generateId(),
@@ -72,6 +75,7 @@ export function useEquipmentEditor(
     closeSection,
     handleSave,
     updateDraft,
+    commitPatch,
     handleAddCustomSlot,
   };
 }
@@ -90,23 +94,6 @@ export function getSectionTitle(section: EditingSection): string {
       return 'Custom Equipment';
     default:
       return 'Equipment';
-  }
-}
-
-export function getSectionIcon(section: EditingSection): LucideIcon {
-  switch (section) {
-    case 'primary':
-      return Sword;
-    case 'secondary':
-      return Axe;
-    case 'armor':
-      return Shield;
-    case 'wheelchair':
-      return Wheelchair;
-    case 'custom':
-      return Gem;
-    default:
-      return Shield;
   }
 }
 

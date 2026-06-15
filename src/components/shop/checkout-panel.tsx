@@ -3,16 +3,16 @@ import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import type { CartEntry } from '@/features/shop/cart-types';
 import type { Gold } from '@/lib/schemas/character-state';
-
-import { canAfford, formatGoldAmount } from '../../features/shop/gold-math';
-import type { CartEntry } from '../../features/shop/use-shop-cart';
+import { canAfford } from '../../features/shop/gold-math';
 
 interface CheckoutPanelProps {
   entries: CartEntry[];
   totalPrice: number;
   totalItems: number;
   gold: Gold;
+  formatPrice: (handfuls: number) => string;
   onUpdateQuantity: (itemName: string, quantity: number) => void;
   onRemove: (itemName: string) => void;
   onClear: () => void;
@@ -25,6 +25,7 @@ export function CheckoutPanel({
   totalPrice,
   totalItems,
   gold,
+  formatPrice,
   onUpdateQuantity,
   onRemove,
   onClear,
@@ -70,7 +71,7 @@ export function CheckoutPanel({
                       {entry.item.name}
                     </p>
                     <p className="text-muted-foreground text-xs">
-                      {formatGoldAmount(entry.unitPrice)} each
+                      {formatPrice(entry.unitPrice)} each
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
@@ -126,7 +127,7 @@ export function CheckoutPanel({
                     : 'text-destructive font-semibold'
                 }
               >
-                {formatGoldAmount(totalPrice)}
+                {formatPrice(totalPrice)}
               </span>
             </div>
 

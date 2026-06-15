@@ -12,6 +12,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { HomebrewEquipment } from '@/lib/schemas/homebrew';
+import { cn } from '@/lib/utils';
 
 type EquipmentCategory = 'weapon' | 'armor' | 'wheelchair' | 'custom';
 
@@ -44,6 +45,8 @@ interface EquipmentFormProps {
   lockedType?: EquipmentCategory;
   /** Compact mode - removes ScrollArea wrapper for inline usage */
   compact?: boolean;
+  /** Kit studio — tighter spacing inside worn-gear accordion */
+  studio?: boolean;
 }
 
 export function EquipmentForm({
@@ -55,6 +58,7 @@ export function EquipmentForm({
   showActions = true,
   lockedType,
   compact = false,
+  studio = false,
 }: EquipmentFormProps) {
   // Use consolidated hook for all state management
   const {
@@ -95,7 +99,7 @@ export function EquipmentForm({
 
   // Form content that goes inside either ScrollArea or div based on compact mode
   const formContent = (
-    <div className="space-y-6">
+    <div className={cn(studio ? 'space-y-3' : 'space-y-6')}>
       {/* Equipment Type Tabs - hidden when lockedType is set */}
       <Tabs value={equipmentType} onValueChange={handleTabChange}>
         {!lockedType && (
@@ -146,7 +150,7 @@ export function EquipmentForm({
         </TabsContent>
       </Tabs>
 
-      <Separator />
+      <Separator className={cn(studio && 'my-1')} />
 
       <EquipmentFeaturesSection
         features={features}
@@ -163,7 +167,10 @@ export function EquipmentForm({
   );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form
+      onSubmit={handleSubmit}
+      className={cn(studio ? 'equipment-studio-form space-y-3' : 'space-y-6')}
+    >
       {compact ? (
         formContent
       ) : (

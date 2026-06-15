@@ -1136,38 +1136,41 @@ export const RULES_PAGES: Record<string, RulesPage> = {
         title: 'Downtime Moves',
         iconKey: 'longRest',
         summary:
-          'Between action scenes, the party takes rests to recover, repair gear, and pursue personal goals. Each rest grants two downtime moves.',
+          'Between action scenes, the party takes rests to recover and pursue goals. Each rest grants two downtime moves.',
         bullets: [
-          'Short Rest: A brief pause — bandaging wounds, catching breath, quickly repairing gear. Clear 1d4 + current tier HP, Stress, and/or Armor Slots (distribute as you choose).',
-          'Long Rest: An extended break — camping overnight, recuperating in town, a safe harbor. Clear all HP and Stress OR all Armor Slots. Also make progress on long-term projects.',
-          'A party can take up to three short rests before being required to take a long rest.',
-          'Interrupted short rests grant no benefit. An interrupted long rest is downgraded to the benefits of a short rest.',
+          'Short Rest (~1 hour): move domain cards freely, then pick twice from Tend to Wounds, Clear Stress, Repair Armor, or Prepare.',
+          'Long Rest (camp/sleep): pick twice from Tend to All Wounds, Clear All Stress, Repair All Armor, Prepare, or Work on a Project.',
+          'Short rest recovery uses 1d4 + Tier (HP, Stress, or Armor Slots). Long rest clears all HP, all Stress, or all Armor Slots per pick.',
+          'A party can take up to three short rests before their next rest must be a long rest.',
+          'Interrupted short rests grant no benefit. An interrupted long rest only grants short rest benefits.',
         ],
         details: [
-          'Each rest grants two downtime moves. You can repeat the same move. Downtime moves include: Treat Wounds, Repair Armor, Resupply, Bond with an Ally, Pursue a Personal Project, Study a Mystery, and more.',
-          'Once-per-session features refresh when a new session begins, not during rests.',
-          'Narrative actions during downtime — conversations with NPCs, exploring a safe area, crafting — can shift relationships, reveal information, and create new story hooks.',
-          'The GM gains Fear during rests: 1d4 for a short rest, 1d4 + number of PCs for a long rest.',
+          'Each rest grants two downtime moves. You can pick the same move twice.',
+          'Work on a Project (long rest only): with GM approval, pursue a long-term goal. Assign a progress countdown the first time; each use auto-advances or requires an action roll (GM choice).',
+          'Prepare: gain 1 Hope, or 2 Hope each if preparing with party members.',
+          'Class, domain card, ancestry, and campaign frame features may grant additional downtime moves.',
+          'Narrative actions during rests can shift relationships and reveal hooks without spending a downtime pick.',
+          'The GM gains 1d4 Fear on a short rest, and 1d4 + number of PCs Fear on a long rest (and may advance a long-term countdown).',
         ],
         mechanics: [
-          'Short rest recovery: roll 1d4 + your current tier, then distribute that total across HP, Stress, and Armor Slots however you like.',
-          'Long rest recovery: fully clear either (all HP and all Stress) OR all Armor Slots. Plus downtime project progress.',
+          'Short rest: Tend to Wounds / Clear Stress / Repair Armor clear 1d4+Tier. Prepare grants Hope.',
+          'Long rest: full clears on HP, Stress, or Armor Slots; Work on a Project advances a progress countdown.',
         ],
         tags: [
           {
             label: 'Short Rest',
             description:
-              'Up to three per long rest cycle. Roll 1d4 + tier to distribute recovery across HP, Stress, and Armor Slots.',
+              'Up to three between long rests. Two picks: Tend to Wounds, Clear Stress, Repair Armor, Prepare.',
           },
           {
             label: 'Long Rest',
             description:
-              'Full recovery of either HP/Stress or Armor Slots. Make progress on long-term projects.',
+              'Two picks: full recovery moves, Prepare, or Work on a Project (countdown progress).',
           },
           {
-            label: 'Downtime Move',
+            label: 'Work on a Project',
             description:
-              'Each rest grants two downtime moves. Heal, repair, study, bond, craft, or pursue personal goals.',
+              'Long rest only. GM assigns a progress countdown; each use advances it automatically or via action roll.',
           },
         ],
       },

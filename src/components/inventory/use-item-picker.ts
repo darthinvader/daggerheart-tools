@@ -140,7 +140,7 @@ export function useItemSelection(maxTotalSlots: number = Infinity) {
       const existing = next.get(item.name);
       if (existing) {
         const currentTotal = computeTotalQuantity(prev);
-        const itemLimit = maxAllowed ?? item.maxQuantity;
+        const itemLimit = maxAllowed ?? Infinity;
         let newQty = existing.quantity + delta;
         newQty = Math.max(1, newQty);
         newQty = Math.min(itemLimit, newQty);

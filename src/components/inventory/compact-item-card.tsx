@@ -38,7 +38,7 @@ export const CompactItemCard = memo(function CompactItemCard({
     getItemDetails(item);
 
   const canDecrease = entry.quantity > 1;
-  const canIncrease = unlimitedQuantity || entry.quantity < item.maxQuantity;
+  const canIncrease = true;
 
   return (
     <div

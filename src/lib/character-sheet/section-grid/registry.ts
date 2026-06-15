@@ -22,7 +22,6 @@ export const GRID_SECTION_IDS = [
   'beastform',
   'actions',
   'notes',
-  'countdowns',
 ] as const satisfies readonly GridSectionId[];
 
 export function isGridSectionId(id: string): id is GridSectionId {
@@ -84,25 +83,26 @@ const BUILD_STATS_LAYOUT: SheetGridLayout = [
   { i: 'identity', x: 0, y: 46, w: 100, h: 22, minW: 1, minH: 1 },
 ];
 
-const EQUIPMENT_PANELS = ['gold', 'kit', 'inventory'] as const;
+const EQUIPMENT_PANELS = ['gold', 'shop', 'kit', 'inventory'] as const;
 
 const EQUIPMENT_LAYOUT: SheetGridLayout = [
-  { i: 'gold', x: 0, y: 0, w: GRID_TILE_W, h: 22, minW: 1, minH: 1 },
+  { i: 'gold', x: 0, y: 0, w: 20, h: 26, minW: 1, minH: 1 },
+  { i: 'shop', x: 20, y: 0, w: 38, h: 30, minW: 1, minH: 1 },
   {
     i: 'kit',
-    x: GRID_TILE_W,
+    x: 58,
     y: 0,
-    w: GRID_TILE_W * 2,
-    h: 28,
+    w: 42,
+    h: 30,
     minW: 1,
     minH: 1,
   },
   {
     i: 'inventory',
-    x: GRID_TILE_W * 3,
-    y: 0,
-    w: GRID_TILE_W * 2 + 10,
-    h: 28,
+    x: 0,
+    y: 30,
+    w: 100,
+    h: 26,
     minW: 1,
     minH: 1,
   },
@@ -180,26 +180,28 @@ export const SECTION_GRID_CONFIGS: Record<GridSectionId, SectionGridConfig> = {
     {
       'short-rest': 'Short rest',
       'long-rest': 'Long rest',
-      downtime: 'Downtime moves',
+      downtime: 'Long-term projects',
     },
     {
       'short-rest': 'Scene break — 2 moves, 1d4+Tier recovery',
       'long-rest': 'Sleep — full clears and reset short rests',
-      downtime: 'Between-session projects and recovery',
+      downtime: 'Work on a Project — long-rest progress clocks',
     },
     REST_LAYOUT
   ),
   equipment: config(
     EQUIPMENT_PANELS,
     {
-      gold: 'Gold & shop',
+      gold: 'Gold',
+      shop: 'Shop',
       kit: 'Worn equipment',
       inventory: 'Inventory',
     },
     {
-      gold: 'Currency and campaign shop',
+      gold: 'Wealth denominations, coin tracking, and totals',
+      shop: 'Campaign-priced gear — buy or cart checkout',
       kit: 'Weapons, armor, and slots',
-      inventory: 'Carried items and weight',
+      inventory: 'Carried gear — browse, add, and manage stacks',
     },
     EQUIPMENT_LAYOUT,
     ['kit', 'inventory']
@@ -317,11 +319,6 @@ export const SECTION_GRID_CONFIGS: Record<GridSectionId, SectionGridConfig> = {
       campaign: 'Shared campaign context',
     },
     NOTES_LAYOUT
-  ),
-  countdowns: config(
-    ['tracker'],
-    { tracker: 'Countdowns' },
-    { tracker: 'Scene and session clocks' }
   ),
 };
 

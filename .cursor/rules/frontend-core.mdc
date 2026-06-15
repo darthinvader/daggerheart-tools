@@ -41,3 +41,4 @@ alwaysApply: true
 ## Docs
 
 - See `AGENTS.md` for full architecture. Update it when changing agent-relevant workflows.
+- Character sheet subsections (equipment panels, studios): `docs/character-sheet-section-formula.md`.

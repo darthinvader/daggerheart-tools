@@ -55,7 +55,6 @@ const SECTIONS = [
   { id: 'level', label: /Level/i, minPanels: 2 },
   { id: 'actions', label: /Actions/i, minPanels: 1 },
   { id: 'notes', label: /Notes/i, minPanels: 2 },
-  { id: 'countdowns', label: /Countdowns/i, minPanels: 1 },
 ];
 
 const results = [];

@@ -1,3 +1,5 @@
+import type { Gold } from '@/lib/schemas/character-state';
+
 import type { EquipmentState } from './equipment-editor';
 import { ArmorSection } from './sections/armor-section';
 import { CustomEquipmentSection } from './sections/custom-equipment-section';
@@ -6,25 +8,35 @@ import { SecondaryWeaponSection } from './sections/secondary-weapon-section';
 import { WheelchairSection } from './sections/wheelchair-section';
 import type { EditingSection } from './use-equipment-editor';
 
+type GoldDisplayPrefs = Pick<Gold, 'displayDenomination' | 'showCoins'>;
+
 interface EditSectionContentProps {
   editingSection: EditingSection;
   draftEquipment: EquipmentState;
   updateDraft: (updates: Partial<EquipmentState>) => void;
+  commitPatch?: (updates: Partial<EquipmentState>, close?: boolean) => void;
   handleAddCustomSlot: () => void;
   hideDialogHeader?: boolean;
+  studio?: boolean;
   allowedTiers?: string[];
   campaignId?: string;
+  goldDisplay?: GoldDisplayPrefs;
 }
 
 export function EditSectionContent({
   editingSection,
   draftEquipment,
   updateDraft,
+  commitPatch,
   handleAddCustomSlot,
   hideDialogHeader,
+  studio,
   allowedTiers,
   campaignId,
+  goldDisplay,
 }: EditSectionContentProps) {
+  const studioProps = studio ? { studio: true as const, commitPatch } : {};
+
   switch (editingSection) {
     case 'primary':
       return (
@@ -37,6 +49,8 @@ export function EditSectionContent({
           onHomebrewChange={v => updateDraft({ homebrewPrimaryWeapon: v })}
           allowedTiers={allowedTiers}
           campaignId={campaignId}
+          goldDisplay={goldDisplay}
+          {...studioProps}
         />
       );
     case 'secondary':
@@ -50,6 +64,8 @@ export function EditSectionContent({
           onHomebrewChange={v => updateDraft({ homebrewSecondaryWeapon: v })}
           allowedTiers={allowedTiers}
           campaignId={campaignId}
+          goldDisplay={goldDisplay}
+          {...studioProps}
         />
       );
     case 'armor':
@@ -63,6 +79,8 @@ export function EditSectionContent({
           onHomebrewChange={v => updateDraft({ homebrewArmor: v })}
           allowedTiers={allowedTiers}
           campaignId={campaignId}
+          goldDisplay={goldDisplay}
+          {...studioProps}
         />
       );
     case 'wheelchair':
@@ -79,6 +97,8 @@ export function EditSectionContent({
           hideTitle={hideDialogHeader}
           allowedTiers={allowedTiers}
           campaignId={campaignId}
+          goldDisplay={goldDisplay}
+          {...studioProps}
         />
       );
     case 'custom':
@@ -101,6 +121,7 @@ export function EditSectionContent({
             })
           }
           hideTitle={hideDialogHeader}
+          studio={studio}
         />
       );
     default:

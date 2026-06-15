@@ -2,13 +2,15 @@ import {
   type CSSProperties,
   type ReactNode,
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
+  useState,
 } from 'react';
 import GridLayout, {
   getCompactor,
   type Layout,
   type LayoutItem,
-  useContainerWidth,
 } from 'react-grid-layout';
 
 import type { CombatGridLayout } from '@/lib/character-sheet/combat-grid-layout';
@@ -54,6 +56,44 @@ const COMBAT_GRID_FREE_COMPACTOR = getCompactor(null, true);
 
 function combatPanelStackIndex(item: LayoutItem): number {
   return item.y * COMBAT_GRID_STORAGE_COLS + item.x;
+}
+
+/** Tracks container width and height so column/row tile sizes scale on independent axes. */
+function useCombatGridContainerSize() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0, mounted: false });
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+
+    const update = () => {
+      setSize({
+        width: node.offsetWidth,
+        height: node.clientHeight,
+        mounted: true,
+      });
+    };
+
+    update();
+
+    let rafId: number | null = null;
+    const observer = new ResizeObserver(() => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        update();
+        rafId = null;
+      });
+    });
+    observer.observe(node);
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, []);
+
+  return { ...size, containerRef };
 }
 
 interface CombatGridProps {
@@ -125,7 +165,7 @@ export function CombatGrid({
   className,
   gridVariant = 'combat',
 }: CombatGridProps) {
-  const { width, containerRef, mounted } = useContainerWidth();
+  const { width, height, containerRef, mounted } = useCombatGridContainerSize();
 
   const storedLayout = useMemo(() => {
     if (gridVariant === 'section') {
@@ -150,11 +190,10 @@ export function CombatGrid({
   );
   const gridMarginX = gapSpacing.margin[0];
   const gridMarginY = gapSpacing.margin[1];
-  const horizontalInset = insetLeftPx + insetRightPx;
 
   const rowHeight = useMemo(
-    () => computeCombatRowHeight(width, horizontalInset),
-    [width, horizontalInset]
+    () => computeCombatRowHeight(height, insetTopPx),
+    [height, insetTopPx]
   );
 
   const contentRows = useMemo(
@@ -247,7 +286,7 @@ export function CombatGrid({
         } as CSSProperties
       }
     >
-      {mounted && width > 0 ? (
+      {mounted && width > 0 && height > 0 ? (
         <GridLayout
           width={width}
           layout={visibleLayout}

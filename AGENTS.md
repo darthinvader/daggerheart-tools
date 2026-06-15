@@ -285,3 +285,5 @@ Checked in under `.vscode/`:
 6. **Mobile-first** UI; touch targets; drawers on narrow viewports.
 7. **Browser QA**: run `pnpm ensure:dev` first; use blowback/cdpilot/agent-browser MCP (see `browser-testing.mdc`).
 8. **Update this file** when changing dev workflow, reference architecture, or conventions agents rely on.
+9. **Character sheet sections**: follow the unified grid + flow formula in [`docs/character-sheet-section-formula.md`](../docs/character-sheet-section-formula.md). Use `equipment-section.tsx` as the multi-panel orchestrator template; each panel follows the `*-studio.tsx` shell + `use-*-studio-core` + `*-studio-parts` layering (see shop, inventory, gold, worn gear). Do not reimplement grid/shelve/breakpoints per section.
+10. **Equipment subsection pattern**: shop/inventory use `GearBazaar` + shared `gear-bazaar` primitives; gold uses `GoldVault` + `useGoldStudioCore`; worn gear uses `EquipmentKitHub` + `useEquipmentKitStudioCore`. Gold display prefs: always `resolveGoldDisplayPrefs(gold, campaignShowCoins)` for badges and shop labels.

@@ -6,6 +6,13 @@ export {
   RestTypeInlinePanel,
 } from './rest-studio';
 export { useRestStudioLayout } from './rest-studio-context';
+export {
+  RestStudioPanelRoot,
+  RestStudioPanelShell,
+  restStudioPanelShellClassName,
+  type RestStudioPanelSubsection,
+  useRestStudioPanelLayout,
+} from './rest-studio-panel-shell';
 export { getMovesForRestType, MAX_SHORT_RESTS } from './constants';
 export { previewRestSelection } from './rest-preview';
 export { calculateFearGain, getFearGainSummary } from './rest-utils';

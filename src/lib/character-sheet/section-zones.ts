@@ -16,6 +16,7 @@ export const EQUIPMENT_ZONES = {
   kit: 'equipment-kit',
   inventory: 'equipment-inventory',
   gold: 'equipment-gold',
+  shop: 'equipment-shop',
 } as const;
 
 /** Flow-zone ids inside Domain Cards */
@@ -103,7 +104,7 @@ export const LEGACY_TAB_ZONE_HINTS: Record<string, string> = {
   'notes-journal': NOTES_ZONES.journal,
   notes: NOTES_ZONES.journal,
   downtime: REST_ZONES.downtime,
-  countdowns: COUNTDOWNS_ZONES.tracker,
+  countdowns: REST_ZONES.downtime,
   rest: REST_ZONES.shortRest,
   loadout: DOMAIN_ZONES.active,
   inventory: EQUIPMENT_ZONES.kit,

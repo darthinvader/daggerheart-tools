@@ -20,6 +20,7 @@ interface HomebrewWeaponFormProps {
   weaponType: 'Primary' | 'Secondary';
   value: Partial<WeaponFormData>;
   onChange: (value: Partial<WeaponFormData>) => void;
+  studio?: boolean;
 }
 
 /** Convert WeaponFormData to EquipmentFormData */
@@ -69,6 +70,7 @@ export function HomebrewWeaponForm({
   weaponType,
   value,
   onChange,
+  studio = false,
 }: HomebrewWeaponFormProps) {
   const initialData = useMemo(
     () => weaponToEquipmentFormData(value, weaponType),
@@ -81,6 +83,21 @@ export function HomebrewWeaponForm({
     onChange(equipmentFormDataToWeapon(data));
   };
 
+  const form = (
+    <EquipmentForm
+      initialData={initialData}
+      onChange={handleChange}
+      showActions={false}
+      lockedType="weapon"
+      compact
+      studio={studio}
+    />
+  );
+
+  if (studio) {
+    return <div className="equipment-studio-form-shell">{form}</div>;
+  }
+
   return (
     <Card className="border-primary/50 border-dashed">
       <CardHeader className="pb-3">
@@ -89,15 +106,7 @@ export function HomebrewWeaponForm({
           <CardTitle className="text-base">{weaponType} Weapon</CardTitle>
         </div>
       </CardHeader>
-      <CardContent>
-        <EquipmentForm
-          initialData={initialData}
-          onChange={handleChange}
-          showActions={false}
-          lockedType="weapon"
-          compact
-        />
-      </CardContent>
+      <CardContent>{form}</CardContent>
     </Card>
   );
 }

@@ -41,6 +41,7 @@ interface HomebrewSourceTabsProps {
   onSourceChange: (source: HomebrewSource) => void;
   hasCampaign?: boolean;
   className?: string;
+  compact?: boolean;
 }
 
 export function HomebrewSourceTabs({
@@ -48,21 +49,26 @@ export function HomebrewSourceTabs({
   onSourceChange,
   hasCampaign = false,
   className,
+  compact,
 }: HomebrewSourceTabsProps) {
   const availableSources = hasCampaign
     ? SOURCES
     : SOURCES.filter(s => s.value !== 'linked');
 
   return (
-    <div className={cn('space-y-2', className)}>
-      <div className="text-muted-foreground flex items-center gap-2 text-sm">
-        <Library className="size-4" />
-        <span>Select homebrew source:</span>
-      </div>
+    <div className={cn(compact ? 'min-w-0' : 'space-y-2', className)}>
+      {!compact ? (
+        <div className="text-muted-foreground flex items-center gap-2 text-sm">
+          <Library className="size-4" />
+          <span>Select homebrew source:</span>
+        </div>
+      ) : null}
       <ModeTabs
         modes={availableSources}
         activeMode={activeSource}
         onModeChange={onSourceChange}
+        compact={compact}
+        className={cn(compact && 'equipment-picker-mode-tabs')}
       />
     </div>
   );

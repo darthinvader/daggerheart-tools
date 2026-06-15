@@ -53,3 +53,34 @@ export function fearLine(
 export function presentationHeadline(label?: string): string | undefined {
   return label?.trim() || undefined;
 }
+
+/** Hope + Fear d12 lines for project action rolls. */
+export function dualityRollPresentation(
+  hopeDie: number,
+  fearDie: number,
+  modifier = 0
+): RestDiceRollPresentation {
+  const total = hopeDie + fearDie + modifier;
+  const modifierLines =
+    modifier !== 0
+      ? [{ label: 'Modifier', amount: modifier }]
+      : ([] as RestDiceModifierLine[]);
+
+  return {
+    headline: 'Action roll — Hope + Fear',
+    lines: [
+      {
+        sublabel: 'Hope d12',
+        diceRoll: hopeDie,
+        modifiers: [],
+        total: hopeDie,
+      },
+      {
+        sublabel: 'Fear d12',
+        diceRoll: fearDie,
+        modifiers: modifierLines,
+        total,
+      },
+    ],
+  };
+}

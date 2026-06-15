@@ -330,9 +330,13 @@ export function resolveRestDicePixelRatio(quality: RestDiceQuality): number {
   }
 }
 
-export function buildRestDiceNotation(dice: Array<{ rolled: number }>): string {
+export function buildRestDiceNotation(
+  dice: Array<{ rolled: number; sides?: number }>,
+  defaultSides = 4
+): string {
+  const sides = dice[0]?.sides ?? defaultSides;
   const values = dice.map(d => d.rolled).join(',');
-  return `${dice.length}d4@${values}`;
+  return `${dice.length}d${sides}@${values}`;
 }
 
 export function normalizeRestDicePreferences(

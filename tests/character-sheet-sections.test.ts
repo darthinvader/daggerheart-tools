@@ -46,7 +46,7 @@ describe('normalizeCharacterSection', () => {
     expect(normalizeCharacterSection('character')).toBe('build-stats');
     expect(normalizeCharacterSection('session')).toBe('notes');
     expect(normalizeCharacterSection('loadout')).toBe('domain');
-    expect(normalizeCharacterSection('countdowns')).toBe('countdowns');
+    expect(normalizeCharacterSection('countdowns')).toBe('rest');
   });
 
   it('falls back to desktop default for unknown values', () => {

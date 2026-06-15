@@ -3,28 +3,33 @@ export interface DowntimeMove {
   name: string;
   description: string;
   category: DowntimeCategory;
-  defaultHoursRequired?: number;
-  /** If set, only characters with this domain can use this move */
+  /** Suggested progress countdown length when starting a new project (segments). */
+  defaultProjectSegments?: number;
+  /** When true, only available on a long rest per SRD. */
+  longRestOnly?: boolean;
+  /** Matches id in rest/constants.ts when the move is also a rest pick. */
+  srdRestMoveId?: string;
+  /** Extra moves from class, domain card, ancestry, etc. */
   requiredDomain?: string;
-  /** If set, only characters with this class can use this move */
   requiredClass?: string;
-  /** Optional flavor text explaining thematic connection */
   flavorText?: string;
 }
 
-export type DowntimeCategory =
-  | 'recovery'
-  | 'crafting'
-  | 'social'
-  | 'exploration'
-  | 'training';
+export type DowntimeCategory = 'project';
 
 export interface DowntimeActivity {
   id: string;
   moveId: string;
   moveName: string;
   notes: string;
-  hoursSpent: number;
+  /** Linked project countdown (when logged). */
+  countdownId?: string;
+  /** Steps advanced on the project countdown this session. */
+  countdownAdvance: number;
+  /** Whether advancement was automatic or pending an action roll (GM’s choice per SRD). */
+  advanceMode?: 'auto' | 'roll';
+  /** @deprecated Legacy hour tracking — migrated to countdownAdvance. */
+  hoursSpent?: number;
   completed: boolean;
   outcome?: string;
   sessionDate: string;

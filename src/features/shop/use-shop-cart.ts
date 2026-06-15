@@ -1,12 +1,9 @@
 import { useCallback, useState } from 'react';
 
 import type { AnyItem } from '@/lib/schemas/equipment';
+import type { CartEntry } from './cart-types';
 
-export interface CartEntry {
-  item: AnyItem;
-  quantity: number;
-  unitPrice: number; // in handfuls
-}
+export type { CartEntry } from './cart-types';
 
 /**
  * Ephemeral cart state for the shop modal. Not persisted.

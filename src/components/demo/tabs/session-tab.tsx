@@ -2,7 +2,6 @@ import { Moon, Sparkles, Sun } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ActiveEffectsDisplay } from '@/components/active-effects';
 import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
-import { CountdownTracker } from '@/components/countdown-tracker';
 import { DeathMoveModal } from '@/components/death-move';
 import { DowntimeMoves } from '@/components/downtime-moves';
 import { GameActions } from '@/components/game-actions';
@@ -192,17 +191,13 @@ export function SessionTab({
         </div>
       </SheetSectionGuard>
 
-      <div className="animate-fade-up stagger-3 grid gap-4 sm:gap-6 md:grid-cols-2">
+      <div className="animate-fade-up stagger-3">
         <SheetSectionGuard section="downtime" preferences={state.quickView}>
           <DowntimeMoves
             activities={state.downtimeActivities}
             onChange={handlers.setDowntimeActivities}
-          />
-        </SheetSectionGuard>
-        <SheetSectionGuard section="countdowns" preferences={state.quickView}>
-          <CountdownTracker
             countdowns={state.countdowns}
-            onChange={handlers.setCountdowns}
+            onCountdownsChange={handlers.setCountdowns}
           />
         </SheetSectionGuard>
       </div>

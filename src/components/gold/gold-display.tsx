@@ -1,10 +1,19 @@
 import { Minus, Plus } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { useSheetContentVariant } from '@/components/character-sheet/character-sheet-content-context';
 import { EditableSection } from '@/components/shared/editable-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  getActiveGoldDenoms,
+  GOLD_DENOM_META,
+  type GoldDenomination,
+} from '@/features/gold/gold-denominations';
+import {
+  formatWealthHeroDisplay,
+  resolveGoldDisplayPrefs,
+} from '@/features/shop/gold-math';
 import {
   resolveDisplayMode,
   type SheetDisplayModeProps,
@@ -15,7 +24,7 @@ import { Coins, HandMetal, Package, Trophy } from '@/lib/icons';
 import type { Gold } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';
 
-import { GoldTracker } from './gold-tracker';
+import { GoldVaultEditor } from './gold-studio-parts';
 
 interface GoldDisplayProps extends SheetDisplayModeProps {
   gold: Gold;
@@ -72,8 +81,6 @@ function GoldCompactDisplay({ gold }: { gold: Gold }) {
   );
 }
 
-type GoldDenomination = 'coins' | 'handfuls' | 'bags' | 'chests';
-
 function GoldDenominationQuickAdjust({
   label,
   value,
@@ -108,6 +115,36 @@ function GoldDenominationQuickAdjust({
   );
 }
 
+const GOLD_DENOM_SURFACE: Record<
+  string,
+  { border: string; text: string; hint: string }
+> = {
+  coin: {
+    border: 'border-stone-500/30 bg-stone-500/10',
+    text: 'text-stone-600 dark:text-stone-400',
+    hint: '1/10 handful',
+  },
+  handful: {
+    border: 'border-orange-500/30 bg-orange-500/10',
+    text: 'text-orange-600 dark:text-orange-400',
+    hint: '≈ 10 coins each',
+  },
+  bag: {
+    border: 'border-yellow-500/30 bg-yellow-500/10',
+    text: 'text-yellow-600 dark:text-yellow-400',
+    hint: '≈ 10 handfuls',
+  },
+  chest: {
+    border: 'border-amber-500/30 bg-amber-500/10',
+    text: 'text-amber-600 dark:text-amber-400',
+    hint: '≈ 10 bags',
+  },
+};
+
+function goldDenomValue(gold: Gold, key: GoldDenomination): number {
+  return key === 'coins' ? (gold.coins ?? 0) : gold[key];
+}
+
 function GoldDetailedDisplay({
   gold,
   showCoinsOverride,
@@ -117,50 +154,17 @@ function GoldDetailedDisplay({
   showCoinsOverride?: boolean;
   onDenominationChange?: (key: GoldDenomination, value: number) => void;
 }) {
-  const totalInCoins =
-    (gold.coins ?? 0) +
-    gold.handfuls * 10 +
-    gold.bags * 100 +
-    gold.chests * 1000;
-
-  const displayDenom = gold.displayDenomination ?? 'handfuls';
-  const showCoins = showCoinsOverride ?? gold.showCoins ?? false;
+  const prefs = useMemo(
+    () => resolveGoldDisplayPrefs(gold, showCoinsOverride),
+    [gold, showCoinsOverride]
+  );
+  const showCoins = prefs.showCoins ?? false;
+  const denoms = useMemo(() => getActiveGoldDenoms(showCoins), [showCoins]);
+  const hero = useMemo(
+    () => formatWealthHeroDisplay(gold, prefs),
+    [gold, prefs]
+  );
   const isSheetFlat = useSheetContentVariant() === 'flat';
-
-  const calculateTotal = (
-    denomination: 'coins' | 'handfuls' | 'bags' | 'chests'
-  ) => {
-    switch (denomination) {
-      case 'coins':
-        return totalInCoins;
-      case 'handfuls':
-        return totalInCoins / 10;
-      case 'bags':
-        return totalInCoins / 100;
-      case 'chests':
-        return totalInCoins / 1000;
-    }
-  };
-
-  const formatTotal = () => {
-    const value = calculateTotal(displayDenom);
-    const decimals =
-      displayDenom === 'coins'
-        ? 0
-        : displayDenom === 'handfuls'
-          ? 1
-          : displayDenom === 'bags'
-            ? 2
-            : 3;
-    return parseFloat(value.toFixed(decimals)).toString();
-  };
-
-  const denominationLabels = {
-    coins: 'Coins',
-    handfuls: 'Handfuls',
-    bags: 'Bags',
-    chests: 'Chests',
-  };
 
   return (
     <div className="space-y-4">
@@ -171,78 +175,38 @@ function GoldDetailedDisplay({
           isSheetFlat && 'sheet-gold-grid'
         )}
       >
-        {showCoins && (
-          <div className="rounded-lg border border-stone-500/30 bg-stone-500/10 p-4 text-center">
-            <Coins className="mx-auto size-8" />
-            <p className="text-2xl font-bold text-stone-600 dark:text-stone-400">
-              {gold.coins ?? 0}
-            </p>
-            <p className="text-muted-foreground text-xs tracking-wide uppercase">
-              Coins
-            </p>
-            <p className="text-muted-foreground mt-1 text-xs">1/10 handful</p>
-            {onDenominationChange ? (
-              <GoldDenominationQuickAdjust
-                label="coins"
-                value={gold.coins ?? 0}
-                onChange={value => onDenominationChange('coins', value)}
-              />
-            ) : null}
-          </div>
-        )}
-        <div className="rounded-lg border border-orange-500/30 bg-orange-500/10 p-4 text-center">
-          <HandMetal className="mx-auto size-8" />
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-            {gold.handfuls}
-          </p>
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
-            Handfuls
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">≈ 10 coins each</p>
-          {onDenominationChange ? (
-            <GoldDenominationQuickAdjust
-              label="handfuls"
-              value={gold.handfuls}
-              onChange={value => onDenominationChange('handfuls', value)}
-            />
-          ) : null}
-        </div>
+        {denoms.map(key => {
+          const meta = GOLD_DENOM_META[key];
+          const surface = GOLD_DENOM_SURFACE[meta.tone];
+          const Icon = meta.Icon;
+          const value = goldDenomValue(gold, key);
 
-        <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-center">
-          <Package className="mx-auto size-8" />
-          <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-            {gold.bags}
-          </p>
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
-            Bags
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">≈ 10 handfuls</p>
-          {onDenominationChange ? (
-            <GoldDenominationQuickAdjust
-              label="bags"
-              value={gold.bags}
-              onChange={value => onDenominationChange('bags', value)}
-            />
-          ) : null}
-        </div>
-
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-center">
-          <Trophy className="mx-auto size-8" />
-          <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-            {gold.chests}
-          </p>
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
-            Chests
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">≈ 10 bags</p>
-          {onDenominationChange ? (
-            <GoldDenominationQuickAdjust
-              label="chests"
-              value={gold.chests}
-              onChange={value => onDenominationChange('chests', value)}
-            />
-          ) : null}
-        </div>
+          return (
+            <div
+              key={key}
+              className={cn(
+                'rounded-lg border p-4 text-center',
+                surface.border
+              )}
+            >
+              <Icon className="mx-auto size-8" />
+              <p className={cn('text-2xl font-bold', surface.text)}>{value}</p>
+              <p className="text-muted-foreground text-xs tracking-wide uppercase">
+                {meta.label}
+              </p>
+              <p className="text-muted-foreground mt-1 text-xs">
+                {surface.hint}
+              </p>
+              {onDenominationChange ? (
+                <GoldDenominationQuickAdjust
+                  label={key}
+                  value={value}
+                  onChange={next => onDenominationChange(key, next)}
+                />
+              ) : null}
+            </div>
+          );
+        })}
       </div>
 
       <div
@@ -253,8 +217,7 @@ function GoldDetailedDisplay({
       >
         <p className="text-muted-foreground text-center text-sm">
           Total wealth:{' '}
-          <strong className="text-foreground">{formatTotal()}</strong>{' '}
-          {denominationLabels[displayDenom]}
+          <strong className="text-foreground">{hero.value}</strong> {hero.label}
         </p>
       </div>
     </div>
@@ -300,27 +263,6 @@ export function GoldDisplay({
     [gold, onChange]
   );
 
-  const handleChange = useCallback(
-    (state: {
-      coins: number;
-      handfuls: number;
-      bags: number;
-      chests: number;
-      showCoins: boolean;
-      displayDenomination: 'coins' | 'handfuls' | 'bags' | 'chests';
-    }) => {
-      setDraftGold({
-        handfuls: state.handfuls,
-        bags: state.bags,
-        chests: state.chests,
-        coins: state.coins,
-        showCoins: state.showCoins,
-        displayDenomination: state.displayDenomination,
-      });
-    },
-    []
-  );
-
   const editCtx = {
     playMode,
     buildMode,
@@ -348,14 +290,10 @@ export function GoldDisplay({
       editTitle="Manage Gold"
       editDescription="Track your character's gold in handfuls, bags, and chests."
       editContent={
-        <GoldTracker
-          initialCoins={draftGold.coins ?? 0}
-          initialHandfuls={draftGold.handfuls}
-          initialBags={draftGold.bags}
-          initialChests={draftGold.chests}
-          showCoinsInitially={draftGold.showCoins ?? false}
-          displayDenomination={draftGold.displayDenomination ?? 'handfuls'}
-          onChange={handleChange}
+        <GoldVaultEditor
+          gold={draftGold}
+          onChange={setDraftGold}
+          campaignShowCoins={campaignShowCoins}
         />
       }
     >

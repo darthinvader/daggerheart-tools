@@ -16,6 +16,7 @@ type ArmorFormData = Omit<StandardArmor, 'metadata' | 'isStandard'>;
 interface HomebrewArmorFormProps {
   value: Partial<ArmorFormData>;
   onChange: (value: Partial<ArmorFormData>) => void;
+  studio?: boolean;
 }
 
 /** Convert ArmorFormData to EquipmentFormData */
@@ -57,7 +58,11 @@ function equipmentFormDataToArmor(
   };
 }
 
-export function HomebrewArmorForm({ value, onChange }: HomebrewArmorFormProps) {
+export function HomebrewArmorForm({
+  value,
+  onChange,
+  studio = false,
+}: HomebrewArmorFormProps) {
   const initialData = useMemo(
     () => armorToEquipmentFormData(value),
     // Only recompute on initial mount, not on every value change
@@ -69,6 +74,21 @@ export function HomebrewArmorForm({ value, onChange }: HomebrewArmorFormProps) {
     onChange(equipmentFormDataToArmor(data));
   };
 
+  const form = (
+    <EquipmentForm
+      initialData={initialData}
+      onChange={handleChange}
+      showActions={false}
+      lockedType="armor"
+      compact
+      studio={studio}
+    />
+  );
+
+  if (studio) {
+    return <div className="equipment-studio-form-shell">{form}</div>;
+  }
+
   return (
     <Card className="border-primary/50 border-dashed">
       <CardHeader className="pb-3">
@@ -77,15 +97,7 @@ export function HomebrewArmorForm({ value, onChange }: HomebrewArmorFormProps) {
           <CardTitle className="text-base">Custom Armor</CardTitle>
         </div>
       </CardHeader>
-      <CardContent>
-        <EquipmentForm
-          initialData={initialData}
-          onChange={handleChange}
-          showActions={false}
-          lockedType="armor"
-          compact
-        />
-      </CardContent>
+      <CardContent>{form}</CardContent>
     </Card>
   );
 }
