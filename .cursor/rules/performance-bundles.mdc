@@ -1,0 +1,37 @@
+---
+description: React/Next bundle and runtime performance for this SPA
+globs: src/**/*.{tsx,ts}
+alwaysApply: false
+---
+
+# Performance & bundles (Daggerheart Tools)
+
+TanStack Router SPA inside Next.js — route chunks matter. Prefer **vercel-react-best-practices** skill for deep dives.
+
+## Bundle (critical)
+
+- Import from concrete paths (`@/components/ui/button`), not barrel files that re-export whole trees.
+- Lazy-load heavy panels and reference datasets (`reference-loaders.ts` pattern).
+- Defer third-party analytics; keep initial character-sheet route lean.
+- Run `pnpm size:report` when adding large deps or new top-level routes.
+
+## Data fetching
+
+- TanStack Query for server state; parallelize independent queries — no await waterfalls in hooks.
+- Keep `src/lib/` free of React; mappers live next to sheet components when UI-specific.
+
+## Re-renders
+
+- Split play-mode vs edit-mode subtrees where studios re-render large trees.
+- Memoize expensive derived sheet state; avoid passing fresh object literals through deep trees.
+- Virtual lists: stable `data-index`, `measureElement` for variable row heights.
+
+## Rendering
+
+- No hundreds of Radix Tooltip roots in lists — `SmartTooltip` lazy-mount pattern.
+- Prefer CSS `transform`/`opacity` for feedback; honor `prefers-reduced-motion`.
+- Images/assets in `public/assets/` — appropriate size; SVG for icons and scratches.
+
+## Review trigger
+
+When touching `src/components/**` or route loaders, skim changed files against bundle + rerender rules before shipping.

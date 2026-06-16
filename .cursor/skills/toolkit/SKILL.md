@@ -11,38 +11,51 @@ disable-model-invocation: true
 
 ## Workflow cheat sheet
 
-| Goal               | Command / skill                                         |
-| ------------------ | ------------------------------------------------------- |
-| Multi-hour feature | `/plan` → `planning-with-files` → optional `ralph-loop` |
-| Finish & verify    | `/ship` → `ship-loop`                                   |
-| CI red             | `/fix-ci` → team-kit `fix-ci` or `ci-investigator`      |
-| PR review          | `/review` → `review-bugbot` + `clean-code-review`       |
-| PR merge-ready     | `/babysit`                                              |
-| Extend QA scripts  | `playwright-skill`, `playwright-ci`                     |
-| Lib logic / TDD    | `tdd` (creates `.requirements/<date>_<feature>/`)       |
-| Deploy safety      | `release-it-pass` + Vercel MCP                          |
-| New sheet panel    | `/scaffold-panel`                                       |
-| Browser QA         | `/qa` or `browser-qa`                                   |
+| Goal                 | Command / skill                                            |
+| -------------------- | ---------------------------------------------------------- |
+| Multi-hour feature   | `/plan` → `planning-with-files` → optional `ralph-loop`    |
+| Large codebase scan  | `recursive-decomposition` (10+ files / wide search)        |
+| Finish & verify      | `/ship` → `ship-loop`                                      |
+| CI red               | `/fix-ci` → team-kit `fix-ci` or `ci-investigator`         |
+| PR review            | `/review` → `review-bugbot` + optional `code-review`       |
+| PR merge-ready       | `/babysit`                                                 |
+| UI polish / a11y     | `daggerheart-ui` → routes to baseline-ui, a11y, motion     |
+| React perf / bundles | `vercel-react-best-practices` + `performance-bundles` rule |
+| Extend QA scripts    | `playwright-skill`, `playwright-ci`                        |
+| Lib logic / TDD      | `tdd` (creates `.requirements/<date>_<feature>/`)          |
+| Deploy safety        | `release-it-pass` + Vercel MCP                             |
+| New sheet panel      | `/scaffold-panel`                                          |
+| Browser QA           | `/qa` or `browser-qa`                                      |
 
 ## Project skills (`.cursor/skills/`)
 
-| Skill                      | When                                              |
-| -------------------------- | ------------------------------------------------- |
-| `toolkit`                  | This card                                         |
-| `planning-with-files`      | Persistent `.planning/<slug>/` plans              |
-| `playwright-skill`         | Writing/debugging Playwright & agent QA scripts   |
-| `playwright-ci`            | CI workflows for browser tests                    |
-| `tdd`                      | REQUIREMENTS.md + test-first steps                |
-| `ship-loop`                | Format → check:fast → QA (`/ship`)                |
-| `scaffold-panel`           | New character-sheet panel (`/scaffold-panel`)     |
-| `open-design-handoff`      | OD → production code                              |
-| `character-sheet-sections` | Grid/studio formula                               |
-| `browser-qa`               | MCP + `pnpm qa:*`                                 |
-| `daggerheart-check`        | `pnpm check:fast` / `pnpm check`                  |
-| `refactoring-pass`         | Behavior-preserving refactors (book rules)        |
-| `clean-code-review`        | Readability PR lens                               |
-| `release-it-pass`          | Pre-deploy / migration checklist                  |
-| Ponytail suite             | `ponytail`, `-review`, `-audit`, `-debt`, `-help` |
+| Skill                         | When                                              |
+| ----------------------------- | ------------------------------------------------- |
+| `toolkit`                     | This card                                         |
+| `daggerheart-ui`              | **Router** for UI polish, a11y, motion, design    |
+| `planning-with-files`         | Persistent `.planning/<slug>/` plans              |
+| `playwright-skill`            | Writing/debugging Playwright & agent QA scripts   |
+| `playwright-ci`               | CI workflows for browser tests                    |
+| `tdd`                         | REQUIREMENTS.md + test-first steps                |
+| `ship-loop`                   | Format → check:fast → QA (`/ship`)                |
+| `scaffold-panel`              | New character-sheet panel (`/scaffold-panel`)     |
+| `open-design-handoff`         | OD → production code                              |
+| `character-sheet-sections`    | Grid/studio formula                               |
+| `browser-qa`                  | MCP + `pnpm qa:*`                                 |
+| `daggerheart-check`           | `pnpm check:fast` / `pnpm check`                  |
+| `refactoring-pass`            | Behavior-preserving refactors (book rules)        |
+| `clean-code-review`           | Readability PR lens                               |
+| `release-it-pass`             | Pre-deploy / migration checklist                  |
+| `recursive-decomposition`     | Map-reduce across many files / large audits       |
+| `baseline-ui`                 | Spacing, hierarchy, typography polish (ibelick)   |
+| `fixing-accessibility`        | WCAG, keyboard, focus, forms (ibelick)            |
+| `fixing-motion-performance`   | Animation jank, compositor props (ibelick)        |
+| `web-design-guidelines`       | Web platform + responsive (ehmo)                  |
+| `ui-ux-pro-max`               | Design-system generation (greenfield UI)          |
+| `vercel-react-best-practices` | Bundles, waterfalls, rerenders (Vercel)           |
+| `vercel-composition-patterns` | Compound components, prop sprawl (Vercel)         |
+| `code-review`                 | CodeRabbit CLI review (needs `coderabbit` auth)   |
+| Ponytail suite                | `ponytail`, `-review`, `-audit`, `-debt`, `-help` |
 
 ## Slash commands (`daggerheart-dev` plugin)
 
@@ -66,6 +79,20 @@ disable-model-invocation: true
 | `pr-review-canvas`    | HTML PR walkthrough                          |
 
 Marketplace: enable **Vercel** + **Supabase** plugins.
+
+## Skipped (already covered or wrong fit)
+
+| Source                             | Why skipped                                                |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `testdino-hq/playwright-skill`     | Already installed                                          |
+| `ciembor/agent-rules-books`        | Local plugin `agent-rules-books`                           |
+| `officialskills.sh` Vercel next-\* | Vercel marketplace plugin (nextjs, cache, upgrade)         |
+| `wshobson/agents` (84 plugins)     | Install individual plugins on demand — too broad to bundle |
+| `flyeric0212/cursor-rules`         | Overlaps `frontend-core.mdc`; Chinese-first generic rules  |
+| `jnMetaCode/agency-agents-zh`      | Chinese agency templates, not project-specific             |
+| ehmo iOS/Android/macOS skills      | Web-only app                                               |
+| ui-ux-pro-max `ckm:*` skills       | Marketing/slides/banners — not sheet app scope             |
+| coderabbit `autofix`               | Needs open GitHub PR with CodeRabbit threads               |
 
 ## MCP (`.cursor/mcp.json`)
 
