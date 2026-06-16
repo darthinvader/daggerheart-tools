@@ -97,6 +97,7 @@ export const ResourcesSchema = z.object({
   autoCalculateEvasion: z.boolean().default(true),
   autoCalculateArmorScore: z.boolean().default(true),
   autoCalculateThresholds: z.boolean().default(true),
+  autoCalculateHopeMax: z.boolean().default(true),
 });
 
 // Trait state (used by both store and PlayerCharacter)
@@ -291,6 +292,7 @@ export const DEFAULT_RESOURCES: ResourcesDraft = {
   autoCalculateEvasion: true,
   autoCalculateArmorScore: true,
   autoCalculateThresholds: true,
+  autoCalculateHopeMax: true,
 };
 
 export const DEFAULT_TRAITS: TraitsDraft = {

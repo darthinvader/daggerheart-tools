@@ -9,6 +9,7 @@ import {
   ScrollText,
   Sparkles,
   Swords,
+  UserCircle,
   Wand2,
   Zap,
 } from 'lucide-react';
@@ -28,6 +29,7 @@ export const CHARACTER_SECTION_IDS = [
   'rest',
   'equipment',
   'build-stats',
+  'identity',
   'features',
   'domain',
   'level',
@@ -119,13 +121,25 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
   {
     id: 'build-stats',
     label: 'Stats',
-    summary: 'Heritage, vitals, traits & identity',
+    summary: 'Heritage, vitals, traits & scores',
     purpose:
-      'Build your character sheet — heritage picks, max vitals, trait scores, thresholds, experiences, and identity.',
+      'Build combat numbers — ancestry picks, max vitals, trait scores, thresholds, experiences, and core scores.',
     icon: BarChart3,
     group: 'build',
     editSurface: 'build-inline',
     order: 1,
+    mobileNav: 'drawer',
+  },
+  {
+    id: 'identity',
+    label: 'Identity',
+    summary: 'Name, portrait, background & bonds',
+    purpose:
+      'Who your character is — name, appearance, background answers, and party connections.',
+    icon: UserCircle,
+    group: 'build',
+    editSurface: 'build-inline',
+    order: 2,
     mobileNav: 'drawer',
   },
   {
@@ -137,7 +151,7 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     icon: Sparkles,
     group: 'build',
     editSurface: 'build-inline',
-    order: 2,
+    order: 3,
     mobileNav: 'drawer',
   },
   {
@@ -149,7 +163,7 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     icon: Layers,
     group: 'build',
     editSurface: 'build-inline',
-    order: 3,
+    order: 4,
     mobileNav: 'drawer',
   },
   {
@@ -161,7 +175,7 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     icon: ScrollText,
     group: 'build',
     editSurface: 'build-inline',
-    order: 4,
+    order: 5,
     mobileNav: 'drawer',
   },
   {
@@ -172,7 +186,7 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     icon: PawPrint,
     group: 'build',
     editSurface: 'build-inline',
-    order: 5,
+    order: 6,
     mobileNav: 'drawer',
     conditional: 'companion',
   },
@@ -184,7 +198,7 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     icon: Wand2,
     group: 'build',
     editSurface: 'build-inline',
-    order: 6,
+    order: 7,
     mobileNav: 'drawer',
     conditional: 'beastform',
   },
@@ -197,7 +211,7 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
     icon: Zap,
     group: 'build',
     editSurface: 'build-inline',
-    order: 7,
+    order: 8,
     mobileNav: 'drawer',
   },
   {
@@ -249,6 +263,7 @@ const LEGACY_TAB_MAP: Record<string, CharacterSectionId> = {
   rest: 'rest',
   equipment: 'equipment',
   'build-stats': 'build-stats',
+  identity: 'identity',
   features: 'features',
   domain: 'domain',
   level: 'level',
@@ -276,8 +291,8 @@ const LEGACY_TAB_MAP: Record<string, CharacterSectionId> = {
 
   // Character build zones
   'heritage-class': 'build-stats',
-  'identity-story': 'build-stats',
-  identity: 'build-stats',
+  'identity-story': 'identity',
+  'build-identity': 'identity',
   progression: 'level',
   'companion-forms': 'companion',
   build: 'build-stats',

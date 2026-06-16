@@ -16,12 +16,32 @@ import { BasicIdentitySection } from './basic-identity-section';
 import { ClassBackgroundSection } from './class-background-section';
 import { ClassStartingItemSection } from './class-starting-item-section';
 import { ConnectionsList } from './connections-list';
+import { IdentityLiveSave } from './identity-live-save';
+
+export type IdentityFormSection =
+  | 'basic'
+  | 'appearance'
+  | 'background'
+  | 'classBackground'
+  | 'startingItem'
+  | 'connections';
+
+const ALL_IDENTITY_SECTIONS: IdentityFormSection[] = [
+  'basic',
+  'appearance',
+  'background',
+  'classBackground',
+  'startingItem',
+  'connections',
+];
 
 interface IdentityFormProps {
   defaultValues?: Partial<IdentityFormValues>;
   onSubmit: (values: IdentityFormValues) => void;
   onCancel?: () => void;
   hideButtons?: boolean;
+  liveSave?: boolean;
+  sections?: IdentityFormSection[];
   formRef?: React.MutableRefObject<{ submit: () => void } | null>;
   classSelectionName?: string;
 }
@@ -31,6 +51,8 @@ export function IdentityForm({
   onSubmit,
   onCancel,
   hideButtons = false,
+  liveSave = false,
+  sections = ALL_IDENTITY_SECTIONS,
   formRef,
   classSelectionName,
 }: IdentityFormProps) {
@@ -57,6 +79,8 @@ export function IdentityForm({
     }
   }, [formRef, form]);
 
+  const show = (section: IdentityFormSection) => sections.includes(section);
+
   const handleAddConnection = () => {
     const newConnections = [...connections, { prompt: '', answer: '' }];
     setConnections(newConnections);
@@ -78,46 +102,87 @@ export function IdentityForm({
       }}
       className="space-y-6"
     >
-      <BasicIdentitySection form={form} />
+      {show('basic') ? (
+        <>
+          <BasicIdentitySection form={form} />
+          {show('appearance') ? null : <Separator />}
+        </>
+      ) : null}
 
-      <Separator />
+      {show('appearance') ? (
+        <>
+          <AppearanceSection form={form} />
+          {show('background') ||
+          show('classBackground') ||
+          show('startingItem') ||
+          show('connections') ? (
+            <Separator />
+          ) : null}
+        </>
+      ) : null}
 
-      <AppearanceSection form={form} />
+      {show('background') ? (
+        <>
+          <BackgroundSection form={form} />
+          {show('classBackground') ||
+          show('startingItem') ||
+          show('connections') ? (
+            <Separator />
+          ) : null}
+        </>
+      ) : null}
 
-      <Separator />
-
-      <BackgroundSection form={form} />
-
-      <Separator />
-
-      <ClassBackgroundSection
-        answers={backgroundAnswers}
-        onChange={answers => {
-          setBackgroundAnswers(answers);
-          form.setFieldValue('backgroundAnswers', answers);
-        }}
-      />
-
-      <Separator />
-
-      <form.Subscribe selector={state => state.values.classStartingItem}>
-        {classStartingItem => (
-          <ClassStartingItemSection
-            className={classSelectionName}
-            value={classStartingItem ?? ''}
-            onChange={value => form.setFieldValue('classStartingItem', value)}
+      {show('classBackground') ? (
+        <>
+          <ClassBackgroundSection
+            answers={backgroundAnswers}
+            onChange={answers => {
+              setBackgroundAnswers(answers);
+              form.setFieldValue('backgroundAnswers', answers);
+            }}
           />
-        )}
-      </form.Subscribe>
+          {show('startingItem') || show('connections') ? <Separator /> : null}
+        </>
+      ) : null}
 
-      <Separator />
+      {show('startingItem') ? (
+        <>
+          <form.Subscribe selector={state => state.values.classStartingItem}>
+            {classStartingItem => (
+              <ClassStartingItemSection
+                className={classSelectionName}
+                value={classStartingItem ?? ''}
+                onChange={value =>
+                  form.setFieldValue('classStartingItem', value)
+                }
+              />
+            )}
+          </form.Subscribe>
+          {show('connections') ? <Separator /> : null}
+        </>
+      ) : null}
 
-      <ConnectionsList
-        connections={connections}
-        form={form}
-        onAdd={handleAddConnection}
-        onRemove={handleRemoveConnection}
-      />
+      {liveSave ? (
+        <form.Subscribe selector={state => state.values}>
+          {values => (
+            <IdentityLiveSave
+              values={values}
+              connections={connections}
+              backgroundAnswers={backgroundAnswers}
+              onSubmit={onSubmit}
+            />
+          )}
+        </form.Subscribe>
+      ) : null}
+
+      {show('connections') ? (
+        <ConnectionsList
+          connections={connections}
+          form={form}
+          onAdd={handleAddConnection}
+          onRemove={handleRemoveConnection}
+        />
+      ) : null}
 
       {!hideButtons && (
         <>

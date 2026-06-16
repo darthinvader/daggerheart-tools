@@ -165,6 +165,8 @@ export function usePlayScoreContexts(state: TabProps['state']) {
       equipmentEvasionModifier: equipmentFeatureModifiers.evasion,
       bonusEvasionModifier: bonusFeatureModifiers.evasion,
       beastformEvasionModifier: beastformModifiers.evasion,
+      level: state.progression.currentLevel,
+      equipmentProficiencyModifier: combinedFeatureModifiers.proficiency,
     }),
     [
       classStats.evasion,
@@ -172,6 +174,8 @@ export function usePlayScoreContexts(state: TabProps['state']) {
       equipmentFeatureModifiers.evasion,
       bonusFeatureModifiers.evasion,
       beastformModifiers.evasion,
+      state.progression.currentLevel,
+      combinedFeatureModifiers.proficiency,
     ]
   );
 

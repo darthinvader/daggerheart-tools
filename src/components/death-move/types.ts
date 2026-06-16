@@ -29,6 +29,8 @@ export interface DeathMoveState {
   isUnconscious: boolean;
   deathMovePending: boolean;
   isDead: boolean;
+  /** Bumped each time HP hits 0 — remounts inline death UI for a fresh flow. */
+  deathMoveGeneration?: number;
   lastDeathMoveResult?: DeathMoveResult;
 }
 

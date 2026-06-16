@@ -6,8 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
-  allowsEditModal,
   type SheetDisplayModeProps,
+  showsHeaderEditButton,
+  showsInlineEditButton,
 } from '@/lib/character-sheet/section-mode';
 import { Book, DynamicIcon, Home, Sparkles, Sword, Wrench } from '@/lib/icons';
 import type { Community, CommunitySelection } from '@/lib/schemas/identity';
@@ -41,6 +42,7 @@ interface CommunityDisplayProps extends SheetDisplayModeProps {
   onChange?: (selection: CommunitySelection) => void;
   className?: string;
   readOnly?: boolean;
+  hideHeader?: boolean;
   /** Features reference only — no community picker (used in Features / Combat) */
   featuresOnly?: boolean;
   /** Combat: community feature toggle only */
@@ -281,6 +283,7 @@ export function CommunityDisplay({
   readOnly = false,
   playMode = false,
   buildMode = false,
+  hideHeader = false,
   featuresOnly = false,
   toggleOnly = false,
 }: CommunityDisplayProps) {
@@ -357,6 +360,14 @@ export function CommunityDisplay({
     return <div className={cn('space-y-4', className)}>{communityContent}</div>;
   }
 
+  const editCtx = {
+    playMode,
+    buildMode,
+    readOnly,
+    hideHeader,
+    canChange: Boolean(onChange),
+  };
+
   return (
     <EditableSection
       title="Community"
@@ -365,7 +376,10 @@ export function CommunityDisplay({
       onEditToggle={handleEditToggle}
       onSave={handleSave}
       onCancel={handleCancel}
-      showEditButton={allowsEditModal({ playMode, buildMode, readOnly })}
+      showEditButton={showsHeaderEditButton(editCtx)}
+      showInlineEdit={showsInlineEditButton(editCtx)}
+      editButtonLabel="Edit community"
+      hideHeader={hideHeader}
       modalSize="lg"
       className={cn(className)}
       editTitle="Choose Your Community"

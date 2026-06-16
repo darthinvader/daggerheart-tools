@@ -11,7 +11,9 @@ export const DEFAULT_RESOURCES_STATE: ResourcesState = {
   autoCalculateHp: true,
   autoCalculateEvasion: true,
   autoCalculateArmorScore: true,
+  autoCalculateStress: true,
   autoCalculateThresholds: true,
+  autoCalculateHopeMax: true,
 };
 
 export const RESOURCE_CONFIG: {

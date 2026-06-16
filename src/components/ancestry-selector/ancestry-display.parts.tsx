@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import {
-  allowsEditModal,
   type SheetDisplayModeProps,
+  showsHeaderEditButton,
+  showsInlineEditButton,
 } from '@/lib/character-sheet/section-mode';
 import {
   Blend,
@@ -75,6 +76,7 @@ interface AncestryDisplayProps extends SheetDisplayModeProps {
   onChange?: (selection: AncestrySelection) => void;
   className?: string;
   readOnly?: boolean;
+  hideHeader?: boolean;
   /** Features reference only — no ancestry picker (used in Features / Combat) */
   featuresOnly?: boolean;
   /** Combat: toggle rows only — no ancestry name, lore, or physical traits */
@@ -437,6 +439,7 @@ export function AncestryDisplay({
   readOnly = false,
   playMode = false,
   buildMode = false,
+  hideHeader = false,
   featuresOnly = false,
   toggleOnly = false,
 }: AncestryDisplayProps) {
@@ -504,6 +507,14 @@ export function AncestryDisplay({
     return <div className={cn('space-y-4', className)}>{ancestryContent}</div>;
   }
 
+  const editCtx = {
+    playMode,
+    buildMode,
+    readOnly,
+    hideHeader,
+    canChange: Boolean(onChange),
+  };
+
   return (
     <EditableSection
       title="Ancestry"
@@ -512,7 +523,10 @@ export function AncestryDisplay({
       onEditToggle={handleEditToggle}
       onSave={handleSave}
       onCancel={handleCancel}
-      showEditButton={allowsEditModal({ playMode, buildMode, readOnly })}
+      showEditButton={showsHeaderEditButton(editCtx)}
+      showInlineEdit={showsInlineEditButton(editCtx)}
+      editButtonLabel="Edit ancestry"
+      hideHeader={hideHeader}
       modalSize="xl"
       className={cn(className)}
       editTitle="Choose Your Ancestry"

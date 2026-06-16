@@ -165,7 +165,7 @@ All commands use **pnpm**.
 | `pnpm routes:watch`      | Watch mode for route generation                                     |
 | `scripts/check.sh`       | Same as `pnpm check` (parallel)                                     |
 
-**Agent browser QA** (requires `pnpm ensure:dev` first): `pnpm qa:character-sheet`, `pnpm qa:rest-studio`, `pnpm qa:rest-studio:responsive`, `pnpm qa:rest-dice`, `pnpm qa:downtime-projects`. Shared bootstrap: `scripts/qa/_bootstrap.mjs`.
+**Agent browser QA** (requires `pnpm ensure:dev` first): `pnpm qa:character-sheet`, `pnpm qa:stats-section`, `pnpm qa:rest-studio`, `pnpm qa:rest-studio:responsive`, `pnpm qa:rest-dice`, `pnpm qa:downtime-projects`. Shared bootstrap: `scripts/qa/_bootstrap.mjs`. Stats batch audit: `scripts/qa/batch-audit.mjs` (grid + flow layouts, one browser session).
 
 **Performance tips**
 
@@ -271,7 +271,27 @@ Checked in under `.vscode/`:
 
 **`extensions.json`** — Prettier, ESLint, Tailwind IntelliSense, Vitest, Error Lens, Path Intellisense.
 
-**Cursor rules** — `.cursor/rules/frontend-core.mdc`, `browser-testing.mdc`, `react-components.mdc`.
+**Cursor rules** — `.cursor/rules/frontend-core.mdc`, `browser-testing.mdc`, `react-components.mdc`, `ponytail.mdc`.
+
+---
+
+## AI tooling (Cursor)
+
+Full map: skill **`toolkit`** (`.cursor/skills/toolkit/SKILL.md`).
+
+| Layer                        | What                                                                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slash commands               | **`/plan`**, **`/ship`**, **`/qa`**, **`/fix-ci`**, **`/review`**, **`/babysit`**, **`/scaffold-panel`**                                                               |
+| Project skills               | `planning-with-files`, `playwright-skill`, `playwright-ci`, `tdd`, `ship-loop`, `refactoring-pass`, `release-it-pass`, `clean-code-review`, + sheet/QA/ponytail skills |
+| User skills                  | `review-bugbot`, `review-security`, `babysit`, `split-to-prs`                                                                                                          |
+| Local plugins                | `daggerheart-dev`, `cursor-team-kit`, `planning-with-files`, `agent-skill-tdd`, `agent-rules-books`, `ralph-loop`, `continual-learning`, `pr-review-canvas`            |
+| Hooks                        | `afterFileEdit` → Prettier; `sessionStart` → dev server                                                                                                                |
+| Agent artifacts (gitignored) | `.planning/`, `.requirements/`                                                                                                                                         |
+| Marketplace                  | Enable **Vercel** + **Supabase** plugins (Next.js/Turbopack/shadcn + Postgres/RLS skills)                                                                              |
+| MCP                          | `.cursor/mcp.json` — blowback, agent-browser, cdpilot, context7, github, supabase, vercel; **Open Design** is user-scoped                                              |
+| Subagents                    | `bugbot`, `security-review`, `ci-investigator`, `explore`, `performance-optimizer`, `deployment-expert`                                                                |
+
+After plugin or hook changes: **Developer → Reload Window**.
 
 ---
 
@@ -287,3 +307,4 @@ Checked in under `.vscode/`:
 8. **Update this file** when changing dev workflow, reference architecture, or conventions agents rely on.
 9. **Character sheet sections**: follow the unified grid + flow formula in [`docs/character-sheet-section-formula.md`](../docs/character-sheet-section-formula.md). Use `equipment-section.tsx` as the multi-panel orchestrator template; each panel follows the `*-studio.tsx` shell + `use-*-studio-core` + `*-studio-parts` layering (see shop, inventory, gold, worn gear). Do not reimplement grid/shelve/breakpoints per section.
 10. **Equipment subsection pattern**: shop/inventory use `GearBazaar` + shared `gear-bazaar` primitives; gold uses `GoldVault` + `useGoldStudioCore`; worn gear uses `EquipmentKitHub` + `useEquipmentKitStudioCore`. Gold display prefs: always `resolveGoldDisplayPrefs(gold, campaignShowCoins)` for badges and shop labels.
+11. **AI toolkit**: `/plan` for multi-hour work (`.planning/`); `/ship` before finishing; `/fix-ci` + `/review` + `/babysit` for PR flow; `playwright-skill` for QA scripts; `tdd` for lib logic; invoke `toolkit` skill for full map.

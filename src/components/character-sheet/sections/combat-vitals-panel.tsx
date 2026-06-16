@@ -9,7 +9,13 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useCallback } from 'react';
+import { CharacterDeathMoveSubsection } from '@/components/character-sheet/sections/shared';
 import type { ConditionsState } from '@/components/conditions/conditions-display';
+import {
+  shouldShowDeathSubsection,
+  syncDeathStateForHpChange,
+} from '@/components/death-move';
+import type { TabProps } from '@/components/demo/demo-types';
 import type { ResourcesState } from '@/components/resources';
 import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
 import {
@@ -20,7 +26,7 @@ import { cn } from '@/lib/utils';
 
 import { CombatChip, CombatPanel, CombatTrack } from './combat-panel-ui';
 
-interface CombatVitalsPanelProps {
+interface CombatVitalsPanelProps extends Pick<TabProps, 'state' | 'handlers'> {
   resources: ResourcesState;
   hopeState: HopeWithScarsState;
   onResourcesChange?: (resources: ResourcesState) => void;
@@ -44,7 +50,7 @@ interface CombatVitalRowProps {
   onChange?: (value: number) => void;
 }
 
-function getHpFillClass(current: number, max: number) {
+export function getHpFillClass(current: number, max: number) {
   if (current === 1 && max > 0) return 'combat-vital-row-fill-hp-critical';
   const percent = max > 0 ? current / max : 1;
   if (percent <= 0.25) return 'combat-vital-row-fill-hp-low';
@@ -52,7 +58,7 @@ function getHpFillClass(current: number, max: number) {
   return 'combat-vital-row-fill-hp-high';
 }
 
-function getHpIconClass(current: number, max: number) {
+export function getHpIconClass(current: number, max: number) {
   if (current === 1 && max > 0) return 'combat-vital-row-icon-hp-critical';
   const percent = max > 0 ? current / max : 1;
   if (percent <= 0.25) return 'text-red-500';
@@ -85,7 +91,7 @@ function CombatVitalStep({
   );
 }
 
-function CombatVitalRow({
+export function CombatVitalRow({
   icon: Icon,
   label,
   current,
@@ -194,6 +200,8 @@ function CombatVitalRow({
 
 /** Fight vitals — compact vertical-bar rows. */
 export function CombatVitalsPanel({
+  state,
+  handlers,
   resources,
   hopeState,
   onResourcesChange,
@@ -210,12 +218,23 @@ export function CombatVitalsPanel({
 
   const handleHpChange = useCallback(
     (value: number) => {
-      onResourcesChange?.({
+      const prevHp = resources.hp.current;
+      const next = {
         ...resources,
         hp: { ...resources.hp, current: value },
-      });
+      };
+      onResourcesChange?.(next);
+      if (!handlers) return;
+      const nextDeathState = syncDeathStateForHpChange(
+        prevHp,
+        value,
+        state.deathState
+      );
+      if (nextDeathState) {
+        handlers.setDeathState(nextDeathState);
+      }
     },
-    [resources, onResourcesChange]
+    [resources, onResourcesChange, handlers, state.deathState]
   );
 
   const handleArmorChange = useCallback(
@@ -281,6 +300,24 @@ export function CombatVitalsPanel({
 
   const hpFillClass = getHpFillClass(resources.hp.current, resources.hp.max);
   const hpIconClass = getHpIconClass(resources.hp.current, resources.hp.max);
+
+  const showDeathSubsection = shouldShowDeathSubsection(
+    resources.hp.current,
+    state.deathState
+  );
+
+  if (showDeathSubsection) {
+    return (
+      <CombatPanel
+        className={cn(
+          'combat-vitals-panel combat-vitals-panel-death',
+          className
+        )}
+      >
+        <CharacterDeathMoveSubsection state={state} handlers={handlers} />
+      </CombatPanel>
+    );
+  }
 
   return (
     <CombatPanel className={cn('combat-vitals-panel', className)}>

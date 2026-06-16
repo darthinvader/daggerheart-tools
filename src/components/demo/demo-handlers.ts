@@ -1,6 +1,7 @@
 import type { CompanionState } from '@/components/companion';
 import type { DamageResult } from '@/components/damage-calculator/types';
 import type { DeathMoveState } from '@/components/death-move';
+import { syncDeathStateForHpChange } from '@/components/death-move';
 import type { ResourcesState } from '@/components/resources';
 import type { RestResult, RestState } from '@/components/rest';
 import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
@@ -127,12 +128,13 @@ export function createDamageHandler(params: DamageHandlerParams) {
       armorScore: { ...resources.armorScore, current: newArmorCurrent },
     });
 
-    // Trigger death move if HP drops to 0
-    if (newHp <= 0) {
-      setDeathState({
-        ...deathState,
-        deathMovePending: true,
-      });
+    const nextDeathState = syncDeathStateForHpChange(
+      resources.hp.current,
+      newHp,
+      deathState
+    );
+    if (nextDeathState) {
+      setDeathState(nextDeathState);
     }
   };
 }

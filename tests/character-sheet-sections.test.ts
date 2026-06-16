@@ -29,6 +29,7 @@ describe('normalizeCharacterSection', () => {
     expect(normalizeCharacterSection('combat')).toBe('combat');
     expect(normalizeCharacterSection('equipment')).toBe('equipment');
     expect(normalizeCharacterSection('build-stats')).toBe('build-stats');
+    expect(normalizeCharacterSection('identity')).toBe('identity');
     expect(normalizeCharacterSection('quick')).toBe('quick');
     expect(normalizeCharacterSection('rest')).toBe('rest');
   });
@@ -38,6 +39,7 @@ describe('normalizeCharacterSection', () => {
     expect(normalizeCharacterSection('stats')).toBe('combat');
     expect(normalizeCharacterSection('fight')).toBe('combat');
     expect(normalizeCharacterSection('heritage-class')).toBe('build-stats');
+    expect(normalizeCharacterSection('identity-story')).toBe('identity');
     expect(normalizeCharacterSection('equipment-items')).toBe('equipment');
     expect(normalizeCharacterSection('session-log')).toBe('notes');
     expect(normalizeCharacterSection('quick-view')).toBe('quick');
@@ -184,14 +186,14 @@ describe('section-mode helpers', () => {
       ).toBe(false);
     });
 
-    it('does not show inline edit in build-inline sections', () => {
+    it('shows inline edit for embedded studio panels with hidden headers', () => {
       expect(
         showsInlineEditButton({
           buildMode: true,
           hideHeader: true,
           canChange: true,
         })
-      ).toBe(false);
+      ).toBe(true);
     });
   });
 });

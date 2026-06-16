@@ -114,3 +114,11 @@ prompts/
 visual-qa/
 
 .vercel
+
+# Agent planning / TDD artifacts (local only)
+.planning/
+.requirements/
+task_plan.md
+findings.md
+progress.md
+.plan-attestation

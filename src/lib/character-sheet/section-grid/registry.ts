@@ -15,6 +15,7 @@ export const GRID_SECTION_IDS = [
   'rest',
   'equipment',
   'build-stats',
+  'identity',
   'features',
   'domain',
   'level',
@@ -53,34 +54,35 @@ function config(
 }
 
 const BUILD_STATS_PANELS = [
-  'heritage',
+  'ancestry',
+  'community',
+  'class',
+  'subclass',
   'vitals',
   'traits',
   'thresholds',
   'core',
   'experiences',
-  'identity',
 ] as const;
 
-/** ~combat-grid compact tile width on the 100-col storage grid */
-const GRID_TILE_W = 18;
+const IDENTITY_PANELS = ['profile', 'background', 'connections'] as const;
 
 const BUILD_STATS_LAYOUT: SheetGridLayout = [
-  { i: 'heritage', x: 0, y: 0, w: GRID_TILE_W * 2, h: 18, minW: 1, minH: 1 },
-  {
-    i: 'vitals',
-    x: GRID_TILE_W * 2,
-    y: 0,
-    w: GRID_TILE_W * 2,
-    h: 24,
-    minW: 1,
-    minH: 1,
-  },
-  { i: 'core', x: GRID_TILE_W * 4, y: 0, w: 28, h: 16, minW: 1, minH: 1 },
-  { i: 'traits', x: 0, y: 24, w: 33, h: 20, minW: 1, minH: 1 },
-  { i: 'thresholds', x: 33, y: 24, w: 34, h: 20, minW: 1, minH: 1 },
-  { i: 'experiences', x: 67, y: 24, w: 33, h: 22, minW: 1, minH: 1 },
-  { i: 'identity', x: 0, y: 46, w: 100, h: 22, minW: 1, minH: 1 },
+  { i: 'ancestry', x: 0, y: 0, w: 17, h: 20, minW: 1, minH: 1 },
+  { i: 'community', x: 17, y: 0, w: 17, h: 20, minW: 1, minH: 1 },
+  { i: 'class', x: 34, y: 0, w: 16, h: 24, minW: 1, minH: 1 },
+  { i: 'subclass', x: 50, y: 0, w: 17, h: 24, minW: 1, minH: 1 },
+  { i: 'vitals', x: 67, y: 0, w: 33, h: 28, minW: 1, minH: 1 },
+  { i: 'core', x: 0, y: 20, w: 20, h: 14, minW: 1, minH: 1 },
+  { i: 'thresholds', x: 20, y: 20, w: 24, h: 16, minW: 1, minH: 1 },
+  { i: 'traits', x: 44, y: 24, w: 36, h: 22, minW: 1, minH: 1 },
+  { i: 'experiences', x: 80, y: 24, w: 20, h: 22, minW: 1, minH: 1 },
+];
+
+const IDENTITY_LAYOUT: SheetGridLayout = [
+  { i: 'profile', x: 0, y: 0, w: 34, h: 28, minW: 1, minH: 1 },
+  { i: 'background', x: 34, y: 0, w: 33, h: 28, minW: 1, minH: 1 },
+  { i: 'connections', x: 67, y: 0, w: 33, h: 28, minW: 1, minH: 1 },
 ];
 
 const EQUIPMENT_PANELS = ['gold', 'shop', 'kit', 'inventory'] as const;
@@ -209,25 +211,43 @@ export const SECTION_GRID_CONFIGS: Record<GridSectionId, SectionGridConfig> = {
   'build-stats': config(
     BUILD_STATS_PANELS,
     {
-      heritage: 'Heritage & class',
+      ancestry: 'Ancestry',
+      community: 'Community',
+      class: 'Class',
+      subclass: 'Subclass',
       vitals: 'Vitals',
       traits: 'Traits',
       thresholds: 'Thresholds',
       core: 'Core scores',
       experiences: 'Experiences',
-      identity: 'Identity & story',
     },
     {
-      heritage: 'Ancestry, community, class, and subclass',
-      vitals: 'Maximum HP, stress, hope, and armor',
-      traits: 'Trait scores and marked state',
+      ancestry: 'Primary and secondary ancestry picks',
+      community: 'Community feature source',
+      class: 'Class, domains, features, and Hope ability',
+      subclass: 'Specialization and subclass features',
+      vitals: 'HP, stress, hope, armor, and scars',
+      traits: 'Trait scores, marks, and SRD spread',
       thresholds: 'Major, severe, and optional critical damage',
       core: 'Evasion and proficiency',
       experiences: 'Named bonuses for rolls',
-      identity: 'Name, portrait, background, and connections',
     },
     BUILD_STATS_LAYOUT,
     ['experiences']
+  ),
+  identity: config(
+    IDENTITY_PANELS,
+    {
+      profile: 'Profile',
+      background: 'Background',
+      connections: 'Connections',
+    },
+    {
+      profile: 'Name, pronouns, portrait, and calling',
+      background: 'Background answers and starting item',
+      connections: 'Party bonds and relationships',
+    },
+    IDENTITY_LAYOUT
   ),
   features: config(
     FEATURES_PANELS,

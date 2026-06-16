@@ -5,8 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
-  allowsEditModal,
   type SheetDisplayModeProps,
+  showsHeaderEditButton,
+  showsInlineEditButton,
 } from '@/lib/character-sheet/section-mode';
 import { getClassByName, getSubclassByName } from '@/lib/data/classes';
 import {
@@ -89,7 +90,7 @@ function MulticlassHeader({ classPairs }: { classPairs: ClassSubclassPair[] }) {
   );
 }
 
-function buildClassDetailsData(
+export function buildClassDetailsData(
   pair: ClassSubclassPair,
   selection: ClassSelection
 ): ClassDetailsData {
@@ -342,6 +343,14 @@ export function ClassDisplay({
     );
   }
 
+  const editCtx = {
+    playMode,
+    buildMode,
+    readOnly,
+    hideHeader,
+    canChange: Boolean(onChange),
+  };
+
   return (
     <EditableSection
       title="Class"
@@ -350,11 +359,9 @@ export function ClassDisplay({
       onEditToggle={handleEditToggle}
       onSave={handleSave}
       onCancel={handleCancel}
-      showEditButton={allowsEditModal({
-        playMode,
-        buildMode,
-        readOnly,
-      })}
+      showEditButton={showsHeaderEditButton(editCtx)}
+      showInlineEdit={showsInlineEditButton(editCtx)}
+      editButtonLabel="Edit class"
       hideHeader={hideHeader}
       modalSize="xl"
       className={cn(className)}

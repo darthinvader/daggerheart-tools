@@ -42,16 +42,17 @@ export function toggleEquipmentPickerFilter(
 }
 
 export function formatPickerDamage(damage?: {
-  count: number;
-  diceType: number;
-  modifier: number;
+  count?: number;
+  diceType?: number;
+  modifier?: number;
   type: string;
 }) {
   if (!damage) return '';
+  if (damage.count == null || damage.diceType == null) return damage.type;
   const mod =
-    damage.modifier > 0
+    (damage.modifier ?? 0) > 0
       ? `+${damage.modifier}`
-      : damage.modifier < 0
+      : (damage.modifier ?? 0) < 0
         ? `${damage.modifier}`
         : '';
   const type = damage.type === 'mag' ? 'mag' : 'phys';

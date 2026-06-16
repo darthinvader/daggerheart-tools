@@ -118,16 +118,20 @@ export async function login(page, options = {}) {
 }
 
 /**
- * @param {{ width?: number, height?: number, headless?: boolean }} [options]
+ * @param {{ width?: number, height?: number, headless?: boolean, slowMo?: number, viewport?: { width: number, height: number } }} [options]
  */
 export async function launchBrowser(options = {}) {
   const {
     width = 1400,
     height = 900,
     headless = true,
+    slowMo = 0,
+    viewport,
   } = options;
-  const browser = await chromium.launch({ headless });
-  const page = await browser.newPage({ viewport: { width, height } });
+  const browser = await chromium.launch({ headless, slowMo });
+  const page = await browser.newPage({
+    viewport: viewport ?? { width, height },
+  });
   return { browser, page };
 }
 

@@ -1,0 +1,12 @@
+{
+  "name": "daggerheart-dev",
+  "displayName": "Daggerheart Dev",
+  "version": "1.0.0",
+  "description": "Fast ship loop, QA routing, and character-sheet scaffolding for Daggerheart Tools.",
+  "author": {
+    "name": "Daggerheart Tools"
+  },
+  "keywords": ["daggerheart", "ship", "qa", "character-sheet", "speed"],
+  "skills": "./skills/",
+  "commands": "./commands/"
+}

@@ -117,6 +117,8 @@ export function buildCombatGridPanels({
   return {
     vitals: (
       <CombatVitalsPanel
+        state={state}
+        handlers={handlers}
         resources={state.resources}
         hopeState={state.hopeWithScars}
         onResourcesChange={onResourcesChange}

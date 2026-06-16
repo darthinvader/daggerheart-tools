@@ -589,7 +589,7 @@ export function RestStudioMovePhase({
   preparingWithParty: boolean;
   setPreparingWithParty: (value: boolean) => void;
   handleClearSlot: (slot: 1 | 2) => void;
-  handleToggleMove: (move: RestMove) => void;
+  handleToggleMove: (moveId: string) => void;
   title?: string;
   hint?: string;
   density: 'tiles' | 'cards' | 'icons';

@@ -53,7 +53,13 @@ export function EquipmentPickerShell({
   );
 
   const filteredItems = useMemo(
-    () => filterPickerItems(kind, tierScopedItems, search, activeFilters),
+    () =>
+      filterPickerItems(
+        kind,
+        tierScopedItems as Array<{ name: string }>,
+        search,
+        activeFilters
+      ),
     [kind, tierScopedItems, search, activeFilters]
   );
 

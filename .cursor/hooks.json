@@ -5,6 +5,16 @@
       {
         "command": ".cursor/hooks/session-start-dev.sh"
       }
+    ],
+    "workspaceOpen": [
+      {
+        "command": ".cursor/hooks/workspace-open-plugins.sh"
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": ".cursor/hooks/format-after-edit.sh"
+      }
     ]
   }
 }

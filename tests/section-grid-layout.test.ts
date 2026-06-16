@@ -85,7 +85,7 @@ describe('section grid layout', () => {
     const migrated = migrateSectionGridsPrefs(
       {
         'build-stats': {
-          shelved: ['heritage', 'traits', 'thresholds', 'core', 'identity'],
+          shelved: ['ancestry', 'traits', 'thresholds', 'core'],
           locked: false,
           showLabels: true,
           panelRadius: 'rounded',
@@ -103,11 +103,10 @@ describe('section grid layout', () => {
     );
     expect(migrated.sectionGridPrefsVersion).toBe(SECTION_GRID_PREFS_VERSION);
     expect(migrated.sectionGrids['build-stats']?.shelved).toEqual([
-      'heritage',
+      'ancestry',
       'traits',
       'thresholds',
       'core',
-      'identity',
     ]);
     // Legacy recovery + downtime shelves every rest panel after split.
     expect(migrated.sectionGrids.rest?.shelved).toEqual([]);

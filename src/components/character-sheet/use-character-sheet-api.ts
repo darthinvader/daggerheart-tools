@@ -264,6 +264,7 @@ function buildHopeWithScarsState(
     scars: sessionState.scars,
     extraSlots: sessionState.extraHopeSlots,
     companionHopeFilled: sessionState.companionHopeFilled,
+    autoCalculateMax: charState.resources.autoCalculateHopeMax !== false,
   };
 }
 
@@ -369,6 +370,7 @@ function createHopeWithScarsHandler({
     charState.setResources(prev => ({
       ...prev,
       hope: { current: newState.current, max: newState.max },
+      autoCalculateHopeMax: newState.autoCalculateMax !== false,
     }));
     sessionState.setScars(newState.scars);
     sessionState.setExtraHopeSlots(newState.extraSlots ?? 0);
@@ -380,7 +382,8 @@ function createHopeWithScarsHandler({
           newState.scars,
           newState.extraSlots ?? 0,
           newState.companionHopeFilled ?? false,
-          serverData?.resources
+          serverData?.resources,
+          newState.autoCalculateMax !== false
         )
       );
     }
@@ -838,6 +841,7 @@ function useCharacterSheetHandlers({
       charState.setResources(prev => ({
         ...prev,
         hope: { current: newState.current, max: newState.max },
+        autoCalculateHopeMax: newState.autoCalculateMax !== false,
       }));
       sessionState.setScars(newState.scars);
       sessionState.setExtraHopeSlots(newState.extraSlots ?? 0);

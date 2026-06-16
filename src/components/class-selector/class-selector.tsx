@@ -33,7 +33,9 @@ import { ClassList } from './class-list';
 import { HomebrewClassCard } from './homebrew-class-card';
 import { HomebrewClassForm } from './homebrew-class-form';
 import { SubclassModal } from './subclass-modal';
+import { SubclassPickerGrid } from './subclass-picker-grid';
 import { useClassSelectorState } from './use-class-selector-state';
+import type { ClassSelectorPickPhase } from './use-class-selector-state';
 
 const CLASS_MODES: ModeOption<ClassMode>[] = [
   { value: 'standard', label: 'Standard Classes', icon: <StandardIcon /> },
@@ -47,10 +49,12 @@ interface StandardModeContentProps {
   selectedSubclasses: Map<string, GameSubclass>;
   onMulticlassToggle: (checked: boolean) => void;
   onOpenModal: (gameClass: GameClass) => void;
+  onClassSelect: (gameClass: GameClass) => void;
   onSubclassSelect: (className: string, subclass: GameSubclass) => void;
   modalClass: GameClass | null;
   isModalOpen: boolean;
   onCloseModal: () => void;
+  pickPhase?: ClassSelectorPickPhase;
 }
 
 function StandardModeContent({
@@ -59,93 +63,125 @@ function StandardModeContent({
   selectedSubclasses,
   onMulticlassToggle,
   onOpenModal,
+  onClassSelect,
   onSubclassSelect,
   modalClass,
   isModalOpen,
   onCloseModal,
+  pickPhase = 'both',
 }: StandardModeContentProps) {
+  const showClassPick = pickPhase === 'both' || pickPhase === 'class';
+  const showSubclassPick = pickPhase === 'both' || pickPhase === 'subclass';
+
   return (
     <div className="space-y-6">
-      <div className="bg-muted/30 flex flex-col gap-3 rounded-lg border p-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Switch
-              id="multiclass-toggle"
-              checked={isMulticlass}
-              onCheckedChange={onMulticlassToggle}
-            />
-            <Label
-              htmlFor="multiclass-toggle"
-              className="flex cursor-pointer items-center gap-2"
-            >
-              <span className="flex items-center gap-1">
-                <Shuffle size={ICON_SIZE_MD} /> Multiclass
-              </span>
-              {isMulticlass && (
-                <Badge variant="secondary" className="text-xs">
-                  Select multiple
-                </Badge>
-              )}
-            </Label>
-          </div>
-        </div>
-        {selectedClasses.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border-t pt-2">
-            <span className="text-muted-foreground shrink-0 text-sm">
-              Selected:
-            </span>
-            {selectedClasses.map(c => {
-              const ClassIcon = ClassIcons[c.name] ?? HelpCircle;
-              return (
-                <Badge key={c.name} variant="outline" className="text-xs">
-                  <ClassIcon size={ICON_SIZE_SM} className="mr-1" /> {c.name}
-                </Badge>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <ClassList
-        selectedClasses={selectedClasses}
-        onSelect={onOpenModal}
-        isMulticlass={isMulticlass}
-      />
-
-      {selectedClasses.length > 0 && (
-        <div className="bg-muted/30 rounded-lg border p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted-foreground shrink-0 text-sm font-medium">
-              Subclasses:
-            </span>
-            {selectedClasses.map(c => {
-              const subclass = selectedSubclasses.get(c.name);
-              const ClassIcon = ClassIcons[c.name] ?? HelpCircle;
-              return (
-                <Badge
-                  key={c.name}
-                  variant={subclass ? 'default' : 'outline'}
-                  className="cursor-pointer text-xs"
-                  onClick={() => onOpenModal(c)}
+      {showClassPick ? (
+        <>
+          <div className="bg-muted/30 flex flex-col gap-3 rounded-lg border p-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Switch
+                  id="multiclass-toggle"
+                  checked={isMulticlass}
+                  onCheckedChange={onMulticlassToggle}
+                />
+                <Label
+                  htmlFor="multiclass-toggle"
+                  className="flex cursor-pointer items-center gap-2"
                 >
-                  <ClassIcon size={ICON_SIZE_SM} className="mr-1" />
-                  {subclass?.name ?? `Choose ${c.name} subclass`}
-                </Badge>
-              );
-            })}
+                  <span className="flex items-center gap-1">
+                    <Shuffle size={ICON_SIZE_MD} /> Multiclass
+                  </span>
+                  {isMulticlass && (
+                    <Badge variant="secondary" className="text-xs">
+                      Select multiple
+                    </Badge>
+                  )}
+                </Label>
+              </div>
+            </div>
+            {selectedClasses.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 border-t pt-2">
+                <span className="text-muted-foreground shrink-0 text-sm">
+                  Selected:
+                </span>
+                {selectedClasses.map(c => {
+                  const ClassIcon = ClassIcons[c.name] ?? HelpCircle;
+                  return (
+                    <Badge key={c.name} variant="outline" className="text-xs">
+                      <ClassIcon size={ICON_SIZE_SM} className="mr-1" />{' '}
+                      {c.name}
+                    </Badge>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        </div>
-      )}
 
-      <SubclassModal
-        open={isModalOpen}
-        onOpenChange={open => !open && onCloseModal()}
-        gameClass={modalClass}
-        selectedSubclass={
-          modalClass ? selectedSubclasses.get(modalClass.name) : undefined
-        }
-        onConfirm={onSubclassSelect}
-      />
+          <ClassList
+            selectedClasses={selectedClasses}
+            onSelect={pickPhase === 'class' ? onClassSelect : onOpenModal}
+            isMulticlass={isMulticlass}
+          />
+        </>
+      ) : null}
+
+      {showSubclassPick ? (
+        selectedClasses.length === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            Choose a class first, then pick a subclass here.
+          </p>
+        ) : pickPhase === 'subclass' ? (
+          <div className="space-y-6">
+            {selectedClasses.map(gameClass => (
+              <SubclassPickerGrid
+                key={gameClass.name}
+                gameClass={gameClass}
+                selectedSubclass={selectedSubclasses.get(gameClass.name)}
+                onSelect={onSubclassSelect}
+                immediate
+              />
+            ))}
+          </div>
+        ) : (
+          <>
+            {selectedClasses.length > 0 && (
+              <div className="bg-muted/30 rounded-lg border p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-muted-foreground shrink-0 text-sm font-medium">
+                    Subclasses:
+                  </span>
+                  {selectedClasses.map(c => {
+                    const subclass = selectedSubclasses.get(c.name);
+                    const ClassIcon = ClassIcons[c.name] ?? HelpCircle;
+                    return (
+                      <Badge
+                        key={c.name}
+                        variant={subclass ? 'default' : 'outline'}
+                        className="cursor-pointer text-xs"
+                        onClick={() => onOpenModal(c)}
+                      >
+                        <ClassIcon size={ICON_SIZE_SM} className="mr-1" />
+                        {subclass?.name ?? `Choose ${c.name} subclass`}
+                      </Badge>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <SubclassModal
+              open={isModalOpen}
+              onOpenChange={open => !open && onCloseModal()}
+              gameClass={modalClass}
+              selectedSubclass={
+                modalClass ? selectedSubclasses.get(modalClass.name) : undefined
+              }
+              onConfirm={onSubclassSelect}
+            />
+          </>
+        )
+      ) : null}
     </div>
   );
 }
@@ -160,6 +196,8 @@ interface ClassSelectorProps {
   } | null>;
   onValidityChange?: (canComplete: boolean) => void;
   campaignId?: string;
+  pickPhase?: ClassSelectorPickPhase;
+  seedFromSelection?: ClassSelection | null;
 }
 
 export function ClassSelector({
@@ -170,6 +208,8 @@ export function ClassSelector({
   completeRef,
   onValidityChange,
   campaignId,
+  pickPhase = 'both',
+  seedFromSelection,
 }: ClassSelectorProps) {
   // Store callback in ref to avoid dependency on unstable reference
   const onValidityChangeRef = useLatestRef(onValidityChange);
@@ -186,13 +226,21 @@ export function ClassSelector({
     isModalOpen,
     handleModeChange,
     handleMulticlassToggle,
+    handleClassSelect,
     handleSubclassSelect,
     handleHomebrewChange,
     handleCustomChange,
     handleComplete,
     handleOpenModal,
     handleCloseModal,
-  } = useClassSelectorState({ value, onChange, onComplete, completeRef });
+  } = useClassSelectorState({
+    value,
+    onChange,
+    onComplete,
+    completeRef,
+    pickPhase,
+    seedFromSelection,
+  });
 
   useEffect(() => {
     onValidityChangeRef.current?.(canComplete);
@@ -213,10 +261,12 @@ export function ClassSelector({
           selectedSubclasses={selectedSubclasses}
           onMulticlassToggle={handleMulticlassToggle}
           onOpenModal={handleOpenModal}
+          onClassSelect={handleClassSelect}
           onSubclassSelect={handleSubclassSelect}
           modalClass={modalClass}
           isModalOpen={isModalOpen}
           onCloseModal={handleCloseModal}
+          pickPhase={pickPhase}
         />
       )}
 

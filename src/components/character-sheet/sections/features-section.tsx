@@ -27,7 +27,7 @@ const FEATURES_RAIL = [
 ] as const;
 
 const FEATURE_HINT =
-  'Change heritage picks in Stats. Toggle and edit feature text here.';
+  'Change ancestry, community, and class in Stats. Toggle and edit feature text here.';
 
 function ClassFeaturesPanel({ state, handlers }: TabProps) {
   return (

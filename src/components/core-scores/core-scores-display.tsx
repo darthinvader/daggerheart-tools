@@ -12,6 +12,7 @@ export interface CoreScoresState {
   evasion: number;
   proficiency: number;
   autoCalculateEvasion?: boolean;
+  autoCalculateProficiency?: boolean;
 }
 
 export interface CoreScoresAutoContext {
@@ -20,6 +21,8 @@ export interface CoreScoresAutoContext {
   equipmentEvasionModifier?: number;
   bonusEvasionModifier?: number;
   beastformEvasionModifier?: number;
+  level?: number;
+  equipmentProficiencyModifier?: number;
 }
 
 interface CoreScoresDisplayProps {

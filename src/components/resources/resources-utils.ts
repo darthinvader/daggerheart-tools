@@ -1,7 +1,10 @@
 import type { AutoCalculateContext, ResourcesState } from './resources-display';
 
+export const DEFAULT_STRESS_MAX = 6;
+
 export interface ComputedAutoValues {
   maxHp: number;
+  maxStress: number;
   evasion: number;
   armorScore: number;
   thresholdsMajor: number;
@@ -37,6 +40,7 @@ export function computeAutoResources(
 
   return {
     maxHp: baseHp,
+    maxStress: DEFAULT_STRESS_MAX,
     evasion: baseEvasion + armorEvasionMod + featureMods.evasion,
     armorScore: (ctx.armorScore ?? 0) + featureMods.armorScore,
     thresholdsMajor:
@@ -70,6 +74,7 @@ type AutoToggleField =
   | 'autoCalculateHp'
   | 'autoCalculateEvasion'
   | 'autoCalculateArmorScore'
+  | 'autoCalculateStress'
   | 'autoCalculateThresholds'
   | 'autoCalculateArmor'; // Legacy
 
@@ -95,6 +100,11 @@ export function handleAutoToggleUpdate(
         current: autoValues.armorScore,
         max: autoValues.armorScore,
       };
+    } else if (field === 'autoCalculateStress') {
+      updates.stress = {
+        current: Math.min(resources.stress.current, autoValues.maxStress),
+        max: autoValues.maxStress,
+      };
     }
   }
 
@@ -113,5 +123,6 @@ export function isResourceAutoDisabled(
     (resources.autoCalculateArmorScore || resources.autoCalculateArmor)
   )
     return true;
+  if (key === 'stress' && resources.autoCalculateStress) return true;
   return false;
 }

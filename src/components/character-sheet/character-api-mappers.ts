@@ -483,12 +483,14 @@ export function mapHopeWithScarsToApi(
   scars: Scar[],
   extraSlots: number,
   companionHopeFilled: boolean,
-  serverResources?: CharacterRecord['resources']
+  serverResources?: CharacterRecord['resources'],
+  autoCalculateHopeMax = true
 ): Partial<CharacterRecord> {
   return {
     resources: {
       ...serverResources,
       hope: { current: hope.current, max: hope.max },
+      autoCalculateHopeMax,
     } as CharacterRecord['resources'],
     scars,
     extraHopeSlots: extraSlots,

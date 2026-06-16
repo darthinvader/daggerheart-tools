@@ -2,13 +2,22 @@ import type { CharacterSectionId } from './sections';
 
 /** Flow-zone ids inside Build Stats */
 export const BUILD_STATS_ZONES = {
-  heritage: 'build-heritage',
+  ancestry: 'build-ancestry',
+  community: 'build-community',
+  class: 'build-class',
+  subclass: 'build-subclass',
   vitals: 'build-vitals',
   traits: 'build-traits',
   thresholds: 'build-thresholds',
   experiences: 'build-experiences',
   core: 'build-core',
-  identity: 'build-identity',
+} as const;
+
+/** Flow-zone ids inside Identity (build) */
+export const IDENTITY_ZONES = {
+  profile: 'identity-profile',
+  background: 'identity-background',
+  connections: 'identity-connections',
 } as const;
 
 /** Flow-zone ids inside Equipment */
@@ -61,10 +70,10 @@ export const COUNTDOWNS_ZONES = {
   tracker: 'countdowns-tracker',
 } as const;
 
-/** @deprecated use BUILD_STATS_ZONES */
+/** @deprecated use BUILD_STATS_ZONES / IDENTITY_ZONES */
 export const CHARACTER_BUILD_ZONES = {
-  heritage: BUILD_STATS_ZONES.heritage,
-  identity: BUILD_STATS_ZONES.identity,
+  heritage: BUILD_STATS_ZONES.ancestry,
+  identity: IDENTITY_ZONES.profile,
   progression: LEVEL_ZONES.overview,
   companion: 'char-companion',
 } as const;
@@ -94,9 +103,13 @@ export const SESSION_ZONES = {
 
 /** Legacy ?tab= values that imply a zone scroll after section normalization */
 export const LEGACY_TAB_ZONE_HINTS: Record<string, string> = {
-  'heritage-class': BUILD_STATS_ZONES.heritage,
-  identity: BUILD_STATS_ZONES.identity,
-  'identity-story': BUILD_STATS_ZONES.identity,
+  'heritage-class': BUILD_STATS_ZONES.ancestry,
+  ancestry: BUILD_STATS_ZONES.ancestry,
+  community: BUILD_STATS_ZONES.community,
+  class: BUILD_STATS_ZONES.class,
+  subclass: BUILD_STATS_ZONES.subclass,
+  identity: IDENTITY_ZONES.profile,
+  'identity-story': IDENTITY_ZONES.profile,
   progression: LEVEL_ZONES.overview,
   companion: CHARACTER_BUILD_ZONES.companion,
   'companion-forms': CHARACTER_BUILD_ZONES.companion,

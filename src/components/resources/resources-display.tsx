@@ -43,7 +43,9 @@ export interface ResourcesState {
   autoCalculateHp?: boolean;
   autoCalculateEvasion?: boolean;
   autoCalculateArmorScore?: boolean;
+  autoCalculateStress?: boolean;
   autoCalculateThresholds?: boolean;
+  autoCalculateHopeMax?: boolean;
   // Legacy field kept for backward compatibility
   autoCalculateArmor?: boolean;
 }

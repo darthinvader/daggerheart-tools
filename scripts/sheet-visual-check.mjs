@@ -277,19 +277,19 @@ const MOCK_CAMPAIGN_ROW = {
 };
 
 const DESKTOP_SECTIONS = [
-  { id: 'stats', label: 'Stats' },
+  { id: 'build-stats', label: 'Stats' },
   { id: 'combat', label: 'Combat' },
-  { id: 'character', label: 'Character' },
-  { id: 'gear', label: 'Gear' },
-  { id: 'session', label: 'Session' },
+  { id: 'identity', label: 'Identity' },
+  { id: 'equipment', label: 'Equipment' },
+  { id: 'notes', label: 'Notes' },
 ];
 
 const FLOW_RAILS = {
-  stats: ['Vitals', 'Conditions', 'Rest', 'Downtime', 'Actions'],
-  combat: ['Vitals', 'Status', 'Gear'],
-  gear: ['Kit', 'Active', 'Vault', 'Abilities'],
-  character: ['Heritage', 'Identity', 'Progression', 'Companion'],
-  session: ['Log', 'Notes'],
+  'build-stats': ['Ancestry', 'Vitals', 'Traits', 'Core'],
+  combat: ['Vitals', 'Gear', 'Actions'],
+  identity: ['Profile', 'Background', 'Connections'],
+  equipment: ['Gold', 'Shop', 'Kit', 'Inventory'],
+  notes: ['Log', 'Journal'],
 };
 
 const { browser, page } = await launchBrowser({ width: 1280, height: 800 });
@@ -440,24 +440,31 @@ async function waitForAuth() {
   await page.waitForTimeout(1500);
 }
 
-async function waitForSheetReady(expectHeading) {
+async function waitForSheetReady() {
   await page
     .locator('.character-sheet-content, [role="tablist"]')
     .first()
     .waitFor({ state: 'visible', timeout: 45000 })
     .catch(() => {});
-  if (expectHeading) {
-    await page
-      .getByRole('heading', { name: expectHeading })
-      .first()
-      .waitFor({ state: 'visible', timeout: 30000 })
-      .catch(() => {});
-  }
+  await page
+    .locator('.sheet-character-header')
+    .first()
+    .waitFor({ state: 'visible', timeout: 30000 })
+    .catch(() => {});
   await page.waitForTimeout(2000);
 }
 
+async function assertCharacterHeader() {
+  return page
+    .locator('.sheet-character-header')
+    .getByText(/Eldrin the Wise/i)
+    .first()
+    .isVisible()
+    .catch(() => false);
+}
+
 async function gotoSheet(path, options = {}) {
-  const { timeout = 60000, expectHeading, expectText } = options;
+  const { timeout = 60000, expectText } = options;
   await page.goto(`${BASE}${path}`, {
     waitUntil: 'domcontentloaded',
     timeout,
@@ -470,9 +477,7 @@ async function gotoSheet(path, options = {}) {
       .waitFor({ state: 'visible', timeout: 30000 })
       .catch(() => {});
   } else {
-    await waitForSheetReady(
-      expectHeading ?? /Eldrin the Wise|New Character|Character Creation/i
-    );
+    await waitForSheetReady();
   }
 }
 
@@ -505,14 +510,8 @@ async function clickSidebarSection(label) {
 try {
   // --- Desktop sections + flow rails (stable mock character first) ---
   for (const { id, label } of DESKTOP_SECTIONS) {
-    await gotoSheet(`/character/${MOCK_CHAR_ID}?tab=${id}`, {
-      expectHeading: /Eldrin the Wise/i,
-    });
-    const hasName = await page
-      .getByRole('heading', { name: /Eldrin the Wise/i })
-      .first()
-      .isVisible()
-      .catch(() => false);
+    await gotoSheet(`/character/${MOCK_CHAR_ID}?tab=${id}`);
+    const hasName = await assertCharacterHeader();
     if (!hasName) {
       await shot(`section-${id}-error.png`);
       fail(`Section: ${label}`, 'Character header missing — possible compile/runtime error');
@@ -534,7 +533,7 @@ try {
 
   // --- Combat edits: decrement HP ---
   await gotoSheet(`/character/${MOCK_CHAR_ID}?tab=combat`);
-  const hpDec = page.getByLabel('Decrement').first();
+  const hpDec = page.getByLabel('Decrease HP').first();
   if (await hpDec.isVisible().catch(() => false)) {
     await hpDec.click();
     await page.waitForTimeout(400);
@@ -545,8 +544,8 @@ try {
   }
 
   // --- Gear shop modal ---
-  await gotoSheet(`/character/${MOCK_CHAR_ID}?tab=gear`);
-  await clickFlowRail('Kit');
+  await gotoSheet(`/character/${MOCK_CHAR_ID}?tab=equipment`);
+  await clickFlowRail('Shop');
   const shopBtn = page.getByRole('button', { name: 'Shop' }).first();
   await shopBtn
     .waitFor({ state: 'visible', timeout: 15000 })
@@ -613,10 +612,10 @@ try {
   const MOBILE_SECTIONS = [
     { id: 'quick', label: 'Quick' },
     { id: 'combat', label: 'Combat' },
-    { id: 'stats', label: 'Stats' },
-    { id: 'gear', label: 'Gear' },
-    { id: 'character', label: 'Character' },
-    { id: 'session', label: 'Session' },
+    { id: 'build-stats', label: 'Stats' },
+    { id: 'identity', label: 'Identity' },
+    { id: 'equipment', label: 'Equipment' },
+    { id: 'notes', label: 'Notes' },
   ];
 
   for (const { id, label } of MOBILE_SECTIONS) {
@@ -637,9 +636,7 @@ try {
     fail('Mobile More drawer', 'More tab not found');
   }
 
-  await gotoSheet(`/character/${MOCK_CHAR_ID}?tab=stats`, {
-    expectHeading: /Eldrin the Wise/i,
-  });
+  await gotoSheet(`/character/${MOCK_CHAR_ID}?tab=build-stats`);
   const editAllBtn = page.locator('[aria-label="Edit all character fields"]');
   const editAllCount = await editAllBtn.count();
   if (editAllCount > 0) {

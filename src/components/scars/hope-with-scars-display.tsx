@@ -16,6 +16,8 @@ export interface HopeWithScarsState {
   extraSlots?: number;
   /** Whether the companion's bonus hope slot is filled (independent toggle) */
   companionHopeFilled?: boolean;
+  /** Keep max hope synced to SRD pool (6 − scars + extra slots). */
+  autoCalculateMax?: boolean;
 }
 
 interface HopeWithScarsDisplayProps {

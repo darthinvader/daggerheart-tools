@@ -29,6 +29,11 @@ const BuildStatsSection = lazy(() =>
     default: m.BuildStatsSection,
   }))
 );
+const IdentitySection = lazy(() =>
+  import('./sections/identity-section').then(m => ({
+    default: m.IdentitySection,
+  }))
+);
 const FeaturesSection = lazy(() =>
   import('./sections/features-section').then(m => ({
     default: m.FeaturesSection,
@@ -95,6 +100,8 @@ export function CharacterSectionRenderer({
         return <EquipmentSection {...props} />;
       case 'build-stats':
         return <BuildStatsSection {...props} />;
+      case 'identity':
+        return <IdentitySection {...props} />;
       case 'features':
         return <FeaturesSection {...props} />;
       case 'domain':

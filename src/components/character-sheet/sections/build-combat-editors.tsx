@@ -1,4 +1,11 @@
-import { BookOpen, Plus, Sparkles, Trash2 } from 'lucide-react';
+import {
+  BookOpen,
+  Footprints,
+  Plus,
+  Sparkles,
+  Target,
+  Trash2,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { CoreScoresState } from '@/components/core-scores';
@@ -8,10 +15,15 @@ import type {
   ExperiencesState,
 } from '@/components/experiences/experiences-display';
 import { EXPERIENCE_SUGGESTIONS } from '@/components/identity-editor/trait-suggestions';
+import { StatsAutoChip } from '@/components/stats/stats-studio-parts';
 import type {
   TraitName,
   TraitsState,
 } from '@/components/traits/traits-display';
+import {
+  applySrdStartingTraits,
+  matchesSrdStartingTraits,
+} from '@/lib/character-sheet/srd-starting-traits';
 import type { CustomFeature } from '@/lib/schemas/character-state';
 import { cn, generateId } from '@/lib/utils';
 
@@ -22,8 +34,6 @@ import {
   CombatFlowList,
   CombatInlineStepper,
   CombatPanel,
-  CombatTile,
-  CombatTileGrid,
 } from './combat-panel-ui';
 
 const TRAIT_NAMES: TraitName[] = [
@@ -45,6 +55,15 @@ function computeAutoEvasion(ctx: CoreScoresAutoContext): number {
   );
 }
 
+function computeAutoProficiency(ctx: CoreScoresAutoContext): number {
+  const level = ctx.level ?? 1;
+  let base = 1;
+  if (level >= 2) base += 1;
+  if (level >= 5) base += 1;
+  if (level >= 8) base += 1;
+  return base + (ctx.equipmentProficiencyModifier ?? 0);
+}
+
 interface ExperienceEditRowProps {
   exp: ExperienceItem;
   onUpdate: (patch: Partial<ExperienceItem>) => void;
@@ -59,7 +78,7 @@ function ExperienceEditRow({
   return (
     <article
       className={cn(
-        'combat-flow-row combat-flow-row-experience combat-flow-row-build-edit'
+        'combat-flow-row combat-flow-row-experience combat-flow-row-build-edit combat-build-experience-row'
       )}
     >
       <div className="combat-flow-row-main">
@@ -97,9 +116,11 @@ function ExperienceEditRow({
 export function BuildExperiencesEditor({
   experiences,
   onChange,
+  bare,
 }: {
   experiences: ExperiencesState;
   onChange: (experiences: ExperiencesState) => void;
+  bare?: boolean;
 }) {
   const [newName, setNewName] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -142,7 +163,9 @@ export function BuildExperiencesEditor({
   };
 
   return (
-    <CombatPanel className="combat-build-experiences">
+    <CombatPanel
+      className={cn('combat-build-experiences', bare && 'combat-panel-bare')}
+    >
       <CombatAxis from="Experience" to="+bonus" />
       {items.length === 0 ? (
         <CombatEmpty
@@ -215,9 +238,17 @@ export function BuildExperiencesEditor({
 export function BuildTraitsEditor({
   traits,
   onChange,
+  bare,
+  compact,
+  level = 1,
+  hideToolbar,
 }: {
   traits: TraitsState;
   onChange: (traits: TraitsState) => void;
+  bare?: boolean;
+  compact?: boolean;
+  level?: number;
+  hideToolbar?: boolean;
 }) {
   const updateTrait = useCallback(
     (name: TraitName, updates: Partial<TraitsState[TraitName]>) => {
@@ -226,90 +257,171 @@ export function BuildTraitsEditor({
     [onChange, traits]
   );
 
+  const applySrd = useCallback(() => {
+    onChange(applySrdStartingTraits(traits));
+  }, [onChange, traits]);
+
+  const srdActive = matchesSrdStartingTraits(traits);
+
   return (
-    <CombatPanel className="combat-build-traits">
-      <CombatAxis from="Score" to="tap dot to mark" />
-      <CombatTileGrid columns={3}>
+    <CombatPanel
+      className={cn(
+        'combat-build-traits',
+        bare && 'combat-panel-bare',
+        compact && 'combat-build-traits-compact'
+      )}
+    >
+      {!hideToolbar ? (
+        <div className="build-traits-header">
+          {!compact ? (
+            <CombatAxis
+              from="Score"
+              to="tap dot to mark"
+              className="min-w-0 flex-1"
+            />
+          ) : null}
+          {level <= 1 ? (
+            <div className="build-traits-actions">
+              <CombatChip
+                label="Reset SRD"
+                detail="+2/+1/+1/0/0/−1"
+                tone="trait"
+                onClick={applySrd}
+              />
+              <CombatChip
+                label="Auto"
+                detail={srdActive ? 'SRD spread' : 'custom'}
+                tone="trait"
+                active={srdActive}
+                onClick={applySrd}
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      <div
+        className={cn(
+          'build-traits-grid',
+          compact ? 'build-traits-grid-compact' : 'build-traits-grid-standard'
+        )}
+      >
         {TRAIT_NAMES.map(name => {
           const trait = traits[name];
           const sign = trait.value >= 0 ? '+' : '';
           return (
-            <CombatTile
+            <div
               key={name}
-              itemKey={name}
-              value={
-                <CombatInlineStepper
-                  value={trait.value}
-                  onChange={val => updateTrait(name, { value: val })}
-                  min={-5}
-                  max={5}
-                  compact
-                />
-              }
-              label={name.slice(0, 3)}
-              tone="trait"
-              marked={trait.marked}
-              active={!trait.marked}
-              onToggle={() => updateTrait(name, { marked: !trait.marked })}
+              className={cn(
+                'build-trait-card',
+                trait.marked && 'build-trait-card-marked'
+              )}
             >
+              <span className="build-trait-card-label">{name.slice(0, 3)}</span>
+              <CombatInlineStepper
+                value={trait.value}
+                onChange={val => updateTrait(name, { value: val })}
+                min={-5}
+                max={5}
+                compact
+              />
+              <button
+                type="button"
+                className="build-trait-mark-btn"
+                aria-pressed={trait.marked}
+                aria-label={`${trait.marked ? 'Unmark' : 'Mark'} ${name}`}
+                onClick={() => updateTrait(name, { marked: !trait.marked })}
+              >
+                <span className="build-trait-mark-dot" aria-hidden />
+                <span className="build-trait-mark-text">
+                  {trait.marked ? 'Marked' : 'Mark'}
+                </span>
+              </button>
               {trait.bonus !== 0 ? (
-                <span className="combat-tile-sub">
+                <span className="build-trait-card-sub">
                   {trait.bonus > 0 ? '+' : ''}
                   {trait.bonus} bonus
                 </span>
               ) : (
-                <span className="combat-tile-sub">
+                <span className="build-trait-card-sub">
                   {sign}
                   {trait.value} base
                 </span>
               )}
-            </CombatTile>
+            </div>
           );
         })}
-      </CombatTileGrid>
+      </div>
     </CombatPanel>
   );
 }
 
-/** Core scores — evasion + proficiency tiles (matches battle-scores). */
+/** Core scores — evasion + proficiency with in-tile auto toggles. */
 export function BuildCoreScoresEditor({
   scores,
   onChange,
   autoContext,
+  bare,
+  compact,
 }: {
   scores: CoreScoresState;
   onChange: (scores: CoreScoresState) => void;
   autoContext?: CoreScoresAutoContext;
+  bare?: boolean;
+  compact?: boolean;
 }) {
   const autoEvasion = computeAutoEvasion(autoContext ?? {});
+  const autoProficiency = computeAutoProficiency(autoContext ?? {});
   const hasAutoContext = Boolean(autoContext);
   const isAutoEvasion = hasAutoContext && (scores.autoCalculateEvasion ?? true);
+  const isAutoProficiency =
+    hasAutoContext && (scores.autoCalculateProficiency ?? true);
 
-  const handleAutoToggle = () => {
-    const newAutoValue = !(scores.autoCalculateEvasion ?? true);
+  const handleEvasionAutoToggle = () => {
+    const nextAuto = !(scores.autoCalculateEvasion ?? true);
     onChange({
       ...scores,
-      autoCalculateEvasion: newAutoValue,
-      evasion: newAutoValue ? autoEvasion : scores.evasion,
+      autoCalculateEvasion: nextAuto,
+      evasion: nextAuto ? autoEvasion : scores.evasion,
+    });
+  };
+
+  const handleProficiencyAutoToggle = () => {
+    const nextAuto = !(scores.autoCalculateProficiency ?? true);
+    onChange({
+      ...scores,
+      autoCalculateProficiency: nextAuto,
+      proficiency: nextAuto ? autoProficiency : scores.proficiency,
     });
   };
 
   return (
-    <CombatPanel className="combat-build-core">
-      {hasAutoContext ? (
-        <CombatChip
-          label="Auto evasion"
-          detail={`${autoEvasion} from class + armor`}
-          tone="neutral"
-          active={scores.autoCalculateEvasion ?? true}
-          onClick={handleAutoToggle}
-        />
-      ) : null}
-      <CombatTileGrid columns={2}>
-        <CombatTile
-          value={
-            isAutoEvasion ? (
-              autoEvasion
+    <CombatPanel
+      className={cn(
+        'combat-build-core',
+        bare && 'combat-panel-bare',
+        compact && 'combat-build-core-compact'
+      )}
+    >
+      <div
+        className={cn('build-core-grid', compact && 'build-core-grid-compact')}
+      >
+        <article className="build-core-score-card">
+          <header className="build-core-score-head">
+            <Footprints className="build-core-score-icon" aria-hidden />
+            <span className="build-core-score-label">Evasion</span>
+            {hasAutoContext ? (
+              <StatsAutoChip
+                id="build-auto-evasion"
+                checked={isAutoEvasion}
+                onToggle={handleEvasionAutoToggle}
+                label="Auto"
+                tooltip={`Auto evasion: ${autoEvasion}`}
+              />
+            ) : null}
+          </header>
+          <div className="build-core-score-value">
+            {isAutoEvasion ? (
+              <span className="build-core-score-reading">{autoEvasion}</span>
             ) : (
               <CombatInlineStepper
                 value={scores.evasion}
@@ -317,25 +429,40 @@ export function BuildCoreScoresEditor({
                 min={0}
                 compact
               />
-            )
-          }
-          label="Evasion"
-          tone="neutral"
-          active={!isAutoEvasion}
-        />
-        <CombatTile
-          value={
-            <CombatInlineStepper
-              value={scores.proficiency}
-              onChange={val => onChange({ ...scores, proficiency: val })}
-              min={0}
-              compact
-            />
-          }
-          label="Prof"
-          tone="neutral"
-        />
-      </CombatTileGrid>
+            )}
+          </div>
+        </article>
+
+        <article className="build-core-score-card">
+          <header className="build-core-score-head">
+            <Target className="build-core-score-icon" aria-hidden />
+            <span className="build-core-score-label">Proficiency</span>
+            {hasAutoContext ? (
+              <StatsAutoChip
+                id="build-auto-proficiency"
+                checked={isAutoProficiency}
+                onToggle={handleProficiencyAutoToggle}
+                label="Auto"
+                tooltip={`Auto proficiency: +${autoProficiency} (tier ${autoContext?.level ?? 1})`}
+              />
+            ) : null}
+          </header>
+          <div className="build-core-score-value">
+            {isAutoProficiency ? (
+              <span className="build-core-score-reading">
+                +{autoProficiency}
+              </span>
+            ) : (
+              <CombatInlineStepper
+                value={scores.proficiency}
+                onChange={val => onChange({ ...scores, proficiency: val })}
+                min={0}
+                compact
+              />
+            )}
+          </div>
+        </article>
+      </div>
     </CombatPanel>
   );
 }

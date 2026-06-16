@@ -1,5 +1,9 @@
 import { useMemo } from 'react';
 
+import {
+  shouldShowDeathSubsection,
+  syncDeathStateForHpChange,
+} from '@/components/death-move';
 import type { TabProps } from '@/components/demo/demo-types';
 import { GameActions } from '@/components/game-actions/game-actions';
 import { usePlayLoadoutHandlers } from '@/components/loadout-selector/use-play-loadout-handlers';
@@ -25,7 +29,7 @@ import { PlayHeritageFeaturesPanel } from './play-heritage-features-panel';
 import { PlayHopeScarsPanel } from './play-hope-scars-panel';
 import { PlayStatusPanel } from './play-status-panel';
 import { PlayTraitsPanel } from './play-traits-panel';
-import { CharacterDeathMoveModal, useHasCompanionFeature } from './shared';
+import { CharacterDeathMoveSubsection, useHasCompanionFeature } from './shared';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';
 
 const COMBAT_GROUPS = [
@@ -45,6 +49,19 @@ function CombatVitalsColumn({
   bonusHopeSlots: number;
   onResourcesChange: TabProps['handlers']['setResources'];
 }) {
+  const showDeathSubsection = shouldShowDeathSubsection(
+    state.resources.hp.current,
+    state.deathState
+  );
+
+  if (showDeathSubsection) {
+    return (
+      <div className="play-combat-stack">
+        <CharacterDeathMoveSubsection state={state} handlers={handlers} />
+      </div>
+    );
+  }
+
   return (
     <div className="play-combat-stack space-y-2">
       <QuickVitalsInfo
@@ -159,12 +176,15 @@ export function CombatSection({ state, handlers }: TabProps) {
   );
 
   const handleResourcesChange: typeof handlers.setResources = resources => {
+    const prevHp = state.resources.hp.current;
     handlers.setResources(resources);
-    if (resources.hp.current <= 0) {
-      handlers.setDeathState({
-        ...state.deathState,
-        deathMovePending: true,
-      });
+    const nextDeathState = syncDeathStateForHpChange(
+      prevHp,
+      resources.hp.current,
+      state.deathState
+    );
+    if (nextDeathState) {
+      handlers.setDeathState(nextDeathState);
     }
   };
 
@@ -304,8 +324,6 @@ export function CombatSection({ state, handlers }: TabProps) {
       visiblePanelIds={visiblePanelIds}
       mobile={mobile}
       className="sheet-section-combat-grid"
-    >
-      <CharacterDeathMoveModal state={state} handlers={handlers} />
-    </SheetSectionGridShell>
+    />
   );
 }

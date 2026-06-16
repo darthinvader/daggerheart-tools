@@ -129,6 +129,8 @@ export function showsHeaderEditButton(ctx: SheetEditPlacementContext): boolean {
  */
 export function showsInlineEditButton(ctx: SheetEditPlacementContext): boolean {
   if (ctx.readOnly || ctx.compact || !ctx.canChange) return false;
+  // Embedded studio panels hide the section title but still need modal pickers.
+  if (ctx.hideHeader && allowsEditModal(ctx)) return true;
   const surface = resolveEditSurface(ctx);
   if (
     surface === 'combat' ||
@@ -138,5 +140,5 @@ export function showsInlineEditButton(ctx: SheetEditPlacementContext): boolean {
   ) {
     return false;
   }
-  return Boolean(ctx.hideHeader) && allowsEditModal(ctx);
+  return false;
 }

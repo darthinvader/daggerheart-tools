@@ -47,6 +47,8 @@ interface DiceBoxPaintInternals {
   renderer?: {
     shadowMap?: { enabled: boolean };
     render: (scene: unknown, camera: unknown) => void;
+    setClearColor?: (color: number, alpha: number) => void;
+    transmissionResolutionScale?: number;
   };
   desk?: { receiveShadow?: boolean };
   diceList?: DieNode[];
@@ -180,17 +182,11 @@ export function applyRestDiceLighting(
     internals.renderer.shadowMap.enabled = prefs.shadows;
   }
 
-  const renderer = internals.renderer as
-    | (NonNullable<DiceBoxPaintInternals['renderer']> & {
-        transmissionResolutionScale?: number;
-      })
-    | undefined;
+  const renderer = internals.renderer;
   if (renderer?.transmissionResolutionScale != null) {
     renderer.transmissionResolutionScale = 0.75;
   }
-  if (renderer?.setClearColor) {
-    renderer.setClearColor(0x000000, 0);
-  }
+  renderer?.setClearColor?.(0x000000, 0);
 
   if (internals.light) {
     internals.light.position.set(keyPos.x, keyPos.y, keyPos.z);

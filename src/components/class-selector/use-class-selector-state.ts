@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { GameClass, GameSubclass } from '@/lib/data/classes';
-import { getDomainsForClass } from '@/lib/data/classes';
+import {
+  getClassByName,
+  getDomainsForClass,
+  getSubclassByName,
+} from '@/lib/data/classes';
 import type {
   ClassDraft,
   ClassMode,
@@ -18,6 +22,113 @@ interface UseClassSelectorStateProps {
   completeRef?: React.MutableRefObject<{
     complete: () => ClassSelection | null;
   } | null>;
+  /** Limit picker to class or subclass step (build stats split panels). */
+  pickPhase?: 'class' | 'subclass' | 'both';
+  /** Hydrate standard-mode picks when opening inline editor. */
+  seedFromSelection?: ClassSelection | null;
+}
+
+export type ClassSelectorPickPhase = 'class' | 'subclass' | 'both';
+
+function hydrateStandardSelection(selection: ClassSelection | null): {
+  selectedClasses: GameClass[];
+  selectedSubclasses: Map<string, GameSubclass>;
+  isMulticlass: boolean;
+} {
+  if (!selection || selection.mode !== 'standard') {
+    return {
+      selectedClasses: [],
+      selectedSubclasses: new Map(),
+      isMulticlass: false,
+    };
+  }
+
+  const pairs =
+    selection.classes ??
+    (selection.className
+      ? selection.className.split(' / ').map((className, index) => ({
+          className: className.trim(),
+          subclassName: selection.subclassName?.split(' / ')[index]?.trim(),
+        }))
+      : []);
+
+  const selectedClasses: GameClass[] = [];
+  const selectedSubclasses = new Map<string, GameSubclass>();
+
+  for (const pair of pairs) {
+    const gameClass = getClassByName(pair.className);
+    if (!gameClass) continue;
+    selectedClasses.push(gameClass);
+    if (pair.subclassName) {
+      const subclass = getSubclassByName(pair.className, pair.subclassName);
+      if (subclass) {
+        selectedSubclasses.set(pair.className, subclass);
+      }
+    }
+  }
+
+  return {
+    selectedClasses,
+    selectedSubclasses,
+    isMulticlass: selectedClasses.length > 1,
+  };
+}
+
+export function buildStandardSelectionLenient(
+  selectedClasses: GameClass[],
+  selectedSubclasses: Map<string, GameSubclass>,
+  previous?: ClassSelection | null
+): ClassSelection | null {
+  if (selectedClasses.length === 0) return null;
+
+  const pairs = selectedClasses.map(c => {
+    const sub = selectedSubclasses.get(c.name);
+    if (sub) {
+      return {
+        className: c.name,
+        subclassName: sub.name,
+        spellcastTrait:
+          'spellcastTrait' in sub ? (sub.spellcastTrait as string) : undefined,
+      };
+    }
+
+    const prevPair = previous?.classes?.find(p => p.className === c.name);
+    if (prevPair?.subclassName) {
+      const prevSub = getSubclassByName(c.name, prevPair.subclassName);
+      if (prevSub) {
+        return {
+          className: c.name,
+          subclassName: prevPair.subclassName,
+          spellcastTrait: prevPair.spellcastTrait,
+        };
+      }
+    }
+
+    return {
+      className: c.name,
+      subclassName: '',
+      spellcastTrait: undefined,
+    };
+  });
+
+  const allDomains = selectedClasses.flatMap(c => getDomainsForClass(c.name));
+  const uniqueDomains = [...new Set(allDomains)];
+  const primaryPair = pairs[0];
+
+  return {
+    mode: 'standard',
+    className: selectedClasses.map(c => c.name).join(' / '),
+    subclassName: pairs
+      .map(p => p.subclassName)
+      .filter(Boolean)
+      .join(' / '),
+    domains: uniqueDomains,
+    isHomebrew: false,
+    isCustom: false,
+    spellcastTrait: primaryPair.spellcastTrait,
+    isMulticlass: selectedClasses.length > 1,
+    classes: pairs,
+  };
 }
 
 // Check if standard mode selection is complete
@@ -138,12 +249,16 @@ function buildCustomSelection(
 
 function getCanComplete(
   mode: ClassMode,
+  pickPhase: ClassSelectorPickPhase,
   selectedClasses: GameClass[],
   selectedSubclasses: Map<string, GameSubclass>,
   homebrewClass: HomebrewClass | null,
   customClass: HomebrewClass | null
 ) {
   if (mode === 'standard') {
+    if (pickPhase === 'class') {
+      return selectedClasses.length > 0;
+    }
     return isStandardSelectionComplete(selectedClasses, selectedSubclasses);
   }
   if (mode === 'homebrew') {
@@ -317,35 +432,54 @@ function useCustomHandlers({
 
 function useClassCompletion({
   mode,
+  pickPhase,
   selectedClasses,
   selectedSubclasses,
   homebrewSelection,
   homebrewClass,
   customSelection,
   customClass,
+  previousSelection,
 }: {
   mode: ClassMode;
+  pickPhase: ClassSelectorPickPhase;
   selectedClasses: GameClass[];
   selectedSubclasses: Map<string, GameSubclass>;
   homebrewSelection: ClassSelection | null;
   homebrewClass: HomebrewClass | null;
   customSelection: ClassSelection | null;
   customClass: HomebrewClass | null;
+  previousSelection?: ClassSelection | null;
 }) {
   const canComplete = useMemo(
     () =>
       getCanComplete(
         mode,
+        pickPhase,
         selectedClasses,
         selectedSubclasses,
         homebrewClass,
         customClass
       ),
-    [mode, selectedClasses, selectedSubclasses, homebrewClass, customClass]
+    [
+      mode,
+      pickPhase,
+      selectedClasses,
+      selectedSubclasses,
+      homebrewClass,
+      customClass,
+    ]
   );
 
   const buildSelection = useCallback((): ClassSelection | null => {
     if (mode === 'standard') {
+      if (pickPhase === 'class') {
+        return buildStandardSelectionLenient(
+          selectedClasses,
+          selectedSubclasses,
+          previousSelection
+        );
+      }
       return buildStandardSelection(selectedClasses, selectedSubclasses);
     }
     if (mode === 'homebrew') {
@@ -357,8 +491,10 @@ function useClassCompletion({
     return null;
   }, [
     mode,
+    pickPhase,
     selectedClasses,
     selectedSubclasses,
+    previousSelection,
     homebrewSelection,
     customSelection,
   ]);
@@ -371,13 +507,23 @@ export function useClassSelectorState({
   onChange,
   onComplete,
   completeRef,
+  pickPhase = 'both',
+  seedFromSelection,
 }: UseClassSelectorStateProps) {
+  const hydrated = useMemo(
+    () => hydrateStandardSelection(seedFromSelection ?? null),
+    [seedFromSelection]
+  );
+  const seededRef = useRef(false);
+
   const [mode, setMode] = useState<ClassMode>(value?.mode ?? 'standard');
-  const [isMulticlass, setIsMulticlass] = useState(false);
-  const [selectedClasses, setSelectedClasses] = useState<GameClass[]>([]);
+  const [isMulticlass, setIsMulticlass] = useState(hydrated.isMulticlass);
+  const [selectedClasses, setSelectedClasses] = useState<GameClass[]>(
+    hydrated.selectedClasses
+  );
   const [selectedSubclasses, setSelectedSubclasses] = useState<
     Map<string, GameSubclass>
-  >(new Map());
+  >(hydrated.selectedSubclasses);
   const [homebrewClass, setHomebrewClass] = useState<HomebrewClass | null>(
     value?.homebrewClass ?? null
   );
@@ -434,13 +580,24 @@ export function useClassSelectorState({
 
   const { canComplete, buildSelection } = useClassCompletion({
     mode,
+    pickPhase,
     selectedClasses,
     selectedSubclasses,
     homebrewSelection,
     homebrewClass,
     customSelection,
     customClass,
+    previousSelection: seedFromSelection,
   });
+
+  useEffect(() => {
+    if (seededRef.current || !seedFromSelection) return;
+    const next = hydrateStandardSelection(seedFromSelection);
+    setIsMulticlass(next.isMulticlass);
+    setSelectedClasses(next.selectedClasses);
+    setSelectedSubclasses(next.selectedSubclasses);
+    seededRef.current = true;
+  }, [seedFromSelection]);
 
   const handleComplete = useCallback(() => {
     const selection = buildSelection();

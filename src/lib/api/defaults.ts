@@ -63,6 +63,7 @@ export const EMPTY_RESOURCES: CharacterRecord['resources'] = {
   autoCalculateEvasion: true,
   autoCalculateArmorScore: true,
   autoCalculateThresholds: true,
+  autoCalculateHopeMax: true,
 };
 
 export const EMPTY_PROGRESSION = {

@@ -1,3 +1,4 @@
+import { syncDeathStateForHpChange } from '@/components/death-move';
 import type { TabProps } from '@/components/demo/demo-types';
 import { QuickVitalsInfo } from '@/components/quick-view/quick-vitals-info';
 import { ResourcesDisplay } from '@/components/resources';
@@ -13,12 +14,15 @@ export function CoreStatsSection({ state, handlers }: TabProps) {
   const bonusHopeSlots = state.companion?.training.lightInTheDark ? 1 : 0;
 
   const handleResourcesChange: typeof handlers.setResources = resources => {
+    const prevHp = state.resources.hp.current;
     handlers.setResources(resources);
-    if (resources.hp.current <= 0) {
-      handlers.setDeathState({
-        ...state.deathState,
-        deathMovePending: true,
-      });
+    const nextDeathState = syncDeathStateForHpChange(
+      prevHp,
+      resources.hp.current,
+      state.deathState
+    );
+    if (nextDeathState) {
+      handlers.setDeathState(nextDeathState);
     }
   };
 
