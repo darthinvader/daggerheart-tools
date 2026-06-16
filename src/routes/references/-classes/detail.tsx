@@ -15,7 +15,7 @@ import {
   MetaBadge,
   REFERENCE_GLOSSARY,
 } from '@/components/references/browser';
-import type { GameClass, GameSubclass } from '@/lib/data/classes';
+import type { GameClass, GameSubclass } from '@/lib/data/classes/types';
 import { cn } from '@/lib/utils';
 import { domainBadgeColors } from '@/lib/utils/reference-colors';
 

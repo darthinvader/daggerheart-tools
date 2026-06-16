@@ -32,7 +32,7 @@ function getModifierColor(value: number): string {
 /** Build a short summary of the preset (e.g., "+2 Presence, +1 Finesse, +1 Knowledge, -1 Strength") */
 function formatPresetSummary(preset: TraitPreset): string {
   const entries = Object.entries(preset) as [string, number][];
-  const sorted = entries.sort((a, b) => b[1] - a[1]);
+  const sorted = [...entries].sort((a, b) => b[1] - a[1]);
   return sorted
     .filter(([, v]) => v !== 0)
     .map(([k, v]) => `${formatModifier(v)} ${k}`)

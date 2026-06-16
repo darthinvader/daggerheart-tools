@@ -20,6 +20,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -72,16 +74,31 @@ import { EditableDistinctions } from './editable-distinctions';
 import { EditableMechanics } from './editable-mechanics';
 import { EditablePrinciples } from './editable-principles';
 import { EditableQuestions } from './editable-questions';
-import { type ChecklistItem, GMToolsPanel } from './gm-tools-panel';
+import type { ChecklistItem } from './gm-tools-panel';
 import { EditableLocations } from './location-components';
 import { EditableNPCs } from './npc-components';
 import { EditableOrganizations } from './organization-components';
 import { PartyInventory } from './party-inventory';
 import { EditableQuests } from './quest-components';
 import { EditableSessions } from './session-components';
-import { SessionZeroPanel } from './session-zero-panel';
 import { EditableStoryThreads } from './story-thread-components';
 import { TagInput } from './tag-input';
+
+const GMToolsPanel = lazy(() =>
+  import('./gm-tools-panel').then(m => ({ default: m.GMToolsPanel }))
+);
+const SessionZeroPanel = lazy(() =>
+  import('./session-zero-panel').then(m => ({ default: m.SessionZeroPanel }))
+);
+
+function CampaignPanelSkeleton() {
+  return (
+    <div className="space-y-4">
+      <Skeleton className="h-10 w-full max-w-md rounded-lg" />
+      <Skeleton className="h-48 w-full rounded-lg" />
+    </div>
+  );
+}
 
 interface OverviewTabProps {
   frame: CampaignFrame;
@@ -1051,21 +1068,23 @@ export function GMToolsTabContent({
 }: GMToolsTabProps) {
   return (
     <TabsContent value="gm-tools" className="space-y-6">
-      <GMToolsPanel
-        campaignId={campaignId}
-        battles={battles}
-        playerNames={playerNames}
-        onAddNPC={onAddNPC}
-        onAddLocation={onAddLocation}
-        onAddQuest={onAddQuest}
-        checklistItems={
-          sessionPrepChecklist?.length
-            ? sessionPrepChecklist
-            : DEFAULT_CHECKLIST_ITEMS
-        }
-        onChecklistChange={onChecklistChange}
-        onDeleteBattle={onDeleteBattle}
-      />
+      <Suspense fallback={<CampaignPanelSkeleton />}>
+        <GMToolsPanel
+          campaignId={campaignId}
+          battles={battles}
+          playerNames={playerNames}
+          onAddNPC={onAddNPC}
+          onAddLocation={onAddLocation}
+          onAddQuest={onAddQuest}
+          checklistItems={
+            sessionPrepChecklist?.length
+              ? sessionPrepChecklist
+              : DEFAULT_CHECKLIST_ITEMS
+          }
+          onChecklistChange={onChecklistChange}
+          onDeleteBattle={onDeleteBattle}
+        />
+      </Suspense>
     </TabsContent>
   );
 }
@@ -1087,12 +1106,13 @@ export function SessionZeroTabContent({
 }: SessionZeroTabProps) {
   return (
     <TabsContent value="session-zero" className="space-y-6">
-      {/* Full Session Zero Panel with CATS method and safety tools */}
-      <SessionZeroPanel
-        sessionZero={sessionZero}
-        onChange={onSessionZeroChange}
-        onBlur={onBlur}
-      />
+      <Suspense fallback={<CampaignPanelSkeleton />}>
+        <SessionZeroPanel
+          sessionZero={sessionZero}
+          onChange={onSessionZeroChange}
+          onBlur={onBlur}
+        />
+      </Suspense>
 
       {/* Legacy Session Zero Questions (from Campaign Frame) */}
       <Card>

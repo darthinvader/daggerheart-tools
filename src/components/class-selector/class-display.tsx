@@ -9,7 +9,7 @@ import {
   showsHeaderEditButton,
   showsInlineEditButton,
 } from '@/lib/character-sheet/section-mode';
-import { getClassByName, getSubclassByName } from '@/lib/data/classes';
+import { getClassByName, getSubclassByName } from '@/lib/data/classes/lookup';
 import {
   ClassIcons,
   HelpCircle,

@@ -7,7 +7,10 @@ import { DEFAULT_EQUIPMENT_STATE } from '@/components/equipment/constants';
  * Hydration logic for mapping server CharacterRecord to local state
  */
 import type { CharacterRecord } from '@/lib/api/characters';
-import { getDomainsForClass, getSubclassByName } from '@/lib/data/classes';
+import {
+  getDomainsForClass,
+  getSubclassByName,
+} from '@/lib/data/classes/lookup';
 import { DEFAULT_BEASTFORM_STATE } from '@/lib/schemas/beastform';
 import type { InventoryItemEntry } from '@/lib/schemas/equipment';
 import { getAncestryByName, getCommunityByName } from '@/lib/schemas/identity';

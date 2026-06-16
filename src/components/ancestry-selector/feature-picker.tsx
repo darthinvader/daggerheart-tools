@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 
 import {
   FeatureIcon,
-  SearchInput,
   SecondaryFeatureIcon,
-} from '@/components/shared';
+} from '@/components/shared/icons/emoji-icons';
+import { SearchInput } from '@/components/shared/search-input/search-input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Ancestry, AncestryFeature } from '@/lib/schemas/identity';

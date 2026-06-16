@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import type { GameClass, GameSubclass } from '@/lib/data/classes';
+import type { GameClass, GameSubclass } from '@/lib/data/classes/types';
 
 import { SubclassPickerGrid } from './subclass-picker-grid';
 

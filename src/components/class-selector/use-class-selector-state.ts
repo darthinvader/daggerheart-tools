@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { GameClass, GameSubclass } from '@/lib/data/classes';
 import {
   getClassByName,
   getDomainsForClass,
   getSubclassByName,
-} from '@/lib/data/classes';
+} from '@/lib/data/classes/lookup';
+import type { GameClass, GameSubclass } from '@/lib/data/classes/types';
 import type {
   ClassDraft,
   ClassMode,

@@ -6,6 +6,7 @@ import {
   type CharacterSectionId,
   characterSectionSearchSchema,
 } from '@/lib/character-sheet/search-schema';
+import { preloadGameDataLookups } from '@/lib/data/game-data-preload';
 
 const CharacterSheet = lazy(() =>
   import('@/components/character-sheet/character-sheet').then(m => ({
@@ -18,6 +19,9 @@ export type CharacterTab = CharacterSectionId;
 export const Route = createFileRoute('/character/view/$characterId')({
   component: CharacterViewPage,
   validateSearch: characterSectionSearchSchema,
+  loader: () => {
+    void preloadGameDataLookups();
+  },
 });
 
 function CharacterViewPage() {

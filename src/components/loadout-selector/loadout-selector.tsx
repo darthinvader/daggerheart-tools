@@ -1,8 +1,20 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { CustomIcon, type ModeOption, ModeTabs } from '@/components/shared';
+import { CustomIcon } from '@/components/shared/icons/emoji-icons';
+import {
+  type ModeOption,
+  ModeTabs,
+} from '@/components/shared/mode-tabs/mode-tabs';
 import { useHomebrewForCharacter } from '@/features/homebrew/use-homebrew-query';
-import { Library, type LucideIcon, Package, Scroll, Star, Wrench, Zap } from '@/lib/icons';
+import {
+  Library,
+  type LucideIcon,
+  Package,
+  Scroll,
+  Star,
+  Wrench,
+  Zap,
+} from '@/lib/icons';
 import type { DomainCard } from '@/lib/schemas/domains';
 import type { HomebrewDomainCard as HomebrewDomainCardContent } from '@/lib/schemas/homebrew';
 import type {

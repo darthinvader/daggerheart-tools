@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { SearchInput } from '@/components/shared';
+import { SearchInput } from '@/components/shared/search-input/search-input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useHomebrewForCharacter } from '@/features/homebrew/use-homebrew-query';
 import type { HomebrewCommunity as HomebrewCommunityContent } from '@/lib/schemas/homebrew';

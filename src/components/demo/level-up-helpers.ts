@@ -1,7 +1,7 @@
 import type { CompanionState } from '@/components/companion';
 import type { ExperiencesState } from '@/components/experiences';
 import type { TraitsState } from '@/components/traits';
-import { getCardByName } from '@/lib/data/domains';
+import { getCardByName } from '@/lib/data/domains/lookup';
 import type {
   CompanionDamageDie,
   CompanionRange,

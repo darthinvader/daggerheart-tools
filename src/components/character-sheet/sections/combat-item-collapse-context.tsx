@@ -173,7 +173,6 @@ export function useCombatPanelShelvedItems(): CombatPanelShelvedItem[] {
         restore: () => ctx.restoreItem(key),
       });
     }
-    items.sort((a, b) => a.label.localeCompare(b.label));
-    return items;
+    return [...items].sort((a, b) => a.label.localeCompare(b.label));
   }, [ctx, prefix]);
 }

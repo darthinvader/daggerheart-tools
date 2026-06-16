@@ -1,4 +1,4 @@
-import { getClassByName, getSubclassByName } from '@/lib/data/classes';
+import { getClassByName, getSubclassByName } from '@/lib/data/classes/lookup';
 import type {
   BaseFeature,
   CharacterTier,
@@ -71,7 +71,7 @@ export function deriveFeatureUnlocks(
     })),
   ];
   // Stabilize ordering by level then name
-  return mapped.sort(
+  return [...mapped].sort(
     (a, b) => a.level - b.level || a.name.localeCompare(b.name)
   );
 }

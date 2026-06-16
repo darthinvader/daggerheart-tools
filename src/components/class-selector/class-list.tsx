@@ -1,4 +1,5 @@
-import { ALL_CLASSES, type GameClass } from '@/lib/data/classes';
+import { ALL_CLASSES } from '@/lib/data/classes';
+import type { GameClass } from '@/lib/data/classes/types';
 import { Library } from '@/lib/icons';
 
 import { ClassCard } from './class-card';

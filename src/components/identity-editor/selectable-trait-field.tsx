@@ -1,7 +1,7 @@
 import type { AnyFieldApi } from '@tanstack/react-form';
 import { useEffect, useRef, useState } from 'react';
 
-import { FormField } from '@/components/shared';
+import { FormField } from '@/components/shared/form-fields';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 

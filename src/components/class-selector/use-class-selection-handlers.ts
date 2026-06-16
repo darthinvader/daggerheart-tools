@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import type { GameClass, GameSubclass } from '@/lib/data/classes';
+import type { GameClass, GameSubclass } from '@/lib/data/classes/types';
 import type { ClassDraft } from '@/lib/schemas/class-selection';
 
 interface UseClassSelectionHandlersProps {

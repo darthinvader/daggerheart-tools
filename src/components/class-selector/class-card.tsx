@@ -15,7 +15,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
-import type { GameClass } from '@/lib/data/classes';
+import type { GameClass } from '@/lib/data/classes/types';
 import {
   ClassIcons,
   DomainIcons,

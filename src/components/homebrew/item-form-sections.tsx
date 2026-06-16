@@ -5,7 +5,7 @@
  */
 import { Coins, Package, Plus, Sparkles, Tag, Trash2 } from 'lucide-react';
 
-import { FeatureModifiersSection } from '@/components/shared';
+import { FeatureModifiersSection } from '@/components/shared/feature-modifiers-section';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';

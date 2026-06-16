@@ -1,9 +1,9 @@
 import {
   CustomIcon,
   HomebrewIcon,
-  ModeTabs,
   StandardIcon,
-} from '@/components/shared';
+} from '@/components/shared/icons/emoji-icons';
+import { ModeTabs } from '@/components/shared/mode-tabs/mode-tabs';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ALL_COMBAT_WHEELCHAIRS } from '@/lib/data/equipment';
@@ -167,10 +167,10 @@ export function WheelchairSection({
       ) : (
         <>
           <ModeTabs
-          modes={EQUIPMENT_MODES}
-          activeMode={mode}
-          onModeChange={onModeChange}
-        />
+            modes={EQUIPMENT_MODES}
+            activeMode={mode}
+            onModeChange={onModeChange}
+          />
           {wheelchairContent}
         </>
       )}

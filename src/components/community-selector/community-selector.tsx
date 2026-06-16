@@ -1,13 +1,15 @@
 import { useCallback, useState } from 'react';
 
+import { HomebrewContentBrowser } from '@/components/shared/homebrew-content-browser/homebrew-content-browser';
 import {
   CustomIcon,
-  HomebrewContentBrowser,
   HomebrewIcon,
+  StandardIcon,
+} from '@/components/shared/icons/emoji-icons';
+import {
   type ModeOption,
   ModeTabs,
-  StandardIcon,
-} from '@/components/shared';
+} from '@/components/shared/mode-tabs/mode-tabs';
 import type {
   Community,
   CommunityMode,

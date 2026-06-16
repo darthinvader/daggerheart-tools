@@ -7,6 +7,7 @@ import {
   TreePine,
   User,
 } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Tooltip,
@@ -28,7 +30,9 @@ import {
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
-import { SelectedItemDetails } from './detail-panels';
+const SelectedItemDetails = lazy(() =>
+  import('./detail-panels').then(m => ({ default: m.SelectedItemDetails }))
+);
 import { RollHistoryPanel } from './roll-history-panel';
 import { SpotlightHistoryTimeline } from './spotlight-history-timeline';
 import type {
@@ -378,15 +382,25 @@ function ItemDetailSection({
   }
 
   return (
-    <SelectedItemDetails
-      item={item}
-      useMassiveThreshold={useMassiveThreshold}
-      onCharacterChange={onCharacterChange}
-      onAdversaryChange={onAdversaryChange}
-      onEnvironmentChange={onEnvironmentChange}
-      fearPool={fearPool}
-      onSpendFear={onSpendFear}
-    />
+    <Suspense
+      fallback={
+        <div className="space-y-3 p-4">
+          <Skeleton className="h-8 w-2/3 rounded-md" />
+          <Skeleton className="h-24 w-full rounded-lg" />
+          <Skeleton className="h-24 w-full rounded-lg" />
+        </div>
+      }
+    >
+      <SelectedItemDetails
+        item={item}
+        useMassiveThreshold={useMassiveThreshold}
+        onCharacterChange={onCharacterChange}
+        onAdversaryChange={onAdversaryChange}
+        onEnvironmentChange={onEnvironmentChange}
+        fearPool={fearPool}
+        onSpendFear={onSpendFear}
+      />
+    </Suspense>
   );
 }
 

@@ -1,19 +1,21 @@
 import { useEffect } from 'react';
 
+import { HomebrewContentBrowser } from '@/components/shared/homebrew-content-browser/homebrew-content-browser';
 import {
   CustomIcon,
-  HomebrewContentBrowser,
   HomebrewIcon,
+  StandardIcon,
+} from '@/components/shared/icons/emoji-icons';
+import {
   type ModeOption,
   ModeTabs,
-  StandardIcon,
-} from '@/components/shared';
+} from '@/components/shared/mode-tabs/mode-tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useLatestRef } from '@/hooks/use-latest-ref';
-import type { GameClass, GameSubclass } from '@/lib/data/classes';
+import type { GameClass, GameSubclass } from '@/lib/data/classes/types';
 import {
   ClassIcons,
   HelpCircle,

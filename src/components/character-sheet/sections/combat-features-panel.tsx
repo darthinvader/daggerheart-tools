@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import type { FeatureUnlockState } from '@/components/class-selector/class-details/types';
 import type { TabProps } from '@/components/demo/demo-types';
-import { getClassByName, getSubclassByName } from '@/lib/data/classes';
+import { getClassByName, getSubclassByName } from '@/lib/data/classes/lookup';
 import type { ClassSelection } from '@/lib/schemas/class-selection';
 import type {
   AncestrySelection,

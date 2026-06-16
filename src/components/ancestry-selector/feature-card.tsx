@@ -1,6 +1,9 @@
 import { Slash, Zap } from 'lucide-react';
 
-import { FeatureIcon, SecondaryFeatureIcon } from '@/components/shared';
+import {
+  FeatureIcon,
+  SecondaryFeatureIcon,
+} from '@/components/shared/icons/emoji-icons';
 import { Button } from '@/components/ui/button';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import { ICON_SIZE_MD } from '@/lib/icons';

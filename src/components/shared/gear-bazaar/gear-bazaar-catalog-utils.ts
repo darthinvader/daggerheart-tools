@@ -43,7 +43,7 @@ export function groupGearByCategory<T>(
 
   return ALL_CATEGORIES.filter(cat => buckets.has(cat)).map(category => ({
     label: SHOP_CATEGORY_SHORT[category],
-    items: (buckets.get(category) ?? []).sort((a, b) =>
+    items: [...(buckets.get(category) ?? [])].sort((a, b) =>
       getItem(a).name.localeCompare(getItem(b).name)
     ),
   }));

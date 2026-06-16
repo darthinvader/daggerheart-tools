@@ -3,9 +3,9 @@ import type { ComponentType, ReactNode } from 'react';
 import {
   CustomIcon,
   HomebrewIcon,
-  ModeTabs,
   StandardIcon,
-} from '@/components/shared';
+} from '@/components/shared/icons/emoji-icons';
+import { ModeTabs } from '@/components/shared/mode-tabs/mode-tabs';
 import {
   ALL_PRIMARY_WEAPONS,
   ALL_SECONDARY_WEAPONS,

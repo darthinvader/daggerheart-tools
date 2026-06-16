@@ -10,7 +10,7 @@ import {
 import { createRestHandler } from '@/components/demo/demo-handlers';
 import type { TabProps } from '@/components/demo/demo-types';
 import { useDeathMoveHandler } from '@/components/demo/use-death-move-handler';
-import { getSubclassByName } from '@/lib/data/classes';
+import { getSubclassByName } from '@/lib/data/classes/lookup';
 
 function useCharacterDeathMoveHandlers({ state, handlers }: TabProps) {
   const handleExecuteDeathMove = useDeathMoveHandler({

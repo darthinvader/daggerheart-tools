@@ -8,7 +8,7 @@
 import type { EquipmentState } from '@/components/equipment';
 import type { TraitsState as ComponentTraitsState } from '@/components/traits';
 import { getBeastformById } from '@/lib/data/beastforms';
-import { getClassByName } from '@/lib/data/classes';
+import { getClassByName } from '@/lib/data/classes/lookup';
 import { getEquipmentFeatureModifiers } from '@/lib/equipment-feature-parser';
 import type { BeastformState } from '@/lib/schemas/beastform';
 

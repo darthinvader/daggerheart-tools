@@ -47,7 +47,7 @@ function getLayoutRowBands(): LayoutRowBand[] {
   return [...bands.entries()]
     .sort(([a], [b]) => a - b)
     .map(([, panelIds]) => ({
-      panelIds: panelIds.sort(
+      panelIds: [...panelIds].sort(
         (a, b) =>
           (DEFAULT_BY_ID.get(a)?.x ?? 0) - (DEFAULT_BY_ID.get(b)?.x ?? 0)
       ),

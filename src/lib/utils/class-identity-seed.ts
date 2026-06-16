@@ -1,4 +1,4 @@
-import { getClassByName } from '@/lib/data/classes';
+import { getClassByName } from '@/lib/data/classes/lookup';
 import type {
   BackgroundQAPair,
   Connection,

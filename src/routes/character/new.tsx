@@ -6,9 +6,13 @@ import { useAuth } from '@/components/providers';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useCreateCharacterMutation } from '@/features/characters/use-characters-query';
+import { preloadGameDataLookups } from '@/lib/data/game-data-preload';
 
 export const Route = createFileRoute('/character/new')({
   component: NewCharacter,
+  loader: () => {
+    void preloadGameDataLookups();
+  },
 });
 
 function NewCharacter() {

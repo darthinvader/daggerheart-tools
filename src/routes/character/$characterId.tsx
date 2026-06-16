@@ -8,6 +8,7 @@ import {
   type CharacterSectionId,
   characterSectionSearchSchema,
 } from '@/lib/character-sheet/search-schema';
+import { preloadGameDataLookups } from '@/lib/data/game-data-preload';
 
 const CharacterSheet = lazy(() =>
   import('@/components/character-sheet/character-sheet')
@@ -32,6 +33,7 @@ export const Route = createFileRoute('/character/$characterId')({
   // Pre-fetch character data in parallel with the lazy-loaded component chunk.
   // This eliminates the waterfall: chunk download → render → fetch → render.
   loader: ({ params }) => {
+    void preloadGameDataLookups();
     void queryClient.ensureQueryData({
       queryKey: characterQueryKeys.detail(params.characterId),
       queryFn: () => fetchCharacter(params.characterId),

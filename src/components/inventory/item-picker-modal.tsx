@@ -1,15 +1,17 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { ItemForm, type ItemFormData } from '@/components/homebrew';
+import { HomebrewSourceTabs } from '@/components/shared/homebrew-source-tabs';
+import type { HomebrewSource } from '@/components/shared/homebrew-source-tabs/homebrew-source-tabs';
 import {
   CustomIcon,
   HomebrewIcon,
+  StandardIcon,
+} from '@/components/shared/icons/emoji-icons';
+import {
   type ModeOption,
   ModeTabs,
-  StandardIcon,
-} from '@/components/shared';
-import { HomebrewSourceTabs } from '@/components/shared/homebrew-source-tabs';
-import type { HomebrewSource } from '@/components/shared/homebrew-source-tabs/homebrew-source-tabs';
+} from '@/components/shared/mode-tabs/mode-tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {

@@ -124,7 +124,7 @@ export function rollFlavorDice(
     }
   }
 
-  return results.sort((a, b) => b.value - a.value);
+  return [...results].sort((a, b) => b.value - a.value);
 }
 
 /**

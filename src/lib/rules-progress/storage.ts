@@ -76,7 +76,9 @@ export function buildHistoryFromStore(
       });
     }
   }
-  return entries.sort((a, b) => b.readAt - a.readAt).slice(0, HISTORY_LIMIT);
+  return [...entries]
+    .sort((a, b) => b.readAt - a.readAt)
+    .slice(0, HISTORY_LIMIT);
 }
 
 export function loadLocalRulesProgress(): RulesProgressData {

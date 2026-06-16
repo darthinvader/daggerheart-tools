@@ -1,6 +1,6 @@
 import type { AnyFieldApi } from '@tanstack/react-form';
 
-import { FormField } from '@/components/shared';
+import { FormField } from '@/components/shared/form-fields';
 import { Input } from '@/components/ui/input';
 
 import { SelectableTraitField } from './selectable-trait-field';

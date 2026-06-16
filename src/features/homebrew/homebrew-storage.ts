@@ -557,7 +557,7 @@ export async function listCampaignHomebrewContent(
   }
 
   // Sort
-  items.sort((a, b) => {
+  items = [...items].sort((a, b) => {
     const aVal = a[sortBy as keyof HomebrewContent];
     const bVal = b[sortBy as keyof HomebrewContent];
     if (typeof aVal === 'string' && typeof bVal === 'string') {

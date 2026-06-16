@@ -5,7 +5,7 @@
  */
 import { Dna, Plus, Sparkles, Trash2, Users } from 'lucide-react';
 
-import { FeatureModifiersSection } from '@/components/shared';
+import { FeatureModifiersSection } from '@/components/shared/feature-modifiers-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

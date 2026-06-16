@@ -1,7 +1,7 @@
 import { buildBeastformModifiers } from '@/lib/character-stats-engine/adapters';
 import { getBeastformById } from '@/lib/data/beastforms';
-import { getClassByName, getSubclassByName } from '@/lib/data/classes';
-import { getCardByName } from '@/lib/data/domains';
+import { getClassByName, getSubclassByName } from '@/lib/data/classes/lookup';
+import { getCardByName } from '@/lib/data/domains/lookup';
 import type { BeastformState } from '@/lib/schemas/beastform';
 import type { ClassSelection } from '@/lib/schemas/class-selection';
 import type { FeatureStatModifiers } from '@/lib/schemas/core';
@@ -674,7 +674,7 @@ function mergeMetadata(
   override?: Record<string, unknown>
 ): Record<string, unknown> | undefined {
   if (!base && !override) return undefined;
-  const merged = { ...(base ?? {}), ...(override ?? {}) };
+  const merged = { ...base, ...override };
   return Object.keys(merged).length > 0 ? merged : undefined;
 }
 

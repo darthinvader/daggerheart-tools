@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import type { GameSubclass } from '@/lib/data/classes';
+import type { GameSubclass } from '@/lib/data/classes/types';
 import { CLASS_BG_COLORS, CLASS_COLORS } from '@/lib/schemas/class-selection';
 import { cn } from '@/lib/utils';
 

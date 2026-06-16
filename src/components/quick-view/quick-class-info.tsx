@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import { getClassByName, getSubclassByName } from '@/lib/data/classes';
+import { getClassByName, getSubclassByName } from '@/lib/data/classes/lookup';
 import {
   Blend,
   ChevronRight,

@@ -1,10 +1,28 @@
 import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV === 'development';
+const enableProductionSourceMaps =
+  process.env.ANALYZE === 'true' || process.env.VERCEL_ENV === 'preview';
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
   poweredByHeader: false,
+
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-tabs',
+      '@radix-ui/react-tooltip',
+      '@radix-ui/react-popover',
+      '@radix-ui/react-select',
+      '@radix-ui/react-collapsible',
+      'radix-ui',
+      'vaul',
+      'sonner',
+    ],
+  },
 
   distDir: '.next',
 
@@ -47,8 +65,8 @@ const nextConfig: NextConfig = {
 
   trailingSlash: false,
 
-  // Source maps for production (helps Lighthouse + debugging)
-  productionBrowserSourceMaps: true,
+  // Source maps for preview / bundle analysis only (smaller production payloads)
+  productionBrowserSourceMaps: enableProductionSourceMaps,
 
   // In development, disable ALL caching so HMR and hot-reload work instantly.
   // In production, cache static assets for 1 year (they are fingerprinted).

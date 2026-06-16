@@ -135,7 +135,7 @@ function groupItems(
   for (const [key, groupItems] of groups) {
     groups.set(
       key,
-      groupItems.sort((a, b) => a.name.localeCompare(b.name))
+      [...groupItems].sort((a, b) => a.name.localeCompare(b.name))
     );
   }
 

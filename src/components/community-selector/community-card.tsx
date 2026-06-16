@@ -1,4 +1,4 @@
-import { FeatureIcon, TraitsIcon } from '@/components/shared';
+import { FeatureIcon, TraitsIcon } from '@/components/shared/icons/emoji-icons';
 import { DynamicIcon } from '@/lib/icons';
 import type { Community } from '@/lib/schemas/identity';
 import { cn } from '@/lib/utils';

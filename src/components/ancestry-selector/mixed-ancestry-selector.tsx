@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { MixedIcon } from '@/components/shared';
+import { MixedIcon } from '@/components/shared/icons/emoji-icons';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

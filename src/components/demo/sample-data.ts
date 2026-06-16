@@ -1,7 +1,7 @@
 import type { ConditionsState } from '@/components/conditions/conditions-display';
 import type { ExperiencesState } from '@/components/experiences';
 import type { ProgressionState } from '@/components/shared/progression-display';
-import { getClassByName, getSubclassByName } from '@/lib/data/classes';
+import { getClassByName, getSubclassByName } from '@/lib/data/classes/lookup';
 import type {
   Gold,
   IdentityFormValues,

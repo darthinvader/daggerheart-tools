@@ -4,7 +4,7 @@ import {
   HeightIcon,
   LifespanIcon,
   SecondaryFeatureIcon,
-} from '@/components/shared';
+} from '@/components/shared/icons/emoji-icons';
 import type { Ancestry } from '@/lib/schemas/identity';
 import { cn } from '@/lib/utils';
 

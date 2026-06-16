@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
-import type { GameSubclass } from '@/lib/data/classes';
+import type { GameSubclass } from '@/lib/data/classes/types';
 import { PawPrint } from '@/lib/icons';
 import { CLASS_COLORS } from '@/lib/schemas/class-selection';
 import { cn } from '@/lib/utils';

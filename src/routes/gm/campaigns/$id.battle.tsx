@@ -14,6 +14,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense } from 'react';
 
 import { AddAdversaryDialogEnhanced } from '@/components/battle-tracker/adversary-dialog-enhanced';
 import { CampaignCharacterDialog } from '@/components/battle-tracker/campaign-character-dialog';
@@ -28,7 +29,7 @@ import { GMResourcesBar } from '@/components/battle-tracker/gm-resources-bar';
 import {
   AdversaryCard,
   CharacterCard,
-} from '@/components/battle-tracker/roster-cards';
+} from '@/components/battle-tracker/roster-cards-lazy';
 import { RosterColumn } from '@/components/battle-tracker/roster-column';
 import type {
   AdversaryTracker,
@@ -46,6 +47,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Tooltip,
   TooltipContent,
@@ -180,25 +182,34 @@ function BattleRosterLayout({
         count={rosterState.characters.length}
         emptyText="No characters added"
       >
-        {rosterState.characters.map(char => (
-          <CharacterCard
-            key={char.id}
-            character={char}
-            isSelected={
-              rosterState.selection?.id === char.id &&
-              rosterState.selection.kind === 'character'
-            }
-            isSpotlight={
-              rosterState.spotlight?.id === char.id &&
-              rosterState.spotlight.kind === 'character'
-            }
-            useMassiveThreshold={rosterState.useMassiveThreshold}
-            onSelect={rosterActions.handleSelect}
-            onRemove={rosterActions.handleRemove}
-            onSpotlight={rosterActions.handleSpotlight}
-            onChange={rosterActions.updateCharacter}
-          />
-        ))}
+        <Suspense
+          fallback={
+            <div className="space-y-2">
+              <Skeleton className="h-28 w-full rounded-lg" />
+              <Skeleton className="h-28 w-full rounded-lg" />
+            </div>
+          }
+        >
+          {rosterState.characters.map(char => (
+            <CharacterCard
+              key={char.id}
+              character={char}
+              isSelected={
+                rosterState.selection?.id === char.id &&
+                rosterState.selection.kind === 'character'
+              }
+              isSpotlight={
+                rosterState.spotlight?.id === char.id &&
+                rosterState.spotlight.kind === 'character'
+              }
+              useMassiveThreshold={rosterState.useMassiveThreshold}
+              onSelect={rosterActions.handleSelect}
+              onRemove={rosterActions.handleRemove}
+              onSpotlight={rosterActions.handleSpotlight}
+              onChange={rosterActions.updateCharacter}
+            />
+          ))}
+        </Suspense>
       </RosterColumn>
 
       <RosterColumn
@@ -207,26 +218,35 @@ function BattleRosterLayout({
         count={rosterState.adversaries.length}
         emptyText="No adversaries added"
       >
-        {rosterState.adversaries.map(adv => (
-          <AdversaryCard
-            key={adv.id}
-            adversary={adv}
-            isSelected={
-              rosterState.selection?.id === adv.id &&
-              rosterState.selection.kind === 'adversary'
-            }
-            isSpotlight={
-              rosterState.spotlight?.id === adv.id &&
-              rosterState.spotlight.kind === 'adversary'
-            }
-            useMassiveThreshold={rosterState.useMassiveThreshold}
-            onSelect={rosterActions.handleSelect}
-            onRemove={rosterActions.handleRemove}
-            onSpotlight={rosterActions.handleSpotlight}
-            onChange={rosterActions.updateAdversary}
-            onEdit={setEditingAdversary}
-          />
-        ))}
+        <Suspense
+          fallback={
+            <div className="space-y-2">
+              <Skeleton className="h-28 w-full rounded-lg" />
+              <Skeleton className="h-28 w-full rounded-lg" />
+            </div>
+          }
+        >
+          {rosterState.adversaries.map(adv => (
+            <AdversaryCard
+              key={adv.id}
+              adversary={adv}
+              isSelected={
+                rosterState.selection?.id === adv.id &&
+                rosterState.selection.kind === 'adversary'
+              }
+              isSpotlight={
+                rosterState.spotlight?.id === adv.id &&
+                rosterState.spotlight.kind === 'adversary'
+              }
+              useMassiveThreshold={rosterState.useMassiveThreshold}
+              onSelect={rosterActions.handleSelect}
+              onRemove={rosterActions.handleRemove}
+              onSpotlight={rosterActions.handleSpotlight}
+              onChange={rosterActions.updateAdversary}
+              onEdit={setEditingAdversary}
+            />
+          ))}
+        </Suspense>
       </RosterColumn>
 
       <DetailSidebar

@@ -139,8 +139,7 @@ export function sortItems(
   items: HomebrewContent[],
   sortBy: SortOption
 ): HomebrewContent[] {
-  const result = [...items];
-  result.sort((a, b) => {
+  return [...items].sort((a, b) => {
     switch (sortBy) {
       case 'name':
         return a.name.localeCompare(b.name);
@@ -161,5 +160,4 @@ export function sortItems(
         );
     }
   });
-  return result;
 }

@@ -1,6 +1,6 @@
 import { GripVertical, Trash2 } from 'lucide-react';
 
-import { FeaturesEditor } from '@/components/shared';
+import { FeaturesEditor } from '@/components/shared/features-editor/features-editor';
 import { TextField } from '@/components/shared/form-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

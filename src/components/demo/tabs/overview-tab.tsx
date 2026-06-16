@@ -11,7 +11,7 @@ import { LoadoutDisplay } from '@/components/loadout-selector';
 import { SessionTracker } from '@/components/session-tracker/session-tracker';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import { ShopButton } from '@/components/shop';
-import { getSubclassByName } from '@/lib/data/classes';
+import { getSubclassByName } from '@/lib/data/classes/lookup';
 import { CompanionSection } from '../companion-section';
 import { createRestHandler } from '../demo-handlers';
 import type { TabProps } from '../demo-types';

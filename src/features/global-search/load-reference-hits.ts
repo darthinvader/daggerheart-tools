@@ -1,4 +1,4 @@
-import type { GameClass } from '@/lib/data/classes';
+import type { GameClass } from '@/lib/data/classes/types';
 import {
   loadAdversaries,
   loadAncestries,

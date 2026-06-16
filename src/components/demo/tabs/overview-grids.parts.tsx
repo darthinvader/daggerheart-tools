@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/select';
 import { useLatestRef } from '@/hooks/use-latest-ref';
 import { buildBeastformModifiers } from '@/lib/character-stats-engine/adapters';
-import { getClassByName } from '@/lib/data/classes';
+import { getClassByName } from '@/lib/data/classes/lookup';
 import { getEquipmentFeatureModifiers } from '@/lib/equipment-feature-parser';
 import {
   hasAnyModifiers,

@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import type { TabProps } from '@/components/demo/demo-types';
 import type { EquipmentState } from '@/components/equipment';
 import { buildBeastformModifiers } from '@/lib/character-stats-engine/adapters';
-import { getClassByName } from '@/lib/data/classes';
+import { getClassByName } from '@/lib/data/classes/lookup';
 import { getEquipmentFeatureModifiers } from '@/lib/equipment-feature-parser';
 import {
   aggregateBonusModifiers,

@@ -16,6 +16,7 @@ import {
   User,
   Wand2,
 } from 'lucide-react';
+import { Suspense } from 'react';
 
 import { AddCharacterDialog } from '@/components/battle-tracker/add-character-dialog';
 import { AddAdversaryDialogEnhanced } from '@/components/battle-tracker/adversary-dialog-enhanced';
@@ -28,7 +29,7 @@ import { FightBuilderWizard } from '@/components/battle-tracker/fight-builder-wi
 import {
   AdversaryCard,
   CharacterCard,
-} from '@/components/battle-tracker/roster-cards';
+} from '@/components/battle-tracker/roster-cards-lazy';
 import { RosterColumn } from '@/components/battle-tracker/roster-column';
 import type {
   AdversaryTracker,
@@ -59,6 +60,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   BATTLE_STATUS_COLORS as STATUS_COLORS,
   BATTLE_STATUS_ICONS as STATUS_ICONS,
@@ -381,25 +383,34 @@ export function RosterGrid({
         }
         headerClassName="from-blue-500/5 to-background"
       >
-        {rosterState.characters.map(character => (
-          <CharacterCard
-            key={character.id}
-            character={character}
-            isSelected={
-              rosterState.selection?.id === character.id &&
-              rosterState.selection.kind === 'character'
-            }
-            isSpotlight={
-              rosterState.spotlight?.id === character.id &&
-              rosterState.spotlight.kind === 'character'
-            }
-            useMassiveThreshold={rosterState.useMassiveThreshold}
-            onSelect={rosterActions.handleSelect}
-            onRemove={rosterActions.handleRemove}
-            onSpotlight={rosterActions.handleSpotlight}
-            onChange={rosterActions.updateCharacter}
-          />
-        ))}
+        <Suspense
+          fallback={
+            <div className="space-y-2">
+              <Skeleton className="h-28 w-full rounded-lg" />
+              <Skeleton className="h-28 w-full rounded-lg" />
+            </div>
+          }
+        >
+          {rosterState.characters.map(character => (
+            <CharacterCard
+              key={character.id}
+              character={character}
+              isSelected={
+                rosterState.selection?.id === character.id &&
+                rosterState.selection.kind === 'character'
+              }
+              isSpotlight={
+                rosterState.spotlight?.id === character.id &&
+                rosterState.spotlight.kind === 'character'
+              }
+              useMassiveThreshold={rosterState.useMassiveThreshold}
+              onSelect={rosterActions.handleSelect}
+              onRemove={rosterActions.handleRemove}
+              onSpotlight={rosterActions.handleSpotlight}
+              onChange={rosterActions.updateCharacter}
+            />
+          ))}
+        </Suspense>
       </RosterColumn>
 
       <RosterColumn
@@ -414,26 +425,35 @@ export function RosterGrid({
         }
         headerClassName="from-red-500/5 to-background"
       >
-        {rosterState.adversaries.map(adversary => (
-          <AdversaryCard
-            key={adversary.id}
-            adversary={adversary}
-            isSelected={
-              rosterState.selection?.id === adversary.id &&
-              rosterState.selection.kind === 'adversary'
-            }
-            isSpotlight={
-              rosterState.spotlight?.id === adversary.id &&
-              rosterState.spotlight.kind === 'adversary'
-            }
-            useMassiveThreshold={rosterState.useMassiveThreshold}
-            onSelect={rosterActions.handleSelect}
-            onRemove={rosterActions.handleRemove}
-            onSpotlight={rosterActions.handleSpotlight}
-            onChange={rosterActions.updateAdversary}
-            onEdit={onEditAdversary}
-          />
-        ))}
+        <Suspense
+          fallback={
+            <div className="space-y-2">
+              <Skeleton className="h-28 w-full rounded-lg" />
+              <Skeleton className="h-28 w-full rounded-lg" />
+            </div>
+          }
+        >
+          {rosterState.adversaries.map(adversary => (
+            <AdversaryCard
+              key={adversary.id}
+              adversary={adversary}
+              isSelected={
+                rosterState.selection?.id === adversary.id &&
+                rosterState.selection.kind === 'adversary'
+              }
+              isSpotlight={
+                rosterState.spotlight?.id === adversary.id &&
+                rosterState.spotlight.kind === 'adversary'
+              }
+              useMassiveThreshold={rosterState.useMassiveThreshold}
+              onSelect={rosterActions.handleSelect}
+              onRemove={rosterActions.handleRemove}
+              onSpotlight={rosterActions.handleSpotlight}
+              onChange={rosterActions.updateAdversary}
+              onEdit={onEditAdversary}
+            />
+          ))}
+        </Suspense>
       </RosterColumn>
 
       <DetailSidebarComponent

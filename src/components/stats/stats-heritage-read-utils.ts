@@ -1,4 +1,4 @@
-import { getSubclassByName } from '@/lib/data/classes';
+import { getSubclassByName } from '@/lib/data/classes/lookup';
 
 export type HeritageReadFeatureInput = {
   label: string;

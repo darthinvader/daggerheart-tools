@@ -6,10 +6,9 @@ import { RANGER } from './ranger';
 import { ROGUE } from './rogue';
 import { SERAPH } from './seraph';
 import { SORCERER } from './sorcerer';
+import type { GameClass, GameSubclass } from './types';
 import { WARRIOR } from './warrior';
 import { WIZARD } from './wizard';
-
-// Aggregated class data exports
 // ======================================================================================
 
 export * from './bard';
@@ -34,8 +33,7 @@ export const ALL_CLASSES = [
   WIZARD,
 ] as const;
 
-export type GameClass = (typeof ALL_CLASSES)[number];
-export type GameSubclass = GameClass['subclasses'][number];
+export type { GameClass, GameSubclass } from './types';
 
 // Helper functions for class/subclass lookups
 export function getClassByName(name: string): GameClass | undefined {

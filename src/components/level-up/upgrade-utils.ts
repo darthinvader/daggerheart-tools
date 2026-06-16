@@ -1,4 +1,4 @@
-import { getSubclassByName } from '@/lib/data/classes';
+import { getSubclassByName } from '@/lib/data/classes/lookup';
 import type { ClassSubclassPair } from '@/lib/schemas/class-selection';
 
 import type { UpgradeOption } from './upgrade-option-card';
