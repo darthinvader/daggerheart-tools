@@ -60,11 +60,13 @@ export function HeritagePickFrameProvider({
   title,
   ariaLabel,
   onClose,
+  footer,
   children,
 }: {
   title: string;
   ariaLabel: string;
   onClose: () => void;
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const [override, setOverride] = useState<HeritagePickFrameConfig | null>(
@@ -80,7 +82,7 @@ export function HeritagePickFrameProvider({
 
   const activeTitle = override?.title ?? title;
   const activeBack = override?.onBack ?? onClose;
-  const activeFooter = override?.footer ?? null;
+  const activeFooter = override?.footer ?? footer ?? null;
 
   return (
     <HeritagePickFrameContext.Provider value={{ setFrameOverride }}>
@@ -205,6 +207,8 @@ export function HeritagePickCatalog<T extends { name: string }>({
   getSearchText,
   onChooseItem,
   chooseLabel = 'Choose',
+  getChooseLabel,
+  getChooseDisabled,
   renderDetail,
   listHeader,
   listFooter,
@@ -218,6 +222,8 @@ export function HeritagePickCatalog<T extends { name: string }>({
   getSearchText: (item: T) => string;
   onChooseItem: (item: T) => void;
   chooseLabel?: string;
+  getChooseLabel?: (item: T) => string;
+  getChooseDisabled?: (item: T) => boolean;
   renderDetail: (item: T) => ReactNode;
   listHeader?: ReactNode;
   listFooter?: ReactNode;
@@ -252,7 +258,10 @@ export function HeritagePickCatalog<T extends { name: string }>({
     detailTitle: detailItem?.name ?? '',
     onBackToList: closeDetail,
     onChoose: handleDetailChoose,
-    chooseLabel,
+    chooseLabel: detailItem
+      ? (getChooseLabel?.(detailItem) ?? chooseLabel)
+      : chooseLabel,
+    chooseDisabled: detailItem ? getChooseDisabled?.(detailItem) : false,
     isDetail: inDetail,
   });
 

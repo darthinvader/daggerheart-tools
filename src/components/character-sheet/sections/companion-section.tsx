@@ -1,79 +1,112 @@
 import { useMemo } from 'react';
 
-import { CompanionSection } from '@/components/demo/companion-section';
+import {
+  CompanionProfilePanel,
+  CompanionStressPanel,
+  CompanionTrainingPanel,
+} from '@/components/demo/companion-studio';
 import type { TabProps } from '@/components/demo/demo-types';
+import { getSectionGridConfig } from '@/lib/character-sheet/section-grid';
+import { COMPANION_ZONES } from '@/lib/character-sheet/section-zones';
 
-import { CharacterSectionPane } from '../section-layout';
+import {
+  SheetFlowRail,
+  SheetFlowSurface,
+  SheetFlowZone,
+  SheetFlowZones,
+} from '../section-layout';
 import { CombatPanel } from './combat-panel-ui';
 import { useHasCompanionFeature } from './shared';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';
 
+const COMPANION_GRID = getSectionGridConfig('companion');
+
+const COMPANION_RAIL = [
+  { id: COMPANION_ZONES.profile, label: COMPANION_GRID.labels.profile },
+  { id: COMPANION_ZONES.stress, label: COMPANION_GRID.labels.stress },
+  { id: COMPANION_ZONES.training, label: COMPANION_GRID.labels.training },
+] as const;
+
 /** Build: companion sheet and training — nav hidden unless enabled. */
-export function CompanionSheetSection({ state, handlers }: TabProps) {
+export function CompanionSheetSection(props: TabProps) {
+  const { state, handlers } = props;
   const hasCompanionFeature = useHasCompanionFeature(state.classSelection);
 
-  const content = (
-    <CompanionSection
-      hasCompanionFeature={hasCompanionFeature}
-      companionEnabled={state.companionEnabled}
-      companion={state.companion}
-      setCompanion={handlers.setCompanion}
-      setCompanionEnabled={handlers.setCompanionEnabled}
-    />
+  const panelProps = useMemo(
+    () => ({
+      state,
+      handlers,
+      hasCompanionFeature,
+      surface: 'grid' as const,
+    }),
+    [state, handlers, hasCompanionFeature]
   );
 
   const panels = useMemo(
     () => ({
       profile: (
-        <CombatPanel>
-          <CompanionSection
-            hasCompanionFeature={hasCompanionFeature}
-            companionEnabled={state.companionEnabled}
-            companion={state.companion}
-            setCompanion={handlers.setCompanion}
-            setCompanionEnabled={handlers.setCompanionEnabled}
-            variant="profile"
-            hideShell
-          />
+        <CombatPanel className="companion-profile-panel">
+          <CompanionProfilePanel {...panelProps} />
         </CombatPanel>
       ),
       stress: (
-        <CombatPanel>
-          <CompanionSection
-            hasCompanionFeature={hasCompanionFeature}
-            companionEnabled={state.companionEnabled}
-            companion={state.companion}
-            setCompanion={handlers.setCompanion}
-            setCompanionEnabled={handlers.setCompanionEnabled}
-            variant="stress"
-            hideShell
-          />
+        <CombatPanel className="companion-stress-panel">
+          <CompanionStressPanel {...panelProps} />
         </CombatPanel>
       ),
       training: (
-        <CombatPanel>
-          <CompanionSection
-            hasCompanionFeature={hasCompanionFeature}
-            companionEnabled={state.companionEnabled}
-            companion={state.companion}
-            setCompanion={handlers.setCompanion}
-            setCompanionEnabled={handlers.setCompanionEnabled}
-            variant="training"
-            hideShell
-          />
+        <CombatPanel className="companion-training-panel">
+          <CompanionTrainingPanel {...panelProps} />
         </CombatPanel>
       ),
     }),
-    [
-      hasCompanionFeature,
-      state.companion,
-      state.companionEnabled,
-      handlers.setCompanion,
-      handlers.setCompanionEnabled,
-    ]
+    [panelProps]
   );
 
-  const mobile = <CharacterSectionPane>{content}</CharacterSectionPane>;
+  const mobile = (
+    <SheetFlowSurface className="sheet-flow-surface-build">
+      <SheetFlowRail items={[...COMPANION_RAIL]} />
+      <SheetFlowZones>
+        <SheetFlowZone
+          id={COMPANION_ZONES.profile}
+          title={COMPANION_GRID.labels.profile}
+          hint={COMPANION_GRID.hints.profile}
+          variant="lite"
+          defaultOpen
+        >
+          <CompanionProfilePanel
+            {...props}
+            hasCompanionFeature={hasCompanionFeature}
+            surface="flow"
+          />
+        </SheetFlowZone>
+        <SheetFlowZone
+          id={COMPANION_ZONES.stress}
+          title={COMPANION_GRID.labels.stress}
+          hint={COMPANION_GRID.hints.stress}
+          variant="lite"
+        >
+          <CompanionStressPanel
+            {...props}
+            hasCompanionFeature={hasCompanionFeature}
+            surface="flow"
+          />
+        </SheetFlowZone>
+        <SheetFlowZone
+          id={COMPANION_ZONES.training}
+          title={COMPANION_GRID.labels.training}
+          hint={COMPANION_GRID.hints.training}
+          variant="lite"
+        >
+          <CompanionTrainingPanel
+            {...props}
+            hasCompanionFeature={hasCompanionFeature}
+            surface="flow"
+          />
+        </SheetFlowZone>
+      </SheetFlowZones>
+    </SheetFlowSurface>
+  );
 
   return (
     <SheetSectionGridShell

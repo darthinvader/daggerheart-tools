@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { DomainCard } from '@/lib/schemas/domains';
-import type { LoadoutRules, LoadoutSelection } from '@/lib/schemas/loadout';
+import type {
+  LoadoutMode,
+  LoadoutRules,
+  LoadoutSelection,
+} from '@/lib/schemas/loadout';
 import { getLoadoutRulesForLevel } from '@/lib/schemas/loadout';
 
 import {
@@ -24,6 +28,9 @@ interface UseLoadoutStateProps {
   /** Character level (1-10) for accurate domain card restrictions per SRD */
   level: number;
   campaignHomebrewCards?: DomainCard[];
+  /** When set, max active slot count is controlled by the parent (e.g. domain studio model). */
+  maxActiveCards?: number;
+  onChangeMaxActiveCards?: (delta: number) => void;
 }
 
 export function useLoadoutState({
@@ -33,6 +40,8 @@ export function useLoadoutState({
   classDomains,
   level,
   campaignHomebrewCards = [],
+  maxActiveCards: maxActiveCardsProp,
+  onChangeMaxActiveCards: onChangeMaxActiveCardsProp,
 }: UseLoadoutStateProps) {
   // Per SRD: "You cannot acquire a domain card with a level higher than your PC's"
   const baseRules: LoadoutRules = getLoadoutRulesForLevel(level);
@@ -48,13 +57,18 @@ export function useLoadoutState({
     activeCardNames,
     vaultCardNames,
     isVaultFull,
-    isActiveFull,
   } = useLoadoutCardState({ initialValue: value, rules: baseRules });
 
-  const { maxActiveCards, handleChangeMaxActiveCards } = useMaxActiveCards({
+  const {
+    maxActiveCards: internalMax,
+    handleChangeMaxActiveCards: internalMaxChange,
+  } = useMaxActiveCards({
     baseMaxCards: baseRules.maxActiveCards,
     currentActiveCount: activeCards.length,
   });
+  const maxActiveCards = maxActiveCardsProp ?? internalMax;
+  const handleChangeMaxActiveCards =
+    onChangeMaxActiveCardsProp ?? internalMaxChange;
   const rules: LoadoutRules = useMemo(
     () => ({ ...baseRules, maxActiveCards }),
     [baseRules, maxActiveCards]
@@ -87,10 +101,15 @@ export function useLoadoutState({
   const effectiveMaxCardLevel = cardFilters.showHigherLevelCards
     ? 10
     : rules.maxCardLevel;
+  const usesExtraDomains = selectedDomains.some(
+    domain => !classDomains.includes(domain)
+  );
+  const cardPoolMode: LoadoutMode =
+    mode === 'all-domains' || usesExtraDomains ? 'all-domains' : mode;
   const availableCards = useMemo(
     () =>
       getAvailableCards(
-        mode,
+        cardPoolMode,
         classDomains,
         effectiveMaxCardLevel,
         selectedDomains,
@@ -98,7 +117,7 @@ export function useLoadoutState({
         campaignHomebrewCards
       ),
     [
-      mode,
+      cardPoolMode,
       classDomains,
       effectiveMaxCardLevel,
       selectedDomains,
@@ -106,6 +125,8 @@ export function useLoadoutState({
       campaignHomebrewCards,
     ]
   );
+
+  const isActiveFull = activeCards.length >= maxActiveCards;
 
   const domainModeHandlers = useDomainModeHandlers({
     mode,

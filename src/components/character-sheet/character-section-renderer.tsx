@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
+import type { LevelUpResult } from '@/components/level-up/level-up-modal';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { CharacterSectionId } from '@/lib/character-sheet/sections';
 
@@ -70,8 +71,18 @@ const NotesSection = lazy(() =>
   }))
 );
 
+export interface LevelUpSectionContext {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: (result: LevelUpResult) => void;
+  currentTraits: { name: string; marked: boolean }[];
+  currentExperiences: { id: string; name: string; value: number }[];
+  ownedCardNames: string[];
+}
+
 export interface CharacterSectionRendererProps extends TabProps {
   section: CharacterSectionId;
+  levelUp?: LevelUpSectionContext;
 }
 
 function SectionSkeleton() {

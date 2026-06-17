@@ -1,15 +1,19 @@
-import { AlertTriangle, Sparkle, Zap } from 'lucide-react';
+import { AlertTriangle, Heart, type LucideIcon, Zap } from 'lucide-react';
+import type { ComponentProps } from 'react';
 
 import { RefTerm } from '@/components/references/browser/reference-inline-term';
 import { Badge } from '@/components/ui/badge';
 import { ICON_SIZE_MD } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import type { ActivationCost, CardCosts } from '@/lib/utils/card-costs';
-import { formatActivationCost, getTotalHopeCost } from '@/lib/utils/card-costs';
+import {
+  formatActivationCost,
+  sumActivationCosts,
+} from '@/lib/utils/card-costs';
 
 const CostIcons = {
   recall: Zap,
-  hope: Sparkle,
+  hope: Heart,
   stress: AlertTriangle,
 } as const;
 
@@ -17,15 +21,32 @@ const COST_HINTS = {
   recallFree:
     'Free recall — swap this card from vault into loadout (no Stress).',
   recall: (cost: number) =>
-    `Mark ${cost} Stress to swap this card from vault into loadout mid-scene.`,
+    `Recall: mark ${cost} Stress to swap this card from vault into loadout mid-scene.`,
   hope: (costs: ActivationCost[]) =>
     costs.length === 1
-      ? `Spend ${formatActivationCost(costs[0])} when you activate this card.`
-      : `Spend Hope to activate: ${costs.map(formatActivationCost).join(', ')}.`,
+      ? `Activation: spend ${formatActivationCost(costs[0])} when you use this card.`
+      : `Activation: spend Hope — ${costs.map(formatActivationCost).join(', ')}.`,
   stress: (costs: ActivationCost[]) =>
     costs.length === 1
-      ? `Mark ${formatActivationCost(costs[0])} when you activate this card.`
-      : `Mark Stress to activate: ${costs.map(formatActivationCost).join(', ')}.`,
+      ? `Activation: mark ${formatActivationCost(costs[0])} when you use this card.`
+      : `Activation: mark Stress — ${costs.map(formatActivationCost).join(', ')}.`,
+} as const;
+
+const ACTIVATION_STYLES = {
+  Hope: {
+    icon: CostIcons.hope,
+    prefix: 'H',
+    label: 'Hope',
+    className: 'border-amber-500/50 text-amber-600 dark:text-amber-400',
+    hint: COST_HINTS.hope,
+  },
+  Stress: {
+    icon: CostIcons.stress,
+    prefix: 'S',
+    label: 'Stress',
+    className: 'border-purple-500/50 text-purple-600 dark:text-purple-400',
+    hint: COST_HINTS.stress,
+  },
 } as const;
 
 interface CardCostBadgesProps {
@@ -43,23 +64,27 @@ function RecallCostBadge({
   const isFree = cost === 0;
   const hint = isFree ? COST_HINTS.recallFree : COST_HINTS.recall(cost);
 
-  const content = (
+  const content = compact ? (
     <>
-      <CostIcons.recall
-        size={compact ? 12 : ICON_SIZE_MD}
-        className="mr-0.5 inline-block"
-      />
-      {isFree ? 'Free' : cost}
+      <CostIcons.recall size={12} className="mr-0.5 inline-block" />
+      {isFree ? 'Free' : `R${cost}`}
+    </>
+  ) : (
+    <>
+      <CostIcons.recall size={ICON_SIZE_MD} className="mr-0.5 inline-block" />
+      {isFree ? 'Recall · Free' : `Recall · ${cost}`}
     </>
   );
 
   return (
     <Badge
-      variant={isFree ? 'secondary' : 'default'}
+      variant={isFree ? 'secondary' : 'outline'}
       className={cn(
         'font-mono',
-        !isFree && 'bg-rose-500 hover:bg-rose-600',
-        compact && 'rounded-md px-1.5 py-0 text-[10px]'
+        isFree
+          ? 'text-muted-foreground'
+          : 'border-rose-500/50 text-rose-600 dark:text-rose-400',
+        compact && 'rounded-md px-1 py-0 text-[10px] leading-4'
       )}
     >
       <RefTerm hint={hint} subtle className="text-inherit">
@@ -69,68 +94,33 @@ function RecallCostBadge({
   );
 }
 
-function ActivationCostBadge({
+function ActivationTypeBadge({
+  type,
   costs,
   compact,
 }: {
+  type: ActivationCost['type'];
   costs: ActivationCost[];
   compact?: boolean;
 }) {
-  const hopeCosts = costs.filter(c => c.type === 'Hope');
-  if (hopeCosts.length === 0) return null;
+  const filtered = costs.filter(cost => cost.type === type);
+  if (filtered.length === 0) return null;
 
-  const totalHope = getTotalHopeCost(hopeCosts);
-  const displayValue = totalHope === 'variable' ? 'X' : totalHope;
+  const total = sumActivationCosts(filtered, type);
+  const displayValue = total === 'variable' ? 'X' : total;
+  const style = ACTIVATION_STYLES[type];
+  const Icon: LucideIcon = style.icon;
 
-  const hint = COST_HINTS.hope(hopeCosts);
-  const content = (
+  const content = compact ? (
     <>
-      <CostIcons.hope
-        size={compact ? 12 : ICON_SIZE_MD}
-        className="mr-0.5 inline-block"
-      />
+      <Icon size={12} className="mr-0.5 inline-block" />
+      {style.prefix}
       {displayValue}
     </>
-  );
-
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        'border-amber-500/50 font-mono text-amber-600 dark:text-amber-400',
-        compact && 'rounded-md px-1.5 py-0 text-[10px]'
-      )}
-    >
-      <RefTerm hint={hint} subtle className="text-inherit">
-        {content}
-      </RefTerm>
-    </Badge>
-  );
-}
-
-function StressCostBadge({
-  costs,
-  compact,
-}: {
-  costs: ActivationCost[];
-  compact?: boolean;
-}) {
-  const stressCosts = costs.filter(c => c.type === 'Stress');
-  if (stressCosts.length === 0) return null;
-
-  const totalStress = stressCosts.reduce(
-    (sum, c) => sum + (c.amount === 'any' ? 0 : c.amount),
-    0
-  );
-
-  const hint = COST_HINTS.stress(stressCosts);
-  const content = (
+  ) : (
     <>
-      <CostIcons.stress
-        size={compact ? 12 : ICON_SIZE_MD}
-        className="mr-0.5 inline-block"
-      />
-      {totalStress}
+      <Icon size={ICON_SIZE_MD} className="mr-0.5 inline-block" />
+      {style.label} · {displayValue}
     </>
   );
 
@@ -138,11 +128,12 @@ function StressCostBadge({
     <Badge
       variant="outline"
       className={cn(
-        'border-purple-500/50 font-mono text-purple-600 dark:text-purple-400',
-        compact && 'rounded-md px-1.5 py-0 text-[10px]'
+        'font-mono',
+        style.className,
+        compact && 'rounded-md px-1 py-0 text-[10px] leading-4'
       )}
     >
-      <RefTerm hint={hint} subtle className="text-inherit">
+      <RefTerm hint={style.hint(filtered)} subtle className="text-inherit">
         {content}
       </RefTerm>
     </Badge>
@@ -156,15 +147,35 @@ export function CardCostBadges({
   return (
     <div
       className={cn(
-        'flex min-w-0 flex-wrap items-center',
-        compact ? 'gap-0.5' : 'gap-1'
+        'card-cost-badges flex min-w-0 flex-wrap items-center justify-end',
+        compact ? 'gap-1.5' : 'gap-2'
       )}
     >
       <RecallCostBadge cost={costs.recallCost} compact={compact} />
-      <ActivationCostBadge costs={costs.activationCosts} compact={compact} />
-      <StressCostBadge costs={costs.activationCosts} compact={compact} />
+      <ActivationTypeBadge
+        type="Hope"
+        costs={costs.activationCosts}
+        compact={compact}
+      />
+      <ActivationTypeBadge
+        type="Stress"
+        costs={costs.activationCosts}
+        compact={compact}
+      />
     </div>
   );
 }
 
-export { ActivationCostBadge, RecallCostBadge, StressCostBadge };
+export function ActivationCostBadge(
+  props: Omit<ComponentProps<typeof ActivationTypeBadge>, 'type'>
+) {
+  return <ActivationTypeBadge type="Hope" {...props} />;
+}
+
+export function StressCostBadge(
+  props: Omit<ComponentProps<typeof ActivationTypeBadge>, 'type'>
+) {
+  return <ActivationTypeBadge type="Stress" {...props} />;
+}
+
+export { RecallCostBadge };

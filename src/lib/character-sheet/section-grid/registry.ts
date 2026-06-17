@@ -122,8 +122,7 @@ const FEATURES_LAYOUT: SheetGridLayout = [
 
 const LEVEL_LAYOUT: SheetGridLayout = [
   { i: 'overview', x: 0, y: 0, w: 50, h: 35, minW: 1, minH: 1 },
-  { i: 'points', x: 50, y: 0, w: 50, h: 35, minW: 1, minH: 1 },
-  { i: 'history', x: 0, y: 35, w: 100, h: 35, minW: 1, minH: 1 },
+  { i: 'history', x: 50, y: 0, w: 50, h: 35, minW: 1, minH: 1 },
 ];
 
 const NOTES_LAYOUT: SheetGridLayout = [
@@ -270,15 +269,13 @@ export const SECTION_GRID_CONFIGS: Record<GridSectionId, SectionGridConfig> = {
     ['active', 'vault']
   ),
   level: config(
-    ['overview', 'points', 'history'],
+    ['overview', 'history'],
     {
       overview: 'Level & progression',
-      points: 'Experiences',
       history: 'Level history',
     },
     {
       overview: 'Level, tier, and level-up',
-      points: 'Experience bonuses from advancement',
       history: 'Past level-up selections',
     },
     LEVEL_LAYOUT

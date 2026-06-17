@@ -20,7 +20,7 @@
     "qa:rest-dice:looks": "node ./scripts/rest-dice-qa.mjs --mode=looks",
     "qa:rest-dice:customizer": "node ./scripts/rest-dice-qa.mjs --mode=customizer",
     "qa:downtime-projects": "node ./scripts/downtime-projects-qa.mjs",
-    "qa:sheet-visual": "node ./scripts/sheet-visual-check.mjs",
+    "qa:domain-cards:visual": "node ./scripts/domain-cards-visual-qa.mjs",
     "dev:agent": "concurrently -n dev,cdpilot -c blue,magenta \"pnpm dev\" \"npx -y cdpilot launch\"",
     "build": "next build --webpack",
     "start": "next start -p 5173",

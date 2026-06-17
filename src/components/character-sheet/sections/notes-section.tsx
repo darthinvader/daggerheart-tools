@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 
-import { CharacterNotesDisplay } from '@/components/character-notes/character-notes-display';
+import {
+  NotesCampaignPanel,
+  NotesJournalPanel,
+  NotesSessionsPanel,
+} from '@/components/character-notes/notes-studio';
 import type { TabProps } from '@/components/demo/demo-types';
-import { SessionTracker } from '@/components/session-tracker/session-tracker';
-import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { getSectionGridConfig } from '@/lib/character-sheet/section-grid';
 import { NOTES_ZONES } from '@/lib/character-sheet/section-zones';
 
 import {
+  SheetFlowRail,
   SheetFlowSurface,
   SheetFlowZone,
   SheetFlowZones,
@@ -16,107 +18,76 @@ import {
 import { CombatPanel } from './combat-panel-ui';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';
 
+const NOTES_GRID = getSectionGridConfig('notes');
+
+const NOTES_RAIL = [
+  { id: NOTES_ZONES.log, label: NOTES_GRID.labels.sessions },
+  { id: NOTES_ZONES.journal, label: NOTES_GRID.labels.journal },
+  { id: NOTES_ZONES.campaign, label: NOTES_GRID.labels.campaign },
+] as const;
+
 /** Session: session log, journal, and campaign notes. */
-export function NotesSection({ state, handlers }: TabProps) {
-  const panels = useMemo(
+export function NotesSection(props: TabProps) {
+  const { state, handlers } = props;
+
+  const panelProps = useMemo(
     () => ({
-      sessions: (
-        <CombatPanel>
-          <SheetSectionGuard section="sessions" preferences={state.quickView}>
-            <SessionTracker
-              sessions={state.sessions}
-              currentSessionId={state.currentSessionId}
-              onChange={handlers.setSessions}
-              embedded
-            />
-          </SheetSectionGuard>
-        </CombatPanel>
-      ),
-      journal: (
-        <CombatPanel>
-          <SheetSectionGuard section="notes" preferences={state.quickView}>
-            <CharacterNotesDisplay
-              notes={state.notes}
-              onChange={handlers.setNotes}
-              embedded
-            />
-          </SheetSectionGuard>
-        </CombatPanel>
-      ),
-      campaign: (
-        <CombatPanel>
-          <SheetSectionGuard
-            section="campaignNotes"
-            preferences={state.quickView}
-          >
-            <div className="space-y-2">
-              <Label htmlFor="campaign-notes-grid">Campaign notes</Label>
-              <Textarea
-                id="campaign-notes-grid"
-                value={state.campaignNotes}
-                onChange={e => handlers.setCampaignNotes(e.target.value)}
-                placeholder="Quest hooks, party agreements, GM reminders…"
-                className="min-h-[10rem]"
-              />
-            </div>
-          </SheetSectionGuard>
-        </CombatPanel>
-      ),
+      state,
+      handlers,
+      surface: 'grid' as const,
     }),
     [state, handlers]
   );
 
+  const panels = useMemo(
+    () => ({
+      sessions: (
+        <CombatPanel className="notes-sessions-panel">
+          <NotesSessionsPanel {...panelProps} />
+        </CombatPanel>
+      ),
+      journal: (
+        <CombatPanel className="notes-journal-panel">
+          <NotesJournalPanel {...panelProps} />
+        </CombatPanel>
+      ),
+      campaign: (
+        <CombatPanel className="notes-campaign-panel">
+          <NotesCampaignPanel {...panelProps} />
+        </CombatPanel>
+      ),
+    }),
+    [panelProps]
+  );
+
   const mobile = (
-    <SheetFlowSurface>
+    <SheetFlowSurface className="sheet-flow-surface-build">
+      <SheetFlowRail items={[...NOTES_RAIL]} />
       <SheetFlowZones>
         <SheetFlowZone
           id={NOTES_ZONES.log}
-          title="Session history"
-          hint="Track sessions played with this character"
+          title={NOTES_GRID.labels.sessions}
+          hint={NOTES_GRID.hints.sessions}
+          variant="lite"
           defaultOpen
         >
-          <SheetSectionGuard section="sessions" preferences={state.quickView}>
-            <SessionTracker
-              sessions={state.sessions}
-              currentSessionId={state.currentSessionId}
-              onChange={handlers.setSessions}
-              embedded
-            />
-          </SheetSectionGuard>
+          <NotesSessionsPanel {...props} surface="flow" />
         </SheetFlowZone>
         <SheetFlowZone
           id={NOTES_ZONES.journal}
-          title="Notes & journal"
-          hint="Personal journal entries"
+          title={NOTES_GRID.labels.journal}
+          hint={NOTES_GRID.hints.journal}
+          variant="lite"
         >
-          <SheetSectionGuard section="notes" preferences={state.quickView}>
-            <CharacterNotesDisplay
-              notes={state.notes}
-              onChange={handlers.setNotes}
-              embedded
-            />
-          </SheetSectionGuard>
+          <NotesJournalPanel {...props} surface="flow" />
         </SheetFlowZone>
         <SheetFlowZone
           id={NOTES_ZONES.campaign}
-          title="Campaign notes"
-          hint="Shared campaign context separate from personal journal"
+          title={NOTES_GRID.labels.campaign}
+          hint={NOTES_GRID.hints.campaign}
+          variant="lite"
         >
-          <SheetSectionGuard
-            section="campaignNotes"
-            preferences={state.quickView}
-          >
-            <div className="space-y-2">
-              <Label htmlFor="campaign-notes">Campaign notes</Label>
-              <Textarea
-                id="campaign-notes"
-                value={state.campaignNotes}
-                onChange={e => handlers.setCampaignNotes(e.target.value)}
-                placeholder="Quest hooks, party agreements, GM reminders…"
-                rows={6}
-              />
-            </div>
-          </SheetSectionGuard>
+          <NotesCampaignPanel {...props} surface="flow" />
         </SheetFlowZone>
       </SheetFlowZones>
     </SheetFlowSurface>

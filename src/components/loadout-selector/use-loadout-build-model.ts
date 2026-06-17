@@ -87,7 +87,9 @@ export function useLoadoutBuildModel({
     []
   );
 
-  const activeCardsLength = selection?.activeCards?.length ?? 0;
+  const activeCardsLength = isEditing
+    ? (draftSelection?.activeCards?.length ?? 0)
+    : (selection?.activeCards?.length ?? 0);
   const handleChangeMaxActiveCards = useMemo(
     () => createMaxActiveCardsHandler(setMaxActiveCards, activeCardsLength),
     [activeCardsLength]

@@ -43,8 +43,25 @@ export const FEATURES_ZONES = {
 /** Flow-zone ids inside Level */
 export const LEVEL_ZONES = {
   overview: 'level-overview',
-  points: 'level-points',
   history: 'level-history',
+} as const;
+
+/** Flow-zone ids inside Beastform */
+export const BEASTFORM_ZONES = {
+  controls: 'beastform-controls',
+  activeForm: 'beastform-active-form',
+} as const;
+
+/** Flow-zone ids inside Companion */
+export const COMPANION_ZONES = {
+  profile: 'companion-profile',
+  stress: 'companion-stress',
+  training: 'companion-training',
+} as const;
+
+/** Flow-zone ids inside Actions */
+export const ACTIONS_ZONES = {
+  tableActions: 'actions-table-actions',
 } as const;
 
 /** Flow-zone ids inside Rest */
@@ -109,7 +126,7 @@ export const LEGACY_TAB_ZONE_HINTS: Record<string, string> = {
   identity: IDENTITY_ZONES.profile,
   'identity-story': IDENTITY_ZONES.profile,
   progression: LEVEL_ZONES.overview,
-  companion: CHARACTER_BUILD_ZONES.companion,
+  companion: COMPANION_ZONES.profile,
   'companion-forms': CHARACTER_BUILD_ZONES.companion,
   'session-log': NOTES_ZONES.log,
   'notes-journal': NOTES_ZONES.journal,

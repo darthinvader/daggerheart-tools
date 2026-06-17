@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useState,
 } from 'react';
 
@@ -184,6 +185,28 @@ export function CharacterSheetLayout({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const isCompactSheet = useCompactSheet();
   const activeSection = normalizeCharacterSection(activeTab);
+  const levelUpInline = activeSection === 'level';
+  const levelUpContext = useMemo(
+    () =>
+      isLevelUpOpen
+        ? {
+            isOpen: true,
+            onClose: onLevelUpClose,
+            onConfirm: handleLevelUpConfirm,
+            currentTraits: currentTraitsForModal,
+            currentExperiences: currentExperiencesForModal,
+            ownedCardNames,
+          }
+        : undefined,
+    [
+      isLevelUpOpen,
+      onLevelUpClose,
+      handleLevelUpConfirm,
+      currentTraitsForModal,
+      currentExperiencesForModal,
+      ownedCardNames,
+    ]
+  );
   const isGridSectionDesktop =
     !isCompactSheet && isGridSectionId(activeSection);
   const activeGridPrefs = isGridSectionDesktop
@@ -463,6 +486,7 @@ export function CharacterSheetLayout({
                   campaignName={campaign?.name}
                   campaignShopActive={campaignShopActive}
                   campaignId={campaignId}
+                  levelUp={levelUpContext}
                 />
               </div>
             </CharacterSectionNavProvider>
@@ -472,7 +496,7 @@ export function CharacterSheetLayout({
 
       <LevelUpSection
         readOnly={readOnly}
-        isOpen={isLevelUpOpen}
+        isOpen={isLevelUpOpen && !levelUpInline}
         onClose={onLevelUpClose}
         onConfirm={handleLevelUpConfirm}
         state={state}

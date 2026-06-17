@@ -75,6 +75,8 @@ interface LoadoutSelectorProps {
   level?: number;
   hideHeader?: boolean;
   campaignId?: string;
+  /** Sheet build edit — SRD class-domain cards only (no custom/homebrew tabs). */
+  vanillaOnly?: boolean;
 }
 
 function LoadoutHeader({
@@ -103,7 +105,7 @@ function LoadoutHeader({
 
 interface StandardDomainCardsProps {
   state: ReturnType<typeof useLoadoutState>;
-  onHomebrewEdit: (card: DomainCard) => void;
+  onHomebrewEdit?: (card: DomainCard) => void;
 }
 
 function StandardDomainCards({
@@ -148,6 +150,7 @@ export function LoadoutSelector({
   level,
   hideHeader = false,
   campaignId,
+  vanillaOnly = false,
 }: LoadoutSelectorProps) {
   // Compute effective level: prefer explicit level prop, fallback to tier-based estimate
   const effectiveLevel = level ?? (tier ? parseInt(tier, 10) : 1);
@@ -155,7 +158,7 @@ export function LoadoutSelector({
   // Fetch campaign homebrew domain cards
   const { data: campaignHomebrew } = useHomebrewForCharacter(
     'domain_card',
-    campaignId
+    vanillaOnly ? undefined : campaignId
   );
 
   // Convert campaign homebrew to DomainCard format
@@ -205,13 +208,15 @@ export function LoadoutSelector({
         />
       )}
 
-      <ModeTabs
-        modes={LOADOUT_MODES}
-        activeMode={state.mode}
-        onModeChange={state.handleModeChange}
-      />
+      {!vanillaOnly ? (
+        <ModeTabs
+          modes={LOADOUT_MODES}
+          activeMode={state.mode}
+          onModeChange={state.handleModeChange}
+        />
+      ) : null}
 
-      {state.mode === 'custom' && (
+      {!vanillaOnly && state.mode === 'custom' && (
         <HomebrewCardForm
           onAdd={state.handleAddHomebrew}
           onAddToLoadout={state.handleAddHomebrewToLoadout}
@@ -221,7 +226,7 @@ export function LoadoutSelector({
         />
       )}
 
-      {state.mode === 'homebrew' && (
+      {!vanillaOnly && state.mode === 'homebrew' && (
         <CampaignHomebrewCardGrid
           campaignId={campaignId}
           activeCards={state.activeCards}
@@ -235,20 +240,24 @@ export function LoadoutSelector({
         />
       )}
 
-      {(state.mode === 'class-domains' || state.mode === 'all-domains') && (
+      {(vanillaOnly ||
+        state.mode === 'class-domains' ||
+        state.mode === 'all-domains') && (
         <StandardDomainCards
           state={state}
-          onHomebrewEdit={setHomebrewEditCard}
+          onHomebrewEdit={vanillaOnly ? undefined : setHomebrewEditCard}
         />
       )}
 
-      <HomebrewFromCardModal
-        card={homebrewEditCard}
-        onClose={handleCloseHomebrewEdit}
-        onSave={handleHomebrewSave}
-        isLoadoutFull={state.isActiveFull}
-        isVaultFull={state.isVaultFull}
-      />
+      {!vanillaOnly ? (
+        <HomebrewFromCardModal
+          card={homebrewEditCard}
+          onClose={handleCloseHomebrewEdit}
+          onSave={handleHomebrewSave}
+          isLoadoutFull={state.isActiveFull}
+          isVaultFull={state.isVaultFull}
+        />
+      ) : null}
     </div>
   );
 }

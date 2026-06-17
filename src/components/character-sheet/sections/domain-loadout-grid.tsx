@@ -1,196 +1,211 @@
-import { lazy, Suspense, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
-import { ActiveLoadoutSection } from '@/components/loadout-selector/active-loadout-section';
-import { computePreviewLists } from '@/components/loadout-selector/loadout-preview-utils';
-import { LoadoutSelector } from '@/components/loadout-selector/loadout-selector';
-import { LoadoutStats } from '@/components/loadout-selector/loadout-stats';
-import { useLoadoutBuildModel } from '@/components/loadout-selector/use-loadout-build-model';
-import { useLoadoutDragDrop } from '@/components/loadout-selector/use-loadout-drag-drop';
-import { VaultSection } from '@/components/loadout-selector/vault-section';
-import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Scroll } from '@/lib/icons';
+  DomainLoadoutHub,
+  DomainVaultHub,
+} from '@/components/domain/domain-loadout-studio-parts';
+import {
+  DomainEditTrailing,
+  DomainStudioBody,
+  DomainVaultEditTrailing,
+} from '@/components/domain/domain-studio-parts';
+import { useDomainLoadoutStudioCore } from '@/components/domain/use-domain-loadout-studio-core';
+import { useLoadoutBuildModel } from '@/components/loadout-selector/use-loadout-build-model';
+import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
+import {
+  StudioPanelRoot,
+  StudioPanelShell,
+} from '@/components/shared/studio-panel-shell';
 
 import { CombatPanel } from './combat-panel-ui';
 
-const HomebrewEditModal = lazy(() =>
-  import('@/components/loadout-selector/homebrew-edit-modal').then(m => ({
-    default: m.HomebrewEditModal,
-  }))
-);
-
-function DomainLoadoutEditModal({
+function DomainActivePanelBody({
   model,
+  studio,
+  onEditActive,
+  surface,
   classDomains,
-  tier,
+  level,
 }: {
   model: ReturnType<typeof useLoadoutBuildModel>;
+  studio: ReturnType<typeof useDomainLoadoutStudioCore>;
+  onEditActive?: () => void;
+  surface?: RestStudioSurface;
   classDomains: string[];
-  tier: string;
+  level: number;
 }) {
-  const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      model.handleCancel();
-      if (model.isEditing) model.handleEditToggle();
-    }
-  };
+  if (studio.isEditingActive) {
+    return (
+      <StudioPanelRoot surface={surface}>
+        <StudioPanelShell
+          namespace="domain"
+          subsection="active"
+          surface={surface}
+          scrollClassName="domain-studio-scroll"
+          dataTierAttr="data-domain-tier"
+        >
+          <DomainLoadoutHub
+            model={model}
+            studio={studio}
+            classDomains={classDomains}
+            level={level}
+            onEdit={onEditActive}
+          />
+        </StudioPanelShell>
+      </StudioPanelRoot>
+    );
+  }
 
   return (
-    <Dialog open={model.isEditing} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>Build Your Domain Loadout</DialogTitle>
-          <DialogDescription>
-            Select domain cards for your active loadout and vault.
-          </DialogDescription>
-        </DialogHeader>
-        <LoadoutSelector
-          value={model.draftSelection}
-          onChange={model.handleChange}
-          onComplete={model.handleComplete}
-          classDomains={classDomains}
-          tier={tier}
-          hideHeader
-        />
-        <DialogFooter className="gap-2">
-          <Button
-            variant="outline"
-            onClick={() => {
-              model.handleCancel();
-              model.handleEditToggle();
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={() => {
-              model.handleSave();
-              model.handleEditToggle();
-            }}
-          >
-            Save
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <StudioPanelRoot surface={surface}>
+      <StudioPanelShell
+        namespace="domain"
+        subsection="active"
+        surface={surface}
+        scrollClassName="domain-studio-scroll"
+        dataTierAttr="data-domain-tier"
+      >
+        <DomainStudioBody
+          subsection="active"
+          surface={surface}
+          trailing={
+            onEditActive ? <DomainEditTrailing onEdit={onEditActive} /> : null
+          }
+        >
+          <DomainLoadoutHub
+            model={model}
+            studio={studio}
+            classDomains={classDomains}
+            level={level}
+            onEdit={onEditActive}
+          />
+        </DomainStudioBody>
+      </StudioPanelShell>
+    </StudioPanelRoot>
   );
 }
 
-function DomainLoadoutMeta({
+function DomainVaultPanelBody({
   model,
-  onEdit,
+  studio,
+  onEditVault,
+  surface,
+  classDomains,
+  level,
 }: {
   model: ReturnType<typeof useLoadoutBuildModel>;
-  onEdit?: () => void;
+  studio: ReturnType<typeof useDomainLoadoutStudioCore>;
+  onEditVault?: () => void;
+  surface?: RestStudioSurface;
+  classDomains: string[];
+  level: number;
 }) {
-  return (
-    <div className="sheet-loadout-meta mb-3 flex flex-wrap items-center gap-2">
-      <LoadoutStats selection={model.selection} />
-      {onEdit ? (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onEdit}
-          className="text-muted-foreground h-7 shrink-0 gap-1.5 px-2.5 text-xs"
+  if (studio.isEditingVault) {
+    return (
+      <StudioPanelRoot surface={surface}>
+        <StudioPanelShell
+          namespace="domain"
+          subsection="vault"
+          surface={surface}
+          scrollClassName="domain-studio-scroll"
+          dataTierAttr="data-domain-tier"
         >
-          <Scroll size={14} />
-          Edit loadout
-        </Button>
-      ) : null}
-    </div>
+          <DomainVaultHub
+            model={model}
+            studio={studio}
+            classDomains={classDomains}
+            level={level}
+            onEdit={onEditVault}
+          />
+        </StudioPanelShell>
+      </StudioPanelRoot>
+    );
+  }
+
+  return (
+    <StudioPanelRoot surface={surface}>
+      <StudioPanelShell
+        namespace="domain"
+        subsection="vault"
+        surface={surface}
+        scrollClassName="domain-studio-scroll"
+        dataTierAttr="data-domain-tier"
+      >
+        <DomainStudioBody
+          subsection="vault"
+          surface={surface}
+          trailing={
+            onEditVault ? (
+              <DomainVaultEditTrailing onEdit={onEditVault} />
+            ) : null
+          }
+        >
+          <DomainVaultHub
+            model={model}
+            studio={studio}
+            classDomains={classDomains}
+            level={level}
+            onEdit={onEditVault}
+          />
+        </DomainStudioBody>
+      </StudioPanelShell>
+    </StudioPanelRoot>
   );
 }
 
-function useLoadoutSectionProps(
-  model: ReturnType<typeof useLoadoutBuildModel>
-) {
-  const dragDrop = useLoadoutDragDrop(model.handleMoveCard);
-  const { isSwapMode, isDragging, swapSource, dragSource, dragOverTarget } =
-    dragDrop;
+export function DomainActiveLoadoutPanel({
+  model,
+  studio,
+  onEditActive,
+  surface,
+  classDomains,
+  level,
+}: {
+  model: ReturnType<typeof useLoadoutBuildModel>;
+  studio: ReturnType<typeof useDomainLoadoutStudioCore>;
+  onEditActive?: () => void;
+  surface?: RestStudioSurface;
+  classDomains: string[];
+  level: number;
+}) {
+  return (
+    <DomainActivePanelBody
+      model={model}
+      studio={studio}
+      onEditActive={onEditActive}
+      surface={surface}
+      classDomains={classDomains}
+      level={level}
+    />
+  );
+}
 
-  const previewLists =
-    isDragging || isSwapMode
-      ? computePreviewLists(
-          model.selection,
-          swapSource,
-          dragSource,
-          dragOverTarget,
-          model.rules.maxActiveCards
-        )
-      : null;
-
-  const canSwapToActive =
-    model.selection.activeCards.length < model.rules.maxActiveCards;
-
-  const activeSectionProps = {
-    activeCards: previewLists?.activeCards ?? model.selection.activeCards,
-    originalCards: model.selection.activeCards,
-    maxActiveCards: model.rules.maxActiveCards,
-    onChangeMaxActiveCards: model.canPickCards
-      ? model.handleChangeMaxActiveCards
-      : undefined,
-    onSwapToVault: model.canManageLoadout ? model.handleSwapToVault : undefined,
-    onMoveCard: !!model.handleMoveCard,
-    onConvertToHomebrew: model.canPickCards
-      ? model.setHomebrewEditCard
-      : undefined,
-    onRemoveCard: model.canPickCards ? model.handleRemoveActiveCard : undefined,
-    onToggleActivated: model.canManageLoadout
-      ? model.handleToggleActivation
-      : undefined,
-    dragSource,
-    dragOverTarget,
-    swapSource,
-    isSwapMode,
-    isDragging,
-    handleDragStart: dragDrop.handleDragStart,
-    handleDragOver: dragDrop.handleDragOver,
-    handleDragLeave: dragDrop.handleDragLeave,
-    handleDragEnd: dragDrop.handleDragEnd,
-    handleDrop: dragDrop.handleDrop,
-    handleSelectForSwap: dragDrop.handleSelectForSwap,
-    handleCancelSwap: dragDrop.handleCancelSwap,
-    compact: true,
-    cardUsage: model.cardUsage,
-    onCardUsageChange: model.onCardUsageChange,
-  };
-
-  const vaultSectionProps = {
-    vaultCards: previewLists?.vaultCards ?? model.selection.vaultCards,
-    originalCards: model.selection.vaultCards,
-    canSwapToActive,
-    onSwapToActive: model.canManageLoadout
-      ? model.handleSwapToActive
-      : undefined,
-    onMoveCard: !!model.handleMoveCard,
-    onConvertToHomebrew: model.canPickCards
-      ? model.setHomebrewEditCard
-      : undefined,
-    onRemoveCard: model.canPickCards ? model.handleRemoveVaultCard : undefined,
-    dragSource,
-    dragOverTarget,
-    swapSource,
-    isSwapMode,
-    isDragging,
-    handleDragStart: dragDrop.handleDragStart,
-    handleDragOver: dragDrop.handleDragOver,
-    handleDragLeave: dragDrop.handleDragLeave,
-    handleDragEnd: dragDrop.handleDragEnd,
-    handleDrop: dragDrop.handleDrop,
-    handleSelectForSwap: dragDrop.handleSelectForSwap,
-    handleCancelSwap: dragDrop.handleCancelSwap,
-    compact: true,
-  };
-
-  return { activeSectionProps, vaultSectionProps };
+export function DomainVaultLoadoutPanel({
+  model,
+  studio,
+  onEditVault,
+  surface,
+  classDomains,
+  level,
+}: {
+  model: ReturnType<typeof useLoadoutBuildModel>;
+  studio: ReturnType<typeof useDomainLoadoutStudioCore>;
+  onEditVault?: () => void;
+  surface?: RestStudioSurface;
+  classDomains: string[];
+  level: number;
+}) {
+  return (
+    <DomainVaultPanelBody
+      model={model}
+      studio={studio}
+      onEditVault={onEditVault}
+      surface={surface}
+      classDomains={classDomains}
+      level={level}
+    />
+  );
 }
 
 export function useDomainLoadoutPanels(props: TabProps) {
@@ -199,6 +214,7 @@ export function useDomainLoadoutPanels(props: TabProps) {
     | '2-4'
     | '5-7'
     | '8-10';
+  const level = props.state.progression.currentLevel;
   const classDomains = props.state.classSelection?.domains ?? [
     'Arcana',
     'Codex',
@@ -211,47 +227,53 @@ export function useDomainLoadoutPanels(props: TabProps) {
     mode: 'build',
   });
 
-  const { activeSectionProps, vaultSectionProps } =
-    useLoadoutSectionProps(model);
+  const studio = useDomainLoadoutStudioCore(model);
 
-  const onEdit = model.canPickCards ? model.handleEditToggle : undefined;
+  const onEditActive = model.canPickCards
+    ? () => studio.openEdit('active')
+    : undefined;
+  const onEditVault = model.canPickCards
+    ? () => studio.openEdit('vault')
+    : undefined;
 
   const panels = useMemo(
     () => ({
       active: (
-        <CombatPanel>
-          <DomainLoadoutMeta model={model} onEdit={onEdit} />
-          <ActiveLoadoutSection {...activeSectionProps} />
+        <CombatPanel className="domain-active-panel">
+          <DomainActivePanelBody
+            model={model}
+            studio={studio}
+            onEditActive={onEditActive}
+            surface="grid"
+            classDomains={classDomains}
+            level={level}
+          />
         </CombatPanel>
       ),
       vault: (
-        <CombatPanel>
-          <VaultSection {...vaultSectionProps} />
+        <CombatPanel className="domain-vault-panel">
+          <DomainVaultPanelBody
+            model={model}
+            studio={studio}
+            onEditVault={onEditVault}
+            surface="grid"
+            classDomains={classDomains}
+            level={level}
+          />
         </CombatPanel>
       ),
     }),
-    [activeSectionProps, model, onEdit, vaultSectionProps]
+    [classDomains, level, model, onEditActive, onEditVault, studio]
   );
 
-  const chrome = (
-    <>
-      {model.homebrewEditCard ? (
-        <Suspense fallback={null}>
-          <HomebrewEditModal
-            card={model.homebrewEditCard}
-            selection={model.selection}
-            onClose={() => model.setHomebrewEditCard(null)}
-            onSave={model.handleHomebrewSave}
-          />
-        </Suspense>
-      ) : null}
-      <DomainLoadoutEditModal
-        model={model}
-        classDomains={classDomains}
-        tier={tier}
-      />
-    </>
-  );
-
-  return { panels, chrome, model, classDomains, tier };
+  return {
+    panels,
+    model,
+    studio,
+    classDomains,
+    tier,
+    level,
+    onEditActive,
+    onEditVault,
+  };
 }

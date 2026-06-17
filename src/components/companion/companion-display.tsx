@@ -1,6 +1,7 @@
 import { AlertTriangle, PawPrint, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
+import { SectionInlineEditFrame } from '@/components/shared/section-inline-edit-frame';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -80,6 +81,60 @@ function CompanionEditDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function CompanionInlineEdit({
+  draft,
+  onDraftChange,
+  onClose,
+  onSave,
+  onRemove,
+  title,
+}: {
+  draft: CompanionState;
+  onDraftChange: (state: CompanionState) => void;
+  onClose: () => void;
+  onSave: () => void;
+  onRemove?: () => void;
+  title: string;
+}) {
+  return (
+    <SectionInlineEditFrame
+      title={title}
+      ariaLabel={title}
+      onClose={onClose}
+      onSave={onSave}
+      footer={
+        onRemove ? (
+          <div className="section-inline-edit-footer flex flex-wrap justify-between gap-2">
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={onRemove}
+            >
+              Remove
+            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onClose}
+              >
+                Cancel
+              </Button>
+              <Button type="button" size="sm" onClick={onSave}>
+                Save
+              </Button>
+            </div>
+          </div>
+        ) : undefined
+      }
+    >
+      <CompanionEditor state={draft} onChange={onDraftChange} />
+    </SectionInlineEditFrame>
   );
 }
 
@@ -164,6 +219,18 @@ export function CompanionDisplay({
     : false;
 
   if (!companion) {
+    if (hideShell && isEditing) {
+      return (
+        <CompanionInlineEdit
+          title="Add Companion"
+          draft={draft}
+          onDraftChange={setDraft}
+          onClose={() => setIsEditing(false)}
+          onSave={handleSave}
+        />
+      );
+    }
+
     return (
       <>
         <EmptyCompanionState
@@ -247,6 +314,22 @@ export function CompanionDisplay({
       ) : null}
     </div>
   );
+
+  if (hideShell && isEditing) {
+    return (
+      <CompanionInlineEdit
+        title="Edit Companion"
+        draft={draft}
+        onDraftChange={setDraft}
+        onClose={() => setIsEditing(false)}
+        onSave={handleSave}
+        onRemove={() => {
+          onChange(undefined);
+          setIsEditing(false);
+        }}
+      />
+    );
+  }
 
   return (
     <>

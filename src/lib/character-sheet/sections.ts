@@ -169,9 +169,9 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
   {
     id: 'level',
     label: 'Level',
-    summary: 'Level, tier, XP & advancement',
+    summary: 'Level, tier & advancement',
     purpose:
-      'Track level, tier, experience points, level history, and level-up choices.',
+      'Track level, tier, level history, and level-up choices. Experiences live under Stats.',
     icon: ScrollText,
     group: 'build',
     editSurface: 'build-inline',

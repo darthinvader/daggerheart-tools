@@ -11,7 +11,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import { SessionCard } from './session-card';
@@ -58,8 +57,7 @@ export function SessionTracker({
   onChange,
   embedded = false,
 }: SessionTrackerProps) {
-  const isMobile = useIsMobile();
-  const useInlineEdit = embedded && !isMobile;
+  const useInlineEdit = embedded;
   const shell = useSheetShellClasses('max-h-[28rem] overflow-hidden');
   const safeSessions = sessions ?? [];
   const [editingSession, setEditingSession] = useState<SessionEntry | null>(

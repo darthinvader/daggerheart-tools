@@ -1,5 +1,3 @@
-import { PawPrint } from 'lucide-react';
-
 import { BeastformBanner } from '@/components/beastform/beastform-banner';
 import { BeastformPanel } from '@/components/beastform/beastform-panel';
 import type { TabProps } from '@/components/demo/demo-types';
@@ -25,36 +23,31 @@ export function BeastformControlsPanel({
   if (!beastformState.isDruid) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-2">
-        <PawPrint className="size-5 shrink-0 text-emerald-500" />
-        <p className="text-sm font-medium">Shapeshift</p>
-      </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-1">
-        {!readOnly ? (
-          <BeastformPanel
-            availableForms={beastformState.availableForms}
-            isActive={beastformState.isActive}
-            onActivateWithStress={beastformActions.activateWithStress}
-            onActivateWithEvolution={beastformActions.activateWithEvolution}
-            onDeactivate={beastformActions.deactivate}
-            readOnly={readOnly}
-          />
-        ) : null}
-        {!isNativeDruid && !beastformState.isActive && !readOnly ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground text-xs"
-            onClick={() => {
-              beastformActions.deactivate();
-              handlers.setBeastformEnabled(false);
-            }}
-          >
-            Remove
-          </Button>
-        ) : null}
-      </div>
+    <div className="beastform-controls-panel min-h-0">
+      {!readOnly ? (
+        <BeastformPanel
+          availableForms={beastformState.availableForms}
+          isActive={beastformState.isActive}
+          onActivateWithStress={beastformActions.activateWithStress}
+          onActivateWithEvolution={beastformActions.activateWithEvolution}
+          onDeactivate={beastformActions.deactivate}
+          readOnly={readOnly}
+          embedded
+        />
+      ) : null}
+      {!isNativeDruid && !beastformState.isActive && !readOnly ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground mt-2 text-xs"
+          onClick={() => {
+            beastformActions.deactivate();
+            handlers.setBeastformEnabled(false);
+          }}
+        >
+          Remove
+        </Button>
+      ) : null}
     </div>
   );
 }

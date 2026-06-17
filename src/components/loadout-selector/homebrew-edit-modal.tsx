@@ -1,5 +1,3 @@
-import { useCallback, useState } from 'react';
-
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -12,18 +10,7 @@ import {
 import { ICON_SIZE_MD, Wrench } from '@/lib/icons';
 import type { DomainCardLite, LoadoutSelection } from '@/lib/schemas/loadout';
 
-import { CardFormFields } from './card-form-fields';
-
-type HomebrewDraft = {
-  name: string;
-  level: number;
-  domain: string;
-  type: string;
-  description: string;
-  hopeCost: number;
-  recallCost: number;
-  stressCost: number;
-};
+import { useHomebrewEditForm } from './homebrew-edit-form';
 
 export type HomebrewEditModalProps = {
   card: DomainCardLite | null;
@@ -38,72 +25,38 @@ export function HomebrewEditModal({
   onClose,
   onSave,
 }: HomebrewEditModalProps) {
-  const [draft, setDraft] = useState<HomebrewDraft>(() =>
-    card
-      ? {
-          name: card.name,
-          level: card.level,
-          domain: card.domain,
-          type: card.type,
-          description: card.description ?? '',
-          hopeCost: card.hopeCost ?? 0,
-          recallCost: card.recallCost ?? card.hopeCost ?? 0,
-          stressCost: card.stressCost ?? 0,
-        }
-      : {
-          name: '',
-          level: 1,
-          domain: 'Arcana',
-          type: 'Spell',
-          description: '',
-          hopeCost: 1,
-          recallCost: 0,
-          stressCost: 0,
-        }
-  );
-
-  const handleSave = useCallback(() => {
-    if (!card) return;
-
-    const updatedCard: DomainCardLite = {
-      name: draft.name,
-      level: draft.level,
-      domain: draft.domain,
-      type: draft.type,
-      description: draft.description,
-      hopeCost: draft.hopeCost,
-      recallCost: draft.recallCost,
-      stressCost: draft.stressCost,
-      tags: card.tags,
-      modifiers: card.modifiers,
-      metadata: card.metadata,
-      isActivated: card.isActivated ?? true,
-      isHomebrew: true,
-    };
-
-    const originalName = card.name;
-    const inActive = selection.activeCards.some(c => c.name === originalName);
-
-    const updated: LoadoutSelection = {
-      ...selection,
-      activeCards: inActive
-        ? selection.activeCards.map(c =>
-            c.name === originalName ? updatedCard : c
-          )
-        : selection.activeCards,
-      vaultCards: !inActive
-        ? selection.vaultCards.map(c =>
-            c.name === originalName ? updatedCard : c
-          )
-        : selection.vaultCards,
-    };
-
-    onSave(updated);
-    onClose();
-  }, [card, draft, selection, onSave, onClose]);
+  if (!card) return null;
 
   return (
-    <Dialog open={card !== null} onOpenChange={open => !open && onClose()}>
+    <HomebrewEditModalInner
+      card={card}
+      selection={selection}
+      onClose={onClose}
+      onSave={onSave}
+    />
+  );
+}
+
+function HomebrewEditModalInner({
+  card,
+  selection,
+  onClose,
+  onSave,
+}: {
+  card: DomainCardLite;
+  selection: LoadoutSelection;
+  onClose: () => void;
+  onSave: (updated: LoadoutSelection) => void;
+}) {
+  const { fields, canSave, handleSave } = useHomebrewEditForm(
+    card,
+    selection,
+    onSave,
+    onClose
+  );
+
+  return (
+    <Dialog open onOpenChange={open => !open && onClose()}>
       <DialogContent className="w-[95vw] max-w-2xl sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -114,20 +67,12 @@ export function HomebrewEditModal({
             Customize this domain card. Changes will mark it as homebrew.
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 py-4">
-          <CardFormFields
-            draft={draft}
-            onUpdate={updates => setDraft(prev => ({ ...prev, ...updates }))}
-          />
-        </div>
+        <div className="space-y-4 py-4">{fields}</div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button
-            onClick={handleSave}
-            disabled={!draft.name.trim() || !draft.description.trim()}
-          >
+          <Button onClick={handleSave} disabled={!canSave}>
             Save Changes
           </Button>
         </DialogFooter>
@@ -135,3 +80,26 @@ export function HomebrewEditModal({
     </Dialog>
   );
 }
+
+export function HomebrewEditInline({
+  card,
+  selection,
+  onClose,
+  onSave,
+}: {
+  card: DomainCardLite;
+  selection: LoadoutSelection;
+  onClose: () => void;
+  onSave: (updated: LoadoutSelection) => void;
+}) {
+  const { fields, canSave, handleSave } = useHomebrewEditForm(
+    card,
+    selection,
+    onSave,
+    onClose
+  );
+
+  return <div className="space-y-4">{fields}</div>;
+}
+
+export { useHomebrewEditForm } from './homebrew-edit-form';

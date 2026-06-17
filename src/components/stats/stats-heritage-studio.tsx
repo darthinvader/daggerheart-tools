@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { type LucideIcon, X } from 'lucide-react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import type { ClassDetailsData } from '@/components/class-selector/class-details/types';
 import { buildClassDetailsData } from '@/components/class-selector/class-display';
 import { buildStandardSelectionLenient } from '@/components/class-selector/use-class-selector-state';
@@ -222,6 +222,8 @@ export function HeritagePickTile({
   toneClass,
   titleOnly = false,
   slotRole,
+  slotRoleLabel,
+  trailing,
 }: {
   title: string;
   hook?: string;
@@ -229,8 +231,12 @@ export function HeritagePickTile({
   selected?: boolean;
   /** Mixed ancestry: which slot this tile fills (shown as P / S badge). */
   slotRole?: 'primary' | 'secondary';
+  /** Override P/S badge text (e.g. Active / Vault on domain cards). */
+  slotRoleLabel?: string;
+  /** Optional trailing content (e.g. cost badges). */
+  trailing?: ReactNode;
   onClick: () => void;
-  icon?: typeof HelpCircle;
+  icon?: LucideIcon;
   toneClass?: string;
   /** Name-only tile — details live in the preview panel (ancestry/community/subclass). */
   titleOnly?: boolean;
@@ -260,13 +266,17 @@ export function HeritagePickTile({
             <span
               className={cn(
                 'heritage-pick-tile-slot-tag',
+                slotRoleLabel && 'heritage-pick-tile-slot-tag-wide',
                 slotRole === 'primary'
                   ? 'heritage-pick-tile-slot-tag-primary'
                   : 'heritage-pick-tile-slot-tag-secondary'
               )}
-              aria-hidden
+              aria-label={
+                slotRoleLabel ??
+                (slotRole === 'primary' ? 'Primary slot' : 'Secondary slot')
+              }
             >
-              {slotRole === 'primary' ? 'P' : 'S'}
+              {slotRoleLabel ?? (slotRole === 'primary' ? 'P' : 'S')}
             </span>
           ) : null}
         </span>
@@ -277,6 +287,9 @@ export function HeritagePickTile({
           <span className="heritage-pick-tile-meta">{meta.join(' · ')}</span>
         ) : null}
       </span>
+      {trailing ? (
+        <span className="heritage-pick-tile-trailing">{trailing}</span>
+      ) : null}
     </button>
   );
 }

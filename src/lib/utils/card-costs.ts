@@ -9,7 +9,6 @@ export interface CardCosts {
 export interface ActivationCost {
   amount: number | 'any';
   type: 'Hope' | 'Stress';
-  context?: string;
 }
 
 type CardCostSource = Pick<
@@ -22,12 +21,81 @@ const HOPE_PATTERN =
 const STRESS_PATTERN =
   /(?:spend|mark|pay|costs?)\s+(?:(\d+)|(?:a|an))\s+stress/gi;
 
+/** Player-only stress — skip target riders like "they must mark" / "force target to mark". */
+function stressMatchIsPlayerCost(
+  text: string,
+  match: RegExpExecArray
+): boolean {
+  const start = match.index ?? 0;
+  const before = text.slice(Math.max(0, start - 120), start).toLowerCase();
+  const after = text
+    .slice(start + match[0].length, start + match[0].length + 40)
+    .toLowerCase();
+
+  if (/\bmust mark (?:a|\d+) stress\b/.test(match[0].toLowerCase())) {
+    return false;
+  }
+
+  if (
+    /(?:they|them|target|targets|adversary|adversaries|enemy|enemies|creature|opponent)\s+(?:must|to)\s*$/.test(
+      before
+    )
+  ) {
+    return false;
+  }
+
+  if (
+    /forces?\s+(?:them|targets?|adversaries|the target|all enraptured targets)\s+to\s*$/.test(
+      before
+    )
+  ) {
+    return false;
+  }
+
+  if (
+    /force\s+(?:the\s+)?(?:enraptured\s+)?(?:target|targets|all)\s+to\s*$/.test(
+      before
+    )
+  ) {
+    return false;
+  }
+
+  if (
+    after.startsWith(' as well') ||
+    after.startsWith(', ending') ||
+    after.startsWith(' and the effect ends')
+  ) {
+    if (/force/.test(before)) return false;
+  }
+
+  if (/\byou\b|\byour\b/.test(before.slice(-50))) {
+    return true;
+  }
+
+  if (
+    /^(?:once per[^.]{0,40}, )?mark (?:a|\d+) stress/i.test(
+      before.slice(-60).trim()
+    )
+  ) {
+    return true;
+  }
+
+  return /^mark (?:a|\d+) stress to/i.test(match[0].toLowerCase());
+}
+
+function hopeMatchIsPlayerCost(text: string, match: RegExpExecArray): boolean {
+  const start = match.index ?? 0;
+  const before = text.slice(Math.max(0, start - 80), start).toLowerCase();
+  return !/\bgain a hope\b/.test(before.slice(-20) + match[0].toLowerCase());
+}
+
 function extractCostsFromText(text: string): ActivationCost[] {
   const costs: ActivationCost[] = [];
 
   let match: RegExpExecArray | null;
 
   while ((match = HOPE_PATTERN.exec(text)) !== null) {
+    if (!hopeMatchIsPlayerCost(text, match)) continue;
     const fullMatch = match[0].toLowerCase();
     if (fullMatch.includes('any number')) {
       costs.push({ amount: 'any', type: 'Hope' });
@@ -38,6 +106,7 @@ function extractCostsFromText(text: string): ActivationCost[] {
   }
 
   while ((match = STRESS_PATTERN.exec(text)) !== null) {
+    if (!stressMatchIsPlayerCost(text, match)) continue;
     const amount = match[1] ? parseInt(match[1], 10) : 1;
     costs.push({ amount, type: 'Stress' });
   }
@@ -49,7 +118,10 @@ function extractCostsFromText(text: string): ActivationCost[] {
 }
 
 export function getCardCosts(card: CardCostSource): CardCosts {
-  const recallCost = card.recallCost ?? card.hopeCost ?? 0;
+  const recallCost =
+    typeof card.recallCost === 'number'
+      ? card.recallCost
+      : (card.hopeCost ?? 0);
   const activationCosts = extractCostsFromText(card.description);
 
   const hasHopeCost = activationCosts.some(cost => cost.type === 'Hope');
@@ -76,9 +148,22 @@ export function formatActivationCost(cost: ActivationCost): string {
   return `${cost.amount} ${cost.type}`;
 }
 
+export function sumActivationCosts(
+  costs: ActivationCost[],
+  type: ActivationCost['type']
+): number | 'variable' {
+  const filtered = costs.filter(cost => cost.type === type);
+  if (filtered.length === 0) return 0;
+  if (filtered.some(cost => cost.amount === 'any')) return 'variable';
+  return filtered.reduce((sum, cost) => sum + (cost.amount as number), 0);
+}
+
 export function getTotalHopeCost(costs: ActivationCost[]): number | 'variable' {
-  const hopeCosts = costs.filter(c => c.type === 'Hope');
-  if (hopeCosts.length === 0) return 0;
-  if (hopeCosts.some(c => c.amount === 'any')) return 'variable';
-  return hopeCosts.reduce((sum, c) => sum + (c.amount as number), 0);
+  return sumActivationCosts(costs, 'Hope');
+}
+
+export function getTotalStressCost(
+  costs: ActivationCost[]
+): number | 'variable' {
+  return sumActivationCosts(costs, 'Stress');
 }

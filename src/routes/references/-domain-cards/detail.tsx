@@ -22,7 +22,7 @@ import {
 import type { DomainCard } from '@/lib/schemas/domains';
 import { cn } from '@/lib/utils';
 import type { CardCosts } from '@/lib/utils/card-costs';
-import { getCardCosts } from '@/lib/utils/card-costs';
+import { getCardCosts, getTotalStressCost } from '@/lib/utils/card-costs';
 
 import { defaultDomainColor, domainColors } from './constants';
 
@@ -65,10 +65,7 @@ export function CardDetail({
   const hopeTotal = hopeCosts
     .map(c => (c.amount === 'any' ? 'X' : c.amount))
     .join(' + ');
-  const stressTotal = stressCosts.reduce(
-    (sum, c) => sum + (c.amount === 'any' ? 0 : c.amount),
-    0
-  );
+  const stressTotal = getTotalStressCost(stressCosts);
 
   return (
     <DetailBody>
