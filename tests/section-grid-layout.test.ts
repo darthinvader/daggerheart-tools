@@ -67,6 +67,7 @@ describe('section grid layout', () => {
       'rest',
       'build-stats',
       'features',
+      'identity',
       'domain',
     ] as const) {
       const prefs = getSectionGridPrefs(qv, sectionId);
@@ -103,7 +104,6 @@ describe('section grid layout', () => {
     );
     expect(migrated.sectionGridPrefsVersion).toBe(SECTION_GRID_PREFS_VERSION);
     expect(migrated.sectionGrids['build-stats']?.shelved).toEqual([
-      'ancestry',
       'traits',
       'thresholds',
       'core',

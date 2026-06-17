@@ -73,6 +73,8 @@ interface SheetFeatureTogglesProps {
   isNativeDruid: boolean;
   hasNativeCompanion: boolean;
   readOnly?: boolean;
+  /** When false, omit intro copy (studio header covers it). */
+  showHint?: boolean;
 }
 
 /** Companion and beastform enable toggles — also surfaced in Features build section. */
@@ -84,13 +86,16 @@ export function SheetFeatureToggles({
   isNativeDruid,
   hasNativeCompanion,
   readOnly,
+  showHint = true,
 }: SheetFeatureTogglesProps) {
   return (
     <div className="sheet-feature-toggles space-y-2">
-      <p className="sheet-section-features-hint">
-        Enable optional sheet sections. Class-granted features stay on
-        automatically.
-      </p>
+      {showHint ? (
+        <p className="sheet-section-features-hint">
+          Enable optional sheet sections. Class-granted features stay on
+          automatically.
+        </p>
+      ) : null}
       <SheetFeatureToggle
         id="features-beastform"
         label="Beastform"

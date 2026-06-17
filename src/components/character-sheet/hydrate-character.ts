@@ -15,6 +15,7 @@ import { DEFAULT_BEASTFORM_STATE } from '@/lib/schemas/beastform';
 import type { InventoryItemEntry } from '@/lib/schemas/equipment';
 import { getAncestryByName, getCommunityByName } from '@/lib/schemas/identity';
 import { normalizeQuickViewPreferences } from '@/lib/schemas/quick-view';
+import { normalizeIdentityBackground } from '@/lib/utils/identity-background';
 
 /**
  * Whether the class draft includes a companion subclass feature.
@@ -62,26 +63,17 @@ export function hydrateIdentity(
   serverData: CharacterRecord,
   setIdentity: CharacterStateHook['setIdentity']
 ): void {
-  const backgroundValue = serverData.identity.background;
-  const storedAnswers = serverData.identity.backgroundAnswers;
-  let backgroundString = '';
-  const backgroundAnswers =
-    storedAnswers ?? (Array.isArray(backgroundValue) ? backgroundValue : []);
-
-  if (Array.isArray(backgroundValue)) {
-    backgroundString = backgroundValue
-      .map(qa => `${qa.question}: ${qa.answer}`)
-      .join('\n');
-  } else {
-    backgroundString = backgroundValue || '';
-  }
+  const { background, backgroundAnswers } = normalizeIdentityBackground(
+    serverData.identity.background,
+    serverData.identity.backgroundAnswers
+  );
 
   setIdentity({
     name: serverData.identity.name || '',
     pronouns: serverData.identity.pronouns || '',
     calling: serverData.identity.calling || '',
     description: serverData.identity.description || '',
-    background: backgroundString,
+    background,
     backgroundAnswers,
     classStartingItem: serverData.identity.classStartingItem || '',
     descriptionDetails: serverData.identity.descriptionDetails || {},

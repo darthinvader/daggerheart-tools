@@ -1,8 +1,4 @@
 import type { TabProps } from '@/components/demo/demo-types';
-import {
-  IdentityForm,
-  type IdentityFormSection,
-} from '@/components/identity-editor/identity-form';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
 
 import {
@@ -10,38 +6,41 @@ import {
   IdentityStudioPanelShell,
   type IdentityStudioSubsection,
 } from './identity-studio-panel-shell';
-import { IdentityStudioHeader } from './identity-studio-parts';
+import {
+  IdentityReadEditSurface,
+  IdentityStudioBody,
+} from './identity-studio-parts';
+import { useIdentityStudioCore } from './use-identity-studio-core';
 
 type IdentityPanelProps = Pick<TabProps, 'state' | 'handlers'> & {
   surface?: RestStudioSurface;
-  sections: IdentityFormSection[];
 };
 
-function IdentityPanelBody({
+function IdentityHeritageStudioBody({
+  subsection,
+  surface,
   state,
   handlers,
-  surface,
-  sections,
-  subsection,
 }: IdentityPanelProps & { subsection: IdentityStudioSubsection }) {
+  const core = useIdentityStudioCore(subsection, { state, handlers }, true);
+
+  if (core.editing) {
+    return (
+      <div className="identity-heritage-subsection">
+        <IdentityReadEditSurface core={core} />
+      </div>
+    );
+  }
+
   return (
-    <div className="identity-studio-body">
-      <IdentityStudioHeader subsection={subsection} flow={surface === 'flow'} />
-      <IdentityForm
-        defaultValues={state.identity}
-        onSubmit={handlers.setIdentity}
-        hideButtons
-        liveSave
-        sections={sections}
-        classSelectionName={state.classSelection?.className}
-      />
-    </div>
+    <IdentityStudioBody subsection={subsection} surface={surface}>
+      <IdentityReadEditSurface core={core} />
+    </IdentityStudioBody>
   );
 }
 
 function makeIdentityPanel(
   subsection: IdentityStudioSubsection,
-  sections: IdentityFormSection[],
   scrollClass: string
 ) {
   return function IdentityPanel(props: IdentityPanelProps) {
@@ -52,11 +51,7 @@ function makeIdentityPanel(
           surface={props.surface}
           scrollClassName={scrollClass}
         >
-          <IdentityPanelBody
-            {...props}
-            subsection={subsection}
-            sections={sections}
-          />
+          <IdentityHeritageStudioBody {...props} subsection={subsection} />
         </IdentityStudioPanelShell>
       </IdentityStudioPanelRoot>
     );
@@ -65,18 +60,15 @@ function makeIdentityPanel(
 
 export const IdentityProfilePanel = makeIdentityPanel(
   'profile',
-  ['basic', 'appearance'],
   'identity-profile-scroll'
 );
 
 export const IdentityBackgroundPanel = makeIdentityPanel(
   'background',
-  ['background', 'classBackground', 'startingItem'],
   'identity-background-scroll'
 );
 
 export const IdentityConnectionsPanel = makeIdentityPanel(
   'connections',
-  ['connections'],
   'identity-connections-scroll'
 );

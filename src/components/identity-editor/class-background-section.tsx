@@ -8,12 +8,14 @@ interface ClassBackgroundSectionProps {
   answers: BackgroundQAPair[];
   onChange?: (answers: BackgroundQAPair[]) => void;
   readOnly?: boolean;
+  embedded?: boolean;
 }
 
 export function ClassBackgroundSection({
   answers,
   onChange,
   readOnly = false,
+  embedded = false,
 }: ClassBackgroundSectionProps) {
   if (answers.length === 0) return null;
 
@@ -25,28 +27,37 @@ export function ClassBackgroundSection({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <BookOpen className="text-muted-foreground size-4" aria-hidden />
-        <h4 className="text-sm font-medium">Class Background Questions</h4>
-      </div>
-      {answers.map((item, index) => (
-        <div key={index} className="space-y-1.5">
-          <Label className="text-muted-foreground text-xs leading-snug">
-            {item.question}
-          </Label>
-          {readOnly ? (
-            <p className="text-sm whitespace-pre-wrap">{item.answer || '—'}</p>
-          ) : (
-            <Textarea
-              value={item.answer}
-              rows={2}
-              placeholder="Your answer…"
-              onChange={e => updateAnswer(index, e.target.value)}
-            />
-          )}
+    <div
+      className={embedded ? 'identity-form-block' : 'space-y-3'}
+      aria-label={embedded ? 'Class background questions' : undefined}
+    >
+      {!embedded ? (
+        <div className="flex items-center gap-2">
+          <BookOpen className="text-muted-foreground size-4" aria-hidden />
+          <h4 className="text-sm font-medium">Class Background Questions</h4>
         </div>
-      ))}
+      ) : null}
+      <div className="identity-edit-qa-list">
+        {answers.map((item, index) => (
+          <div key={index} className="identity-edit-qa-row">
+            <Label className="identity-combat-label block text-pretty">
+              {item.question}
+            </Label>
+            {readOnly ? (
+              <p className="text-sm whitespace-pre-wrap">
+                {item.answer || '—'}
+              </p>
+            ) : (
+              <Textarea
+                value={item.answer}
+                rows={2}
+                placeholder="Your answer…"
+                onChange={e => updateAnswer(index, e.target.value)}
+              />
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

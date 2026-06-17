@@ -15,6 +15,7 @@ interface ClassStartingItemSectionProps {
   value: string;
   onChange?: (value: string) => void;
   readOnly?: boolean;
+  embedded?: boolean;
 }
 
 export function ClassStartingItemSection({
@@ -22,6 +23,7 @@ export function ClassStartingItemSection({
   value,
   onChange,
   readOnly = false,
+  embedded = false,
 }: ClassStartingItemSectionProps) {
   const gameClass = className ? getClassByName(className) : undefined;
   const options = gameClass?.classItems ?? [];
@@ -41,11 +43,17 @@ export function ClassStartingItemSection({
   }
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <Package className="text-muted-foreground size-4" aria-hidden />
-        <Label htmlFor="class-starting-item">Class Starting Item</Label>
-      </div>
+    <div className={embedded ? 'identity-form-block' : 'space-y-2'}>
+      {!embedded ? (
+        <div className="flex items-center gap-2">
+          <Package className="text-muted-foreground size-4" aria-hidden />
+          <Label htmlFor="class-starting-item">Class Starting Item</Label>
+        </div>
+      ) : (
+        <Label htmlFor="class-starting-item" className="identity-form-subhead">
+          Class starting item
+        </Label>
+      )}
       <Select value={value || undefined} onValueChange={v => onChange?.(v)}>
         <SelectTrigger id="class-starting-item">
           <SelectValue placeholder="Choose your narrative starting item…" />
@@ -58,7 +66,7 @@ export function ClassStartingItemSection({
           ))}
         </SelectContent>
       </Select>
-      <p className="text-muted-foreground text-xs">
+      <p className="identity-edit-footnote">
         Flavor item from your class — mechanics stay the same regardless of
         description.
       </p>

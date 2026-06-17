@@ -73,7 +73,7 @@ export const SectionGridsSchema = z
 export type SectionGrids = z.infer<typeof SectionGridsSchema>;
 
 /** Bump when subsection registry or default visibility rules change. */
-export const SECTION_GRID_PREFS_VERSION = 3;
+export const SECTION_GRID_PREFS_VERSION = 4;
 
 function sanitizeShelvedForSection(
   sectionId: GridSectionId,
@@ -100,7 +100,7 @@ export function migrateSectionGridsPrefs(
   sectionGrids: NonNullable<SectionGrids>;
   sectionGridPrefsVersion: number;
 } {
-  let grids: NonNullable<SectionGrids> = { ...(sectionGrids ?? {}) };
+  let grids: NonNullable<SectionGrids> = { ...sectionGrids };
   let version = prefsVersion ?? 0;
 
   if (version < SECTION_GRID_PREFS_VERSION) {
@@ -213,10 +213,10 @@ function migrateLegacySectionPrefs(
     }));
   });
 
-  const panelChrome = { ...(stored.panelChrome ?? {}) };
-  const panelAccents = { ...(stored.panelAccents ?? {}) };
-  const itemOrder = { ...(stored.itemOrder ?? {}) };
-  const itemShelved = { ...(stored.itemShelved ?? {}) };
+  const panelChrome = { ...stored.panelChrome };
+  const panelAccents = { ...stored.panelAccents };
+  const itemOrder = { ...stored.itemOrder };
+  const itemShelved = { ...stored.itemShelved };
 
   for (const legacyId of legacyIds) {
     const nextIds = splits[legacyId] ?? [legacyId];
@@ -262,7 +262,7 @@ function mergePanelChromeFromStored(
   accents?: Partial<Record<string, CombatPanelAccent>>
 ): Partial<Record<string, CombatGridPanelChromeEntry>> {
   const chrome: Partial<Record<string, CombatGridPanelChromeEntry>> = {
-    ...(stored ?? {}),
+    ...stored,
   };
   for (const [panelId, accent] of Object.entries(accents ?? {})) {
     if (!accent || accent === 'default') continue;
@@ -455,7 +455,7 @@ export function applySectionPanelChromePatches(
   return {
     ...prefs,
     sectionGrids: {
-      ...(prefs.sectionGrids ?? {}),
+      ...prefs.sectionGrids,
       [sectionId]: sectionPatch,
     },
   };
@@ -515,7 +515,7 @@ export function patchSectionGridPrefs(
   return {
     ...prefs,
     sectionGrids: {
-      ...(prefs.sectionGrids ?? {}),
+      ...prefs.sectionGrids,
       [sectionId]: merged,
     },
   };

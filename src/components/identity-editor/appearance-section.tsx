@@ -1,17 +1,13 @@
 import type { AnyFieldApi } from '@tanstack/react-form';
 
+import {
+  APPEARANCE_TRAIT_META,
+  APPEARANCE_TRAIT_ORDER,
+} from '@/components/identity/identity-trait-fields';
 import { FormField } from '@/components/shared/form-fields';
 import { Input } from '@/components/ui/input';
 
 import { SelectableTraitField } from './selectable-trait-field';
-import {
-  BODY_SUGGESTIONS,
-  CLOTHING_SUGGESTIONS,
-  EYE_SUGGESTIONS,
-  HAIR_SUGGESTIONS,
-  MANNERISM_SUGGESTIONS,
-  SKIN_SUGGESTIONS,
-} from './trait-suggestions';
 
 interface FormProps {
   Field: React.ComponentType<{
@@ -20,109 +16,78 @@ interface FormProps {
   }>;
 }
 
-interface TextFieldProps {
-  name: string;
-  label: string;
-  htmlFor: string;
-  placeholder: string;
-  form: FormProps;
-}
-
-function TextField({
-  name,
-  label,
-  htmlFor,
-  placeholder,
-  form,
-}: TextFieldProps) {
-  return (
-    <form.Field name={name}>
-      {(field: AnyFieldApi) => (
-        <FormField
-          label={label}
-          htmlFor={htmlFor}
-          error={field.state.meta.errors.join(', ')}
-        >
-          <Input
-            id={htmlFor}
-            placeholder={placeholder}
-            value={(field.state.value as string) ?? ''}
-            onChange={e => field.handleChange(e.target.value)}
-            onBlur={field.handleBlur}
-          />
-        </FormField>
-      )}
-    </form.Field>
-  );
-}
-
 interface AppearanceSectionProps {
   form: FormProps;
+  embedded?: boolean;
 }
 
-export function AppearanceSection({ form }: AppearanceSectionProps) {
+export function AppearanceSection({
+  form,
+  embedded = false,
+}: AppearanceSectionProps) {
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Physical Appearance</h2>
+    <section
+      className={embedded ? 'identity-form-block' : 'space-y-4'}
+      aria-label={embedded ? 'Physical appearance fields' : undefined}
+    >
+      {!embedded ? (
+        <h2 className="text-xl font-semibold">Physical Appearance</h2>
+      ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectableTraitField
-          form={form}
-          name="descriptionDetails.eyes"
-          label="Eyes"
-          htmlFor="eyes"
-          placeholder="Eye color and appearance"
-          suggestions={EYE_SUGGESTIONS}
-        />
-        <SelectableTraitField
-          form={form}
-          name="descriptionDetails.hair"
-          label="Hair"
-          htmlFor="hair"
-          placeholder="Hair style and color"
-          suggestions={HAIR_SUGGESTIONS}
-        />
-        <SelectableTraitField
-          form={form}
-          name="descriptionDetails.skin"
-          label="Skin"
-          htmlFor="skin"
-          placeholder="Skin tone and features"
-          suggestions={SKIN_SUGGESTIONS}
-        />
-        <SelectableTraitField
-          form={form}
-          name="descriptionDetails.body"
-          label="Body"
-          htmlFor="body"
-          placeholder="Build and stature"
-          suggestions={BODY_SUGGESTIONS}
-        />
+      <div className="identity-form-grid">
+        {APPEARANCE_TRAIT_ORDER.slice(0, 4).map(key => {
+          const meta = APPEARANCE_TRAIT_META[key];
+          return (
+            <SelectableTraitField
+              key={key}
+              form={form}
+              name={`descriptionDetails.${key}`}
+              label={meta.label}
+              htmlFor={key}
+              placeholder={meta.placeholder}
+              suggestions={meta.suggestions}
+              visualKind={meta.visualKind}
+            />
+          );
+        })}
       </div>
 
-      <SelectableTraitField
-        form={form}
-        name="descriptionDetails.clothing"
-        label="Clothing"
-        htmlFor="clothing"
-        placeholder="Typical attire and style"
-        suggestions={CLOTHING_SUGGESTIONS}
-      />
-      <SelectableTraitField
-        form={form}
-        name="descriptionDetails.mannerisms"
-        label="Mannerisms"
-        htmlFor="mannerisms"
-        placeholder="Distinctive habits or behaviors"
-        suggestions={MANNERISM_SUGGESTIONS}
-      />
-      <TextField
-        form={form}
-        name="descriptionDetails.other"
-        label="Other"
-        htmlFor="other"
-        placeholder="Any other notable features"
-      />
+      {APPEARANCE_TRAIT_ORDER.slice(4).map(key => {
+        const meta = APPEARANCE_TRAIT_META[key];
+        if (key === 'other') {
+          return (
+            <form.Field key={key} name={`descriptionDetails.${key}`}>
+              {(field: AnyFieldApi) => (
+                <FormField
+                  label={meta.label}
+                  htmlFor={key}
+                  error={field.state.meta.errors.join(', ')}
+                >
+                  <Input
+                    id={key}
+                    placeholder={meta.placeholder}
+                    value={(field.state.value as string) ?? ''}
+                    onChange={e => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                  />
+                </FormField>
+              )}
+            </form.Field>
+          );
+        }
+        return (
+          <SelectableTraitField
+            key={key}
+            form={form}
+            name={`descriptionDetails.${key}`}
+            label={meta.label}
+            htmlFor={key}
+            placeholder={meta.placeholder}
+            suggestions={meta.suggestions}
+            visualKind={meta.visualKind}
+          />
+        );
+      })}
     </section>
   );
 }

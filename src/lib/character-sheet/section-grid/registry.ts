@@ -54,10 +54,6 @@ function config(
 }
 
 const BUILD_STATS_PANELS = [
-  'ancestry',
-  'community',
-  'class',
-  'subclass',
   'vitals',
   'traits',
   'thresholds',
@@ -65,19 +61,15 @@ const BUILD_STATS_PANELS = [
   'experiences',
 ] as const;
 
-const IDENTITY_PANELS = ['profile', 'background', 'connections'] as const;
-
 const BUILD_STATS_LAYOUT: SheetGridLayout = [
-  { i: 'ancestry', x: 0, y: 0, w: 17, h: 20, minW: 1, minH: 1 },
-  { i: 'community', x: 17, y: 0, w: 17, h: 20, minW: 1, minH: 1 },
-  { i: 'class', x: 34, y: 0, w: 16, h: 24, minW: 1, minH: 1 },
-  { i: 'subclass', x: 50, y: 0, w: 17, h: 24, minW: 1, minH: 1 },
-  { i: 'vitals', x: 67, y: 0, w: 33, h: 28, minW: 1, minH: 1 },
-  { i: 'core', x: 0, y: 20, w: 20, h: 14, minW: 1, minH: 1 },
-  { i: 'thresholds', x: 20, y: 20, w: 24, h: 16, minW: 1, minH: 1 },
-  { i: 'traits', x: 44, y: 24, w: 36, h: 22, minW: 1, minH: 1 },
-  { i: 'experiences', x: 80, y: 24, w: 20, h: 22, minW: 1, minH: 1 },
+  { i: 'vitals', x: 0, y: 0, w: 40, h: 28, minW: 1, minH: 1 },
+  { i: 'traits', x: 40, y: 0, w: 35, h: 28, minW: 1, minH: 1 },
+  { i: 'thresholds', x: 75, y: 0, w: 25, h: 20, minW: 1, minH: 1 },
+  { i: 'core', x: 0, y: 28, w: 30, h: 16, minW: 1, minH: 1 },
+  { i: 'experiences', x: 30, y: 28, w: 70, h: 16, minW: 1, minH: 1 },
 ];
+
+const IDENTITY_PANELS = ['profile', 'background', 'connections'] as const;
 
 const IDENTITY_LAYOUT: SheetGridLayout = [
   { i: 'profile', x: 0, y: 0, w: 34, h: 28, minW: 1, minH: 1 },
@@ -111,19 +103,21 @@ const EQUIPMENT_LAYOUT: SheetGridLayout = [
 ];
 
 const FEATURES_PANELS = [
-  'class',
   'ancestry',
   'community',
+  'class',
+  'subclass',
   'sheet-toggles',
   'custom',
 ] as const;
 
 const FEATURES_LAYOUT: SheetGridLayout = [
-  { i: 'class', x: 0, y: 0, w: 50, h: 24, minW: 1, minH: 1 },
-  { i: 'ancestry', x: 50, y: 0, w: 50, h: 24, minW: 1, minH: 1 },
-  { i: 'community', x: 0, y: 24, w: 33, h: 22, minW: 1, minH: 1 },
-  { i: 'sheet-toggles', x: 33, y: 24, w: 34, h: 22, minW: 1, minH: 1 },
-  { i: 'custom', x: 67, y: 24, w: 33, h: 22, minW: 1, minH: 1 },
+  { i: 'ancestry', x: 0, y: 0, w: 25, h: 24, minW: 1, minH: 1 },
+  { i: 'community', x: 25, y: 0, w: 25, h: 24, minW: 1, minH: 1 },
+  { i: 'class', x: 50, y: 0, w: 25, h: 24, minW: 1, minH: 1 },
+  { i: 'subclass', x: 75, y: 0, w: 25, h: 24, minW: 1, minH: 1 },
+  { i: 'sheet-toggles', x: 0, y: 24, w: 50, h: 22, minW: 1, minH: 1 },
+  { i: 'custom', x: 50, y: 24, w: 50, h: 22, minW: 1, minH: 1 },
 ];
 
 const LEVEL_LAYOUT: SheetGridLayout = [
@@ -211,10 +205,6 @@ export const SECTION_GRID_CONFIGS: Record<GridSectionId, SectionGridConfig> = {
   'build-stats': config(
     BUILD_STATS_PANELS,
     {
-      ancestry: 'Ancestry',
-      community: 'Community',
-      class: 'Class',
-      subclass: 'Subclass',
       vitals: 'Vitals',
       traits: 'Traits',
       thresholds: 'Thresholds',
@@ -222,10 +212,6 @@ export const SECTION_GRID_CONFIGS: Record<GridSectionId, SectionGridConfig> = {
       experiences: 'Experiences',
     },
     {
-      ancestry: 'Primary and secondary ancestry picks',
-      community: 'Community feature source',
-      class: 'Class, domains, features, and Hope ability',
-      subclass: 'Specialization and subclass features',
       vitals: 'HP, stress, hope, armor, and scars',
       traits: 'Trait scores, marks, and SRD spread',
       thresholds: 'Major, severe, and optional critical damage',
@@ -252,21 +238,23 @@ export const SECTION_GRID_CONFIGS: Record<GridSectionId, SectionGridConfig> = {
   features: config(
     FEATURES_PANELS,
     {
-      class: 'Class abilities',
-      ancestry: 'Ancestry features',
-      community: 'Community feature',
+      ancestry: 'Ancestry',
+      community: 'Community',
+      class: 'Class',
+      subclass: 'Subclass',
       'sheet-toggles': 'Sheet sections',
       custom: 'Custom features',
     },
     {
-      class: 'Toggle and review class and subclass features',
-      ancestry: 'Primary and secondary ancestry abilities',
-      community: 'Community ability toggle and text',
+      ancestry: 'Primary and secondary ancestry picks',
+      community: 'Community feature source',
+      class: 'Class, domains, features, and Hope ability',
+      subclass: 'Specialization and subclass features',
       'sheet-toggles': 'Companion and beastform combat panels',
       custom: 'Homebrew abilities and unlocks',
     },
     FEATURES_LAYOUT,
-    ['class', 'ancestry', 'community', 'custom']
+    ['class', 'ancestry', 'community', 'subclass', 'custom']
   ),
   domain: config(
     ['active', 'vault'],

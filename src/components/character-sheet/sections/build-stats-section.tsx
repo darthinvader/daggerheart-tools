@@ -2,12 +2,8 @@ import { useMemo } from 'react';
 
 import type { TabProps } from '@/components/demo/demo-types';
 import {
-  StatsAncestryPanel,
-  StatsClassPanel,
-  StatsCommunityPanel,
   StatsCorePanelWithContext,
   StatsExperiencesPanel,
-  StatsSubclassPanel,
   StatsThresholdsPanelWithHp,
   StatsTraitsPanel,
   StatsVitalsPanel,
@@ -28,16 +24,6 @@ import { SheetSectionGridShell } from './sheet-section-grid-shell';
 const BUILD_STATS_GRID = getSectionGridConfig('build-stats');
 
 const BUILD_STATS_RAIL = [
-  { id: BUILD_STATS_ZONES.ancestry, label: BUILD_STATS_GRID.labels.ancestry },
-  {
-    id: BUILD_STATS_ZONES.community,
-    label: BUILD_STATS_GRID.labels.community,
-  },
-  { id: BUILD_STATS_ZONES.class, label: BUILD_STATS_GRID.labels.class },
-  {
-    id: BUILD_STATS_ZONES.subclass,
-    label: BUILD_STATS_GRID.labels.subclass,
-  },
   { id: BUILD_STATS_ZONES.vitals, label: BUILD_STATS_GRID.labels.vitals },
   { id: BUILD_STATS_ZONES.traits, label: BUILD_STATS_GRID.labels.traits },
   {
@@ -51,7 +37,7 @@ const BUILD_STATS_RAIL = [
   { id: BUILD_STATS_ZONES.core, label: BUILD_STATS_GRID.labels.core },
 ] as const;
 
-/** Build: ancestry, community, class, subclass, vitals, traits, thresholds, experiences, core. */
+/** Build: vitals, traits, thresholds, experiences, and core scores. */
 export function BuildStatsSection(props: TabProps) {
   const { state, handlers } = props;
   const {
@@ -100,26 +86,6 @@ export function BuildStatsSection(props: TabProps) {
 
   const panels = useMemo(
     () => ({
-      ancestry: (
-        <CombatPanel className="stats-ancestry-panel">
-          <StatsAncestryPanel {...panelProps} />
-        </CombatPanel>
-      ),
-      community: (
-        <CombatPanel className="stats-community-panel">
-          <StatsCommunityPanel {...panelProps} />
-        </CombatPanel>
-      ),
-      class: (
-        <CombatPanel className="stats-class-panel">
-          <StatsClassPanel {...panelProps} />
-        </CombatPanel>
-      ),
-      subclass: (
-        <CombatPanel className="stats-subclass-panel">
-          <StatsSubclassPanel {...panelProps} />
-        </CombatPanel>
-      ),
       vitals: (
         <CombatPanel className="stats-vitals-panel">
           <StatsVitalsPanel
@@ -136,10 +102,7 @@ export function BuildStatsSection(props: TabProps) {
       ),
       thresholds: (
         <CombatPanel className="stats-thresholds-panel">
-          <StatsThresholdsPanelWithHp
-            {...panelProps}
-            baseHp={classStats.hp}
-          />
+          <StatsThresholdsPanelWithHp {...panelProps} baseHp={classStats.hp} />
         </CombatPanel>
       ),
       core: (
@@ -170,43 +133,11 @@ export function BuildStatsSection(props: TabProps) {
       <SheetFlowRail items={[...BUILD_STATS_RAIL]} />
       <SheetFlowZones>
         <SheetFlowZone
-          id={BUILD_STATS_ZONES.ancestry}
-          title={BUILD_STATS_GRID.labels.ancestry}
-          hint={BUILD_STATS_GRID.hints.ancestry}
-          variant="lite"
-          defaultOpen
-        >
-          <StatsAncestryPanel {...props} surface="flow" />
-        </SheetFlowZone>
-        <SheetFlowZone
-          id={BUILD_STATS_ZONES.community}
-          title={BUILD_STATS_GRID.labels.community}
-          hint={BUILD_STATS_GRID.hints.community}
-          variant="lite"
-        >
-          <StatsCommunityPanel {...props} surface="flow" />
-        </SheetFlowZone>
-        <SheetFlowZone
-          id={BUILD_STATS_ZONES.class}
-          title={BUILD_STATS_GRID.labels.class}
-          hint={BUILD_STATS_GRID.hints.class}
-          variant="lite"
-        >
-          <StatsClassPanel {...props} surface="flow" />
-        </SheetFlowZone>
-        <SheetFlowZone
-          id={BUILD_STATS_ZONES.subclass}
-          title={BUILD_STATS_GRID.labels.subclass}
-          hint={BUILD_STATS_GRID.hints.subclass}
-          variant="lite"
-        >
-          <StatsSubclassPanel {...props} surface="flow" />
-        </SheetFlowZone>
-        <SheetFlowZone
           id={BUILD_STATS_ZONES.vitals}
           title={BUILD_STATS_GRID.labels.vitals}
           hint={BUILD_STATS_GRID.hints.vitals}
           variant="lite"
+          defaultOpen
         >
           <StatsVitalsPanel
             {...props}

@@ -8,7 +8,7 @@ import {
 } from '@/components/rest/rest-studio-context';
 import { cn } from '@/lib/utils';
 
-export type StudioNamespace = 'rest' | 'stats' | 'identity';
+export type StudioNamespace = 'rest' | 'stats' | 'identity' | 'features';
 
 /** Effective layout tier for subsection panels (flow → compact). */
 export function useStudioPanelLayout(

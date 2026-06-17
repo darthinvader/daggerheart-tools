@@ -1,5 +1,5 @@
 import { useForm } from '@tanstack/react-form';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -9,14 +9,19 @@ import {
   DEFAULT_IDENTITY_FORM_VALUES,
   type IdentityFormValues,
 } from '@/lib/schemas/character-state';
+import { cn } from '@/lib/utils';
+import { normalizeIdentityFormValues } from '@/lib/utils/identity-background';
 
 import { AppearanceSection } from './appearance-section';
+import { BackgroundIdentitySection } from './background-identity-section';
 import { BackgroundSection } from './background-section';
 import { BasicIdentitySection } from './basic-identity-section';
 import { ClassBackgroundSection } from './class-background-section';
 import { ClassStartingItemSection } from './class-starting-item-section';
+import { ConnectionsIdentitySection } from './connections-identity-section';
 import { ConnectionsList } from './connections-list';
 import { IdentityLiveSave } from './identity-live-save';
+import { ProfileIdentitySection } from './profile-identity-section';
 
 export type IdentityFormSection =
   | 'basic'
@@ -41,6 +46,9 @@ interface IdentityFormProps {
   onCancel?: () => void;
   hideButtons?: boolean;
   liveSave?: boolean;
+  embedded?: boolean;
+  /** Heritage pick frame — compact panel editors matching read layout. */
+  combat?: boolean;
   sections?: IdentityFormSection[];
   formRef?: React.MutableRefObject<{ submit: () => void } | null>;
   classSelectionName?: string;
@@ -52,17 +60,29 @@ export function IdentityForm({
   onCancel,
   hideButtons = false,
   liveSave = false,
+  embedded = false,
+  combat = false,
   sections = ALL_IDENTITY_SECTIONS,
   formRef,
   classSelectionName,
 }: IdentityFormProps) {
-  const mergedDefaults = { ...DEFAULT_IDENTITY_FORM_VALUES, ...defaultValues };
+  const mergedDefaults = useMemo(
+    () =>
+      normalizeIdentityFormValues({
+        ...DEFAULT_IDENTITY_FORM_VALUES,
+        ...defaultValues,
+      }),
+    [defaultValues]
+  );
   const [connections, setConnections] = useState<Connection[]>(
     mergedDefaults.connections
   );
   const [backgroundAnswers, setBackgroundAnswers] = useState<
     BackgroundQAPair[]
   >(mergedDefaults.backgroundAnswers ?? []);
+  const [classStartingItem, setClassStartingItem] = useState(
+    mergedDefaults.classStartingItem ?? ''
+  );
 
   const form = useForm({
     defaultValues: mergedDefaults,
@@ -80,6 +100,15 @@ export function IdentityForm({
   }, [formRef, form]);
 
   const show = (section: IdentityFormSection) => sections.includes(section);
+  const legacyProps = { embedded };
+
+  const studioProfile = combat && show('basic') && show('appearance');
+  const studioBackground =
+    combat &&
+    show('background') &&
+    show('classBackground') &&
+    show('startingItem');
+  const studioConnections = combat && show('connections');
 
   const handleAddConnection = () => {
     const newConnections = [...connections, { prompt: '', answer: '' }];
@@ -100,67 +129,95 @@ export function IdentityForm({
         e.stopPropagation();
         form.handleSubmit();
       }}
-      className="space-y-6"
+      className={cn(
+        embedded ? 'identity-studio-form' : 'space-y-6',
+        combat && 'identity-studio-form-combat identity-edit-stack'
+      )}
     >
-      {show('basic') ? (
+      {studioProfile ? (
+        <ProfileIdentitySection form={form} />
+      ) : (
         <>
-          <BasicIdentitySection form={form} />
-          {show('appearance') ? null : <Separator />}
-        </>
-      ) : null}
-
-      {show('appearance') ? (
-        <>
-          <AppearanceSection form={form} />
-          {show('background') ||
-          show('classBackground') ||
-          show('startingItem') ||
-          show('connections') ? (
-            <Separator />
+          {show('basic') ? (
+            <>
+              <BasicIdentitySection form={form} {...legacyProps} />
+              {!embedded && !show('appearance') ? <Separator /> : null}
+            </>
+          ) : null}
+          {show('appearance') ? (
+            <>
+              <AppearanceSection form={form} {...legacyProps} />
+              {!embedded &&
+              (show('background') ||
+                show('classBackground') ||
+                show('startingItem') ||
+                show('connections')) ? (
+                <Separator />
+              ) : null}
+            </>
           ) : null}
         </>
-      ) : null}
+      )}
 
-      {show('background') ? (
+      {studioBackground ? (
+        <BackgroundIdentitySection
+          form={form}
+          backgroundAnswers={backgroundAnswers}
+          onBackgroundAnswersChange={answers => {
+            setBackgroundAnswers(answers);
+            form.setFieldValue('backgroundAnswers', answers);
+          }}
+          classStartingItem={classStartingItem}
+          onStartingItemChange={value => {
+            setClassStartingItem(value);
+            form.setFieldValue('classStartingItem', value);
+          }}
+          classSelectionName={classSelectionName}
+        />
+      ) : (
         <>
-          <BackgroundSection form={form} />
-          {show('classBackground') ||
-          show('startingItem') ||
-          show('connections') ? (
-            <Separator />
+          {show('background') ? (
+            <>
+              <BackgroundSection form={form} {...legacyProps} />
+              {!embedded &&
+              (show('classBackground') ||
+                show('startingItem') ||
+                show('connections')) ? (
+                <Separator />
+              ) : null}
+            </>
           ) : null}
-        </>
-      ) : null}
-
-      {show('classBackground') ? (
-        <>
-          <ClassBackgroundSection
-            answers={backgroundAnswers}
-            onChange={answers => {
-              setBackgroundAnswers(answers);
-              form.setFieldValue('backgroundAnswers', answers);
-            }}
-          />
-          {show('startingItem') || show('connections') ? <Separator /> : null}
-        </>
-      ) : null}
-
-      {show('startingItem') ? (
-        <>
-          <form.Subscribe selector={state => state.values.classStartingItem}>
-            {classStartingItem => (
+          {show('classBackground') ? (
+            <>
+              <ClassBackgroundSection
+                answers={backgroundAnswers}
+                onChange={answers => {
+                  setBackgroundAnswers(answers);
+                  form.setFieldValue('backgroundAnswers', answers);
+                }}
+                {...legacyProps}
+              />
+              {!embedded && (show('startingItem') || show('connections')) ? (
+                <Separator />
+              ) : null}
+            </>
+          ) : null}
+          {show('startingItem') ? (
+            <>
               <ClassStartingItemSection
                 className={classSelectionName}
-                value={classStartingItem ?? ''}
-                onChange={value =>
-                  form.setFieldValue('classStartingItem', value)
-                }
+                value={classStartingItem}
+                onChange={value => {
+                  setClassStartingItem(value);
+                  form.setFieldValue('classStartingItem', value);
+                }}
+                {...legacyProps}
               />
-            )}
-          </form.Subscribe>
-          {show('connections') ? <Separator /> : null}
+              {!embedded && show('connections') ? <Separator /> : null}
+            </>
+          ) : null}
         </>
-      ) : null}
+      )}
 
       {liveSave ? (
         <form.Subscribe selector={state => state.values}>
@@ -175,25 +232,32 @@ export function IdentityForm({
         </form.Subscribe>
       ) : null}
 
-      {show('connections') ? (
+      {studioConnections ? (
+        <ConnectionsIdentitySection
+          form={form}
+          connections={connections}
+          onAdd={handleAddConnection}
+          onRemove={handleRemoveConnection}
+        />
+      ) : show('connections') ? (
         <ConnectionsList
           connections={connections}
           form={form}
           onAdd={handleAddConnection}
           onRemove={handleRemoveConnection}
+          {...legacyProps}
         />
       ) : null}
 
       {!hideButtons && (
         <>
           <Separator />
-
           <div className="flex justify-end gap-2">
-            {onCancel && (
+            {onCancel ? (
               <Button type="button" variant="outline" onClick={onCancel}>
                 Cancel
               </Button>
-            )}
+            ) : null}
             <form.Subscribe
               selector={state => [state.canSubmit, state.isSubmitting]}
             >

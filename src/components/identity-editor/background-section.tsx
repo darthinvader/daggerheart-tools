@@ -10,27 +10,33 @@ interface BackgroundSectionProps {
       children: (field: AnyFieldApi) => React.ReactNode;
     }>;
   };
+  embedded?: boolean;
 }
 
-export function BackgroundSection({ form }: BackgroundSectionProps) {
+export function BackgroundSection({
+  form,
+  embedded = false,
+}: BackgroundSectionProps) {
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Background</h2>
-
+    <section
+      className={embedded ? 'identity-form-block' : 'space-y-4'}
+      aria-label={embedded ? 'Background story' : undefined}
+    >
+      {!embedded ? <h2 className="text-xl font-semibold">Background</h2> : null}
       <form.Field name="background">
-        {(field: AnyFieldApi) => (
+        {(fieldApi: AnyFieldApi) => (
           <FormField
             label="Background Story"
             htmlFor="background"
-            error={field.state.meta.errors.join(', ')}
+            error={fieldApi.state.meta.errors.join(', ')}
           >
             <Textarea
               id="background"
               placeholder="Your character's history and backstory..."
-              value={field.state.value as string}
-              onChange={e => field.handleChange(e.target.value)}
-              onBlur={field.handleBlur}
-              rows={5}
+              value={fieldApi.state.value as string}
+              onChange={e => fieldApi.handleChange(e.target.value)}
+              onBlur={fieldApi.handleBlur}
+              rows={embedded ? 4 : 5}
             />
           </FormField>
         )}

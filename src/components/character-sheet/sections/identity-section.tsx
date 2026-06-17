@@ -49,26 +49,17 @@ export function IdentitySection(props: TabProps) {
     () => ({
       profile: (
         <CombatPanel className="identity-profile-panel">
-          <IdentityProfilePanel
-            {...panelProps}
-            sections={['basic', 'appearance']}
-          />
+          <IdentityProfilePanel {...panelProps} />
         </CombatPanel>
       ),
       background: (
         <CombatPanel className="identity-background-panel">
-          <IdentityBackgroundPanel
-            {...panelProps}
-            sections={['background', 'classBackground', 'startingItem']}
-          />
+          <IdentityBackgroundPanel {...panelProps} />
         </CombatPanel>
       ),
       connections: (
         <CombatPanel className="identity-connections-panel">
-          <IdentityConnectionsPanel
-            {...panelProps}
-            sections={['connections']}
-          />
+          <IdentityConnectionsPanel {...panelProps} />
         </CombatPanel>
       ),
     }),
@@ -86,11 +77,7 @@ export function IdentitySection(props: TabProps) {
           variant="lite"
           defaultOpen
         >
-          <IdentityProfilePanel
-            {...props}
-            surface="flow"
-            sections={['basic', 'appearance']}
-          />
+          <IdentityProfilePanel {...props} surface="flow" />
         </SheetFlowZone>
         <SheetFlowZone
           id={IDENTITY_ZONES.background}
@@ -98,11 +85,7 @@ export function IdentitySection(props: TabProps) {
           hint={IDENTITY_GRID.hints.background}
           variant="lite"
         >
-          <IdentityBackgroundPanel
-            {...props}
-            surface="flow"
-            sections={['background', 'classBackground', 'startingItem']}
-          />
+          <IdentityBackgroundPanel {...props} surface="flow" />
         </SheetFlowZone>
         <SheetFlowZone
           id={IDENTITY_ZONES.connections}
@@ -110,11 +93,7 @@ export function IdentitySection(props: TabProps) {
           hint={IDENTITY_GRID.hints.connections}
           variant="lite"
         >
-          <IdentityConnectionsPanel
-            {...props}
-            surface="flow"
-            sections={['connections']}
-          />
+          <IdentityConnectionsPanel {...props} surface="flow" />
         </SheetFlowZone>
       </SheetFlowZones>
     </SheetFlowSurface>

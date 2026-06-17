@@ -5,6 +5,7 @@ import type {
   Connection,
   IdentityFormValues,
 } from '@/lib/schemas/character-state';
+import { normalizeIdentityFormValues } from '@/lib/utils/identity-background';
 
 export function IdentityLiveSave({
   values,
@@ -25,11 +26,13 @@ export function IdentityLiveSave({
       return;
     }
     const timer = setTimeout(() => {
-      onSubmit({
-        ...values,
-        connections,
-        backgroundAnswers,
-      });
+      onSubmit(
+        normalizeIdentityFormValues({
+          ...values,
+          connections,
+          backgroundAnswers,
+        })
+      );
     }, 400);
     return () => clearTimeout(timer);
   }, [values, connections, backgroundAnswers, onSubmit]);

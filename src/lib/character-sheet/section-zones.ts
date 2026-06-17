@@ -2,10 +2,6 @@ import type { CharacterSectionId } from './sections';
 
 /** Flow-zone ids inside Build Stats */
 export const BUILD_STATS_ZONES = {
-  ancestry: 'build-ancestry',
-  community: 'build-community',
-  class: 'build-class',
-  subclass: 'build-subclass',
   vitals: 'build-vitals',
   traits: 'build-traits',
   thresholds: 'build-thresholds',
@@ -36,9 +32,11 @@ export const DOMAIN_ZONES = {
 
 /** Flow-zone ids inside Features */
 export const FEATURES_ZONES = {
-  class: 'features-class',
   ancestry: 'features-ancestry',
   community: 'features-community',
+  class: 'features-class',
+  subclass: 'features-subclass',
+  sheet: 'features-sheet',
   custom: 'features-custom',
 } as const;
 
@@ -70,9 +68,9 @@ export const COUNTDOWNS_ZONES = {
   tracker: 'countdowns-tracker',
 } as const;
 
-/** @deprecated use BUILD_STATS_ZONES / IDENTITY_ZONES */
+/** @deprecated use FEATURES_ZONES / IDENTITY_ZONES */
 export const CHARACTER_BUILD_ZONES = {
-  heritage: BUILD_STATS_ZONES.ancestry,
+  heritage: FEATURES_ZONES.ancestry,
   identity: IDENTITY_ZONES.profile,
   progression: LEVEL_ZONES.overview,
   companion: 'char-companion',
@@ -103,11 +101,11 @@ export const SESSION_ZONES = {
 
 /** Legacy ?tab= values that imply a zone scroll after section normalization */
 export const LEGACY_TAB_ZONE_HINTS: Record<string, string> = {
-  'heritage-class': BUILD_STATS_ZONES.ancestry,
-  ancestry: BUILD_STATS_ZONES.ancestry,
-  community: BUILD_STATS_ZONES.community,
-  class: BUILD_STATS_ZONES.class,
-  subclass: BUILD_STATS_ZONES.subclass,
+  'heritage-class': FEATURES_ZONES.ancestry,
+  ancestry: FEATURES_ZONES.ancestry,
+  community: FEATURES_ZONES.community,
+  class: FEATURES_ZONES.class,
+  subclass: FEATURES_ZONES.subclass,
   identity: IDENTITY_ZONES.profile,
   'identity-story': IDENTITY_ZONES.profile,
   progression: LEVEL_ZONES.overview,

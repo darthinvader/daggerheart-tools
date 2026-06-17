@@ -533,10 +533,12 @@ export function BuildCustomFeaturesEditor({
   features,
   onChange,
   className,
+  bare,
 }: {
   features: CustomFeature[];
   onChange: (features: CustomFeature[]) => void;
   className?: string;
+  bare?: boolean;
 }) {
   const addFeature = useCallback(() => {
     onChange([...features, { name: '', description: '', level: 1 }]);
@@ -557,7 +559,13 @@ export function BuildCustomFeaturesEditor({
   );
 
   return (
-    <CombatPanel className={cn('combat-build-custom-features', className)}>
+    <CombatPanel
+      className={cn(
+        'combat-build-custom-features',
+        bare && 'combat-panel-bare',
+        className
+      )}
+    >
       <CombatAxis from="Custom" to="level gained" />
       {features.length === 0 ? (
         <CombatEmpty

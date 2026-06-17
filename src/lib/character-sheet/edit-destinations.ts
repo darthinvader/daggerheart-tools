@@ -40,31 +40,45 @@ export const EDIT_DESTINATION_GROUPS: {
 /** Every editable area — sidebar is primary navigation; hub uses these for deep links. */
 export const EDIT_DESTINATIONS: EditDestination[] = [
   {
-    id: BUILD_STATS_ZONES.ancestry,
-    section: 'build-stats',
+    id: FEATURES_ZONES.ancestry,
+    section: 'features',
     label: 'Ancestry',
     hint: 'Primary, secondary, or mixed heritage picks',
     group: 'build',
   },
   {
-    id: BUILD_STATS_ZONES.community,
-    section: 'build-stats',
+    id: FEATURES_ZONES.community,
+    section: 'features',
     label: 'Community',
     hint: 'Community feature source',
     group: 'build',
   },
   {
-    id: BUILD_STATS_ZONES.class,
-    section: 'build-stats',
+    id: FEATURES_ZONES.class,
+    section: 'features',
     label: 'Class',
     hint: 'Class, domains, features, and Hope ability',
     group: 'build',
   },
   {
-    id: BUILD_STATS_ZONES.subclass,
-    section: 'build-stats',
+    id: FEATURES_ZONES.subclass,
+    section: 'features',
     label: 'Subclass',
     hint: 'Specialization and subclass features',
+    group: 'build',
+  },
+  {
+    id: FEATURES_ZONES.sheet,
+    section: 'features',
+    label: 'Sheet sections',
+    hint: 'Companion and beastform combat panels',
+    group: 'build',
+  },
+  {
+    id: FEATURES_ZONES.custom,
+    section: 'features',
+    label: 'Custom features',
+    hint: 'Homebrew abilities and unlocks',
     group: 'build',
   },
   {
@@ -136,13 +150,6 @@ export const EDIT_DESTINATIONS: EditDestination[] = [
     section: 'domain',
     label: 'Loadout vault',
     hint: 'Stored domain cards off the active row',
-    group: 'build',
-  },
-  {
-    id: FEATURES_ZONES.class,
-    section: 'features',
-    label: 'Class abilities',
-    hint: 'Toggle and review class features',
     group: 'build',
   },
   {

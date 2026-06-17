@@ -28,10 +28,6 @@ export function reportChecks(checks, pass, fail, prefix = '') {
 /** In-browser audit for Build Stats section — keep self-contained for evaluate(). */
 export function statsSectionAuditSource() {
   const EXPECTED_PANELS = [
-    'ancestry',
-    'community',
-    'class',
-    'subclass',
     'vitals',
     'traits',
     'thresholds',
@@ -40,10 +36,6 @@ export function statsSectionAuditSource() {
   ];
 
   const FLOW_ZONE_IDS = {
-    ancestry: 'build-ancestry',
-    community: 'build-community',
-    class: 'build-class',
-    subclass: 'build-subclass',
     vitals: 'build-vitals',
     traits: 'build-traits',
     thresholds: 'build-thresholds',
@@ -285,18 +277,6 @@ export function statsSectionAuditSource() {
       experiences.textContent?.trim().length > 20 ||
       experiences.querySelector('input, button, li');
     add('experiences.content', Boolean(hasContent));
-  }
-
-  for (const id of ['ancestry', 'community', 'class', 'subclass']) {
-    const panel = getPanelRoot(id);
-    const summary = panel?.querySelector(
-      '.stats-heritage-summary-btn, .stats-heritage-read-shell, button'
-    );
-    add(
-      `heritage.${id}.read-shell`,
-      Boolean(summary && visibleRect(summary)),
-      summary ? 'ok' : 'no tap-to-edit shell'
-    );
   }
 
   const statsScope = flowSurface ?? gridHost;

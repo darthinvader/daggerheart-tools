@@ -134,10 +134,6 @@ const vitalsAddBtnSel =
   '[data-panel-id="vitals"] .build-vital-scar-add-btn, #build-vitals .build-vital-scar-add-btn';
 const vitalsScarRowSel =
   '[data-panel-id="vitals"] .build-vital-scar-row, #build-vitals .build-vital-scar-row';
-const ancestryBtnSel =
-  '[data-panel-id="ancestry"] .stats-heritage-summary-btn, #build-ancestry .stats-heritage-summary-btn';
-const ancestryPickerSel =
-  '[data-panel-id="ancestry"] .ancestry-selector, #build-ancestry .ancestry-selector, [data-panel-id="ancestry"] input, #build-ancestry input';
 
 async function runInteractions(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -183,24 +179,6 @@ async function runInteractions(page) {
       const mark = row.locator('.build-vital-scar-mark');
       if (!(await mark.isVisible().catch(() => false))) {
         throw new Error('scar scratch mark missing');
-      }
-    },
-    pass,
-    fail,
-    OUT
-  );
-
-  await tryStep(
-    page,
-    'interaction · heritage tap-to-edit',
-    async () => {
-      const btn = page.locator(ancestryBtnSel).first();
-      await btn.waitFor({ state: 'visible', timeout: 5000 });
-      await btn.click();
-      await page.waitForTimeout(400);
-      const picker = page.locator(ancestryPickerSel).first();
-      if (!(await picker.isVisible().catch(() => false))) {
-        throw new Error('ancestry editor did not open');
       }
     },
     pass,

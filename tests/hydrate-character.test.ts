@@ -27,6 +27,7 @@ describe('hydrate-character', () => {
       identity = value as Record<string, unknown>;
     });
 
+    expect(identity.background).toBe('');
     expect(identity.backgroundAnswers).toEqual([
       { question: 'Q1', answer: 'A1' },
     ]);

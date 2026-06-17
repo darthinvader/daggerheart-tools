@@ -27,6 +27,7 @@ import type { CommunitySelection } from '@/lib/schemas/identity';
 import type { LoadoutSelection } from '@/lib/schemas/loadout';
 import type { QuickViewPreferences } from '@/lib/schemas/quick-view';
 import type { Scar } from '@/lib/schemas/session-state';
+import { normalizeIdentityFormValues } from '@/lib/utils/identity-background';
 
 /**
  * Maps identity state to API format
@@ -38,24 +39,24 @@ export function mapIdentityToApi(
   if (!v || typeof v !== 'object') {
     return {};
   }
+  const normalized = normalizeIdentityFormValues(v);
   const baseIdentity = (
     serverIdentity && typeof serverIdentity === 'object' ? serverIdentity : {}
   ) as CharacterRecord['identity'];
   return {
     identity: {
       ...baseIdentity,
-      name: v.name,
-      pronouns: v.pronouns,
-      calling: v.calling,
-      description: v.description,
-      background:
-        v.backgroundAnswers && v.backgroundAnswers.length > 0
-          ? v.backgroundAnswers
-          : v.background || '',
-      backgroundAnswers: v.backgroundAnswers,
-      classStartingItem: v.classStartingItem,
-      descriptionDetails: v.descriptionDetails,
-      connections: v.connections,
+      name: normalized.name,
+      pronouns: normalized.pronouns,
+      calling: normalized.calling,
+      description: normalized.description,
+      background: normalized.background || '',
+      backgroundAnswers: normalized.backgroundAnswers?.length
+        ? normalized.backgroundAnswers
+        : undefined,
+      classStartingItem: normalized.classStartingItem,
+      descriptionDetails: normalized.descriptionDetails,
+      connections: normalized.connections,
     } as unknown as CharacterRecord['identity'],
   };
 }

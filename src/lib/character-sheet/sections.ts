@@ -121,9 +121,9 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
   {
     id: 'build-stats',
     label: 'Stats',
-    summary: 'Heritage, vitals, traits & scores',
+    summary: 'Vitals, traits, thresholds & scores',
     purpose:
-      'Build combat numbers — ancestry picks, max vitals, trait scores, thresholds, experiences, and core scores.',
+      'Build combat numbers — max vitals, trait scores, thresholds, experiences, and core scores.',
     icon: BarChart3,
     group: 'build',
     editSurface: 'build-inline',
@@ -145,9 +145,9 @@ export const CHARACTER_SECTIONS: CharacterSectionDef[] = [
   {
     id: 'features',
     label: 'Features',
-    summary: 'Class, ancestry & community abilities',
+    summary: 'Heritage picks, sheet sections & custom',
     purpose:
-      'Review and customize ability text and unlock toggles from your heritage sources.',
+      'Choose ancestry, community, class, and subclass — toggle sheet sections and homebrew abilities.',
     icon: Sparkles,
     group: 'build',
     editSurface: 'build-inline',
@@ -290,7 +290,7 @@ const LEGACY_TAB_MAP: Record<string, CharacterSectionId> = {
   fight: 'combat',
 
   // Character build zones
-  'heritage-class': 'build-stats',
+  'heritage-class': 'features',
   'identity-story': 'identity',
   'build-identity': 'identity',
   progression: 'level',

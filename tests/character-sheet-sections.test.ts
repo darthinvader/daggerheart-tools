@@ -38,7 +38,7 @@ describe('normalizeCharacterSection', () => {
     expect(normalizeCharacterSection('overview')).toBe('build-stats');
     expect(normalizeCharacterSection('stats')).toBe('combat');
     expect(normalizeCharacterSection('fight')).toBe('combat');
-    expect(normalizeCharacterSection('heritage-class')).toBe('build-stats');
+    expect(normalizeCharacterSection('heritage-class')).toBe('features');
     expect(normalizeCharacterSection('identity-story')).toBe('identity');
     expect(normalizeCharacterSection('equipment-items')).toBe('equipment');
     expect(normalizeCharacterSection('session-log')).toBe('notes');

@@ -14,14 +14,23 @@ interface BasicIdentitySectionProps {
       children: (field: AnyFieldApi) => React.ReactNode;
     }>;
   };
+  embedded?: boolean;
 }
 
-export function BasicIdentitySection({ form }: BasicIdentitySectionProps) {
+export function BasicIdentitySection({
+  form,
+  embedded = false,
+}: BasicIdentitySectionProps) {
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Basic Identity</h2>
+    <section
+      className={embedded ? 'identity-form-block' : 'space-y-4'}
+      aria-label={embedded ? 'Basic identity fields' : undefined}
+    >
+      {!embedded ? (
+        <h2 className="text-xl font-semibold">Basic Identity</h2>
+      ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="identity-form-grid">
         <form.Field name="name">
           {(field: AnyFieldApi) => (
             <FormField
@@ -72,7 +81,7 @@ export function BasicIdentitySection({ form }: BasicIdentitySectionProps) {
               value={field.state.value as string}
               onChange={e => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
-              rows={3}
+              rows={embedded ? 2 : 3}
             />
           </FormField>
         )}
