@@ -1,9 +1,8 @@
 import { Check } from 'lucide-react';
-
+import { Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Flame } from '@/lib/icons';
 
 import { DEATH_MOVE_OPTIONS } from './constants';
 import {
@@ -20,7 +19,7 @@ export type DeathMoveFlowPhase =
   | 'allocating'
   | 'result';
 
-export function DeathMoveSelectionContent({
+function DeathMoveSelectionContent({
   characterLevel,
   selectedMove,
   pickDetailId,
@@ -88,7 +87,7 @@ export function DeathMoveSelectionContent({
   );
 }
 
-export function DeathMoveBlazeConfirmContent({
+function DeathMoveBlazeConfirmContent({
   characterName,
 }: {
   characterName: string;
@@ -109,7 +108,7 @@ export function DeathMoveBlazeConfirmContent({
   );
 }
 
-export function DeathMoveClearingAllocationContent({
+function DeathMoveClearingAllocationContent({
   clearingValue,
   hpAllocation,
   onHpAllocationChange,

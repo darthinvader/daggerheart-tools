@@ -13,13 +13,13 @@ import { ReferenceBrowser } from './reference-browser';
 import { REFERENCE_GLOSSARY } from './reference-tooltips';
 import { parseUrlFilters, useReferenceUrlSync } from './use-reference-url-sync';
 
-export interface SortOption<T> {
+interface SortOption<T> {
   key: string;
   label: string;
   sort: (a: T, b: T) => number;
 }
 
-export interface FilterConfig<T> {
+interface FilterConfig<T> {
   generateChips: (items: T[], activeFilters: Set<string>) => FilterChip[];
   apply: (items: T[], search: string, activeFilters: Set<string>) => T[];
 }

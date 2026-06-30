@@ -33,7 +33,7 @@ export function sortActivities(
   });
 }
 
-export function getActivityStats(activities: DowntimeActivity[]) {
+function getActivityStats(activities: DowntimeActivity[]) {
   const total = activities.length;
   const completed = activities.filter(a => a.completed).length;
   const totalSteps = activities.reduce(
@@ -43,6 +43,6 @@ export function getActivityStats(activities: DowntimeActivity[]) {
   return { total, completed, pending: total - completed, totalSteps };
 }
 
-export function suggestedProjectSegments(move: DowntimeMove): number {
+function suggestedProjectSegments(move: DowntimeMove): number {
   return move.defaultProjectSegments ?? 6;
 }

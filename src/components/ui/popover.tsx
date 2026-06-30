@@ -53,4 +53,4 @@ function PopoverClose({
   return <PopoverPrimitive.Close data-slot="popover-close" {...props} />;
 }
 
-export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger };
+export { Popover, PopoverContent, PopoverTrigger };

@@ -1,3 +1,4 @@
+import { Check, Pencil, Save, Wrench } from 'lucide-react';
 /**
  * Custom Item Form Dialog - Inventory Page Wrapper
  *
@@ -5,7 +6,6 @@
  * Presents the form in a dialog for creating/editing inventory items.
  */
 import { useMemo, useState } from 'react';
-
 import { ItemForm, type ItemFormData } from '@/components/homebrew';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Check, Pencil, Save, Wrench } from '@/lib/icons';
 import type { AnyItem, EquipmentTier, Rarity } from '@/lib/schemas/equipment';
 import type { ItemCategory } from '@/lib/schemas/homebrew';
 

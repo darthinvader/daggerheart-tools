@@ -149,7 +149,3 @@ export const SHEET_PRESETS: SheetPreset[] = [
     preferences: minimal,
   },
 ];
-
-export function getPresetById(id: string): SheetPreset | undefined {
-  return SHEET_PRESETS.find(p => p.id === id);
-}

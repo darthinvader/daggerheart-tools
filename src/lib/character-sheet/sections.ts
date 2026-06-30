@@ -43,7 +43,7 @@ export type CharacterSectionId = (typeof CHARACTER_SECTION_IDS)[number];
 
 export type CharacterSectionGroup = 'play' | 'build' | 'session';
 
-export type CharacterSectionConditional = 'companion' | 'beastform';
+type CharacterSectionConditional = 'companion' | 'beastform';
 
 export interface CharacterSectionDef {
   id: CharacterSectionId;
@@ -335,7 +335,7 @@ export function getCharacterSection(
   );
 }
 
-export function getSectionEditSurface(id: CharacterSectionId): EditSurface {
+function getSectionEditSurface(id: CharacterSectionId): EditSurface {
   return getCharacterSection(id).editSurface;
 }
 

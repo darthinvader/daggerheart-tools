@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { TraitsDisplay } from '@/components/traits/traits-display';
 
 import { usePlayModifiers } from './play-utils';

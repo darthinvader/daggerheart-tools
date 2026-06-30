@@ -10,12 +10,12 @@ import {
 } from 'lucide-react';
 import { useCallback } from 'react';
 import { CharacterDeathMoveSubsection } from '@/components/character-sheet/sections/shared';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { ConditionsState } from '@/components/conditions/conditions-display';
 import {
   shouldShowDeathSubsection,
   syncDeathStateForHpChange,
 } from '@/components/death-move';
-import type { TabProps } from '@/components/demo/demo-types';
 import type { ResourcesState } from '@/components/resources';
 import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
 import {
@@ -91,7 +91,7 @@ function CombatVitalStep({
   );
 }
 
-export function CombatVitalRow({
+function CombatVitalRow({
   icon: Icon,
   label,
   current,

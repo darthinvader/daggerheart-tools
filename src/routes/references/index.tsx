@@ -1,8 +1,20 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
 import { Search } from 'lucide-react';
+import {
+  ArrowRight,
+  Backpack,
+  Compass,
+  Home,
+  Library,
+  Shield,
+  Skull,
+  Sparkles,
+  Swords,
+  TreePine,
+  Users,
+} from 'lucide-react';
 import * as React from 'react';
-
 import { ReferenceTooltip } from '@/components/references/browser';
 import {
   HubGlossaryStrip,
@@ -36,19 +48,6 @@ import {
   REFERENCE_QUICK_LINKS,
   REFERENCE_SUGGESTED_SEARCHES,
 } from '@/lib/data/hub-onboarding';
-import {
-  ArrowRight,
-  Backpack,
-  Compass,
-  Home,
-  Library,
-  Shield,
-  Skull,
-  Sparkles,
-  Swords,
-  TreePine,
-  Users,
-} from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/references/')({

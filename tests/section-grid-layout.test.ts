@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { COMBAT_GRID_STORAGE_COLS } from '@/lib/character-sheet/combat-grid-prefs';
 import {
+  applySectionPanelLayoutChange,
   clampSectionGridLayout,
   createDefaultSectionLayout,
   getSectionGridConfig,
@@ -58,6 +60,21 @@ describe('section grid layout', () => {
       'kit',
       'inventory',
     ]);
+  });
+
+  it('clamps off-grid drag results when saving a panel move', () => {
+    const stored = [
+      { i: 'training', x: 0, y: 0, w: 100, h: 28, minW: 1, minH: 1 },
+    ];
+    const next = applySectionPanelLayoutChange(stored, ['training'], {
+      i: 'training',
+      x: 12,
+      y: 0,
+      w: 100,
+      h: 28,
+    });
+    expect(next[0]?.x).toBe(0);
+    expect(next[0]?.w).toBe(COMBAT_GRID_STORAGE_COLS);
   });
 
   it('defaults every grid section to visible panels when sectionGrids is empty', () => {

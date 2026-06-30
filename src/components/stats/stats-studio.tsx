@@ -8,8 +8,8 @@ import {
 } from '@/components/character-sheet/sections/build-combat-editors';
 import { CombatDamageFlow } from '@/components/character-sheet/sections/combat-damage-flow';
 import { CombatChip } from '@/components/character-sheet/sections/combat-panel-ui';
-import type { TabProps } from '@/components/demo/demo-types';
-import type { AutoCalculateContext } from '@/components/resources/resources-display';
+import type { TabProps } from '@/components/character-sheet/types';
+import type { AutoCalculateContext } from '@/components/resources/types';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
 import {
   StudioPanelRoot,
@@ -46,11 +46,11 @@ export type StatsStudioPanelSubsection =
   | 'core'
   | 'experiences';
 
-export const useStatsStudioPanelLayout = useStudioPanelLayout;
-export const useStatsStudioDensity = useStudioDensity;
-export const StatsStudioPanelRoot = StudioPanelRoot;
+const useStatsStudioPanelLayout = useStudioPanelLayout;
+const useStatsStudioDensity = useStudioDensity;
+const StatsStudioPanelRoot = StudioPanelRoot;
 
-export function StatsStudioPanelShell({
+function StatsStudioPanelShell({
   subsection,
   surface,
   scrollClassName,

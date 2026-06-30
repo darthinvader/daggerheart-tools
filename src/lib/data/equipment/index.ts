@@ -8,10 +8,10 @@ export { ALL_COMBAT_WHEELCHAIRS } from './combat-wheelchairs';
 export { ALL_SECONDARY_WEAPONS } from './secondary-weapons';
 export { ALL_ARMOR, ALL_STANDARD_ARMOR } from './armor';
 export {
-  ALL_ARMOR_MODIFICATIONS,
   ALL_CONSUMABLES,
-  ALL_RECIPES,
-  ALL_RELICS,
-  ALL_UTILITY_ITEMS,
-  ALL_WEAPON_MODIFICATIONS,
+  ARMOR_MODIFICATIONS,
+  RECIPES,
+  RELICS,
+  UTILITY_ITEMS,
+  WEAPON_MODIFICATIONS,
 } from './items';

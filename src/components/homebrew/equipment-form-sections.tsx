@@ -42,22 +42,15 @@ import type {
 // Constants
 // =====================================================================================
 
-export const WEAPON_TYPES = ['Primary', 'Secondary'] as const;
-export const RANGES = [
-  'Melee',
-  'Very Close',
-  'Close',
-  'Far',
-  'Very Far',
-] as const;
-export const BURDENS = ['One-Handed', 'Two-Handed'] as const;
-export const DAMAGE_TYPES = [
+const WEAPON_TYPES = ['Primary', 'Secondary'] as const;
+const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far'] as const;
+const BURDENS = ['One-Handed', 'Two-Handed'] as const;
+const DAMAGE_TYPES = [
   { value: 'phy', label: 'Physical' },
   { value: 'mag', label: 'Magic' },
 ] as const;
-export const DICE_TYPES = [4, 6, 8, 10, 12, 20] as const;
-export { TIERS };
-export const FRAME_TYPES = ['Light', 'Heavy', 'Arcane'] as const;
+const DICE_TYPES = [4, 6, 8, 10, 12, 20] as const;
+const FRAME_TYPES = ['Light', 'Heavy', 'Arcane'] as const;
 
 // =====================================================================================
 // FormSelectField (shared helper)
@@ -446,7 +439,7 @@ interface TagsEditorProps {
   colorClass: string;
 }
 
-export function TagsEditor({ tags, onChange, colorClass }: TagsEditorProps) {
+function TagsEditor({ tags, onChange, colorClass }: TagsEditorProps) {
   const removeTag = (index: number) => {
     onChange(tags.filter((_, i) => i !== index));
   };

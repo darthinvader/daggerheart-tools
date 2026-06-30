@@ -1,10 +1,9 @@
-import { useMemo } from 'react';
+import { useEffect, useEffectEvent, useMemo } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { computeAutoResources } from '@/components/resources/resources-utils';
 
 import { usePlayModifiers, usePlayScoreContexts } from './sections/play-utils';
-import { useAutoUpdateScores } from './use-auto-update-scores';
 
 /** Keep HP, armor score, evasion, and thresholds in sync with equipment + class. */
 export function useCharacterSheetAutoSync({
@@ -83,14 +82,88 @@ export function useCharacterSheetAutoSync({
     [thresholdsAutoContext]
   );
 
-  useAutoUpdateScores({
+  const getState = useEffectEvent(() => state);
+  const getHandlers = useEffectEvent(() => handlers);
+
+  const evasion = state.coreScores.evasion;
+  const thresholdMajor = state.thresholds.values.major;
+  const thresholdSevere = state.thresholds.values.severe;
+  const hpMax = state.resources.hp.max;
+  const armorMax = state.resources.armorScore.max;
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    const { coreScores } = getState();
+    if (
+      coreScores.autoCalculateEvasion === true &&
+      coreScores.evasion !== autoEvasion
+    ) {
+      getHandlers().setCoreScores({
+        ...coreScores,
+        evasion: autoEvasion,
+      });
+    }
+  }, [isHydrated, autoEvasion, evasion]);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    const { thresholds } = getState();
+    const needsUpdate =
+      thresholds.values.major !== autoThresholdsMajor ||
+      thresholds.values.severe !== autoThresholdsSevere;
+    if (thresholds.auto === true && needsUpdate) {
+      getHandlers().setThresholds({
+        ...thresholds,
+        values: {
+          ...thresholds.values,
+          major: autoThresholdsMajor,
+          severe: autoThresholdsSevere,
+        },
+      });
+    }
+  }, [
     isHydrated,
-    autoEvasion,
     autoThresholdsMajor,
     autoThresholdsSevere,
-    autoMaxHp: autoValues.maxHp,
-    autoArmorScore: autoValues.armorScore,
-    state,
-    handlers,
-  });
+    thresholdMajor,
+    thresholdSevere,
+  ]);
+
+  useEffect(() => {
+    if (!isHydrated || typeof autoValues.maxHp !== 'number') return;
+    const { resources } = getState();
+    if (
+      resources.autoCalculateHp === true &&
+      resources.hp.max !== autoValues.maxHp
+    ) {
+      getHandlers().setResources({
+        ...resources,
+        hp: {
+          current: Math.min(resources.hp.current, autoValues.maxHp),
+          max: autoValues.maxHp,
+        },
+      });
+    }
+  }, [isHydrated, autoValues.maxHp, hpMax]);
+
+  useEffect(() => {
+    if (!isHydrated || typeof autoValues.armorScore !== 'number') return;
+    const { resources } = getState();
+    const isAutoArmor =
+      resources.autoCalculateArmorScore === true ||
+      resources.autoCalculateArmor === true;
+    if (!isAutoArmor) return;
+    if (resources.armorScore.max !== autoValues.armorScore) {
+      const prevMax = resources.armorScore.max;
+      const newMax = autoValues.armorScore;
+      let newCurrent = Math.min(resources.armorScore.current, newMax);
+      if (newMax > 0 && prevMax === 0) {
+        newCurrent = newMax;
+      }
+      getHandlers().setResources({
+        ...resources,
+        armorScore: { current: newCurrent, max: newMax },
+      });
+    }
+  }, [isHydrated, autoValues.armorScore, armorMax]);
 }

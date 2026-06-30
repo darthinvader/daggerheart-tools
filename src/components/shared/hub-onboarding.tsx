@@ -287,7 +287,7 @@ export function HubReferenceSearchChips({
   );
 }
 
-export function HubWorkflowTipGrid({
+function HubWorkflowTipGrid({
   tips,
   className,
 }: {

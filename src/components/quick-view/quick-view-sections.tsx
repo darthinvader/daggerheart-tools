@@ -1,4 +1,7 @@
-import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
+import type {
+  CharacterSheetHandlers,
+  CharacterSheetState,
+} from '@/components/character-sheet/types';
 import { usePlayLoadoutHandlers } from '@/components/loadout-selector/use-play-loadout-handlers';
 import {
   isQuickViewSectionEnabled,
@@ -23,8 +26,8 @@ import { QuickVitalsInfo } from './quick-vitals-info';
 type QuickSectionKey = keyof QuickViewSections;
 
 interface SectionProps {
-  state: DemoState;
-  handlers: DemoHandlers;
+  state: CharacterSheetState;
+  handlers: CharacterSheetHandlers;
   isMobile: boolean;
   isSectionOpen: (id: QuickSectionKey) => boolean;
   onToggle: (id: QuickSectionKey) => void;
@@ -38,8 +41,10 @@ export function QuickViewHeroSection({
 }: SectionProps & { bonusHopeSlots: number }) {
   if (!isQuickViewSectionEnabled(state.quickView, 'vitals')) return null;
 
-  const handleResourcesChange: typeof handlers.setResources = resources => {
-    handlers.setResources(resources);
+  const handleResourcesChange: typeof handlers.setResources = value => {
+    const resources =
+      typeof value === 'function' ? value(state.resources) : value;
+    handlers.setResources(value);
     if (resources.hp.current <= 0) {
       handlers.setDeathState({
         ...state.deathState,

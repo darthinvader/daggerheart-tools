@@ -66,15 +66,15 @@ import type {
   CampaignPlayer,
   CampaignQuest,
   SessionNote,
-  SessionZero,
   StoryThread,
 } from '@/lib/schemas/campaign';
+import type { SessionZero } from '@/lib/schemas/session-zero';
 
 import { EditableDistinctions } from './editable-distinctions';
 import { EditableMechanics } from './editable-mechanics';
 import { EditablePrinciples } from './editable-principles';
 import { EditableQuestions } from './editable-questions';
-import type { ChecklistItem } from './gm-tools-panel';
+import type { ChecklistItem } from './gm-tools/types';
 import { EditableLocations } from './location-components';
 import { EditableNPCs } from './npc-components';
 import { EditableOrganizations } from './organization-components';
@@ -85,7 +85,7 @@ import { EditableStoryThreads } from './story-thread-components';
 import { TagInput } from './tag-input';
 
 const GMToolsPanel = lazy(() =>
-  import('./gm-tools-panel').then(m => ({ default: m.GMToolsPanel }))
+  import('./gm-tools/gm-tools-panel').then(m => ({ default: m.GMToolsPanel }))
 );
 const SessionZeroPanel = lazy(() =>
   import('./session-zero-panel').then(m => ({ default: m.SessionZeroPanel }))

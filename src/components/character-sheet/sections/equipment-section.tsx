@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { EquipmentKitPanel } from '@/components/equipment/equipment-kit-studio';
 import { EquipmentGoldPanel } from '@/components/gold/gold-studio';
 import { EquipmentInventoryPanel } from '@/components/inventory/inventory-studio';
@@ -12,7 +12,7 @@ import {
   SheetFlowSurface,
   SheetFlowZone,
   SheetFlowZones,
-} from '../section-layout';
+} from '../sheet-flow-layout';
 import { CombatPanel } from './combat-panel-ui';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';
 

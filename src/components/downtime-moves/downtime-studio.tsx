@@ -1,10 +1,10 @@
-import type { Countdown } from '@/components/countdown-tracker/types';
 import {
   RestStudioMeasure,
   type RestStudioSurface,
   useRestStudioLayout,
 } from '@/components/rest/rest-studio-context';
 import type { RestDicePreferences } from '@/lib/character-sheet/rest-dice-prefs';
+import type { Countdown } from '@/lib/schemas/countdown';
 import { cn } from '@/lib/utils';
 
 import { DowntimeProjectHub } from './downtime-studio-parts';

@@ -7,7 +7,7 @@
  * - "When your Stress is full, you become Vulnerable"
  */
 
-export interface StressMarkResult {
+interface StressMarkResult {
   /** Amount of stress actually marked */
   stressMarked: number;
   /** Amount that overflowed to HP (when stress is full) */

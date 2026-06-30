@@ -59,7 +59,7 @@ export const DIE_SIZE_MAP: Record<z.infer<typeof FlavorDieEnum>, number> = {
  * A flavor profile represents a specific flavor type and its strength (1-3).
  * Strength determines how many dice of that flavor type are rolled.
  */
-export const FlavorProfileSchema = z.object({
+const FlavorProfileSchema = z.object({
   name: FlavorTypeEnum,
   die: FlavorDieEnum,
   strength: z.number().min(1).max(3).default(1),
@@ -72,12 +72,12 @@ export const FlavorProfileSchema = z.object({
 /**
  * The source type for an ingredient - either a slain beast or gathered bloom.
  */
-export const IngredientSourceTypeEnum = z.enum(['Beast', 'Bloom']);
+const IngredientSourceTypeEnum = z.enum(['Beast', 'Bloom']);
 
 /**
  * Ingredient quality tiers affect flavor strength.
  */
-export const IngredientQualityEnum = z.enum([
+const IngredientQualityEnum = z.enum([
   'Common',
   'Uncommon',
   'Rare',
@@ -119,7 +119,7 @@ export const IngredientSchema = z.object({
  * - Ghost Scorpion Venom: Spicy (can't clear Stress if match on 8+)
  * - Deathflower: Risky (big reward or death move)
  */
-export const SpecialIngredientSchema = IngredientSchema.extend({
+const SpecialIngredientSchema = IngredientSchema.extend({
   feature: z.object({
     name: z.string().min(1),
     description: z.string().min(1),
@@ -140,7 +140,7 @@ export const SpecialIngredientSchema = IngredientSchema.extend({
  * - 8-10: 3 ingredients
  * - 12 or higher: 4 ingredients
  */
-export const HP_TO_INGREDIENTS_MAP: Array<{
+const HP_TO_INGREDIENTS_MAP: Array<{
   minHP: number;
   maxHP: number | null;
   ingredientCount: number;
@@ -171,7 +171,7 @@ export function getIngredientCountFromHP(maxHP: number): number {
  * Difficulty-to-flavor mapping for adversaries.
  * Less difficult adversaries use smaller dice, more powerful use larger.
  */
-export const DIFFICULTY_FLAVOR_GUIDANCE = {
+const DIFFICULTY_FLAVOR_GUIDANCE = {
   easy: ['Sweet', 'Salty', 'Bitter'] as const,
   moderate: ['Salty', 'Bitter', 'Sour'] as const,
   hard: ['Bitter', 'Sour', 'Savory'] as const,
@@ -187,7 +187,7 @@ export const DIFFICULTY_FLAVOR_GUIDANCE = {
  * 1-2: Sweet (1), 3-4: Salty (1), 5-6: Bitter (1),
  * 7-8: Sour (1), 9-10: Savory (1), 11-12: Weird (1)
  */
-export const BLOOM_ROLL_TABLE: Array<{
+const BLOOM_ROLL_TABLE: Array<{
   minRoll: number;
   maxRoll: number;
   flavor: z.infer<typeof FlavorTypeEnum>;
@@ -204,7 +204,7 @@ export const BLOOM_ROLL_TABLE: Array<{
 /**
  * Determine bloom flavor from Hope Die roll.
  */
-export function getBloomFlavorFromRoll(
+function getBloomFlavorFromRoll(
   roll: number
 ): { flavor: z.infer<typeof FlavorTypeEnum>; strength: number } | null {
   for (const entry of BLOOM_ROLL_TABLE) {
@@ -222,7 +222,7 @@ export function getBloomFlavorFromRoll(
 /**
  * Meal quality levels based on cooking success.
  */
-export const MealQualityEnum = z.enum([
+const MealQualityEnum = z.enum([
   'Poor', // Few or no matches
   'Decent', // Some matches
   'Good', // Several matches
@@ -307,7 +307,7 @@ export const BeastFeastRecipeSchema = z.object({
  * Per the rulebook: "The more the characters practice making meals with the
  * same flavor profile, the easier that combination becomes to prepare!"
  */
-export const CookbookSchema = z.object({
+const CookbookSchema = z.object({
   id: z.string(),
   name: z.string().default("Party's Cookbook"),
   recipes: z.array(BeastFeastRecipeSchema).default([]),
@@ -375,7 +375,7 @@ export const CookingSessionSchema = z.object({
 /**
  * Beast ingredient types (d20 roll table from rulebook).
  */
-export const BEAST_INGREDIENT_TYPES = [
+const BEAST_INGREDIENT_TYPES = [
   'Feet',
   'Powder',
   'Limb',
@@ -401,7 +401,7 @@ export const BEAST_INGREDIENT_TYPES = [
 /**
  * Bloom ingredient types (d20 roll table from rulebook).
  */
-export const BLOOM_INGREDIENT_TYPES = [
+const BLOOM_INGREDIENT_TYPES = [
   'Flower',
   'Roots',
   'Stems',
@@ -427,7 +427,7 @@ export const BLOOM_INGREDIENT_TYPES = [
 /**
  * Interesting properties for any ingredient (d20 roll table).
  */
-export const INGREDIENT_PROPERTIES = [
+const INGREDIENT_PROPERTIES = [
   "It's particularly tender.",
   "It's still wriggling.",
   "It looks like something it isn't.",
@@ -457,7 +457,7 @@ export const INGREDIENT_PROPERTIES = [
 /**
  * Example ingredients with flavor profiles from the rulebook.
  */
-export const EXAMPLE_INGREDIENTS: Array<{
+const EXAMPLE_INGREDIENTS: Array<{
   name: string;
   flavorProfiles: Array<{
     name: z.infer<typeof FlavorTypeEnum>;
@@ -526,7 +526,7 @@ export const EXAMPLE_INGREDIENTS: Array<{
 /**
  * Example special ingredients with features.
  */
-export const EXAMPLE_SPECIAL_INGREDIENTS: Array<{
+const EXAMPLE_SPECIAL_INGREDIENTS: Array<{
   name: string;
   flavorProfiles: Array<{
     name: z.infer<typeof FlavorTypeEnum>;
@@ -586,7 +586,7 @@ export const EXAMPLE_SPECIAL_INGREDIENTS: Array<{
 /**
  * Beast Feast primary weapon options (from rulebook).
  */
-export const BEAST_FEAST_PRIMARY_WEAPONS = [
+const BEAST_FEAST_PRIMARY_WEAPONS = [
   {
     name: 'Cleaver',
     trait: 'Agility',
@@ -714,7 +714,7 @@ export const BEAST_FEAST_PRIMARY_WEAPONS = [
 /**
  * Beast Feast magic weapon options (from rulebook).
  */
-export const BEAST_FEAST_MAGIC_WEAPONS = [
+const BEAST_FEAST_MAGIC_WEAPONS = [
   {
     name: 'Enchanted Hammer',
     trait: 'Strength',
@@ -802,7 +802,7 @@ export const BEAST_FEAST_MAGIC_WEAPONS = [
 /**
  * Beast Feast armor options (from rulebook).
  */
-export const BEAST_FEAST_ARMOR = [
+const BEAST_FEAST_ARMOR = [
   {
     name: 'Quilted Clothing',
     baseThresholds: '5 / 11',
@@ -837,7 +837,7 @@ export const BEAST_FEAST_ARMOR = [
  * Berry's Restaurant - Chain of cave restaurants.
  * When near an open Berry's during downtime, PCs can spend gold for food.
  */
-export const BerrysRestaurantSchema = z.object({
+const BerrysRestaurantSchema = z.object({
   id: z.string(),
   locationName: z.string().default("Berry's"),
   caveLayer: z
@@ -856,17 +856,17 @@ export const BerrysRestaurantSchema = z.object({
 export type FlavorType = z.infer<typeof FlavorTypeEnum>;
 export type FlavorDie = z.infer<typeof FlavorDieEnum>;
 export type FlavorProfile = z.infer<typeof FlavorProfileSchema>;
-export type IngredientSourceType = z.infer<typeof IngredientSourceTypeEnum>;
-export type IngredientQuality = z.infer<typeof IngredientQualityEnum>;
+type IngredientSourceType = z.infer<typeof IngredientSourceTypeEnum>;
+type IngredientQuality = z.infer<typeof IngredientQualityEnum>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type SpecialIngredient = z.infer<typeof SpecialIngredientSchema>;
-export type MealQuality = z.infer<typeof MealQualityEnum>;
+type MealQuality = z.infer<typeof MealQualityEnum>;
 export type Meal = z.infer<typeof MealSchema>;
 export type BeastFeastRecipe = z.infer<typeof BeastFeastRecipeSchema>;
-export type Cookbook = z.infer<typeof CookbookSchema>;
+type Cookbook = z.infer<typeof CookbookSchema>;
 export type CharacterCookingState = z.infer<typeof CharacterCookingStateSchema>;
-export type CookingSession = z.infer<typeof CookingSessionSchema>;
-export type BerrysRestaurant = z.infer<typeof BerrysRestaurantSchema>;
+type CookingSession = z.infer<typeof CookingSessionSchema>;
+type BerrysRestaurant = z.infer<typeof BerrysRestaurantSchema>;
 
 // =====================================================================================
 // Utility Functions
@@ -875,7 +875,7 @@ export type BerrysRestaurant = z.infer<typeof BerrysRestaurantSchema>;
 /**
  * Calculate the total flavor dice pool from an array of ingredients.
  */
-export function calculateFlavorDicePool(ingredients: Ingredient[]): Array<{
+function calculateFlavorDicePool(ingredients: Ingredient[]): Array<{
   die: FlavorDie;
   count: number;
   sources: string[];
@@ -909,7 +909,7 @@ export function calculateFlavorDicePool(ingredients: Ingredient[]): Array<{
  * Calculate meal rating from matched dice sets.
  * Each matched set's value equals the matched number (not multiplied).
  */
-export function calculateMealRating(
+function calculateMealRating(
   matchedSets: Array<{ value: number; diceCount: number }>
 ): number {
   return matchedSets.reduce((total, set) => total + set.value, 0);
@@ -918,7 +918,7 @@ export function calculateMealRating(
 /**
  * Determine meal quality based on meal rating.
  */
-export function getMealQualityFromRating(mealRating: number): MealQuality {
+function getMealQualityFromRating(mealRating: number): MealQuality {
   if (mealRating <= 3) return 'Poor';
   if (mealRating <= 8) return 'Decent';
   if (mealRating <= 15) return 'Good';
@@ -929,7 +929,7 @@ export function getMealQualityFromRating(mealRating: number): MealQuality {
  * Check if a meal's flavor profile matches a recorded recipe.
  * Returns true if all the recipe's flavor types are present in the meal.
  */
-export function doesMealMatchRecipe(
+function doesMealMatchRecipe(
   mealFlavorProfiles: FlavorProfile[],
   recipeFlavorProfiles: FlavorProfile[]
 ): boolean {
@@ -941,6 +941,6 @@ export function doesMealMatchRecipe(
  * Get tier tokens for recipe matching.
  * Per the rulebook: add tokens equal to party's current tier.
  */
-export function getTierTokensForRecipeMatch(partyTier: number): number {
+function getTierTokensForRecipeMatch(partyTier: number): number {
   return Math.max(1, Math.min(4, partyTier));
 }

@@ -7,8 +7,8 @@ import {
   Search,
   Users,
 } from 'lucide-react';
+import { Scroll } from 'lucide-react';
 import * as React from 'react';
-
 import { RulesIndexWelcome } from '@/components/rules/rules-beginner-guide';
 import { useRulesProgress } from '@/components/rules/rules-progress-context';
 import { RulesResumeBar } from '@/components/rules/rules-recent-history';
@@ -59,7 +59,6 @@ import {
   type RulesAudience,
 } from '@/lib/data/rules/rules-meta';
 import { RULES_BROWSER_TIPS } from '@/lib/data/rules/rules-workflow-tips';
-import { Scroll } from '@/lib/icons';
 import { progressTrackForCardAudience } from '@/lib/rules-progress/tracks';
 import { cn } from '@/lib/utils';
 

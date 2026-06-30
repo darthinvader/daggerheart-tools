@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { HeritagePickFrameProvider } from '@/components/stats/stats-heritage-pick-flow';
 import { Button } from '@/components/ui/button';
 
-export function SectionInlineEditFooter({
+function SectionInlineEditFooter({
   onCancel,
   onSave,
   saveLabel = 'Save',

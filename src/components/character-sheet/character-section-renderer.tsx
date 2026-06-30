@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { LevelUpResult } from '@/components/level-up/level-up-modal';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { CharacterSectionId } from '@/lib/character-sheet/sections';

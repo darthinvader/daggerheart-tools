@@ -3,8 +3,6 @@ import {
   Gauge,
   GraduationCap,
   Heart,
-  HeartCrack,
-  Shield,
   Sparkles,
   Swords,
   Target,
@@ -84,7 +82,7 @@ export const STATS_STUDIO_META: Record<
   },
 };
 
-export function StatsStudioHeader({
+function StatsStudioHeader({
   subsection,
   minimal,
   flow,
@@ -168,7 +166,7 @@ interface StatsResourceDrawerProps {
   sliver?: boolean;
 }
 
-export function StatsResourceDrawer({
+function StatsResourceDrawer({
   label,
   sublabel,
   tone,
@@ -240,7 +238,7 @@ export function StatsResourceDrawer({
   );
 }
 
-export function StatsHopeVault({
+function StatsHopeVault({
   state,
   onChange,
   bonusHopeSlots = 0,
@@ -447,7 +445,7 @@ function StatsScarAddForm({
   );
 }
 
-export function StatsHopeHero({
+function StatsHopeHero({
   current,
   max,
   extraSlots,
@@ -603,7 +601,7 @@ export function StatsStudioBody({
   );
 }
 
-export function StatsHeritageStripe({
+function StatsHeritageStripe({
   label,
   value,
   tone,
@@ -626,7 +624,7 @@ export function StatsHeritageStripe({
   );
 }
 
-export function StatsIdentityKicker({
+function StatsIdentityKicker({
   icon: Icon,
   label,
 }: {
@@ -640,5 +638,3 @@ export function StatsIdentityKicker({
     </div>
   );
 }
-
-export { CombatChip, Heart, HeartCrack, Shield };

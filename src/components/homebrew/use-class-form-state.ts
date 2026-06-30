@@ -2,9 +2,14 @@
  * Hook for managing ClassForm state
  * Consolidates all state management, handlers, and side effects
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
-import { useLatestRef } from '@/hooks/use-latest-ref';
 import type { ClassFormData } from './class-form';
 import {
   useEquipmentArrayState,
@@ -105,15 +110,16 @@ export function useClassFormState({
 
   // Track previous data to avoid notifying on unchanged values
   const prevDataRef = useRef<string | undefined>(undefined);
-  // Store onChange in ref to avoid dependency on unstable callback reference
-  const onChangeRef = useLatestRef(onChange);
+  const notifyChange = useEffectEvent((data: ClassFormData) => {
+    onChange?.(data);
+  });
 
   // Auto-notify on data changes (for inline mode)
   useEffect(() => {
     const serialized = JSON.stringify(currentData);
-    if (onChangeRef.current && serialized !== prevDataRef.current) {
+    if (onChange && serialized !== prevDataRef.current) {
       prevDataRef.current = serialized;
-      onChangeRef.current(currentData);
+      notifyChange(currentData);
     }
   }, [currentData]);
 

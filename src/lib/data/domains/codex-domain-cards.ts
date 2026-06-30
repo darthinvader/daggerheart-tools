@@ -248,33 +248,6 @@ export const TRANSCENDENT_UNION: DomainCard = {
   description: `Once per long rest, spend 5 Hope to cast this spell on two or more willing creatures. Until your next rest, when a creature connected by this union would mark Stress or Hit Points, the connected creatures can choose who marks it.`,
 };
 
-// Card names for backward compatibility
-export const CODEX_DOMAIN_CARD_NAMES = [
-  'BOOK OF AVA',
-  'BOOK OF ILLIAT',
-  'BOOK OF TYFAR',
-  'BOOK OF SITIL',
-  'BOOK OF VAGRAS',
-  'BOOK OF KORVAX',
-  'BOOK OF NORAI',
-  'BOOK OF EXOTA',
-  'BOOK OF GRYNN',
-  'MANIFEST WALL',
-  'TELEPORT',
-  'BANISH',
-  'SIGIL OF RETRIBUTION',
-  'BOOK OF HOMET',
-  'CODEX-TOUCHED',
-  'BOOK OF VYOLA',
-  'SAFE HAVEN',
-  'BOOK OF RONIN',
-  'DISINTEGRATION WAVE',
-  'BOOK OF YARROW',
-  'TRANSCENDENT UNION',
-] as const;
-
-export type CodexDomainCardName = (typeof CODEX_DOMAIN_CARD_NAMES)[number];
-
 // Export array for domain card system
 export const CODEX_DOMAIN_CARDS: DomainCard[] = [
   BOOK_OF_AVA,

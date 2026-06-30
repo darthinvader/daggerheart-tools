@@ -1,7 +1,7 @@
+import { Search } from 'lucide-react';
 import { HomebrewSourceTabs } from '@/components/shared/homebrew-source-tabs';
 import { Input } from '@/components/ui/input';
 import { useCampaignHomebrewContentData } from '@/hooks/use-campaign-homebrew-content-data';
-import { Search } from '@/lib/icons';
 import type {
   HomebrewContent,
   HomebrewContentType,

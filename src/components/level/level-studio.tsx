@@ -1,6 +1,5 @@
-
 import type { LevelUpSectionContext } from '@/components/character-sheet/character-section-renderer';
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { LevelHistoryDisplay } from '@/components/level-history/level-history-display';
 import { LevelUpInline } from '@/components/level-up/level-up-modal';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';

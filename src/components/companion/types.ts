@@ -1,13 +1,12 @@
 import type {
   CompanionDamageDie,
-  CompanionExperience,
   CompanionRange,
   CompanionTraining,
   RangerCompanion,
 } from '@/lib/schemas/core';
 
 // Default training state
-export const DEFAULT_TRAINING: CompanionTraining = {
+const DEFAULT_TRAINING: CompanionTraining = {
   intelligent: 0,
   lightInTheDark: false,
   creatureComfort: false,
@@ -56,10 +55,4 @@ export const EXAMPLE_EXPERIENCES = [
   'Waterborne',
 ];
 
-export type {
-  CompanionDamageDie,
-  CompanionExperience,
-  CompanionRange,
-  CompanionTraining,
-  RangerCompanion,
-};
+export type { CompanionDamageDie, CompanionRange };

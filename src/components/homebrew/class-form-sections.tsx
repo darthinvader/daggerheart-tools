@@ -282,7 +282,7 @@ interface FormActionsSectionProps {
   children?: ReactNode;
 }
 
-export function ClassFormActionsSection({
+function ClassFormActionsSection({
   isSubmitting,
   isValid,
   onCancel,

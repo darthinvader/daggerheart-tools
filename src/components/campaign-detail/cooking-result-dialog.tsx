@@ -33,7 +33,7 @@ export interface MatchedSet {
   flavorType?: FlavorType;
 }
 
-export interface SpecialEffect {
+interface SpecialEffect {
   name: string;
   effect: string;
   ingredientName: string;

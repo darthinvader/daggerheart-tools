@@ -65,7 +65,7 @@ export const CATEGORY_COLORS: Record<
   },
 };
 
-export const ITEM_CATEGORIES: Array<{
+const ITEM_CATEGORIES: Array<{
   value: ItemCategory;
   label: string;
   icon: string;
@@ -78,15 +78,12 @@ export const ITEM_CATEGORIES: Array<{
   { value: 'Recipe', label: 'Recipe', icon: '📜' },
 ];
 
-export const RARITIES: Array<{ value: Rarity; label: string; color: string }> =
-  [
-    { value: 'Common', label: 'Common', color: 'text-gray-500' },
-    { value: 'Uncommon', label: 'Uncommon', color: 'text-emerald-500' },
-    { value: 'Rare', label: 'Rare', color: 'text-blue-500' },
-    { value: 'Legendary', label: 'Legendary', color: 'text-purple-500' },
-  ];
-
-export { TIERS };
+const RARITIES: Array<{ value: Rarity; label: string; color: string }> = [
+  { value: 'Common', label: 'Common', color: 'text-gray-500' },
+  { value: 'Uncommon', label: 'Uncommon', color: 'text-emerald-500' },
+  { value: 'Rare', label: 'Rare', color: 'text-blue-500' },
+  { value: 'Legendary', label: 'Legendary', color: 'text-purple-500' },
+];
 
 // =====================================================================================
 // ItemBasicInfoSection

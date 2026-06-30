@@ -11,7 +11,7 @@ export const equipmentTypeLabels: Record<EquipmentItem['type'], string> = {
   wheelchair: 'Combat Wheelchair',
 };
 
-export const typeColorStripe: Record<EquipmentItem['type'], string> = {
+const typeColorStripe: Record<EquipmentItem['type'], string> = {
   primary: 'bg-red-500',
   secondary: 'bg-blue-500',
   armor: 'bg-slate-500',

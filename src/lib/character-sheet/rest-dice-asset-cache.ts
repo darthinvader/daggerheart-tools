@@ -1,7 +1,7 @@
 import { resolveRestDiceAssetPath } from '@/lib/character-sheet/rest-dice-prefs';
 
 /** Bump when asset layout changes — old caches are dropped by the service worker. */
-export const REST_DICE_ASSET_CACHE_VERSION = 1;
+const REST_DICE_ASSET_CACHE_VERSION = 1;
 
 export function isRemoteRestDiceAssetPath(assetPath: string): boolean {
   return /^https?:\/\//.test(assetPath);

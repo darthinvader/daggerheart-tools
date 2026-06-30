@@ -1,12 +1,10 @@
-import { type SetStateAction, useCallback, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { toast } from 'sonner';
 
-import { useLatestRef } from '@/hooks/use-latest-ref';
+import { useUndoStack, wrapUndoAction } from '@/hooks/use-undo-stack';
 import type { Adversary } from '@/lib/schemas/adversaries';
 import type { Environment } from '@/lib/schemas/environments';
-import { MAX_UNDO_DEPTH } from '@/lib/undo';
-import type { UndoActions, UndoEntryMeta } from '@/lib/undo';
-import { generateId } from '@/lib/utils';
+import type { UndoActions } from '@/lib/undo';
 
 import type {
   AdversaryTracker,
@@ -39,13 +37,6 @@ interface UndoableSnapshot {
   maxFear: number | undefined;
   useMassiveThreshold: boolean;
 }
-
-interface UndoEntry {
-  meta: UndoEntryMeta;
-  snapshot: UndoableSnapshot;
-}
-
-// UndoActions is now imported from @/lib/undo
 
 type RosterResult = ReturnType<typeof useBattleRosterState>;
 type RosterActions = RosterResult['rosterActions'];
@@ -92,91 +83,13 @@ function restoreSnapshot(snap: UndoableSnapshot, actions: RosterActions): void {
 // ---------------------------------------------------------------------------
 
 function useUndoStacks(state: RosterState, actions: RosterActions) {
-  const [past, setPast] = useState<UndoEntry[]>([]);
-  const [future, setFuture] = useState<UndoEntry[]>([]);
-
-  // Keep refs to always-current values so callbacks are stable
-  const stateRef = useLatestRef(state);
-  const actionsRef = useLatestRef(actions);
-  const pastRef = useLatestRef(past);
-
-  const pushUndo = useCallback(
-    (label: string) => {
-      const snapshot = captureSnapshot(stateRef.current);
-      const meta: UndoEntryMeta = {
-        id: generateId(),
-        label,
-        timestamp: Date.now(),
-      };
-      setPast(prev => [{ meta, snapshot }, ...prev].slice(0, MAX_UNDO_DEPTH));
-      setFuture([]);
+  return useUndoStack({
+    capture: () => captureSnapshot(state),
+    restore: snap => restoreSnapshot(snap, actions),
+    onApplied: (action, label) => {
+      toast(`${action === 'undo' ? 'Undone' : 'Redone'}: ${label}`);
     },
-    [stateRef]
-  );
-
-  /** Pop undo entry and discard — used to roll back no-op actions. */
-  const popUndo = useCallback(() => {
-    setPast(prev => prev.slice(1));
-  }, []);
-
-  const undo = useCallback(() => {
-    if (pastRef.current.length === 0) return;
-    const [entry, ...remaining] = pastRef.current;
-    const current = captureSnapshot(stateRef.current);
-    const currentMeta: UndoEntryMeta = {
-      id: generateId(),
-      label: entry.meta.label,
-      timestamp: Date.now(),
-    };
-
-    // Update stacks before side effects — safe for StrictMode
-    pastRef.current = remaining;
-    setPast(remaining);
-    setFuture(prevFuture =>
-      [{ meta: currentMeta, snapshot: current }, ...prevFuture].slice(
-        0,
-        MAX_UNDO_DEPTH
-      )
-    );
-
-    // Side effects outside updaters
-    restoreSnapshot(entry.snapshot, actionsRef.current);
-    toast(`Undone: ${entry.meta.label}`);
-  }, [pastRef, stateRef, actionsRef]);
-
-  const redo = useCallback(() => {
-    setFuture(prevFuture => {
-      if (prevFuture.length === 0) return prevFuture;
-      const [entry, ...remaining] = prevFuture;
-      const current = captureSnapshot(stateRef.current);
-      const currentMeta: UndoEntryMeta = {
-        id: generateId(),
-        label: entry.meta.label,
-        timestamp: Date.now(),
-      };
-      setPast(prevPast =>
-        [{ meta: currentMeta, snapshot: current }, ...prevPast].slice(
-          0,
-          MAX_UNDO_DEPTH
-        )
-      );
-
-      // Side effects: schedule outside the updater via microtask
-      queueMicrotask(() => {
-        restoreSnapshot(entry.snapshot, actionsRef.current);
-        toast(`Redone: ${entry.meta.label}`);
-      });
-
-      return remaining;
-    });
-  }, [stateRef, actionsRef]);
-
-  const clearHistory = useCallback(() => {
-    setPast([]);
-    setFuture([]);
-  }, []);
-
-  return { past, future, pushUndo, popUndo, undo, redo, clearHistory };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -189,20 +102,87 @@ function buildWrappedActions(
   rosterActions: RosterActions,
   currentRound: number
 ) {
-  // -- Spotlight -----------------------------------------------------------
-  const setSpotlight = (value: TrackerSelection | null) => {
-    pushUndo('Set spotlight');
-    rosterActions.setSpotlight(value);
+  const wrapped = {
+    setSpotlight: wrapUndoAction(
+      pushUndo,
+      'Set spotlight',
+      rosterActions.setSpotlight
+    ),
+    setFearPool: wrapUndoAction(
+      pushUndo,
+      'Set fear pool',
+      rosterActions.setFearPool
+    ),
+    setMaxFear: wrapUndoAction(
+      pushUndo,
+      'Set max fear',
+      rosterActions.setMaxFear
+    ),
+    updateCharacter: wrapUndoAction(
+      pushUndo,
+      'Update character',
+      rosterActions.updateCharacter
+    ),
+    updateAdversary: wrapUndoAction(
+      pushUndo,
+      'Update adversary',
+      rosterActions.updateAdversary
+    ),
+    updateEnvironment: wrapUndoAction(
+      pushUndo,
+      'Update environment',
+      rosterActions.updateEnvironment
+    ),
+    addRollToHistory: wrapUndoAction(
+      pushUndo,
+      'Add roll to history',
+      rosterActions.addRollToHistory
+    ),
+    clearRollHistory: wrapUndoAction(
+      pushUndo,
+      'Clear roll history',
+      rosterActions.clearRollHistory
+    ),
+    setRollHistory: wrapUndoAction(
+      pushUndo,
+      'Set roll history',
+      rosterActions.setRollHistory
+    ),
+    clearSpotlightHistoryTimeline: wrapUndoAction(
+      pushUndo,
+      'Clear spotlight history timeline',
+      rosterActions.clearSpotlightHistoryTimeline
+    ),
+    setSpotlightHistoryTimeline: wrapUndoAction(
+      pushUndo,
+      'Set spotlight history timeline',
+      rosterActions.setSpotlightHistoryTimeline
+    ),
+    setCharacters: wrapUndoAction(
+      pushUndo,
+      'Set characters',
+      rosterActions.setCharacters
+    ),
+    setAdversaries: wrapUndoAction(
+      pushUndo,
+      'Set adversaries',
+      rosterActions.setAdversaries
+    ),
+    setEnvironments: wrapUndoAction(
+      pushUndo,
+      'Set environments',
+      rosterActions.setEnvironments
+    ),
+    setSpotlightHistory: wrapUndoAction(
+      pushUndo,
+      'Set spotlight history',
+      rosterActions.setSpotlightHistory
+    ),
   };
+
   const handleSpotlight = (item: TrackerItem) => {
     pushUndo('Change spotlight');
     rosterActions.handleSpotlight(item);
-  };
-
-  // -- Fear ----------------------------------------------------------------
-  const setFearPool = (value: number) => {
-    pushUndo('Set fear pool');
-    rosterActions.setFearPool(value);
   };
   const spendFear = (amount: number): boolean => {
     pushUndo(`Spend ${amount} Fear`);
@@ -211,23 +191,16 @@ function buildWrappedActions(
     return result;
   };
 
-  // -- Max fear / massive threshold ----------------------------------------
-  const setMaxFear = (value: number | undefined) => {
-    pushUndo('Set max fear');
-    rosterActions.setMaxFear(value);
-  };
   const setUseMassiveThreshold = (value: boolean) => {
     pushUndo(value ? 'Enable massive threshold' : 'Disable massive threshold');
     rosterActions.setUseMassiveThreshold(value);
   };
 
-  // -- Remove --------------------------------------------------------------
   const handleRemove = (item: TrackerItem) => {
     pushUndo(`Remove ${item.kind}`);
     rosterActions.handleRemove(item);
   };
 
-  // -- Add entities --------------------------------------------------------
   const addCharacter = (draft: NewCharacterDraft) => {
     pushUndo('Add character');
     const result = rosterActions.addCharacter(draft);
@@ -243,30 +216,6 @@ function buildWrappedActions(
     rosterActions.addEnvironment(environment);
   };
 
-  // -- Update entities -----------------------------------------------------
-  const updateCharacter = (
-    id: string,
-    updater: (prev: CharacterTracker) => CharacterTracker
-  ) => {
-    pushUndo('Update character');
-    rosterActions.updateCharacter(id, updater);
-  };
-  const updateAdversary = (
-    id: string,
-    updater: (prev: AdversaryTracker) => AdversaryTracker
-  ) => {
-    pushUndo('Update adversary');
-    rosterActions.updateAdversary(id, updater);
-  };
-  const updateEnvironment = (
-    id: string,
-    updater: (prev: EnvironmentTracker) => EnvironmentTracker
-  ) => {
-    pushUndo('Update environment');
-    rosterActions.updateEnvironment(id, updater);
-  };
-
-  // -- Rounds --------------------------------------------------------------
   const setCurrentRound = (value: number) => {
     pushUndo(`Set round to ${value}`);
     rosterActions.setCurrentRound(value);
@@ -276,75 +225,17 @@ function buildWrappedActions(
     rosterActions.advanceRound();
   };
 
-  // -- Roll history --------------------------------------------------------
-  const addRollToHistory = (entry: RollHistoryEntry) => {
-    pushUndo('Add roll to history');
-    rosterActions.addRollToHistory(entry);
-  };
-  const clearRollHistory = () => {
-    pushUndo('Clear roll history');
-    rosterActions.clearRollHistory();
-  };
-  const setRollHistory = (value: SetStateAction<RollHistoryEntry[]>) => {
-    pushUndo('Set roll history');
-    rosterActions.setRollHistory(value);
-  };
-
-  // -- Spotlight history timeline ------------------------------------------
-  const clearSpotlightHistoryTimeline = () => {
-    pushUndo('Clear spotlight history timeline');
-    rosterActions.clearSpotlightHistoryTimeline();
-  };
-  const setSpotlightHistoryTimeline = (
-    value: SetStateAction<SpotlightHistoryEntry[]>
-  ) => {
-    pushUndo('Set spotlight history timeline');
-    rosterActions.setSpotlightHistoryTimeline(value);
-  };
-
-  // -- Bulk setters (loading) ----------------------------------------------
-  const setCharacters = (value: SetStateAction<CharacterTracker[]>) => {
-    pushUndo('Set characters');
-    rosterActions.setCharacters(value);
-  };
-  const setAdversaries = (value: SetStateAction<AdversaryTracker[]>) => {
-    pushUndo('Set adversaries');
-    rosterActions.setAdversaries(value);
-  };
-  const setEnvironments = (value: SetStateAction<EnvironmentTracker[]>) => {
-    pushUndo('Set environments');
-    rosterActions.setEnvironments(value);
-  };
-  const setSpotlightHistory = (value: SetStateAction<TrackerSelection[]>) => {
-    pushUndo('Set spotlight history');
-    rosterActions.setSpotlightHistory(value);
-  };
-
   return {
-    setSpotlight,
+    ...wrapped,
     handleSpotlight,
-    setFearPool,
     spendFear,
-    setMaxFear,
     setUseMassiveThreshold,
     handleRemove,
     addCharacter,
     addAdversary,
     addEnvironment,
-    updateCharacter,
-    updateAdversary,
-    updateEnvironment,
     setCurrentRound,
     advanceRound,
-    addRollToHistory,
-    clearRollHistory,
-    setRollHistory,
-    clearSpotlightHistoryTimeline,
-    setSpotlightHistoryTimeline,
-    setCharacters,
-    setAdversaries,
-    setEnvironments,
-    setSpotlightHistory,
   };
 }
 
@@ -355,8 +246,17 @@ function buildWrappedActions(
 export function useUndoableRosterState() {
   const { rosterState, rosterActions } = useBattleRosterState();
 
-  const { past, future, pushUndo, popUndo, undo, redo, clearHistory } =
-    useUndoStacks(rosterState, rosterActions);
+  const {
+    pushUndo,
+    popUndo,
+    undo,
+    redo,
+    clearHistory,
+    undoStack,
+    redoStack,
+    canUndo,
+    canRedo,
+  } = useUndoStacks(rosterState, rosterActions);
 
   const wrappedActions = useMemo(
     () =>
@@ -373,13 +273,13 @@ export function useUndoableRosterState() {
     () => ({
       undo,
       redo,
-      canUndo: past.length > 0,
-      canRedo: future.length > 0,
-      undoStack: past.map(e => e.meta),
-      redoStack: future.map(e => e.meta),
+      canUndo,
+      canRedo,
+      undoStack,
+      redoStack,
       clearHistory,
     }),
-    [undo, redo, past, future, clearHistory]
+    [undo, redo, canUndo, canRedo, undoStack, redoStack, clearHistory]
   );
 
   return {

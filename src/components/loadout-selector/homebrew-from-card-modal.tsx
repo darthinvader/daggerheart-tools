@@ -1,5 +1,5 @@
+import { Package, Wrench, Zap } from 'lucide-react';
 import { useCallback, useState } from 'react';
-
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { ICON_SIZE_MD, Package, Wrench, Zap } from '@/lib/icons';
+import { ICON_SIZE_MD } from '@/lib/icons';
 import type { DomainCard } from '@/lib/schemas/domains';
 import type { HomebrewDomainCard } from '@/lib/schemas/loadout';
 import { getCardCosts, getTotalHopeCost } from '@/lib/utils/card-costs';

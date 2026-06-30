@@ -108,7 +108,7 @@ export function useBeastformActions(
         activationMethod: 'stress',
         evolutionBonusTrait: null,
         activatedAt: new Date().toISOString(),
-        ...(config ?? {}),
+        ...config,
       });
     },
     [setBeastform]
@@ -126,7 +126,7 @@ export function useBeastformActions(
         activationMethod: 'evolution',
         evolutionBonusTrait: { trait: bonusTrait, value: 1 },
         activatedAt: new Date().toISOString(),
-        ...(config ?? {}),
+        ...config,
       });
     },
     [setBeastform]

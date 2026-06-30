@@ -6,7 +6,6 @@ import {
   MetadataSchema,
   NameDescriptionSchema,
   unionWithString,
-  WeaponTraitEnum,
   WeaponTraitSchema,
 } from './core';
 import { TierEnum } from './shared';
@@ -16,7 +15,7 @@ import { TierEnum } from './shared';
 // =============================
 
 /** Trait modifiers schema for equipment bonuses/penalties */
-export const TraitModifiersSchema = z.object({
+const TraitModifiersSchema = z.object({
   Agility: z.number().default(0),
   Strength: z.number().default(0),
   Finesse: z.number().default(0),
@@ -55,66 +54,40 @@ export const EquipmentStatModifiersSchema = z.object({
   }),
 });
 
-export type TraitModifiers = z.infer<typeof TraitModifiersSchema>;
 export type EquipmentStatModifiers = z.infer<
   typeof EquipmentStatModifiersSchema
 >;
-
-/** Default empty stat modifiers */
-export const DEFAULT_STAT_MODIFIERS: EquipmentStatModifiers = {
-  evasion: 0,
-  proficiency: 0,
-  armorScore: 0,
-  majorThreshold: 0,
-  severeThreshold: 0,
-  attackRolls: 0,
-  spellcastRolls: 0,
-  traits: {
-    Agility: 0,
-    Strength: 0,
-    Finesse: 0,
-    Instinct: 0,
-    Presence: 0,
-    Knowledge: 0,
-  },
-};
 
 // =============================
 // Base Equipment
 // =============================
 
-export const RangeEnum = z.enum([
-  'Melee',
-  'Very Close',
-  'Close',
-  'Far',
-  'Very Far',
-]);
-export const RangeSchema = unionWithString(RangeEnum);
+const RangeEnum = z.enum(['Melee', 'Very Close', 'Close', 'Far', 'Very Far']);
+const RangeSchema = unionWithString(RangeEnum);
 
-export const DamageTypeEnum = z.enum(['phy', 'mag']);
-export const DamageTypeSchema = unionWithString(DamageTypeEnum);
+const DamageTypeEnum = z.enum(['phy', 'mag']);
+const DamageTypeSchema = unionWithString(DamageTypeEnum);
 
-export const BurdenEnum = z.enum(['One-Handed', 'Two-Handed']);
-export const BurdenSchema = unionWithString(BurdenEnum);
+const BurdenEnum = z.enum(['One-Handed', 'Two-Handed']);
+const BurdenSchema = unionWithString(BurdenEnum);
 
-export const WeaponTypeEnum = z.enum(['Primary', 'Secondary']);
-export const WeaponTypeSchema = unionWithString(WeaponTypeEnum);
+const WeaponTypeEnum = z.enum(['Primary', 'Secondary']);
+const WeaponTypeSchema = unionWithString(WeaponTypeEnum);
 
-export const EquipmentTierEnum = TierEnum;
+const EquipmentTierEnum = TierEnum;
 export const EquipmentTierSchema = unionWithString(EquipmentTierEnum);
 
-export const RarityEnum = z.enum(['Common', 'Uncommon', 'Rare', 'Legendary']);
+const RarityEnum = z.enum(['Common', 'Uncommon', 'Rare', 'Legendary']);
 export const RaritySchema = unionWithString(RarityEnum);
 
-export const DamageSchema = z.object({
+const DamageSchema = z.object({
   diceType: z.number().min(4).max(20),
   count: z.number().min(1).default(1),
   modifier: z.number().default(0),
   type: DamageTypeSchema,
 });
 
-export const BaseEquipmentSchema = z.object({
+const BaseEquipmentSchema = z.object({
   name: z.string(),
   tier: EquipmentTierSchema,
   description: z.string().optional(),
@@ -139,7 +112,7 @@ export const WeaponSchema = BaseEquipmentSchema.extend({
   domainAffinity: z.string().optional(),
 });
 
-export const DamageThresholdsSchema = z
+const DamageThresholdsSchema = z
   .object({
     major: z.number().min(1),
     severe: z.number().min(1),
@@ -167,36 +140,9 @@ export const ItemSchema = BaseEquipmentSchema.extend({
   cost: z.number().min(0).optional(),
 });
 
-export const EquipmentLoadoutSchema = z.object({
-  primaryWeapon: WeaponSchema.optional(),
-  secondaryWeapon: WeaponSchema.optional(),
-  armor: ArmorSchema.optional(),
-  items: z.array(ItemSchema).default([]),
-  consumables: z.record(z.string(), z.number()).default({}),
-});
-
-export type WeaponTrait = z.infer<typeof WeaponTraitEnum>;
-export type Range = z.infer<typeof RangeEnum>;
-export type DamageType = z.infer<typeof DamageTypeEnum>;
-export type Burden = z.infer<typeof BurdenEnum>;
-export type WeaponType = z.infer<typeof WeaponTypeEnum>;
 export type EquipmentTier = z.infer<typeof EquipmentTierEnum>;
 export type Rarity = z.infer<typeof RarityEnum>;
-export type Damage = z.infer<typeof DamageSchema>;
-export type BaseEquipment = z.infer<typeof BaseEquipmentSchema>;
-export type Weapon = z.infer<typeof WeaponSchema>;
-export type DamageThresholds = z.infer<typeof DamageThresholdsSchema>;
-export type Armor = z.infer<typeof ArmorSchema>;
 export type Item = z.infer<typeof ItemSchema>;
-export type EquipmentLoadout = z.infer<typeof EquipmentLoadoutSchema>;
-
-export function getEffectiveDamageThresholds(
-  level: number,
-  base: DamageThresholds
-): DamageThresholds {
-  const lvl = Math.max(0, Math.floor(level));
-  return { major: base.major + lvl, severe: base.severe + lvl };
-}
 
 // =============================
 // Weapons
@@ -216,17 +162,10 @@ export const CombatWheelchairSchema = WeaponSchema.extend({
   wheelchairFeatures: z.array(z.string()).default([]),
 });
 
-export const WeaponCollectionSchema = z.object({
-  primaryWeapons: z.array(PrimaryWeaponSchema).default([]),
-  secondaryWeapons: z.array(SecondaryWeaponSchema).default([]),
-  combatWheelchairs: z.array(CombatWheelchairSchema).default([]),
-});
-
 export type PrimaryWeapon = z.infer<typeof PrimaryWeaponSchema>;
 export type SecondaryWeapon = z.infer<typeof SecondaryWeaponSchema>;
 export type CombatWheelchair = z.infer<typeof CombatWheelchairSchema>;
 // Feature types for weapons are captured in BaseFeatureSchema.tags as strings
-export type WeaponCollection = z.infer<typeof WeaponCollectionSchema>;
 
 // =============================
 // Armor
@@ -247,31 +186,8 @@ export const SpecialArmorSchema = ArmorSchema.extend({
   originDescription: z.string().optional(),
 });
 
-export const ArmorSlotSchema = z.object({
-  used: z.boolean().default(false),
-  damageReduced: z.number().min(0).default(0),
-  metadata: MetadataSchema,
-});
-
-export const ArmorStatusSchema = z.object({
-  currentScore: z.number().min(0),
-  slots: z.array(ArmorSlotSchema),
-  needsRepair: z.boolean().default(false),
-  damageThresholds: DamageThresholdsSchema,
-  metadata: MetadataSchema,
-});
-
-export const ArmorCollectionSchema = z.object({
-  standardArmor: z.array(StandardArmorSchema).default([]),
-  specialArmor: z.array(SpecialArmorSchema).default([]),
-});
-
 export type StandardArmor = z.infer<typeof StandardArmorSchema>;
 export type SpecialArmor = z.infer<typeof SpecialArmorSchema>;
-export type ArmorFeatureType = string;
-export type ArmorSlot = z.infer<typeof ArmorSlotSchema>;
-export type ArmorStatus = z.infer<typeof ArmorStatusSchema>;
-export type ArmorCollection = z.infer<typeof ArmorCollectionSchema>;
 
 // =============================
 // Items & Inventory
@@ -296,7 +212,7 @@ const TraitChangeSchema = z.object({
 });
 const FeatureAddedSchema = NameDescriptionSchema;
 
-export const UtilityItemSchema = ItemSchema.extend({
+const UtilityItemSchema = ItemSchema.extend({
   category: z.literal('Utility'),
   usageType: z.union([
     z.enum(['unlimited', 'limited', 'consumable']),
@@ -312,7 +228,7 @@ export const UtilityItemSchema = ItemSchema.extend({
   metadata: MetadataSchema,
 });
 
-export const ConsumableSchema = ItemSchema.extend({
+const ConsumableSchema = ItemSchema.extend({
   category: z.literal('Consumable'),
   isConsumable: z.literal(true),
   effect: z.string(),
@@ -326,7 +242,7 @@ export const ConsumableSchema = ItemSchema.extend({
   metadata: MetadataSchema,
 });
 
-export const RelicSchema = ItemSchema.extend({
+const RelicSchema = ItemSchema.extend({
   category: z.literal('Relic'),
   rarity: z.literal('Legendary'),
   traitBonus: TraitBonusSchema.optional(),
@@ -358,7 +274,7 @@ export const ArmorModificationSchema = ItemSchema.extend({
   metadata: MetadataSchema,
 });
 
-export const RecipeSchema = ItemSchema.extend({
+const RecipeSchema = ItemSchema.extend({
   category: z.literal('Recipe'),
   craftedItem: z.string(),
   materials: z.array(z.string()).default([]),
@@ -367,49 +283,20 @@ export const RecipeSchema = ItemSchema.extend({
   metadata: MetadataSchema,
 });
 
-export const PotionTypeEnum = z.enum([
+const PotionTypeEnum = z.enum([
   'Health',
   'Stamina',
   'Trait Boost',
   'Major Trait Boost',
   'Special Effect',
 ]);
-export const PotionTypeId = unionWithString(PotionTypeEnum);
+const PotionTypeId = unionWithString(PotionTypeEnum);
 
-export const PotionSchema = ConsumableSchema.extend({
+const PotionSchema = ConsumableSchema.extend({
   subcategory: z.literal('Potion'),
   potionType: PotionTypeId,
   healingAmount: z.string().optional(),
   traitBonus: TraitBonusWithDurationSchema.optional(),
-  metadata: MetadataSchema,
-});
-
-export const ItemCollectionSchema = z.object({
-  utilityItems: z.array(UtilityItemSchema).default([]),
-  consumables: z.array(ConsumableSchema).default([]),
-  potions: z.array(PotionSchema).default([]),
-  relics: z.array(RelicSchema).default([]),
-  weaponModifications: z.array(WeaponModificationSchema).default([]),
-  armorModifications: z.array(ArmorModificationSchema).default([]),
-  recipes: z.array(RecipeSchema).default([]),
-});
-
-export const InventorySlotSchema = z.object({
-  item: ItemSchema,
-  quantity: z.number().min(1).default(1),
-  isEquipped: z.boolean().default(false),
-  location: z
-    .union([z.enum(['backpack', 'belt', 'equipped', 'stored']), z.string()])
-    .default('backpack'),
-  metadata: MetadataSchema,
-});
-
-export const InventorySchema = z.object({
-  slots: z.array(InventorySlotSchema).default([]),
-  maxItems: z.number().min(1).default(50),
-  weightCapacity: z.number().min(0).optional(),
-  currentWeight: z.number().min(0).default(0),
-  trackWeight: z.boolean().default(false),
   metadata: MetadataSchema,
 });
 
@@ -419,11 +306,7 @@ export type Relic = z.infer<typeof RelicSchema>;
 export type WeaponModification = z.infer<typeof WeaponModificationSchema>;
 export type ArmorModification = z.infer<typeof ArmorModificationSchema>;
 export type Recipe = z.infer<typeof RecipeSchema>;
-export type PotionType = z.infer<typeof PotionTypeEnum>;
 export type Potion = z.infer<typeof PotionSchema>;
-export type ItemCollection = z.infer<typeof ItemCollectionSchema>;
-export type InventorySlot = z.infer<typeof InventorySlotSchema>;
-export type Inventory = z.infer<typeof InventorySchema>;
 
 export type AnyItem =
   | UtilityItem
@@ -460,14 +343,14 @@ export interface InventoryState {
 // =============================
 
 /** Weight values for qualitative weights */
-export const WEIGHT_VALUES: Record<string, number> = {
+const WEIGHT_VALUES: Record<string, number> = {
   light: 1,
   medium: 2,
   heavy: 3,
 };
 
 /** Get the numeric weight value for an item */
-export function getItemWeight(item: AnyItem | Item): number {
+function getItemWeight(item: AnyItem | Item): number {
   const weight = (item as Item).weight;
   if (!weight) return 0;
   if (typeof weight === 'string' && weight in WEIGHT_VALUES) {
@@ -479,24 +362,11 @@ export function getItemWeight(item: AnyItem | Item): number {
 }
 
 /** Calculate total weight of inventory items */
-export function calculateInventoryWeight(items: InventoryItemEntry[]): number {
+function calculateInventoryWeight(items: InventoryItemEntry[]): number {
   return items.reduce((total, entry) => {
     const weight = getItemWeight(entry.item);
     return total + weight * entry.quantity;
   }, 0);
-}
-
-/** Check if adding items would exceed weight capacity */
-export function wouldExceedWeightCapacity(
-  currentItems: InventoryItemEntry[],
-  newItem: AnyItem,
-  quantity: number,
-  weightCapacity: number | undefined
-): boolean {
-  if (weightCapacity === undefined) return false;
-  const currentWeight = calculateInventoryWeight(currentItems);
-  const additionalWeight = getItemWeight(newItem) * quantity;
-  return currentWeight + additionalWeight > weightCapacity;
 }
 
 // =============================
@@ -511,7 +381,7 @@ export function wouldExceedWeightCapacity(
  * - permanent: Does not expire automatically
  * - rounds: Expires after a number of rounds (combat only)
  */
-export const EffectDurationTypeEnum = z.enum([
+const EffectDurationTypeEnum = z.enum([
   'next_roll',
   'until_rest',
   'until_long_rest',
@@ -522,7 +392,7 @@ export const EffectDurationTypeEnum = z.enum([
 /**
  * Active effect from a consumed potion or item.
  */
-export const ActiveEffectSchema = z.object({
+const ActiveEffectSchema = z.object({
   id: z.string(),
   /** Name of the effect (usually the item name) */
   name: z.string(),
@@ -557,40 +427,9 @@ export type ActiveEffect = z.infer<typeof ActiveEffectSchema>;
 /**
  * State for tracking active effects.
  */
-export const ActiveEffectsStateSchema = z.object({
+const ActiveEffectsStateSchema = z.object({
   effects: z.array(ActiveEffectSchema).default([]),
 });
-
-export type ActiveEffectsState = z.infer<typeof ActiveEffectsStateSchema>;
-
-/**
- * Create an active effect from a consumed potion.
- */
-export function createActiveEffectFromPotion(
-  potion: Potion,
-  sessionNumber?: number
-): ActiveEffect {
-  const now = new Date().toISOString();
-  const durationType =
-    (potion.traitBonus?.duration as EffectDurationType) ?? 'until_rest';
-
-  return {
-    id: `effect-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    name: potion.name,
-    description: potion.effect ?? potion.description ?? '',
-    sourceName: potion.name,
-    durationType,
-    appliedAt: now,
-    sessionNumber,
-    traitBonus: potion.traitBonus
-      ? {
-          trait: potion.traitBonus.trait,
-          bonus: potion.traitBonus.bonus,
-        }
-      : undefined,
-    hasBeenUsed: false,
-  };
-}
 
 /**
  * Clear effects on rest based on their duration type.
@@ -609,55 +448,4 @@ export function clearEffectsOnRest(
     // Others (next_roll, rounds) don't clear on rest
     return true;
   });
-}
-
-/**
- * Clear next_roll effects that have been used.
- */
-export function clearUsedNextRollEffects(
-  effects: ActiveEffect[]
-): ActiveEffect[] {
-  return effects.filter(effect => {
-    if (effect.durationType === 'next_roll' && effect.hasBeenUsed) return false;
-    return true;
-  });
-}
-
-/**
- * Mark a next_roll effect as used.
- */
-export function markEffectAsUsed(
-  effects: ActiveEffect[],
-  effectId: string
-): ActiveEffect[] {
-  return effects.map(effect =>
-    effect.id === effectId ? { ...effect, hasBeenUsed: true } : effect
-  );
-}
-
-/**
- * Decrement round counters and remove expired effects.
- */
-export function decrementRoundCounters(
-  effects: ActiveEffect[]
-): ActiveEffect[] {
-  return effects
-    .map(effect => {
-      if (
-        effect.durationType !== 'rounds' ||
-        effect.roundsRemaining === undefined
-      ) {
-        return effect;
-      }
-      return { ...effect, roundsRemaining: effect.roundsRemaining - 1 };
-    })
-    .filter(effect => {
-      if (
-        effect.durationType === 'rounds' &&
-        effect.roundsRemaining !== undefined
-      ) {
-        return effect.roundsRemaining > 0;
-      }
-      return true;
-    });
 }

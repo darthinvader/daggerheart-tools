@@ -31,7 +31,7 @@ export const REST_DICE_COLORSET_IDS = [
   'glitterparty',
 ] as const;
 
-export const RestDiceColorsetSchema = z.enum(REST_DICE_COLORSET_IDS);
+const RestDiceColorsetSchema = z.enum(REST_DICE_COLORSET_IDS);
 
 export const REST_DICE_MATERIAL_IDS = [
   'plastic',
@@ -40,7 +40,7 @@ export const REST_DICE_MATERIAL_IDS = [
   'none',
 ] as const;
 
-export const RestDiceMaterialSchema = z.preprocess(
+const RestDiceMaterialSchema = z.preprocess(
   val => (val === 'glass' ? 'plastic' : val),
   z.enum(REST_DICE_MATERIAL_IDS)
 );
@@ -52,7 +52,7 @@ export const REST_DICE_SCALE_IDS = [
   'huge',
 ] as const;
 
-export const RestDiceScaleSchema = z.enum(REST_DICE_SCALE_IDS);
+const RestDiceScaleSchema = z.enum(REST_DICE_SCALE_IDS);
 
 export const REST_DICE_QUALITY_IDS = [
   'performance',
@@ -60,7 +60,7 @@ export const REST_DICE_QUALITY_IDS = [
   'fidelity',
 ] as const;
 
-export const RestDiceQualitySchema = z.enum(REST_DICE_QUALITY_IDS);
+const RestDiceQualitySchema = z.enum(REST_DICE_QUALITY_IDS);
 
 export const REST_DICE_QUALITY_LABELS: Record<
   (typeof REST_DICE_QUALITY_IDS)[number],
@@ -222,7 +222,7 @@ function hasActiveSceneBackground(prefs: RestDicePreferences): boolean {
   );
 }
 
-export function sanitizeRestDiceMaterial(
+function sanitizeRestDiceMaterial(
   material: string | undefined
 ): RestDiceMaterial {
   if (material === 'glass') return 'plastic';

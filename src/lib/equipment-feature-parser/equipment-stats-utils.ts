@@ -92,7 +92,7 @@ export function getEquipmentFeatureModifiers(
 /**
  * Extended auto-calculate context that includes equipment feature modifiers.
  */
-export interface ExtendedAutoCalculateContext {
+interface ExtendedAutoCalculateContext {
   /** Class base HP */
   classHp: number;
   /** Class tier (1-4), for tier-based features (not HP per SRD) */
@@ -113,7 +113,7 @@ export interface ExtendedAutoCalculateContext {
   equipmentFeatureModifiers: AggregatedEquipmentStats;
 }
 
-export interface BuildAutoCalculateContextParams {
+interface BuildAutoCalculateContextParams {
   classStats: { hp: number; evasion: number };
   armorStats: {
     score: number;
@@ -129,7 +129,7 @@ export interface BuildAutoCalculateContextParams {
 /**
  * Build an extended auto-calculate context from class selection and equipment.
  */
-export function buildAutoCalculateContext(
+function buildAutoCalculateContext(
   params: BuildAutoCalculateContextParams
 ): ExtendedAutoCalculateContext {
   return {
@@ -152,7 +152,7 @@ export function buildAutoCalculateContext(
  * @param ctx - Extended auto-calculate context
  * @returns Computed auto values with equipment feature modifiers applied
  */
-export function computeExtendedAutoValues(ctx: ExtendedAutoCalculateContext) {
+function computeExtendedAutoValues(ctx: ExtendedAutoCalculateContext) {
   const levelBonus = Math.max(0, ctx.level);
   const featureMods = ctx.equipmentFeatureModifiers;
 

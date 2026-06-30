@@ -1,8 +1,7 @@
 import { ChevronDown, ChevronRight, Minus, Plus } from 'lucide-react';
+import { Backpack } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-
 import { Button } from '@/components/ui/button';
-import { Backpack } from '@/lib/icons';
 import type { InventoryState } from '@/lib/schemas/equipment';
 import { cn } from '@/lib/utils';
 

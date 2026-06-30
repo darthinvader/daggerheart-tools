@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 
 export type FeaturesStudioSubsection = 'sheet-toggles' | 'custom';
 
-export const FEATURES_STUDIO_META: Record<
+const FEATURES_STUDIO_META: Record<
   FeaturesStudioSubsection,
   { title: string; blurb: string; Icon: LucideIcon }
 > = {
@@ -27,7 +27,7 @@ export const FEATURES_STUDIO_META: Record<
   },
 };
 
-export function FeaturesStudioHeader({
+function FeaturesStudioHeader({
   subsection,
   minimal,
   flow,

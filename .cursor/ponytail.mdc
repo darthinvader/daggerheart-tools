@@ -13,7 +13,7 @@ Companion skills (invoke on demand):
 | Skill | When |
 |-------|------|
 | `ponytail-review` | Review a diff for over-engineering |
-| `ponytail-audit` | Whole-repo bloat / deletion audit |
+| `ponytail-audit` | Whole-repo: **deep search + execute tier A/B in one pass** (default). Report-only: `/ponytail-audit report` |
 | `ponytail-debt` | Ledger of `ponytail:` shortcut comments |
 | `ponytail-help` | Command / mode reference card |
 

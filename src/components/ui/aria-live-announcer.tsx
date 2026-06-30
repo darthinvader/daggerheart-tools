@@ -1,12 +1,12 @@
 import { createContext, useCallback, useEffect, useRef, useState } from 'react';
 
-export interface AnnounceOptions {
+interface AnnounceOptions {
   priority?: 'polite' | 'assertive';
 }
 
 export type AnnounceFn = (message: string, options?: AnnounceOptions) => void;
 
-export const AnnounceContext = createContext<AnnounceFn | null>(null);
+const AnnounceContext = createContext<AnnounceFn | null>(null);
 
 export function AriaLiveAnnouncer({ children }: { children: React.ReactNode }) {
   const [politeMessage, setPoliteMessage] = useState('');

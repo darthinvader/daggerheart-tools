@@ -108,7 +108,7 @@ export const RULES_GLOSSARY_CHIPS: HubGlossaryChip[] = [
   },
 ];
 
-export const REFERENCE_PLAYER_CATEGORIES = [
+const REFERENCE_PLAYER_CATEGORIES = [
   'equipment',
   'classes',
   'ancestries',
@@ -117,7 +117,7 @@ export const REFERENCE_PLAYER_CATEGORIES = [
   'inventory',
 ] as const;
 
-export const REFERENCE_GM_CATEGORIES = [
+const REFERENCE_GM_CATEGORIES = [
   'adversaries',
   'environments',
   'gm-moves',

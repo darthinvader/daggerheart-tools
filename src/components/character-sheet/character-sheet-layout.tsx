@@ -69,9 +69,7 @@ import {
 import type { UndoActions } from '@/lib/undo';
 import { cn } from '@/lib/utils';
 
-import { CharacterSectionNavProvider } from './character-section-nav-context';
 import { CharacterSectionRenderer } from './character-section-renderer';
-import { CharacterSettingsDialog } from './character-settings-dialog';
 import { CharacterSheetContentProvider } from './character-sheet-content-context';
 import { CharacterSheetSidebar } from './character-sheet-sidebar';
 import { EditAllHub } from './edit-all-hub';
@@ -79,6 +77,7 @@ import { EnhancedCharacterHeader } from './enhanced-header';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { restoreSectionGridPanel } from './sections/sheet-section-grid-shell';
 import { SheetSectionShelvedStrip } from './sections/sheet-section-shelved-strip';
+import { SheetCustomizerTrigger } from './sheet-customizer/sheet-customizer-panel';
 import type { CharacterSheetHandlers, CharacterSheetState } from './types.ts';
 import { UndoRedoFab } from './undo-redo-fab';
 import { useHasCompanionFeature } from './use-character-sheet-api';
@@ -330,7 +329,7 @@ export function CharacterSheetLayout({
   );
 
   const settingsSection = !readOnly ? (
-    <CharacterSettingsDialog
+    <SheetCustomizerTrigger
       beastformEnabled={state.beastformEnabled}
       companionEnabled={state.companionEnabled}
       onBeastformEnabledChange={handlers.setBeastformEnabled}
@@ -463,33 +462,28 @@ export function CharacterSheetLayout({
           )}
         >
           <CharacterSheetContentProvider>
-            <CharacterSectionNavProvider
-              activeSection={activeSection}
-              onTabChange={onTabChange}
+            <div
+              key={activeSection}
+              className={cn(
+                'sheet-section-enter',
+                isGridSectionDesktop && 'sheet-section-enter-grid',
+                readOnly &&
+                  'relative opacity-80 [&_[role=slider]]:pointer-events-none [&_button]:pointer-events-none [&_input]:pointer-events-none [&_select]:pointer-events-none [&_textarea]:pointer-events-none'
+              )}
             >
-              <div
-                key={activeSection}
-                className={cn(
-                  'sheet-section-enter',
-                  isGridSectionDesktop && 'sheet-section-enter-grid',
-                  readOnly &&
-                    'relative opacity-80 [&_[role=slider]]:pointer-events-none [&_button]:pointer-events-none [&_input]:pointer-events-none [&_select]:pointer-events-none [&_textarea]:pointer-events-none'
-                )}
-              >
-                <CharacterSectionRenderer
-                  section={activeSection}
-                  state={state}
-                  handlers={handlers}
-                  isHydrated={isHydrated}
-                  pushUndo={pushUndo}
-                  shopSettings={shopSettings}
-                  campaignName={campaign?.name}
-                  campaignShopActive={campaignShopActive}
-                  campaignId={campaignId}
-                  levelUp={levelUpContext}
-                />
-              </div>
-            </CharacterSectionNavProvider>
+              <CharacterSectionRenderer
+                section={activeSection}
+                state={state}
+                handlers={handlers}
+                isHydrated={isHydrated}
+                pushUndo={pushUndo}
+                shopSettings={shopSettings}
+                campaignName={campaign?.name}
+                campaignShopActive={campaignShopActive}
+                campaignId={campaignId}
+                levelUp={levelUpContext}
+              />
+            </div>
           </CharacterSheetContentProvider>
         </main>
       </div>

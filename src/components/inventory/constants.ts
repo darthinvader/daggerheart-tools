@@ -1,24 +1,16 @@
 import type { LucideIcon } from 'lucide-react';
-
 import {
-  Award,
-  Backpack,
   Circle,
   CircleDot,
   FlaskConical,
   Gem,
-  Link2,
-  Medal,
-  Package,
   Scroll,
   Shield,
   Sparkles,
-  Star,
   Sword,
-  Trophy,
   Wrench,
-} from '@/lib/icons';
-import type { EquipmentTier, Rarity } from '@/lib/schemas/equipment';
+} from 'lucide-react';
+import type { Rarity } from '@/lib/schemas/equipment';
 import type { ItemCategory } from '@/lib/schemas/homebrew';
 
 // Re-export ItemCategory for convenience
@@ -35,8 +27,6 @@ export type RarityConfig = {
   bgColor: string;
   borderColor: string;
 };
-export type TierConfig = { icon: LucideIcon; label: string; color: string };
-
 export const CATEGORY_CONFIG: Record<ItemCategory, CategoryConfig> = {
   Utility: {
     icon: Wrench,
@@ -97,39 +87,6 @@ export const RARITY_CONFIG: Record<Rarity, RarityConfig> = {
   },
 };
 
-export const TIER_CONFIG: Record<EquipmentTier, TierConfig> = {
-  '1': {
-    icon: Medal,
-    label: 'Tier 1',
-    color: 'text-amber-700 dark:text-amber-400',
-  },
-  '2': {
-    icon: Award,
-    label: 'Tier 2',
-    color: 'text-slate-500 dark:text-slate-400',
-  },
-  '3': {
-    icon: Trophy,
-    label: 'Tier 3',
-    color: 'text-yellow-600 dark:text-yellow-400',
-  },
-  '4': {
-    icon: Gem,
-    label: 'Tier 4',
-    color: 'text-cyan-500 dark:text-cyan-400',
-  },
-};
-
-export const LOCATION_CONFIG: Record<
-  string,
-  { icon: LucideIcon; label: string }
-> = {
-  backpack: { icon: Backpack, label: 'Backpack' },
-  belt: { icon: Link2, label: 'Belt' },
-  equipped: { icon: Star, label: 'Equipped' },
-  stored: { icon: Package, label: 'Stored' },
-};
-
 export const ALL_CATEGORIES: ItemCategory[] = [
   'Utility',
   'Consumable',
@@ -138,12 +95,3 @@ export const ALL_CATEGORIES: ItemCategory[] = [
   'Armor Modification',
   'Recipe',
 ];
-
-export const ALL_RARITIES: Rarity[] = [
-  'Common',
-  'Uncommon',
-  'Rare',
-  'Legendary',
-];
-
-export { TIERS as ALL_TIERS } from '@/lib/constants';

@@ -1,47 +1,30 @@
 import { useMemo } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { EquipmentState } from '@/components/equipment';
-import { buildBeastformModifiers } from '@/lib/character-stats-engine/adapters';
-import { getClassByName } from '@/lib/data/classes/lookup';
+import {
+  buildBeastformModifiers,
+  extractArmorInput,
+  extractClassInput,
+} from '@/lib/character-stats-engine/adapters';
 import { getEquipmentFeatureModifiers } from '@/lib/equipment-feature-parser';
 import {
   aggregateBonusModifiers,
   combineModifiers,
 } from '@/lib/utils/feature-modifiers';
 
-export function getClassStats(
-  classSelection: TabProps['state']['classSelection']
-) {
-  if (!classSelection) return { hp: 6, evasion: 10 };
-
-  if (classSelection.isHomebrew && classSelection.homebrewClass) {
-    return {
-      hp: classSelection.homebrewClass.startingHitPoints,
-      evasion: classSelection.homebrewClass.startingEvasion,
-    };
-  }
-
-  const gameClass = getClassByName(classSelection.className);
-  return {
-    hp: gameClass?.startingHitPoints ?? 6,
-    evasion: gameClass?.startingEvasion ?? 10,
-  };
+function getClassStats(classSelection: TabProps['state']['classSelection']) {
+  const input = extractClassInput(classSelection);
+  return { hp: input.baseHp, evasion: input.baseEvasion };
 }
 
-export function getArmorStats(equipment: TabProps['state']['equipment']) {
-  const armor =
-    equipment.armorMode === 'homebrew'
-      ? equipment.homebrewArmor
-      : equipment.armor;
-
-  if (!armor) return { score: 0, evasionMod: 0, major: 5, severe: 11 };
-
+function getArmorStats(equipment: TabProps['state']['equipment']) {
+  const input = extractArmorInput(equipment);
   return {
-    score: armor.baseScore ?? 0,
-    evasionMod: armor.evasionModifier ?? 0,
-    major: armor.baseThresholds?.major ?? 5,
-    severe: armor.baseThresholds?.severe ?? 11,
+    score: input.baseScore,
+    evasionMod: input.evasionModifier,
+    major: input.baseThresholds.major,
+    severe: input.baseThresholds.severe,
   };
 }
 

@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 
 import { RestDiceRevealGlow, RestDiceRevealOverlay } from './rest-dice-reveal';
 
-export interface RestDiceBounceDie {
+interface RestDiceBounceDie {
   rolled: number;
 }
 

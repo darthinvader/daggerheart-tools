@@ -1,8 +1,7 @@
 import { Lock, Minus, Plus } from 'lucide-react';
-
+import { Target } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Target } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import {

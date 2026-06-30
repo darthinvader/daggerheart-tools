@@ -1,7 +1,7 @@
 import type { BackgroundQAPair } from '@/lib/schemas/character-state';
 
 /** Join Q&A the way legacy hydrate used to stringify background. */
-export function joinBackgroundAnswers(answers: BackgroundQAPair[]): string {
+function joinBackgroundAnswers(answers: BackgroundQAPair[]): string {
   return answers
     .map(qa => `${qa.question}: ${qa.answer ?? ''}`.trimEnd())
     .join('\n')

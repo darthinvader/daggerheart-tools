@@ -33,4 +33,3 @@ function Label({ className, required, children, ...props }: LabelProps) {
 }
 
 export { Label };
-export type { LabelProps };

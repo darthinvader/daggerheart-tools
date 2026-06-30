@@ -1,8 +1,8 @@
-import { Coins, HandMetal, Package, Trophy } from '@/lib/icons';
+import { Coins, HandMetal, Package, Trophy } from 'lucide-react';
 
 export type GoldDenomination = 'coins' | 'handfuls' | 'bags' | 'chests';
 
-export const GOLD_DENOM_ORDER: GoldDenomination[] = [
+const GOLD_DENOM_ORDER: GoldDenomination[] = [
   'coins',
   'handfuls',
   'bags',

@@ -1,3 +1,4 @@
+import { DynamicIcon } from '@/components/shared/dynamic-icon';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -6,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { DynamicIcon, EquipmentSlotIcons } from '@/lib/icons';
+import { EquipmentSlotIcons } from '@/lib/icons';
 
 import { getSlotIcon, SLOT_PRESETS, type SlotPresetName } from './constants';
 
@@ -28,7 +29,7 @@ export function SlotTypeSelector({
   const isCustom =
     slotName === 'Custom' || !SLOT_PRESETS.some(p => p.name === slotName);
   const displayValue = isCustom ? 'Custom' : slotName;
-  const slotIcon = getSlotIcon(slotIconKey as keyof typeof EquipmentSlotIcons);
+  const icon = getSlotIcon(slotIconKey as keyof typeof EquipmentSlotIcons);
 
   const handlePresetChange = (value: SlotPresetName | 'Custom') => {
     const preset = SLOT_PRESETS.find(p => p.name === value);
@@ -41,7 +42,7 @@ export function SlotTypeSelector({
 
   return (
     <div className="flex flex-1 flex-wrap items-center gap-2">
-      <DynamicIcon icon={slotIcon} className="h-6 w-6" />
+      <DynamicIcon icon={icon} className="h-6 w-6" />
       <Select value={displayValue} onValueChange={handlePresetChange}>
         <SelectTrigger className="h-8 w-[130px]">
           <SelectValue />

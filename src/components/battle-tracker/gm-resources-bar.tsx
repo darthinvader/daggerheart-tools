@@ -12,7 +12,6 @@ import {
   RotateCcw,
   Skull,
   Sparkles,
-  Swords,
   Timer,
   X,
   Zap,
@@ -1033,41 +1032,5 @@ export function GMResourcesBar({
         onRestComplete={handlePartyRestComplete}
       />
     </Card>
-  );
-}
-
-// =====================================================================================
-// Quick Tips Bar
-// =====================================================================================
-
-export function QuickTipsBar() {
-  const tips = [
-    {
-      icon: Sparkles,
-      text: 'Spotlight flows — no initiative!',
-      color: 'text-amber-500',
-    },
-    {
-      icon: Skull,
-      text: 'Spend Fear for features',
-      color: 'text-purple-500',
-    },
-    { icon: Swords, text: 'Mix roles for dynamics', color: 'text-red-500' },
-    {
-      icon: Gauge,
-      text: 'Difficulty 5-30 ladder',
-      color: 'text-sky-500',
-    },
-  ];
-
-  return (
-    <div className="text-muted-foreground mb-3 flex flex-wrap items-center justify-center gap-4 text-xs">
-      {tips.map((tip, i) => (
-        <div key={i} className="flex items-center gap-1.5">
-          <tip.icon className={`size-3 ${tip.color}`} />
-          <span>{tip.text}</span>
-        </div>
-      ))}
-    </div>
   );
 }

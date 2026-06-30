@@ -1,7 +1,6 @@
+import { Coins, HandMetal, Package, Trophy } from 'lucide-react';
 import { type ReactNode, useCallback, useMemo } from 'react';
-
 import { NumberControl } from '@/components/shared/labeled-counter/number-control';
-import { Coins, HandMetal, Package, Trophy } from '@/lib/icons';
 import type { Gold } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';
 

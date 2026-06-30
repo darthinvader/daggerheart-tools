@@ -133,7 +133,7 @@ class AudioEngine {
   }
 
   stopAll(): void {
-    for (const id of [...this.instances.keys()]) {
+    for (const id of this.instances.keys()) {
       this.stop(id);
     }
   }

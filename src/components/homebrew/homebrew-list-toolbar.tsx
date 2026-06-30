@@ -293,7 +293,7 @@ interface EmptyStateCardProps {
   onCreate?: () => void;
 }
 
-export function EmptyStateCard({
+function EmptyStateCard({
   hasItems,
   label,
   showCreateButton,

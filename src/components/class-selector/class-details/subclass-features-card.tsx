@@ -1,5 +1,5 @@
+import { Lock, Power, Target } from 'lucide-react';
 import { useState } from 'react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,7 +10,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import { Switch } from '@/components/ui/switch';
-import { FeatureTypeIcons, Lock, Power, Target } from '@/lib/icons';
+import { FeatureTypeIcons } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import type { FeatureUnlockState } from './types';

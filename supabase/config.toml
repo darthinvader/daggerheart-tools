@@ -1,0 +1,10 @@
+# Supabase CLI config — linked remote: jgyulmanbyzltuuetoge (Daggerheart-tools-dev)
+# Run: supabase login && pnpm supabase:push
+
+project_id = "daggerheart-tools"
+
+[db]
+major_version = 15
+
+[db.migrations]
+enabled = true

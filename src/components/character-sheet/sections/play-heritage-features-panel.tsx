@@ -1,8 +1,8 @@
 import { Sparkles } from 'lucide-react';
 import { AncestryDisplay } from '@/components/ancestry-selector';
+import type { TabProps } from '@/components/character-sheet/types';
 import { ClassDisplay } from '@/components/class-selector';
 import { CommunityDisplay } from '@/components/community-selector';
-import type { TabProps } from '@/components/demo/demo-types';
 
 /** Combat: toggle-only heritage features — no score edits or pickers. */
 export function PlayHeritageFeaturesPanel({ state, handlers }: TabProps) {

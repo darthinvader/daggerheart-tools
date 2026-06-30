@@ -13,7 +13,7 @@ import {
   Wrench,
 } from 'lucide-react';
 
-export interface IconProps {
+interface IconProps {
   className?: string;
 }
 
@@ -21,9 +21,9 @@ export interface IconProps {
 export const SearchIcon = Search;
 export const HomebrewIcon = Library; // Campaign-linked homebrew content
 export const CustomIcon = PenTool; // Player-created custom content
-export const LegacyHomebrewIcon = Wrench; // Legacy export for backwards compatibility
+const LegacyHomebrewIcon = Wrench; // Legacy export for backwards compatibility
 export const StandardIcon = BookOpen;
-export const DescriptionIcon = Scroll;
+const DescriptionIcon = Scroll;
 export const FeatureIcon = Star;
 export const SecondaryFeatureIcon = Sparkles;
 export const TraitsIcon = Theater;

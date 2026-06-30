@@ -2,7 +2,7 @@ import type { ConditionsState } from '@/components/conditions/conditions-display
 import type { Adversary } from '@/lib/schemas/adversaries';
 import type { Environment } from '@/lib/schemas/environments';
 
-export type TrackerKind = 'character' | 'adversary' | 'environment';
+type TrackerKind = 'character' | 'adversary' | 'environment';
 
 /** Domain card summary for battle tracker display */
 export type BattleCard = {
@@ -124,14 +124,14 @@ export type CharacterTracker = {
   vaultCards?: BattleCard[];
 };
 
-export type AdversaryAttackOverride = {
+type AdversaryAttackOverride = {
   name?: string;
   modifier?: string | number;
   range?: string;
   damage?: string;
 };
 
-export type AdversaryThresholdsOverride = {
+type AdversaryThresholdsOverride = {
   major?: number | null;
   severe?: number | null;
   massive?: number | null;
@@ -172,7 +172,7 @@ export type AdversaryTracker = {
   hasActedThisRound?: boolean;
 };
 
-export type EnvironmentFeatureEntry = {
+type EnvironmentFeatureEntry = {
   id: string;
   name: string;
   description: string;

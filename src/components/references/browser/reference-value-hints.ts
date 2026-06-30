@@ -7,14 +7,14 @@ const TIER_HINT_TEMPLATES: Record<string, string> = {
   '4': 'endgame-caliber challenges and legendary gear',
 };
 
-export const TIER_VALUE_HINTS: Record<string, string> = Object.fromEntries(
+const TIER_VALUE_HINTS: Record<string, string> = Object.fromEntries(
   Object.entries(TIER_HINT_TEMPLATES).map(([tier, desc]) => [
     tier,
     `Tier ${tier} — ${desc}.`,
   ])
 );
 
-export const CARD_LEVEL_HINTS: Record<number, string> = Object.fromEntries(
+const CARD_LEVEL_HINTS: Record<number, string> = Object.fromEntries(
   Array.from({ length: 10 }, (_, i) => {
     const level = i + 1;
     const suffix =

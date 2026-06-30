@@ -24,7 +24,14 @@ import {
   User,
   Users,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import {
@@ -63,7 +70,6 @@ import {
   updateCampaign,
   updateCampaignFrame,
 } from '@/features/campaigns/campaign-storage';
-import { useLatestRef } from '@/hooks/use-latest-ref';
 import type {
   Campaign,
   CampaignFrame,
@@ -354,7 +360,7 @@ function useCampaignAutoSave(
 ) {
   const autoSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMountedRef = useRef(true);
-  const performSaveRef = useLatestRef(performSave);
+  const saveCampaign = useEffectEvent(() => performSave());
 
   useEffect(() => {
     if (changeVersion === 0 || saving) return;
@@ -364,7 +370,7 @@ function useCampaignAutoSave(
     }
 
     autoSaveTimeoutRef.current = setTimeout(() => {
-      performSaveRef.current().catch(error => {
+      saveCampaign().catch(error => {
         if (isMountedRef.current) {
           console.error(
             '[CampaignAutoSave] Failed to save:',
@@ -390,7 +396,7 @@ function useCampaignAutoSave(
       if (autoSaveTimeoutRef.current) {
         clearTimeout(autoSaveTimeoutRef.current);
         // Trigger save immediately on unmount if there were pending changes
-        performSaveRef.current().catch(() => {
+        saveCampaign().catch(() => {
           // Silently ignore errors on unmount
         });
       }
@@ -425,7 +431,6 @@ function useGeneratorHandler<TValue>(
   );
 }
 
-// eslint-disable-next-line max-lines-per-function
 function useCampaignDetailState(
   id: string,
   tab: TabValue,
@@ -780,7 +785,6 @@ function TabCountBadge({
   );
 }
 
-// eslint-disable-next-line max-lines-per-function, complexity
 function CampaignTabs({
   tab,
   setActiveTab,

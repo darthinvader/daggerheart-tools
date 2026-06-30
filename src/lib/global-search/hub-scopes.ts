@@ -9,13 +9,13 @@ const GM_REFERENCE_PREFIXES = [
   '/references/gm-moves',
 ] as const;
 
-export const RULES_HUB_GROUP_ORDER: GlobalSearchCategory[] = [
+const RULES_HUB_GROUP_ORDER: GlobalSearchCategory[] = [
   'rules-page',
   'rules-section',
   'guide',
 ];
 
-export const REFERENCES_HUB_GROUP_ORDER: GlobalSearchCategory[] = [
+const REFERENCES_HUB_GROUP_ORDER: GlobalSearchCategory[] = [
   'reference-item',
   'reference-page',
   'guide',
@@ -25,7 +25,7 @@ function isGmReferenceHit(hit: GlobalSearchHit): boolean {
   return GM_REFERENCE_PREFIXES.some(prefix => hit.to.startsWith(prefix));
 }
 
-export function rulesPageIdFromHit(hit: GlobalSearchHit): string | null {
+function rulesPageIdFromHit(hit: GlobalSearchHit): string | null {
   if (hit.category === 'rules-page') {
     return hit.id.replace('rules-page:', '');
   }

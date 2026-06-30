@@ -1,4 +1,7 @@
-import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
+import type {
+  CharacterSheetHandlers,
+  CharacterSheetState,
+} from '@/components/character-sheet/types';
 import type { TraitsState } from '@/components/traits';
 import type {
   AncestrySelection,
@@ -20,7 +23,7 @@ export type OnboardingStepId =
   | 'equipment'
   | 'domains';
 
-export const ONBOARDING_STEP_ORDER: OnboardingStepId[] = [
+const ONBOARDING_STEP_ORDER: OnboardingStepId[] = [
   'class',
   'companion',
   'ancestry',
@@ -34,29 +37,28 @@ export const ONBOARDING_STEP_ORDER: OnboardingStepId[] = [
 
 export const OPTIONAL_ONBOARDING_STEPS: OnboardingStepId[] = ['identity'];
 
-export function isBeastboundRanger(state: DemoState): boolean {
+export function isBeastboundRanger(state: CharacterSheetState): boolean {
   const className = state.classSelection?.className?.toLowerCase() ?? '';
   const subclassName = state.classSelection?.subclassName?.toLowerCase() ?? '';
   return className.includes('ranger') && subclassName.includes('beastbound');
 }
 
-export function getActiveOnboardingStepIds(
-  state: DemoState
+function getActiveOnboardingStepIds(
+  state: CharacterSheetState
 ): OnboardingStepId[] {
   return isBeastboundRanger(state)
     ? ONBOARDING_STEP_ORDER
     : ONBOARDING_STEP_ORDER.filter(step => step !== 'companion');
 }
 
-export function getRequiredOnboardingStepIds(
-  state: DemoState
+function getRequiredOnboardingStepIds(
+  state: CharacterSheetState
 ): OnboardingStepId[] {
   return getActiveOnboardingStepIds(state).filter(
     step => !OPTIONAL_ONBOARDING_STEPS.includes(step)
   );
 }
 
-// eslint-disable-next-line complexity
 function isAncestryComplete(selection: AncestrySelection): boolean {
   if (!selection) return false;
   if (selection.mode === 'standard') {
@@ -107,13 +109,13 @@ function hasValidTraitDistribution(traits: TraitsState): boolean {
   );
 }
 
-function hasValidExperiences(state: DemoState): boolean {
+function hasValidExperiences(state: CharacterSheetState): boolean {
   const items = state.experiences?.items ?? [];
   if (items.length !== 2) return false;
   return items.every(exp => exp.value === 2 && exp.name.trim().length > 0);
 }
 
-function hasValidEquipment(state: DemoState): boolean {
+function hasValidEquipment(state: CharacterSheetState): boolean {
   const { equipment } = state;
   const hasPrimary = equipment.useCombatWheelchair
     ? Boolean(equipment.combatWheelchair)
@@ -126,16 +128,15 @@ function hasValidEquipment(state: DemoState): boolean {
   return Boolean(equipment.secondaryWeapon);
 }
 
-function hasValidLoadout(state: DemoState): boolean {
+function hasValidLoadout(state: CharacterSheetState): boolean {
   const totalCards =
     (state.loadout?.activeCards?.length ?? 0) +
     (state.loadout?.vaultCards?.length ?? 0);
   return totalCards >= 2;
 }
 
-// eslint-disable-next-line complexity
 export function getOnboardingCompletion(
-  state: DemoState
+  state: CharacterSheetState
 ): Record<OnboardingStepId, boolean> {
   const isBeastbound = isBeastboundRanger(state);
   const hasCompanionDetails = Boolean(
@@ -160,18 +161,20 @@ export function getOnboardingCompletion(
   };
 }
 
-export function isRequiredOnboardingComplete(state: DemoState): boolean {
+export function isRequiredOnboardingComplete(
+  state: CharacterSheetState
+): boolean {
   const completion = getOnboardingCompletion(state);
   return getRequiredOnboardingStepIds(state).every(step => completion[step]);
 }
 
-export function isOnboardingComplete(state: DemoState): boolean {
+function isOnboardingComplete(state: CharacterSheetState): boolean {
   const completion = getOnboardingCompletion(state);
   return getActiveOnboardingStepIds(state).every(step => completion[step]);
 }
 
 export function getFirstIncompleteStepId(
-  state: DemoState
+  state: CharacterSheetState
 ): OnboardingStepId | null {
   const completion = getOnboardingCompletion(state);
   return (
@@ -181,8 +184,8 @@ export function getFirstIncompleteStepId(
 
 /** Sync wizard state into sheet mini-apps when setup is finished. */
 export function applyOnboardingFinishDefaults(
-  state: DemoState,
-  handlers: DemoHandlers
+  state: CharacterSheetState,
+  handlers: CharacterSheetHandlers
 ): void {
   const className = state.classSelection?.className;
   const trimmedName = state.identity.name?.trim();

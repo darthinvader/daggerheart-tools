@@ -64,7 +64,7 @@ export function isSubclassFeatureUnlocked(
   return (featureType ?? 'foundation') === 'foundation';
 }
 
-export function subclassFeatureRequiredLevel(
+function subclassFeatureRequiredLevel(
   featureType: string | undefined,
   featureLevel?: number
 ): number {
@@ -231,7 +231,7 @@ export function subclassFeatureBadges(
 }
 
 /** Subclass features that should start disabled for the current level / unlock state. */
-export function subclassFeaturesDisabledByDefault(
+function subclassFeaturesDisabledByDefault(
   className: string,
   subclass: {
     name: string;

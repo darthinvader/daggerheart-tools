@@ -53,9 +53,9 @@ import {
   ALL_COMBAT_WHEELCHAIRS,
   ALL_CONSUMABLES,
   ALL_PRIMARY_WEAPONS,
-  ALL_RELICS,
   ALL_SECONDARY_WEAPONS,
-  ALL_UTILITY_ITEMS,
+  RELICS,
+  UTILITY_ITEMS,
 } from '@/lib/data/equipment';
 import type { Adversary } from '@/lib/schemas/adversaries';
 import type { DomainCard } from '@/lib/schemas/domains';
@@ -309,7 +309,7 @@ function buildOfficialContent(): OfficialItem[] {
     });
   });
 
-  [...ALL_CONSUMABLES, ...ALL_RELICS, ...ALL_UTILITY_ITEMS].forEach(item => {
+  [...ALL_CONSUMABLES, ...RELICS, ...UTILITY_ITEMS].forEach(item => {
     items.push({
       id: `item-${item.name}`,
       name: item.name,

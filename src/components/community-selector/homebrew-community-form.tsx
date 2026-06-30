@@ -1,3 +1,4 @@
+import { Wrench } from 'lucide-react';
 /**
  * Homebrew Community Form - Character Page Wrapper
  *
@@ -5,11 +6,9 @@
  * Adapts between the character page's HomebrewCommunity type and CommunityForm's data type.
  */
 import { useMemo } from 'react';
-
 import { CommunityForm, type CommunityFormData } from '@/components/homebrew';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Wrench } from '@/lib/icons';
 import type { HomebrewCommunity } from '@/lib/schemas/identity';
 
 interface HomebrewCommunityFormProps {

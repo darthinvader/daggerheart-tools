@@ -1,24 +1,17 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { Accessibility as Wheelchair } from 'lucide-react';
+import { Footprints, Hand, Ruler, Shield, Sword, Target } from 'lucide-react';
 import { useState } from 'react';
-
 import type { EquipmentState } from '@/components/equipment';
 import type { CustomEquipment } from '@/components/equipment/custom-slot-editor';
 import { Badge } from '@/components/ui/badge';
-import {
-  Footprints,
-  Hand,
-  Ruler,
-  Shield,
-  Sword,
-  Target,
-  Wheelchair,
-} from '@/lib/icons';
 import type {
   CombatWheelchair,
   PrimaryWeapon,
   SecondaryWeapon,
 } from '@/lib/schemas/equipment';
 import { cn } from '@/lib/utils';
+import { formatDamageDiceLabel } from '@/lib/utils/format-damage';
 
 interface QuickEquipmentInfoProps {
   equipment: EquipmentState;
@@ -44,19 +37,6 @@ interface ArmorSummary {
   features: { name: string; description: string }[];
 }
 
-function formatDamage(
-  damage: { count?: number; diceType?: number; modifier?: number } | undefined
-): string {
-  if (!damage?.diceType) return '-';
-  const base = `${damage.count ?? 1}d${damage.diceType}`;
-  if (damage.modifier && damage.modifier !== 0) {
-    return damage.modifier > 0
-      ? `${base}+${damage.modifier}`
-      : `${base}${damage.modifier}`;
-  }
-  return base;
-}
-
 function buildWeaponSummary(
   weapon: Partial<PrimaryWeapon> | Partial<SecondaryWeapon> | null,
   type: 'Primary' | 'Secondary'
@@ -67,7 +47,7 @@ function buildWeaponSummary(
     type,
     range: String(weapon.range ?? 'Melee'),
     burden: String(weapon.burden ?? 'One-Handed'),
-    damage: formatDamage(weapon.damage),
+    damage: formatDamageDiceLabel(weapon.damage, 'compact'),
     features: weapon.features ?? [],
   };
 }
@@ -81,7 +61,7 @@ function buildWheelchairSummary(
     type: 'Wheelchair',
     range: String(wheelchair.range ?? 'Melee'),
     burden: String(wheelchair.burden ?? 'Two-Handed'),
-    damage: formatDamage(wheelchair.damage),
+    damage: formatDamageDiceLabel(wheelchair.damage, 'compact'),
     features: wheelchair.features ?? [],
     frameType: wheelchair.frameType,
   };

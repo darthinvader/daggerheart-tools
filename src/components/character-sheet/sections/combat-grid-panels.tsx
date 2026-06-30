@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { BeastformPanel } from '@/components/beastform/beastform-panel';
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { usePlayLoadoutHandlers } from '@/components/loadout-selector/use-play-loadout-handlers';
 import { QuickBeastformStrip } from '@/components/quick-view/quick-beastform-strip';
 import { QuickCompanionInfo } from '@/components/quick-view/quick-companion-info';
@@ -109,8 +109,6 @@ export function buildCombatGridPanels({
   onResourcesChange,
   gameActionsCallbacks,
   playLoadout,
-  tier,
-  classDomains,
   showCompanion,
   showBeastform,
 }: CombatGridPanelsProps): Record<CombatPanelId, ReactNode> {

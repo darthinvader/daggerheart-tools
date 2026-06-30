@@ -1,4 +1,4 @@
-import type { TraitsState } from './traits-display';
+import type { TraitsState } from './types';
 
 type TraitName = keyof TraitsState;
 

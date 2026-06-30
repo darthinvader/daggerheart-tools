@@ -195,7 +195,7 @@ export function useHomebrewForCharacter(
 /**
  * Get current user's homebrew stats
  */
-export function useMyHomebrewStats() {
+function useMyHomebrewStats() {
   return useQuery({
     queryKey: homebrewKeys.stats(),
     queryFn: getMyHomebrewStats,
@@ -274,7 +274,7 @@ export function usePublicHomebrewContentInfinite(
 /**
  * Infinite scroll for campaign homebrew content
  */
-export function useCampaignHomebrewContentInfinite(
+function useCampaignHomebrewContentInfinite(
   campaignId: string | undefined,
   options: Omit<ListHomebrewOptions, 'limit' | 'offset'> = {}
 ): UseInfiniteQueryResult<InfiniteData<HomebrewListResult, number>, Error> {
@@ -567,7 +567,7 @@ export function useAddHomebrewToCollection() {
   });
 }
 
-export function useRemoveHomebrewFromCollection() {
+function useRemoveHomebrewFromCollection() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -638,7 +638,7 @@ export function useDeleteHomebrewComment() {
 /**
  * Fork homebrew content
  */
-export function useForkHomebrewContent() {
+function useForkHomebrewContent() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -659,7 +659,7 @@ export function useForkHomebrewContent() {
 /**
  * Update homebrew visibility
  */
-export function useUpdateHomebrewVisibility() {
+function useUpdateHomebrewVisibility() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -757,7 +757,7 @@ export function useLinkHomebrewToCharacter() {
 /**
  * Unlink homebrew from character
  */
-export function useUnlinkHomebrewFromCharacter() {
+function useUnlinkHomebrewFromCharacter() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -781,7 +781,7 @@ export function useUnlinkHomebrewFromCharacter() {
 /**
  * Prefetch homebrew content
  */
-export function usePrefetchHomebrewContent() {
+function usePrefetchHomebrewContent() {
   const queryClient = useQueryClient();
 
   return (id: string) => {

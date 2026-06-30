@@ -25,20 +25,20 @@ export const CHARACTER_TRAITS: readonly CharacterTrait[] = [
 ] as const;
 
 /** Trait modifiers from equipment or other sources */
-export type TraitModifiers = Record<CharacterTrait, number>;
+type TraitModifiers = Record<CharacterTrait, number>;
 
 /** Individual trait state */
-export interface TraitState {
+interface TraitState {
   value: number;
   bonus: number;
   marked: boolean;
 }
 
 /** All traits state */
-export type TraitsState = Record<CharacterTrait, TraitState>;
+type TraitsState = Record<CharacterTrait, TraitState>;
 
 /** Damage thresholds */
-export interface DamageThresholds {
+interface DamageThresholds {
   major: number;
   severe: number;
   critical?: number;
@@ -253,7 +253,7 @@ export const DEFAULT_PROGRESSION_INPUT: ProgressionInput = {
 };
 
 /** Default trait state */
-export const DEFAULT_TRAIT_STATE: TraitState = {
+const DEFAULT_TRAIT_STATE: TraitState = {
   value: 0,
   bonus: 0,
   marked: false,

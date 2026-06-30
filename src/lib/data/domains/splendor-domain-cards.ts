@@ -202,11 +202,3 @@ While this spell is active, an adversary must mark a Stress when they target you
 On a failure, you can't cast Resurrection again for a week.`,
   },
 ];
-
-// Export just the card names for backward compatibility
-export const SPLENDOR_DOMAIN_CARD_NAMES = SPLENDOR_DOMAIN_CARDS.map(
-  card => card.name
-);
-
-export type SplendorDomainCardName =
-  (typeof SPLENDOR_DOMAIN_CARD_NAMES)[number];

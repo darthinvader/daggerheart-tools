@@ -1,6 +1,6 @@
-import type { AutoCalculateContext, ResourcesState } from './resources-display';
+import type { AutoCalculateContext, ResourcesState } from './types';
 
-export const DEFAULT_STRESS_MAX = 6;
+const DEFAULT_STRESS_MAX = 6;
 
 export interface ComputedAutoValues {
   maxHp: number;
@@ -109,20 +109,4 @@ export function handleAutoToggleUpdate(
   }
 
   return { ...resources, ...updates };
-}
-
-export function isResourceAutoDisabled(
-  key: keyof ResourcesState,
-  resources: ResourcesState,
-  hasAutoContext: boolean
-): boolean {
-  if (!hasAutoContext) return false;
-  if (key === 'hp' && resources.autoCalculateHp) return true;
-  if (
-    key === 'armorScore' &&
-    (resources.autoCalculateArmorScore || resources.autoCalculateArmor)
-  )
-    return true;
-  if (key === 'stress' && resources.autoCalculateStress) return true;
-  return false;
 }

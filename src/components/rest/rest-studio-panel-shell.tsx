@@ -26,7 +26,7 @@ export function useStudioDensity(layoutTier: RestStudioLayout) {
   return { compact, sliver };
 }
 
-export function restStudioPanelShellClassName(
+function restStudioPanelShellClassName(
   subsection: RestStudioPanelSubsection,
   layoutTier: RestStudioLayout,
   surface?: RestStudioSurface

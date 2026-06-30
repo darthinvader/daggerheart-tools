@@ -1,6 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-
-import { useLatestRef } from '@/hooks/use-latest-ref';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import {
   TraitAllocationActions,
@@ -8,7 +6,7 @@ import {
   TraitAllocationHeader,
 } from './trait-allocation-parts';
 import { applyTraitPreset, getTraitPreset } from './trait-presets';
-import type { TraitsState } from './traits-display';
+import type { TraitsState } from './types';
 
 const TRAIT_NAMES: (keyof TraitsState)[] = [
   'Agility',
@@ -117,8 +115,9 @@ export function TraitAllocationEditor({
 }: TraitAllocationEditorProps) {
   const [error, setError] = useState<string | null>(null);
   const autoPresetAppliedRef = useRef(false);
-  // Store onChange in ref to avoid dependency on unstable callback reference
-  const onChangeRef = useLatestRef(onChange);
+  const applyPresetChange = useEffectEvent((next: TraitsState) => {
+    onChange(next);
+  });
 
   const preset = useMemo(() => getTraitPreset(className), [className]);
   const assigned = useMemo(() => buildAssignedCounts(traits), [traits]);
@@ -146,7 +145,7 @@ export function TraitAllocationEditor({
     if (!preset || autoPresetAppliedRef.current) return;
     const allZero = Object.values(traits).every(t => t.value === 0);
     if (!allZero) return;
-    onChangeRef.current(applyTraitPreset(traits, preset));
+    applyPresetChange(applyTraitPreset(traits, preset));
     autoPresetAppliedRef.current = true;
   }, [preset, traits]);
 

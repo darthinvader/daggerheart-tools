@@ -1,6 +1,6 @@
 import type { CardUsageMap, CardUsageState } from '@/lib/schemas/card-state';
 
-export function getCardUsageState(
+function getCardUsageState(
   map: CardUsageMap | undefined,
   cardName: string
 ): CardUsageState | undefined {

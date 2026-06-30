@@ -121,7 +121,7 @@ export const MAX_SHORT_RESTS = 3;
 /**
  * Category labels for display.
  */
-export const REST_MOVE_CATEGORY_LABELS: Record<string, string> = {
+const REST_MOVE_CATEGORY_LABELS: Record<string, string> = {
   healing: 'Recovery',
   stress: 'Mental',
   armor: 'Equipment',

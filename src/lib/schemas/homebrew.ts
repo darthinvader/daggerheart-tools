@@ -35,7 +35,7 @@ import {
 // Content Type Enum
 // =====================================================================================
 
-export const HomebrewContentTypeEnum = z.enum([
+const HomebrewContentTypeEnum = z.enum([
   'adversary',
   'environment',
   'domain_card',
@@ -53,11 +53,7 @@ export type HomebrewContentType = z.infer<typeof HomebrewContentTypeEnum>;
 // Visibility Enum
 // =====================================================================================
 
-export const HomebrewVisibilityEnum = z.enum([
-  'private',
-  'public',
-  'campaign_only',
-]);
+const HomebrewVisibilityEnum = z.enum(['private', 'public', 'campaign_only']);
 
 export type HomebrewVisibility = z.infer<typeof HomebrewVisibilityEnum>;
 
@@ -65,7 +61,7 @@ export type HomebrewVisibility = z.infer<typeof HomebrewVisibilityEnum>;
 // Base Homebrew Metadata
 // =====================================================================================
 
-export const HomebrewMetadataSchema = z.object({
+const HomebrewMetadataSchema = z.object({
   id: z.string().uuid(),
   ownerId: z.string().uuid(),
   contentType: HomebrewContentTypeEnum,
@@ -84,7 +80,7 @@ export const HomebrewMetadataSchema = z.object({
   deletedAt: z.string().datetime().nullable().optional(),
 });
 
-export type HomebrewMetadata = z.infer<typeof HomebrewMetadataSchema>;
+type HomebrewMetadata = z.infer<typeof HomebrewMetadataSchema>;
 
 // =====================================================================================
 // Homebrew Adversary
@@ -97,7 +93,7 @@ export const HomebrewAdversaryContentSchema = AdversarySchema.extend({
   tier: z.union([AdversaryTierEnum, z.string()]),
 });
 
-export const HomebrewAdversarySchema = HomebrewMetadataSchema.extend({
+const HomebrewAdversarySchema = HomebrewMetadataSchema.extend({
   contentType: z.literal('adversary'),
   content: HomebrewAdversaryContentSchema,
 });
@@ -115,7 +111,7 @@ export const HomebrewEnvironmentContentSchema = EnvironmentSchema.extend({
   tier: z.union([EnvironmentTierEnum, z.string()]),
 });
 
-export const HomebrewEnvironmentSchema = HomebrewMetadataSchema.extend({
+const HomebrewEnvironmentSchema = HomebrewMetadataSchema.extend({
   contentType: z.literal('environment'),
   content: HomebrewEnvironmentContentSchema,
 });
@@ -136,7 +132,7 @@ export const HomebrewDomainCardContentSchema = DomainCardBaseSchema.omit({
   hopeCost: z.number().int().min(0).optional(),
 });
 
-export const HomebrewDomainCardSchema = HomebrewMetadataSchema.extend({
+const HomebrewDomainCardSchema = HomebrewMetadataSchema.extend({
   contentType: z.literal('domain_card'),
   content: HomebrewDomainCardContentSchema,
 });
@@ -147,7 +143,7 @@ export type HomebrewDomainCard = z.infer<typeof HomebrewDomainCardSchema>;
 // Homebrew Class
 // =====================================================================================
 
-export const HomebrewClassContentSchema = BaseClassSchema.extend({
+const HomebrewClassContentSchema = BaseClassSchema.extend({
   // Custom class-specific fields
   isHomebrew: z.literal(true).default(true),
   // Allow any domain names for homebrew
@@ -163,12 +159,12 @@ export const HomebrewClassContentSchema = BaseClassSchema.extend({
     .default([]),
 });
 
-export const HomebrewClassSchema = HomebrewMetadataSchema.extend({
+const HomebrewClassSchema = HomebrewMetadataSchema.extend({
   contentType: z.literal('class'),
   content: HomebrewClassContentSchema,
 });
 
-export type HomebrewClass = z.infer<typeof HomebrewClassSchema>;
+type HomebrewClass = z.infer<typeof HomebrewClassSchema>;
 
 // =====================================================================================
 // Homebrew Subclass
@@ -182,7 +178,7 @@ export const HomebrewSubclassContentSchema = BaseSubclassSchema.extend({
   spellcastTrait: z.string().optional(),
 });
 
-export const HomebrewSubclassSchema = HomebrewMetadataSchema.extend({
+const HomebrewSubclassSchema = HomebrewMetadataSchema.extend({
   contentType: z.literal('subclass'),
   content: HomebrewSubclassContentSchema,
 });
@@ -193,14 +189,14 @@ export type HomebrewSubclass = z.infer<typeof HomebrewSubclassSchema>;
 // Homebrew Ancestry
 // =====================================================================================
 
-export const HomebrewAncestryFeatureSchema = z.object({
+const HomebrewAncestryFeatureSchema = z.object({
   name: z.string().min(1),
   description: z.string(),
   type: z.enum(['primary', 'secondary']),
   modifiers: FeatureStatModifiersSchema.optional(),
 });
 
-export const HomebrewAncestryContentSchema = z.object({
+const HomebrewAncestryContentSchema = z.object({
   name: z.string().min(1),
   description: z.string(),
   heightRange: z.string().default(''),
@@ -211,7 +207,7 @@ export const HomebrewAncestryContentSchema = z.object({
   isHomebrew: z.literal(true).default(true),
 });
 
-export const HomebrewAncestrySchema = HomebrewMetadataSchema.extend({
+const HomebrewAncestrySchema = HomebrewMetadataSchema.extend({
   contentType: z.literal('ancestry'),
   content: HomebrewAncestryContentSchema,
 });
@@ -222,13 +218,13 @@ export type HomebrewAncestry = z.infer<typeof HomebrewAncestrySchema>;
 // Homebrew Community
 // =====================================================================================
 
-export const HomebrewCommunityFeatureSchema = z.object({
+const HomebrewCommunityFeatureSchema = z.object({
   name: z.string().min(1),
   description: z.string(),
   modifiers: FeatureStatModifiersSchema.optional(),
 });
 
-export const HomebrewCommunityContentSchema = z.object({
+const HomebrewCommunityContentSchema = z.object({
   name: z.string().min(1),
   description: z.string(),
   commonTraits: z.array(z.string()).default([]),
@@ -236,7 +232,7 @@ export const HomebrewCommunityContentSchema = z.object({
   isHomebrew: z.literal(true).default(true),
 });
 
-export const HomebrewCommunitySchema = HomebrewMetadataSchema.extend({
+const HomebrewCommunitySchema = HomebrewMetadataSchema.extend({
   contentType: z.literal('community'),
   content: HomebrewCommunityContentSchema,
 });
@@ -286,17 +282,14 @@ export const HomebrewCustomEquipmentContentSchema = z.object({
   isHomebrew: z.literal(true).default(true),
 });
 
-export const HomebrewEquipmentContentSchema = z.discriminatedUnion(
-  'equipmentType',
-  [
-    HomebrewWeaponContentSchema,
-    HomebrewArmorContentSchema,
-    HomebrewWheelchairContentSchema,
-    HomebrewCustomEquipmentContentSchema,
-  ]
-);
+const HomebrewEquipmentContentSchema = z.discriminatedUnion('equipmentType', [
+  HomebrewWeaponContentSchema,
+  HomebrewArmorContentSchema,
+  HomebrewWheelchairContentSchema,
+  HomebrewCustomEquipmentContentSchema,
+]);
 
-export const HomebrewEquipmentSchema = HomebrewMetadataSchema.extend({
+const HomebrewEquipmentSchema = HomebrewMetadataSchema.extend({
   contentType: z.literal('equipment'),
   content: HomebrewEquipmentContentSchema,
 });
@@ -315,14 +308,14 @@ export type HomebrewCustomEquipmentContent = z.infer<
 // Homebrew Item (General items, consumables, etc.)
 // =====================================================================================
 
-export const HomebrewItemFeatureSchema = z.object({
+const HomebrewItemFeatureSchema = z.object({
   name: z.string(),
   description: z.string(),
   modifiers: FeatureStatModifiersSchema.optional(),
 });
 
 // Unified item categories used across homebrew and inventory
-export const ItemCategorySchema = z.enum([
+const ItemCategorySchema = z.enum([
   'Utility',
   'Consumable',
   'Relic',
@@ -333,7 +326,7 @@ export const ItemCategorySchema = z.enum([
 
 export type ItemCategory = z.infer<typeof ItemCategorySchema>;
 
-export const HomebrewItemContentSchema = z.object({
+const HomebrewItemContentSchema = z.object({
   name: z.string().min(1),
   description: z.string().default(''),
   tier: EquipmentTierSchema.optional(),
@@ -349,12 +342,12 @@ export const HomebrewItemContentSchema = z.object({
   isHomebrew: z.literal(true).default(true),
 });
 
-export const HomebrewItemSchema = HomebrewMetadataSchema.extend({
+const HomebrewItemSchema = HomebrewMetadataSchema.extend({
   contentType: z.literal('item'),
   content: HomebrewItemContentSchema,
 });
 
-export type HomebrewItem = z.infer<typeof HomebrewItemSchema>;
+type HomebrewItem = z.infer<typeof HomebrewItemSchema>;
 export type HomebrewItemContent = z.infer<typeof HomebrewItemContentSchema>;
 
 // =====================================================================================
@@ -379,7 +372,7 @@ export type HomebrewContent = z.infer<typeof HomebrewContentSchema>;
 // Engagement Schemas (Stars, Collections, Comments)
 // =====================================================================================
 
-export const HomebrewCollectionSchema = z.object({
+const HomebrewCollectionSchema = z.object({
   id: z.string().uuid(),
   ownerId: z.string().uuid(),
   name: z.string().min(1),
@@ -392,7 +385,7 @@ export const HomebrewCollectionSchema = z.object({
 
 export type HomebrewCollection = z.infer<typeof HomebrewCollectionSchema>;
 
-export const HomebrewCollectionItemSchema = z.object({
+const HomebrewCollectionItemSchema = z.object({
   collectionId: z.string().uuid(),
   homebrewId: z.string().uuid(),
   addedBy: z.string().uuid(),
@@ -403,7 +396,7 @@ export type HomebrewCollectionItem = z.infer<
   typeof HomebrewCollectionItemSchema
 >;
 
-export const HomebrewCommentSchema = z.object({
+const HomebrewCommentSchema = z.object({
   id: z.string().uuid(),
   homebrewId: z.string().uuid(),
   authorId: z.string().uuid(),
@@ -491,7 +484,7 @@ export function rowToHomebrewContent(row: HomebrewContentRow): HomebrewContent {
 /**
  * Convert typed homebrew content to database row format
  */
-export function homebrewContentToRow(
+function homebrewContentToRow(
   content: HomebrewContent
 ): Partial<HomebrewContentRow> {
   const row: Partial<HomebrewContentRow> = {
@@ -533,7 +526,7 @@ export function getContentTypeLabel(type: HomebrewContentType): string {
 /**
  * Get plural label for content type
  */
-export function getContentTypePluralLabel(type: HomebrewContentType): string {
+function getContentTypePluralLabel(type: HomebrewContentType): string {
   const labels: Record<HomebrewContentType, string> = {
     adversary: 'Adversaries',
     environment: 'Environments',
@@ -613,7 +606,7 @@ export function createDefaultDomainCardContent(): z.infer<
   };
 }
 
-export function createDefaultClassContent(): z.infer<
+function createDefaultClassContent(): z.infer<
   typeof HomebrewClassContentSchema
 > {
   return {
@@ -648,7 +641,7 @@ export function createDefaultSubclassContent(): z.infer<
   };
 }
 
-export function createDefaultAncestryContent(): z.infer<
+function createDefaultAncestryContent(): z.infer<
   typeof HomebrewAncestryContentSchema
 > {
   return {
@@ -671,7 +664,7 @@ export function createDefaultAncestryContent(): z.infer<
   };
 }
 
-export function createDefaultCommunityContent(): z.infer<
+function createDefaultCommunityContent(): z.infer<
   typeof HomebrewCommunityContentSchema
 > {
   return {
@@ -686,9 +679,7 @@ export function createDefaultCommunityContent(): z.infer<
   };
 }
 
-export function createDefaultItemContent(): z.infer<
-  typeof HomebrewItemContentSchema
-> {
+function createDefaultItemContent(): z.infer<typeof HomebrewItemContentSchema> {
   return {
     name: 'New Item',
     description: '',
@@ -781,7 +772,7 @@ export function createDefaultCustomEquipmentContent(): z.infer<
   };
 }
 
-export function createDefaultEquipmentContent(
+function createDefaultEquipmentContent(
   type: 'weapon' | 'armor' | 'wheelchair' | 'custom' = 'weapon'
 ): z.infer<typeof HomebrewEquipmentContentSchema> {
   if (type === 'armor') return createDefaultArmorContent();

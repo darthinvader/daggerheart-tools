@@ -19,7 +19,7 @@ interface DiceBoxInternals {
 }
 
 /** Screen-center XY — aligned with `.rest-dice-reveal-glow-ring` (50%, 50%). */
-export const PRESENTATION_CENTER_XY = { x: 0, y: 18 } as const;
+const PRESENTATION_CENTER_XY = { x: 0, y: 18 } as const;
 
 const CINEMATIC_DURATIONS = {
   postRollBeat: 480,
@@ -60,7 +60,7 @@ async function animate(
   });
 }
 
-export function centerOffsets(
+function centerOffsets(
   count: number,
   spread: number
 ): Array<{ x: number; y: number }> {

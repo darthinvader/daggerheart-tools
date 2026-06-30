@@ -1,5 +1,5 @@
+import { Scroll } from 'lucide-react';
 import { useMemo, useState } from 'react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,11 +22,11 @@ import {
   type GameSubclass,
   getSubclassesForClass,
 } from '@/lib/data/classes';
-import { ClassIcons, Scroll } from '@/lib/icons';
+import { ClassIcons } from '@/lib/icons';
 
 import { SubclassSelectionGrid } from './subclass-selection-grid';
 
-export type MulticlassSelectionResult = {
+type MulticlassSelectionResult = {
   className: string;
   subclassName: string;
   domains: string[];

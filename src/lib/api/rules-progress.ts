@@ -60,7 +60,7 @@ function storeToRows(
   return rows;
 }
 
-export function mergeRulesProgressData(
+function mergeRulesProgressData(
   local: RulesProgressData,
   remote: RulesProgressData
 ): RulesProgressData {
@@ -82,7 +82,7 @@ export function mergeRulesProgressData(
   return { store, history };
 }
 
-export async function fetchRemoteRulesProgress(
+async function fetchRemoteRulesProgress(
   userId: string
 ): Promise<RulesProgressData> {
   const { data, error } = await supabase
@@ -98,7 +98,7 @@ export async function fetchRemoteRulesProgress(
   };
 }
 
-export async function upsertRulesProgressStore(
+async function upsertRulesProgressStore(
   userId: string,
   store: RulesProgressStore
 ): Promise<void> {

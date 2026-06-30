@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { RuleDeviationBanner } from '@/components/character-sheet/rule-deviation-banner';
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { ClassSelection } from '@/lib/schemas/class-selection';
 import { cn } from '@/lib/utils';
 

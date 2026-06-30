@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { BuildCustomFeaturesEditor } from '@/components/character-sheet/sections/build-combat-editors';
 import { useHasCompanionFeature } from '@/components/character-sheet/sections/shared';
 import { SheetFeatureToggles } from '@/components/character-sheet/sheet-feature-toggles';
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
 import {
-  FeaturesStudioPanelRoot,
-  FeaturesStudioPanelShell,
-} from './features-studio-panel-shell';
+  StudioPanelRoot,
+  StudioPanelShell,
+} from '@/components/shared/studio-panel-shell';
 import { FeaturesStudioBody } from './features-studio-parts';
 
 type FeaturesPanelProps = Pick<TabProps, 'state' | 'handlers'> & {
@@ -58,15 +58,17 @@ function makeFeaturesPanel(
 ) {
   return function FeaturesPanel(props: FeaturesPanelProps) {
     return (
-      <FeaturesStudioPanelRoot surface={props.surface}>
-        <FeaturesStudioPanelShell
+      <StudioPanelRoot surface={props.surface}>
+        <StudioPanelShell
+          namespace="features"
           subsection={subsection}
           surface={props.surface}
           scrollClassName={scrollClass}
+          dataTierAttr="data-features-tier"
         >
           <Body {...props} />
-        </FeaturesStudioPanelShell>
-      </FeaturesStudioPanelRoot>
+        </StudioPanelShell>
+      </StudioPanelRoot>
     );
   };
 }

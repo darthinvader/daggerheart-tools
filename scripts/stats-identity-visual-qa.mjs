@@ -90,12 +90,7 @@ try {
     pass(`Stats studio headers (${statsHeaders})`);
   }
 
-  for (const panelId of [
-    'vitals',
-    'traits',
-    'thresholds',
-    'core',
-  ]) {
+  for (const panelId of ['vitals', 'traits', 'thresholds', 'core']) {
     if (await scrollPanel(page, panelId)) {
       await page.screenshot({
         path: `${OUT}/stats-${panelId}.png`,
@@ -130,7 +125,10 @@ try {
 
   await openSection(page, /Combat/i);
   await pause(page, 'Combat section (reference pattern)');
-  await page.screenshot({ path: `${OUT}/combat-reference.png`, fullPage: true });
+  await page.screenshot({
+    path: `${OUT}/combat-reference.png`,
+    fullPage: true,
+  });
   pass('Combat reference captured');
 
   await openSection(page, /Rest/i);
@@ -140,7 +138,10 @@ try {
 
   await openSection(page, /Equipment/i);
   await pause(page, 'Equipment section (reference pattern)');
-  await page.screenshot({ path: `${OUT}/equipment-reference.png`, fullPage: true });
+  await page.screenshot({
+    path: `${OUT}/equipment-reference.png`,
+    fullPage: true,
+  });
   pass('Equipment reference captured');
 
   await page.goto(`${BASE}/references/classes`, {
@@ -153,15 +154,23 @@ try {
   } else {
     pass('Reference browser loaded');
   }
-  await page.screenshot({ path: `${OUT}/references-classes.png`, fullPage: true });
+  await page.screenshot({
+    path: `${OUT}/references-classes.png`,
+    fullPage: true,
+  });
 
   await page.goto(`${BASE}${DEFAULT_CHARACTER_PATH}?tab=build-stats`);
   await pause(page, 'Back to Build Stats — final shot');
-  await page.screenshot({ path: `${OUT}/build-stats-final.png`, fullPage: true });
+  await page.screenshot({
+    path: `${OUT}/build-stats-final.png`,
+    fullPage: true,
+  });
   pass('Walkthrough complete');
 } catch (err) {
   fail('Unexpected', err instanceof Error ? err.message : String(err));
-  await page.screenshot({ path: `${OUT}/error.png`, fullPage: true }).catch(() => {});
+  await page
+    .screenshot({ path: `${OUT}/error.png`, fullPage: true })
+    .catch(() => {});
 } finally {
   if (!HEADLESS) {
     console.log('\nBrowser stays open 8s so you can inspect the final view…');

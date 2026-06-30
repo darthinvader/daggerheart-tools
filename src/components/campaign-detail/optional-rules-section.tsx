@@ -20,14 +20,14 @@ import type {
   DefinedRanges,
   HouseRule,
   OptionalRulesConfig,
-} from '@/lib/schemas/campaign';
-import { generateSessionZeroItemId } from '@/lib/schemas/campaign';
+} from '@/lib/schemas/session-zero';
+import { generateSessionZeroItemId } from '@/lib/schemas/session-zero';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Default Optional Rules Configuration
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const DEFAULT_OPTIONAL_RULES: OptionalRulesConfig = {
+const DEFAULT_OPTIONAL_RULES: OptionalRulesConfig = {
   massiveDamage: false,
   spotlightTrackers: false,
   definedRanges: false,
@@ -37,7 +37,7 @@ export const DEFAULT_OPTIONAL_RULES: OptionalRulesConfig = {
   notes: '',
 };
 
-export const DEFAULT_RANGE_DEFINITIONS: DefinedRanges = {
+const DEFAULT_RANGE_DEFINITIONS: DefinedRanges = {
   melee: 1,
   veryClose: 3,
   close: 6,

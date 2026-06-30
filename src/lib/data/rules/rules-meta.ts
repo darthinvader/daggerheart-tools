@@ -222,7 +222,7 @@ const RULES_SECTION_SEARCH_INDEX = buildSearchIndex(
   }))
 );
 
-export function estimateSectionMinutes(section: RuleSection): number {
+function estimateSectionMinutes(section: RuleSection): number {
   const text = [
     section.summary,
     ...section.bullets,
@@ -314,7 +314,7 @@ export function searchRules(
   };
 }
 
-export function countAllSections(): number {
+function countAllSections(): number {
   return Object.values(RULES_PAGES).reduce(
     (sum, page) => sum + page.sections.length,
     0

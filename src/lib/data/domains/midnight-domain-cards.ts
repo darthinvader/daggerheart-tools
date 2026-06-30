@@ -194,11 +194,3 @@ export const MIDNIGHT_DOMAIN_CARDS: DomainCard[] = [
       "Mark a Stress to become Spectral until you make an action roll targeting another creature. While Spectral, you're immune to physical damage and can float and pass through solid objects. Other creatures can still see you while you're in this form.",
   },
 ];
-
-// Export just the card names for backward compatibility
-export const MIDNIGHT_DOMAIN_CARD_NAMES = MIDNIGHT_DOMAIN_CARDS.map(
-  card => card.name
-);
-
-export type MidnightDomainCardName =
-  (typeof MIDNIGHT_DOMAIN_CARD_NAMES)[number];

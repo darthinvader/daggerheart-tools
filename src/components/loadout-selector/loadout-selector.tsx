@@ -1,20 +1,12 @@
+import { Library, Package, Scroll, Star, Wrench, Zap } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-
 import { CustomIcon } from '@/components/shared/icons/emoji-icons';
 import {
   type ModeOption,
   ModeTabs,
 } from '@/components/shared/mode-tabs/mode-tabs';
 import { useHomebrewForCharacter } from '@/features/homebrew/use-homebrew-query';
-import {
-  Library,
-  type LucideIcon,
-  Package,
-  Scroll,
-  Star,
-  Wrench,
-  Zap,
-} from '@/lib/icons';
+import type { LucideIcon } from '@/lib/icons';
 import type { DomainCard } from '@/lib/schemas/domains';
 import type { HomebrewDomainCard as HomebrewDomainCardContent } from '@/lib/schemas/homebrew';
 import type {
@@ -69,8 +61,6 @@ interface LoadoutSelectorProps {
   onChange?: (selection: LoadoutSelection) => void;
   onComplete?: (selection: LoadoutSelection) => void;
   classDomains: string[];
-  /** @deprecated Use `level` instead for accurate domain card restrictions per SRD */
-  tier?: string;
   /** Character level (1-10). Used to restrict domain card selection per SRD. */
   level?: number;
   hideHeader?: boolean;
@@ -146,14 +136,12 @@ export function LoadoutSelector({
   onChange,
   onComplete,
   classDomains,
-  tier = '1',
-  level,
+  level = 1,
   hideHeader = false,
   campaignId,
   vanillaOnly = false,
 }: LoadoutSelectorProps) {
-  // Compute effective level: prefer explicit level prop, fallback to tier-based estimate
-  const effectiveLevel = level ?? (tier ? parseInt(tier, 10) : 1);
+  const effectiveLevel = level;
 
   // Fetch campaign homebrew domain cards
   const { data: campaignHomebrew } = useHomebrewForCharacter(

@@ -1,4 +1,4 @@
-import type { TraitsState } from './traits-display';
+import type { TraitsState } from './types';
 
 export const DEFAULT_TRAITS_STATE: TraitsState = {
   Agility: { value: 0, bonus: 0, marked: false },

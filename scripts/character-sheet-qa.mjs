@@ -29,7 +29,12 @@ const OUT_DIR = resolve(process.cwd(), '.mcp_screenshot/character-qa');
 mkdirSync(OUT_DIR, { recursive: true });
 
 async function openCombatSection(page) {
-  if (await page.locator('.combat-grid-host').isVisible().catch(() => false)) {
+  if (
+    await page
+      .locator('.combat-grid-host')
+      .isVisible()
+      .catch(() => false)
+  ) {
     return true;
   }
 
@@ -37,7 +42,10 @@ async function openCombatSection(page) {
   if (await combatTab.isVisible().catch(() => false)) {
     await combatTab.click();
     await page.waitForTimeout(600);
-    return await page.locator('.combat-grid-host').isVisible().catch(() => false);
+    return await page
+      .locator('.combat-grid-host')
+      .isVisible()
+      .catch(() => false);
   }
   return false;
 }
@@ -71,9 +79,7 @@ async function assertCombatGrid(page, slug) {
 async function setFineGrid(page, slug) {
   const hasCustomizer = await page.evaluate(
     () =>
-      !!document.querySelector(
-        'button[aria-label="Customize character sheet"]'
-      )
+      !!document.querySelector('button[aria-label="Customize character sheet"]')
   );
   if (!hasCustomizer) {
     pass(`${slug}: fine grid skipped (read-only sheet)`);
@@ -105,7 +111,10 @@ async function setFineGrid(page, slug) {
   const vitals = page.locator('[data-panel-id="vitals"]');
   const box = await vitals.boundingBox().catch(() => null);
   if (!box || box.width < 80) {
-    fail(`${slug}: combat grid`, `vitals panel too narrow (${box?.width ?? 0}px)`);
+    fail(
+      `${slug}: combat grid`,
+      `vitals panel too narrow (${box?.width ?? 0}px)`
+    );
   } else {
     pass(`${slug}: combat grid vitals width ${Math.round(box.width)}px`);
   }
@@ -153,10 +162,15 @@ try {
   });
 
   await page.goto(`${BASE}/character`, { waitUntil: 'networkidle' });
-  await page.screenshot({ path: `${OUT_DIR}/02-character-list.png`, fullPage: true });
+  await page.screenshot({
+    path: `${OUT_DIR}/02-character-list.png`,
+    fullPage: true,
+  });
   pass('Character list loads');
 
-  const links = page.locator('a[href*="/character/"]:not([href*="/character/new"])');
+  const links = page.locator(
+    'a[href*="/character/"]:not([href*="/character/new"])'
+  );
   const count = await links.count();
   let hrefs = [];
   if (count === 0) {
@@ -186,7 +200,10 @@ try {
     if (href) {
       await page.goto(`${BASE}${href}`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(800);
-      await page.screenshot({ path: `${OUT_DIR}/mobile-sheet.png`, fullPage: true });
+      await page.screenshot({
+        path: `${OUT_DIR}/mobile-sheet.png`,
+        fullPage: true,
+      });
       pass('Mobile viewport sheet');
     }
   }
@@ -194,7 +211,9 @@ try {
   if (!getResults().some(r => !r.ok)) {
     fail('Unexpected error', err instanceof Error ? err.message : String(err));
   }
-  await page.screenshot({ path: `${OUT_DIR}/error.png`, fullPage: true }).catch(() => {});
+  await page
+    .screenshot({ path: `${OUT_DIR}/error.png`, fullPage: true })
+    .catch(() => {});
 } finally {
   await browser.close();
 }

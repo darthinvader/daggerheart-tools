@@ -22,7 +22,10 @@ function loadEnv() {
     const eq = trimmed.indexOf('=');
     if (eq === -1) continue;
     const key = trimmed.slice(0, eq).trim();
-    const value = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+    const value = trimmed
+      .slice(eq + 1)
+      .trim()
+      .replace(/^["']|["']$/g, '');
     if (!process.env[key]) process.env[key] = value;
   }
 }
@@ -46,8 +49,9 @@ const admin = createClient(url, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const { data: listData, error: listError } =
-  await admin.auth.admin.listUsers({ perPage: 1000 });
+const { data: listData, error: listError } = await admin.auth.admin.listUsers({
+  perPage: 1000,
+});
 
 if (listError) {
   console.error('Failed to list users:', listError.message);

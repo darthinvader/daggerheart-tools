@@ -25,7 +25,7 @@ interface FormProps<T = unknown> {
 }
 
 // Form registry mapping content types to their form components
-export const HOMEBREW_FORM_REGISTRY: Record<
+const HOMEBREW_FORM_REGISTRY: Record<
   HomebrewContentType,
   ComponentType<FormProps<unknown>> | null
 > = {

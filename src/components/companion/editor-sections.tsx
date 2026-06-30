@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 
 import {
   COMPANION_ATTACK_SUGGESTIONS,
@@ -234,5 +233,3 @@ export function EvasionSection({ evasion, onChange }: EvasionSectionProps) {
     </div>
   );
 }
-
-export { Separator };

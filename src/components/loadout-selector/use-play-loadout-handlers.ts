@@ -1,21 +1,30 @@
 import { useCallback, useMemo } from 'react';
 
-import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
+import type {
+  CharacterSheetHandlers,
+  CharacterSheetState,
+} from '@/components/character-sheet/types';
 import { patchCardUsageMap } from '@/lib/character-sheet/card-usage';
 import { applyStressWithOverflow } from '@/lib/mechanics/stress-hp-utils';
 import type { CardUsageState } from '@/lib/schemas/card-state';
-import { getLoadoutRulesForTier } from '@/lib/schemas/loadout';
+import { getLoadoutRulesForLevel } from '@/lib/schemas/loadout';
 
 import { quickSwapToActive } from './loadout-card-operations';
 import { createQuickSwapToVaultHandler } from './loadout-handlers';
 
 export function usePlayLoadoutHandlers(
-  state: Pick<DemoState, 'loadout' | 'cardUsage' | 'progression' | 'resources'>,
-  handlers: Pick<DemoHandlers, 'setLoadout' | 'setCardUsage' | 'setResources'>
+  state: Pick<
+    CharacterSheetState,
+    'loadout' | 'cardUsage' | 'progression' | 'resources'
+  >,
+  handlers: Pick<
+    CharacterSheetHandlers,
+    'setLoadout' | 'setCardUsage' | 'setResources'
+  >
 ) {
   const rules = useMemo(
-    () => getLoadoutRulesForTier(state.progression.currentTier),
-    [state.progression.currentTier]
+    () => getLoadoutRulesForLevel(state.progression.currentLevel),
+    [state.progression.currentLevel]
   );
 
   const handleCardUsageChange = useCallback(

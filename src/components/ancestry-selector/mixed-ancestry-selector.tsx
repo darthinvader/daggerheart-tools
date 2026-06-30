@@ -1,11 +1,10 @@
+import { AlertTriangle, Sparkles, Star } from 'lucide-react';
 import { useState } from 'react';
-
 import { MixedIcon } from '@/components/shared/icons/emoji-icons';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { AlertTriangle, Sparkles, Star } from '@/lib/icons';
 import type { Ancestry, MixedAncestry } from '@/lib/schemas/identity';
 import { ANCESTRIES } from '@/lib/schemas/identity';
 

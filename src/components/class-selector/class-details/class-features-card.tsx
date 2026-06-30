@@ -1,5 +1,5 @@
+import { Power } from 'lucide-react';
 import { useState } from 'react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -7,7 +7,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { Power } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 interface ClassFeaturesCardProps {

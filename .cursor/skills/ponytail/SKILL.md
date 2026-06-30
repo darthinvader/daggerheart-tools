@@ -99,3 +99,10 @@ terse prose). "stop ponytail" / "normal mode": revert. Level persists until
 changed or session end.
 
 The shortest path to done is the right path.
+
+## Mega refactor (whole repo)
+
+Do **not** loop report-only audits + "fix all". Invoke **ponytail-audit**
+(default **execute**): deep discovery → tier A/B/C/D ledger → fix A+B in one
+session → verify → report deferred items. Report-only only when user asks
+`/ponytail-audit report`.

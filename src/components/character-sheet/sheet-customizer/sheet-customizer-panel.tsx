@@ -144,7 +144,7 @@ function OptionCard({
   );
 }
 
-export function SheetCustomizerPanel({
+function SheetCustomizerPanel({
   open,
   onOpenChange,
   beastformEnabled,

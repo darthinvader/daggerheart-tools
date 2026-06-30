@@ -7,7 +7,7 @@ import type { AnyItem } from '@/lib/schemas/equipment';
 
 import { ShopBuyStrip } from './shop-buy-strip';
 
-export function useShopCartQtyHandlers(item: AnyItem, studio: ShopStudioCore) {
+function useShopCartQtyHandlers(item: AnyItem, studio: ShopStudioCore) {
   const cartEntry = studio.tempSelected.get(item.name);
   const cartQty = cartEntry?.quantity ?? 0;
 

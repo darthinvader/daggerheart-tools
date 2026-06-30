@@ -1,8 +1,8 @@
+import { HelpCircle } from 'lucide-react';
 import { useCallback, useState } from 'react';
-
 import { Button } from '@/components/ui/button';
 import type { GameClass, GameSubclass } from '@/lib/data/classes/types';
-import { ClassIcons, HelpCircle, ICON_SIZE_LG } from '@/lib/icons';
+import { ClassIcons, ICON_SIZE_LG } from '@/lib/icons';
 import { CLASS_COLORS } from '@/lib/schemas/class-selection';
 import { cn } from '@/lib/utils';
 

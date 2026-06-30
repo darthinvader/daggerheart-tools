@@ -8,7 +8,7 @@ export interface AuthResult {
   error: AuthError | null;
 }
 
-export interface SessionResult {
+interface SessionResult {
   session: Session | null;
   error: AuthError | null;
 }
@@ -66,7 +66,7 @@ export async function signOut(): Promise<{ error: AuthError | null }> {
 /**
  * Get the current session
  */
-export async function getSession(): Promise<SessionResult> {
+async function getSession(): Promise<SessionResult> {
   const { data, error } = await supabase.auth.getSession();
   return { session: data.session, error };
 }
@@ -74,7 +74,7 @@ export async function getSession(): Promise<SessionResult> {
 /**
  * Get the current user
  */
-export async function getUser(): Promise<AuthResult> {
+async function getUser(): Promise<AuthResult> {
   const {
     data: { user },
     error,
@@ -85,7 +85,7 @@ export async function getUser(): Promise<AuthResult> {
 /**
  * Send password reset email
  */
-export async function resetPassword(
+async function resetPassword(
   email: string
 ): Promise<{ error: AuthError | null }> {
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -97,7 +97,7 @@ export async function resetPassword(
 /**
  * Update user password (after reset)
  */
-export async function updatePassword(newPassword: string): Promise<AuthResult> {
+async function updatePassword(newPassword: string): Promise<AuthResult> {
   const { data, error } = await supabase.auth.updateUser({
     password: newPassword,
   });

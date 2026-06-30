@@ -6,7 +6,7 @@ import { EnvironmentSchema } from './environments';
 /**
  * Domain card for battle tracker (simplified)
  */
-export const BattleCardSchema = z.object({
+const BattleCardSchema = z.object({
   name: z.string(),
   level: z.number(),
   domain: z.string(),
@@ -20,7 +20,7 @@ export const BattleCardSchema = z.object({
 /**
  * Tracked character in a battle (simplified PC representation)
  */
-export const BattleCharacterSchema = z.object({
+const BattleCharacterSchema = z.object({
   id: z.string(),
   name: z.string(),
   evasion: z.number().nullable(),
@@ -170,7 +170,7 @@ export const BattleCharacterSchema = z.object({
 /**
  * Attack override for adversaries
  */
-export const AdversaryAttackOverrideSchema = z.object({
+const AdversaryAttackOverrideSchema = z.object({
   name: z.string().optional(),
   modifier: z.union([z.string(), z.number()]).optional(),
   range: z.string().optional(),
@@ -180,7 +180,7 @@ export const AdversaryAttackOverrideSchema = z.object({
 /**
  * Thresholds override for adversaries
  */
-export const AdversaryThresholdsOverrideSchema = z.object({
+const AdversaryThresholdsOverrideSchema = z.object({
   major: z.number().nullable().optional(),
   severe: z.number().nullable().optional(),
   massive: z.number().nullable().optional(),
@@ -189,7 +189,7 @@ export const AdversaryThresholdsOverrideSchema = z.object({
 /**
  * Feature override for adversaries
  */
-export const AdversaryFeatureOverrideSchema = z.object({
+const AdversaryFeatureOverrideSchema = z.object({
   id: z.string(),
   name: z.string(),
   type: z.string().optional(),
@@ -200,7 +200,7 @@ export const AdversaryFeatureOverrideSchema = z.object({
 /**
  * Tracked adversary in a battle
  */
-export const BattleAdversarySchema = z.object({
+const BattleAdversarySchema = z.object({
   id: z.string(),
   source: AdversarySchema,
   hp: z.object({
@@ -240,7 +240,7 @@ export const BattleAdversarySchema = z.object({
 /**
  * Tracked environment feature
  */
-export const BattleEnvironmentFeatureSchema = z.object({
+const BattleEnvironmentFeatureSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string(),
@@ -251,7 +251,7 @@ export const BattleEnvironmentFeatureSchema = z.object({
 /**
  * Tracked environment in a battle
  */
-export const BattleEnvironmentSchema = z.object({
+const BattleEnvironmentSchema = z.object({
   id: z.string(),
   source: EnvironmentSchema,
   notes: z.string().default(''),
@@ -262,7 +262,7 @@ export const BattleEnvironmentSchema = z.object({
 /**
  * Selection reference for spotlight tracking
  */
-export const BattleSelectionSchema = z.object({
+const BattleSelectionSchema = z.object({
   kind: z.enum(['character', 'adversary', 'environment']),
   id: z.string(),
 });
@@ -270,7 +270,7 @@ export const BattleSelectionSchema = z.object({
 /**
  * Extended spotlight history entry with timestamp and round info
  */
-export const SpotlightHistoryEntrySchema = z.object({
+const SpotlightHistoryEntrySchema = z.object({
   selection: BattleSelectionSchema,
   timestamp: z.number(),
   round: z.number().optional(),
@@ -280,7 +280,7 @@ export const SpotlightHistoryEntrySchema = z.object({
 /**
  * Roll history entry for tracking attack/damage rolls
  */
-export const RollHistoryEntrySchema = z.object({
+const RollHistoryEntrySchema = z.object({
   id: z.string(),
   type: z.enum(['attack', 'damage']),
   entityId: z.string(),
@@ -331,13 +331,13 @@ export const BattleStateSchema = z.object({
   updatedAt: z.string().datetime(),
 });
 
-export type BattleCharacter = z.infer<typeof BattleCharacterSchema>;
-export type BattleAdversary = z.infer<typeof BattleAdversarySchema>;
+type BattleCharacter = z.infer<typeof BattleCharacterSchema>;
+type BattleAdversary = z.infer<typeof BattleAdversarySchema>;
 export type BattleEnvironmentFeature = z.infer<
   typeof BattleEnvironmentFeatureSchema
 >;
-export type BattleEnvironment = z.infer<typeof BattleEnvironmentSchema>;
-export type BattleSelection = z.infer<typeof BattleSelectionSchema>;
-export type SpotlightHistoryEntry = z.infer<typeof SpotlightHistoryEntrySchema>;
-export type RollHistoryEntry = z.infer<typeof RollHistoryEntrySchema>;
+type BattleEnvironment = z.infer<typeof BattleEnvironmentSchema>;
+type BattleSelection = z.infer<typeof BattleSelectionSchema>;
+type SpotlightHistoryEntry = z.infer<typeof SpotlightHistoryEntrySchema>;
+type RollHistoryEntry = z.infer<typeof RollHistoryEntrySchema>;
 export type BattleState = z.infer<typeof BattleStateSchema>;

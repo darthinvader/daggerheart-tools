@@ -121,20 +121,17 @@ export const DIFFICULTY_LEVELS: DifficultyLevel[] = [
     colorClass: 'text-red-600 dark:text-red-400',
   },
 ];
-
-/** @deprecated Use DIFFICULTY_LEVELS instead */
-export const DIFFICULTY_LADDER = DIFFICULTY_LEVELS;
-
 /**
  * Quick lookup of difficulty by value
  */
-export const DIFFICULTY_BY_VALUE: Record<number, DifficultyLevel> =
-  Object.fromEntries(DIFFICULTY_LEVELS.map(d => [d.value, d]));
+const DIFFICULTY_BY_VALUE: Record<number, DifficultyLevel> = Object.fromEntries(
+  DIFFICULTY_LEVELS.map(d => [d.value, d])
+);
 
 /**
  * Get the closest difficulty name for a given value
  */
-export function getDifficultyName(value: number): string {
+function getDifficultyName(value: number): string {
   if (value <= 5) return 'Very Easy';
   if (value <= 10) return 'Easy';
   if (value <= 15) return 'Average';
@@ -142,15 +139,11 @@ export function getDifficultyName(value: number): string {
   if (value <= 25) return 'Very Hard';
   return 'Nearly Impossible';
 }
-
-/** @deprecated Use getDifficultyName instead */
-export const getDifficultyLabel = getDifficultyName;
-
 // ---------------------------------------------------------------------------
 // Trait Actions & Example Difficulties
 // ---------------------------------------------------------------------------
 
-export type TraitName =
+type TraitName =
   | 'Agility'
   | 'Strength'
   | 'Finesse'
@@ -158,14 +151,14 @@ export type TraitName =
   | 'Presence'
   | 'Knowledge';
 
-export interface TraitAction {
+interface TraitAction {
   /** Verb or action type within the trait */
   action: string;
   /** Difficulty examples at each ladder level */
   examples: Record<number, string>;
 }
 
-export interface TraitGuidance {
+interface TraitGuidance {
   /** The trait name */
   trait: TraitName;
   /** Brief description of when this trait applies */
@@ -181,7 +174,7 @@ export interface TraitGuidance {
  * Each trait has typical actions and what constitutes each difficulty level.
  * Organized as an object keyed by trait name for easy lookup.
  */
-export const TRAIT_DIFFICULTY_GUIDANCE: Record<TraitName, TraitGuidance> = {
+const TRAIT_DIFFICULTY_GUIDANCE: Record<TraitName, TraitGuidance> = {
   Agility: {
     trait: 'Agility',
     description: 'Speed, reflexes, balance, and acrobatic maneuvers',
@@ -425,8 +418,6 @@ export const TRAIT_DIFFICULTY_GUIDANCE: Record<TraitName, TraitGuidance> = {
 };
 
 /** @deprecated Use TRAIT_DIFFICULTY_GUIDANCE directly */
-export const TRAIT_GUIDANCE_BY_NAME = TRAIT_DIFFICULTY_GUIDANCE;
-
 // ---------------------------------------------------------------------------
 // Quick Reference Helpers
 // ---------------------------------------------------------------------------
@@ -434,7 +425,7 @@ export const TRAIT_GUIDANCE_BY_NAME = TRAIT_DIFFICULTY_GUIDANCE;
 /**
  * Get example text for a specific trait, action, and difficulty level
  */
-export function getTraitExample(
+function getTraitExample(
   trait: TraitName,
   action: string,
   difficulty: number
@@ -453,7 +444,7 @@ export function getTraitExample(
 /**
  * Get all examples for a given difficulty level across all traits
  */
-export function getExamplesAtDifficulty(
+function getExamplesAtDifficulty(
   difficulty: number
 ): Array<{ trait: TraitName; action: string; example: string }> {
   const results: Array<{ trait: TraitName; action: string; example: string }> =
@@ -479,7 +470,7 @@ export function getExamplesAtDifficulty(
 // GM Quick Reference Summary
 // ---------------------------------------------------------------------------
 
-export interface DifficultyQuickRef {
+interface DifficultyQuickRef {
   value: number;
   name: string;
   shortDescription: string;
@@ -489,7 +480,7 @@ export interface DifficultyQuickRef {
 /**
  * Condensed quick reference for GMs, combining the levels with sample actions
  */
-export const DIFFICULTY_QUICK_REFERENCE: DifficultyQuickRef[] = [
+const DIFFICULTY_QUICK_REFERENCE: DifficultyQuickRef[] = [
   {
     value: 5,
     name: 'Very Easy',

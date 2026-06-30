@@ -1,2 +1,2 @@
-export { DowntimePanel, type DowntimePanelProps } from './downtime-studio';
+export { DowntimePanel } from './downtime-studio';
 export type { DowntimeActivity } from './types';

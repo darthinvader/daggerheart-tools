@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 
 export type DomainStudioSubsection = 'active' | 'vault';
 
-export const DOMAIN_STUDIO_META = {
+const DOMAIN_STUDIO_META = {
   active: {
     title: 'Active loadout',
     blurb: 'Equipped domain cards for play',

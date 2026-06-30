@@ -26,7 +26,7 @@ import type {
 // Type Configs
 // ─────────────────────────────────────────────────────────────────────────────
 
-export interface TypeConfig {
+interface TypeConfig {
   icon: React.ElementType;
   color: string;
   bgColor: string;

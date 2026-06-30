@@ -1,5 +1,5 @@
 import { Coins } from 'lucide-react';
-
+import { Coins as CoinsIcon } from 'lucide-react';
 import { CombatInlineStepper } from '@/components/character-sheet/sections/combat-panel-ui';
 import type { RestStudioLayout } from '@/components/rest/rest-studio-context';
 import {
@@ -7,7 +7,6 @@ import {
   type GoldDenomination,
 } from '@/features/gold/gold-denominations';
 import { useGoldStudioCore } from '@/features/gold/use-gold-studio-core';
-import { Coins as CoinsIcon } from '@/lib/icons';
 import type { Gold } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';
 
@@ -216,7 +215,7 @@ export function GoldVault({
 }
 
 /** Standalone vault editor (onboarding modal, demos). */
-export function GoldVaultEditor({
+function GoldVaultEditor({
   gold,
   onChange,
   campaignShowCoins,

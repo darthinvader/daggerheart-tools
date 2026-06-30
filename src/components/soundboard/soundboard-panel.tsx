@@ -58,7 +58,6 @@ const CATEGORY_FILTERS: Array<{
 
 type EmbedTrackInfo = { url: string; name: string; loop: boolean };
 
-// eslint-disable-next-line max-lines-per-function
 export default function SoundboardPanel() {
   const [tracks, setTracks] = useState<SoundboardTrack[]>([]);
   const [presets, setPresets] = useState<SoundboardPreset[]>([]);

@@ -39,4 +39,4 @@ function SheetContentSkeleton({ className }: { className?: string }) {
   );
 }
 
-export { SheetContentSkeleton, Skeleton };
+export { Skeleton };

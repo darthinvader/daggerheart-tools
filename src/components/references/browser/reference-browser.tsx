@@ -182,7 +182,7 @@ function BrowserDesktopDetailPanel<T>({
   detailFooter,
   detailHeader,
   copyText,
-  onClose,
+  onClose: _onClose,
 }: DetailPanelProps<T> & { detailMeta?: (item: T) => React.ReactNode }) {
   return (
     <BrowserDetailPanel

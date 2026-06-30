@@ -4,7 +4,7 @@ import type { SheetSectionMode } from '@/lib/character-sheet/section-mode';
 import type { CardUsageMap, CardUsageState } from '@/lib/schemas/card-state';
 import type { DomainCardLite, LoadoutSelection } from '@/lib/schemas/loadout';
 import {
-  getLoadoutRulesForTier,
+  getLoadoutRulesForLevel,
   type LoadoutRules,
 } from '@/lib/schemas/loadout';
 
@@ -26,7 +26,7 @@ export type LoadoutBuildModel = ReturnType<typeof useLoadoutBuildModel>;
 export function useLoadoutBuildModel({
   selection,
   onChange,
-  tier = '1',
+  level = 1,
   mode = 'build',
   readOnly = false,
   cardUsage,
@@ -34,7 +34,7 @@ export function useLoadoutBuildModel({
 }: {
   selection: LoadoutSelection;
   onChange?: (selection: LoadoutSelection) => void;
-  tier?: string;
+  level?: number;
   classDomains?: string[];
   mode?: SheetSectionMode;
   readOnly?: boolean;
@@ -50,7 +50,7 @@ export function useLoadoutBuildModel({
   const [homebrewEditCard, setHomebrewEditCard] =
     useState<DomainCardLite | null>(null);
 
-  const baseRules = useMemo(() => getLoadoutRulesForTier(tier), [tier]);
+  const baseRules = useMemo(() => getLoadoutRulesForLevel(level), [level]);
   const [maxActiveCards, setMaxActiveCards] = useState(
     baseRules.maxActiveCards
   );

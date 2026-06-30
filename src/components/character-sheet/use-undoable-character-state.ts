@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import { toast } from 'sonner';
-import { useLatestRef } from '@/hooks/use-latest-ref';
-import { MAX_UNDO_DEPTH } from '@/lib/undo';
-import type { UndoActions, UndoEntryMeta } from '@/lib/undo';
-import { generateId } from '@/lib/utils';
+import { useSyncRef } from '@/hooks/use-sync-ref';
+import { useUndoStack } from '@/hooks/use-undo-stack';
+import type { UndoActions } from '@/lib/undo';
 
 import type { CharacterSheetHandlers, CharacterSheetState } from './types';
 
@@ -128,11 +127,6 @@ type UndoableSetterName = (typeof UNDOABLE_FIELDS)[number]['setter'];
 /** Snapshot containing only the undoable character-sheet fields. */
 type CharacterUndoSnapshot = Pick<CharacterSheetState, UndoableKey>;
 
-interface CharacterUndoEntry {
-  meta: UndoEntryMeta;
-  snapshot: CharacterUndoSnapshot;
-}
-
 /** Public return type for the undoable character state hook. */
 export interface UndoableCharacterStateResult {
   undoHandlers: CharacterSheetHandlers;
@@ -194,127 +188,26 @@ function useCharacterUndoStacks(
   state: CharacterSheetState,
   handlers: CharacterSheetHandlers
 ) {
-  const [past, setPast] = useState<CharacterUndoEntry[]>([]);
-  const [future, setFuture] = useState<CharacterUndoEntry[]>([]);
-
-  // Refs avoid closure staleness in stable callbacks (empty deps).
-  // useLatestRef keeps refs always in sync so event handlers read current values.
-  const stateRef = useLatestRef(state);
-  const handlersRef = useLatestRef(handlers);
-  const pastRef = useLatestRef(past);
-  const futureRef = useLatestRef(future);
-
-  // Debounce refs: coalesce rapid changes (e.g. typing) into one undo entry
-  const undoDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastUndoLabelRef = useRef<string | null>(null);
-
-  // Cleanup pending debounce timer on unmount to avoid memory leaks
-  useEffect(() => {
-    return () => {
-      if (undoDebounceRef.current) {
-        clearTimeout(undoDebounceRef.current);
-      }
-    };
-  }, []);
-
-  const pushUndo = useCallback(
-    (label: string) => {
-      // Coalesce: if same label fires within 500ms, skip the snapshot
-      if (
-        undoDebounceRef.current !== null &&
-        lastUndoLabelRef.current === label
-      ) {
-        clearTimeout(undoDebounceRef.current);
-        undoDebounceRef.current = setTimeout(() => {
-          lastUndoLabelRef.current = null;
-          undoDebounceRef.current = null;
-        }, 500);
-        return;
-      }
-
-      const snapshot = captureCharacterSnapshot(stateRef.current);
-      const meta: UndoEntryMeta = {
-        id: generateId(),
-        label,
-        timestamp: Date.now(),
-      };
-      setPast(prev => [{ meta, snapshot }, ...prev].slice(0, MAX_UNDO_DEPTH));
-      setFuture([]);
-
-      lastUndoLabelRef.current = label;
-      undoDebounceRef.current = setTimeout(() => {
-        lastUndoLabelRef.current = null;
-        undoDebounceRef.current = null;
-      }, 500);
+  const {
+    past,
+    future,
+    pushUndo,
+    undo,
+    redo,
+    clearHistory,
+    undoStack,
+    redoStack,
+  } = useUndoStack({
+    capture: () => captureCharacterSnapshot(state),
+    restore: snap => restoreCharacterSnapshot(snap, handlers),
+    debounceSameLabelMs: 500,
+    onApplied: (action, label) => {
+      toast(`${action === 'undo' ? 'Undone' : 'Redone'}: ${label}`);
     },
-    [stateRef]
-  );
+  });
 
-  const undo = useCallback(() => {
-    const prevPast = pastRef.current;
-    if (prevPast.length === 0) return;
+  const handlersRef = useSyncRef(handlers);
 
-    const [entry, ...remaining] = prevPast;
-    pastRef.current = remaining; // close the race window for rapid-fire undo
-    const current = captureCharacterSnapshot(stateRef.current);
-    const currentMeta: UndoEntryMeta = {
-      id: generateId(),
-      label: entry.meta.label,
-      timestamp: Date.now(),
-    };
-
-    // Pure state updates — no side-effects inside updaters
-    setPast(remaining);
-    setFuture(prev =>
-      [{ meta: currentMeta, snapshot: current }, ...prev].slice(
-        0,
-        MAX_UNDO_DEPTH
-      )
-    );
-
-    // Side-effects outside updaters — safe for StrictMode
-    restoreCharacterSnapshot(entry.snapshot, handlersRef.current);
-    toast(`Undone: ${entry.meta.label}`);
-  }, [pastRef, stateRef, handlersRef]);
-
-  const redo = useCallback(() => {
-    const prevFuture = futureRef.current;
-    if (prevFuture.length === 0) return;
-
-    const [entry, ...remaining] = prevFuture;
-    futureRef.current = remaining; // close the race window for rapid-fire redo
-    const current = captureCharacterSnapshot(stateRef.current);
-    const currentMeta: UndoEntryMeta = {
-      id: generateId(),
-      label: entry.meta.label,
-      timestamp: Date.now(),
-    };
-
-    // Pure state updates — no side-effects inside updaters
-    setFuture(remaining);
-    setPast(prev =>
-      [{ meta: currentMeta, snapshot: current }, ...prev].slice(
-        0,
-        MAX_UNDO_DEPTH
-      )
-    );
-
-    // Side-effects outside updaters — safe for StrictMode
-    restoreCharacterSnapshot(entry.snapshot, handlersRef.current);
-    toast(`Redone: ${entry.meta.label}`);
-  }, [futureRef, stateRef, handlersRef]);
-
-  const clearHistory = useCallback(() => {
-    setPast([]);
-    setFuture([]);
-  }, []);
-
-  // Memoize meta arrays so downstream components get stable references
-  const undoStack = useMemo(() => past.map(e => e.meta), [past]);
-  const redoStack = useMemo(() => future.map(e => e.meta), [future]);
-
-  // Build wrapped handlers inside the hook so they can read handlersRef.
-  // pushUndo has empty deps → this useMemo fires once on mount.
   const wrappedSetters = useMemo(() => {
     const result = {} as Pick<CharacterSheetHandlers, UndoableSetterName>;
     for (const { setter, label } of UNDOABLE_FIELDS) {
@@ -327,7 +220,7 @@ function useCharacterUndoStacks(
       };
     }
     return result;
-  }, [pushUndo, handlersRef]);
+  }, [pushUndo]);
 
   return {
     past,

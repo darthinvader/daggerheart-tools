@@ -598,14 +598,14 @@ export function NPCEnemiesSection({
 // NPC Role Options - Relationship to the party
 // =====================================================================================
 
-export interface NPCRoleOption {
+interface NPCRoleOption {
   value: NPCRole;
   label: string;
   color: string;
   icon: ReactNode;
 }
 
-export const NPC_ROLE_OPTIONS: NPCRoleOption[] = [
+const NPC_ROLE_OPTIONS: NPCRoleOption[] = [
   {
     value: 'ally',
     label: 'Ally',

@@ -16,13 +16,14 @@ export const Route = createFileRoute('/character/new')({
 });
 
 function NewCharacter() {
-  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const { isAuthenticated, isLoading: isAuthLoading, isLocalOnly } = useAuth();
+  const canCreate = isAuthenticated || isLocalOnly;
   const navigate = useNavigate();
   const createMutation = useCreateCharacterMutation();
   const hasStartedCreate = useRef(false);
 
   useEffect(() => {
-    if (!isAuthenticated || isAuthLoading || hasStartedCreate.current) {
+    if (!canCreate || isAuthLoading || hasStartedCreate.current) {
       return;
     }
 
@@ -36,7 +37,7 @@ function NewCharacter() {
         });
       },
     });
-  }, [createMutation, isAuthLoading, isAuthenticated, navigate]);
+  }, [canCreate, createMutation, isAuthLoading, navigate]);
 
   const createError =
     createMutation.error instanceof Error
@@ -67,7 +68,7 @@ function NewCharacter() {
         </div>
       </div>
 
-      {!isAuthLoading && !isAuthenticated && (
+      {!isAuthLoading && !canCreate && (
         <Alert className="mb-6 border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950">
           <LogIn className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           <AlertTitle className="text-amber-800 dark:text-amber-200">
@@ -81,12 +82,12 @@ function NewCharacter() {
             >
               sign in
             </Link>{' '}
-            to create and save characters.
+            to create and save characters in the cloud.
           </AlertDescription>
         </Alert>
       )}
 
-      {isAuthenticated && (
+      {canCreate && (
         <div className="bg-card flex flex-col items-center justify-center rounded-2xl border px-6 py-16 text-center shadow-sm">
           {createMutation.isPending || createMutation.isSuccess ? (
             <>

@@ -1,7 +1,4 @@
-import type {
-  TraitName,
-  TraitsState,
-} from '@/components/traits/traits-display';
+import type { TraitName, TraitsState } from '@/components/traits/types';
 
 /** SRD level-1 starting spread: +2, +1, +1, 0, 0, −1 */
 const SRD_STARTING_VALUES: Record<TraitName, number> = {

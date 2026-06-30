@@ -16,7 +16,10 @@ export function loadEnv() {
     const eq = trimmed.indexOf('=');
     if (eq === -1) continue;
     const key = trimmed.slice(0, eq).trim();
-    const value = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+    const value = trimmed
+      .slice(eq + 1)
+      .trim()
+      .replace(/^["']|["']$/g, '');
     if (!process.env[key]) process.env[key] = value;
   }
 }
@@ -57,11 +60,7 @@ export function getResults() {
  * @param {{ mode?: 'auto' | 'form' | 'dev-or-signin', screenshotPath?: string, loginTimeout?: number }} [options]
  */
 export async function login(page, options = {}) {
-  const {
-    mode = 'auto',
-    screenshotPath,
-    loginTimeout = 20000,
-  } = options;
+  const { mode = 'auto', screenshotPath, loginTimeout = 20000 } = options;
 
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
   if (screenshotPath) {

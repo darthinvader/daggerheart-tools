@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
+import { DynamicIcon } from '@/components/shared/dynamic-icon';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { DynamicIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { CompanionTrainingIcons, getCompanionIcon } from './constants';
@@ -43,7 +43,7 @@ export function CompanionHeader({
       <div>
         <h3 className="flex items-center gap-2 text-lg font-semibold">
           <DynamicIcon icon={icon} className="size-6" />
-          {name}
+          {name.trim() || 'Companion'}
           {isHomebrew && (
             <span className="text-muted-foreground text-xs font-normal">
               (Homebrew)

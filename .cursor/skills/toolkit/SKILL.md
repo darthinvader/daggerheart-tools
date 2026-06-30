@@ -19,7 +19,7 @@ disable-model-invocation: true
 | CI red               | `/fix-ci` → team-kit `fix-ci` or `ci-investigator`         |
 | PR review            | `/review` → `review-bugbot` + optional `code-review`       |
 | PR merge-ready       | `/babysit`                                                 |
-| UI polish / a11y     | `daggerheart-ui` → routes to baseline-ui, a11y, motion     |
+| UI polish / a11y     | `daggerheart-ui` → domain skill → baseline-ui / a11y       |
 | React perf / bundles | `vercel-react-best-practices` + `performance-bundles` rule |
 | Extend QA scripts    | `playwright-skill`, `playwright-ci`                        |
 | Lib logic / TDD      | `tdd` (creates `.requirements/<date>_<feature>/`)          |
@@ -29,33 +29,38 @@ disable-model-invocation: true
 
 ## Project skills (`.cursor/skills/`)
 
-| Skill                         | When                                              |
-| ----------------------------- | ------------------------------------------------- |
-| `toolkit`                     | This card                                         |
-| `daggerheart-ui`              | **Router** for UI polish, a11y, motion, design    |
-| `planning-with-files`         | Persistent `.planning/<slug>/` plans              |
-| `playwright-skill`            | Writing/debugging Playwright & agent QA scripts   |
-| `playwright-ci`               | CI workflows for browser tests                    |
-| `tdd`                         | REQUIREMENTS.md + test-first steps                |
-| `ship-loop`                   | Format → check:fast → QA (`/ship`)                |
-| `scaffold-panel`              | New character-sheet panel (`/scaffold-panel`)     |
-| `open-design-handoff`         | OD → production code                              |
-| `character-sheet-sections`    | Grid/studio formula                               |
-| `browser-qa`                  | MCP + `pnpm qa:*`                                 |
-| `daggerheart-check`           | `pnpm check:fast` / `pnpm check`                  |
-| `refactoring-pass`            | Behavior-preserving refactors (book rules)        |
-| `clean-code-review`           | Readability PR lens                               |
-| `release-it-pass`             | Pre-deploy / migration checklist                  |
-| `recursive-decomposition`     | Map-reduce across many files / large audits       |
-| `baseline-ui`                 | Spacing, hierarchy, typography polish (ibelick)   |
-| `fixing-accessibility`        | WCAG, keyboard, focus, forms (ibelick)            |
-| `fixing-motion-performance`   | Animation jank, compositor props (ibelick)        |
-| `web-design-guidelines`       | Web platform + responsive (ehmo)                  |
-| `ui-ux-pro-max`               | Design-system generation (greenfield UI)          |
-| `vercel-react-best-practices` | Bundles, waterfalls, rerenders (Vercel)           |
-| `vercel-composition-patterns` | Compound components, prop sprawl (Vercel)         |
-| `code-review`                 | CodeRabbit CLI review (needs `coderabbit` auth)   |
-| Ponytail suite                | `ponytail`, `-review`, `-audit`, `-debt`, `-help` |
+| Skill                         | When                                                |
+| ----------------------------- | --------------------------------------------------- |
+| `toolkit`                     | This card                                           |
+| **`daggerheart-ui`**          | **Router** — maturity + viewport; pick domain skill |
+| `daggerheart-ui-references`   | `/references` SRD browsers (modern desktop)         |
+| `daggerheart-ui-rules`        | `/rules` hub + topic browser                        |
+| `daggerheart-ui-characters`   | Character sheet PC grid/studios                     |
+| `daggerheart-ui-legacy`       | GM, homebrew, campaigns — match old code            |
+| `daggerheart-ui-mobile`       | `<768px` maintenance — no redesign                  |
+| `planning-with-files`         | Persistent `.planning/<slug>/` plans                |
+| `playwright-skill`            | Writing/debugging Playwright & agent QA scripts     |
+| `playwright-ci`               | CI workflows for browser tests                      |
+| `tdd`                         | REQUIREMENTS.md + test-first steps                  |
+| `ship-loop`                   | Format → check:fast → QA (`/ship`)                  |
+| `scaffold-panel`              | New character-sheet panel (`/scaffold-panel`)       |
+| `open-design-handoff`         | OD → production code                                |
+| `character-sheet-sections`    | Grid/studio formula                                 |
+| `browser-qa`                  | MCP + `pnpm qa:*`                                   |
+| `daggerheart-check`           | `pnpm check:fast` / `pnpm check`                    |
+| `refactoring-pass`            | Behavior-preserving refactors (book rules)          |
+| `clean-code-review`           | Readability PR lens                                 |
+| `release-it-pass`             | Pre-deploy / migration checklist                    |
+| `recursive-decomposition`     | Map-reduce across many files / large audits         |
+| `baseline-ui`                 | Spacing, hierarchy, typography polish (ibelick)     |
+| `fixing-accessibility`        | WCAG, keyboard, focus, forms (ibelick)              |
+| `fixing-motion-performance`   | Animation jank, compositor props (ibelick)          |
+| `web-design-guidelines`       | Web platform + responsive (ehmo)                    |
+| `ui-ux-pro-max`               | Design-system generation (greenfield UI)            |
+| `vercel-react-best-practices` | Bundles, waterfalls, rerenders (Vercel)             |
+| `vercel-composition-patterns` | Compound components, prop sprawl (Vercel)           |
+| `code-review`                 | CodeRabbit CLI review (needs `coderabbit` auth)     |
+| Ponytail suite                | `ponytail`, `-review`, `-audit`, `-debt`, `-help`   |
 
 ## Slash commands (`daggerheart-dev` plugin)
 

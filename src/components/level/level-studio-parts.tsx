@@ -46,7 +46,7 @@ export const LEVEL_STUDIO_META = {
   },
 } satisfies Record<string, BuildStudioMeta>;
 
-export function LevelUpTrailing({
+function LevelUpTrailing({
   progression,
   onLevelUp,
 }: {
@@ -169,8 +169,11 @@ export function LevelStudioBody({
       surface={surface}
       meta={LEVEL_STUDIO_META[subsection]}
       trailing={
-        <LevelUpTrailing progression={progression} onLevelUp={onLevelUp} />
+        subsection === 'overview' ? (
+          <LevelUpTrailing progression={progression} onLevelUp={onLevelUp} />
+        ) : undefined
       }
+      headerMinimal
     >
       {children}
     </BuildStudioBody>

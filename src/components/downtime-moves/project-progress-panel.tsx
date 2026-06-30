@@ -5,8 +5,8 @@ import { CombatInlineStepper } from '@/components/character-sheet/sections/comba
 import {
   advanceCountdownWithResult,
   createCountdown,
-} from '@/components/countdown-tracker/countdown-utils';
-import type { Countdown } from '@/components/countdown-tracker/types';
+} from '@/components/downtime-moves/countdown-progress';
+import type { Countdown } from '@/lib/schemas/countdown';
 import type { ResolvedDualityRoll } from '@/lib/schemas/dice';
 import { cn } from '@/lib/utils';
 

@@ -1,6 +1,6 @@
+import { Sparkle, Star, Theater } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
-import { Sparkle, Star, Theater } from '@/lib/icons';
 
 interface ClassFeature {
   name: string;

@@ -1,6 +1,6 @@
 import { Check, Trash2 } from 'lucide-react';
 
-import type { Countdown } from '@/components/countdown-tracker/types';
+import type { Countdown } from '@/lib/schemas/countdown';
 import { cn } from '@/lib/utils';
 
 import type { DowntimeActivity } from './types';

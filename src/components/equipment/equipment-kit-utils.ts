@@ -1,4 +1,5 @@
-import { Axe, Gem, Shield, Sword, Wheelchair } from '@/lib/icons';
+import { Accessibility as Wheelchair } from 'lucide-react';
+import { Axe, Gem, Shield, Sword } from 'lucide-react';
 
 import type { EquipmentState } from './equipment-types';
 import {

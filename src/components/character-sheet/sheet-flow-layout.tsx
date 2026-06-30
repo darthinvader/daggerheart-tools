@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import type { DemoState } from '@/components/demo/demo-types';
+import type { CharacterSheetState } from '@/components/character-sheet/types';
 import { useCompactSheet } from '@/hooks/use-compact-sheet';
 import {
   type CharacterSectionId,
@@ -20,9 +20,6 @@ export function scrollToFlowZone(sectionId: string) {
   target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/** @deprecated use scrollToFlowZone */
-export const scrollToMergedSection = scrollToFlowZone;
-
 const PLAY_CONTEXT_SECTIONS: CharacterSectionId[] = ['combat', 'quick'];
 
 /** Section chrome — intro header mobile only; desktop uses sidebar labels. */
@@ -33,7 +30,7 @@ export function SheetSectionFrame({
   className,
 }: {
   sectionId: CharacterSectionId;
-  state?: DemoState;
+  state?: CharacterSheetState;
   children: ReactNode;
   className?: string;
 }) {
@@ -68,7 +65,7 @@ export function SheetSectionFrame({
   );
 }
 
-function SheetContextStrip({ state }: { state: DemoState }) {
+function SheetContextStrip({ state }: { state: CharacterSheetState }) {
   const hopeMax =
     state.hopeWithScars.max +
     (state.companion?.training.lightInTheDark ? 1 : 0);

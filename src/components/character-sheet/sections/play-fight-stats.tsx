@@ -1,6 +1,6 @@
 import { Swords } from 'lucide-react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { QuickCombatSummary } from '@/components/quick-view/quick-combat-summary';
 import { QuickThresholdsInfo } from '@/components/quick-view/quick-thresholds-info';
 import { cn } from '@/lib/utils';

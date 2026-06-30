@@ -5,7 +5,12 @@ import type {
 } from '@/lib/schemas/equipment';
 
 import type { ItemCategory } from './constants';
-import type { InventoryFilters } from './inventory-filters-panel';
+
+export interface InventoryFilters {
+  categories: ItemCategory[];
+  rarities: Rarity[];
+  tiers: EquipmentTier[];
+}
 
 type InventoryItem = InventoryState['items'][number];
 
@@ -57,28 +62,4 @@ export function filterInventoryItems(
   }
 
   return filteredItems;
-}
-
-export function groupItemsByLocation(
-  items: InventoryItem[]
-): Record<string, InventoryItem[]> {
-  return items.reduce<Record<string, InventoryItem[]>>((acc, item) => {
-    const location = item.location ?? 'backpack';
-    if (!acc[location]) acc[location] = [];
-    acc[location].push(item);
-    return acc;
-  }, {});
-}
-
-export function hasActiveFilters(
-  searchQuery?: string,
-  filters?: InventoryFilters
-): boolean {
-  if (searchQuery) return true;
-  if (!filters) return false;
-  return (
-    filters.categories.length > 0 ||
-    filters.rarities.length > 0 ||
-    filters.tiers.length > 0
-  );
 }

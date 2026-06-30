@@ -9,7 +9,7 @@ export interface SessionEntry {
   notableEvents: string[];
 }
 
-export interface SessionState {
+interface SessionState {
   sessions: SessionEntry[];
   currentSessionId: string | null;
 }

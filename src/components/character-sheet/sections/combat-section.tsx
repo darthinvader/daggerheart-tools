@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 
+import type { TabProps } from '@/components/character-sheet/types';
 import {
   shouldShowDeathSubsection,
   syncDeathStateForHpChange,
 } from '@/components/death-move';
-import type { TabProps } from '@/components/demo/demo-types';
 import { GameActions } from '@/components/game-actions/game-actions';
 import { usePlayLoadoutHandlers } from '@/components/loadout-selector/use-play-loadout-handlers';
 import { QuickVitalsInfo } from '@/components/quick-view/quick-vitals-info';
@@ -18,7 +18,7 @@ import {
   SheetFlowSurface,
   SheetFlowZone,
   SheetFlowZones,
-} from '../section-layout';
+} from '../sheet-flow-layout';
 import { CombatGearBlock } from './combat-gear-panels';
 import { buildCombatGridPanels } from './combat-grid-panels';
 import { CombatPanelScope } from './combat-item-collapse-context';
@@ -175,9 +175,11 @@ export function CombatSection({ state, handlers }: TabProps) {
     [state, handlers]
   );
 
-  const handleResourcesChange: typeof handlers.setResources = resources => {
+  const handleResourcesChange: typeof handlers.setResources = value => {
+    const resources =
+      typeof value === 'function' ? value(state.resources) : value;
     const prevHp = state.resources.hp.current;
-    handlers.setResources(resources);
+    handlers.setResources(value);
     const nextDeathState = syncDeathStateForHpChange(
       prevHp,
       resources.hp.current,

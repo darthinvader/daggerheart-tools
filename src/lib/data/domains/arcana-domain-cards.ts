@@ -194,10 +194,3 @@ Additionally, when you succeed on the Spellcast Roll, all terrain within Very Fa
     description: `Make a Spellcast Roll against all adversaries within Far range. Mark any number of Stress to make shards of arcana rain down from above. Targets you succeed against take 1d20+2 magic damage for each Stress marked.`,
   },
 ];
-
-// Export just the card names for backward compatibility with existing character schema
-export const ARCANA_DOMAIN_CARD_NAMES = ARCANA_DOMAIN_CARDS.map(
-  card => card.name
-);
-
-export type ArcanaDomainCardName = (typeof ARCANA_DOMAIN_CARD_NAMES)[number];

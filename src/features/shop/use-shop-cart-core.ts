@@ -286,4 +286,4 @@ export function useShopCartCore({
   };
 }
 
-export type ShopCartCore = ReturnType<typeof useShopCartCore>;
+type ShopCartCore = ReturnType<typeof useShopCartCore>;

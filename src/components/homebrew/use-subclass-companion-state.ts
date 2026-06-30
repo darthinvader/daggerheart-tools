@@ -19,7 +19,7 @@ const DEFAULT_COMPANION: Partial<RangerCompanion> = {
   stressSlots: 2,
 };
 
-export interface CompanionExperience {
+interface CompanionExperience {
   name: string;
   bonus: number;
 }

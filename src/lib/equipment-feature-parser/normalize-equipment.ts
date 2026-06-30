@@ -31,7 +31,7 @@ export interface NormalizedModifiers {
 }
 
 /** Create empty normalized modifiers */
-export function createEmptyModifiers(
+function createEmptyModifiers(
   source: NormalizedModifiers['source'] = 'none'
 ): NormalizedModifiers {
   return {
@@ -124,7 +124,7 @@ function hasExplicitModifiers(
  */
 function normalizeFromLegacyArmor(armor: ArmorLike): NormalizedModifiers {
   // Return empty modifiers - armor base stats are handled separately
-  // by getArmorStats() in overview-grids.parts.tsx and other components.
+  // by getArmorStats() in play-utils.ts and combat editors.
   // Only parse additional features that go beyond the base stats.
   const mods = createEmptyModifiers('legacy-armor');
   mods.equipmentName = armor.name;

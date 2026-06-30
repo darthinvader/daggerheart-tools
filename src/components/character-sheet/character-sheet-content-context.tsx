@@ -22,7 +22,7 @@ export function useSheetContentVariant(): SheetContentVariant {
   return useContext(CharacterSheetContentContext);
 }
 
-export function getSheetShellClasses(
+function getSheetShellClasses(
   variant: SheetContentVariant,
   className?: string
 ) {

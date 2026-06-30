@@ -9,12 +9,7 @@
 export type RestType = 'short' | 'long';
 
 /** Categories of rest moves */
-export type RestMoveCategory =
-  | 'healing'
-  | 'stress'
-  | 'armor'
-  | 'hope'
-  | 'project';
+type RestMoveCategory = 'healing' | 'stress' | 'armor' | 'hope' | 'project';
 
 /** A rest move that can be selected */
 export interface RestMove {
@@ -121,50 +116,4 @@ export interface RestState {
   shortRestsToday: number;
   /** Whether Tag Team has been used this session (resets on new session) */
   tagTeamUsedThisSession?: boolean;
-}
-
-/** Props for rest modal */
-export interface RestModalProps {
-  /** Whether the modal is open */
-  isOpen: boolean;
-  /** Callback when modal is closed */
-  onClose: () => void;
-  /** Character's current tier (1-4) */
-  tier: number;
-  /** Character's current HP (for display) */
-  currentHp: number;
-  /** Character's max HP */
-  maxHp: number;
-  /** Character's current stress */
-  currentStress: number;
-  /** Character's max stress */
-  maxStress: number;
-  /** Character's current armor slots marked */
-  currentArmorMarked: number;
-  /** Character's total armor slots */
-  totalArmorSlots: number;
-  /** Callback when rest is completed with results */
-  onRestComplete: (result: RestResult) => void;
-  /** Whether user is doing "Prepare" with party members */
-  preparingWithParty?: boolean;
-  /** Number of short rests taken today (for 3-short-rest limit per SRD) */
-  shortRestsToday?: number;
-  /**
-   * Number of PCs in the party (for Fear gain calculation).
-   * Per Chapter 3: Long Rest Fear gain = partySize + 1d4
-   */
-  partySize?: number;
-  /**
-   * Whether to show and calculate Fear gain for GM.
-   * When true, Fear gain will be calculated and shown in results.
-   */
-  showFearGain?: boolean;
-  /** Current active effects on the character */
-  activeEffects?: import('@/lib/schemas/equipment').ActiveEffect[];
-  /** Callback when active effects change (e.g., cleared on rest) */
-  onActiveEffectsChange?: (
-    effects: import('@/lib/schemas/equipment').ActiveEffect[]
-  ) => void;
-  /** Skip type selection and open directly on this rest type */
-  initialRestType?: RestType;
 }

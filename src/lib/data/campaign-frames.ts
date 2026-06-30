@@ -2037,9 +2037,7 @@ export const CAMPAIGN_THEME_OPTIONS = [
 /**
  * Get a campaign frame template by ID
  */
-export function getCampaignFrameTemplate(
-  id: string
-): CampaignFrame | undefined {
+function getCampaignFrameTemplate(id: string): CampaignFrame | undefined {
   return CAMPAIGN_FRAME_TEMPLATES.find(frame => frame.id === id);
 }
 

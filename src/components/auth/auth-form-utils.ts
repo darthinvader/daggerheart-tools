@@ -31,7 +31,7 @@ export function mapAuthError(message: string): string {
   return message;
 }
 
-export function validateEmail(email: string): string | null {
+function validateEmail(email: string): string | null {
   if (!email.trim()) {
     return 'Email is required';
   }

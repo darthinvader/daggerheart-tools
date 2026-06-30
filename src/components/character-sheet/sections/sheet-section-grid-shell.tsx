@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useMemo } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { useCompactSheet } from '@/hooks/use-compact-sheet';
 import {
   applySectionPanelChromePatches,
@@ -14,6 +14,7 @@ import {
   type SheetGridLayout,
   shelfSectionPanel,
 } from '@/lib/character-sheet/section-grid';
+import { normalizeQuickViewPreferences } from '@/lib/schemas/quick-view';
 import { cn } from '@/lib/utils';
 
 import { CombatGrid } from './combat-grid';
@@ -306,10 +307,10 @@ export function restoreSectionGridPanel(
     config.defaultLayout,
     panelId
   );
-  return patchSectionGridPrefs(quickView, sectionId, {
-    shelved: nextShelved,
-    layout: nextLayout,
-  });
+  return normalizeQuickViewPreferences(
+    patchSectionGridPrefs(quickView, sectionId, {
+      shelved: nextShelved,
+      layout: nextLayout,
+    })
+  );
 }
-
-export { scopedItemKey };

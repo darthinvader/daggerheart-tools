@@ -23,12 +23,12 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { formatGoldAmount } from '@/features/shop/gold-math';
 import {
-  ALL_ARMOR_MODIFICATIONS,
   ALL_CONSUMABLES,
-  ALL_RECIPES,
-  ALL_RELICS,
-  ALL_UTILITY_ITEMS,
-  ALL_WEAPON_MODIFICATIONS,
+  ARMOR_MODIFICATIONS,
+  RECIPES,
+  RELICS,
+  UTILITY_ITEMS,
+  WEAPON_MODIFICATIONS,
 } from '@/lib/data/equipment';
 import type { Campaign, ShopSettings } from '@/lib/schemas/campaign';
 import type { AnyItem, Rarity } from '@/lib/schemas/equipment';
@@ -37,12 +37,12 @@ import { cn } from '@/lib/utils';
 import { GoldPriceInput } from './gold-price-input';
 
 const ALL_ITEMS: AnyItem[] = [
-  ...ALL_UTILITY_ITEMS,
+  ...UTILITY_ITEMS,
   ...ALL_CONSUMABLES,
-  ...ALL_RELICS,
-  ...ALL_WEAPON_MODIFICATIONS,
-  ...ALL_ARMOR_MODIFICATIONS,
-  ...ALL_RECIPES,
+  ...RELICS,
+  ...WEAPON_MODIFICATIONS,
+  ...ARMOR_MODIFICATIONS,
+  ...RECIPES,
 ];
 
 const ALL_RARITIES: Rarity[] = ['Common', 'Uncommon', 'Rare', 'Legendary'];

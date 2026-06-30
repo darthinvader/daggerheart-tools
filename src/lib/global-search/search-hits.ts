@@ -1,10 +1,14 @@
+import { matchSorter, rankings } from 'match-sorter';
 import {
   buildSearchIndex,
   gatherIndexedCandidates,
   type SearchIndex,
   searchIndexed,
 } from '@/lib/utils/search/inverted-index';
-import { rankByRelevance } from '@/lib/utils/search/score';
+import {
+  cleanedQueryPhrase,
+  meaningfulQueryTokens,
+} from '@/lib/utils/search/tokenize';
 
 import type { GlobalSearchHit } from './types';
 
@@ -109,16 +113,32 @@ export function searchGlobalPools(
     forceApproximate = true;
   }
 
-  const result = rankByRelevance(candidates, trimmed, hitText, {
-    getTitle: hitTitle,
-    limit,
-    forceApproximate,
+  const queryTokens = meaningfulQueryTokens(trimmed);
+  const rankQuery = cleanedQueryPhrase(trimmed) || trimmed;
+  const ranked = matchSorter(candidates, rankQuery, {
+    keys: [
+      { key: hitTitle, threshold: rankings.MATCHES },
+      { key: hitText, threshold: rankings.CONTAINS },
+    ],
   });
 
+  if (queryTokens.length > 0) {
+    const score = (hit: GlobalSearchHit) => {
+      const text = hitText(hit).toLowerCase();
+      return queryTokens.reduce(
+        (sum, token) => sum + (text.includes(token) ? 1 : 0),
+        0
+      );
+    };
+    ranked.sort((a, b) => score(b) - score(a));
+  }
+
+  const hits = (ranked.length > 0 ? ranked : candidates).slice(0, limit);
+
   return {
-    hits: result.items,
-    approximate: result.approximate,
-    queryTokens: result.queryTokens,
+    hits,
+    approximate: forceApproximate || ranked.length === 0,
+    queryTokens,
   };
 }
 

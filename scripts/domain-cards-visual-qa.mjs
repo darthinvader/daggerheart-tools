@@ -20,11 +20,7 @@ import {
   launchBrowser,
   pass,
 } from './qa/_bootstrap.mjs';
-import {
-  gotoMockSheetTab,
-  MOCK_CHAR_ID,
-  setupMockSheetAuth,
-} from './qa/mock-sheet-auth.mjs';
+import { gotoMockSheetTab, setupMockSheetAuth } from './qa/mock-sheet-auth.mjs';
 
 const OUT = resolve(process.cwd(), '.mcp_screenshot/domain-cards-visual');
 mkdirSync(OUT, { recursive: true });
@@ -84,13 +80,6 @@ async function branch(name, fn, page) {
     note(`Continuing after failure: ${name}`);
     return false;
   }
-}
-
-async function countActiveCards(page) {
-  return page
-    .locator('.domain-active-panel .domain-loadout-card')
-    .count()
-    .catch(() => 0);
 }
 
 async function getActiveBadgeText(page) {
@@ -199,14 +188,9 @@ try {
     page
   );
 
-  let cardsBefore = 0;
   await branch(
     'Enter edit mode',
     async p => {
-      cardsBefore = await p
-        .locator('.domain-loadout-read [class*="domain-card"]')
-        .count()
-        .catch(() => 0);
       await p
         .getByRole('button', { name: /Edit loadout/i })
         .first()

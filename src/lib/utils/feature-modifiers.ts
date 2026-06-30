@@ -54,7 +54,7 @@ export interface BonusBreakdown {
   sources: BonusSourceEntry[];
 }
 
-export const EMPTY_MODIFIERS: AggregatedModifiers = {
+const EMPTY_MODIFIERS: AggregatedModifiers = {
   evasion: 0,
   proficiency: 0,
   armorScore: 0,

@@ -5,7 +5,7 @@ import type {
   SubclassFeature,
 } from '@/lib/schemas/core';
 
-export type FeatureSource = 'class' | 'subclass' | 'custom';
+type FeatureSource = 'class' | 'subclass' | 'custom';
 
 export type FeatureView = {
   name: string;

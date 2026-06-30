@@ -12,7 +12,7 @@ import {
 
 // Per RAW (page 24): The following domains are included in this book:
 // Arcana, Blade, Bone, Codex, Grace, Midnight, Sage, Splendor, and Valor
-export const DomainNameEnum = z.enum([
+const DomainNameEnum = z.enum([
   'Arcana',
   'Blade',
   'Bone',
@@ -36,7 +36,7 @@ export const CharacterTraitEnum = z.enum([
   'Knowledge',
 ]);
 
-export const WeaponTraitEnum = z.enum([
+const WeaponTraitEnum = z.enum([
   'Agility',
   'Strength',
   'Finesse',
@@ -46,9 +46,9 @@ export const WeaponTraitEnum = z.enum([
   'Spellcast',
 ]);
 
-export const CharacterTierSchema = z.enum(['1', '2-4', '5-7', '8-10']);
+const CharacterTierSchema = z.enum(['1', '2-4', '5-7', '8-10']);
 
-export const EquipmentFeatureTypeEnum = z.enum([
+const EquipmentFeatureTypeEnum = z.enum([
   'Flexible',
   'Heavy',
   'Very Heavy',
@@ -93,20 +93,20 @@ export const EquipmentFeatureTypeEnum = z.enum([
 // Extracted constants/enums for reuse (WHY: enable homebrew by reusing + widening)
 // -------------------------------------------------------------------------------------
 
-export const FeatureTypeEnum = z.enum(['passive', 'active', 'triggered']);
-export const SubclassFeatureTypeEnum = z.enum([
+const FeatureTypeEnum = z.enum(['passive', 'active', 'triggered']);
+const SubclassFeatureTypeEnum = z.enum([
   'foundation',
   'specialization',
   'mastery',
 ]);
-export const UnlockConditionEnum = z.enum([
+const UnlockConditionEnum = z.enum([
   'Starting feature',
   'Take an upgraded subclass card',
   'Automatic at level',
   'Choose from level-up options',
 ]);
 // Standard polyhedral dice; pair with unionWithString to allow more
-export const RallyDieEnum = z.enum(['d4', 'd6', 'd8', 'd10', 'd12']);
+const RallyDieEnum = z.enum(['d4', 'd6', 'd8', 'd10', 'd12']);
 
 export const ClassNameEnum = z.enum([
   'Bard',
@@ -120,29 +120,20 @@ export const ClassNameEnum = z.enum([
   'Wizard',
 ]);
 
-export const BardSubclassEnum = z.enum(['Troubadour', 'Wordsmith']);
-export const DruidSubclassEnum = z.enum([
+const BardSubclassEnum = z.enum(['Troubadour', 'Wordsmith']);
+const DruidSubclassEnum = z.enum([
   'Warden of the Elements',
   'Warden of Renewal',
 ]);
-export const GuardianSubclassEnum = z.enum(['Stalwart', 'Vengeance']);
-export const RangerSubclassEnum = z.enum(['Beastbound', 'Wayfinder']);
-export const RogueSubclassEnum = z.enum(['Nightwalker', 'Syndicate']);
-export const SeraphSubclassEnum = z.enum(['Divine Wielder', 'Winged Sentinel']);
-export const SorcererSubclassEnum = z.enum([
-  'Elemental Origin',
-  'Primal Origin',
-]);
-export const WarriorSubclassEnum = z.enum([
-  'Call of the Brave',
-  'Call of the Slayer',
-]);
-export const WizardSubclassEnum = z.enum([
-  'School of Knowledge',
-  'School of War',
-]);
+const GuardianSubclassEnum = z.enum(['Stalwart', 'Vengeance']);
+const RangerSubclassEnum = z.enum(['Beastbound', 'Wayfinder']);
+const RogueSubclassEnum = z.enum(['Nightwalker', 'Syndicate']);
+const SeraphSubclassEnum = z.enum(['Divine Wielder', 'Winged Sentinel']);
+const SorcererSubclassEnum = z.enum(['Elemental Origin', 'Primal Origin']);
+const WarriorSubclassEnum = z.enum(['Call of the Brave', 'Call of the Slayer']);
+const WizardSubclassEnum = z.enum(['School of Knowledge', 'School of War']);
 
-export const AncestryNameEnum = z.enum([
+const AncestryNameEnum = z.enum([
   'Clank',
   'Drakona',
   'Dwarf',
@@ -164,7 +155,7 @@ export const AncestryNameEnum = z.enum([
   'Mixed',
 ]);
 
-export const CommunityNameEnum = z.enum([
+const CommunityNameEnum = z.enum([
   'Highborne',
   'Loreborne',
   'Orderborne',
@@ -193,7 +184,7 @@ export const ScoreSchema = z.object({
 });
 
 // Optional feature modifiers (explicit numeric effects to avoid parsing text)
-export const FeatureTraitModifiersSchema = z.object({
+const FeatureTraitModifiersSchema = z.object({
   Agility: z.number().optional(),
   Strength: z.number().optional(),
   Finesse: z.number().optional(),
@@ -217,24 +208,22 @@ export const unionWithString = <T extends z.ZodTypeAny>(schema: T) =>
   z.union([schema, z.string()]);
 
 export const DomainNameSchema = unionWithString(DomainNameEnum);
-export const ClassNameSchema = unionWithString(ClassNameEnum);
-export const CharacterTraitSchema = unionWithString(CharacterTraitEnum);
-export const AncestryNameSchema = unionWithString(AncestryNameEnum);
-export const CommunityNameSchema = unionWithString(CommunityNameEnum);
-export const EquipmentFeatureTypeSchema = unionWithString(
-  EquipmentFeatureTypeEnum
-);
+const ClassNameSchema = unionWithString(ClassNameEnum);
+const CharacterTraitSchema = unionWithString(CharacterTraitEnum);
+const AncestryNameSchema = unionWithString(AncestryNameEnum);
+const CommunityNameSchema = unionWithString(CommunityNameEnum);
+const EquipmentFeatureTypeSchema = unionWithString(EquipmentFeatureTypeEnum);
 export const WeaponTraitSchema = unionWithString(WeaponTraitEnum);
 
 // Status conditions that can affect a player character; kept minimal and extensible
-export const ConditionNameEnum = z.enum([
+const ConditionNameEnum = z.enum([
   'Poisoned',
   'Restrained',
   'Vulnerable',
   'Distracted',
   'Hidden',
 ]);
-export const ConditionNameSchema = unionWithString(ConditionNameEnum);
+const ConditionNameSchema = unionWithString(ConditionNameEnum);
 
 export const SubclassNameSchema = z.union([
   z.union([
@@ -255,7 +244,7 @@ export const SubclassNameSchema = z.union([
 // Companion System (from core/companion-system.ts)
 // =====================================================================================
 
-export const CompanionUpgradeNameEnum = z.enum([
+const CompanionUpgradeNameEnum = z.enum([
   'Intelligent',
   'Light in the Dark',
   'Creature Comfort',
@@ -267,22 +256,22 @@ export const CompanionUpgradeNameEnum = z.enum([
 ]);
 
 // Schema for the companion upgrade data entries
-export const CompanionUpgradeSchema = z.object({
+const CompanionUpgradeSchema = z.object({
   name: CompanionUpgradeNameEnum,
   description: z.string(),
   benefit: z.string(),
 });
 
-export const CompanionDamageDieSchema = z.enum(['d6', 'd8', 'd10', 'd12']);
-export const CompanionRangeSchema = z.enum(['Melee', 'Close', 'Far']);
+const CompanionDamageDieSchema = z.enum(['d6', 'd8', 'd10', 'd12']);
+const CompanionRangeSchema = z.enum(['Melee', 'Close', 'Far']);
 
-export const CompanionExperienceSchema = z.object({
+const CompanionExperienceSchema = z.object({
   name: z.string(),
   bonus: z.number().int().min(0).default(2),
 });
 
 // Training upgrades - each can be taken multiple times where noted (max 3)
-export const CompanionTrainingSchema = z.object({
+const CompanionTrainingSchema = z.object({
   // Intelligent can be taken up to 3 times (each gives +1 to one experience)
   intelligent: z.number().int().min(0).max(3).default(0),
   // Light in the Dark - additional Hope slot
@@ -301,7 +290,7 @@ export const CompanionTrainingSchema = z.object({
   aware: z.number().int().min(0).max(3).default(0),
 });
 
-export const RangerCompanionSchema = z.object({
+const RangerCompanionSchema = z.object({
   name: z.string(),
   type: z.string(),
   evasion: z.number().int().min(0).default(10),
@@ -327,7 +316,7 @@ export type RangerCompanion = z.infer<typeof RangerCompanionSchema>;
 // Base Schemas (from core/base-schemas.ts)
 // =====================================================================================
 
-export const FeatureAvailabilitySchema = z.object({
+const FeatureAvailabilitySchema = z.object({
   tier: CharacterTierSchema,
   minLevel: z.number().int().min(1).max(10),
   unlockCondition: z.union([UnlockConditionEnum, z.string()]).optional(),
@@ -346,13 +335,13 @@ export const BaseFeatureSchema = z.object({
   metadata: MetadataSchema,
 });
 
-export const SubclassFeatureSchema = BaseFeatureSchema.extend({
+const SubclassFeatureSchema = BaseFeatureSchema.extend({
   type: z.union([SubclassFeatureTypeEnum, z.string()]),
   level: z.number().int().min(1).max(10).optional(),
   availability: FeatureAvailabilitySchema.optional(),
 });
 
-export const HopeFeatureSchema = z.object({
+const HopeFeatureSchema = z.object({
   name: z.string(),
   description: z.string(),
   hopeCost: z.number().int().min(1),
@@ -382,35 +371,30 @@ export const BaseClassSchema = z.object({
   connections: z.array(z.string()),
 });
 
-export type DomainName = z.infer<typeof DomainNameEnum>;
-export type CharacterTrait = z.infer<typeof CharacterTraitEnum>;
-export type WeaponTrait = z.infer<typeof WeaponTraitEnum>;
-export type ConditionName = z.infer<typeof ConditionNameSchema>;
+type DomainName = z.infer<typeof DomainNameEnum>;
+type CharacterTrait = z.infer<typeof CharacterTraitEnum>;
+type WeaponTrait = z.infer<typeof WeaponTraitEnum>;
+type ConditionName = z.infer<typeof ConditionNameSchema>;
 export type CharacterTier = z.infer<typeof CharacterTierSchema>;
-export type FeatureTraitModifiers = z.infer<typeof FeatureTraitModifiersSchema>;
+type FeatureTraitModifiers = z.infer<typeof FeatureTraitModifiersSchema>;
 export type FeatureStatModifiers = z.infer<typeof FeatureStatModifiersSchema>;
 export type BaseFeature = z.infer<typeof BaseFeatureSchema>;
-export type ClassFeature = BaseFeature;
+type ClassFeature = BaseFeature;
 export type SubclassFeature = z.infer<typeof SubclassFeatureSchema>;
-export type HopeFeature = z.infer<typeof HopeFeatureSchema>;
-export type BaseSubclass = z.infer<typeof BaseSubclassSchema>;
-export type BaseClass = z.infer<typeof BaseClassSchema>;
+type HopeFeature = z.infer<typeof HopeFeatureSchema>;
+type BaseSubclass = z.infer<typeof BaseSubclassSchema>;
+type BaseClass = z.infer<typeof BaseClassSchema>;
 
 // =====================================================================================
 // Level Progression (from core/level-progression.ts)
 // =====================================================================================
 
-export { LEVEL_PROGRESSION, LEVEL_UP_OPTIONS };
-
-export const LevelUpOptionSchema = z.object({
+const LevelUpOptionSchema = z.object({
   cost: z.number().int().min(1),
   maxSelections: z.number().int().min(1),
 });
 
-export const TierLevelUpOptionsSchema = z.record(
-  z.string(),
-  LevelUpOptionSchema
-);
+const TierLevelUpOptionsSchema = z.record(z.string(), LevelUpOptionSchema);
 
 export const LevelUpPointSystemSchema = z.object({
   POINTS_PER_LEVEL: z.literal(2),
@@ -419,17 +403,17 @@ export const LevelUpPointSystemSchema = z.object({
   TIER_4: TierLevelUpOptionsSchema,
 });
 
-export const CharacterProgressionSchema = z.object({
+const CharacterProgressionSchema = z.object({
   currentLevel: z.number().int().min(1).max(10),
   currentTier: CharacterTierSchema,
   availablePoints: z.number().int().min(0),
   spentOptions: z.record(z.string(), z.number().int().min(0)),
 });
 
-export type LevelUpOption = z.infer<typeof LevelUpOptionSchema>;
-export type TierLevelUpOptions = z.infer<typeof TierLevelUpOptionsSchema>;
-export type LevelUpPointSystem = z.infer<typeof LevelUpPointSystemSchema>;
-export type CharacterProgression = z.infer<typeof CharacterProgressionSchema>;
+type LevelUpOption = z.infer<typeof LevelUpOptionSchema>;
+type TierLevelUpOptions = z.infer<typeof TierLevelUpOptionsSchema>;
+type LevelUpPointSystem = z.infer<typeof LevelUpPointSystemSchema>;
+type CharacterProgression = z.infer<typeof CharacterProgressionSchema>;
 
 export function getTierForLevel(level: number) {
   if (level <= 1) return '1' as const;
@@ -437,3 +421,5 @@ export function getTierForLevel(level: number) {
   if (level <= 7) return '5-7' as const;
   return '8-10' as const;
 }
+
+export { LEVEL_PROGRESSION, LEVEL_UP_OPTIONS };

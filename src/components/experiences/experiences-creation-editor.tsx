@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn, generateId } from '@/lib/utils';
 
-import type { ExperiencesState } from './experiences-display';
+import type { ExperiencesState } from './types';
 
 type ExperienceItem = ExperiencesState['items'][number];
 

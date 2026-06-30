@@ -18,7 +18,7 @@ import {
 /**
  * Helper to create a flavor profile with the correct die.
  */
-export function createFlavorProfile(
+function createFlavorProfile(
   name: FlavorType,
   strength: number = 1
 ): FlavorProfile {
@@ -261,10 +261,7 @@ export const PLOVER_CAVE_INGREDIENTS: Omit<Ingredient, 'id' | 'createdAt'>[] = [
 /**
  * Special ingredients with unique mechanical effects.
  */
-export const FEATURED_INGREDIENTS: Omit<
-  SpecialIngredient,
-  'id' | 'createdAt'
->[] = [
+const FEATURED_INGREDIENTS: Omit<SpecialIngredient, 'id' | 'createdAt'>[] = [
   {
     name: 'Diregazelle Skull Marrow',
     description: 'Marrow from the swift diregazelle, infused with speed.',
@@ -390,7 +387,7 @@ export const FEATURED_INGREDIENTS: Omit<
 /**
  * Maps beast names to their harvestable ingredients.
  */
-export interface BeastIngredientData {
+interface BeastIngredientData {
   beastName: string;
   maxHP: number;
   ingredientCount: number;
@@ -402,7 +399,7 @@ export interface BeastIngredientData {
 /**
  * Pre-defined beasts and their ingredients for the Plover Caves.
  */
-export const PLOVER_CAVE_BEASTS: BeastIngredientData[] = [
+const PLOVER_CAVE_BEASTS: BeastIngredientData[] = [
   // Shallows
   {
     beastName: 'Cave Beetle',
@@ -557,7 +554,7 @@ export const PLOVER_CAVE_BEASTS: BeastIngredientData[] = [
 /**
  * Basic recipes that new adventurers might know.
  */
-export const STARTER_RECIPES: Omit<
+const STARTER_RECIPES: Omit<
   BeastFeastRecipe,
   'id' | 'createdAt' | 'updatedAt'
 >[] = [
@@ -606,7 +603,7 @@ export const STARTER_RECIPES: Omit<
 /**
  * Create a new ingredient with ID and timestamp.
  */
-export function createIngredient(
+function createIngredient(
   data: Omit<Ingredient, 'id' | 'createdAt'>
 ): Ingredient {
   return {
@@ -619,7 +616,7 @@ export function createIngredient(
 /**
  * Create a new special ingredient with ID and timestamp.
  */
-export function createSpecialIngredient(
+function createSpecialIngredient(
   data: Omit<SpecialIngredient, 'id' | 'createdAt'>
 ): SpecialIngredient {
   return {
@@ -632,7 +629,7 @@ export function createSpecialIngredient(
 /**
  * Create a new recipe with IDs and timestamps.
  */
-export function createRecipe(
+function createRecipe(
   data: Omit<BeastFeastRecipe, 'id' | 'createdAt' | 'updatedAt'>
 ): BeastFeastRecipe {
   const now = new Date().toISOString();
@@ -647,7 +644,7 @@ export function createRecipe(
 /**
  * Get ingredients for a beast by name.
  */
-export function getIngredientsForBeast(beastName: string): string[] {
+function getIngredientsForBeast(beastName: string): string[] {
   const beast = PLOVER_CAVE_BEASTS.find(
     b => b.beastName.toLowerCase() === beastName.toLowerCase()
   );
@@ -657,14 +654,14 @@ export function getIngredientsForBeast(beastName: string): string[] {
 /**
  * Get ingredient count for a beast by HP.
  */
-export function getIngredientCountForBeast(maxHP: number): number {
+function getIngredientCountForBeast(maxHP: number): number {
   return getIngredientCountFromHP(maxHP);
 }
 
 /**
  * Get random bloom from a cave layer.
  */
-export function getRandomBloom(
+function getRandomBloom(
   layer: 'Shallows' | 'Twilight' | 'Abyss' | 'Hadral'
 ): Omit<Ingredient, 'id' | 'createdAt'> | null {
   const blooms = PLOVER_CAVE_INGREDIENTS.filter(
@@ -677,7 +674,7 @@ export function getRandomBloom(
 /**
  * Get a featured ingredient for a leader/solo adversary.
  */
-export function getFeaturedIngredient(
+function getFeaturedIngredient(
   creatureName: string
 ): Omit<SpecialIngredient, 'id' | 'createdAt'> | null {
   return (

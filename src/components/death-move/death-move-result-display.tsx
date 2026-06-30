@@ -1,6 +1,4 @@
 import { AlertTriangle } from 'lucide-react';
-
-import { Badge } from '@/components/ui/badge';
 import {
   Dice5,
   Flame,
@@ -9,7 +7,8 @@ import {
   Sparkle,
   Sparkles,
   Star,
-} from '@/lib/icons';
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 import type { DeathMoveResult } from './types';

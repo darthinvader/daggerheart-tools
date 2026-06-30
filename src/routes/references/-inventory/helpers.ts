@@ -15,7 +15,7 @@ import type {
 import { categoryLabels, categoryOrder } from './constants';
 import type { InventoryItem } from './types';
 
-export function getAllItems(
+function getAllItems(
   utilityItems: UtilityItem[],
   consumables: Consumable[],
   potions: Potion[],
@@ -36,15 +36,15 @@ export function getAllItems(
 }
 
 export async function loadInventoryItems(): Promise<InventoryItem[]> {
-  const mod = await import('@/lib/data/equipment/items');
+  const mod = await import('@/lib/data/equipment');
   return getAllItems(
-    mod.ALL_UTILITY_ITEMS,
+    mod.UTILITY_ITEMS,
     mod.ALL_CONSUMABLES,
-    mod.ALL_POTIONS,
-    mod.ALL_RELICS,
-    mod.ALL_WEAPON_MODIFICATIONS,
-    mod.ALL_ARMOR_MODIFICATIONS,
-    mod.ALL_RECIPES
+    mod.POTIONS,
+    mod.RELICS,
+    mod.WEAPON_MODIFICATIONS,
+    mod.ARMOR_MODIFICATIONS,
+    mod.RECIPES
   );
 }
 
@@ -65,7 +65,7 @@ interface FilterState {
   rarity: Set<string>;
 }
 
-export function filterItems(
+function filterItems(
   items: InventoryItem[],
   search: string,
   filters: FilterState
@@ -119,7 +119,7 @@ export const INVENTORY_SORTERS: Record<
   },
 };
 
-export function groupInventoryItems(items: InventoryItem[]) {
+function groupInventoryItems(items: InventoryItem[]) {
   const groups: Record<string, InventoryItem[]> = {
     utility: [],
     consumable: [],
@@ -133,7 +133,7 @@ export function groupInventoryItems(items: InventoryItem[]) {
   return groups;
 }
 
-export function getCategoryLabel(category: string) {
+function getCategoryLabel(category: string) {
   return `${categoryLabels[category]}s`;
 }
 

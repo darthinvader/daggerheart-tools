@@ -3,17 +3,17 @@ import { z } from 'zod';
 
 import type { CombatGridLayout } from './combat-grid-layout';
 
-export const CombatGridDensitySchema = z.enum(['coarse', 'fine', 'ultra']);
+export const CombatGridDensitySchema = z.literal('ultra');
 export type CombatGridDensity = z.infer<typeof CombatGridDensitySchema>;
+
+/** Display is always 100×100 independent-axis grid. */
+export const COMBAT_GRID_ULTRA_LABEL = '100×100 (independent axes)' as const;
 
 /** Layout is always persisted in 100-column coordinates. */
 export const COMBAT_GRID_STORAGE_COLS = 100;
 
 /** Row tile count — mirrors column count so each axis scales independently. */
 export const COMBAT_GRID_STORAGE_ROWS = 100;
-
-/** Single display grid — same as storage column count. */
-export const COMBAT_GRID_COLS = COMBAT_GRID_STORAGE_COLS;
 
 /** Column tile width in px (container width / 100 minus horizontal padding). */
 export function computeCombatColWidth(
@@ -39,7 +39,7 @@ export function computeCombatRowHeight(
 }
 
 /** How many row tiles fit in the viewport without a partial overflow row. */
-export function computeCombatVisibleRows(
+function computeCombatVisibleRows(
   containerHeight: number,
   rowHeight: number,
   marginY: number,
@@ -74,19 +74,6 @@ export function computeCombatGridContentRows(
   return Math.max(1, ...layout.map(item => item.y + item.h));
 }
 
-/** Display scale: canonical 48-col storage → react-grid-layout cols per density. */
-export const COMBAT_GRID_DISPLAY_SCALE: Record<CombatGridDensity, number> = {
-  coarse: 0.25,
-  fine: 0.5,
-  ultra: 1,
-};
-
-export const COMBAT_GRID_DENSITY_CONFIG = {
-  coarse: { cols: 12, rowHeight: 50, label: '12×y (standard)' },
-  fine: { cols: 24, rowHeight: 25, label: '24×2y (fine)' },
-  ultra: { cols: 100, rowHeight: 12.5, label: '100×100 (independent axes)' },
-} as const;
-
 export const CombatGridGapSchema = z.enum(['none', 'tight', 'normal', 'loose']);
 export type CombatGridGap = z.infer<typeof CombatGridGapSchema>;
 
@@ -96,7 +83,7 @@ export const COMBAT_GRID_GAP_DEFAULT = 10;
 
 export const COMBAT_GRID_INSET_MIN = 0;
 export const COMBAT_GRID_INSET_MAX = 32;
-export const COMBAT_GRID_INSET_DEFAULT = 6;
+const COMBAT_GRID_INSET_DEFAULT = 6;
 
 export const CombatGridInsetPxSchema = z
   .number()
@@ -156,7 +143,7 @@ export function resolveCombatGridInsetRightPx(prefs?: {
 }
 
 /** @deprecated Legacy preset keys — use combatGridGapPx */
-export const COMBAT_GRID_GAP_LEGACY_PX: Record<CombatGridGap, number> = {
+const COMBAT_GRID_GAP_LEGACY_PX: Record<CombatGridGap, number> = {
   none: 0,
   tight: 4,
   normal: 8,
@@ -234,15 +221,6 @@ export function resolveCombatGridGapYPx(prefs?: {
   return resolveLegacyUnifiedGapPx(prefs) ?? COMBAT_GRID_GAP_DEFAULT;
 }
 
-/** @deprecated Use resolveCombatGridGapXPx / resolveCombatGridGapYPx */
-export function resolveCombatGridGapPx(prefs?: {
-  combatGridGapPx?: number | null;
-  combatGridGap?: CombatGridGap | null;
-}): number {
-  return resolveCombatGridGapXPx(prefs);
-}
-
-/** Margin between cells; edge padding scales slightly softer per axis. */
 export function getCombatGridGapSpacingFromPx(
   gapXPx: number,
   gapYPx: number = gapXPx
@@ -259,11 +237,6 @@ export function getCombatGridGapSpacingFromPx(
       Math.max(0, Math.round(marginY * 0.75)),
     ],
   };
-}
-
-/** @deprecated Use getCombatGridGapSpacingFromPx(resolveCombatGridGapPx(...)) */
-export function getCombatGridGapSpacing(gap: CombatGridGap = 'normal') {
-  return getCombatGridGapSpacingFromPx(COMBAT_GRID_GAP_LEGACY_PX[gap]);
 }
 
 export const CombatGridPanelRadiusSchema = z.enum([
@@ -324,7 +297,7 @@ const CombatPanelHexColorSchema = z
   .regex(/^#[0-9A-Fa-f]{6}$/)
   .optional();
 
-export const CombatGridPanelChromeEntrySchema = z.object({
+const CombatGridPanelChromeEntrySchema = z.object({
   accent: CombatPanelAccentSchema.optional(),
   border: CombatPanelAccentSchema.optional(),
   titleBg: CombatPanelAccentSchema.optional(),
@@ -420,9 +393,7 @@ export const CombatGridFontSizePxSchema = z
   .max(COMBAT_PANEL_FONT_SIZE_MAX);
 
 export type CombatGridFontSizePx = z.infer<typeof CombatGridFontSizePxSchema>;
-
-export const CombatGridHeaderFontSizePxSchema = CombatGridFontSizePxSchema;
-export type CombatGridHeaderFontSizePx = CombatGridFontSizePx;
+type CombatGridHeaderFontSizePx = CombatGridFontSizePx;
 
 export const COMBAT_FONT_SIZE_PRESETS = [
   { label: 'Small', px: 9 },
@@ -431,11 +402,11 @@ export const COMBAT_FONT_SIZE_PRESETS = [
   { label: 'XL', px: 15 },
 ] as const;
 
-export const COMBAT_PANEL_PADDING_MIN = 0;
+const COMBAT_PANEL_PADDING_MIN = 0;
 export const COMBAT_PANEL_PADDING_MAX = 20;
 export const COMBAT_PANEL_PADDING_DEFAULT = 6;
 
-export const COMBAT_PANEL_CONTENT_GAP_MIN = 0;
+const COMBAT_PANEL_CONTENT_GAP_MIN = 0;
 export const COMBAT_PANEL_CONTENT_GAP_MAX = 16;
 export const COMBAT_PANEL_CONTENT_GAP_DEFAULT = 10;
 
@@ -445,7 +416,7 @@ export const COMBAT_PANEL_SPACING_PRESETS = [
   { label: 'Roomy', paddingPx: 10, contentGapPx: 14 },
 ] as const;
 
-export type ResolvedPanelChrome = {
+type ResolvedPanelChrome = {
   accent: CombatPanelAccent;
   border: CombatPanelAccent;
   titleBg: CombatPanelAccent;
@@ -458,7 +429,7 @@ export type ResolvedPanelChrome = {
   headerFontSizePx: number | null;
 };
 
-export function clampCombatFontSizePx(value: number): number {
+function clampCombatFontSizePx(value: number): number {
   return Math.min(
     COMBAT_PANEL_FONT_SIZE_MAX,
     Math.max(COMBAT_PANEL_FONT_SIZE_MIN, Math.round(value))
@@ -594,14 +565,6 @@ export function resolveCombatGridFreeLayout(_prefs?: {
   return true;
 }
 
-export function getCombatGridCols(density: CombatGridDensity): number {
-  return COMBAT_GRID_DENSITY_CONFIG[density].cols;
-}
-
-export function getCombatRowHeight(density: CombatGridDensity): number {
-  return COMBAT_GRID_DENSITY_CONFIG[density].rowHeight;
-}
-
 function scaleLayoutItem(
   item: LayoutItem,
   factor: number,
@@ -617,29 +580,6 @@ function scaleLayoutItem(
     minH: item.minH ? Math.max(1, Math.round(item.minH * factor)) : undefined,
   };
   return clampCombatLayoutItem(scaled, cols);
-}
-
-/** Map canonical 48-col storage into react-grid-layout coordinates for display. */
-export function scaleLayoutForDisplay(
-  layout: CombatGridLayout,
-  density: CombatGridDensity
-): CombatGridLayout {
-  const factor = COMBAT_GRID_DISPLAY_SCALE[density];
-  if (factor === 1) return layout;
-  const cols = getCombatGridCols(density);
-  return layout.map(item => scaleLayoutItem(item, factor, cols));
-}
-
-/** Collapse display drag results back into canonical 48-col storage. */
-export function scaleLayoutForStorage(
-  layout: CombatGridLayout,
-  density: CombatGridDensity
-): CombatGridLayout {
-  const factor = 1 / COMBAT_GRID_DISPLAY_SCALE[density];
-  if (factor === 1) return layout;
-  return layout.map(item =>
-    scaleLayoutItem(item, factor, COMBAT_GRID_STORAGE_COLS)
-  );
 }
 
 function scaleLayoutTo100Col(layout: CombatGridLayout): CombatGridLayout {
@@ -671,35 +611,56 @@ export function normalizeLayoutToCanonicalStorage(
   return scaleLayoutTo100Col(layout);
 }
 
-/** @deprecated Layout density is handled at display time; switching density no longer mutates storage. */
-export function convertCombatLayoutDensity(
-  layout: CombatGridLayout,
-  from: CombatGridDensity,
-  to: CombatGridDensity
-): CombatGridLayout {
-  if (from === to) return layout;
-  return layout;
+/** Right edge in grid units (exclusive): x + w. Must be <= cols. */
+export function layoutItemRightEdge(item: Pick<LayoutItem, 'x' | 'w'>): number {
+  return item.x + item.w;
+}
+
+export function isLayoutItemWithinCols(
+  item: Pick<LayoutItem, 'x' | 'w'>,
+  cols: number
+): boolean {
+  return item.x >= 0 && item.w >= 1 && layoutItemRightEdge(item) <= cols;
 }
 
 export function clampCombatLayoutItem(
   item: LayoutItem,
   cols: number
 ): LayoutItem {
-  const w = Math.min(Math.max(item.w, item.minW ?? 1), cols);
-  const x = Math.min(Math.max(item.x, 0), cols - w);
-  const h = Math.max(item.h, item.minH ?? 1);
+  const minW = item.minW ?? 1;
+  const minH = item.minH ?? 1;
+  let w = Math.max(item.w, minW);
+  const h = Math.max(item.h, minH);
+  let x = Math.max(item.x, 0);
   const y = Math.max(item.y, 0);
+
+  w = Math.min(w, cols);
+  x = Math.min(x, Math.max(0, cols - w));
+  w = Math.min(w, Math.max(minW, cols - x));
+
   return { ...item, x, y, w, h };
 }
 
-export function isCombatPanelShelved(
+export function derivePanelAccentsFromChrome(
+  chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined
+): Partial<Record<string, CombatPanelAccent>> {
+  const accents: Partial<Record<string, CombatPanelAccent>> = {};
+  for (const [panelId, entry] of Object.entries(chrome ?? {})) {
+    if (entry?.accent && entry.accent !== 'default') {
+      accents[panelId] = entry.accent;
+    }
+  }
+  return accents;
+}
+
+function isCombatPanelShelved(
   shelved: readonly string[] | undefined,
   panelId: string
 ): boolean {
   return (shelved ?? []).includes(panelId);
 }
 
-export function shelfCombatPanel(
+function shelfCombatPanel(
   shelved: readonly string[] | undefined,
   panelId: string
 ): string[] {
@@ -715,7 +676,7 @@ export function restoreCombatPanel(
   return (shelved ?? []).filter(id => id !== panelId);
 }
 
-export function mergePanelChromeColors(
+function mergePanelChromeColors(
   defaults: Partial<CombatGridChromeDefaults> | undefined,
   entry: Partial<CombatGridPanelChromeEntry> | undefined,
   legacyAccent?: CombatPanelAccent
@@ -736,7 +697,7 @@ export function mergePanelChromeColors(
   };
 }
 
-export function resolvePanelChrome(
+function resolvePanelChrome(
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   legacyAccents: Partial<Record<string, CombatPanelAccent>> | undefined,
   panelId: string,
@@ -766,7 +727,7 @@ export function resolvePanelChrome(
   };
 }
 
-export function getPanelAccentColor(
+function getPanelAccentColor(
   accents: Partial<Record<string, CombatPanelAccent>> | undefined,
   panelId: string
 ): string | null {

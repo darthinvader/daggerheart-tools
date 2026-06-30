@@ -1,5 +1,5 @@
+import { Scroll } from 'lucide-react';
 import { useMemo, useState } from 'react';
-
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { ClassIcons, Scroll } from '@/lib/icons';
+import { ClassIcons } from '@/lib/icons';
 import {
   CLASS_COLORS,
   type ClassSubclassPair,

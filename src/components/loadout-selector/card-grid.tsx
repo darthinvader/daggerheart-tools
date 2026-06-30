@@ -1,7 +1,7 @@
+import { AlertTriangle, Box, Library, Search } from 'lucide-react';
 import { memo } from 'react';
-
 import { SearchInput } from '@/components/shared/search-input/search-input';
-import { AlertTriangle, Box, ICON_SIZE_XL, Library, Search } from '@/lib/icons';
+import { ICON_SIZE_XL } from '@/lib/icons';
 import type { DomainCard } from '@/lib/schemas/domains';
 import type { DomainCardLite } from '@/lib/schemas/loadout';
 

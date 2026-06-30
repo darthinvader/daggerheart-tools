@@ -1,5 +1,5 @@
 /** Modifier line shown under the physical d4 result in the reveal UI. */
-export interface RestDiceModifierLine {
+interface RestDiceModifierLine {
   label: string;
   amount: number;
 }

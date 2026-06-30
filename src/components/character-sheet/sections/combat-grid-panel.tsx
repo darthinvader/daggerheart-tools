@@ -15,10 +15,8 @@ import {
 
 import { CombatPanelScope } from './combat-item-collapse-context';
 import { useIsCombatItemDragging } from './combat-item-reorder-chrome';
-import {
-  CombatPanelHeaderSettings,
-  CombatPanelShelfButton,
-} from './combat-panel-chrome';
+import { CombatPanelHeaderSettings } from './combat-panel-chrome/header-settings';
+import { CombatPanelShelfButton } from './combat-panel-chrome/shelf-button';
 import { CombatPanelHeaderClosedBar } from './combat-panel-header-closed-bar';
 
 export interface CombatGridPanelProps {

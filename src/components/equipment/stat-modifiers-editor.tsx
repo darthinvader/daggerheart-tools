@@ -5,8 +5,8 @@
  * that affect character traits, evasion, proficiency, etc.
  */
 
+import { ChevronDown, ChevronRight, Sword } from 'lucide-react';
 import { useState } from 'react';
-
 import { NumberField } from '@/components/shared/form-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,6 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { Label } from '@/components/ui/label';
-import { ChevronDown, ChevronRight, Sword } from '@/lib/icons';
 import type { EquipmentStatModifiers } from '@/lib/schemas/equipment';
 
 interface StatModifiersEditorProps {

@@ -1,4 +1,4 @@
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import {
   IdentityForm,
   type IdentityFormSection,

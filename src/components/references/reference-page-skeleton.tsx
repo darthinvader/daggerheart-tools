@@ -104,7 +104,7 @@ function ListRowSkeleton() {
 /**
  * Table row skeleton for list view
  */
-export function TableRowSkeleton({ columns = 5 }: { columns?: number }) {
+function TableRowSkeleton({ columns = 5 }: { columns?: number }) {
   return (
     <tr className="animate-pulse">
       {Array.from({ length: columns }).map((_, i) => (
@@ -119,7 +119,7 @@ export function TableRowSkeleton({ columns = 5 }: { columns?: number }) {
 /**
  * Compact skeleton for smaller loading states
  */
-export function ReferenceGridSkeleton({
+function ReferenceGridSkeleton({
   count = 8,
   className,
 }: {

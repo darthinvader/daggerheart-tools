@@ -1,6 +1,6 @@
 import type { BaseFeature } from '../../schemas/core';
 
-export const COMMON_EQUIPMENT_FEATURES: Record<string, BaseFeature> = {
+const COMMON_EQUIPMENT_FEATURES: Record<string, BaseFeature> = {
   RELIABLE: {
     name: 'Reliable',
     description: '+1 to attack rolls',
@@ -75,9 +75,9 @@ export const COMMON_EQUIPMENT_FEATURES: Record<string, BaseFeature> = {
   },
 };
 
-export const getReliableFeature = () => COMMON_EQUIPMENT_FEATURES.RELIABLE;
-export const getBrutalFeature = () => COMMON_EQUIPMENT_FEATURES.BRUTAL;
-export const getHeavyFeature = () => COMMON_EQUIPMENT_FEATURES.HEAVY;
+const getReliableFeature = () => COMMON_EQUIPMENT_FEATURES.RELIABLE;
+const getBrutalFeature = () => COMMON_EQUIPMENT_FEATURES.BRUTAL;
+const getHeavyFeature = () => COMMON_EQUIPMENT_FEATURES.HEAVY;
 export const getProtectiveFeature = (armorBonus: number) => {
   switch (armorBonus) {
     case 1:
@@ -92,7 +92,7 @@ export const getProtectiveFeature = (armorBonus: number) => {
       return COMMON_EQUIPMENT_FEATURES.PROTECTIVE_1;
   }
 };
-export const getBarrierFeature = (armorBonus: number) => {
+const getBarrierFeature = (armorBonus: number) => {
   switch (armorBonus) {
     case 1:
       return COMMON_EQUIPMENT_FEATURES.BARRIER_1;

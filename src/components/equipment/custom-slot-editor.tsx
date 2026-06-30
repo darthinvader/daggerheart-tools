@@ -1,11 +1,12 @@
 import { GripVertical, Trash2 } from 'lucide-react';
-
+import { Sparkles } from 'lucide-react';
+import { DynamicIcon } from '@/components/shared/dynamic-icon';
 import { FeaturesEditor } from '@/components/shared/features-editor/features-editor';
 import { TextField } from '@/components/shared/form-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { DynamicIcon, EquipmentSlotIcons, Sparkles } from '@/lib/icons';
+import { EquipmentSlotIcons } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import { getSlotIcon } from './constants';
 import { SlotTypeSelector } from './slot-type-selector';
@@ -143,14 +144,14 @@ function Preview({ equipment }: { equipment: CustomEquipment }) {
   const filledFeatures = equipment.features.filter(f => f.name);
   const displaySlotName =
     equipment.slotName === 'Custom' ? 'Custom Slot' : equipment.slotName;
-  const slotIcon = getSlotIcon(
+  const icon = getSlotIcon(
     equipment.slotIconKey as keyof typeof EquipmentSlotIcons
   );
 
   return (
     <div className="bg-card mt-4 rounded border p-3">
       <div className="mb-1 flex items-center gap-2">
-        <DynamicIcon icon={slotIcon} className="h-5 w-5" />
+        <DynamicIcon icon={icon} className="h-5 w-5" />
         <span className="font-semibold">{equipment.name}</span>
         <Badge variant="outline" className="text-[10px]">
           {displaySlotName}

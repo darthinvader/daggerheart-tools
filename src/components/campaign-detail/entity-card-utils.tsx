@@ -4,9 +4,7 @@
  * Shared hooks and components for campaign entity cards
  * (NPC, Quest, Location, Organization, Session)
  */
-import { ChevronDown, Trash2 } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import type { ReactNode } from 'react';
 
 import {
   AlertDialog,
@@ -18,19 +16,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { useAutoSave } from '@/hooks/use-auto-save';
 import { generateId } from '@/lib/utils';
 
@@ -294,7 +279,7 @@ export function useSelectChangeHandler<T, K extends keyof T>(
 // useObjectivesHandlers - Handlers for quest objectives (objects with id, text, completed)
 // =====================================================================================
 
-export interface QuestObjective {
+interface QuestObjective {
   id: string;
   text: string;
   completed: boolean;
@@ -609,97 +594,5 @@ export function DeleteConfirmDialog({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
-}
-
-// =====================================================================================
-// EntityCardWrapper - Collapsible card wrapper with header
-// =====================================================================================
-
-interface EntityCardWrapperProps {
-  isExpanded: boolean;
-  onToggle: () => void;
-  icon: ReactNode;
-  iconBgClass: string;
-  title: string;
-  subtitle?: string;
-  badges?: ReactNode;
-  onDeleteClick: () => void;
-  deleteTooltip?: string;
-  children: ReactNode;
-}
-
-export function EntityCardWrapper({
-  isExpanded,
-  onToggle,
-  icon,
-  iconBgClass,
-  title,
-  subtitle,
-  badges,
-  onDeleteClick,
-  deleteTooltip = 'Delete',
-  children,
-}: EntityCardWrapperProps) {
-  return (
-    <Card className="overflow-hidden">
-      <Collapsible open={isExpanded} onOpenChange={onToggle}>
-        <CardHeader className="bg-muted/30 py-3">
-          <div className="flex items-center justify-between">
-            <CollapsibleTrigger asChild>
-              <Button
-                variant="ghost"
-                className="h-auto flex-1 justify-start p-0"
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-full ${iconBgClass}`}
-                  >
-                    {icon}
-                  </div>
-                  <div className="min-w-0 flex-1 text-left">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-semibold">
-                        {title}
-                      </span>
-                      {badges}
-                    </div>
-                    {subtitle && (
-                      <div className="text-muted-foreground truncate text-xs">
-                        {subtitle}
-                      </div>
-                    )}
-                  </div>
-                  <ChevronDown
-                    className={`ml-2 size-4 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-                  />
-                </div>
-              </Button>
-            </CollapsibleTrigger>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-muted-foreground hover:text-destructive size-8 shrink-0"
-                    onClick={e => {
-                      e.stopPropagation();
-                      onDeleteClick();
-                    }}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="left">{deleteTooltip}</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-        </CardHeader>
-        <CollapsibleContent>
-          <CardContent className="space-y-4 pt-4">{children}</CardContent>
-        </CollapsibleContent>
-      </Collapsible>
-    </Card>
   );
 }

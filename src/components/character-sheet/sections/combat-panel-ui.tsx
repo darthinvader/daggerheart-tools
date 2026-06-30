@@ -15,7 +15,7 @@ import {
   useCombatListDragging,
 } from './combat-item-reorder-chrome';
 
-export type CombatTileTone =
+type CombatTileTone =
   | 'hp'
   | 'armor'
   | 'stress'
@@ -378,7 +378,7 @@ export function CombatEmpty({ icon: Icon, title, hint }: CombatEmptyProps) {
   );
 }
 
-export type CombatFlowVariant = 'list' | 'single' | 'cards' | 'grid';
+type CombatFlowVariant = 'list' | 'single' | 'cards' | 'grid';
 
 interface CombatFlowListProps {
   children: ReactNode;

@@ -70,7 +70,7 @@ import {
 /**
  * Creates a confirm handler for multi-select picker modals.
  */
-export function useMultiSelectConfirm(
+function useMultiSelectConfirm(
   multiSelect: boolean,
   selectedIds: string[],
   onSelectMultiple: ((ids: string[]) => void) | undefined,

@@ -1,4 +1,4 @@
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
 import {
   RestStudioPanelRoot,

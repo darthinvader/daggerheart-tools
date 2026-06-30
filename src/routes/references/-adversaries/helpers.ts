@@ -26,14 +26,14 @@ export function formatThresholds(thresholds: Adversary['thresholds']) {
   return `${major}/${severe}/${massive}`;
 }
 
-export function formatExperience(exp: Adversary['experiences'][number]) {
+function formatExperience(exp: Adversary['experiences'][number]) {
   if (typeof exp === 'string') return exp;
   const bonus = exp.bonus >= 0 ? `+${exp.bonus}` : `${exp.bonus}`;
   const description = exp.description ? ` — ${exp.description}` : '';
   return `${exp.name} ${bonus}${description}`;
 }
 
-export function formatFeature(feature: Adversary['features'][number]) {
+function formatFeature(feature: Adversary['features'][number]) {
   if (typeof feature === 'string') return feature;
   const type = feature.type ? `${feature.type}: ` : '';
   return `${feature.name} — ${type}${feature.description}`;

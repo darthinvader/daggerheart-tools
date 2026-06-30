@@ -11,7 +11,6 @@ import {
   Plus,
   Scroll,
   Sparkles,
-  Target,
   Trash2,
   Trophy,
   User,
@@ -438,84 +437,6 @@ export function SessionNPCsSection({
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-// =====================================================================================
-// Plot Hooks Section
-// =====================================================================================
-
-interface SessionPlotHooksSectionProps {
-  openPlotHooks: string;
-  resolvedPlotHooks: string;
-  onTextChange: (field: string, value: string) => void;
-  onBlur: () => void;
-}
-
-export function SessionPlotHooksSection({
-  openPlotHooks,
-  resolvedPlotHooks,
-  onTextChange,
-  onBlur,
-}: SessionPlotHooksSectionProps) {
-  return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Target className="h-3 w-3 text-amber-500" />
-          Open Plot Hooks
-        </Label>
-        <Textarea
-          value={openPlotHooks}
-          onChange={e => onTextChange('openPlotHooks', e.target.value)}
-          onBlur={onBlur}
-          rows={3}
-          placeholder="Unresolved threads for future sessions..."
-        />
-      </div>
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-xs">
-          <Target className="h-3 w-3 text-green-500" />
-          Resolved Plot Hooks
-        </Label>
-        <Textarea
-          value={resolvedPlotHooks}
-          onChange={e => onTextChange('resolvedPlotHooks', e.target.value)}
-          onBlur={onBlur}
-          rows={3}
-          placeholder="Threads resolved in this session..."
-        />
-      </div>
-    </div>
-  );
-}
-
-// =====================================================================================
-// Notes Section
-// =====================================================================================
-
-interface SessionNotesSectionProps {
-  gmNotes: string;
-  onTextChange: (field: string, value: string) => void;
-  onBlur: () => void;
-}
-
-export function SessionNotesSection({
-  gmNotes,
-  onTextChange,
-  onBlur,
-}: SessionNotesSectionProps) {
-  return (
-    <div className="space-y-2">
-      <Label className="text-xs">GM Notes</Label>
-      <Textarea
-        value={gmNotes}
-        onChange={e => onTextChange('gmNotes', e.target.value)}
-        onBlur={onBlur}
-        placeholder="Private notes for the GM..."
-        rows={2}
-      />
     </div>
   );
 }

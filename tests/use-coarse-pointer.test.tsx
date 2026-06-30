@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   resetCoarsePointerStateForTests,
   useCoarsePointer,
-} from '../src/hooks/use-coarse-pointer';
+} from '../src/hooks/use-mobile';
 
 describe('useCoarsePointer', () => {
   beforeEach(() => {

@@ -139,7 +139,7 @@ export const QUEST_STATUS_OPTIONS: Array<{
   },
 ];
 
-export const QUEST_PRIORITY_OPTIONS: Array<{
+const QUEST_PRIORITY_OPTIONS: Array<{
   value: CampaignQuest['priority'];
   label: string;
   color: string;

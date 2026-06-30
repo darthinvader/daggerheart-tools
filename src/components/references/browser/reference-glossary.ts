@@ -144,7 +144,7 @@ export const REFERENCE_GLOSSARY = {
 } as const;
 
 /** Per-domain flavor for domain cards and classes. */
-export const DOMAIN_TOOLTIPS: Record<string, string> = {
+const DOMAIN_TOOLTIPS: Record<string, string> = {
   Arcana:
     'Arcana domain — raw magical power, arcane spells, and reality-bending effects.',
   Blade:
@@ -160,7 +160,7 @@ export const DOMAIN_TOOLTIPS: Record<string, string> = {
 };
 
 /** Adversary role descriptions for tooltips. */
-export const ADVERSARY_ROLE_TOOLTIPS: Record<string, string> = {
+const ADVERSARY_ROLE_TOOLTIPS: Record<string, string> = {
   Bruiser: 'Bruiser — tough and hits hard. Stays in melee and soaks damage.',
   Horde:
     'Horde — many weak creatures acting as one unit. Dangerous in numbers.',
@@ -175,7 +175,7 @@ export const ADVERSARY_ROLE_TOOLTIPS: Record<string, string> = {
 };
 
 /** Environment type descriptions. */
-export const ENVIRONMENT_TYPE_TOOLTIPS: Record<string, string> = {
+const ENVIRONMENT_TYPE_TOOLTIPS: Record<string, string> = {
   Exploration:
     'Exploration environment — discovering places, secrets, and hazards.',
   Event: 'Event environment — something happens that changes the scene.',
@@ -186,7 +186,7 @@ export const ENVIRONMENT_TYPE_TOOLTIPS: Record<string, string> = {
 };
 
 /** Inventory rarity descriptions. */
-export const RARITY_TOOLTIPS: Record<string, string> = {
+const RARITY_TOOLTIPS: Record<string, string> = {
   Common: 'Common rarity — widely available in shops and markets.',
   Uncommon: 'Uncommon rarity — harder to find; may require a specialty vendor.',
   Rare: 'Rare rarity — seldom seen; often quest rewards or major loot.',
@@ -195,7 +195,7 @@ export const RARITY_TOOLTIPS: Record<string, string> = {
 };
 
 /** Card type descriptions. */
-export const CARD_TYPE_TOOLTIPS: Record<string, string> = {
+const CARD_TYPE_TOOLTIPS: Record<string, string> = {
   Spell: 'Spell — magical effect you cast, usually costing Hope or Stress.',
   Ability: 'Ability — non-spell power such as a martial technique or talent.',
   Grimoire:
@@ -282,7 +282,6 @@ export function getGmMoveCategoryTooltip(
 }
 
 export {
-  CARD_LEVEL_HINTS,
   getAdversaryDamageValueHint,
   getAdversaryThresholdsValueHint,
   getAttackModifierHint,
@@ -291,5 +290,4 @@ export {
   getSevereThresholdValueHint,
   getTierValueHint,
   getWeaponDamageValueHint,
-  TIER_VALUE_HINTS,
 } from './reference-value-hints';

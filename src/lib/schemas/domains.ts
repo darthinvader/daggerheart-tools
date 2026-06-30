@@ -9,8 +9,8 @@ import {
 
 // Per RAW (page 26): "There are three types of domain cards: abilities, spells, and grimoires.
 // Grimoires are unique to the Codex domain and are a collection of smaller spells bundled together."
-export const DomainCardTypeEnum = z.enum(['Spell', 'Ability', 'Grimoire']);
-export const DomainCardTypeSchema = unionWithString(DomainCardTypeEnum);
+const DomainCardTypeEnum = z.enum(['Spell', 'Ability', 'Grimoire']);
+const DomainCardTypeSchema = unionWithString(DomainCardTypeEnum);
 
 export const DomainCardBaseSchema = z.object({
   name: z.string(),
@@ -40,6 +40,6 @@ export const DomainCardSchema = DomainCardBaseSchema.refine(
 export const DomainCardCollectionSchema = z.array(DomainCardSchema);
 
 export type DomainCard = z.infer<typeof DomainCardSchema>;
-export type DomainCardCollection = z.infer<typeof DomainCardCollectionSchema>;
+type DomainCardCollection = z.infer<typeof DomainCardCollectionSchema>;
 // DomainName type is exported from core.ts
 export type DomainCardType = z.infer<typeof DomainCardTypeSchema>;

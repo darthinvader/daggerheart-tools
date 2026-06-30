@@ -11,25 +11,10 @@ import type {
   SpecialArmor,
   StandardArmor,
 } from '@/lib/schemas/equipment';
+import { formatDamageDice } from '@/lib/utils/format-damage';
 
 import { equipmentTypeLabels } from './constants';
 import type { EquipmentItem } from './types';
-
-export function formatDamage(damage: PrimaryWeapon['damage']): string {
-  const { count, diceType, modifier, type } = damage;
-  const modStr =
-    modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
-  const typeStr = type === 'phy' ? 'phys' : 'mag';
-  return `${count}d${diceType}${modStr} ${typeStr}`;
-}
-
-export function formatDamageFull(damage: PrimaryWeapon['damage']): string {
-  const { count, diceType, modifier, type } = damage;
-  const modStr =
-    modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
-  const typeStr = type === 'phy' ? 'physical' : 'magical';
-  return `${count}d${diceType}${modStr} ${typeStr}`;
-}
 
 const MODIFIER_TRAIT_ORDER: Array<
   keyof NonNullable<FeatureStatModifiers['traits']>
@@ -78,9 +63,7 @@ export function parseFeatureModifier(feature: BaseFeature): {
   return { modifier: `${isPositive ? '+' : '−'}${value} ${stat}`, isPositive };
 }
 
-export function getFeatureModifiers(
-  features: BaseFeature[] | undefined
-): Array<{
+function getFeatureModifiers(features: BaseFeature[] | undefined): Array<{
   name: string;
   modifier: string;
   isPositive: boolean;
@@ -101,7 +84,7 @@ export function getFeatureModifiers(
   }>;
 }
 
-export function getNonModifierFeatures(
+function getNonModifierFeatures(
   features: BaseFeature[] | undefined
 ): Array<{ name: string; description: string }> {
   if (!features) return [];
@@ -125,7 +108,7 @@ export function getEquipmentSearchText(item: EquipmentItem): string {
   return getDetailCopyText(item).toLowerCase();
 }
 
-export function getAllItems(
+function getAllItems(
   primaryWeapons: PrimaryWeapon[],
   secondaryWeapons: SecondaryWeapon[],
   armor: Array<StandardArmor | SpecialArmor>,
@@ -170,13 +153,13 @@ export function getDetailCopyText(item: EquipmentItem): string {
   } else if (type === 'wheelchair') {
     const w = data as CombatWheelchair;
     lines.push(`Combat Wheelchair · Tier ${w.tier} · ${w.frameType}`);
-    lines.push(`Damage: ${formatDamageFull(w.damage)}`);
+    lines.push(`Damage: ${formatDamageDice(w.damage, 'full') ?? ''}`);
     lines.push(`Range: ${w.range} · ${w.burden}`);
   } else {
     const w = data as PrimaryWeapon | SecondaryWeapon;
     const typeLabel = equipmentTypeLabels[type];
     lines.push(`${typeLabel} · Tier ${w.tier} · ${w.trait}`);
-    lines.push(`Damage: ${formatDamageFull(w.damage)}`);
+    lines.push(`Damage: ${formatDamageDice(w.damage, 'full') ?? ''}`);
     lines.push(`Range: ${w.range} · ${w.burden}`);
   }
 
@@ -370,5 +353,5 @@ export function getItemSubtitle(item: EquipmentItem): string {
     return `AS ${a.baseScore} · EV ${a.evasionModifier >= 0 ? '+' : ''}${a.evasionModifier}`;
   }
   const w = data as PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
-  return `${formatDamage(w.damage)} · ${w.trait} · ${w.range}`;
+  return `${formatDamageDice(w.damage, 'abbrev') ?? ''} · ${w.trait} · ${w.range}`;
 }

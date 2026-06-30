@@ -7,7 +7,7 @@ const DamageTypeIcons: Record<string, LucideIcon> = {
 
 import type { DamageType } from './types';
 
-export const DAMAGE_TYPES: {
+const DAMAGE_TYPES: {
   value: DamageType;
   label: string;
   icon: LucideIcon;

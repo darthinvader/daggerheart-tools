@@ -1,0 +1,47 @@
+{
+  "mcpServers": {
+    "blowback": {
+      "command": "npx",
+      "args": ["-y", "blowback-context"],
+      "env": {
+        "PROJECT_ROOT": "${workspaceFolder}",
+        "ENABLE_BASE64": "false"
+      }
+    },
+    "agent-browser": {
+      "command": "npx",
+      "args": ["-y", "@agent-browser-io/browser", "mcp"]
+    },
+    "cdpilot": {
+      "command": "npx",
+      "args": ["-y", "cdpilot", "mcp"]
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "env": {
+        "CONTEXT7_API_KEY": "${env:CONTEXT7_API_KEY}"
+      }
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    },
+    "supabase": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@supabase/mcp-server-supabase",
+        "--project-ref=YOUR_PROJECT_REF"
+      ],
+      "envFile": "${workspaceFolder}/.env"
+    },
+    "vercel": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.vercel.com"]
+    }
+  }
+}

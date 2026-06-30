@@ -10,11 +10,11 @@ import type { DowntimeCategory, DowntimeMove } from './types';
  * Other downtime moves (Tend to Wounds, Clear Stress, Repair Armor, Prepare)
  * are handled in the short/long rest panels above — each rest grants two picks.
  */
-export const DowntimeMoveIcons: Record<DowntimeCategory, LucideIcon> = {
+const DowntimeMoveIcons: Record<DowntimeCategory, LucideIcon> = {
   project: Hammer,
 } as const;
 
-export const DOWNTIME_CATEGORIES: {
+const DOWNTIME_CATEGORIES: {
   value: DowntimeCategory;
   label: string;
   icon: LucideIcon;
@@ -35,8 +35,8 @@ export const WORK_ON_PROJECT_MOVE: DowntimeMove = {
 };
 
 /** Moves shown in the project tracker — SRD core plus character-granted extras. */
-export const STANDARD_DOWNTIME_MOVES: DowntimeMove[] = [WORK_ON_PROJECT_MOVE];
+const STANDARD_DOWNTIME_MOVES: DowntimeMove[] = [WORK_ON_PROJECT_MOVE];
 
-export const DOWNTIME_CATEGORY_MAP = Object.fromEntries(
+const DOWNTIME_CATEGORY_MAP = Object.fromEntries(
   DOWNTIME_CATEGORIES.map(c => [c.value, c])
 ) as Record<DowntimeCategory, (typeof DOWNTIME_CATEGORIES)[number]>;

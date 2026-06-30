@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const CardUsageStateSchema = z.object({
+const CardUsageStateSchema = z.object({
   /** Whether the card is "tapped" / exhausted (rotated 90°) */
   tapped: z.boolean().default(false),
   /** Current number of uses remaining (for limited-use abilities) */
@@ -13,5 +13,5 @@ export const CardUsageStateSchema = z.object({
 export type CardUsageState = z.infer<typeof CardUsageStateSchema>;
 
 /** Map of card name → usage state */
-export const CardUsageMapSchema = z.record(z.string(), CardUsageStateSchema);
+const CardUsageMapSchema = z.record(z.string(), CardUsageStateSchema);
 export type CardUsageMap = z.infer<typeof CardUsageMapSchema>;

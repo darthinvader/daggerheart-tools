@@ -256,7 +256,7 @@ export async function createSoundboardPreset(
   return rowToPreset(data as PresetRow);
 }
 
-export async function updateSoundboardPreset(
+async function updateSoundboardPreset(
   id: string,
   updates: Partial<Pick<SoundboardPreset, 'name' | 'description' | 'tracks'>>
 ): Promise<SoundboardPreset> {

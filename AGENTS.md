@@ -144,26 +144,28 @@ Example shells: `classes.tsx`, `equipment.tsx`, `inventory.tsx` → `-classes/co
 
 All commands use **pnpm**.
 
-| Command                  | Description                                                         |
-| ------------------------ | ------------------------------------------------------------------- |
-| `pnpm dev`               | Start Next.js dev server on port 5173 (**Turbopack**)               |
-| `pnpm dev:webpack`       | Dev server with webpack (fallback if Turbopack issues)              |
-| `pnpm dev:clean`         | Kill port 5173 + stale Playwright Chrome, then `pnpm dev`           |
-| `pnpm ensure:dev`        | Ensure dev server is running (used by agent browser workflow)       |
-| `pnpm dev:agent`         | `pnpm dev` + cdpilot launcher (concurrent)                          |
-| `pnpm build`             | Production build (`next build --webpack`) → `.next/`                |
-| `pnpm start`             | Serve production build locally (port 5173)                          |
-| `pnpm preview:build`     | Build + start in one command                                        |
-| `pnpm type-check`        | TypeScript `--noEmit` (incremental)                                 |
-| `pnpm test`              | Vitest single run (`--run`)                                         |
-| `pnpm lint` / `lint:fix` | ESLint (cached; `src app tests scripts` only — never `.next/`)      |
-| `pnpm lint:fast`         | Oxlint (~2s) — use for quick local feedback                         |
-| `pnpm check`             | Full gate: type-check + format + ESLint + test **in parallel**      |
-| `pnpm check:fast`        | Oxlint + type-check + test in parallel (~35s typical)               |
-| `pnpm format`            | Prettier write                                                      |
-| `pnpm routes:gen`        | Regenerate `routeTree.gen.ts` **required after route file changes** |
-| `pnpm routes:watch`      | Watch mode for route generation                                     |
-| `scripts/check.sh`       | Same as `pnpm check` (parallel)                                     |
+| Command                  | Description                                                                                                           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`               | Start Next.js dev server on port 5173 (**Turbopack**)                                                                 |
+| `pnpm dev:webpack`       | Dev server with webpack (fallback if Turbopack issues)                                                                |
+| `pnpm dev:clean`         | Kill port 5173 + stale Playwright Chrome, then `pnpm dev`                                                             |
+| `pnpm ensure:dev`        | Ensure dev server is running (used by agent browser workflow)                                                         |
+| `pnpm dev:agent`         | `pnpm dev` + cdpilot launcher (concurrent)                                                                            |
+| `pnpm build`             | Production build (`next build --webpack`) → `.next/`                                                                  |
+| `pnpm start`             | Serve production build locally (port 5173)                                                                            |
+| `pnpm preview:build`     | Build + start in one command                                                                                          |
+| `pnpm type-check`        | TypeScript `--noEmit` (incremental)                                                                                   |
+| `pnpm test`              | Vitest single run (`--run`)                                                                                           |
+| `pnpm test:backend`      | Supabase/API schema contract tests (`tests/backend/`)                                                                 |
+| `pnpm supabase:push`     | Apply pending `supabase/migrations/` to linked remote (`SUPABASE_ACCESS_TOKEN` in `.env`; see `.cursor/MCP-LINUX.md`) |
+| `pnpm lint` / `lint:fix` | ESLint (cached; `src app tests scripts` only — never `.next/`)                                                        |
+| `pnpm lint:fast`         | Oxlint (~2s) — use for quick local feedback                                                                           |
+| `pnpm check`             | Full gate: type-check + format + ESLint + test (parallel), then **production build**                                  |
+| `pnpm check:fast`        | Oxlint + type-check + test in parallel (~35s typical)                                                                 |
+| `pnpm format`            | Prettier write                                                                                                        |
+| `pnpm routes:gen`        | Regenerate `routeTree.gen.ts` **required after route file changes**                                                   |
+| `pnpm routes:watch`      | Watch mode for route generation                                                                                       |
+| `scripts/check.sh`       | Same as `pnpm check` (parallel checks, then production build)                                                         |
 
 **Agent browser QA** (requires `pnpm ensure:dev` first): `pnpm qa:character-sheet`, `pnpm qa:stats-section`, `pnpm qa:rest-studio`, `pnpm qa:rest-studio:responsive`, `pnpm qa:rest-dice`, `pnpm qa:downtime-projects`. Shared bootstrap: `scripts/qa/_bootstrap.mjs`. Stats batch audit: `scripts/qa/batch-audit.mjs` (grid + flow layouts, one browser session).
 
@@ -205,6 +207,7 @@ Use `@/` → `./src`. Avoid deep relative paths (`../../../`).
 
 ```bash
 pnpm test
+pnpm test:backend
 pnpm test:ui
 pnpm test:coverage
 ```
@@ -279,22 +282,45 @@ Checked in under `.vscode/`:
 
 Full map: skill **`toolkit`** (`.cursor/skills/toolkit/SKILL.md`).
 
-| Layer                        | What                                                                                                                                                                                                                                                                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Slash commands               | **`/plan`**, **`/ship`**, **`/qa`**, **`/fix-ci`**, **`/review`**, **`/babysit`**, **`/scaffold-panel`**                                                                                                                                                                                                                 |
-| Project skills               | `daggerheart-ui` (UI router), `planning-with-files`, `playwright-skill`, `playwright-ci`, `tdd`, `ship-loop`, `refactoring-pass`, `release-it-pass`, `clean-code-review`, `recursive-decomposition`, ibelick UI skills, `vercel-react-best-practices`, `vercel-composition-patterns`, `code-review`, + sheet/QA/ponytail |
-| Installed via `skills-lock`  | `.agents/skills/` — restore with `npx skills experimental_install`                                                                                                                                                                                                                                                       |
-| User skills                  | `review-bugbot`, `review-security`, `babysit`, `split-to-prs`                                                                                                                                                                                                                                                            |
-| Local plugins                | `daggerheart-dev`, `cursor-team-kit`, `planning-with-files`, `agent-skill-tdd`, `agent-rules-books`, `ralph-loop`, `continual-learning`, `pr-review-canvas`                                                                                                                                                              |
-| Cursor rules                 | `frontend-core`, `react-components`, `browser-testing`, `performance-bundles`                                                                                                                                                                                                                                            |
-| Hooks                        | `afterFileEdit` → Prettier; `sessionStart` → dev server                                                                                                                                                                                                                                                                  |
-| Agent artifacts (gitignored) | `.planning/`, `.requirements/`                                                                                                                                                                                                                                                                                           |
-| Marketplace                  | Enable **Vercel** + **Supabase** plugins (Next.js/Turbopack/shadcn + Postgres/RLS skills)                                                                                                                                                                                                                                |
-| MCP                          | `.cursor/mcp.json` — blowback, agent-browser, cdpilot, context7, github, supabase, vercel; **Open Design** is user-scoped                                                                                                                                                                                                |
-| Subagents                    | `bugbot`, `security-review`, `ci-investigator`, `explore`, `performance-optimizer`, `deployment-expert`                                                                                                                                                                                                                  |
-| Optional marketplace         | `wshobson/agents` (84 plugins — install à la carte); CodeRabbit plugin if using `code-review` skill                                                                                                                                                                                                                      |
+| Layer                        | What                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slash commands               | **`/plan`**, **`/ship`**, **`/qa`**, **`/fix-ci`**, **`/review`**, **`/babysit`**, **`/scaffold-panel`**                                                                                                                                                                                                                                                                                                              |
+| Project skills               | **`daggerheart-ui`** (+ `daggerheart-ui-references`, `-rules`, `-characters`, `-legacy`, `-mobile`), `character-sheet-sections`, `planning-with-files`, `playwright-skill`, `playwright-ci`, `tdd`, `ship-loop`, `refactoring-pass`, `release-it-pass`, `clean-code-review`, `recursive-decomposition`, ibelick UI skills, `vercel-react-best-practices`, `vercel-composition-patterns`, `code-review`, + QA/ponytail |
+| Installed via `skills-lock`  | `.agents/skills/` — restore with `npx skills experimental_install`                                                                                                                                                                                                                                                                                                                                                    |
+| User skills                  | `review-bugbot`, `review-security`, `babysit`, `split-to-prs`                                                                                                                                                                                                                                                                                                                                                         |
+| Local plugins                | `daggerheart-dev`, `cursor-team-kit`, `planning-with-files`, `agent-skill-tdd`, `agent-rules-books`, `ralph-loop`, `continual-learning`, `pr-review-canvas`                                                                                                                                                                                                                                                           |
+| Cursor rules                 | `frontend-core`, `react-components`, `browser-testing`, `performance-bundles`                                                                                                                                                                                                                                                                                                                                         |
+| Hooks                        | `afterFileEdit` → Prettier; `sessionStart` → dev server                                                                                                                                                                                                                                                                                                                                                               |
+| Agent artifacts (gitignored) | `.planning/`, `.requirements/`                                                                                                                                                                                                                                                                                                                                                                                        |
+| Marketplace                  | Enable **Vercel** + **Supabase** plugins (Next.js/Turbopack/shadcn + Postgres/RLS skills)                                                                                                                                                                                                                                                                                                                             |
+| MCP                          | `.cursor/mcp.json` — blowback, agent-browser, cdpilot, context7, github, supabase (stdio + PAT), vercel (`mcp-remote`); Linux OAuth issues: `.cursor/MCP-LINUX.md`; **Open Design** is user-scoped                                                                                                                                                                                                                    |
+| Subagents                    | `bugbot`, `security-review`, `ci-investigator`, `explore`, `performance-optimizer`, `deployment-expert`                                                                                                                                                                                                                                                                                                               |
+| Optional marketplace         | `wshobson/agents` (84 plugins — install à la carte); CodeRabbit plugin if using `code-review` skill                                                                                                                                                                                                                                                                                                                   |
 
 After plugin or hook changes: **Developer → Reload Window**.
+
+### Ponytail mega-refactor (agent-maintainability)
+
+When the owner asks for repo-wide simplification (`/ponytail-audit`, "fix all",
+"audit and fix"), use skill **`ponytail-audit`** (`.cursor/skills/ponytail-audit/SKILL.md`):
+
+1. **Deep discovery** — knip, orphan files, largest files, demo imports, barrels, `git status` (never blind `git checkout src/`).
+2. **Ledger with tiers A/B/C/D** — execute **all A+B in one session**; defer C/D with reason.
+3. **Verify** — `pnpm check:fast` after each batch; **`pnpm check`** (incl. build) once before ship; domain QA when sync/search/grid touched.
+4. **Report** — done / deferred / commit recommendation (owner may not read code).
+
+Report-only (`/ponytail-audit report`) only when explicitly requested. Do not
+stop after findings and wait for another "fix all".
+
+### UI skills (product maturity)
+
+| Tier            | Routes                                      | Skill                                                             |
+| --------------- | ------------------------------------------- | ----------------------------------------------------------------- |
+| Modern desktop  | `/references/*`, `/rules/*`, `/character/*` | `daggerheart-ui-references`, `-rules`, `-characters`              |
+| Legacy          | `/gm/*`, `/homebrew/*`, campaigns           | `daggerheart-ui-legacy` — match existing; no forced migration     |
+| Mobile (<768px) | All                                         | `daggerheart-ui-mobile` — smoke/regression only until mobile pass |
+
+Router: **`daggerheart-ui`**. Desktop/laptop/tablet (≥768px) share the same patterns.
 
 ---
 
@@ -309,5 +335,6 @@ After plugin or hook changes: **Developer → Reload Window**.
 7. **Browser QA**: run `pnpm ensure:dev` first; use blowback/cdpilot/agent-browser MCP (see `browser-testing.mdc`).
 8. **Update this file** when changing dev workflow, reference architecture, or conventions agents rely on.
 9. **Character sheet sections**: follow the unified grid + flow formula in [`docs/character-sheet-section-formula.md`](../docs/character-sheet-section-formula.md). Use `equipment-section.tsx` as the multi-panel orchestrator template; each panel follows the `*-studio.tsx` shell + `use-*-studio-core` + `*-studio-parts` layering (see shop, inventory, gold, worn gear). Do not reimplement grid/shelve/breakpoints per section.
-10. **Equipment subsection pattern**: shop/inventory use `GearBazaar` + shared `gear-bazaar` primitives; gold uses `GoldVault` + `useGoldStudioCore`; worn gear uses `EquipmentKitHub` + `useEquipmentKitStudioCore`. Gold display prefs: always `resolveGoldDisplayPrefs(gold, campaignShowCoins)` for badges and shop labels.
-11. **AI toolkit**: `/plan` for multi-hour work (`.planning/`); `/ship` before finishing; `/fix-ci` + `/review` + `/babysit` for PR flow; `daggerheart-ui` routes UI/a11y/perf skills; `playwright-skill` for QA scripts; `tdd` for lib logic; `recursive-decomposition` for wide codebase audits; invoke `toolkit` skill for full map.
+10. **Backend schema contract**: when changing `src/lib/api/characters.ts` writes or `supabase/migrations/` for `characters`, update `src/lib/api/characters-db-schema.ts` and run `pnpm test:backend`. Optional late-migration columns go in `CHARACTER_DB_OPTIONAL_COLUMNS`. **Apply migrations to hosted Supabase** after adding SQL: `supabase login` then `pnpm supabase:push` (or Supabase MCP `apply_migration` when MCP is connected). Migrations in git are **not** auto-applied to remote.
+11. **Equipment subsection pattern**: shop/inventory use `GearBazaar` + shared `gear-bazaar` primitives; gold uses `GoldVault` + `useGoldStudioCore`; worn gear uses `EquipmentKitHub` + `useEquipmentKitStudioCore`. Gold display prefs: always `resolveGoldDisplayPrefs(gold, campaignShowCoins)` for badges and shop labels.
+12. **AI toolkit**: `/plan` for multi-hour work (`.planning/`); `/ship` before finishing; `/fix-ci` + `/review` + `/babysit` for PR flow; `daggerheart-ui` routes UI/a11y/perf skills; `playwright-skill` for QA scripts; `tdd` for lib logic; `recursive-decomposition` for wide codebase audits; invoke `toolkit` skill for full map.

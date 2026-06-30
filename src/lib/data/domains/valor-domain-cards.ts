@@ -206,10 +206,3 @@ When you mark 1 or more Hit Points from an attack, clear a Stress.`,
     description: `When you would mark an Armor Slot, roll a number of d6s equal to your Proficiency. If any roll a 6, reduce the severity by one threshold without marking an Armor Slot.`,
   },
 ];
-
-// Export just the names for backward compatibility
-export const VALOR_DOMAIN_CARD_NAMES = VALOR_DOMAIN_CARDS.map(
-  card => card.name
-);
-
-export type ValorDomainCardName = (typeof VALOR_DOMAIN_CARD_NAMES)[number];

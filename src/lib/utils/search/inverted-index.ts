@@ -1,5 +1,4 @@
 import { matchSorter, rankings } from 'match-sorter';
-import { rankByRelevance } from '@/lib/utils/search/score';
 import {
   cleanedQueryPhrase,
   meaningfulQueryTokens,
@@ -129,8 +128,34 @@ export function searchIndexed<T>(
     };
   }
 
-  return rankByRelevance(candidates, trimmed, getText, {
-    getTitle,
-    forceApproximate,
+  const queryTokens = meaningfulQueryTokens(trimmed);
+  const rankQuery = cleanedQueryPhrase(trimmed) || trimmed;
+  const ranked = matchSorter(candidates, rankQuery, {
+    keys: [
+      {
+        key: (item: T) => getTitle?.(item) ?? getText(item),
+        threshold: rankings.MATCHES,
+      },
+      { key: getText, threshold: rankings.CONTAINS },
+    ],
   });
+
+  if (queryTokens.length > 0) {
+    const score = (item: T) => {
+      const text = getText(item).toLowerCase();
+      return queryTokens.reduce(
+        (sum, token) => sum + (text.includes(token) ? 1 : 0),
+        0
+      );
+    };
+    ranked.sort((a, b) => score(b) - score(a));
+  }
+
+  const items = ranked.length > 0 ? ranked : candidates;
+
+  return {
+    items,
+    approximate: forceApproximate || ranked.length === 0,
+    queryTokens,
+  };
 }

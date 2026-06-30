@@ -66,7 +66,7 @@ import { useOrganizationEntityHandlers } from './use-organization-entity-handler
 
 type OrganizationType = CampaignOrganization['type'];
 
-export const ORGANIZATION_TYPE_OPTIONS: OrganizationTypeOption[] = [
+const ORGANIZATION_TYPE_OPTIONS: OrganizationTypeOption[] = [
   {
     value: 'guild',
     label: 'Guild',

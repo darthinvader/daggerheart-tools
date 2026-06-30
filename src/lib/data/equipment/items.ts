@@ -1,4 +1,3 @@
-/* eslint-disable max-lines */
 import type {
   ArmorModification,
   Consumable,
@@ -3891,18 +3890,9 @@ export const SCROLLS: Consumable[] = [
 ];
 
 // Export collections
-export const ALL_UTILITY_ITEMS = UTILITY_ITEMS;
 export const ALL_CONSUMABLES = [
   ...CONSUMABLES,
   ...OILS,
   ...ELIXIRS,
   ...SCROLLS,
 ];
-export const ALL_POTIONS = POTIONS;
-export const ALL_OILS = OILS;
-export const ALL_ELIXIRS = ELIXIRS;
-export const ALL_SCROLLS = SCROLLS;
-export const ALL_RELICS = RELICS;
-export const ALL_WEAPON_MODIFICATIONS = WEAPON_MODIFICATIONS;
-export const ALL_ARMOR_MODIFICATIONS = ARMOR_MODIFICATIONS;
-export const ALL_RECIPES = RECIPES;

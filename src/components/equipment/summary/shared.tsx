@@ -1,5 +1,5 @@
+import { Grip, Hand, MapPin, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Grip, Hand, MapPin, Sparkles } from '@/lib/icons';
 
 interface FeatureDisplayProps {
   features: Array<{ name: string; description?: string }>;

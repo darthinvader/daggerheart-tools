@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Fast local QA — runs oxlint, type-check, and tests in parallel.
- * Use `pnpm check` for the full gate (ESLint + Prettier + tests).
+ * Use `pnpm check` for the full gate (Prettier + ESLint + test + production build).
  */
 import { spawn } from 'node:child_process';
 

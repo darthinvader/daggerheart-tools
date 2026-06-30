@@ -56,12 +56,12 @@ export interface LevelUpSelectionDetails {
   selectedCompanionExperienceIndex?: number;
 }
 
-export interface TierSelectionHistory {
+interface TierSelectionHistory {
   tier: CharacterTier;
   selections: Record<string, number>;
 }
 
-export interface LevelUpState {
+interface LevelUpState {
   targetLevel: number;
   targetTier: CharacterTier;
   pointsAvailable: number;
@@ -70,7 +70,7 @@ export interface LevelUpState {
   pendingOption: LevelUpOptionConfig | null;
 }
 
-export const LEVEL_UP_OPTIONS_CONFIG: LevelUpOptionConfig[] = [
+const LEVEL_UP_OPTIONS_CONFIG: LevelUpOptionConfig[] = [
   {
     id: 'traits',
     label: 'Boost Two Traits',
@@ -210,7 +210,7 @@ export function getSelectionCount(
   return selections.find(s => s.optionId === optionId)?.count ?? 0;
 }
 
-export function getTotalSelectionCountForTier(
+function getTotalSelectionCountForTier(
   option: LevelUpOptionConfig,
   currentSelections: LevelUpSelection[],
   tierHistory: Record<string, number>
@@ -220,7 +220,7 @@ export function getTotalSelectionCountForTier(
   return currentCount + historyCount;
 }
 
-export function isOptionMaxed(
+function isOptionMaxed(
   option: LevelUpOptionConfig,
   currentSelections: LevelUpSelection[],
   tierHistory: Record<string, number>
@@ -233,7 +233,7 @@ export function isOptionMaxed(
   return totalCount >= option.maxSelectionsPerTier;
 }
 
-export function getAutomaticBenefits(level: number): string[] {
+function getAutomaticBenefits(level: number): string[] {
   const benefits: string[] = [];
 
   if (level === 2 || level === 5 || level === 8) {

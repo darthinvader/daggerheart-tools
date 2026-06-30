@@ -1,5 +1,5 @@
+import { Package, Plus, Wrench, Zap } from 'lucide-react';
 import { useCallback, useState } from 'react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { ICON_SIZE_MD, Package, Plus, Wrench, Zap } from '@/lib/icons';
+import { ICON_SIZE_MD } from '@/lib/icons';
 import type { FeatureStatModifiers } from '@/lib/schemas/core';
 import type { HomebrewDomainCard } from '@/lib/schemas/loadout';
 

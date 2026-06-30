@@ -7,7 +7,10 @@ import {
   useRestHandler,
 } from '@/components/character-sheet/sections/shared';
 import { QuickFlowShell } from '@/components/character-sheet/sheet-flow-layout';
-import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
+import type {
+  CharacterSheetHandlers,
+  CharacterSheetState,
+} from '@/components/character-sheet/types';
 import { GameActions } from '@/components/game-actions/game-actions';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import { useCompactSheet } from '@/hooks/use-compact-sheet';
@@ -31,8 +34,8 @@ import {
 } from './quick-view-sections';
 
 interface QuickViewTabProps {
-  state: DemoState;
-  handlers: DemoHandlers;
+  state: CharacterSheetState;
+  handlers: CharacterSheetHandlers;
 }
 
 type QuickSectionKey = keyof QuickViewSections;

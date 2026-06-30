@@ -8,10 +8,6 @@ import { cn } from '@/lib/utils';
 import { RefTerm } from './reference-detail-layout';
 
 export {
-  ADVERSARY_ROLE_TOOLTIPS,
-  CARD_TYPE_TOOLTIPS,
-  DOMAIN_TOOLTIPS,
-  ENVIRONMENT_TYPE_TOOLTIPS,
   getAdversaryDamageValueHint,
   getAdversaryRoleTooltip,
   getAdversaryThresholdsValueHint,
@@ -27,17 +23,26 @@ export {
   getTierValueHint,
   getWeaponDamageValueHint,
   HINT,
-  RARITY_TOOLTIPS,
   REFERENCE_GLOSSARY,
 } from './reference-glossary';
 
-export {
-  HintLabel,
-  TooltipSection,
-  TooltipStat,
-} from './reference-tooltip-parts';
-
-export { RefTerm } from './reference-detail-layout';
+/** Inline label with hover definition on the text itself. */
+function HintLabel({
+  children,
+  hint,
+  className,
+}: {
+  children: React.ReactNode;
+  hint?: string;
+  className?: string;
+}) {
+  if (!hint) return <span className={className}>{children}</span>;
+  return (
+    <RefTerm hint={hint} className={className}>
+      {children}
+    </RefTerm>
+  );
+}
 
 interface ReferenceTooltipProps {
   children: React.ReactNode;
@@ -46,7 +51,7 @@ interface ReferenceTooltipProps {
   className?: string;
 }
 
-/** Hover/tap tooltip — use HelpHint in detail panels when possible. */
+/** Hover/tap tooltip for reference glossary content. */
 export function ReferenceTooltip({
   children,
   content,
@@ -69,7 +74,7 @@ interface TooltipBadgeProps {
 }
 
 /** Badge or inline term — hover the label text for a short hint. */
-export function TooltipBadge({
+function TooltipBadge({
   tooltip,
   children,
   className,

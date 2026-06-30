@@ -26,7 +26,7 @@ interface FeatureTypeBadgeProps {
   level?: number;
 }
 
-export function FeatureTypeBadge({ type, level }: FeatureTypeBadgeProps) {
+function FeatureTypeBadge({ type, level }: FeatureTypeBadgeProps) {
   const typeColor = FEATURE_TYPE_COLORS[type] ?? FEATURE_TYPE_COLORS.foundation;
   const TypeIcon = FeatureTypeIcons[type] ?? FeatureTypeIcons.default;
   const typeDesc = FEATURE_TYPE_DESCRIPTIONS[type] ?? '';

@@ -8,18 +8,19 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { CoreScoresState } from '@/components/core-scores';
-import type { CoreScoresAutoContext } from '@/components/core-scores/core-scores-display';
+import {
+  computeAutoEvasion,
+  computeAutoProficiency,
+  type CoreScoresAutoContext,
+  type CoreScoresState,
+} from '@/components/core-scores';
 import type {
   ExperienceItem,
   ExperiencesState,
-} from '@/components/experiences/experiences-display';
+} from '@/components/experiences/types';
 import { EXPERIENCE_SUGGESTIONS } from '@/components/identity-editor/trait-suggestions';
 import { StatsAutoChip } from '@/components/stats/stats-studio-parts';
-import type {
-  TraitName,
-  TraitsState,
-} from '@/components/traits/traits-display';
+import type { TraitName, TraitsState } from '@/components/traits/types';
 import {
   applySrdStartingTraits,
   matchesSrdStartingTraits,
@@ -44,25 +45,6 @@ const TRAIT_NAMES: TraitName[] = [
   'Presence',
   'Knowledge',
 ];
-
-function computeAutoEvasion(ctx: CoreScoresAutoContext): number {
-  return (
-    (ctx.classEvasion ?? 10) +
-    (ctx.armorEvasionModifier ?? 0) +
-    (ctx.equipmentEvasionModifier ?? 0) +
-    (ctx.bonusEvasionModifier ?? 0) +
-    (ctx.beastformEvasionModifier ?? 0)
-  );
-}
-
-function computeAutoProficiency(ctx: CoreScoresAutoContext): number {
-  const level = ctx.level ?? 1;
-  let base = 1;
-  if (level >= 2) base += 1;
-  if (level >= 5) base += 1;
-  if (level >= 8) base += 1;
-  return base + (ctx.equipmentProficiencyModifier ?? 0);
-}
 
 interface ExperienceEditRowProps {
   exp: ExperienceItem;

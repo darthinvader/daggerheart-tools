@@ -54,7 +54,7 @@ export interface CustomAdversaryState {
   features: Array<{ name: string; type: string; description: string }>;
 }
 
-export const ROLES: Adversary['role'][] = [
+const ROLES: Adversary['role'][] = [
   'Solo',
   'Leader',
   'Bruiser',
@@ -67,7 +67,7 @@ export const ROLES: Adversary['role'][] = [
   'Minion',
 ];
 
-export const FEATURE_TYPES = ['Passive', 'Action', 'Reaction'] as const;
+const FEATURE_TYPES = ['Passive', 'Action', 'Reaction'] as const;
 
 export const TIER_DEFAULTS: Record<
   Adversary['tier'],

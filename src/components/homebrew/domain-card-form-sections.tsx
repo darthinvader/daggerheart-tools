@@ -90,14 +90,13 @@ export const DOMAIN_COLORS: Record<
   },
 };
 
-export const CARD_TYPE_CONFIG: Record<string, { icon: string; color: string }> =
-  {
-    Spell: { icon: '✨', color: 'text-purple-400' },
-    Ability: { icon: '⚔️', color: 'text-orange-400' },
-    Grimoire: { icon: '📖', color: 'text-blue-400' },
-  };
+const CARD_TYPE_CONFIG: Record<string, { icon: string; color: string }> = {
+  Spell: { icon: '✨', color: 'text-purple-400' },
+  Ability: { icon: '⚔️', color: 'text-orange-400' },
+  Grimoire: { icon: '📖', color: 'text-blue-400' },
+};
 
-export const TAG_SUGGESTIONS = [
+const TAG_SUGGESTIONS = [
   'Attack',
   'Damage',
   'Healing',
@@ -112,19 +111,8 @@ export const TAG_SUGGESTIONS = [
   'Transformation',
 ] as const;
 
-export const CARD_TYPES = ['Spell', 'Ability', 'Grimoire'] as const;
-export const LEVELS = [
-  '1',
-  '2',
-  '3',
-  '4',
-  '5',
-  '6',
-  '7',
-  '8',
-  '9',
-  '10',
-] as const;
+const CARD_TYPES = ['Spell', 'Ability', 'Grimoire'] as const;
+const LEVELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] as const;
 
 // =====================================================================================
 // Types
@@ -458,7 +446,7 @@ interface StatModifiersSectionProps {
   domainStyle: DomainStyle;
 }
 
-export function StatModifiersSection({
+function StatModifiersSection({
   hasModifiers,
   setHasModifiers,
   getModifierValue,

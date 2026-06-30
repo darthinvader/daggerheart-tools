@@ -99,10 +99,7 @@ async function assertNoHorizontalOverflow(page, label) {
     };
   });
   if (!overflow.ok) {
-    fail(
-      `${label}: no horizontal overflow`,
-      JSON.stringify(overflow)
-    );
+    fail(`${label}: no horizontal overflow`, JSON.stringify(overflow));
     return false;
   }
   pass(`${label}: no horizontal overflow`);

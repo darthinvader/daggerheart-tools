@@ -57,21 +57,20 @@ import {
 } from '@/components/ui/tooltip';
 import {
   calculateSessionZeroProgress,
+  type CharacterConnection,
   CONNECTION_TYPE_OPTIONS,
   createEmptySessionZero,
   generateSessionZeroItemId,
+  type SafetyLine,
+  type SafetyVeil,
   SESSION_ZERO_CHECKLIST,
+  type SessionZero,
   SUGGESTED_TABLE_AGREEMENTS,
   TABLE_AGREEMENT_CATEGORIES,
-} from '@/lib/schemas/campaign';
-import type {
-  CharacterConnection,
-  SessionZero,
-  TableAgreement,
-  TonePreference,
-  WorldbuildingNote,
-} from '@/lib/schemas/campaign';
-import type { SafetyLine, SafetyVeil } from '@/lib/schemas/session-zero';
+  type TableAgreement,
+  type TonePreference,
+  type WorldbuildingNote,
+} from '@/lib/schemas/session-zero';
 
 import { OptionalRulesSection } from './optional-rules-section';
 

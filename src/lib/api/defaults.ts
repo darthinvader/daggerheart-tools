@@ -13,7 +13,7 @@ import { DEFAULT_QUICK_VIEW_PREFERENCES } from '@/lib/schemas/quick-view';
 import type { CharacterRecord } from './characters';
 
 // Empty defaults for new characters
-export const EMPTY_IDENTITY: CharacterRecord['identity'] = {
+const EMPTY_IDENTITY: CharacterRecord['identity'] = {
   name: 'New Character',
   pronouns: '',
   ancestry: '',
@@ -27,7 +27,7 @@ export const EMPTY_IDENTITY: CharacterRecord['identity'] = {
   connections: [],
 };
 
-export const EMPTY_EQUIPMENT: CharacterRecord['equipment'] = {
+const EMPTY_EQUIPMENT: CharacterRecord['equipment'] = {
   primaryWeapon: undefined,
   secondaryWeapon: undefined,
   armor: undefined,
@@ -35,7 +35,7 @@ export const EMPTY_EQUIPMENT: CharacterRecord['equipment'] = {
   consumables: {},
 };
 
-export const EMPTY_INVENTORY: CharacterRecord['inventory'] = {
+const EMPTY_INVENTORY: CharacterRecord['inventory'] = {
   slots: [],
   maxItems: 50,
   weightCapacity: undefined,
@@ -44,7 +44,7 @@ export const EMPTY_INVENTORY: CharacterRecord['inventory'] = {
   metadata: {},
 };
 
-export const EMPTY_RESOURCES: CharacterRecord['resources'] = {
+const EMPTY_RESOURCES: CharacterRecord['resources'] = {
   hp: { current: 6, max: 6 },
   stress: { current: 0, max: 6 },
   evasion: 10,
@@ -66,7 +66,7 @@ export const EMPTY_RESOURCES: CharacterRecord['resources'] = {
   autoCalculateHopeMax: true,
 };
 
-export const EMPTY_PROGRESSION = {
+const EMPTY_PROGRESSION = {
   currentLevel: 1,
   currentTier: '1',
   availablePoints: 2,

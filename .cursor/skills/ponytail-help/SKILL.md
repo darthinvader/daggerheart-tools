@@ -23,15 +23,51 @@ Level sticks until changed or session end.
 
 ## Skills
 
-| Skill               | Trigger            | What it does                                                         |
-| ------------------- | ------------------ | -------------------------------------------------------------------- |
-| **ponytail**        | `/ponytail`        | Lazy mode itself. Simplest solution that works.                      |
-| **ponytail-review** | `/ponytail-review` | Over-engineering review: `L42: yagni: factory, one product. Inline.` |
-| **ponytail-help**   | `/ponytail-help`   | This card.                                                           |
+| Skill               | Trigger            | What it does                                                                          |
+| ------------------- | ------------------ | ------------------------------------------------------------------------------------- |
+| **ponytail**        | `/ponytail`        | Lazy mode itself. Simplest solution that works.                                       |
+| **ponytail-review** | `/ponytail-review` | Over-engineering review on a **diff**: one line per finding.                          |
+| **ponytail-audit**  | `/ponytail-audit`  | **Whole repo**: deep search + **fix tier A/B in one pass** + verify. Default execute. |
+| **ponytail-debt**   | `/ponytail-debt`   | Ledger of `ponytail:` deferral comments.                                              |
+| **ponytail-help**   | `/ponytail-help`   | This card.                                                                            |
 
-Codex uses `@ponytail`, `@ponytail-review`, and `@ponytail-help`; Claude Code
-and OpenCode use the slash-command forms above (OpenCode ships `/ponytail` and
-`/ponytail-review`).
+### ponytail-audit modes (important)
+
+| Command                        | Behavior                                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `/ponytail-audit` or "fix all" | Discover → ledger → **execute A+B** → `check:fast` per batch → **`pnpm check`** at end → report |
+| `/ponytail-audit report`       | Findings only — no edits                                                                        |
+| `/ponytail-audit resume`       | Read `.planning/ponytail-ledger.md`, finish pending A/B                                         |
+
+**Do not** run audit report-only and then wait for the user to say "fix all"
+ten times. One invocation should ship the safe refactor.
+
+## Typical workflows
+
+**Huge refactor (owner not coding):**
+
+```text
+/ponytail-audit
+→ parallel probes: knip, orphan scan, large files, barrels, git status
+→ ledger with tiers A/B/C/D → save .planning/ponytail-ledger.md
+→ execute all A + B (codemods for wide changes)
+→ pnpm check:fast after each batch
+→ pnpm check once (type + lint + format + test + webpack build)
+→ short report: done / deferred / commit now
+```
+
+**PR cleanup:**
+
+```text
+/ponytail-review
+→ line-level cuts on the diff only
+```
+
+**What did we defer?**
+
+```text
+/ponytail-debt
+```
 
 ## Deactivate
 

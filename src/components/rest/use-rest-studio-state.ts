@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { normalizeRestDicePreferences } from '@/lib/character-sheet/rest-dice-prefs';
 import { getTierFromLevel } from '@/lib/character-stats-engine';
 import { clearEffectsOnRest } from '@/lib/schemas/equipment';
@@ -167,4 +167,4 @@ export function useRestStudioState({
   };
 }
 
-export type RestStudioState = ReturnType<typeof useRestStudioState>;
+type RestStudioState = ReturnType<typeof useRestStudioState>;

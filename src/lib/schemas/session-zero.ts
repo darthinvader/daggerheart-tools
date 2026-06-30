@@ -10,7 +10,7 @@ import { z } from 'zod';
  * Character connection - how PCs are connected to each other
  * From Chapter 3: Character connections form the scaffolding for the campaign
  */
-export const CharacterConnectionSchema = z.object({
+const CharacterConnectionSchema = z.object({
   id: z.string(),
   fromCharacterId: z.string().optional(), // The character making the connection
   fromCharacterName: z.string().optional(), // Denormalized for display
@@ -40,7 +40,7 @@ export const CharacterConnectionSchema = z.object({
  * From Chapter 3: "Lines are topics that players do not want in the game.
  * They should not appear in any form."
  */
-export const SafetyLineSchema = z.object({
+const SafetyLineSchema = z.object({
   id: z.string(),
   topic: z.string(),
   addedBy: z.string().optional(), // Player who added this line (anonymous if not specified)
@@ -53,7 +53,7 @@ export const SafetyLineSchema = z.object({
  * From Chapter 3: "Veils are topics that players do not want to feature in the game,
  * but can still exist in the world."
  */
-export const SafetyVeilSchema = z.object({
+const SafetyVeilSchema = z.object({
   id: z.string(),
   topic: z.string(),
   addedBy: z.string().optional(), // Player who added this veil (anonymous if not specified)
@@ -66,7 +66,7 @@ export const SafetyVeilSchema = z.object({
  * Table agreement - social contract items for the group
  * E.g., scheduling, communication preferences, table etiquette
  */
-export const TableAgreementSchema = z.object({
+const TableAgreementSchema = z.object({
   id: z.string(),
   category: z
     .enum([
@@ -87,7 +87,7 @@ export const TableAgreementSchema = z.object({
  * Session zero question with answer tracking
  * Extended from the existing SessionZeroQuestionSchema
  */
-export const SessionZeroQuestionAnswerSchema = z.object({
+const SessionZeroQuestionAnswerSchema = z.object({
   id: z.string(),
   question: z.string(),
   category: z
@@ -110,7 +110,7 @@ export const SessionZeroQuestionAnswerSchema = z.object({
  * Worldbuilding note from session zero
  * From Chapter 3: Players contribute to worldbuilding during session zero
  */
-export const WorldbuildingNoteSchema = z.object({
+const WorldbuildingNoteSchema = z.object({
   id: z.string(),
   category: z
     .enum([
@@ -140,7 +140,7 @@ export const WorldbuildingNoteSchema = z.object({
  * Range definitions for grid-based play
  * From the rulebook: Melee 1, Very Close 3, Close 6, Far 12, Very Far 13+ squares
  */
-export const DefinedRangesSchema = z.object({
+const DefinedRangesSchema = z.object({
   melee: z.number().default(1),
   veryClose: z.number().default(3),
   close: z.number().default(6),
@@ -151,7 +151,7 @@ export const DefinedRangesSchema = z.object({
 /**
  * Custom house rule agreed upon during session zero
  */
-export const HouseRuleSchema = z.object({
+const HouseRuleSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string(),
@@ -162,7 +162,7 @@ export const HouseRuleSchema = z.object({
  * Optional rules that can be enabled/disabled during session zero
  * From Chapter 3: "Table options let you tune risk and pacing."
  */
-export const OptionalRulesConfigSchema = z.object({
+const OptionalRulesConfigSchema = z.object({
   /**
    * Massive Damage Rule
    * When enabled, damage ≥ 2× Severe threshold marks 4 HP
@@ -208,7 +208,7 @@ export const OptionalRulesConfigSchema = z.object({
  * From Chapter 3: "Circle a few everyone is excited to focus on and
  * cross out tones the players want to avoid."
  */
-export const TonePreferenceSchema = z.object({
+const TonePreferenceSchema = z.object({
   tone: z.string(),
   preference: z.enum(['desired', 'neutral', 'avoided']).default('neutral'),
 });
@@ -394,7 +394,7 @@ export const SessionZeroSchema = z.object({
 // LIGHTHEARTED, POLITICAL, ROMANTIC, SCARY, WHIMSICAL"
 // =====================================================================================
 
-export const DEFAULT_TONE_OPTIONS = [
+const DEFAULT_TONE_OPTIONS = [
   'Adventurous',
   'Cozy',
   'Dramatic',
@@ -549,7 +549,7 @@ export type CharacterConnection = z.infer<typeof CharacterConnectionSchema>;
 export type SafetyLine = z.infer<typeof SafetyLineSchema>;
 export type SafetyVeil = z.infer<typeof SafetyVeilSchema>;
 export type TableAgreement = z.infer<typeof TableAgreementSchema>;
-export type SessionZeroQuestionAnswer = z.infer<
+type SessionZeroQuestionAnswer = z.infer<
   typeof SessionZeroQuestionAnswerSchema
 >;
 export type WorldbuildingNote = z.infer<typeof WorldbuildingNoteSchema>;

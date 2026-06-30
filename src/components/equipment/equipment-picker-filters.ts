@@ -59,7 +59,7 @@ export function formatPickerDamage(damage?: {
   return `${damage.count}d${damage.diceType}${mod} ${type}`;
 }
 
-export function buildWeaponFilterChips(
+function buildWeaponFilterChips(
   items: WeaponLike[],
   activeFilters: Set<string>
 ): FilterChip[] {
@@ -95,7 +95,7 @@ export function buildWeaponFilterChips(
   return chips;
 }
 
-export function buildArmorFilterChips(
+function buildArmorFilterChips(
   items: ArmorLike[],
   activeFilters: Set<string>
 ): FilterChip[] {
@@ -117,14 +117,14 @@ export function buildArmorFilterChips(
   return chips;
 }
 
-export function buildWheelchairFilterChips(
+function buildWheelchairFilterChips(
   items: WeaponLike[],
   activeFilters: Set<string>
 ): FilterChip[] {
   return buildWeaponFilterChips(items, activeFilters);
 }
 
-export function filterWeaponItems<T extends WeaponLike>(
+function filterWeaponItems<T extends WeaponLike>(
   items: T[],
   search: string,
   activeFilters: Set<string>
@@ -157,7 +157,7 @@ export function filterWeaponItems<T extends WeaponLike>(
   );
 }
 
-export function filterArmorItems<T extends ArmorLike>(
+function filterArmorItems<T extends ArmorLike>(
   items: T[],
   search: string,
   activeFilters: Set<string>
@@ -192,7 +192,7 @@ type CustomLike = {
   slotName?: string;
 };
 
-export function buildCustomFilterChips(
+function buildCustomFilterChips(
   items: CustomLike[],
   activeFilters: Set<string>
 ): FilterChip[] {
@@ -214,7 +214,7 @@ export function buildCustomFilterChips(
   return chips;
 }
 
-export function filterCustomItems<T extends CustomLike>(
+function filterCustomItems<T extends CustomLike>(
   items: T[],
   search: string,
   activeFilters: Set<string>

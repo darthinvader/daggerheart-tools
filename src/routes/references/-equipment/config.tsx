@@ -8,7 +8,11 @@ import {
 } from '@/components/references/browser';
 import type { ComparisonItem } from '@/components/references/compare-context';
 import { GearBazaarRowShell } from '@/components/shared/gear-bazaar';
-import type { AnyItem, PrimaryWeapon, SecondaryWeapon } from '@/lib/schemas/equipment';
+import type {
+  AnyItem,
+  PrimaryWeapon,
+  SecondaryWeapon,
+} from '@/lib/schemas/equipment';
 import type { ItemCategory } from '@/lib/schemas/homebrew';
 import { tierColors } from '@/lib/utils/tier-colors';
 
@@ -97,9 +101,7 @@ function EquipmentListItem({
           </MetaBadge>
         )}
       </div>
-      {subtitle ? (
-        <p className="gear-bazaar-row-snippet">{subtitle}</p>
-      ) : null}
+      {subtitle ? <p className="gear-bazaar-row-snippet">{subtitle}</p> : null}
     </GearBazaarRowShell>
   );
 }

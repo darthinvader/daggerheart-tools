@@ -29,14 +29,14 @@ export function getCardByName(name: string): DomainCard | undefined {
   return requireDomainData().getCardByName(name);
 }
 
-export function getCardsByDomain(domain: string): DomainCard[] {
+function getCardsByDomain(domain: string): DomainCard[] {
   return requireDomainData().getCardsByDomain(domain);
 }
 
-export function getCardsForDomains(domains: string[]): DomainCard[] {
+function getCardsForDomains(domains: string[]): DomainCard[] {
   return requireDomainData().getCardsForDomains(domains);
 }
 
-export function getAllDomainCards(): DomainCard[] {
+function getAllDomainCards(): DomainCard[] {
   return requireDomainData().getAllDomainCards();
 }

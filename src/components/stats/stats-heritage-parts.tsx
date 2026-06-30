@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type {
   AncestrySelection,
   CommunitySelection,

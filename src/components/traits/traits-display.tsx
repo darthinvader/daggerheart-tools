@@ -19,25 +19,10 @@ import type { RollExperience } from '@/components/dice-roller/duality-roll-dialo
 import { EditableSection } from '@/components/shared/editable-section';
 import { cn } from '@/lib/utils';
 
-export interface TraitValue {
-  value: number;
-  bonus: number;
-  marked: boolean;
-}
-
-export interface TraitsState {
-  Agility: TraitValue;
-  Strength: TraitValue;
-  Finesse: TraitValue;
-  Instinct: TraitValue;
-  Presence: TraitValue;
-  Knowledge: TraitValue;
-}
-
-export type TraitName = keyof TraitsState;
+import type { TraitName, TraitsState } from './types';
 
 /** Equipment modifiers for traits */
-export type TraitEquipmentModifiers = Partial<Record<TraitName, number>>;
+type TraitEquipmentModifiers = Partial<Record<TraitName, number>>;
 
 const TRAIT_NAMES: TraitName[] = [
   'Agility',
@@ -73,7 +58,7 @@ interface TraitsDisplayProps extends SheetDisplayModeProps {
   onSpendHope?: (amount: number) => void;
 }
 
-export function TraitsDetailedDisplay({
+function TraitsDetailedDisplay({
   traits,
   equipmentModifiers,
   onTraitClick,
@@ -183,7 +168,7 @@ interface TraitsEditorProps {
   onChange: (traits: TraitsState) => void;
 }
 
-export function TraitsEditor({ traits, onChange }: TraitsEditorProps) {
+function TraitsEditor({ traits, onChange }: TraitsEditorProps) {
   return <BuildTraitsEditor traits={traits} onChange={onChange} />;
 }
 

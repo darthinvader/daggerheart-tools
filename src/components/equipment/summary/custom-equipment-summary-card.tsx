@@ -1,12 +1,8 @@
+import { Power, Sparkles, Wrench } from 'lucide-react';
+import { DynamicIcon } from '@/components/shared/dynamic-icon';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  DynamicIcon,
-  EquipmentSlotIcons,
-  Power,
-  Sparkles,
-  Wrench,
-} from '@/lib/icons';
+import { EquipmentSlotIcons } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { getSlotIcon } from '../constants';
@@ -24,9 +20,7 @@ export function CustomEquipmentSummaryCard({
   onToggleActivated,
 }: CustomEquipmentSummaryCardProps) {
   const hasContent = slot.name || slot.description || slot.features.length > 0;
-  const slotIcon = getSlotIcon(
-    slot.slotIconKey as keyof typeof EquipmentSlotIcons
-  );
+  const icon = getSlotIcon(slot.slotIconKey as keyof typeof EquipmentSlotIcons);
 
   return (
     <div
@@ -60,7 +54,7 @@ export function CustomEquipmentSummaryCard({
       )}
       <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <DynamicIcon icon={slotIcon} className="h-5 w-5" />
+          <DynamicIcon icon={icon} className="h-5 w-5" />
           <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             {slot.slotName}
           </span>

@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
 
-import type { Countdown } from '@/components/countdown-tracker/types';
 import {
   normalizeRestDicePreferences,
   type RestDicePreferences,
 } from '@/lib/character-sheet/rest-dice-prefs';
 import { resolveDualityRoll, rollDuality } from '@/lib/mechanics/dice-engine';
+import type { Countdown } from '@/lib/schemas/countdown';
 import type { ResolvedDualityRoll } from '@/lib/schemas/dice';
 import { cn } from '@/lib/utils';
 

@@ -29,7 +29,7 @@ export function useCharactersQuery() {
 }
 
 // Hook: Fetch single character by ID
-export function useCharacterQuery(id: string) {
+function useCharacterQuery(id: string) {
   return useQuery({
     queryKey: characterQueryKeys.detail(id),
     queryFn: () => fetchCharacter(id),
@@ -57,7 +57,7 @@ export function useCreateCharacterMutation() {
 }
 
 // Hook: Update character mutation
-export function useUpdateCharacterMutation() {
+function useUpdateCharacterMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({

@@ -35,7 +35,7 @@ function getResourceForMove(
   }
 }
 
-export function buildRestMoveResults(
+function buildRestMoveResults(
   selection: RestMoveSelection,
   resources: RestCharacterResources,
   tier: number,

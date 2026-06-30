@@ -132,7 +132,7 @@ export function getTraitVisual(
   return null;
 }
 
-export function traitVisualKindFromField(
+function traitVisualKindFromField(
   field: keyof import('@/lib/schemas/character-state').DescriptionDetails
 ): IdentityTraitVisualKind {
   return field;

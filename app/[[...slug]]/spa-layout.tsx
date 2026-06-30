@@ -6,11 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import * as React from 'react';
 
-import {
-  AuthProvider,
-  DeviceTypeProvider,
-  ThemeProvider,
-} from '@/components/providers';
+import { AuthProvider, ThemeProvider } from '@/components/providers';
 import { queryClient } from '@/lib/api/query-client';
 import { routeTree } from '@/routeTree.gen';
 
@@ -53,9 +49,7 @@ export function SpaLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-          <DeviceTypeProvider>
-            <RouterProvider router={router} />
-          </DeviceTypeProvider>
+          <RouterProvider router={router} />
         </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>

@@ -15,7 +15,7 @@ import type { ComponentType } from 'react';
 
 type IconComponent = ComponentType<LucideProps>;
 
-export const CommunityIcons: Record<string, LucideIcon> = {
+const CommunityIcons: Record<string, LucideIcon> = {
   Highborne: Crown,
   Loreborne: Library,
   Orderborne: Scale,
@@ -28,7 +28,7 @@ export const CommunityIcons: Record<string, LucideIcon> = {
   default: Home,
 } as const;
 
-export const COMMUNITY_COLORS: Record<
+const COMMUNITY_COLORS: Record<
   string,
   { border: string; bg: string; text: string; accent: string }
 > = {

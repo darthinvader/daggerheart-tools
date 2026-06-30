@@ -17,7 +17,7 @@ import type { FeatureStatModifiers } from '@/lib/schemas/core';
 // Constants
 // =====================================================================================
 
-export const COMMON_TRAIT_SUGGESTIONS = [
+const COMMON_TRAIT_SUGGESTIONS = [
   'amiable',
   'ambitious',
   'benevolent',

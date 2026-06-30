@@ -30,16 +30,16 @@ import {
   resolveRestDiceStudioPreset,
 } from '@/lib/character-sheet/rest-dice-themes';
 
-export const REST_DICE_STAGE_ID = 'rest-dice-stage';
-export const REST_DICE_BACKDROP_ID = 'rest-dice-backdrop';
-export const REST_DICE_UI_MOUNT_ID = 'rest-dice-ui-mount';
-export const REST_DICE_ENGINE_HOST_ID = 'rest-dice-engine-host';
+const REST_DICE_STAGE_ID = 'rest-dice-stage';
+const REST_DICE_BACKDROP_ID = 'rest-dice-backdrop';
+const REST_DICE_UI_MOUNT_ID = 'rest-dice-ui-mount';
+const REST_DICE_ENGINE_HOST_ID = 'rest-dice-engine-host';
 const ROLL_TIMEOUT_MS = 12_000;
-export const REST_DICE_SETTLE_MS = 500;
+const REST_DICE_SETTLE_MS = 500;
 
 type DiceBox = import('@3d-dice/dice-box-threejs').default;
 
-export interface RestDiceRollHooks {
+interface RestDiceRollHooks {
   onPresentationComplete?: () => void;
 }
 

@@ -97,4 +97,4 @@ export function useGoldStudioCore({
   };
 }
 
-export type GoldStudioCore = ReturnType<typeof useGoldStudioCore>;
+type GoldStudioCore = ReturnType<typeof useGoldStudioCore>;

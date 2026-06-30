@@ -27,16 +27,16 @@ export const DUALITY_ADVANCEMENT: Record<DualityOutcome, number> = {
 };
 
 /** Validates single dice notation strings like "1d8", "2d6", "3d10" */
-export const DiceNotationSchema = z.string().regex(/^\d+d\d+$/, {
+const DiceNotationSchema = z.string().regex(/^\d+d\d+$/, {
   message: 'Invalid dice notation. Expected format: NdS (e.g., "2d6")',
 });
-export type DiceNotation = z.infer<typeof DiceNotationSchema>;
+type DiceNotation = z.infer<typeof DiceNotationSchema>;
 
 /**
  * Validates multi-dice notation like "2d6+1d4+3", "1d8", "2d6+2".
  * Components separated by '+', each is either NdS or a flat integer.
  */
-export const MultiDiceNotationSchema = z
+const MultiDiceNotationSchema = z
   .string()
   .transform(s => s.trim())
   .pipe(
@@ -45,10 +45,10 @@ export const MultiDiceNotationSchema = z
         'Invalid multi-dice notation. Expected format: NdS+NdS+Z (e.g., "2d6+1d4+3")',
     })
   );
-export type MultiDiceNotation = z.infer<typeof MultiDiceNotationSchema>;
+type MultiDiceNotation = z.infer<typeof MultiDiceNotationSchema>;
 
 /** Result of rolling one or more dice of the same type */
-export const DiceRollResultSchema = z.object({
+const DiceRollResultSchema = z.object({
   sides: z.number().int().positive(),
   rolls: z.array(z.number().int().positive()),
   total: z.number().int(),
@@ -56,7 +56,7 @@ export const DiceRollResultSchema = z.object({
 export type DiceRollResult = z.infer<typeof DiceRollResultSchema>;
 
 /** Result of rolling effect/damage dice (supports multi-dice notation) */
-export const EffectDieResultSchema = z.object({
+const EffectDieResultSchema = z.object({
   notation: z.string(),
   rolls: z.array(z.number().int().min(0)),
   total: z.number().int().nonnegative(),
@@ -64,7 +64,7 @@ export const EffectDieResultSchema = z.object({
 export type EffectDieResult = z.infer<typeof EffectDieResultSchema>;
 
 /** Options for a Duality Roll */
-export const DualityRollOptionsSchema = z.object({
+const DualityRollOptionsSchema = z.object({
   advantage: z.boolean().default(false),
   disadvantage: z.boolean().default(false),
   effectDie: MultiDiceNotationSchema.optional(),
@@ -75,7 +75,7 @@ export type DualityRollOptions = z.infer<typeof DualityRollOptionsSchema>;
  * Raw result of a Duality Roll before difficulty comparison.
  * Contains the dice values and computed total.
  */
-export const DualityRollResultSchema = z.object({
+const DualityRollResultSchema = z.object({
   hopeDie: z.number().int().min(1).max(12),
   fearDie: z.number().int().min(1).max(12),
   modifier: z.number().int(),
@@ -92,7 +92,7 @@ export type DualityRollResult = z.infer<typeof DualityRollResultSchema>;
  * A fully resolved Duality Roll with outcome determination.
  * Per SRD Pages 28-29.
  */
-export const ResolvedDualityRollSchema = DualityRollResultSchema.extend({
+const ResolvedDualityRollSchema = DualityRollResultSchema.extend({
   difficulty: z.number().int().optional(),
   outcome: DualityOutcomeEnum,
   hopeGenerated: z.number().int().min(0),

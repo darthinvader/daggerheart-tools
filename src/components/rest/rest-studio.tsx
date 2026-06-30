@@ -1,6 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { useWarmRestDice } from '@/hooks/use-warm-rest-dice';
 import { cn } from '@/lib/utils';
 import {

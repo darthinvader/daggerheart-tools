@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 
 import { ActiveEffectsDisplay } from '@/components/active-effects/active-effects-display';
+import type { TabProps } from '@/components/character-sheet/types';
 import { ConditionsDisplay } from '@/components/conditions/conditions-display';
-import type { TabProps } from '@/components/demo/demo-types';
 import { QuickExperiencesInfo } from '@/components/quick-view/quick-experiences-info';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import type { ActiveEffect } from '@/lib/schemas/equipment';

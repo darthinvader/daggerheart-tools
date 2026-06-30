@@ -78,7 +78,7 @@ export function calculateEvasion(
  * Maximum Armor Score allowed per SRD:
  * "Your character's Armor Score, with all bonuses included, can never exceed 12."
  */
-export const MAX_ARMOR_SCORE = 12;
+const MAX_ARMOR_SCORE = 12;
 
 /**
  * Calculate Armor Score with breakdown.
@@ -105,7 +105,7 @@ export function calculateArmorScore(
  * - Level 8+: +1 (total 4)
  * Max proficiency is 6 per SRD.
  */
-export function getLevelBasedProficiency(level: number): number {
+function getLevelBasedProficiency(level: number): number {
   let proficiency = 1; // Level 1 starts at 1
   if (level >= 2) proficiency++; // Level 2 achievement
   if (level >= 5) proficiency++; // Level 5 achievement
@@ -114,7 +114,7 @@ export function getLevelBasedProficiency(level: number): number {
 }
 
 /** Maximum proficiency allowed per SRD */
-export const MAX_PROFICIENCY = 6;
+const MAX_PROFICIENCY = 6;
 
 /**
  * Calculate Proficiency with breakdown.

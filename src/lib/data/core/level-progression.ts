@@ -4,12 +4,12 @@
  * SRD-defined tier boundary levels.
  * These are the levels at which new tier benefits are granted (experience, proficiency).
  */
-export const TIER_START_LEVELS = [2, 5, 8] as const;
+const TIER_START_LEVELS = [2, 5, 8] as const;
 
 /**
  * Levels at which trait marks should be cleared per SRD.
  */
-export const TRAIT_CLEAR_LEVELS = [5, 8] as const;
+const TRAIT_CLEAR_LEVELS = [5, 8] as const;
 
 /**
  * Check if a level grants automatic tier benefits (new experience, proficiency).

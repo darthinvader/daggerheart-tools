@@ -1,4 +1,4 @@
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { getSectionGridConfig } from '@/lib/character-sheet/section-grid';
 import { DOMAIN_ZONES } from '@/lib/character-sheet/section-zones';
 
@@ -7,7 +7,7 @@ import {
   SheetFlowSurface,
   SheetFlowZone,
   SheetFlowZones,
-} from '../section-layout';
+} from '../sheet-flow-layout';
 import {
   DomainActiveLoadoutPanel,
   DomainVaultLoadoutPanel,

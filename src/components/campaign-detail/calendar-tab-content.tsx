@@ -131,7 +131,7 @@ export function CalendarTabContent({
       });
     }
     setSelectedDay(null);
-  }, [activeCalendarId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeCalendarId]);
 
   // Navigate months
   const handleNavigateMonth = useCallback(

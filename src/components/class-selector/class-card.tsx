@@ -1,5 +1,5 @@
+import { Heart, HelpCircle, Shield, Star, Theater } from 'lucide-react';
 import { memo, useState } from 'react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,13 +19,8 @@ import type { GameClass } from '@/lib/data/classes/types';
 import {
   ClassIcons,
   DomainIcons,
-  Heart,
-  HelpCircle,
   ICON_SIZE_LG,
   ICON_SIZE_MD,
-  Shield,
-  Star,
-  Theater,
 } from '@/lib/icons';
 import { CLASS_BG_COLORS, CLASS_COLORS } from '@/lib/schemas/class-selection';
 import { DOMAIN_COLORS } from '@/lib/schemas/loadout';
@@ -102,7 +97,7 @@ function StatBadges({ hp, evasion }: { hp: number; evasion: number }) {
   );
 }
 
-export function ClassCardComponent({
+function ClassCardComponent({
   gameClass,
   isSelected,
   onSelect,

@@ -1,4 +1,4 @@
-import { Home } from '@/lib/icons';
+import { Home } from 'lucide-react';
 import type { CommunitySelection } from '@/lib/schemas/identity';
 import { cn } from '@/lib/utils';
 

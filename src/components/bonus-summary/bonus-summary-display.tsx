@@ -1,4 +1,5 @@
 import { Sparkles } from 'lucide-react';
+import { Power } from 'lucide-react';
 import { useMemo } from 'react';
 import {
   useSheetContentVariant,
@@ -7,7 +8,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
-import { Power } from '@/lib/icons';
 import type { FeatureStatModifiers } from '@/lib/schemas/core';
 import { cn } from '@/lib/utils';
 import type {

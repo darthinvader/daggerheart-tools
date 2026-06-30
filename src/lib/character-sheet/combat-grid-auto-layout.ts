@@ -1,6 +1,7 @@
 import type { LayoutItem } from 'react-grid-layout';
 import { verticalCompactor } from 'react-grid-layout/core';
 
+import { layoutItemsOverlap } from './combat-grid-layers';
 import {
   COMBAT_PANEL_IDS,
   type CombatGridLayout,
@@ -12,6 +13,7 @@ import {
   clampCombatLayoutItem,
   COMBAT_GRID_STORAGE_COLS,
 } from './combat-grid-prefs';
+import { layoutBottom } from './grid-compact';
 
 const DEFAULT_BY_ID = new Map(
   DEFAULT_COMBAT_GRID_LAYOUT.map(item => [item.i as CombatPanelId, item])
@@ -112,7 +114,7 @@ function mergeLayoutItems(
  * Pack panels row-by-row using the default layout's semantic bands.
  * Inspired by dashboard templates (Grafana/CloudWatch) rather than naive LTR wrap.
  */
-export function packSemanticCombatRows(
+function packSemanticCombatRows(
   activeIds: ReadonlySet<CombatPanelId>,
   sourceById: ReadonlyMap<string, LayoutItem>,
   options: { resetSizes: boolean; cols: number }
@@ -198,21 +200,10 @@ function parkInactivePanels(
   return parked;
 }
 
-function layoutBottom(layout: readonly LayoutItem[]): number {
-  if (!layout.length) return 0;
-  return Math.max(...layout.map(item => item.y + item.h));
-}
-
-function layoutsOverlap(a: LayoutItem, b: LayoutItem): boolean {
-  return (
-    a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
-  );
-}
-
 export function layoutsHaveOverlaps(layout: readonly LayoutItem[]): boolean {
   for (let i = 0; i < layout.length; i++) {
     for (let j = i + 1; j < layout.length; j++) {
-      if (layoutsOverlap(layout[i]!, layout[j]!)) return true;
+      if (layoutItemsOverlap(layout[i]!, layout[j]!)) return true;
     }
   }
   return false;
@@ -285,20 +276,4 @@ export function compactCombatGridLayout(
   );
 
   return mergeLayoutItems([...compacted, ...parked], clampItem);
-}
-
-/** @deprecated Use compactCombatGridLayout — RGL vertical compaction replaces custom magnetize. */
-export function magnetizeUpCombatGridLayout(
-  layout: CombatGridLayout,
-  options: CombatLayoutPackOptions = {}
-): CombatGridLayout {
-  return compactCombatGridLayout(layout, options);
-}
-
-/** @deprecated Use compactCombatGridLayout */
-export function magnetizeCombatGridLayout(
-  layout: CombatGridLayout,
-  options: CombatLayoutPackOptions = {}
-): CombatGridLayout {
-  return compactCombatGridLayout(layout, options);
 }

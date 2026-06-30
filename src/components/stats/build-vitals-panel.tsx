@@ -11,17 +11,17 @@ import {
   getHpIconClass,
 } from '@/components/character-sheet/sections/combat-vitals-panel';
 import { CharacterDeathMoveSubsection } from '@/components/character-sheet/sections/shared';
+import type { TabProps } from '@/components/character-sheet/types';
 import {
   shouldShowDeathSubsection,
   syncDeathStateForHpChange,
 } from '@/components/death-move';
-import type { TabProps } from '@/components/demo/demo-types';
-import type { AutoCalculateContext } from '@/components/resources/resources-display';
 import {
   computeAutoResources,
   handleAutoToggleUpdate,
   updateResourceValue,
 } from '@/components/resources/resources-utils';
+import type { AutoCalculateContext } from '@/components/resources/types';
 import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
 import type { Scar } from '@/lib/schemas/session-state';
 import { cn, generateId } from '@/lib/utils';

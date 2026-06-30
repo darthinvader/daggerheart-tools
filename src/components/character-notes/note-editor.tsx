@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,58 +10,86 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 import { NOTE_CATEGORIES } from './constants';
 import type { CharacterNote, NoteCategory } from './types';
 
+function useDebouncedSync(
+  value: string,
+  resetKey: string,
+  commit: (next: string) => void,
+  delay = 300
+) {
+  const [local, setLocal] = useState(value);
+  const [prevKey, setPrevKey] = useState(resetKey);
+  const valueRef = useRef(value);
+
+  if (prevKey !== resetKey) {
+    setPrevKey(resetKey);
+    setLocal(value);
+  }
+
+  useEffect(() => {
+    valueRef.current = value;
+  });
+
+  useEffect(() => {
+    if (local === valueRef.current) return;
+    const timer = setTimeout(() => commit(local), delay);
+    return () => clearTimeout(timer);
+  }, [local, commit, delay]);
+
+  return [local, setLocal] as const;
+}
+
 interface NoteEditorProps {
   note: CharacterNote;
   onChange: (note: CharacterNote) => void;
+  compact?: boolean;
 }
 
-export function NoteEditor({ note, onChange }: NoteEditorProps) {
-  const [localContent, setLocalContent] = useState(note.content);
-  const [localTitle, setLocalTitle] = useState(note.title);
-  const [prevNoteId, setPrevNoteId] = useState(note.id);
+export function NoteEditor({
+  note,
+  onChange,
+  compact = false,
+}: NoteEditorProps) {
   const noteRef = useRef(note);
-
-  // Reset local state when note identity changes (switching notes)
-  if (prevNoteId !== note.id) {
-    setPrevNoteId(note.id);
-    setLocalContent(note.content);
-    setLocalTitle(note.title);
-  }
-
-  // Keep noteRef in sync outside of render
   useEffect(() => {
     noteRef.current = note;
   });
 
-  // Debounce content changes to parent
-  useEffect(() => {
-    if (localContent === noteRef.current.content) return;
-    const timer = setTimeout(() => {
+  const commitTitle = useCallback(
+    (next: string) => {
       onChange({
         ...noteRef.current,
-        content: localContent,
+        title: next,
         updatedAt: new Date().toISOString(),
       });
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [localContent, onChange]);
+    },
+    [onChange]
+  );
+  const commitContent = useCallback(
+    (next: string) => {
+      onChange({
+        ...noteRef.current,
+        content: next,
+        updatedAt: new Date().toISOString(),
+      });
+    },
+    [onChange]
+  );
 
-  // Debounce title changes to parent
-  useEffect(() => {
-    if (localTitle === noteRef.current.title) return;
-    const timer = setTimeout(() => {
-      onChange({
-        ...noteRef.current,
-        title: localTitle,
-        updatedAt: new Date().toISOString(),
-      });
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [localTitle, onChange]);
+  const [localTitle, setLocalTitle] = useDebouncedSync(
+    note.title,
+    `${note.id}:title`,
+    commitTitle
+  );
+  const [localContent, setLocalContent] = useDebouncedSync(
+    note.content,
+    `${note.id}:content`,
+    commitContent
+  );
 
   const handleChange = <K extends keyof CharacterNote>(
     key: K,
@@ -75,53 +103,67 @@ export function NoteEditor({ note, onChange }: NoteEditorProps) {
   };
 
   return (
-    <div className="flex h-full flex-col gap-4">
-      <div className="flex gap-3">
-        <div className="flex-1">
+    <div
+      className={cn(
+        'flex min-h-0 flex-1 flex-col',
+        compact ? 'gap-1.5' : 'gap-4'
+      )}
+    >
+      <div className={cn('flex shrink-0 gap-1.5', compact ? 'flex-col' : '')}>
+        <div className="min-w-0 flex-1">
           <Label htmlFor="note-title" className="sr-only">
             Title
           </Label>
           <Input
             id="note-title"
-            placeholder="Note title..."
+            placeholder="Title…"
             value={localTitle}
             onChange={e => setLocalTitle(e.target.value)}
-            className="text-lg font-medium"
+            className={cn(
+              compact ? 'h-7 text-xs font-medium' : 'text-lg font-medium'
+            )}
           />
         </div>
         <Select
           value={note.category}
           onValueChange={v => handleChange('category', v as NoteCategory)}
         >
-          <SelectTrigger className="w-35">
+          <SelectTrigger
+            className={cn(compact ? 'h-7 w-full text-xs' : 'w-35')}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {NOTE_CATEGORIES.map(cat => (
               <SelectItem key={cat.value} value={cat.value}>
-                <cat.icon className="size-4" /> {cat.label}
+                {cat.label}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
-      <div className="min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 flex-col">
         <Label htmlFor="note-content" className="sr-only">
           Content
         </Label>
         <Textarea
           id="note-content"
-          placeholder="Write your notes here..."
+          placeholder="Write here…"
           value={localContent}
           onChange={e => setLocalContent(e.target.value)}
-          className="h-full min-h-50 resize-none"
+          className={cn(
+            'min-h-0 flex-1 resize-none',
+            compact ? 'text-xs' : 'min-h-50'
+          )}
         />
       </div>
 
-      <p className="text-muted-foreground text-xs">
-        Last updated: {new Date(note.updatedAt).toLocaleString()}
-      </p>
+      {!compact ? (
+        <p className="text-muted-foreground shrink-0 text-xs">
+          Last updated: {new Date(note.updatedAt).toLocaleString()}
+        </p>
+      ) : null}
     </div>
   );
 }

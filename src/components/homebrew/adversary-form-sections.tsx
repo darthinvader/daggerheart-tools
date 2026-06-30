@@ -35,7 +35,7 @@ import { cn } from '@/lib/utils';
 import type { AdversaryFeatureState } from './use-adversary-form-state';
 
 // Constants exported for reuse
-export const ROLES = [
+const ROLES = [
   'Bruiser',
   'Horde',
   'Leader',
@@ -61,14 +61,7 @@ export const ROLE_COLORS: Record<string, string> = {
   Support: 'border-green-500/30 bg-green-500/5',
 };
 
-export { TIERS };
-
-export const FEATURE_TYPES = [
-  'Passive',
-  'Action',
-  'Reaction',
-  'Feature',
-] as const;
+const FEATURE_TYPES = ['Passive', 'Action', 'Reaction', 'Feature'] as const;
 
 export const ATTACK_NAMES = [
   'Bite',
@@ -90,7 +83,7 @@ export const ATTACK_NAMES = [
   'Web',
 ] as const;
 
-export const ATTACK_RANGES = [
+const ATTACK_RANGES = [
   'Melee',
   'Very Close',
   'Close',
@@ -98,7 +91,7 @@ export const ATTACK_RANGES = [
   'Very Far',
 ] as const;
 
-export const PREDEFINED_EXPERIENCES = [
+const PREDEFINED_EXPERIENCES = [
   'Ambusher',
   'Camouflage',
   'Climber',

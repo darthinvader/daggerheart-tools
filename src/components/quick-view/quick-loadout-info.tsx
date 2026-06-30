@@ -5,10 +5,10 @@ import {
   ChevronRight,
   RotateCw,
 } from 'lucide-react';
+import { Scroll } from 'lucide-react';
 import { useMemo, useState } from 'react';
-
 import { CardCostBadges } from '@/components/loadout-selector/card-cost-badges';
-import { DomainIcons, Scroll } from '@/lib/icons';
+import { DomainIcons } from '@/lib/icons';
 import type { CardUsageMap, CardUsageState } from '@/lib/schemas/card-state';
 import type { DomainCardLite, LoadoutSelection } from '@/lib/schemas/loadout';
 import { DOMAIN_BG_COLORS } from '@/lib/schemas/loadout';

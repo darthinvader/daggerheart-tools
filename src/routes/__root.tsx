@@ -6,6 +6,8 @@ import {
 } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 
+import { LocalModeBanner } from '@/components/shared/local-mode-banner';
+import { SyncPendingBanner } from '@/components/shared/sync-pending-banner';
 import { AriaLiveAnnouncer } from '@/components/ui/aria-live-announcer';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { Toaster } from '@/components/ui/sonner';
@@ -68,6 +70,8 @@ function RootComponent() {
           <Suspense fallback={<NavbarSkeleton />}>
             <Navbar />
           </Suspense>
+          <LocalModeBanner />
+          <SyncPendingBanner />
           <main
             id="main-content"
             className={cn(

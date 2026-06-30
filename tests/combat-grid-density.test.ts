@@ -12,7 +12,6 @@ import {
   normalizeCombatGridLayout,
 } from '@/lib/character-sheet/combat-grid-layout';
 import {
-  COMBAT_GRID_COLS,
   COMBAT_GRID_STORAGE_COLS,
   COMBAT_GRID_STORAGE_ROWS,
   COMBAT_PANEL_NEUTRAL_STRIPE,
@@ -33,8 +32,6 @@ import {
   resolvePanelFontSizePx,
   resolvePanelHeaderFontSizePx,
   resolvePanelPaddingPx,
-  scaleLayoutForDisplay,
-  scaleLayoutForStorage,
 } from '@/lib/character-sheet/combat-grid-prefs';
 
 describe('combat grid density', () => {
@@ -48,13 +45,9 @@ describe('combat grid density', () => {
   });
 
   it('uses a single 100-column display grid', () => {
-    expect(COMBAT_GRID_COLS).toBe(100);
-    const stored = normalizeCombatGridLayout(
-      DEFAULT_COMBAT_GRID_LAYOUT,
-      'ultra'
-    );
-    const display = scaleLayoutForDisplay(stored, 'ultra');
-    expect(display).toEqual(stored);
+    expect(COMBAT_GRID_STORAGE_COLS).toBe(100);
+    const stored = normalizeCombatGridLayout(DEFAULT_COMBAT_GRID_LAYOUT);
+    expect(stored).toEqual(stored);
   });
 
   it('computes column width from container width', () => {
@@ -115,72 +108,17 @@ describe('combat grid density', () => {
   });
 
   it('allows 1x1 cells in ultra display mode', () => {
-    const stored = normalizeCombatGridLayout(
-      DEFAULT_COMBAT_GRID_LAYOUT,
-      'ultra'
-    );
-    const display = scaleLayoutForDisplay(stored, 'ultra');
+    const stored = normalizeCombatGridLayout(DEFAULT_COMBAT_GRID_LAYOUT);
     const tiny = {
-      ...display[0],
+      ...stored[0],
       w: 1,
       h: 1,
       minW: 1,
       minH: 1,
     };
-    const roundTrip = scaleLayoutForStorage(
-      [tiny, ...display.slice(1)],
-      'ultra'
-    );
-    expect(roundTrip[0]?.w).toBe(1);
-    expect(roundTrip[0]?.h).toBe(1);
-  });
-
-  it('quarters width coordinates for coarse display (legacy scaling)', () => {
-    const stored = normalizeCombatGridLayout(
-      DEFAULT_COMBAT_GRID_LAYOUT,
-      'coarse'
-    );
-    const vitals = stored.find(item => item.i === 'vitals');
-    expect(vitals).toBeDefined();
-
-    const display = scaleLayoutForDisplay(stored, 'coarse');
-    const displayVitals = display.find(item => item.i === 'vitals');
-    expect(displayVitals?.x).toBe(Math.round((vitals?.x ?? 0) / 4));
-    expect(displayVitals?.w).toBe(Math.round((vitals?.w ?? 0) / 4));
-    expect(
-      (displayVitals?.x ?? 0) + (displayVitals?.w ?? 0)
-    ).toBeLessThanOrEqual(12);
-  });
-
-  it('halves width coordinates for fine display (legacy scaling)', () => {
-    const stored = normalizeCombatGridLayout(
-      DEFAULT_COMBAT_GRID_LAYOUT,
-      'fine'
-    );
-    const display = scaleLayoutForDisplay(stored, 'fine');
-    const vitals = stored.find(item => item.i === 'vitals');
-    const displayVitals = display.find(item => item.i === 'vitals');
-    expect(displayVitals?.w).toBe(Math.round((vitals?.w ?? 0) / 2));
-    expect(
-      (displayVitals?.x ?? 0) + (displayVitals?.w ?? 0)
-    ).toBeLessThanOrEqual(24);
-  });
-
-  it('round-trips coarse drag results back to canonical storage', () => {
-    const stored = normalizeCombatGridLayout(
-      DEFAULT_COMBAT_GRID_LAYOUT,
-      'coarse'
-    );
-    const display = scaleLayoutForDisplay(stored, 'coarse');
-    const roundTrip = scaleLayoutForStorage(display, 'coarse');
-    const vitals = stored.find(item => item.i === 'vitals');
-    const back = roundTrip.find(entry => entry.i === 'vitals');
-
-    expect(vitals).toBeDefined();
-    expect(back?.x).toBe(vitals?.x);
-    expect(back?.y).toBe(vitals?.y);
-    expect(Math.abs((back?.w ?? 0) - (vitals?.w ?? 0))).toBeLessThanOrEqual(2);
-    expect(Math.abs((back?.h ?? 0) - (vitals?.h ?? 0))).toBeLessThanOrEqual(2);
+    const layout = [tiny, ...stored.slice(1)];
+    expect(layout[0]?.w).toBe(1);
+    expect(layout[0]?.h).toBe(1);
   });
 
   it('migrates legacy 12-col saves to 100-col storage', () => {

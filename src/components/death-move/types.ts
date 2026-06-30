@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const DeathMoveTypeSchema = z.enum([
+const DeathMoveTypeSchema = z.enum([
   'blaze_of_glory',
   'avoid_death',
   'risk_it_all',
@@ -34,7 +34,7 @@ export interface DeathMoveState {
   lastDeathMoveResult?: DeathMoveResult;
 }
 
-export const DEFAULT_DEATH_MOVE_STATE: DeathMoveState = {
+const DEFAULT_DEATH_MOVE_STATE: DeathMoveState = {
   isUnconscious: false,
   deathMovePending: false,
   isDead: false,

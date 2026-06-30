@@ -35,7 +35,7 @@ const LEGACY_PANEL_ID_MAP: Record<string, CombatPanelId> = {
   inventory: 'items',
 };
 
-export const CombatGridLayoutItemSchema = z.object({
+const CombatGridLayoutItemSchema = z.object({
   i: z.string(),
   x: z.number().int().min(0).max(99),
   y: z.number().int().min(0),
@@ -90,7 +90,7 @@ export const COMBAT_PANEL_HINTS: Record<CombatPanelId, string> = {
 };
 
 /** Panels whose content uses flow rows or chips (item container backgrounds apply). */
-export const COMBAT_PANELS_WITH_ITEM_CONTAINERS = [
+const COMBAT_PANELS_WITH_ITEM_CONTAINERS = [
   'class-features',
   'ancestry-features',
   'community-features',
@@ -282,7 +282,7 @@ function normalizePanelId(id: string): CombatPanelId | null {
 /** Merge stored layout with defaults; migrates legacy `features` and col/row format. */
 export function normalizeCombatGridLayout(
   layout?: CombatGridLayout | LegacyCombatGridLayout | null,
-  _density: CombatGridDensity = 'coarse'
+  _density?: CombatGridDensity
 ): CombatGridLayout {
   const cols = COMBAT_GRID_STORAGE_COLS;
   const clampItem = (item: LayoutItem) => clampCombatLayoutItem(item, cols);
@@ -348,9 +348,9 @@ export function normalizeCombatGridLayout(
   return normalizeLayoutToCanonicalStorage(merged);
 }
 
-export function layoutToStorage(
+function layoutToStorage(
   layout: readonly LayoutItem[],
-  _density: CombatGridDensity = 'coarse'
+  _density?: CombatGridDensity
 ): CombatGridLayout {
   const cols = COMBAT_GRID_STORAGE_COLS;
   const clampItem = (item: LayoutItem) => clampCombatLayoutItem(item, cols);

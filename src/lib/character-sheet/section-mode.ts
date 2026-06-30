@@ -55,13 +55,6 @@ export function resolveDisplayMode(
   return defaultMode;
 }
 
-/** Map legacy `mode` prop to play/build flags. */
-export function modeToDisplayProps(
-  mode: SheetSectionMode
-): SheetDisplayModeProps {
-  return mode === 'play' ? { playMode: true } : { buildMode: true };
-}
-
 /** Combat: current vitals only; build: max vitals and all resource fields. */
 export function allowsDirectCounter(
   surface: EditSurface,

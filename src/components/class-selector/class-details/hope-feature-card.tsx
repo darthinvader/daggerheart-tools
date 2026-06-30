@@ -1,6 +1,6 @@
 import { Slash, Zap } from 'lucide-react';
+import { Sparkle } from 'lucide-react';
 import { useState } from 'react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,8 +9,8 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
-import { useCoarsePointer } from '@/hooks/use-coarse-pointer';
-import { ICON_SIZE_MD, Sparkle } from '@/lib/icons';
+import { useCoarsePointer } from '@/hooks/use-mobile';
+import { ICON_SIZE_MD } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 interface HopeFeatureCardProps {

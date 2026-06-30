@@ -1,6 +1,11 @@
 import { BookOpen, Coins, Plus, Search, Star } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import {
+  NotesStudioEditorPane,
+  NotesStudioEmptyHint,
+  NotesStudioSplit,
+} from '@/components/character-notes/notes-studio-parts';
 import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,12 +28,17 @@ import {
 } from './session-utils';
 import type { SessionEntry } from './types';
 
+export type SessionTrackerNewHandler = () => void;
+
 interface SessionTrackerProps {
   sessions: SessionEntry[];
   currentSessionId: string | null;
   onChange: (sessions: SessionEntry[], currentId: string | null) => void;
   /** Strip outer shell when parent CombatPanel supplies chrome */
   embedded?: boolean;
+  /** Hide inline stats + new row — parent build-studio header owns actions */
+  hideToolbar?: boolean;
+  onNewReady?: (handleNew: SessionTrackerNewHandler) => void;
 }
 
 function SessionStatsRow({
@@ -56,10 +66,12 @@ export function SessionTracker({
   currentSessionId,
   onChange,
   embedded = false,
+  hideToolbar = false,
+  onNewReady,
 }: SessionTrackerProps) {
   const useInlineEdit = embedded;
   const shell = useSheetShellClasses('max-h-[28rem] overflow-hidden');
-  const safeSessions = sessions ?? [];
+  const safeSessions = useMemo(() => sessions ?? [], [sessions]);
   const [editingSession, setEditingSession] = useState<SessionEntry | null>(
     null
   );
@@ -83,7 +95,7 @@ export function SessionTracker({
     );
   }, [sorted, searchQuery]);
 
-  const handleNew = () => {
+  const handleNew = useCallback(() => {
     const session = createSession(getNextSessionNumber(safeSessions));
     onChange([...safeSessions, session], session.id);
     if (useInlineEdit) {
@@ -91,7 +103,12 @@ export function SessionTracker({
     } else {
       setEditingSession(session);
     }
-  };
+  }, [onChange, safeSessions, useInlineEdit]);
+
+  useEffect(() => {
+    if (!hideToolbar || !onNewReady) return;
+    onNewReady(handleNew);
+  }, [hideToolbar, handleNew, onNewReady]);
 
   const handleSelect = (session: SessionEntry) => {
     onChange(safeSessions, session.id);
@@ -177,61 +194,76 @@ export function SessionTracker({
   );
 
   if (useInlineEdit) {
-    return (
-      <div className="sheet-session-tracker-embedded flex min-h-0 flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <SessionStatsRow stats={stats} />
-          <Button type="button" size="sm" onClick={handleNew}>
-            <Plus className="mr-1 h-4 w-4" />
-            New
-          </Button>
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
-          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto lg:max-w-[45%]">
-            {safeSessions.length > 0 ? (
-              <div className="relative">
-                <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-                <Input
-                  placeholder="Search sessions..."
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="pl-8"
-                />
-              </div>
-            ) : null}
-            {filteredSessions.length === 0 ? (
-              <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-center text-sm">
-                {searchQuery.trim()
-                  ? 'No sessions match your search'
-                  : 'No sessions yet — add one to start logging.'}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {filteredSessions.map(session => (
-                  <SessionCard
-                    key={session.id}
-                    session={session}
-                    isCurrent={session.id === (activeId ?? currentSessionId)}
-                    onSelect={() => handleSelect(session)}
-                    onDelete={() => handleDelete(session.id)}
-                  />
-                ))}
-              </div>
-            )}
+    const list = (
+      <>
+        {safeSessions.length > 0 ? (
+          <div className="relative shrink-0">
+            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 size-3 -translate-y-1/2" />
+            <Input
+              placeholder="Search…"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="h-7 pl-7 text-xs"
+            />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border p-3">
-            {activeSession ? (
-              <SessionEditor
-                session={activeSession}
-                onChange={handleInlineUpdate}
+        ) : null}
+        {filteredSessions.length === 0 ? (
+          <div className="notes-studio-empty text-muted-foreground rounded-md border border-dashed p-3 text-center text-xs">
+            {searchQuery.trim()
+              ? 'No sessions match your search'
+              : 'No sessions yet.'}
+          </div>
+        ) : (
+          <div className="space-y-0.5">
+            {filteredSessions.map(session => (
+              <SessionCard
+                key={session.id}
+                session={session}
+                isCurrent={session.id === (activeId ?? currentSessionId)}
+                onSelect={() => handleSelect(session)}
+                onDelete={() => handleDelete(session.id)}
+                compact={hideToolbar}
               />
-            ) : (
-              <p className="text-muted-foreground py-6 text-center text-sm">
-                Select a session or create a new one to edit inline.
-              </p>
-            )}
+            ))}
           </div>
-        </div>
+        )}
+      </>
+    );
+
+    const editor = activeSession ? (
+      <NotesStudioEditorPane
+        onBack={() => setActiveId(null)}
+        onDelete={() => handleDelete(activeSession.id)}
+      >
+        <SessionEditor
+          session={activeSession}
+          onChange={handleInlineUpdate}
+          compact={hideToolbar}
+        />
+      </NotesStudioEditorPane>
+    ) : (
+      <NotesStudioEmptyHint>
+        Select a session or create a new one.
+      </NotesStudioEmptyHint>
+    );
+
+    return (
+      <div className="sheet-session-tracker-embedded flex min-h-0 flex-1 flex-col overflow-hidden">
+        {!hideToolbar ? (
+          <div className="flex items-center justify-between gap-2">
+            <SessionStatsRow stats={stats} />
+            <Button type="button" size="sm" onClick={handleNew}>
+              <Plus className="mr-1 h-4 w-4" />
+              New
+            </Button>
+          </div>
+        ) : null}
+        <NotesStudioSplit
+          list={list}
+          editor={editor}
+          listHidden={!!activeSession}
+          editorHidden={!activeSession}
+        />
       </div>
     );
   }

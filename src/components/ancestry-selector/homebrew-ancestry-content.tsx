@@ -1,6 +1,6 @@
+import { Ruler, Theater, Wrench } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Ruler, Theater, Wrench } from '@/lib/icons';
 import type { Ancestry } from '@/lib/schemas/identity';
 
 import { FeatureCard } from './feature-card';

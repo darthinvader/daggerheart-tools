@@ -1,7 +1,7 @@
 /**
  * Character Stats Engine - State Adapters
  *
- * Converts component state (from DemoState, EquipmentState, etc.)
+ * Converts component state (from CharacterSheetState, EquipmentState, etc.)
  * into the engine's input format.
  */
 
@@ -107,7 +107,7 @@ export function extractArmorInput(
  * Extract equipment modifiers from equipment state.
  * Uses the equipment feature parser/normalizer.
  */
-export function extractEquipmentModifiers(
+function extractEquipmentModifiers(
   equipment: EquipmentState | null | undefined
 ): EquipmentModifiersInput {
   if (!equipment) {
@@ -131,7 +131,7 @@ export function extractEquipmentModifiers(
 /**
  * Extract progression input from progression state.
  */
-export function extractProgressionInput(
+function extractProgressionInput(
   progression: ProgressionState | null | undefined
 ): ProgressionInput {
   if (!progression) {
@@ -146,7 +146,7 @@ export function extractProgressionInput(
 /**
  * Extract traits input from traits state.
  */
-export function extractTraitsInput(
+function extractTraitsInput(
   traits: ComponentTraitsState | null | undefined
 ): TraitsInput {
   if (!traits) {

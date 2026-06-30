@@ -1,6 +1,6 @@
+import { Gem, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Gem, Plus } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { type CustomEquipment, CustomSlotEditor } from '../custom-slot-editor';

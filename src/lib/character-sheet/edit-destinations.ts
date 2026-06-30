@@ -38,7 +38,7 @@ export const EDIT_DESTINATION_GROUPS: {
 ];
 
 /** Every editable area — sidebar is primary navigation; hub uses these for deep links. */
-export const EDIT_DESTINATIONS: EditDestination[] = [
+const EDIT_DESTINATIONS: EditDestination[] = [
   {
     id: FEATURES_ZONES.ancestry,
     section: 'features',

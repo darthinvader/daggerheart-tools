@@ -1,6 +1,6 @@
 import type { EditSurface } from './section-mode';
 
-export type RuleDeviationSeverity = 'info' | 'warning';
+type RuleDeviationSeverity = 'info' | 'warning';
 
 const STARTING_TRAIT_COUNTS = { 2: 1, 1: 2, 0: 2, [-1]: 1 } as const;
 
@@ -45,7 +45,7 @@ export interface RuleDeviation {
   severity: RuleDeviationSeverity;
 }
 
-export function detectMaxVitalEditInCombat(
+function detectMaxVitalEditInCombat(
   surface: EditSurface,
   editingMax: boolean
 ): RuleDeviation[] {
@@ -60,9 +60,7 @@ export function detectMaxVitalEditInCombat(
   ];
 }
 
-export function detectTraitScoreEditInCombat(
-  surface: EditSurface
-): RuleDeviation[] {
+function detectTraitScoreEditInCombat(surface: EditSurface): RuleDeviation[] {
   if (surface !== 'combat') return [];
   return [
     {
@@ -74,7 +72,7 @@ export function detectTraitScoreEditInCombat(
   ];
 }
 
-export function detectRecallStressNotApplied(
+function detectRecallStressNotApplied(
   recallCost: number,
   stressApplied: boolean
 ): RuleDeviation[] {
@@ -88,7 +86,7 @@ export function detectRecallStressNotApplied(
   ];
 }
 
-export function detectExtraShortRest(
+function detectExtraShortRest(
   shortRestsTaken: number,
   srdLimit = 3
 ): RuleDeviation[] {
@@ -102,7 +100,7 @@ export function detectExtraShortRest(
   ];
 }
 
-export function detectActiveLoadoutOverCap(
+function detectActiveLoadoutOverCap(
   activeCount: number,
   maxActive: number
 ): RuleDeviation[] {

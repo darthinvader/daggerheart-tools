@@ -1,5 +1,13 @@
+import {
+  Blend,
+  BookOpen,
+  PersonStanding,
+  Ruler,
+  Sparkles,
+  Star,
+  Theater,
+} from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-
 import { EditableSection } from '@/components/shared/editable-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,15 +18,6 @@ import {
   showsHeaderEditButton,
   showsInlineEditButton,
 } from '@/lib/character-sheet/section-mode';
-import {
-  Blend,
-  BookOpen,
-  PersonStanding,
-  Ruler,
-  Sparkles,
-  Star,
-  Theater,
-} from '@/lib/icons';
 import type {
   Ancestry,
   AncestrySelection,

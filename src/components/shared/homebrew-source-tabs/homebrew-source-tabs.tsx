@@ -1,5 +1,5 @@
+import { Globe, Library, Link2, Lock, Zap } from 'lucide-react';
 import { ModeTabs } from '@/components/shared/mode-tabs/mode-tabs';
-import { Globe, Library, Link2, Lock, Zap } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 // Source types for homebrew content

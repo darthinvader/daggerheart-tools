@@ -45,7 +45,7 @@ export function useRestStudioLayout(): RestStudioLayout {
   return useContext(RestStudioLayoutContext);
 }
 
-export function useRestStudioShape(): RestStudioShape {
+function useRestStudioShape(): RestStudioShape {
   return useContext(RestStudioShapeContext);
 }
 

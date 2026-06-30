@@ -29,7 +29,7 @@ export function pushHistoryEntry(
   return [entry, ...filtered].slice(0, limit);
 }
 
-export function getRecentReadKeys(
+function getRecentReadKeys(
   data: RulesProgressData,
   track: RulesProgressTrack,
   limit = RECENT_READ_LIMIT
@@ -125,11 +125,11 @@ export function mergeStoresWithTimestamps(
   return merged;
 }
 
-export function storeEntryCount(store: RulesProgressStore): number {
+function storeEntryCount(store: RulesProgressStore): number {
   return Object.keys(store.player).length + Object.keys(store.gm).length;
 }
 
-export function getNewestReadAt(
+function getNewestReadAt(
   store: RulesProgressStore,
   track: RulesProgressTrack,
   pageId: string,

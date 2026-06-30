@@ -387,9 +387,6 @@ export function CharacterRosterItem({
   );
 }
 
-export const CharacterCard = CharacterRosterItem;
-export const CharacterListRow = CharacterRosterItem;
-
 export function RecycleBinCard({
   character,
   onRestore,
@@ -414,7 +411,7 @@ export function RecycleBinCard({
   );
 }
 
-export function CreateCharacterCard({
+function CreateCharacterCard({
   onCreate,
   disabled,
 }: {
@@ -434,10 +431,6 @@ export function CreateCharacterCard({
   );
 }
 
-export function CharacterFeaturedCard({
-  character,
-}: {
-  character: CharacterSummary;
-}) {
+function CharacterFeaturedCard({ character }: { character: CharacterSummary }) {
   return <CharacterContinueLink character={character} />;
 }

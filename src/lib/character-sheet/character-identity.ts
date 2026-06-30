@@ -1,4 +1,4 @@
-import type { DemoState } from '@/components/demo/demo-types';
+import type { CharacterSheetState } from '@/components/character-sheet/types';
 
 export interface CharacterIdentitySummary {
   className?: string;
@@ -9,7 +9,9 @@ export interface CharacterIdentitySummary {
   heritageLine: string;
 }
 
-function ancestryName(ancestry: DemoState['ancestry']): string | undefined {
+function ancestryName(
+  ancestry: CharacterSheetState['ancestry']
+): string | undefined {
   if (!ancestry) return undefined;
   switch (ancestry.mode) {
     case 'standard':
@@ -23,7 +25,9 @@ function ancestryName(ancestry: DemoState['ancestry']): string | undefined {
   }
 }
 
-function communityName(community: DemoState['community']): string | undefined {
+function communityName(
+  community: CharacterSheetState['community']
+): string | undefined {
   if (!community) return undefined;
   switch (community.mode) {
     case 'standard':
@@ -36,7 +40,7 @@ function communityName(community: DemoState['community']): string | undefined {
 }
 
 export function getCharacterIdentitySummary(
-  state: Pick<DemoState, 'classSelection' | 'ancestry' | 'community'>
+  state: Pick<CharacterSheetState, 'classSelection' | 'ancestry' | 'community'>
 ): CharacterIdentitySummary {
   const className = state.classSelection?.className;
   const subclassName = state.classSelection?.subclassName;

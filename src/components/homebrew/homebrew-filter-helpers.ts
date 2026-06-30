@@ -24,7 +24,7 @@ export function getContentProp(
 /**
  * Filter items by search query.
  */
-export function applySearchFilter(
+function applySearchFilter(
   items: HomebrewContent[],
   search: string
 ): HomebrewContent[] {
@@ -41,7 +41,7 @@ export function applySearchFilter(
 /**
  * Filter items by tier.
  */
-export function applyTierFilter(
+function applyTierFilter(
   items: HomebrewContent[],
   tier: string
 ): HomebrewContent[] {
@@ -52,7 +52,7 @@ export function applyTierFilter(
 /**
  * Filter items by role (adversaries only).
  */
-export function applyRoleFilter(
+function applyRoleFilter(
   items: HomebrewContent[],
   role: string,
   activeCategory: HomebrewContentType
@@ -64,7 +64,7 @@ export function applyRoleFilter(
 /**
  * Filter items by domain (domain cards only).
  */
-export function applyDomainFilter(
+function applyDomainFilter(
   items: HomebrewContent[],
   domain: string,
   activeCategory: HomebrewContentType
@@ -76,7 +76,7 @@ export function applyDomainFilter(
 /**
  * Filter items by level (domain cards only).
  */
-export function applyLevelFilter(
+function applyLevelFilter(
   items: HomebrewContent[],
   level: string,
   activeCategory: HomebrewContentType
@@ -88,7 +88,7 @@ export function applyLevelFilter(
 /**
  * Filter items by equipment category.
  */
-export function applyEquipmentCategoryFilter(
+function applyEquipmentCategoryFilter(
   items: HomebrewContent[],
   equipmentCategory: string,
   activeCategory: HomebrewContentType

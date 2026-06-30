@@ -19,14 +19,9 @@ import {
   SHOP_CATEGORY_STRIPE,
 } from './gear-bazaar-catalog-utils';
 
-export const GEAR_RARITIES: Rarity[] = [
-  'Common',
-  'Uncommon',
-  'Rare',
-  'Legendary',
-];
+const GEAR_RARITIES: Rarity[] = ['Common', 'Uncommon', 'Rare', 'Legendary'];
 
-export const RARITY_CHIP: Record<Rarity, string> = {
+const RARITY_CHIP: Record<Rarity, string> = {
   Common: 'Com',
   Uncommon: 'Unc',
   Rare: 'Rare',
@@ -41,7 +36,7 @@ export function getGearRowHint(item: AnyItem) {
   return undefined;
 }
 
-export function GearBazaarRowHint({ hint }: { hint: string }) {
+function GearBazaarRowHint({ hint }: { hint: string }) {
   return (
     <p className="gear-bazaar-row-hint" title={hint}>
       {hint}
@@ -49,7 +44,7 @@ export function GearBazaarRowHint({ hint }: { hint: string }) {
   );
 }
 
-export function stopGearRowClick(event: MouseEvent | KeyboardEvent) {
+function stopGearRowClick(event: MouseEvent | KeyboardEvent) {
   event.stopPropagation();
 }
 

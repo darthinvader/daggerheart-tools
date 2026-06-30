@@ -1,6 +1,6 @@
+import { Accessibility as Wheelchair } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Wheelchair } from '@/lib/icons';
 
 import { ClickableCard } from './clickable-card';
 import { CustomEquipmentDisplay } from './custom-equipment-display';

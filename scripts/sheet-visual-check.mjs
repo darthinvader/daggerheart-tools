@@ -350,8 +350,7 @@ await page.route('**/rest/v1/characters**', async route => {
       url.includes(`id=eq.${MOCK_CREATED_CHAR_ID}`)
     ) {
       const row =
-        url.includes(MOCK_CREATED_CHAR_ID) &&
-        !url.includes(MOCK_NEW_CHAR_ID)
+        url.includes(MOCK_CREATED_CHAR_ID) && !url.includes(MOCK_NEW_CHAR_ID)
           ? buildMockCharacter({
               id: MOCK_CREATED_CHAR_ID,
               identity: MOCK_NEW_CHARACTER_ROW.identity,
@@ -409,7 +408,7 @@ await page.route('**/rest/v1/characters**', async route => {
     const created = buildMockCharacter({
       id: MOCK_CREATED_CHAR_ID,
       is_new_character: true,
-      identity: { ...MOCK_NEW_CHARACTER_ROW.identity, ...(body.identity ?? {}) },
+      identity: { ...MOCK_NEW_CHARACTER_ROW.identity, ...body.identity },
       progression: MOCK_NEW_CHARACTER_ROW.progression,
       domains: MOCK_NEW_CHARACTER_ROW.domains,
     });
@@ -432,11 +431,11 @@ await page.route('**/rest/v1/characters**', async route => {
 });
 
 async function waitForAuth() {
-  await page.waitForFunction(
-    () => !window.location.pathname.includes('/login'),
-    null,
-    { timeout: 30000 }
-  ).catch(() => {});
+  await page
+    .waitForFunction(() => !window.location.pathname.includes('/login'), null, {
+      timeout: 30000,
+    })
+    .catch(() => {});
   await page.waitForTimeout(1500);
 }
 
@@ -495,18 +494,6 @@ async function clickFlowRail(label) {
   return false;
 }
 
-async function clickSidebarSection(label) {
-  const tab = page
-    .getByRole('tab', { name: new RegExp(`^${label}$`, 'i') })
-    .first();
-  if (await tab.isVisible().catch(() => false)) {
-    await tab.click();
-    await page.waitForTimeout(800);
-    return true;
-  }
-  return false;
-}
-
 try {
   // --- Desktop sections + flow rails (stable mock character first) ---
   for (const { id, label } of DESKTOP_SECTIONS) {
@@ -514,7 +501,10 @@ try {
     const hasName = await assertCharacterHeader();
     if (!hasName) {
       await shot(`section-${id}-error.png`);
-      fail(`Section: ${label}`, 'Character header missing — possible compile/runtime error');
+      fail(
+        `Section: ${label}`,
+        'Character header missing — possible compile/runtime error'
+      );
       continue;
     }
     await shot(`section-${id}-desktop.png`);
@@ -547,14 +537,14 @@ try {
   await gotoSheet(`/character/${MOCK_CHAR_ID}?tab=equipment`);
   await clickFlowRail('Shop');
   const shopBtn = page.getByRole('button', { name: 'Shop' }).first();
-  await shopBtn
-    .waitFor({ state: 'visible', timeout: 15000 })
-    .catch(() => {});
+  await shopBtn.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
   await shopBtn.scrollIntoViewIfNeeded().catch(() => {});
   if (await shopBtn.isVisible().catch(() => false)) {
     await shopBtn.click({ force: true });
     const shopDialog = page.getByRole('dialog').filter({ hasText: 'Shop' });
-    await shopDialog.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
+    await shopDialog
+      .waitFor({ state: 'visible', timeout: 10000 })
+      .catch(() => {});
     if (await shopDialog.isVisible().catch(() => false)) {
       await shot('gear-shop-modal.png');
       pass('Gear shop modal');
@@ -564,7 +554,10 @@ try {
       fail('Gear shop modal', 'Dialog did not open');
     }
   } else {
-    fail('Gear shop button', 'Shop button not visible — campaign shop may be disabled');
+    fail(
+      'Gear shop button',
+      'Shop button not visible — campaign shop may be disabled'
+    );
   }
 
   // --- Onboarding wizard (in-sheet, new character) ---
@@ -575,7 +568,9 @@ try {
     .getByRole('dialog')
     .waitFor({ state: 'visible', timeout: 15000 })
     .catch(() => {});
-  const wizardTitle = page.getByRole('heading', { name: /Character Creation/i });
+  const wizardTitle = page.getByRole('heading', {
+    name: /Character Creation/i,
+  });
   if (await wizardTitle.isVisible().catch(() => false)) {
     await shot('wizard-onboarding-step.png');
     pass('Onboarding wizard opens');
@@ -602,7 +597,10 @@ try {
     pass('/character/new → onboarding wizard');
   } else {
     await shot('wizard-new-redirect-missing.png');
-    fail('/character/new flow', 'Did not redirect to sheet with onboarding wizard');
+    fail(
+      '/character/new flow',
+      'Did not redirect to sheet with onboarding wizard'
+    );
   }
 
   // --- Mobile: URL-based section capture (avoids dev-overlay click issues) ---

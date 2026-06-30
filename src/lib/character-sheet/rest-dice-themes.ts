@@ -6,7 +6,7 @@ import type {
 } from '@/lib/character-sheet/rest-dice-prefs';
 
 /** Custom colorset payload for @3d-dice/dice-box-threejs `theme_customColorset`. */
-export interface RestDiceCustomColorset {
+interface RestDiceCustomColorset {
   name: string;
   foreground: string | string[];
   background: string | string[];
@@ -15,7 +15,7 @@ export interface RestDiceCustomColorset {
   texture: string | string[];
 }
 
-export interface RestDiceRevealGlow {
+interface RestDiceRevealGlow {
   inner: string;
   mid: string;
   dust: string;

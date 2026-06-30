@@ -72,7 +72,7 @@ function StandaloneEncounterItem({
   const updatedDate = new Date(battle.updatedAt);
   const isRecent = useMemo(
     () => now - updatedDate.getTime() < 24 * 60 * 60 * 1000,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     [now, battle.updatedAt]
   );
 

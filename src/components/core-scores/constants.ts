@@ -1,4 +1,4 @@
-import type { CoreScoresState } from './core-scores-display';
+import type { CoreScoresState } from './types';
 
 export const DEFAULT_CORE_SCORES: CoreScoresState = {
   evasion: 10,

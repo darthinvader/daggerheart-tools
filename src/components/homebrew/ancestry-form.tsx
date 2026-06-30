@@ -4,12 +4,17 @@
  * Form for creating and editing homebrew ancestries.
  * Uses singular primaryFeature/secondaryFeature objects per schema.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { useLatestRef } from '@/hooks/use-latest-ref';
 import type { FeatureStatModifiers } from '@/lib/schemas/core';
 
 import {
@@ -86,8 +91,9 @@ export function AncestryForm({
 
   // Track previous data to avoid notifying on unchanged values
   const prevDataRef = useRef<string | undefined>(undefined);
-  // Store onChange in ref to avoid dependency on unstable callback reference
-  const onChangeRef = useLatestRef(onChange);
+  const notifyChange = useEffectEvent((data: AncestryFormData) => {
+    onChange?.(data);
+  });
 
   // Build current data for callbacks
   const buildCurrentData = useCallback((): AncestryFormData => {
@@ -102,9 +108,9 @@ export function AncestryForm({
   useEffect(() => {
     const currentData = buildCurrentData();
     const serialized = JSON.stringify(currentData);
-    if (onChangeRef.current && serialized !== prevDataRef.current) {
+    if (onChange && serialized !== prevDataRef.current) {
       prevDataRef.current = serialized;
-      onChangeRef.current(currentData);
+      notifyChange(currentData);
     }
   }, [buildCurrentData]);
 

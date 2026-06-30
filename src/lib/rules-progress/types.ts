@@ -3,12 +3,12 @@ export type RulesProgressTrack = 'player' | 'gm';
 export const RECENT_READ_LIMIT = 5;
 export const HISTORY_LIMIT = 20;
 
-export interface RulesSectionProgress {
+interface RulesSectionProgress {
   readAt: number;
 }
 
 /** Per-track map of sectionKey → read timestamp. */
-export type RulesTrackStore = Record<string, RulesSectionProgress>;
+type RulesTrackStore = Record<string, RulesSectionProgress>;
 
 export interface RulesProgressStore {
   player: RulesTrackStore;
@@ -59,11 +59,11 @@ export function parseSectionKey(key: string): {
   };
 }
 
-export function emptyTrackStore(): RulesTrackStore {
+function emptyTrackStore(): RulesTrackStore {
   return {};
 }
 
-export function emptyProgressStore(): RulesProgressStore {
+function emptyProgressStore(): RulesProgressStore {
   return {
     player: emptyTrackStore(),
     gm: emptyTrackStore(),
@@ -77,9 +77,7 @@ export function emptyProgressData(): RulesProgressData {
   };
 }
 
-export function cloneProgressStore(
-  store: RulesProgressStore
-): RulesProgressStore {
+function cloneProgressStore(store: RulesProgressStore): RulesProgressStore {
   return {
     player: { ...store.player },
     gm: { ...store.gm },

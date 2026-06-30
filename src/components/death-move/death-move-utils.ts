@@ -31,9 +31,7 @@ export function applyDeathMoveClearing(
 }
 
 /** HP hit 0 — start a fresh death-move incident (allows re-trigger after healing). */
-export function markDeathMovePending(
-  deathState: DeathMoveState
-): DeathMoveState {
+function markDeathMovePending(deathState: DeathMoveState): DeathMoveState {
   return {
     ...deathState,
     deathMovePending: true,
@@ -45,9 +43,7 @@ export function markDeathMovePending(
 }
 
 /** HP recovered above 0 — clear prior death-move incident so the next 0 HP can trigger again. */
-export function syncDeathStateOnHpRecover(
-  deathState: DeathMoveState
-): DeathMoveState {
+function syncDeathStateOnHpRecover(deathState: DeathMoveState): DeathMoveState {
   return {
     ...deathState,
     deathMovePending: false,

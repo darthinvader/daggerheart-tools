@@ -28,7 +28,7 @@ export function getShopItemCategory(item: AnyItem): ItemCategory {
     'Utility') as ItemCategory;
 }
 
-export function groupGearByCategory<T>(
+function groupGearByCategory<T>(
   rows: T[],
   getItem: (row: T) => AnyItem
 ): ListGroup<T>[] {

@@ -177,8 +177,6 @@ export function getMonthStartDayIndex(
 }
 
 // MAX_EVENT_SPAN imported from @/lib/schemas/calendar (single source of truth).
-// Re-exported for consumers that import from this module.
-export { MAX_EVENT_SPAN } from '@/lib/schemas/calendar';
 
 /**
  * Index events by absoluteDay for O(1) per-day lookup.

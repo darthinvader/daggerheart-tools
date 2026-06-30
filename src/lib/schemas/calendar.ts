@@ -25,10 +25,10 @@ export const MAX_CALENDARS_PER_CAMPAIGN = 10 as const;
 export const MAX_EVENTS_PER_CALENDAR = 200 as const;
 
 /** Maximum total events across all calendars in a campaign. */
-export const MAX_TOTAL_EVENTS = 2000 as const;
+const MAX_TOTAL_EVENTS = 2000 as const;
 
 /** Maximum custom categories per calendar. */
-export const MAX_CUSTOM_CATEGORIES = 50 as const;
+const MAX_CUSTOM_CATEGORIES = 50 as const;
 
 /** Maximum span (in days) for a multi-day event. */
 export const MAX_EVENT_SPAN = 60 as const;
@@ -37,7 +37,7 @@ export const MAX_EVENT_SPAN = 60 as const;
 // Preset identifiers
 // =====================================================================================
 
-export const CalendarPresetEnum = z.enum([
+const CalendarPresetEnum = z.enum([
   'custom',
   'daggerheart-default',
   'harptos',
@@ -50,12 +50,12 @@ export const CalendarPresetEnum = z.enum([
 // Calendar definition — months, weekdays, moons, seasons
 // =====================================================================================
 
-export const CalendarMonthSchema = z.object({
+const CalendarMonthSchema = z.object({
   name: z.string().min(1).max(60),
   days: z.number().int().min(1).max(100),
 });
 
-export const CalendarMoonSchema = z.object({
+const CalendarMoonSchema = z.object({
   name: z.string().min(1).max(60),
   /** Full cycle length in days. */
   cycleDays: z.number().int().min(1).max(1000),
@@ -63,7 +63,7 @@ export const CalendarMoonSchema = z.object({
   offset: z.number().int().min(0).max(999),
 });
 
-export const CalendarSeasonSchema = z.object({
+const CalendarSeasonSchema = z.object({
   name: z.string().min(1).max(60),
   /** 1-based month index where the season starts. */
   startMonth: z.number().int().min(1),
@@ -83,7 +83,7 @@ export const CalendarDefinitionSchema = z.object({
 // =====================================================================================
 
 /** The 6 built-in event category values. */
-export const CalendarEventCategoryEnum = z.enum([
+const CalendarEventCategoryEnum = z.enum([
   'session',
   'holiday',
   'combat',
@@ -97,7 +97,7 @@ export const CalendarEventCategoryEnum = z.enum([
  * Custom category IDs are user-defined and must match an entry in the
  * parent calendar's `customCategories` array.
  */
-export const CalendarEventCategorySchema = z.union([
+const CalendarEventCategorySchema = z.union([
   CalendarEventCategoryEnum,
   z.string().min(1).max(60),
 ]);
@@ -120,7 +120,7 @@ export const CustomCategorySchema = z.object({
 // =====================================================================================
 
 /** @deprecated V1 event shape — use CalendarEventSchema instead. */
-export const CalendarEventV1Schema = z.object({
+const CalendarEventV1Schema = z.object({
   id: z.string(),
   absoluteDay: z.number().int().min(0),
   title: z.string().min(1).max(200),
@@ -205,7 +205,7 @@ export const CalendarSchema = z.object({
 // V2 multi-calendar envelope — the JSONB blob stored on the campaign row (A1)
 // =====================================================================================
 
-export const MultiCalendarEnvelopeSchema = z.object({
+const MultiCalendarEnvelopeSchema = z.object({
   /** Schema version — always 2 for this shape. */
   version: z.literal(CALENDAR_SCHEMA_VERSION),
   /** UUID of the currently active/visible calendar. */
@@ -296,16 +296,16 @@ export const DEFAULT_CALENDAR_COLOR = CALENDAR_COLOR_PRESETS[0];
 // Type exports
 // =====================================================================================
 
-export type CalendarPreset = z.infer<typeof CalendarPresetEnum>;
+type CalendarPreset = z.infer<typeof CalendarPresetEnum>;
 export type CalendarMonth = z.infer<typeof CalendarMonthSchema>;
 export type CalendarMoon = z.infer<typeof CalendarMoonSchema>;
 export type CalendarSeason = z.infer<typeof CalendarSeasonSchema>;
 export type CalendarDefinition = z.infer<typeof CalendarDefinitionSchema>;
-export type CalendarEventCategory = z.infer<typeof CalendarEventCategoryEnum>;
+type CalendarEventCategory = z.infer<typeof CalendarEventCategoryEnum>;
 export type CalendarEvent = z.infer<typeof CalendarEventSchema>;
 export type CustomCategory = z.infer<typeof CustomCategorySchema>;
 export type Calendar = z.infer<typeof CalendarSchema>;
-export type MultiCalendarEnvelope = z.infer<typeof MultiCalendarEnvelopeSchema>;
+export type MultiCalendarEnvelope = z.infer<typeof CalendarStateSchema>;
 export type CalendarState = z.infer<typeof CalendarStateSchema>;
 export type CalendarStateV1 = z.infer<typeof CalendarStateV1Schema>;
 export type CalendarData = z.infer<typeof CalendarDataSchema>;

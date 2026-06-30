@@ -35,6 +35,6 @@ export interface DowntimeActivity {
   sessionDate: string;
 }
 
-export interface DowntimeState {
+interface DowntimeState {
   activities: DowntimeActivity[];
 }

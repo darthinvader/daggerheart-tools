@@ -1,17 +1,13 @@
+import { Heart, HelpCircle, Shield, Sparkles, Wrench } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import {
   ClassIcons,
   DomainIcons,
-  Heart,
-  HelpCircle,
   ICON_SIZE_LG,
   ICON_SIZE_MD,
   ICON_SIZE_SM,
-  Shield,
-  Sparkles,
-  Wrench,
 } from '@/lib/icons';
 import { CLASS_BG_COLORS, CLASS_COLORS } from '@/lib/schemas/class-selection';
 import { DOMAIN_COLORS } from '@/lib/schemas/loadout';

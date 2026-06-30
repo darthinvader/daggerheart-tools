@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import {
   DomainLoadoutHub,
   DomainVaultHub,
@@ -209,11 +209,6 @@ export function DomainVaultLoadoutPanel({
 }
 
 export function useDomainLoadoutPanels(props: TabProps) {
-  const tier = props.state.progression.currentTier as
-    | '1'
-    | '2-4'
-    | '5-7'
-    | '8-10';
   const level = props.state.progression.currentLevel;
   const classDomains = props.state.classSelection?.domains ?? [
     'Arcana',
@@ -223,7 +218,7 @@ export function useDomainLoadoutPanels(props: TabProps) {
   const model = useLoadoutBuildModel({
     selection: props.state.loadout,
     onChange: props.handlers.setLoadout,
-    tier,
+    level,
     mode: 'build',
   });
 
@@ -271,7 +266,6 @@ export function useDomainLoadoutPanels(props: TabProps) {
     model,
     studio,
     classDomains,
-    tier,
     level,
     onEditActive,
     onEditVault,

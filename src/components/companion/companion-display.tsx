@@ -37,6 +37,8 @@ interface CompanionDisplayProps {
   variant?: CompanionDisplayVariant;
   /** Hide outer section chrome when nested in a grid panel. */
   hideShell?: boolean;
+  /** Keep a draft companion object even when name is blank (build section). */
+  studioMode?: boolean;
 }
 
 interface CompanionEditDialogProps {
@@ -142,12 +144,48 @@ function EmptyCompanionState({
   isHomebrew,
   onAdd,
   onDisable,
+  hideShell = false,
 }: {
   isHomebrew?: boolean;
   onAdd: () => void;
   onDisable?: () => void;
+  hideShell?: boolean;
 }) {
   const shell = useSheetShellClasses();
+
+  if (hideShell) {
+    return (
+      <div className="notes-studio-empty flex flex-col items-center gap-2 text-center">
+        <p className="text-muted-foreground text-xs">
+          No companion configured
+          {isHomebrew ? ' (homebrew)' : ''}.
+        </p>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            className="h-7 text-xs"
+            onClick={onAdd}
+          >
+            Add companion
+          </Button>
+          {onDisable ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground h-7 px-2"
+              onClick={onDisable}
+              aria-label="Disable companion section"
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section className={shell.shell}>
       <div className={shell.header}>
@@ -191,6 +229,7 @@ export function CompanionDisplay({
   onDisable,
   variant = 'full',
   hideShell = false,
+  studioMode = false,
 }: CompanionDisplayProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<CompanionState>(DEFAULT_COMPANION_STATE);
@@ -202,7 +241,11 @@ export function CompanionDisplay({
   };
 
   const handleSave = () => {
-    onChange(draft.name ? draft : undefined);
+    if (studioMode || hideShell) {
+      onChange(draft);
+    } else {
+      onChange(draft.name ? draft : undefined);
+    }
     setIsEditing(false);
   };
 
@@ -237,6 +280,7 @@ export function CompanionDisplay({
           isHomebrew={isHomebrew}
           onAdd={handleEdit}
           onDisable={onDisable}
+          hideShell={hideShell}
         />
         <CompanionEditDialog
           isOpen={isEditing}

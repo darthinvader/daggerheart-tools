@@ -28,7 +28,7 @@ import {
   SHOP_CATEGORY_SHORT,
 } from './gear-bazaar-catalog-utils';
 
-export function getGearItemFeatureEntries(item: AnyItem) {
+function getGearItemFeatureEntries(item: AnyItem) {
   return item.features?.map(feature => ({
     title: feature.name,
     body: feature.description,

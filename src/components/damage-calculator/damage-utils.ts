@@ -78,7 +78,7 @@ export function calculateDamage(
   };
 }
 
-export function getDamageSeverity(
+function getDamageSeverity(
   damage: number,
   thresholds: HealthState['thresholds'],
   enableCritical?: boolean
@@ -91,7 +91,7 @@ export function getDamageSeverity(
   return 'minor';
 }
 
-export function formatDamageBreakdown(result: DamageResult): string[] {
+function formatDamageBreakdown(result: DamageResult): string[] {
   const lines: string[] = [];
 
   lines.push(`Incoming damage: ${result.incoming}`);

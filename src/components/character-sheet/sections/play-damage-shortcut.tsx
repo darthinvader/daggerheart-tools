@@ -1,14 +1,14 @@
 import { Swords } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import type { TabProps } from '@/components/character-sheet/types';
 import { DamageCalculator } from '@/components/damage-calculator/damage-calculator';
 import type {
   ArmorState,
   DamageResult,
   HealthState,
 } from '@/components/damage-calculator/types';
-import { createDamageHandler } from '@/components/demo/demo-handlers';
-import type { TabProps } from '@/components/demo/demo-types';
+import { syncDeathStateForHpChange } from '@/components/death-move';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -30,16 +30,32 @@ export function PlayDamageShortcut({
 }: PlayDamageShortcutProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleDamage = useMemo(
-    () =>
-      createDamageHandler({
-        resources: state.resources,
-        deathState: state.deathState,
-        setResources: handlers.setResources,
-        setDeathState: handlers.setDeathState,
-      }),
-    [state.resources, state.deathState, handlers]
-  );
+  const handleDamage = useMemo(() => {
+    const { resources, deathState } = state;
+    const { setResources, setDeathState } = handlers;
+    return (result: DamageResult) => {
+      const newArmorCurrent = Math.max(
+        0,
+        resources.armorScore.current - result.armorSlotsSacrificed
+      );
+      const newHp = Math.max(0, resources.hp.current - result.hpLost);
+
+      setResources({
+        ...resources,
+        hp: { ...resources.hp, current: newHp },
+        armorScore: { ...resources.armorScore, current: newArmorCurrent },
+      });
+
+      const nextDeathState = syncDeathStateForHpChange(
+        resources.hp.current,
+        newHp,
+        deathState
+      );
+      if (nextDeathState) {
+        setDeathState(nextDeathState);
+      }
+    };
+  }, [state, handlers]);
 
   const armorState: ArmorState = {
     current: state.resources.armorScore.current,

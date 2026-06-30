@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { mapIdentityToApi } from '@/components/character-sheet/character-api-mappers';
-import { hydrateIdentity } from '@/components/character-sheet/hydrate-character';
+import { mapIdentityToApi } from '@/components/character-sheet/character-record-bridge';
+import { hydrateIdentity } from '@/components/character-sheet/character-record-hydrate';
 import type { CharacterRecord } from '@/lib/api/characters';
 import {
   getFilledBackgroundAnswers,

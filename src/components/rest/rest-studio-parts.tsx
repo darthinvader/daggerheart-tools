@@ -124,7 +124,7 @@ export function RestVitalsBoard({
   );
 }
 
-export function RestSlotDock({
+function RestSlotDock({
   selection,
   disabled,
   onClear,
@@ -170,7 +170,7 @@ export function RestSlotDock({
   );
 }
 
-export function RestMovePicker({
+function RestMovePicker({
   moves,
   selection,
   disabled,
@@ -230,7 +230,7 @@ export function RestMovePicker({
   );
 }
 
-export function RestPrepareToggle({
+function RestPrepareToggle({
   checked,
   onChange,
   compact,
@@ -266,7 +266,7 @@ function needsRecoveryRoll(move: RestMove, restType: RestType): boolean {
   return !move.isFullClear;
 }
 
-export function RestDiceTheater({
+function RestDiceTheater({
   restType,
   tier,
   move1,

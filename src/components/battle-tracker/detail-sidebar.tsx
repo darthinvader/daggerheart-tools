@@ -31,7 +31,9 @@ import {
 import { cn } from '@/lib/utils';
 
 const SelectedItemDetails = lazy(() =>
-  import('./detail-panels').then(m => ({ default: m.SelectedItemDetails }))
+  import('./detail-panels/detail-panels').then(m => ({
+    default: m.SelectedItemDetails,
+  }))
 );
 import { RollHistoryPanel } from './roll-history-panel';
 import { SpotlightHistoryTimeline } from './spotlight-history-timeline';

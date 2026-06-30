@@ -63,7 +63,7 @@ function measureDensity(
 
 const CombatCellContext = createContext<CombatCellDensity>('md');
 
-export function useCombatCellDensity(): CombatCellDensity {
+function useCombatCellDensity(): CombatCellDensity {
   return useContext(CombatCellContext);
 }
 

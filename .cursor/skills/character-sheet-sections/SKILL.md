@@ -2,13 +2,16 @@
 name: character-sheet-sections
 description: >-
   Build or refactor character sheet subsections using the unified grid + studio
-  formula. Use for equipment panels, stats/identity studios, rest studios,
-  combat blocks, section-grid registry, or flow zones.
+  formula. Desktop grid is the design target; mobile flow is maintenance-only.
+  Use for equipment panels, stats/identity studios, rest studios, combat blocks,
+  section-grid registry, or flow zones.
 ---
 
 # Character sheet sections
 
 Follow the unified formula — do **not** reimplement grid/shelve/breakpoints per section.
+
+**Viewport:** Desktop grid is the **modern** design surface. Mobile flow zones (`section-zones.ts`) are wired but **not** being redesigned — preserve behavior. See **`daggerheart-ui-characters`** + **`daggerheart-ui-mobile`**.
 
 ## Read first
 

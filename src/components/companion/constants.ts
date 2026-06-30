@@ -46,7 +46,7 @@ export const COMPANION_ATTACK_SUGGESTIONS = [
   'Web',
 ] as const;
 
-export const CompanionTypeIcons: Record<string, LucideIcon> = {
+const CompanionTypeIcons: Record<string, LucideIcon> = {
   Wolf: Dog,
   Bear: PawPrint,
   Hawk: Bird,
@@ -85,6 +85,6 @@ export function getCompanionIcon(type: string): IconComponent {
 }
 
 // Get icon for training type
-export function getTrainingIcon(training: string): IconComponent {
+function getTrainingIcon(training: string): IconComponent {
   return CompanionTrainingIcons[training] ?? CompanionTrainingIcons.intelligent;
 }

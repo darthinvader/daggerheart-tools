@@ -1,11 +1,11 @@
-import type { TabProps } from '@/components/demo/demo-types';
+import { Backpack, Scroll } from 'lucide-react';
+import type { TabProps } from '@/components/character-sheet/types';
 import {
   getArmorData,
   getWeaponData,
   getWheelchairData,
 } from '@/components/equipment/summary/data-helpers';
 import type { usePlayLoadoutHandlers } from '@/components/loadout-selector/use-play-loadout-handlers';
-import { Backpack, Scroll } from '@/lib/icons';
 import type { CardUsageMap } from '@/lib/schemas/card-state';
 
 import { CombatPanelScope } from './combat-item-collapse-context';

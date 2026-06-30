@@ -4,7 +4,6 @@ import {
   CHARACTER_SECTION_IDS,
   type CharacterSectionId,
   DEFAULT_DESKTOP_SECTION,
-  getDefaultSection,
   normalizeCharacterSection,
 } from './sections';
 
@@ -18,8 +17,6 @@ export const characterSectionSearchSchema = z.object({
   zone: z.string().optional().catch(undefined),
 });
 
-export type CharacterSectionSearch = z.infer<
-  typeof characterSectionSearchSchema
->;
+type CharacterSectionSearch = z.infer<typeof characterSectionSearchSchema>;
 
-export { type CharacterSectionId, getDefaultSection };
+export { type CharacterSectionId };

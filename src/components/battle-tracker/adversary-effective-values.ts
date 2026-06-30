@@ -17,7 +17,7 @@ export type AdversaryThresholdsValue = string | EffectiveThresholds;
 /**
  * Normalizes attack modifier values, handling unicode minus signs.
  */
-export function normalizeAttackModifier(value: string | number): number {
+function normalizeAttackModifier(value: string | number): number {
   if (typeof value === 'number') return value;
   const normalized = normalizeMinusSigns(value);
   const parsed = Number.parseInt(normalized, 10);
@@ -111,16 +111,14 @@ export function getEffectiveAdversaryFeatures(adversary: AdversaryTracker) {
 /**
  * Gets the effective difficulty for an adversary, applying overrides.
  */
-export function getEffectiveAdversaryDifficulty(adversary: AdversaryTracker) {
+function getEffectiveAdversaryDifficulty(adversary: AdversaryTracker) {
   return adversary.difficultyOverride ?? adversary.source.difficulty;
 }
 
 /**
  * Checks if an adversary has any modifications applied.
  */
-export function hasAdversaryModifications(
-  adversary: AdversaryTracker
-): boolean {
+function hasAdversaryModifications(adversary: AdversaryTracker): boolean {
   return Boolean(
     adversary.attackOverride ||
     adversary.thresholdsOverride ||

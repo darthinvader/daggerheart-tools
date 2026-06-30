@@ -1,4 +1,4 @@
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { RestResult } from '@/components/rest';
 import { RestTypeInlinePanel } from '@/components/rest/rest-studio';
 

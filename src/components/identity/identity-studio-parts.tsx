@@ -32,18 +32,11 @@ import {
   type AppearanceTraitKey,
 } from './identity-trait-fields';
 import { IdentityTraitTile } from './identity-trait-tile';
-
-export {
-  APPEARANCE_TRAIT_META,
-  APPEARANCE_TRAIT_ORDER,
-} from './identity-trait-fields';
-
-import type { IdentityStudioSubsection } from './identity-studio-panel-shell';
 import type { IdentityStudioCore } from './use-identity-studio-core';
 
-export type { IdentityStudioSubsection };
+export type IdentityStudioSubsection = 'profile' | 'background' | 'connections';
 
-export const IDENTITY_STUDIO_META: Record<
+const IDENTITY_STUDIO_META: Record<
   IdentityStudioSubsection,
   { title: string; blurb: string; Icon: LucideIcon }
 > = {
@@ -85,7 +78,7 @@ export const IDENTITY_PANEL_EDIT_META: Record<
   },
 };
 
-export function IdentityStudioHeader({
+function IdentityStudioHeader({
   subsection,
   minimal,
   flow,

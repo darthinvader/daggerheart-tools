@@ -15,13 +15,13 @@ import {
   normalizeCombatGridLayout,
 } from '@/lib/character-sheet/combat-grid-layout';
 import {
-  COMBAT_GRID_DENSITY_CONFIG,
   COMBAT_GRID_GAP_MAX,
   COMBAT_GRID_GAP_MIN,
   COMBAT_GRID_GAP_PRESETS,
   COMBAT_GRID_INSET_MAX,
   COMBAT_GRID_INSET_MIN,
   COMBAT_GRID_PANEL_RADIUS_CONFIG,
+  COMBAT_GRID_ULTRA_LABEL,
   COMBAT_PANEL_FONT_SIZE_MAX,
   COMBAT_PANEL_FONT_SIZE_MIN,
   type CombatGridChromeDefaults,
@@ -30,7 +30,6 @@ import {
 import {
   compactSectionGridLayout,
   defaultSectionGridLayout,
-  getGridSectionLabel,
   getSectionGridConfig,
   getSectionGridPrefs,
   GRID_SECTION_IDS,
@@ -40,14 +39,20 @@ import {
   restoreSectionPanel,
   shelfSectionPanel,
 } from '@/lib/character-sheet/section-grid';
+import { CHARACTER_SECTIONS } from '@/lib/character-sheet/sections';
 import type { QuickViewPreferences } from '@/lib/schemas/quick-view';
 import { cn } from '@/lib/utils';
 
 import { CombatFontSizeControl } from '../sections/combat-font-size-control';
-import {
-  CombatGridChromeDefaultsCustomizer,
-  CombatPanelFusionCustomizer,
-} from '../sections/combat-panel-chrome';
+import { CombatGridChromeDefaultsCustomizer } from '../sections/combat-panel-chrome/chrome-customizer';
+import { CombatPanelFusionCustomizer } from '../sections/combat-panel-chrome/panel-settings-parts';
+
+function gridSectionLabel(sectionId: GridSectionId): string {
+  return (
+    CHARACTER_SECTIONS.find(section => section.id === sectionId)?.label ??
+    sectionId
+  );
+}
 
 function SectionGridToggle({
   id,
@@ -111,7 +116,7 @@ export function SectionGridCustomizer({
     () => getSectionGridPrefs(quickView, sectionId),
     [quickView, sectionId]
   );
-  const sectionLabel = getGridSectionLabel(sectionId);
+  const sectionLabel = gridSectionLabel(sectionId);
 
   const applyPatch = (patch: Parameters<typeof patchSectionGridPrefs>[2]) => {
     onQuickViewChange(patchSectionGridPrefs(quickView, sectionId, patch));
@@ -278,8 +283,8 @@ export function SectionGridCustomizer({
           <p className="text-sm font-medium">Grid spacing & size</p>
         </SmartTooltip>
         <p className="text-muted-foreground text-xs">
-          {COMBAT_GRID_DENSITY_CONFIG.ultra.label} — gap between panels and
-          default text size for the {sectionLabel} section.
+          {COMBAT_GRID_ULTRA_LABEL} — gap between panels and default text size
+          for the {sectionLabel} section.
         </p>
       </div>
 
@@ -579,7 +584,7 @@ export function SectionGridSectionPicker({
             variant={value === id ? 'default' : 'outline'}
             onClick={() => onChange(id)}
           >
-            {getGridSectionLabel(id)}
+            {gridSectionLabel(id)}
           </Button>
         ))}
       </div>

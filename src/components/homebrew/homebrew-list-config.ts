@@ -119,7 +119,7 @@ export const roleColors: Record<string, string> = {
 };
 
 // Domain colors
-export const domainColors: Record<string, string> = {
+const domainColors: Record<string, string> = {
   Arcana:
     'bg-violet-500/20 text-violet-700 dark:text-violet-300 border-violet-500/30',
   Blade: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30',
@@ -136,7 +136,7 @@ export const domainColors: Record<string, string> = {
 };
 
 // Equipment category colors
-export const equipmentCategoryColors: Record<string, string> = {
+const equipmentCategoryColors: Record<string, string> = {
   'Primary Weapon':
     'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30',
   'Secondary Weapon':

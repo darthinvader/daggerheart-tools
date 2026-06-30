@@ -14,7 +14,6 @@ import {
   CombatGridFontSizePxSchema,
   type CombatGridGapPx,
   CombatGridGapPxSchema,
-  CombatGridHeaderFontSizePxSchema,
   CombatGridInsetPxSchema,
   CombatGridPanelAccentsSchema,
   type CombatGridPanelChromeEntry,
@@ -22,6 +21,7 @@ import {
   type CombatGridPanelRadius,
   CombatGridPanelRadiusSchema,
   type CombatPanelAccent,
+  derivePanelAccentsFromChrome,
   resolveCombatGridFontSizePx,
   resolveCombatGridGapXPx,
   resolveCombatGridGapYPx,
@@ -41,7 +41,7 @@ import {
   type GridSectionId,
 } from './registry';
 
-export const SectionGridPrefsSchema = z.object({
+const SectionGridPrefsSchema = z.object({
   layout: SheetGridLayoutSchema.optional(),
   shelved: z.array(z.string()).default([]),
   gapXPx: CombatGridGapPxSchema.optional(),
@@ -56,7 +56,7 @@ export const SectionGridPrefsSchema = z.object({
   panelRadius: CombatGridPanelRadiusSchema.default('rounded'),
   panelScroll: z.boolean().default(true),
   fontSizePx: CombatGridFontSizePxSchema.optional(),
-  headerFontSizePx: CombatGridHeaderFontSizePxSchema.optional(),
+  headerFontSizePx: CombatGridFontSizePxSchema.optional(),
   panelAccents: CombatGridPanelAccentsSchema.optional(),
   panelChrome: CombatGridPanelChromeSchema.optional(),
   chromeDefaults: CombatGridChromeDefaultsSchema.optional(),
@@ -173,6 +173,16 @@ function splitLegacyPanelId(
   return splits?.[panelId] ?? [panelId];
 }
 
+/** Split panel width across N ids without rounding drift (sums to totalW). */
+function splitPanelWidths(totalW: number, count: number): number[] {
+  const safeCount = Math.max(1, count);
+  const base = Math.floor(totalW / safeCount);
+  const remainder = totalW - base * safeCount;
+  return Array.from({ length: safeCount }, (_, index) =>
+    index < remainder ? base + 1 : base
+  );
+}
+
 function migrateLegacySectionPrefs(
   sectionId: GridSectionId,
   stored?: SectionGridPrefs | null
@@ -204,13 +214,19 @@ function migrateLegacySectionPrefs(
   const layout = stored.layout?.flatMap(item => {
     const nextIds = splitLegacyPanelId(sectionId, item.i);
     if (nextIds.length === 1 && nextIds[0] === item.i) return [item];
-    const halfW = Math.max(1, Math.round(item.w / nextIds.length));
-    return nextIds.map((nextId, index) => ({
-      ...item,
-      i: nextId,
-      x: item.x + index * halfW,
-      w: halfW,
-    }));
+    const widths = splitPanelWidths(item.w, nextIds.length);
+    let xCursor = item.x;
+    return nextIds.map((nextId, index) => {
+      const w = widths[index] ?? 1;
+      const next = {
+        ...item,
+        i: nextId,
+        x: xCursor,
+        w,
+      };
+      xCursor += w;
+      return next;
+    });
   });
 
   const panelChrome = { ...stored.panelChrome };
@@ -336,7 +352,7 @@ function normalizeStoredSectionPrefs(
     panelScroll: migrated?.panelScroll ?? true,
     fontSizePx: migrated?.fontSizePx ?? defaults.fontSizePx,
     headerFontSizePx: migrated?.headerFontSizePx ?? defaults.headerFontSizePx,
-    panelAccents: migrated?.panelAccents ?? {},
+    panelAccents: derivePanelAccentsFromChrome(panelChrome),
     panelChrome,
     chromeDefaults: migrated?.chromeDefaults ?? {},
     itemShelved: migrated?.itemShelved ?? {},
@@ -354,6 +370,10 @@ export function getSectionGridPrefs(
   }
 
   if (sectionId === 'combat') {
+    const panelChrome = mergePanelChromeFromStored(
+      prefs.combatGridPanelChrome,
+      prefs.combatGridPanelAccents
+    );
     return {
       layout: normalizeCombatGridLayout(
         prefs.combatGridLayout ?? DEFAULT_COMBAT_GRID_LAYOUT,
@@ -372,11 +392,8 @@ export function getSectionGridPrefs(
       panelScroll: prefs.combatGridPanelScroll ?? true,
       fontSizePx: resolveCombatGridFontSizePx(prefs),
       headerFontSizePx: resolveCombatGridHeaderFontSizePx(prefs),
-      panelAccents: prefs.combatGridPanelAccents ?? {},
-      panelChrome: mergePanelChromeFromStored(
-        prefs.combatGridPanelChrome,
-        prefs.combatGridPanelAccents
-      ),
+      panelAccents: derivePanelAccentsFromChrome(panelChrome),
+      panelChrome,
       chromeDefaults: prefs.combatGridChromeDefaults ?? {},
       itemShelved: prefs.combatGridItemShelved ?? {},
       itemOrder: prefs.combatGridItemOrder ?? {},
@@ -392,18 +409,6 @@ export function getSectionGridPrefs(
     gridsMigration.sectionGrids?.[sectionId]
   );
   return normalizeStoredSectionPrefs(sectionId, stored);
-}
-
-function chromeToLegacyAccents(
-  chrome: Record<string, CombatGridPanelChromeEntry>
-): Record<string, CombatPanelAccent> {
-  const accents: Record<string, CombatPanelAccent> = {};
-  for (const [panelId, entry] of Object.entries(chrome)) {
-    if (entry.accent && entry.accent !== 'default') {
-      accents[panelId] = entry.accent;
-    }
-  }
-  return accents;
 }
 
 export function applySectionPanelChromePatches(
@@ -436,7 +441,6 @@ export function applySectionPanelChromePatches(
     return {
       ...prefs,
       combatGridPanelChrome: chromeRecord,
-      combatGridPanelAccents: chromeToLegacyAccents(chromeRecord),
     };
   }
 
@@ -449,7 +453,6 @@ export function applySectionPanelChromePatches(
     panelScroll: current.panelScroll,
     ...prefs.sectionGrids?.[sectionId],
     panelChrome: chromeRecord,
-    panelAccents: chromeToLegacyAccents(chromeRecord),
   };
 
   return {
@@ -489,8 +492,6 @@ export function patchSectionGridPrefs(
       combatGridFontSizePx: patch.fontSizePx ?? prefs.combatGridFontSizePx,
       combatGridHeaderFontSizePx:
         patch.headerFontSizePx ?? prefs.combatGridHeaderFontSizePx,
-      combatGridPanelAccents:
-        patch.panelAccents ?? prefs.combatGridPanelAccents,
       combatGridPanelChrome: patch.panelChrome ?? prefs.combatGridPanelChrome,
       combatGridChromeDefaults:
         patch.chromeDefaults ?? prefs.combatGridChromeDefaults,

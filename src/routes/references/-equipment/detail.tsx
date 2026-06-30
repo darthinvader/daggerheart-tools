@@ -24,9 +24,10 @@ import type {
   SpecialArmor,
   StandardArmor,
 } from '@/lib/schemas/equipment';
+import { formatDamageDice } from '@/lib/utils/format-damage';
 
 import { equipmentTypeLabels } from './constants';
-import { formatDamage, parseFeatureModifier } from './helpers';
+import { parseFeatureModifier } from './helpers';
 import type { EquipmentItem } from './types';
 
 function CollapsibleFeatureList({
@@ -80,7 +81,7 @@ function WeaponStatsSection({
   weapon: PrimaryWeapon | SecondaryWeapon | CombatWheelchair;
   compare?: boolean;
 }) {
-  const formattedDamage = formatDamage(weapon.damage);
+  const formattedDamage = formatDamageDice(weapon.damage, 'abbrev') ?? '';
 
   return (
     <DetailSection title="Weapon stats" compare={compare}>

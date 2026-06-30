@@ -1,5 +1,5 @@
+import { Axe, Sword } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
-
 import {
   CustomIcon,
   HomebrewIcon,
@@ -11,7 +11,6 @@ import {
   ALL_SECONDARY_WEAPONS,
   ALL_STANDARD_ARMOR,
 } from '@/lib/data/equipment';
-import { Axe, Sword } from '@/lib/icons';
 import type { Gold } from '@/lib/schemas/character-state';
 import type {
   PrimaryWeapon,
@@ -51,7 +50,7 @@ const EQUIPMENT_MODES = [
   },
 ];
 
-export type StandardGearSlot = 'primary' | 'secondary' | 'armor';
+type StandardGearSlot = 'primary' | 'secondary' | 'armor';
 
 type WeaponSlot = 'primary' | 'secondary';
 

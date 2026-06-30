@@ -1,5 +1,5 @@
+import { Library, Package, Search, User, Zap } from 'lucide-react';
 import { useMemo } from 'react';
-
 import {
   type HomebrewSource,
   HomebrewSourceTabs,
@@ -9,7 +9,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCampaignHomebrewContentData } from '@/hooks/use-campaign-homebrew-content-data';
-import { Library, Package, Search, User, Zap } from '@/lib/icons';
 import type { DomainCard } from '@/lib/schemas/domains';
 import type { HomebrewDomainCard } from '@/lib/schemas/homebrew';
 import { cn } from '@/lib/utils';

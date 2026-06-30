@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  markDeathMovePending,
   shouldShowDeathSubsection,
   syncDeathStateForHpChange,
-  syncDeathStateOnHpRecover,
 } from '@/components/death-move/death-move-utils';
 import type { DeathMoveState } from '@/components/death-move/types';
 
@@ -40,15 +38,13 @@ describe('syncDeathStateForHpChange', () => {
   });
 
   it('re-triggers after heal and second drop to 0', () => {
-    const afterDismiss = syncDeathStateOnHpRecover(
-      markDeathMovePending(baseDeathState)
-    );
-    const revived = syncDeathStateForHpChange(0, 4, afterDismiss);
-    expect(revived?.deathMovePending).toBe(false);
+    const firstIncident = syncDeathStateForHpChange(4, 0, baseDeathState)!;
+    const revived = syncDeathStateForHpChange(0, 4, firstIncident)!;
+    expect(revived.deathMovePending).toBe(false);
 
-    const secondIncident = syncDeathStateForHpChange(4, 0, revived!);
-    expect(secondIncident?.deathMovePending).toBe(true);
-    expect(secondIncident?.deathMoveGeneration).toBe(2);
+    const secondIncident = syncDeathStateForHpChange(4, 0, revived)!;
+    expect(secondIncident.deathMovePending).toBe(true);
+    expect(secondIncident.deathMoveGeneration).toBe(2);
   });
 
   it('ignores HP changes that stay on the same side of 0', () => {
@@ -60,7 +56,10 @@ describe('syncDeathStateForHpChange', () => {
 describe('shouldShowDeathSubsection', () => {
   it('shows while pending at 0 HP', () => {
     expect(
-      shouldShowDeathSubsection(0, markDeathMovePending(baseDeathState))
+      shouldShowDeathSubsection(
+        0,
+        syncDeathStateForHpChange(1, 0, baseDeathState)!
+      )
     ).toBe(true);
   });
 

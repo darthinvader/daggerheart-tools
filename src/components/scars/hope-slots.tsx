@@ -6,8 +6,6 @@ import { cn } from '@/lib/utils';
 
 import type { SlotData } from './hope-slot-utils';
 
-export type { SlotData };
-
 interface HopeSlotProps {
   slot: SlotData;
   onClick?: () => void;

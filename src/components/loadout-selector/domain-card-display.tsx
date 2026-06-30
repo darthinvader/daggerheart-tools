@@ -1,5 +1,5 @@
+import { Package, Wrench, Zap } from 'lucide-react';
 import { memo, useCallback, useMemo } from 'react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,14 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
-import {
-  CardTypeIcons,
-  DomainIcons,
-  ICON_SIZE_MD,
-  Package,
-  Wrench,
-  Zap,
-} from '@/lib/icons';
+import { CardTypeIcons, DomainIcons, ICON_SIZE_MD } from '@/lib/icons';
 import type { DomainCard } from '@/lib/schemas/domains';
 import {
   CARD_TYPE_COLORS,

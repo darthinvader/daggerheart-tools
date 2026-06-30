@@ -6,19 +6,11 @@ import {
   getStatTotals,
   getTierFromLevel,
 } from '@/lib/character-stats-engine';
-import type { Adversary } from '@/lib/schemas/adversaries';
 import type { BattleEnvironmentFeature } from '@/lib/schemas/battle';
 import type { EnvironmentFeature } from '@/lib/schemas/environments';
 import { generateId } from '@/lib/utils';
 
-import type {
-  AdversaryTracker,
-  BattleCard,
-  CharacterTracker,
-  EnvironmentTracker,
-  NewCharacterDraft,
-  TrackerSelection,
-} from './types';
+import type { BattleCard, CharacterTracker, NewCharacterDraft } from './types';
 import {
   buildConditions,
   buildResourceSnapshot,
@@ -99,32 +91,8 @@ export function normalizeEnvironmentFeature(
   };
 }
 
-export function getSpotlightLabel(
-  selection: TrackerSelection,
-  characters: CharacterTracker[],
-  adversaries: AdversaryTracker[],
-  environments: EnvironmentTracker[]
-) {
-  if (selection.kind === 'character') {
-    return (
-      characters.find(item => item.id === selection.id)?.name ??
-      'Unknown Character'
-    );
-  }
-  if (selection.kind === 'adversary') {
-    return (
-      adversaries.find(item => item.id === selection.id)?.source.name ??
-      'Unknown Adversary'
-    );
-  }
-  return (
-    environments.find(item => item.id === selection.id)?.source.name ??
-    'Unknown Environment'
-  );
-}
-
 /** Format weapon damage object to display string */
-export function formatWeaponDamage(damage?: {
+function formatWeaponDamage(damage?: {
   count?: number;
   diceType?: number;
   modifier?: number;
@@ -141,10 +109,6 @@ export function formatWeaponDamage(damage?: {
   return `${base}${mod} ${typeLabel}`;
 }
 
-export function formatAttack(attack: Adversary['attack']) {
-  return `${attack.modifier} · ${attack.range} · ${attack.damage}`;
-}
-
 const FEAR_COST_REGEX = /spend\s+(?:a|(\d+))\s+fear/i;
 
 /** Extract the fear cost from a feature description (0 if none). */
@@ -152,19 +116,6 @@ export function parseFearCost(description: string): number {
   const match = FEAR_COST_REGEX.exec(description);
   if (!match) return 0;
   return match[1] ? parseInt(match[1], 10) : 1;
-}
-
-export function formatThresholds(thresholds: Adversary['thresholds']) {
-  if (typeof thresholds === 'string') return thresholds;
-  const major = thresholds.major ?? '—';
-  const severe = thresholds.severe ?? '—';
-  const massive =
-    typeof thresholds.massive === 'number'
-      ? thresholds.massive
-      : typeof thresholds.severe === 'number'
-        ? thresholds.severe * 2
-        : '—';
-  return `${major}/${severe}/${massive}`;
 }
 
 // Helper: Convert domain cards to BattleCards

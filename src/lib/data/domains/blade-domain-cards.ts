@@ -210,10 +210,3 @@ Additionally, when you deal enough damage to defeat an enemy, gain a Hope or cle
 Additionally, when a creature within your weapon's range deals damage to an ally with an attack that doesn't include you, you can mark a Stress to force them to make a Reaction Roll (15). On a failure, the target must mark a Hit Point.`,
   },
 ];
-
-// Just the card names for backward compatibility and easy import
-export const BLADE_DOMAIN_CARD_NAMES = BLADE_DOMAIN_CARDS.map(
-  card => card.name
-);
-
-export type BladeDomainCardName = (typeof BLADE_DOMAIN_CARD_NAMES)[number];

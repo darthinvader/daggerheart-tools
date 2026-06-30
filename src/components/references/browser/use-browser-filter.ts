@@ -2,8 +2,6 @@ import * as React from 'react';
 
 import type { FilterChip } from './filter-chip-bar';
 
-export type { FilterChip } from './filter-chip-bar';
-
 interface UseBrowserFilterOptions {
   filterChips?: FilterChip[];
   onFilterToggle?: (chipId: string) => void;

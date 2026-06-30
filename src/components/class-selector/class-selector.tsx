@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-
+import { HelpCircle, Palette, Shuffle } from 'lucide-react';
+import { useEffect, useEffectEvent } from 'react';
 import { HomebrewContentBrowser } from '@/components/shared/homebrew-content-browser/homebrew-content-browser';
 import {
   CustomIcon,
@@ -14,16 +14,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useLatestRef } from '@/hooks/use-latest-ref';
 import type { GameClass, GameSubclass } from '@/lib/data/classes/types';
-import {
-  ClassIcons,
-  HelpCircle,
-  ICON_SIZE_MD,
-  ICON_SIZE_SM,
-  Palette,
-  Shuffle,
-} from '@/lib/icons';
+import { ClassIcons, ICON_SIZE_MD, ICON_SIZE_SM } from '@/lib/icons';
 import type {
   ClassDraft,
   ClassMode,
@@ -213,8 +205,9 @@ export function ClassSelector({
   pickPhase = 'both',
   seedFromSelection,
 }: ClassSelectorProps) {
-  // Store callback in ref to avoid dependency on unstable reference
-  const onValidityChangeRef = useLatestRef(onValidityChange);
+  const notifyValidity = useEffectEvent((valid: boolean) => {
+    onValidityChange?.(valid);
+  });
 
   const {
     mode,
@@ -245,7 +238,7 @@ export function ClassSelector({
   });
 
   useEffect(() => {
-    onValidityChangeRef.current?.(canComplete);
+    notifyValidity(canComplete);
   }, [canComplete]);
 
   return (

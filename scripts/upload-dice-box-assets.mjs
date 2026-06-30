@@ -111,7 +111,9 @@ async function main() {
 
   const assetRoot = resolveAssetRoot();
   const files = walkFiles(assetRoot);
-  console.log(`Found ${files.length} files under @3d-dice/dice-box-threejs/public/`);
+  console.log(
+    `Found ${files.length} files under @3d-dice/dice-box-threejs/public/`
+  );
 
   if (dryRun) {
     for (const file of files.slice(0, 5)) {
@@ -133,11 +135,13 @@ async function main() {
     const rel = relative(assetRoot, file).replace(/\\/g, '/');
     const storagePath = `${PREFIX}/${rel}`;
     const body = readFileSync(file);
-    const { error } = await supabase.storage.from(BUCKET).upload(storagePath, body, {
-      contentType: contentType(file),
-      upsert: true,
-      cacheControl: '31536000',
-    });
+    const { error } = await supabase.storage
+      .from(BUCKET)
+      .upload(storagePath, body, {
+        contentType: contentType(file),
+        upsert: true,
+        cacheControl: '31536000',
+      });
 
     if (error) {
       console.error(`FAIL ${storagePath}:`, error.message);

@@ -5,13 +5,9 @@ import { z } from 'zod';
 // Vote value (player's availability for a specific time slot)
 // =====================================================================================
 
-export const PollVoteValueSchema = z.enum([
-  'available',
-  'maybe',
-  'unavailable',
-]);
+const PollVoteValueSchema = z.enum(['available', 'maybe', 'unavailable']);
 
-export const PollVoteSchema = z.object({
+const PollVoteSchema = z.object({
   playerId: z.string(),
   playerName: z.string(),
   value: PollVoteValueSchema,
@@ -22,7 +18,7 @@ export const PollVoteSchema = z.object({
 // Time slot with embedded votes
 // =====================================================================================
 
-export const PollSlotSchema = z.object({
+const PollSlotSchema = z.object({
   id: z.string(),
   startTime: z.string().datetime(),
   endTime: z.string().datetime(),
@@ -34,7 +30,7 @@ export const PollSlotSchema = z.object({
 // Poll status lifecycle: open → confirmed | archived
 // =====================================================================================
 
-export const PollStatusSchema = z.enum(['open', 'confirmed', 'archived']);
+const PollStatusSchema = z.enum(['open', 'confirmed', 'archived']);
 
 // =====================================================================================
 // Scheduling Poll — standalone entity with shareable link
@@ -62,5 +58,5 @@ export const SchedulingPollSchema = z.object({
 export type PollVoteValue = z.infer<typeof PollVoteValueSchema>;
 export type PollVote = z.infer<typeof PollVoteSchema>;
 export type PollSlot = z.infer<typeof PollSlotSchema>;
-export type PollStatus = z.infer<typeof PollStatusSchema>;
+type PollStatus = z.infer<typeof PollStatusSchema>;
 export type SchedulingPoll = z.infer<typeof SchedulingPollSchema>;

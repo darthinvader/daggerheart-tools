@@ -180,7 +180,6 @@ export function QuickVitalsInfo({
   className,
   conditions,
   onConditionsChange,
-  currentOnly = false,
 }: QuickVitalsInfoProps) {
   const extraSlots = hopeState.extraSlots ?? 0;
   const effectiveMax = hopeState.max + extraSlots;

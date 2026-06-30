@@ -1,9 +1,9 @@
+import { Accessibility as Wheelchair } from 'lucide-react';
+import { Axe, Gem, Shield, Sword } from 'lucide-react';
 import { useMemo } from 'react';
-
 import { RuleDeviationBanner } from '@/components/character-sheet/rule-deviation-banner';
 import { Button } from '@/components/ui/button';
 import { detectEquipmentSlotAdvisories } from '@/lib/character-sheet/equipment-advisories';
-import { Axe, Gem, Shield, Sword, Wheelchair } from '@/lib/icons';
 
 import { EditSectionContent } from './edit-section-content';
 import type { EquipmentState } from './equipment-types';

@@ -1,6 +1,6 @@
+import { Check, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Check, User } from '@/lib/icons';
 import type { HomebrewClass } from '@/lib/schemas/class-selection';
 import type { HomebrewContent } from '@/lib/schemas/homebrew';
 import { cn } from '@/lib/utils';

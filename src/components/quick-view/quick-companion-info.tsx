@@ -1,9 +1,8 @@
+import { PawPrint } from 'lucide-react';
 import { useCallback } from 'react';
-
-import type { CompanionState } from '@/components/companion';
+import type { CompanionState } from '@/components/companion/types';
 import { NumberControl } from '@/components/shared/labeled-counter/number-control';
 import { Badge } from '@/components/ui/badge';
-import { PawPrint } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 interface QuickCompanionInfoProps {

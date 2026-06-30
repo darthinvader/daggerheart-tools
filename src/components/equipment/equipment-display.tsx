@@ -1,9 +1,8 @@
+import { Shield } from 'lucide-react';
 import { lazy, Suspense, useCallback } from 'react';
-
 import { useSheetShellClasses } from '@/components/character-sheet/character-sheet-content-context';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { SheetSectionMode } from '@/lib/character-sheet/section-mode';
-import { Shield } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { EquipmentCardsGrid } from './equipment-cards-grid';

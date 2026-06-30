@@ -1,4 +1,4 @@
-import { Dice5, Flame, Sparkle } from '@/lib/icons';
+import { Dice5, Flame, Sparkle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 import {

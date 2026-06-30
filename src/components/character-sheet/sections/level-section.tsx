@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import type { LevelUpSectionContext } from '@/components/character-sheet/character-section-renderer';
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import {
   LevelHistoryPanel,
   LevelOverviewPanel,
@@ -14,7 +14,7 @@ import {
   SheetFlowSurface,
   SheetFlowZone,
   SheetFlowZones,
-} from '../section-layout';
+} from '../sheet-flow-layout';
 import { CombatPanel } from './combat-panel-ui';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';
 

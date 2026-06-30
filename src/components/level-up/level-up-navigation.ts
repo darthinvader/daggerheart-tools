@@ -55,7 +55,7 @@ export function useLevelUpNavigation({
   return { handleConfirm, handleClose, handleNext, handleBack };
 }
 
-export function getMainDialogStep(
+function getMainDialogStep(
   currentStep: LevelUpStep
 ): 'automatic' | 'companion' | 'advancement' {
   switch (currentStep) {

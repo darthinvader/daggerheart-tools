@@ -10,7 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useCoarsePointer } from '@/hooks/use-coarse-pointer';
+import { useCoarsePointer } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';

@@ -1,5 +1,5 @@
+import { Shield, Wrench, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Shield, Wrench, Zap } from '@/lib/icons';
 
 import { FeatureDisplay, ModifierDisplay } from './shared';
 

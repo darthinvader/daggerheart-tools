@@ -9,7 +9,7 @@ import {
 import type { CombatPanelId } from '@/lib/character-sheet/combat-grid-layout';
 import type { CombatPanelListLayout } from '@/lib/character-sheet/combat-grid-prefs';
 
-export type CombatItemShelvedEntry = { label: string };
+type CombatItemShelvedEntry = { label: string };
 export type CombatItemShelvedMap = Record<string, CombatItemShelvedEntry>;
 
 const ShelveContext = createContext<{
@@ -22,10 +22,7 @@ const ShelveContext = createContext<{
 const PanelContext = createContext<CombatPanelId | null>(null);
 const PanelListLayoutContext = createContext<CombatPanelListLayout>('auto');
 
-export function combatItemShelveKey(
-  panelId: CombatPanelId,
-  itemKey: string
-): string {
+function combatItemShelveKey(panelId: CombatPanelId, itemKey: string): string {
   return `${panelId}:${itemKey}`;
 }
 
@@ -75,10 +72,6 @@ export function CombatItemShelveProvider({
     <ShelveContext.Provider value={value}>{children}</ShelveContext.Provider>
   );
 }
-
-/** @deprecated use CombatItemShelveProvider */
-export const CombatItemCollapseProvider = CombatItemShelveProvider;
-
 export function CombatPanelScope({
   panelId,
   listLayout = 'auto',
@@ -152,7 +145,7 @@ export function useCombatPanelShelveState() {
 }
 
 /** Closed items for the current combat panel — drives the in-panel restore strip. */
-export function useCombatPanelItemShelved(itemKey: string): boolean {
+function useCombatPanelItemShelved(itemKey: string): boolean {
   const { isItemShelved } = useCombatPanelShelveState();
   return isItemShelved(itemKey);
 }

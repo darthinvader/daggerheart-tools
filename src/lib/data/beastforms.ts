@@ -15,7 +15,7 @@ export interface BeastformFeature {
 }
 
 /** Attack definition for a beastform */
-export interface BeastformAttack {
+interface BeastformAttack {
   /** Range category */
   range: 'Melee' | 'Very Close' | 'Close' | 'Far';
   /** Trait used for the attack roll */

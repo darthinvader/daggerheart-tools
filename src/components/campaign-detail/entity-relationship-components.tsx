@@ -46,7 +46,7 @@ interface RelationshipBadgeListProps {
  * Displays a list of toggleable badges for entity relationships.
  * Used for ally/enemy NPCs and Organizations in NPC and Organization cards.
  */
-export function RelationshipBadgeList({
+function RelationshipBadgeList({
   label,
   items,
   selectedIds,

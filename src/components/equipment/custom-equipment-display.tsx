@@ -1,4 +1,4 @@
-import { Gem } from '@/lib/icons';
+import { Gem } from 'lucide-react';
 
 import type { CustomEquipment } from './custom-slot-editor';
 import { CustomEquipmentSummaryCard } from './summary/custom-equipment-summary-card';

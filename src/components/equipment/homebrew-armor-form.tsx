@@ -66,7 +66,7 @@ export function HomebrewArmorForm({
   const initialData = useMemo(
     () => armorToEquipmentFormData(value),
     // Only recompute on initial mount, not on every value change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     []
   );
 

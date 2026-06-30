@@ -1,13 +1,13 @@
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
 import { generateId } from '@/lib/utils';
 
-export interface InventoryMergeSuccess {
+interface InventoryMergeSuccess {
   success: true;
   inventory: InventoryState;
   itemsAdded: number;
 }
 
-export interface InventoryMergeFailure {
+interface InventoryMergeFailure {
   success: false;
   error: string;
 }

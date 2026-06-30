@@ -42,33 +42,6 @@ export interface EditAllHubProps {
   readOnly?: boolean;
 }
 
-export function EditAllHubTrigger({
-  onClick,
-  className,
-}: {
-  onClick: () => void;
-  className?: string;
-}) {
-  return (
-    <SmartTooltip content="Edit all — full sheet access">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className={cn(
-          'h-9 min-w-9 touch-manipulation gap-1.5 px-2 lg:h-8',
-          className
-        )}
-        onClick={onClick}
-        aria-label="Edit all character fields"
-      >
-        <LayoutGrid className="size-3.5" />
-        <span className="hidden md:inline">Edit all</span>
-      </Button>
-    </SmartTooltip>
-  );
-}
-
 export function EditAllHub({
   open,
   onOpenChange,

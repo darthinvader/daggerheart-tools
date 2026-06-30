@@ -359,7 +359,7 @@ export function AuthFooter({
 // GoogleIcon
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function GoogleIcon({ className }: { className?: string }) {
+function GoogleIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
       <path

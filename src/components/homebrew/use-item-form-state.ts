@@ -3,9 +3,13 @@
  *
  * Extracted state and handlers for ItemForm to reduce complexity.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { useLatestRef } from '@/hooks/use-latest-ref';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import type { FeatureStatModifiers } from '@/lib/schemas/core';
 import type { Rarity } from '@/lib/schemas/equipment';
 import type { ItemCategory } from '@/lib/schemas/homebrew';
@@ -62,8 +66,9 @@ export function useItemFormState(
 
   // Track previous data to avoid notifying on unchanged values
   const prevDataRef = useRef<string | undefined>(undefined);
-  // Store onChange in ref to avoid dependency on unstable callback reference
-  const onChangeRef = useLatestRef(onChange);
+  const notifyChange = useEffectEvent((data: ItemFormData) => {
+    onChange?.(data);
+  });
 
   const buildCurrentData = useCallback((): ItemFormData => {
     return {
@@ -80,9 +85,9 @@ export function useItemFormState(
   useEffect(() => {
     const currentData = buildCurrentData();
     const serialized = JSON.stringify(currentData);
-    if (onChangeRef.current && serialized !== prevDataRef.current) {
+    if (onChange && serialized !== prevDataRef.current) {
       prevDataRef.current = serialized;
-      onChangeRef.current(currentData);
+      notifyChange(currentData);
     }
   }, [buildCurrentData]);
 

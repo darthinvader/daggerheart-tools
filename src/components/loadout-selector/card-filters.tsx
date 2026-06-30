@@ -1,5 +1,5 @@
 import { Filter } from 'lucide-react';
-
+import { Unlock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,7 +10,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
-import { CardTypeIcons, ICON_SIZE_MD, Unlock } from '@/lib/icons';
+import { CardTypeIcons, ICON_SIZE_MD } from '@/lib/icons';
 import type { DomainCardType } from '@/lib/schemas/domains';
 import { cn } from '@/lib/utils';
 

@@ -14,14 +14,14 @@ import { generateId } from '@/lib/utils';
 import type { CustomEquipment } from './custom-slot-editor';
 import type { EquipmentState } from './equipment-types';
 
-export type HomebrewCreatorKind =
+type HomebrewCreatorKind =
   | 'weapon-primary'
   | 'weapon-secondary'
   | 'armor'
   | 'wheelchair'
   | 'custom-gear';
 
-export function homebrewCustomToSlot(
+function homebrewCustomToSlot(
   content: HomebrewCustomEquipmentContent
 ): CustomEquipment {
   return {
@@ -34,7 +34,7 @@ export function homebrewCustomToSlot(
   };
 }
 
-export function patchEquipHomebrewContent(
+function patchEquipHomebrewContent(
   section: NonNullable<
     | HomebrewCreatorKind
     | 'primary'
@@ -140,7 +140,7 @@ export function patchEquipStandardWheelchair(
   };
 }
 
-export function patchAddCustomGearSlot(
+function patchAddCustomGearSlot(
   slots: CustomEquipment[],
   content: HomebrewCustomEquipmentContent
 ): Partial<EquipmentState> {
@@ -151,7 +151,7 @@ export function patchAddCustomGearSlot(
   return { customSlots: [...slots, next] };
 }
 
-export function creatorKindForSection(
+function creatorKindForSection(
   section: 'primary' | 'secondary' | 'armor' | 'wheelchair' | 'custom'
 ): HomebrewCreatorKind {
   switch (section) {

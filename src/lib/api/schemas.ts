@@ -1,12 +1,15 @@
 import { z } from 'zod';
 
 import { FeatureStatModifiersSchema } from '@/lib/schemas/core';
+import { CountdownSchema } from '@/lib/schemas/countdown';
 import { EquipmentStatModifiersSchema } from '@/lib/schemas/equipment';
+
+export { CountdownSchema };
 
 // =====================================================================================
 // Companion Schema (for Ranger companions)
 // =====================================================================================
-export const CompanionTrainingSchema = z.object({
+const CompanionTrainingSchema = z.object({
   intelligent: z.number().default(0),
   lightInTheDark: z.boolean().default(false),
   creatureComfort: z.boolean().default(false),
@@ -17,7 +20,7 @@ export const CompanionTrainingSchema = z.object({
   aware: z.number().default(0),
 });
 
-export const CompanionExperienceSchema = z.object({
+const CompanionExperienceSchema = z.object({
   name: z.string(),
   bonus: z.number(),
 });
@@ -57,19 +60,6 @@ export const ScarSchema = z.object({
   hopeSlotIndex: z.number().int().min(0),
   acquiredAtLevel: z.number().int().min(1).max(10).optional(),
   narrativeImpact: z.string().optional(),
-});
-
-// =====================================================================================
-// Countdown Schema
-// =====================================================================================
-export const CountdownSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  description: z.string().optional(),
-  segments: z.number(),
-  filled: z.number(),
-  type: z.enum(['threat', 'opportunity', 'neutral']).default('neutral'),
-  createdAt: z.string(),
 });
 
 // =====================================================================================
@@ -214,7 +204,7 @@ export const ApiIdentitySchema = z.object({
 // =====================================================================================
 // Relaxed API Inventory Schema
 // =====================================================================================
-export const ApiInventorySlotSchema = z.object({
+const ApiInventorySlotSchema = z.object({
   name: z.string().optional(),
   description: z.string().optional(),
   quantity: z.number().min(1).default(1),

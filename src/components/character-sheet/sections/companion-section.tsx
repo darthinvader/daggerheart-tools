@@ -4,8 +4,8 @@ import {
   CompanionProfilePanel,
   CompanionStressPanel,
   CompanionTrainingPanel,
-} from '@/components/demo/companion-studio';
-import type { TabProps } from '@/components/demo/demo-types';
+} from '@/components/character-sheet/companion-studio';
+import type { TabProps } from '@/components/character-sheet/types';
 import { getSectionGridConfig } from '@/lib/character-sheet/section-grid';
 import { COMPANION_ZONES } from '@/lib/character-sheet/section-zones';
 
@@ -14,7 +14,7 @@ import {
   SheetFlowSurface,
   SheetFlowZone,
   SheetFlowZones,
-} from '../section-layout';
+} from '../sheet-flow-layout';
 import { CombatPanel } from './combat-panel-ui';
 import { useHasCompanionFeature } from './shared';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';

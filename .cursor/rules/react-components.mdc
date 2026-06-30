@@ -9,7 +9,10 @@ alwaysApply: false
 - Functional components with explicit prop interfaces.
 - Use `cn()` from `@/lib/utils` for conditional Tailwind classes.
 - Loading: `isLoading` + `loadingText` on buttons; skeletons for deferred content.
-- Modals on mobile: prefer drawers (`vaul`); use Radix Dialog on desktop when matching existing pages.
+## Modals on mobile
+
+- Prefer drawers (`vaul`) when the **route/domain already uses them** (references detail, legacy GM).
+- Modern desktop work: implement split-pane / grid at ≥768px first; mobile smoke only (`daggerheart-ui-mobile`).
 - Reuse `src/components/shared/` and `src/components/ui/` before creating one-off components.
 
 ## Reference browser components

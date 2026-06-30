@@ -17,7 +17,7 @@ import {
 } from '@/lib/mechanics';
 import { cn } from '@/lib/utils';
 
-export interface GameActionsState {
+interface GameActionsState {
   /** Current stress value */
   currentStress: number;
   /** Maximum stress slots */
@@ -28,7 +28,7 @@ export interface GameActionsState {
   tagTeamUsedThisSession: boolean;
 }
 
-export interface GameActionsCallbacks {
+interface GameActionsCallbacks {
   /** Called when stress changes */
   onStressChange: (newStress: number) => void;
   /** Called when hope changes */

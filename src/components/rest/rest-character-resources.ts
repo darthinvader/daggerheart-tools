@@ -1,4 +1,4 @@
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 
 /** Vitals snapshot used for rest previews and applying moves. */
 export interface RestCharacterResources {
@@ -28,7 +28,7 @@ export function restResourcesFromState(
   };
 }
 
-export function toRestMoveResources(resources: RestCharacterResources) {
+function toRestMoveResources(resources: RestCharacterResources) {
   return {
     currentHp: resources.hpMarked,
     maxHp: resources.hpMax,

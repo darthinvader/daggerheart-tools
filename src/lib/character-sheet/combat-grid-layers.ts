@@ -13,7 +13,7 @@ export function layoutItemsOverlap(a: LayoutItem, b: LayoutItem): boolean {
   );
 }
 
-export function resolveCombatPanelLayerZ(
+function resolveCombatPanelLayerZ(
   panelId: string,
   chrome: Partial<Record<string, CombatGridPanelChromeEntry>> | undefined,
   autoLayerById: ReadonlyMap<string, number>

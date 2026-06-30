@@ -30,15 +30,15 @@ export async function loadReferenceCounts(): Promise<Record<string, number>> {
         armor.ALL_ARMOR.length +
         wheelchairs.ALL_COMBAT_WHEELCHAIRS.length
     ),
-    import('@/lib/data/equipment/items').then(
+    import('@/lib/data/equipment').then(
       m =>
-        m.ALL_UTILITY_ITEMS.length +
+        m.UTILITY_ITEMS.length +
         m.ALL_CONSUMABLES.length +
-        m.ALL_POTIONS.length +
-        m.ALL_RELICS.length +
-        m.ALL_WEAPON_MODIFICATIONS.length +
-        m.ALL_ARMOR_MODIFICATIONS.length +
-        m.ALL_RECIPES.length
+        m.POTIONS.length +
+        m.RELICS.length +
+        m.WEAPON_MODIFICATIONS.length +
+        m.ARMOR_MODIFICATIONS.length +
+        m.RECIPES.length
     ),
   ]);
 

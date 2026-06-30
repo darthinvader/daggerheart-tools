@@ -56,7 +56,9 @@ async function getRestLayouts(page) {
         layout,
         width: Math.round(rect.width),
         height: Math.round(rect.height),
-        title: el.querySelector('.rest-studio-header-title')?.textContent?.trim(),
+        title: el
+          .querySelector('.rest-studio-header-title')
+          ?.textContent?.trim(),
       };
     });
   });
@@ -119,7 +121,10 @@ async function testDiceRoll(page) {
       .locator('.rest-studio-dice-equation strong')
       .first();
     try {
-      await equationStrong.waitFor({ state: 'visible', timeout: DICE_SETTLE_MS });
+      await equationStrong.waitFor({
+        state: 'visible',
+        timeout: DICE_SETTLE_MS,
+      });
     } catch {
       const stageVisible = await page
         .locator('#rest-dice-stage.rest-dice-stage--visible')
@@ -307,7 +312,9 @@ async function testViewportWidths(page) {
     await page.waitForTimeout(600);
     const info = await readShortRestLayout(page);
     await screenshot(page, `viewport-${width}`);
-    pass(`Viewport ${width}px → ${info.tier} (${info.shellW}×${info.shellH}, moves: ${info.moveDensity})`);
+    pass(
+      `Viewport ${width}px → ${info.tier} (${info.shellW}×${info.shellH}, moves: ${info.moveDensity})`
+    );
   }
   await page.setViewportSize({ width: 900, height: 900 });
   await page.waitForTimeout(600);
@@ -357,9 +364,11 @@ async function testMobileFlow(page) {
   const flow = await page.evaluate(() =>
     [...document.querySelectorAll('.rest-studio-measure-flow')].map(el => ({
       layout: el.getAttribute('data-rest-layout'),
-      tier: el.querySelector('.rest-studio')?.className.match(
-        /rest-studio-(sliver|compact|standard|expansive)/
-      )?.[1],
+      tier: el
+        .querySelector('.rest-studio')
+        ?.className.match(
+          /rest-studio-(sliver|compact|standard|expansive)/
+        )?.[1],
       hasSplit: !!el.querySelector('.rest-studio-split'),
     }))
   );

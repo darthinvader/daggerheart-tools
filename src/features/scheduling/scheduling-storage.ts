@@ -65,7 +65,7 @@ export async function listSchedulingPolls(): Promise<SchedulingPoll[]> {
 }
 
 /** Get a single poll by ID (GM-only via RLS) */
-export async function getSchedulingPoll(
+async function getSchedulingPoll(
   id: string
 ): Promise<SchedulingPoll | undefined> {
   const { data, error } = await supabase

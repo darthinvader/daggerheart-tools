@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button';
 import { useUndoShortcuts } from '@/lib/undo';
 
 import { CharacterSheetLayout } from './character-sheet-layout';
+import { CharacterSyncConflictBanner } from './character-sync-conflict-banner';
 import { useCampaignManagement } from './use-campaign-management';
+import { useCharacterCloudRealtime } from './use-character-cloud-realtime';
 import { useCharacterSheetWithApi } from './use-character-sheet-api';
 import { useUndoableCharacterState } from './use-undoable-character-state';
 
@@ -117,6 +119,8 @@ export function CharacterSheet({
     characterName: state.identity.name,
   });
 
+  useCharacterCloudRealtime(characterId, { readOnly });
+
   // Named callbacks for stable references
   const handleDismissOnboarding = useCallback(() => {
     setHasDismissedOnboarding(true);
@@ -155,42 +159,50 @@ export function CharacterSheet({
   }
 
   return (
-    <CharacterSheetLayout
-      activeTab={activeTab}
-      activeZone={activeZone}
-      handlers={undoHandlers}
-      isHydrated={isHydrated}
-      isLevelUpOpen={isLevelUpOpen}
-      isOnboardingOpen={isOnboardingOpen}
-      isSaving={isSaving}
-      lastSaved={lastSaved}
-      onDismissOnboarding={handleDismissOnboarding}
-      onFinishOnboarding={handleFinishOnboarding}
-      onLevelUp={undoHandlers.onLevelUp}
-      onLevelUpClose={handleLevelUpClose}
-      onTabChange={onTabChange}
-      readOnly={readOnly}
-      state={state}
-      undoActions={undoActions}
-      handleLevelUpConfirm={undoableLevelUpConfirm}
-      currentExperiencesForModal={currentExperiencesForModal}
-      currentTraitsForModal={currentTraitsForModal}
-      ownedCardNames={ownedCardNames}
-      campaignId={campaignMgmt.campaignId}
-      campaignSummary={campaignMgmt.characterCampaigns}
-      inviteCode={campaignMgmt.inviteCode}
-      onInviteCodeChange={campaignMgmt.handleInviteCodeChange}
-      onJoinCampaign={campaignMgmt.handleJoinCampaign}
-      canJoinCampaign={campaignMgmt.canJoin}
-      isJoiningCampaign={campaignMgmt.isJoiningCampaign}
-      joinCampaignError={campaignMgmt.joinCampaignError}
-      joinCampaignSuccess={campaignMgmt.joinCampaignSuccess}
-      onUnlinkCampaign={campaignMgmt.handleUnlinkCampaign}
-      isUnlinkingCampaign={campaignMgmt.isUnlinkingCampaign}
-      campaign={campaignMgmt.activeCampaign}
-      pushUndo={pushUndo}
-      selectedCampaignId={campaignMgmt.selectedCampaignId}
-      onSelectCampaign={campaignMgmt.onSelectCampaign}
-    />
+    <>
+      <div className="shrink-0 px-4 pt-2 lg:px-5 xl:px-6">
+        <CharacterSyncConflictBanner
+          characterId={characterId}
+          readOnly={readOnly}
+        />
+      </div>
+      <CharacterSheetLayout
+        activeTab={activeTab}
+        activeZone={activeZone}
+        handlers={undoHandlers}
+        isHydrated={isHydrated}
+        isLevelUpOpen={isLevelUpOpen}
+        isOnboardingOpen={isOnboardingOpen}
+        isSaving={isSaving}
+        lastSaved={lastSaved}
+        onDismissOnboarding={handleDismissOnboarding}
+        onFinishOnboarding={handleFinishOnboarding}
+        onLevelUp={undoHandlers.onLevelUp}
+        onLevelUpClose={handleLevelUpClose}
+        onTabChange={onTabChange}
+        readOnly={readOnly}
+        state={state}
+        undoActions={undoActions}
+        handleLevelUpConfirm={undoableLevelUpConfirm}
+        currentExperiencesForModal={currentExperiencesForModal}
+        currentTraitsForModal={currentTraitsForModal}
+        ownedCardNames={ownedCardNames}
+        campaignId={campaignMgmt.campaignId}
+        campaignSummary={campaignMgmt.characterCampaigns}
+        inviteCode={campaignMgmt.inviteCode}
+        onInviteCodeChange={campaignMgmt.handleInviteCodeChange}
+        onJoinCampaign={campaignMgmt.handleJoinCampaign}
+        canJoinCampaign={campaignMgmt.canJoin}
+        isJoiningCampaign={campaignMgmt.isJoiningCampaign}
+        joinCampaignError={campaignMgmt.joinCampaignError}
+        joinCampaignSuccess={campaignMgmt.joinCampaignSuccess}
+        onUnlinkCampaign={campaignMgmt.handleUnlinkCampaign}
+        isUnlinkingCampaign={campaignMgmt.isUnlinkingCampaign}
+        campaign={campaignMgmt.activeCampaign}
+        pushUndo={pushUndo}
+        selectedCampaignId={campaignMgmt.selectedCampaignId}
+        onSelectCampaign={campaignMgmt.onSelectCampaign}
+      />
+    </>
   );
 }

@@ -179,8 +179,17 @@ export function CombatGrid({
     [storedLayout]
   );
 
+  const gridWidth = Math.max(0, width - insetLeftPx - insetRightPx);
+
   const visibleLayout = useMemo(
-    () => storedLayout.filter(item => visiblePanels.has(item.i)),
+    () =>
+      storedLayout
+        .filter(item => visiblePanels.has(item.i))
+        .map(item => ({
+          ...item,
+          maxW: COMBAT_GRID_STORAGE_COLS - item.x,
+          isBounded: true,
+        })),
     [storedLayout, visiblePanels]
   );
 
@@ -286,9 +295,9 @@ export function CombatGrid({
         } as CSSProperties
       }
     >
-      {mounted && width > 0 && height > 0 ? (
+      {mounted && gridWidth > 0 && height > 0 ? (
         <GridLayout
-          width={width}
+          width={gridWidth}
           layout={visibleLayout}
           gridConfig={{
             cols: COMBAT_GRID_STORAGE_COLS,
@@ -301,7 +310,7 @@ export function CombatGrid({
             handle: '.combat-grid-panel-drag-zone',
             cancel:
               '.combat-grid-panel-header-actions, .combat-grid-panel-header-actions *, .combat-panel-header-closed, .combat-panel-header-closed *, .combat-item-reorder-rail, .combat-item-reorder-rail *, .combat-flow-row, .combat-flow-row *, .combat-chip, .combat-chip *, .combat-tile, .combat-tile *',
-            bounded: false,
+            bounded: true,
           }}
           resizeConfig={{
             enabled: layoutEditable,

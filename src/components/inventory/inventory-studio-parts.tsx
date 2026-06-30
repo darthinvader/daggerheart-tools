@@ -326,7 +326,9 @@ export function InventoryBazaar({
           <InventoryBazaarToolbar
             studio={studio}
             search={
-              isCarried ? studio.carriedSearch : studio.catalogFilterState.search
+              isCarried
+                ? studio.carriedSearch
+                : studio.catalogFilterState.search
             }
             onSearchChange={
               isCarried
@@ -336,7 +338,9 @@ export function InventoryBazaar({
             searchPlaceholder={
               isCarried ? 'Search carried items…' : 'Search SRD items…'
             }
-            searchLabel={isCarried ? 'Search carried items' : 'Search SRD items'}
+            searchLabel={
+              isCarried ? 'Search carried items' : 'Search SRD items'
+            }
           />
           {isCarried ? (
             <GearBazaarFilterBar
@@ -460,7 +464,10 @@ export function InventoryBazaar({
       }
       focus={
         detailOpen ? (
-          <InventoryFocusPanel studio={studio} onCreateCustom={onCreateCustom} />
+          <InventoryFocusPanel
+            studio={studio}
+            onCreateCustom={onCreateCustom}
+          />
         ) : null
       }
     />

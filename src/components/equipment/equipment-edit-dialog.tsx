@@ -1,3 +1,5 @@
+import { Accessibility as Wheelchair } from 'lucide-react';
+import { Axe, Gem, Shield, Sword } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,7 +19,6 @@ import {
 } from '@/components/ui/drawer';
 import { VisuallyHidden } from '@/components/ui/visually-hidden';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Axe, Gem, Shield, Sword, Wheelchair } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { EditSectionContent } from './edit-section-content';

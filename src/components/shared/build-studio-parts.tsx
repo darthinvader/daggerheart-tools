@@ -97,12 +97,15 @@ export function BuildStudioBody({
   meta,
   trailing,
   children,
+  headerMinimal,
 }: {
   namespace: string;
   surface?: RestStudioSurface;
   meta: BuildStudioMeta;
   trailing?: ReactNode;
   children: ReactNode;
+  /** Force minimal header (hide blurb) regardless of layout tier */
+  headerMinimal?: boolean;
 }) {
   const layoutTier = useStudioPanelLayout(surface);
   const { compact, sliver } = useStudioDensity(layoutTier);
@@ -112,7 +115,7 @@ export function BuildStudioBody({
       <BuildStudioHeader
         namespace={namespace}
         meta={meta}
-        minimal={compact || sliver}
+        minimal={headerMinimal ?? (compact || sliver)}
         flow={surface === 'flow'}
         trailing={trailing}
       />

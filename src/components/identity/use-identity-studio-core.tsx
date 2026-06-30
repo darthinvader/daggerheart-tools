@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { usePickerReset } from '@/components/inventory/use-item-picker';
 
 import {
@@ -8,7 +8,7 @@ import {
   IdentityConnectionsEditor,
   IdentityProfileEditor,
 } from './identity-build-editors';
-import type { IdentityStudioSubsection } from './identity-studio-panel-shell';
+import type { IdentityStudioSubsection } from './identity-studio-parts';
 import {
   backgroundIdentityRead,
   connectionsIdentityRead,

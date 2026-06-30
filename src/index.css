@@ -3574,80 +3574,6 @@ main > div:first-child {
   background: color-mix(in oklab, var(--foreground), transparent 50%);
 }
 
-/* ---- Character Hero Banner ---- */
-.character-hero-banner {
-  position: relative;
-  background: var(--card);
-}
-.character-hero-banner-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.9;
-}
-.character-hero-portrait {
-  box-shadow: 0 4px 24px -4px
-    color-mix(in oklab, var(--foreground), transparent 85%);
-}
-.character-hero-vitals {
-  backdrop-filter: blur(8px);
-}
-.character-vital-meter {
-  min-width: 0;
-}
-.character-vital-track {
-  height: 6px;
-  margin-top: 6px;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: color-mix(in oklab, var(--muted), transparent 30%);
-}
-.character-vital-fill {
-  height: 100%;
-  border-radius: 9999px;
-  transition: width 0.4s ease;
-}
-.character-vital-hp .character-vital-fill {
-  background: linear-gradient(90deg, var(--hp-healthy), var(--hp-wounded));
-}
-.character-vital-stress .character-vital-fill {
-  background: linear-gradient(90deg, var(--stress-ok), var(--stress-high));
-}
-.character-vital-hope .character-vital-fill {
-  background: linear-gradient(90deg, var(--hope-muted), var(--hope));
-}
-.character-vital-armor .character-vital-fill {
-  background: linear-gradient(90deg, var(--muted), var(--primary));
-}
-.character-trait-pill {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 2.5rem;
-  padding: 0.25rem 0.375rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--border);
-  background: color-mix(in oklab, var(--card), transparent 20%);
-  font-size: 10px;
-}
-.character-trait-pill-high {
-  border-color: color-mix(in oklab, var(--hope), transparent 50%);
-  background: var(--hope-muted);
-}
-.character-trait-pill-low {
-  border-color: color-mix(in oklab, var(--destructive), transparent 60%);
-}
-.character-trait-pill-abbr {
-  color: var(--muted-foreground);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.character-trait-pill-val {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---- Sheet clusters (overview) ---- */
 .character-sheet-cluster {
   padding: 1rem;
@@ -5352,7 +5278,7 @@ main > div:first-child {
   }
 }
 @container stats-heritage (max-width: 12rem) {
-  .character-sheet-content .stats-heritage-embed .grid.gap-3.md\\:grid-cols-2 {
+  .character-sheet-content .stats-heritage-embed .grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -8609,17 +8535,17 @@ main > div:first-child {
   flex: 1;
   overflow: hidden;
 }
+.character-sheet-content .notes-studio-scroll,
+.character-sheet-content .domain-studio-scroll,
 .character-sheet-content .level-studio-scroll,
 .character-sheet-content .companion-studio-scroll,
 .character-sheet-content .beastform-studio-scroll,
-.character-sheet-content .actions-studio-scroll,
-.character-sheet-content .notes-studio-scroll,
-.character-sheet-content .domain-studio-scroll {
+.character-sheet-content .actions-studio-scroll {
   display: flex;
   flex-direction: column;
   min-height: 0;
   flex: 1;
-  overflow: auto;
+  overflow: hidden;
 }
 .character-sheet-content .build-studio-header {
   display: flex;
@@ -8712,6 +8638,215 @@ main > div:first-child {
   align-items: center;
   gap: 0.375rem;
 }
+.character-sheet-content .notes-studio-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.character-sheet-content .notes-studio-header-stats {
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.character-sheet-content .notes-studio .build-studio-header,
+.character-sheet-content .level-studio .build-studio-header,
+.character-sheet-content .actions-studio .build-studio-header,
+.character-sheet-content .companion-studio .build-studio-header,
+.character-sheet-content .beastform-studio .build-studio-header {
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.25rem;
+  gap: 0.25rem;
+}
+.character-sheet-content .notes-studio-compact .build-studio-header,
+.character-sheet-content .notes-studio-sliver .build-studio-header,
+.character-sheet-content .level-studio-compact .build-studio-header,
+.character-sheet-content .level-studio-sliver .build-studio-header,
+.character-sheet-content .actions-studio-compact .build-studio-header,
+.character-sheet-content .actions-studio-sliver .build-studio-header,
+.character-sheet-content .companion-studio-compact .build-studio-header,
+.character-sheet-content .companion-studio-sliver .build-studio-header,
+.character-sheet-content .beastform-studio-compact .build-studio-header,
+.character-sheet-content .beastform-studio-sliver .build-studio-header {
+  padding-bottom: 0.125rem;
+  margin-bottom: 0.125rem;
+}
+.character-sheet-content .notes-studio .build-studio-header-top,
+.character-sheet-content .level-studio .build-studio-header-top,
+.character-sheet-content .actions-studio .build-studio-header-top,
+.character-sheet-content .companion-studio .build-studio-header-top,
+.character-sheet-content .beastform-studio .build-studio-header-top {
+  align-items: center;
+  gap: 0.375rem;
+}
+.character-sheet-content .notes-studio .build-studio-header-icon,
+.character-sheet-content .level-studio .build-studio-header-icon,
+.character-sheet-content .actions-studio .build-studio-header-icon,
+.character-sheet-content .companion-studio .build-studio-header-icon,
+.character-sheet-content .beastform-studio .build-studio-header-icon {
+  margin-top: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.character-sheet-content .notes-studio .build-studio-header-title,
+.character-sheet-content .level-studio .build-studio-header-title,
+.character-sheet-content .actions-studio .build-studio-header-title,
+.character-sheet-content .companion-studio .build-studio-header-title,
+.character-sheet-content .beastform-studio .build-studio-header-title {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.character-sheet-content .notes-studio .build-studio-content,
+.character-sheet-content .level-studio .build-studio-content,
+.character-sheet-content .actions-studio .build-studio-content,
+.character-sheet-content .companion-studio .build-studio-content,
+.character-sheet-content .beastform-studio .build-studio-content {
+  gap: 0.25rem;
+}
+.character-sheet-content .level-studio-header-actions,
+.character-sheet-content .actions-studio-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.character-sheet-content .actions-studio-header-stats {
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.character-sheet-content .level-studio-history-row {
+  border-radius: 0.3125rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 60%);
+  padding: 0.3125rem 0.375rem;
+}
+.character-sheet-content .actions-studio-shortcut {
+  border-radius: 0.3125rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 60%);
+  padding: 0.375rem;
+}
+.character-sheet-content .actions-studio-compact .actions-studio-shortcut,
+.character-sheet-content .actions-studio-sliver .actions-studio-shortcut {
+  padding: 0.3125rem;
+}
+.character-sheet-content .notes-studio-filter-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+.character-sheet-content .notes-studio-row,
+.character-sheet-content .notes-studio-note-row,
+.character-sheet-content .notes-studio-session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.375rem;
+  border-radius: 0.3125rem;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 60%);
+  background: color-mix(in oklab, var(--background), transparent 20%);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.character-sheet-content .notes-studio-row:hover,
+.character-sheet-content .notes-studio-note-row:hover,
+.character-sheet-content .notes-studio-session-row:hover {
+  background: color-mix(in oklab, var(--muted), transparent 35%);
+}
+.character-sheet-content .notes-studio-row-active,
+.character-sheet-content .notes-studio-note-row-active,
+.character-sheet-content .notes-studio-session-row-active {
+  border-color: color-mix(
+    in oklab,
+    var(--build-studio-tone, rgb(99 102 241)),
+    transparent 35%
+  );
+  background: color-mix(
+    in oklab,
+    var(--build-studio-tone, rgb(99 102 241)),
+    transparent 92%
+  );
+}
+.character-sheet-content .notes-studio-row-copy,
+.character-sheet-content .notes-studio-note-row-copy,
+.character-sheet-content .notes-studio-session-row-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.character-sheet-content .notes-studio-row-title,
+.character-sheet-content .notes-studio-note-row-title,
+.character-sheet-content .notes-studio-session-row-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .notes-studio-row-hint,
+.character-sheet-content .notes-studio-note-row-hint,
+.character-sheet-content .notes-studio-session-row-hint {
+  font-size: 0.625rem;
+  line-height: 1.3;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.character-sheet-content .notes-studio-row-actions,
+.character-sheet-content .notes-studio-note-row-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.125rem;
+}
+.character-sheet-content .notes-studio-split,
+.character-sheet-content .notes-studio-split-list,
+.character-sheet-content .notes-studio-split-editor,
+.character-sheet-content .notes-studio-editor-pane {
+  min-height: 0;
+}
+.character-sheet-content .notes-studio-split-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  overflow-y: auto;
+}
+.character-sheet-content .notes-studio-split-editor {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid color-mix(in oklab, var(--border), transparent 55%);
+  border-radius: 0.3125rem;
+  background: color-mix(in oklab, var(--background), transparent 15%);
+  padding: 0.375rem;
+  overflow: hidden;
+}
+.character-sheet-content .notes-studio-empty {
+  padding-block: 1.5rem;
+}
+.character-sheet-content .notes-studio-mobile-bar .btn,
+.character-sheet-content .notes-studio-mobile-bar button {
+  height: 1.75rem;
+  padding-inline: 0.375rem;
+  font-size: 0.75rem;
+}
+.character-sheet-content .notes-studio-textarea {
+  min-height: 0;
+  border-radius: 0.3125rem;
+}
+.character-sheet-content .notes-studio-compact .notes-studio-textarea,
+.character-sheet-content .notes-studio-sliver .notes-studio-textarea {
+  min-height: 0;
+}
 .character-sheet-content .level-studio-picker-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
@@ -8729,12 +8864,14 @@ main > div:first-child {
   min-height: 0;
   flex: 1;
 }
-.character-sheet-content .notes-studio-textarea {
-  min-height: 8rem;
-}
-.character-sheet-content .notes-studio-compact .notes-studio-textarea,
-.character-sheet-content .notes-studio-sliver .notes-studio-textarea {
-  min-height: 6rem;
+.character-sheet-content .notes-studio-content > .sheet-notes-embedded,
+.character-sheet-content
+  .notes-studio-content
+  > .sheet-session-tracker-embedded,
+.character-sheet-content .notes-studio-content > textarea {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
 }
 .character-sheet-content .beastform-studio-content > .flex,
 .character-sheet-content .companion-studio-content > section,
@@ -13018,49 +13155,6 @@ main > div:first-child {
   background: color-mix(in oklab, var(--primary), transparent 92%);
 }
 
-.play-identity-strip {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding: 0.75rem;
-  border-radius: 0.75rem;
-  border: 1px solid color-mix(in oklab, var(--border), transparent 30%);
-  background: color-mix(in oklab, var(--card), transparent 15%);
-}
-.play-identity-strip-main {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
-  min-width: 0;
-}
-.play-identity-strip-icon {
-  display: flex;
-  width: 2rem;
-  height: 2rem;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.5rem;
-  background: color-mix(in oklab, var(--primary), transparent 88%);
-  color: var(--primary);
-}
-.play-identity-strip-name {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-.play-identity-strip-heritage {
-  margin-top: 0.125rem;
-  font-size: 0.75rem;
-  line-height: 1.35;
-  color: var(--muted-foreground);
-}
-.play-identity-strip-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
 .sheet-flow-zone-hint-row {
   margin-top: 0.25rem;
 }
@@ -13952,7 +14046,6 @@ main > div:first-child {
   .character-sheet-content .sheet-notes-embedded,
   .character-sheet-content .sheet-downtime-embedded {
     min-height: 0;
-    overflow: auto;
   }
 
   .character-sheet-content .sheet-hope-editor {
@@ -16862,53 +16955,6 @@ main > div:first-child {
   .character-sheet-content .sheet-section-level-history {
     min-height: 0;
     overflow-y: auto;
-  }
-
-  /* —— Notes: three-column editors —— */
-  .character-sheet-content .sheet-section-notes {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-    padding-top: 0.25rem;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .character-sheet-content .sheet-section-notes-col {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-    border-radius: 0.5rem;
-    border: 1px solid color-mix(in oklab, var(--border), transparent 55%);
-  }
-
-  .character-sheet-content .sheet-section-notes-col-header {
-    flex-shrink: 0;
-    border-bottom: 1px solid color-mix(in oklab, var(--border), transparent 55%);
-    padding: 0.5rem 0.75rem;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: color-mix(in oklab, var(--foreground), transparent 30%);
-  }
-
-  .character-sheet-content .sheet-section-notes-col-body {
-    min-height: 0;
-    flex: 1;
-    overflow-y: auto;
-    padding: 0.5rem 0.75rem;
-  }
-
-  .character-sheet-content .sheet-section-notes-col-body textarea {
-    min-height: 8rem;
-    resize: none;
-  }
-
-  .character-sheet-content .sheet-section-notes-col-body > section {
-    height: 100%;
-    max-height: none;
   }
 
   /* —— Countdowns: compact card grid —— */

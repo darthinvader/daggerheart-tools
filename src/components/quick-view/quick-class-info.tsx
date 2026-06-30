@@ -1,15 +1,14 @@
-import { Badge } from '@/components/ui/badge';
-import { getClassByName, getSubclassByName } from '@/lib/data/classes/lookup';
 import {
   Blend,
   ChevronRight,
-  ClassIcons,
-  DomainIcons,
   Scroll,
   Sparkles,
   Square,
   Sword,
-} from '@/lib/icons';
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { getClassByName, getSubclassByName } from '@/lib/data/classes/lookup';
+import { ClassIcons, DomainIcons } from '@/lib/icons';
 import type {
   ClassSelection,
   ClassSubclassPair,

@@ -14,7 +14,7 @@ import type {
  * Parse dice notation string into count and sides.
  * @example parseDiceNotation('2d6') → { count: 2, sides: 6 }
  */
-export function parseDiceNotation(notation: string): {
+function parseDiceNotation(notation: string): {
   count: number;
   sides: number;
 } {
@@ -55,7 +55,7 @@ export function rollDice(sides: number, count = 1): DiceRollResult {
  * Roll effect/damage dice from notation string.
  * @example rollEffectDie('2d6') → { notation: '2d6', rolls: [3, 5], total: 8 }
  */
-export function rollEffectDie(notation: string): EffectDieResult {
+function rollEffectDie(notation: string): EffectDieResult {
   const { count, sides } = parseDiceNotation(notation);
   const result = rollDice(sides, count);
   return {
@@ -71,7 +71,7 @@ export function rollEffectDie(notation: string): EffectDieResult {
  *
  * @example rollMultiEffectDie('2d6+1d4+3') → { notation: '2d6+1d4+3', rolls: [3, 5, 2, 3], total: 13 }
  */
-export function rollMultiEffectDie(notation: string): EffectDieResult {
+function rollMultiEffectDie(notation: string): EffectDieResult {
   const parts = notation.split('+');
   const allRolls: number[] = [];
   let total = 0;

@@ -25,6 +25,7 @@ import type { DomainCard } from '@/lib/schemas/domains';
 import type { Environment } from '@/lib/schemas/environments';
 import type { HomebrewContentType } from '@/lib/schemas/homebrew';
 import { getCardCosts } from '@/lib/utils/card-costs';
+import { formatLooseDamageDice } from '@/lib/utils/format-damage';
 
 import {
   BackgroundQuestionsSection,
@@ -69,7 +70,7 @@ export function formatThresholds(
   return parts.join('/') || '-';
 }
 
-export function formatFeature(
+function formatFeature(
   feature: string | { name: string; type?: string; description: string }
 ): string {
   if (typeof feature === 'string') return feature;
@@ -653,17 +654,7 @@ export function EquipmentDetail({ raw }: { raw: unknown }) {
     baseScore?: number;
   };
 
-  const formatDamage = () => {
-    if (!equip.damage) return null;
-    const { count = 1, diceType, modifier = 0, type } = equip.damage;
-    let dmg = `${count}${diceType}`;
-    if (modifier > 0) dmg += ` + ${modifier}`;
-    if (modifier < 0) dmg += ` - ${Math.abs(modifier)}`;
-    if (type) dmg += ` ${type}`;
-    return dmg;
-  };
-
-  const damageString = formatDamage();
+  const damageString = formatLooseDamageDice(equip.damage, 'full');
 
   return (
     <div className="space-y-4">

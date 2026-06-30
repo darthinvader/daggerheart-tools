@@ -12,7 +12,7 @@ export function isApplePlatform(): boolean {
 }
 
 /** Modifier label for keyboard hints: ⌘ on Apple platforms, Ctrl elsewhere. */
-export function getModifierKeyLabel(): '⌘' | 'Ctrl' {
+function getModifierKeyLabel(): '⌘' | 'Ctrl' {
   return isApplePlatform() ? '⌘' : 'Ctrl';
 }
 

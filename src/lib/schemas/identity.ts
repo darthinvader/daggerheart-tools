@@ -9,7 +9,7 @@ import { FeatureStatModifiersSchema, NameDescriptionSchema } from './core';
 // Ancestry
 // =============================
 
-export const AncestryFeatureSchema = z.object({
+const AncestryFeatureSchema = z.object({
   ...NameDescriptionSchema.shape,
   // Preserve explicit type used by callers to distinguish features
   type: z.enum(['primary', 'secondary']),
@@ -27,7 +27,7 @@ export const AncestrySchema = z.object({
   secondaryFeature: AncestryFeatureSchema,
 });
 
-export const MixedAncestrySchema = z.object({
+const MixedAncestrySchema = z.object({
   name: z.string(),
   parentAncestries: z.array(z.string()),
   primaryFeature: AncestryFeatureSchema,
@@ -83,22 +83,22 @@ export function getAncestryByName(name: string): Ancestry | undefined {
   );
 }
 
-export function getAncestryPrimaryFeatures(): AncestryFeature[] {
+function getAncestryPrimaryFeatures(): AncestryFeature[] {
   return ANCESTRIES.map((ancestry: Ancestry) => ancestry.primaryFeature);
 }
 
-export function getAncestrySecondaryFeatures(): AncestryFeature[] {
+function getAncestrySecondaryFeatures(): AncestryFeature[] {
   return ANCESTRIES.map((ancestry: Ancestry) => ancestry.secondaryFeature);
 }
 
-export function getPrimaryFeatureByAncestryName(
+function getPrimaryFeatureByAncestryName(
   ancestryName: string
 ): AncestryFeature | undefined {
   const ancestry = getAncestryByName(ancestryName);
   return ancestry ? ancestry.primaryFeature : undefined;
 }
 
-export function getSecondaryFeatureByAncestryName(
+function getSecondaryFeatureByAncestryName(
   ancestryName: string
 ): AncestryFeature | undefined {
   const ancestry = getAncestryByName(ancestryName);
@@ -124,7 +124,7 @@ export function createMixedAncestry(
   };
 }
 
-export function createAlternateMixedAncestry(
+function createAlternateMixedAncestry(
   name: string,
   ancestryOneName: string,
   ancestryTwoName: string
@@ -142,7 +142,7 @@ export function createAlternateMixedAncestry(
   };
 }
 
-export function createCustomMixedAncestry(
+function createCustomMixedAncestry(
   name: string,
   parentAncestries: string[],
   primaryFeatureFromAncestry: string,
@@ -161,7 +161,7 @@ export function createCustomMixedAncestry(
   };
 }
 
-export function validateAncestry(ancestry: unknown): ancestry is Ancestry {
+function validateAncestry(ancestry: unknown): ancestry is Ancestry {
   try {
     AncestrySchema.parse(ancestry);
     return true;
@@ -170,7 +170,7 @@ export function validateAncestry(ancestry: unknown): ancestry is Ancestry {
   }
 }
 
-export function validateMixedAncestry(
+function validateMixedAncestry(
   mixedAncestry: unknown
 ): mixedAncestry is MixedAncestry {
   try {
@@ -185,7 +185,7 @@ export function validateMixedAncestry(
 // Community
 // =============================
 
-export const CommunityFeatureSchema = z.object({
+const CommunityFeatureSchema = z.object({
   ...NameDescriptionSchema.shape,
   // Optional explicit modifiers for auto-calculation
   modifiers: FeatureStatModifiersSchema.optional(),
@@ -237,9 +237,7 @@ export function getCommunityByName(name: string): Community | undefined {
   );
 }
 
-export function getRandomCommunityTrait(
-  communityName: string
-): string | undefined {
+function getRandomCommunityTrait(communityName: string): string | undefined {
   const community = getCommunityByName(communityName);
   if (!community) return undefined;
 
@@ -247,7 +245,7 @@ export function getRandomCommunityTrait(
   return community.commonTraits[randomIndex];
 }
 
-export function validateCommunity(community: unknown): community is Community {
+function validateCommunity(community: unknown): community is Community {
   try {
     CommunitySchema.parse(community);
     return true;

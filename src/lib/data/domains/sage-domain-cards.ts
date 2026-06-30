@@ -227,8 +227,3 @@ Before you make an action roll, you must spend a Hope. If you can't, you revert 
 • Sandstorm: Deal 5d6+9 magic damage. Attacks made from beyond Melee range have disadvantage.`,
   },
 ];
-
-// Export just the card names for backward compatibility with existing character schema
-export const SAGE_DOMAIN_CARD_NAMES = SAGE_DOMAIN_CARDS.map(card => card.name);
-
-export type SageDomainCardName = (typeof SAGE_DOMAIN_CARD_NAMES)[number];

@@ -14,7 +14,7 @@ import {
   getTraitPreset,
   type TraitPreset,
 } from './trait-presets';
-import type { TraitsState } from './traits-display';
+import type { TraitsState } from './types';
 
 /** Format modifier as +N, 0, or -N */
 function formatModifier(value: number): string {

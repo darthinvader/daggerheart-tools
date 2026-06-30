@@ -49,7 +49,6 @@ function createTraitModifiers(
   };
 }
 
-// eslint-disable-next-line max-lines-per-function -- Comprehensive test coverage in a single suite
 describe('Character Stats Engine', () => {
   // ===== HP Calculation =====
   // Per SRD: HP is class base only; level-up HP additions tracked separately

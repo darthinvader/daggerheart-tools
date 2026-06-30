@@ -179,7 +179,7 @@ async function prefetchUrl(
   }
 }
 
-export async function prefetchRestDiceSounds(
+async function prefetchRestDiceSounds(
   config: RestDiceBoxConfig
 ): Promise<void> {
   const urls = listRestDiceSoundUrls(config);
@@ -188,7 +188,7 @@ export async function prefetchRestDiceSounds(
   await Promise.allSettled(urls.map(url => prefetchUrl(url, cacheName)));
 }
 
-export async function prefetchRestDiceTextures(
+async function prefetchRestDiceTextures(
   config: RestDiceBoxConfig
 ): Promise<void> {
   const urls = listRestDiceTextureUrls(config);

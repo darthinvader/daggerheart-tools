@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "🔍 Running code quality checks (parallel)..."
+echo "🔍 Running code quality checks (parallel, then build)..."
 
 pids=()
 labels=()
@@ -37,6 +37,14 @@ done
 
 if [ "$failed" -ne 0 ]; then
   echo "❌ One or more checks failed"
+  exit 1
+fi
+
+echo "▶️  Starting production build..."
+if pnpm build; then
+  echo "✅ build passed"
+else
+  echo "❌ build failed"
   exit 1
 fi
 

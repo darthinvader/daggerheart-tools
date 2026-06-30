@@ -1,6 +1,6 @@
 import { Plus, X } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useCallback, useState } from 'react';
-
 import { DEFAULT_CONDITION_STYLE } from '@/components/conditions/condition-defaults';
 import type { ConditionsState } from '@/components/conditions/conditions-display';
 import { CONDITION_ICON_MAP } from '@/components/conditions/custom-condition-dialog';
@@ -13,7 +13,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Sparkles } from '@/lib/icons';
 import type { CustomConditionDefinition } from '@/lib/schemas/character-state';
 import { CONDITION_PRESET_ICONS } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';

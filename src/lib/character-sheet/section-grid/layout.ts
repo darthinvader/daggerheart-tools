@@ -1,5 +1,4 @@
 import type { LayoutItem } from 'react-grid-layout';
-import { verticalCompactor } from 'react-grid-layout/core';
 import { z } from 'zod';
 
 import {
@@ -7,9 +6,10 @@ import {
   COMBAT_GRID_STORAGE_COLS,
   normalizeLayoutToCanonicalStorage,
 } from '../combat-grid-prefs';
+import { compactAndParkGridLayout } from '../grid-compact';
 
 /** react-grid-layout items — shared by combat and all other sheet sections */
-export const SheetGridLayoutItemSchema = z.object({
+const SheetGridLayoutItemSchema = z.object({
   i: z.string(),
   x: z.number().int().min(0).max(99),
   y: z.number().int().min(0),
@@ -112,18 +112,20 @@ export function applySectionPanelLayoutChange(
   const visible =
     visiblePanelIds instanceof Set ? visiblePanelIds : new Set(visiblePanelIds);
   const cols = COMBAT_GRID_STORAGE_COLS;
-  const clampItem = (item: LayoutItem) => clampCombatLayoutItem(item, cols);
 
   const merged = storedLayout.map(item => {
     if (item.i !== changed.i) return item;
     if (!visible.has(item.i)) return item;
-    return {
-      ...item,
-      x: changed.x,
-      y: changed.y,
-      w: changed.w,
-      h: changed.h,
-    };
+    return clampCombatLayoutItem(
+      {
+        ...item,
+        x: changed.x,
+        y: changed.y,
+        w: changed.w,
+        h: changed.h,
+      },
+      cols
+    );
   });
 
   return merged.map(item => ({
@@ -171,25 +173,9 @@ export function compactSectionGridLayout(
     item => shelved.has(item.i) || !visible.has(item.i)
   );
 
-  const compacted = verticalCompactor.compact(
-    active.map(item => ({ ...item, minW: 1, minH: 1 })),
-    cols
-  );
+  const compacted = compactAndParkGridLayout(active, inactive, cols, clampItem);
 
-  const bottom = compacted.length
-    ? Math.max(...compacted.map(item => item.y + item.h))
-    : 0;
-
-  const parked = inactive.map((item, index) =>
-    clampItem({
-      ...item,
-      y: bottom + index * 2,
-      minW: 1,
-      minH: 1,
-    })
-  );
-
-  return [...compacted, ...parked].map(item => ({
+  return compacted.map(item => ({
     i: item.i,
     x: item.x,
     y: item.y,

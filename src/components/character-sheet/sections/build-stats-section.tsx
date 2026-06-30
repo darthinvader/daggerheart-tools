@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import {
   StatsCorePanelWithContext,
   StatsExperiencesPanel,
@@ -16,7 +16,7 @@ import {
   SheetFlowSurface,
   SheetFlowZone,
   SheetFlowZones,
-} from '../section-layout';
+} from '../sheet-flow-layout';
 import { CombatPanel } from './combat-panel-ui';
 import { usePlayScoreContexts } from './play-utils';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';

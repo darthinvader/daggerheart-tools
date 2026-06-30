@@ -14,7 +14,7 @@ const CharacterSheet = lazy(() =>
   }))
 );
 
-export type CharacterTab = CharacterSectionId;
+type CharacterTab = CharacterSectionId;
 
 export const Route = createFileRoute('/character/view/$characterId')({
   component: CharacterViewPage,

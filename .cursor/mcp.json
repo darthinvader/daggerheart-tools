@@ -31,11 +31,17 @@
       }
     },
     "supabase": {
-      "type": "http",
-      "url": "https://mcp.supabase.com/mcp?project_ref=jgyulmanbyzltuuetoge&features=storage,database,development,docs,debugging"
+      "command": "npx",
+      "args": [
+        "-y",
+        "@supabase/mcp-server-supabase",
+        "--project-ref=jgyulmanbyzltuuetoge"
+      ],
+      "envFile": "${workspaceFolder}/.env"
     },
     "vercel": {
-      "url": "https://mcp.vercel.com"
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.vercel.com"]
     }
   }
 }

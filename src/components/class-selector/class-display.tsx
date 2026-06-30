@@ -1,5 +1,5 @@
+import { HelpCircle, Shuffle, Swords } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
 import { EditableSection } from '@/components/shared/editable-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,13 +10,7 @@ import {
   showsInlineEditButton,
 } from '@/lib/character-sheet/section-mode';
 import { getClassByName, getSubclassByName } from '@/lib/data/classes/lookup';
-import {
-  ClassIcons,
-  HelpCircle,
-  ICON_SIZE_SM,
-  Shuffle,
-  Swords,
-} from '@/lib/icons';
+import { ClassIcons, ICON_SIZE_SM } from '@/lib/icons';
 import type {
   ClassDraft,
   ClassSelection,

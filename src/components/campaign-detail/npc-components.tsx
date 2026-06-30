@@ -58,7 +58,7 @@ import { useNPCEntityHandlers } from './use-npc-entity-handlers';
 // Status Options with Colors
 // =====================================================================================
 
-export const NPC_STATUS_OPTIONS: NPCStatusOption[] = [
+const NPC_STATUS_OPTIONS: NPCStatusOption[] = [
   {
     value: 'active',
     label: 'Active',

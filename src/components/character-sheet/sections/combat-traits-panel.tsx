@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { RollExperience } from '@/components/dice-roller/duality-roll-dialog';
-import type { TraitName } from '@/components/traits/traits-display';
+import type { TraitName } from '@/components/traits/types';
 
 const TRAIT_NAMES: TraitName[] = [
   'Agility',

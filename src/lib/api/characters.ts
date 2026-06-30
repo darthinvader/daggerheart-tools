@@ -1,12 +1,44 @@
 import { z } from 'zod';
 
 import { DomainsDraftSchema } from '@/features/characters/domains-storage';
+import {
+  CHARACTER_DB_OPTIONAL_COLUMNS,
+  CHARACTER_DB_WRITE_MAP,
+} from '@/lib/api/characters-db-schema';
 import { getAuthenticatedUser } from '@/lib/auth';
+import {
+  getBackendMode,
+  getSupabaseMissingColumnError,
+  isNetworkFailure,
+  isSupabaseNotFoundError,
+  setBackendModeLocalOnly,
+} from '@/lib/connectivity';
+import { getDeviceLabel } from '@/lib/local-characters/device-id';
+import { tickHlc } from '@/lib/local-characters/hlc';
+import { pushWithSameDeviceRevisionRetry } from '@/lib/local-characters/revision-sync';
+import {
+  cacheSyncedCharacter,
+  deleteLocalCharacter,
+  emptyLocalRecyclingBin,
+  getLocalEntry,
+  listLocalEntries,
+  markLocalConflict,
+  patchLocalCharacter,
+  putLocalCharacter,
+  removeLocalEntry,
+  restoreLocalCharacter,
+  stageLocalConflict,
+} from '@/lib/local-characters/storage';
+import {
+  CharacterSyncConflictError,
+  type CharacterSyncMetadata,
+} from '@/lib/local-characters/types';
 import { BeastformStateSchema } from '@/lib/schemas/beastform';
 import {
   ConditionsSchema,
   CustomFeaturesSchema,
   LevelUpEntrySchema,
+  parseTableActionsFromStorage,
   ResourcesSchema,
   TableActionsSchema,
   ThresholdsSettingsSchema,
@@ -46,8 +78,20 @@ import {
 // Re-export for convenience
 export { createDefaultCharacter } from './defaults';
 
+const HybridLogicalClockSchema = z.object({
+  wallTime: z.number(),
+  logical: z.number(),
+  deviceId: z.string(),
+});
+
+const CharacterSyncMetadataSchema = z.object({
+  hlc: HybridLogicalClockSchema.optional(),
+  deviceLabel: z.string().optional(),
+  editedAt: z.string().optional(),
+});
+
 // Character record schema for API (relaxed validation for empty characters)
-export const CharacterRecordSchema = z.object({
+const CharacterRecordSchema = z.object({
   id: z.string(),
   userId: z.string().nullable().optional(),
   isNewCharacter: z.boolean().nullish(),
@@ -104,6 +148,9 @@ export const CharacterRecordSchema = z.object({
   deletedAt: z.string().nullable().optional(),
   createdAt: z.string().nullish(),
   updatedAt: z.string().nullish(),
+  /** Server-side revision for optimistic locking (offline sync). */
+  clientRevision: z.number().optional(),
+  syncMetadata: CharacterSyncMetadataSchema.nullish(),
 });
 
 export type CharacterRecord = z.infer<typeof CharacterRecordSchema>;
@@ -137,7 +184,6 @@ export function toCharacterSummary(char: CharacterRecord): CharacterSummary {
   };
 }
 
-// Helper to convert snake_case DB row to camelCase CharacterRecord
 function mapDbRowToCharacter(row: Record<string, unknown>): CharacterRecord {
   if (!row.id) throw new Error('Character row missing required field: id');
   if (!row.identity)
@@ -175,7 +221,7 @@ function mapDbRowToCharacter(row: Record<string, unknown>): CharacterRecord {
     currentSessionId: row.current_session_id as string | null,
     notes: row.notes as CharacterRecord['notes'],
     campaignNotes: (row.campaign_notes as string) ?? '',
-    tableActions: (row.table_actions as CharacterRecord['tableActions']) ?? [],
+    tableActions: parseTableActionsFromStorage(row.table_actions),
     downtimeActivities:
       row.downtime_activities as CharacterRecord['downtimeActivities'],
     quickView:
@@ -186,91 +232,83 @@ function mapDbRowToCharacter(row: Record<string, unknown>): CharacterRecord {
     deletedAt: row.deleted_at as string | null,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
+    clientRevision: (row.client_revision as number) ?? 0,
+    syncMetadata:
+      (row.sync_metadata as CharacterRecord['syncMetadata']) ?? undefined,
+  };
+}
+
+function buildSyncMetadataForCharacter(
+  characterId: string
+): CharacterSyncMetadata {
+  const previousHlc = getLocalEntry(characterId)?.lastEditedHlc ?? null;
+  return {
+    hlc: tickHlc(previousHlc),
+    deviceLabel: getDeviceLabel(),
+    editedAt: new Date().toISOString(),
   };
 }
 
 // Helper to convert camelCase CharacterRecord to snake_case for DB
-// eslint-disable-next-line complexity
-function mapCharacterToDbRow(
+
+export function mapCharacterToDbRow(
   char: Partial<CharacterRecord>
 ): Record<string, unknown> {
   const row: Record<string, unknown> = {};
-
-  if (char.id !== undefined) row.id = char.id;
-  if (char.userId !== undefined) row.user_id = char.userId;
-  if (char.isNewCharacter !== undefined)
-    row.is_new_character = char.isNewCharacter;
-  if (char.identity !== undefined) row.identity = char.identity;
-  if (char.classDraft !== undefined) row.class_draft = char.classDraft;
-  if (char.domains !== undefined) row.domains = char.domains;
-  if (char.equipment !== undefined) row.equipment = char.equipment;
-  if (char.inventory !== undefined) row.inventory = char.inventory;
-  if (char.progression !== undefined) row.progression = char.progression;
-  if (char.resources !== undefined) row.resources = char.resources;
-  if (char.coreScores !== undefined) row.core_scores = char.coreScores;
-  if (char.traits !== undefined) row.traits = char.traits;
-  if (char.conditions !== undefined) row.conditions = char.conditions;
-  if (char.features !== undefined) row.features = char.features;
-  if (char.customFeatures !== undefined)
-    row.custom_features = char.customFeatures;
-  if (char.thresholds !== undefined) row.thresholds = char.thresholds;
-  if (char.leveling !== undefined) row.leveling = char.leveling;
-  if (char.experience !== undefined) row.experience = char.experience;
-  if (char.experiences !== undefined) row.experiences = char.experiences;
-  if (char.companion !== undefined) row.companion = char.companion;
-  if (char.companionEnabled !== undefined)
-    row.companion_enabled = char.companionEnabled;
-  if (char.beastformEnabled !== undefined)
-    row.beastform_enabled = char.beastformEnabled;
-  if (char.scars !== undefined) row.scars = char.scars;
-  if (char.extraHopeSlots !== undefined)
-    row.extra_hope_slots = char.extraHopeSlots;
-  if (char.companionHopeFilled !== undefined)
-    row.companion_hope_filled = char.companionHopeFilled;
-  if (char.countdowns !== undefined) row.countdowns = char.countdowns;
-  if (char.sessions !== undefined) row.sessions = char.sessions;
-  if (char.currentSessionId !== undefined)
-    row.current_session_id = char.currentSessionId;
-  if (char.notes !== undefined) row.notes = char.notes;
-  if (char.campaignNotes !== undefined) row.campaign_notes = char.campaignNotes;
-  if (char.tableActions !== undefined) row.table_actions = char.tableActions;
-  if (char.downtimeActivities !== undefined)
-    row.downtime_activities = char.downtimeActivities;
-  if (char.quickView !== undefined) row.quick_view = char.quickView;
-  if (char.beastform !== undefined) row.beastform = char.beastform;
-  if (char.deletedAt !== undefined) row.deleted_at = char.deletedAt;
-
+  for (const [camelKey, snakeKey] of Object.entries(CHARACTER_DB_WRITE_MAP)) {
+    const value = char[camelKey as keyof CharacterRecord];
+    if (value !== undefined) {
+      row[snakeKey] = value;
+    }
+  }
   return row;
+}
+
+function omitOptionalCharacterColumns(
+  row: Record<string, unknown>,
+  column: string
+): Record<string, unknown> | null {
+  if (!(column in row)) return null;
+  if (
+    !CHARACTER_DB_OPTIONAL_COLUMNS.includes(
+      column as (typeof CHARACTER_DB_OPTIONAL_COLUMNS)[number]
+    )
+  ) {
+    return null;
+  }
+  const next = { ...row };
+  delete next[column];
+  return next;
+}
+
+function stripMissingOptionalCharacterColumns(
+  row: Record<string, unknown>,
+  error: unknown
+): Record<string, unknown> | null {
+  const missing = getSupabaseMissingColumnError(error);
+  if (!missing || missing.table !== 'characters') return null;
+  return omitOptionalCharacterColumns(row, missing.column);
 }
 
 // API Functions
 
-export async function fetchAllCharacters(): Promise<CharacterRecord[]> {
-  // Get current user to filter characters
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return [];
+function mergeWithLocalQueue(server: CharacterRecord[]): CharacterRecord[] {
+  const byId = new Map(server.map(character => [character.id, character]));
+  for (const entry of listLocalEntries()) {
+    const { record, status } = entry;
+    if (status === 'synced' && byId.has(record.id)) continue;
+    if (status === 'pending' || status === 'conflict' || !byId.has(record.id)) {
+      byId.set(record.id, record);
+    }
   }
-
-  const { data, error } = await supabase
-    .from('characters')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('updated_at', { ascending: false });
-
-  if (error) {
-    throw new Error(`Failed to fetch characters: ${error.message}`);
-  }
-
-  return (data ?? []).map(row =>
-    CharacterRecordSchema.parse(mapDbRowToCharacter(row))
+  return [...byId.values()].sort((a, b) =>
+    (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')
   );
 }
 
-export async function fetchCharacter(id: string): Promise<CharacterRecord> {
+export async function fetchCharacterRemote(
+  id: string
+): Promise<CharacterRecord> {
   const { data, error } = await supabase
     .from('characters')
     .select('*')
@@ -278,100 +316,351 @@ export async function fetchCharacter(id: string): Promise<CharacterRecord> {
     .single();
 
   if (error) {
+    if (isSupabaseNotFoundError(error)) {
+      throw new Error(`Character not found: ${id}`);
+    }
     throw new Error(`Failed to fetch character ${id}: ${error.message}`);
   }
 
   return CharacterRecordSchema.parse(mapDbRowToCharacter(data));
 }
 
+async function withCharacterDataFallback<T>(
+  remote: () => Promise<T>,
+  local: () => T
+): Promise<T> {
+  if (getBackendMode() === 'local-only') {
+    return local();
+  }
+  try {
+    return await remote();
+  } catch (error) {
+    if (isNetworkFailure(error)) {
+      setBackendModeLocalOnly();
+      return local();
+    }
+    throw error;
+  }
+}
+
+export async function fetchAllCharacters(): Promise<CharacterRecord[]> {
+  return withCharacterDataFallback(
+    async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        return [];
+      }
+
+      const { data, error } = await supabase
+        .from('characters')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('updated_at', { ascending: false });
+
+      if (error) {
+        throw new Error(`Failed to fetch characters: ${error.message}`);
+      }
+
+      const server = (data ?? []).map(row =>
+        CharacterRecordSchema.parse(mapDbRowToCharacter(row))
+      );
+      for (const character of server) {
+        const entry = getLocalEntry(character.id);
+        if (!entry || entry.status === 'synced') {
+          cacheSyncedCharacter(character);
+        }
+      }
+      return mergeWithLocalQueue(server);
+    },
+    () => listLocalEntries().map(entry => entry.record)
+  );
+}
+
+export async function fetchCharacter(id: string): Promise<CharacterRecord> {
+  const localEntry = getLocalEntry(id);
+  if (
+    localEntry &&
+    (localEntry.status === 'pending' || localEntry.status === 'conflict')
+  ) {
+    return localEntry.record;
+  }
+
+  return withCharacterDataFallback(
+    async () => {
+      const character = await fetchCharacterRemote(id);
+      cacheSyncedCharacter(character);
+      return character;
+    },
+    () => {
+      const local = getLocalEntry(id)?.record;
+      if (!local) {
+        throw new Error(`Character not found locally: ${id}`);
+      }
+      return local;
+    }
+  );
+}
+
+/** Update with optimistic lock — throws CharacterSyncConflictError on revision mismatch. */
+export async function updateCharacterWithRevision(
+  id: string,
+  updates: Partial<CharacterRecord>,
+  expectedRevision: number
+): Promise<CharacterRecord> {
+  let dbRow = mapCharacterToDbRow({
+    ...updates,
+    syncMetadata: buildSyncMetadataForCharacter(id),
+  });
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await supabase
+      .from('characters')
+      .update(dbRow)
+      .eq('id', id)
+      .eq('client_revision', expectedRevision)
+      .select()
+      .maybeSingle();
+
+    if (!error) {
+      if (!data) {
+        const server = await fetchCharacterRemote(id);
+        throw new CharacterSyncConflictError(
+          id,
+          server.clientRevision ?? 0,
+          expectedRevision
+        );
+      }
+      const result = CharacterRecordSchema.parse(mapDbRowToCharacter(data));
+      cacheSyncedCharacter(result);
+      return result;
+    }
+
+    const stripped = stripMissingOptionalCharacterColumns(dbRow, error);
+    if (stripped && attempt === 0) {
+      dbRow = stripped;
+      continue;
+    }
+
+    throw new Error(`Failed to update character ${id}: ${error.message}`);
+  }
+
+  throw new Error(`Failed to update character ${id}: unknown error`);
+}
+
 export async function createCharacter(
   character: CharacterRecord
 ): Promise<CharacterRecord> {
-  // Get current user to assign character ownership
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  return withCharacterDataFallback(
+    async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
-  const dbRow = mapCharacterToDbRow({
-    ...character,
-    userId: user?.id ?? null,
+      let dbRow = mapCharacterToDbRow({
+        ...character,
+        userId: user?.id ?? null,
+        syncMetadata: buildSyncMetadataForCharacter(character.id),
+      });
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const { data, error } = await supabase
+          .from('characters')
+          .insert(dbRow)
+          .select()
+          .single();
+
+        if (!error) {
+          const created = CharacterRecordSchema.parse(
+            mapDbRowToCharacter(data)
+          );
+          cacheSyncedCharacter(created);
+          return created;
+        }
+
+        const stripped = stripMissingOptionalCharacterColumns(dbRow, error);
+        if (stripped && attempt === 0) {
+          dbRow = stripped;
+          continue;
+        }
+
+        throw new Error(`Failed to create character: ${error.message}`);
+      }
+
+      throw new Error('Failed to create character: unknown error');
+    },
+    () => putLocalCharacter(character)
+  );
+}
+
+const characterSaveChains = new Map<string, Promise<unknown>>();
+
+/** Clears in-flight save queue — for tests only. */
+export function resetCharacterSaveQueueForTests(): void {
+  characterSaveChains.clear();
+}
+
+function enqueueCharacterSave<T>(
+  id: string,
+  task: () => Promise<T>
+): Promise<T> {
+  const previous = characterSaveChains.get(id) ?? Promise.resolve();
+  const next = previous.catch(() => {}).then(task);
+  characterSaveChains.set(id, next);
+  return next.finally(() => {
+    if (characterSaveChains.get(id) === next) {
+      characterSaveChains.delete(id);
+    }
   });
+}
 
-  const { data, error } = await supabase
-    .from('characters')
-    .insert(dbRow)
-    .select()
-    .single();
+async function resolveExpectedRevision(
+  id: string,
+  entry: ReturnType<typeof getLocalEntry>
+): Promise<number> {
+  if (entry?.baseRevision !== undefined) {
+    return entry.baseRevision;
+  }
+  const server = await fetchCharacterRemote(id);
+  cacheSyncedCharacter(server);
+  return server.clientRevision ?? 0;
+}
 
-  if (error) {
-    throw new Error(`Failed to create character: ${error.message}`);
+async function attemptOnlineCharacterUpdate(
+  id: string,
+  updates: Partial<CharacterRecord>
+): Promise<CharacterRecord> {
+  const entry = getLocalEntry(id);
+  const expectedRevision = await resolveExpectedRevision(id, entry);
+
+  return pushWithSameDeviceRevisionRetry(
+    id,
+    updates,
+    expectedRevision,
+    () => fetchCharacterRemote(id),
+    updateCharacterWithRevision
+  );
+}
+
+function markCharacterSyncConflict(
+  id: string,
+  error: CharacterSyncConflictError,
+  updates: Partial<CharacterRecord>
+): void {
+  const existing = getLocalEntry(id);
+  if (existing) {
+    markLocalConflict(id, error.serverRevision);
+    patchLocalCharacter(id, updates, {
+      markPending: false,
+      status: 'conflict',
+      baseRevision: error.serverRevision,
+    });
+    return;
   }
 
-  return CharacterRecordSchema.parse(mapDbRowToCharacter(data));
+  void fetchCharacterRemote(id)
+    .then(cloudBase => {
+      stageLocalConflict(id, error.serverRevision, updates, cloudBase);
+    })
+    .catch(() => {
+      stageLocalConflict(id, error.serverRevision, updates, undefined);
+    });
 }
 
 export async function updateCharacter(
   id: string,
   updates: Partial<CharacterRecord>
 ): Promise<CharacterRecord> {
-  const dbRow = mapCharacterToDbRow(updates);
-
-  const { data, error } = await supabase
-    .from('characters')
-    .update(dbRow)
-    .eq('id', id)
-    .select()
-    .single();
-
-  if (error) {
-    throw new Error(`Failed to update character ${id}: ${error.message}`);
-  }
-
-  return CharacterRecordSchema.parse(mapDbRowToCharacter(data));
+  return withCharacterDataFallback(
+    async () =>
+      enqueueCharacterSave(id, async () => {
+        try {
+          return await attemptOnlineCharacterUpdate(id, updates);
+        } catch (error) {
+          if (error instanceof CharacterSyncConflictError) {
+            markCharacterSyncConflict(id, error, updates);
+          }
+          throw error;
+        }
+      }),
+    () => patchLocalCharacter(id, updates)
+  );
 }
 
 export async function deleteCharacter(id: string): Promise<void> {
-  const { error } = await supabase
-    .from('characters')
-    .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id);
+  return withCharacterDataFallback(
+    async () => {
+      const { error } = await supabase
+        .from('characters')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', id);
 
-  if (error) {
-    throw new Error(`Failed to delete character ${id}: ${error.message}`);
-  }
+      if (error) {
+        throw new Error(`Failed to delete character ${id}: ${error.message}`);
+      }
+      removeLocalEntry(id);
+    },
+    () => {
+      deleteLocalCharacter(id);
+    }
+  );
 }
 
 export async function restoreCharacter(id: string): Promise<void> {
-  const { error } = await supabase
-    .from('characters')
-    .update({ deleted_at: null })
-    .eq('id', id);
+  return withCharacterDataFallback(
+    async () => {
+      const { error } = await supabase
+        .from('characters')
+        .update({ deleted_at: null })
+        .eq('id', id);
 
-  if (error) {
-    throw new Error(`Failed to restore character ${id}: ${error.message}`);
-  }
+      if (error) {
+        throw new Error(`Failed to restore character ${id}: ${error.message}`);
+      }
+    },
+    () => {
+      restoreLocalCharacter(id);
+    }
+  );
 }
 
 export async function permanentlyDeleteCharacter(id: string): Promise<void> {
-  const { error } = await supabase.from('characters').delete().eq('id', id);
+  return withCharacterDataFallback(
+    async () => {
+      const { error } = await supabase.from('characters').delete().eq('id', id);
 
-  if (error) {
-    throw new Error(
-      `Failed to permanently delete character ${id}: ${error.message}`
-    );
-  }
+      if (error) {
+        throw new Error(
+          `Failed to permanently delete character ${id}: ${error.message}`
+        );
+      }
+      removeLocalEntry(id);
+    },
+    () => {
+      removeLocalEntry(id);
+    }
+  );
 }
 
 export async function emptyRecyclingBin(): Promise<void> {
-  const user = await getAuthenticatedUser();
+  return withCharacterDataFallback(
+    async () => {
+      const user = await getAuthenticatedUser();
 
-  const { error } = await supabase
-    .from('characters')
-    .delete()
-    .eq('user_id', user.id)
-    .not('deleted_at', 'is', null);
+      const { error } = await supabase
+        .from('characters')
+        .delete()
+        .eq('user_id', user.id)
+        .not('deleted_at', 'is', null);
 
-  if (error) {
-    throw new Error(`Failed to empty recycling bin: ${error.message}`);
-  }
+      if (error) {
+        throw new Error(`Failed to empty recycling bin: ${error.message}`);
+      }
+    },
+    () => {
+      emptyLocalRecyclingBin();
+    }
+  );
 }

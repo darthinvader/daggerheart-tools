@@ -210,8 +210,3 @@ Additionally on a success, you can mark a Stress to remove a Fear from the GM's 
     description: `When an attack made against you fails, clear a Stress. If you can't clear a Stress, gain a Hope.`,
   },
 ];
-
-// Export just the names for backward compatibility
-export const BONE_DOMAIN_CARD_NAMES = BONE_DOMAIN_CARDS.map(card => card.name);
-
-export type BoneDomainCardName = (typeof BONE_DOMAIN_CARD_NAMES)[number];

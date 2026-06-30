@@ -22,12 +22,12 @@ import { SessionZeroSchema } from './session-zero';
  * 3 = High complexity, requires comfortable homebrewing
  * 4 = Very High complexity, extensive custom content and advanced mechanics
  */
-export const CampaignComplexitySchema = z.enum(['1', '2', '3', '4']);
+const CampaignComplexitySchema = z.enum(['1', '2', '3', '4']);
 
 /**
  * Campaign phase/act to track campaign arc progression
  */
-export const CampaignPhaseSchema = z.enum([
+const CampaignPhaseSchema = z.enum([
   'prologue',
   'act-1',
   'act-2',
@@ -39,12 +39,12 @@ export const CampaignPhaseSchema = z.enum([
 /**
  * Tone descriptors for campaign feel
  */
-export const CampaignToneSchema = z.array(z.string()).default([]);
+const CampaignToneSchema = z.array(z.string()).default([]);
 
 /**
  * Session zero question to ask players
  */
-export const SessionZeroQuestionSchema = z.object({
+const SessionZeroQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
   category: z
@@ -55,7 +55,7 @@ export const SessionZeroQuestionSchema = z.object({
 /**
  * Distinction - unique setting information for the campaign
  */
-export const CampaignDistinctionSchema = z.object({
+const CampaignDistinctionSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
@@ -64,7 +64,7 @@ export const CampaignDistinctionSchema = z.object({
 /**
  * Campaign mechanic - custom rules for the campaign
  */
-export const CampaignMechanicSchema = z.object({
+const CampaignMechanicSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string(),
@@ -74,7 +74,7 @@ export const CampaignMechanicSchema = z.object({
 /**
  * Guidance for communities, ancestries, or classes in the campaign
  */
-export const CampaignGuidanceSchema = z.object({
+const CampaignGuidanceSchema = z.object({
   id: z.string(),
   type: z.enum(['community', 'ancestry', 'class']),
   name: z.string(),
@@ -85,7 +85,7 @@ export const CampaignGuidanceSchema = z.object({
 /**
  * Principle for players or GMs
  */
-export const CampaignPrincipleSchema = z.object({
+const CampaignPrincipleSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
@@ -95,7 +95,7 @@ export const CampaignPrincipleSchema = z.object({
 /**
  * The inciting incident that kicks off the campaign
  */
-export const IncitingIncidentSchema = z.object({
+const IncitingIncidentSchema = z.object({
   title: z.string().optional(),
   description: z.string(),
   hooks: z.array(z.string()).default([]),
@@ -104,7 +104,7 @@ export const IncitingIncidentSchema = z.object({
 /**
  * Complete Campaign Frame schema
  */
-export const CampaignFrameSchema = z.object({
+const CampaignFrameSchema = z.object({
   id: z.string(),
   name: z.string().min(1, 'Campaign name is required'),
   complexity: CampaignComplexitySchema.default('1'),
@@ -152,7 +152,7 @@ export const CampaignFrameSchema = z.object({
 // Session NPC Involvement - Tracks NPC participation in sessions with metadata
 // =====================================================================================
 
-export const SessionNPCInvolvementSchema = z.object({
+const SessionNPCInvolvementSchema = z.object({
   id: z.string(),
   npcId: z.string(),
   npcName: z.string().optional(), // Denormalized for display
@@ -167,7 +167,7 @@ export const SessionNPCInvolvementSchema = z.object({
 // Session Notes - Track what happened each session
 // =====================================================================================
 
-export const SessionNoteSchema = z.object({
+const SessionNoteSchema = z.object({
   id: z.string(),
   sessionNumber: z.number().min(1),
   title: z.string().default(''),
@@ -211,7 +211,7 @@ export const SessionNoteSchema = z.object({
 // NPC Session Appearance - Tracks NPC's appearance in sessions (reverse link)
 // =====================================================================================
 
-export const NPCSessionAppearanceSchema = z.object({
+const NPCSessionAppearanceSchema = z.object({
   sessionId: z.string(),
   sessionNumber: z.number().optional(),
   sessionTitle: z.string().optional(),
@@ -226,7 +226,7 @@ export const NPCSessionAppearanceSchema = z.object({
 // NPC Quest Appearance - Tracks NPC's involvement in quests
 // =====================================================================================
 
-export const NPCQuestAppearanceSchema = z.object({
+const NPCQuestAppearanceSchema = z.object({
   questId: z.string(),
   questTitle: z.string().optional(),
   role: z.string().default(''),
@@ -252,7 +252,7 @@ export const NPCQuestAppearanceSchema = z.object({
  * - "Volley of Arrows": Trigger when battle begins, Effect to deal damage on countdown
  * - "Mentor": Trigger when protege fails attack, Effect to grant advantage
  */
-export const NPCFeatureSchema = z.object({
+const NPCFeatureSchema = z.object({
   id: z.string(),
   name: z.string().min(1, 'Feature name is required'),
   choice: z.string().optional(), // Optional setup parameter (e.g., "When battle begins, choose a favored PC")
@@ -275,13 +275,13 @@ export const NPCFeatureSchema = z.object({
  * - rival: Competitive or antagonistic, but not villainous
  * - villain: Actively working against the party
  */
-export const NPCRoleSchema = z.enum(['ally', 'neutral', 'rival', 'villain']);
+const NPCRoleSchema = z.enum(['ally', 'neutral', 'rival', 'villain']);
 
 /**
  * Disposition tracks how an NPC currently feels about the party.
  * Supports Daggerheart's narrative-first design by surfacing NPC attitudes at a glance.
  */
-export const NPCDispositionSchema = z.enum([
+const NPCDispositionSchema = z.enum([
   'friendly',
   'neutral',
   'cautious',
@@ -293,7 +293,7 @@ export const NPCDispositionSchema = z.enum([
 // Campaign NPCs/Characters - Story characters the GM creates
 // =====================================================================================
 
-export const CampaignNPCSchema = z.object({
+const CampaignNPCSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
   titleRole: z.string().default(''),
@@ -351,7 +351,7 @@ export const CampaignNPCSchema = z.object({
 // Point of Interest - For location sub-elements
 // =====================================================================================
 
-export const PointOfInterestSchema = z.object({
+const PointOfInterestSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().default(''),
@@ -362,7 +362,7 @@ export const PointOfInterestSchema = z.object({
 // Campaign Locations - Places in the world
 // =====================================================================================
 
-export const CampaignLocationSchema = z.object({
+const CampaignLocationSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
   type: z
@@ -425,7 +425,7 @@ export const CampaignLocationSchema = z.object({
 // Quest NPC Involvement - Tracks NPC participation in quests with metadata
 // =====================================================================================
 
-export const QuestNPCInvolvementSchema = z.object({
+const QuestNPCInvolvementSchema = z.object({
   id: z.string(),
   npcId: z.string(),
   npcName: z.string().optional(), // Denormalized for display
@@ -440,7 +440,7 @@ export const QuestNPCInvolvementSchema = z.object({
 // Quest Character (PC) Involvement - Tracks PC participation in quests with metadata
 // =====================================================================================
 
-export const QuestCharacterInvolvementSchema = z.object({
+const QuestCharacterInvolvementSchema = z.object({
   id: z.string(),
   characterId: z.string(),
   characterName: z.string().optional(), // Denormalized for display
@@ -455,7 +455,7 @@ export const QuestCharacterInvolvementSchema = z.object({
 // Campaign Quests/Plot Hooks - Story threads and objectives
 // =====================================================================================
 
-export const CampaignQuestSchema = z.object({
+const CampaignQuestSchema = z.object({
   id: z.string(),
   title: z.string().min(1),
   status: z
@@ -530,7 +530,7 @@ export const CampaignQuestSchema = z.object({
 // Story Threads - For tracking foreshadowing and plot development
 // =====================================================================================
 
-export const StoryThreadSchema = z.object({
+const StoryThreadSchema = z.object({
   id: z.string(),
   title: z.string().min(1),
   status: z
@@ -557,7 +557,7 @@ export const StoryThreadSchema = z.object({
 // Campaign Organizations - Factions, Guilds, and other groups
 // =====================================================================================
 
-export const CampaignOrganizationSchema = z.object({
+const CampaignOrganizationSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
   type: z
@@ -612,7 +612,7 @@ export const CampaignOrganizationSchema = z.object({
 // Campaign (GM's instance of a frame with players)
 // =====================================================================================
 
-export const CampaignPlayerSchema = z.object({
+const CampaignPlayerSchema = z.object({
   id: z.string(),
   name: z.string(),
   characterId: z.string().optional(),
@@ -626,7 +626,7 @@ export const CampaignPlayerSchema = z.object({
 // Party Inventory - Shared loot tracking
 // =====================================================================================
 
-export const PartyInventoryItemSchema = z.object({
+const PartyInventoryItemSchema = z.object({
   name: z.string(),
   quantity: z.number().default(1),
   notes: z.string().default(''),
@@ -655,7 +655,7 @@ export const DEFAULT_SHOP_SETTINGS: z.infer<typeof ShopSettingsSchema> = {
   showCoins: false,
 };
 
-export const CampaignSchema = z.object({
+const CampaignSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
   frame: CampaignFrameSchema,
@@ -744,28 +744,28 @@ export const CampaignSchema = z.object({
 // Type exports
 // =====================================================================================
 
-export type CampaignComplexity = z.infer<typeof CampaignComplexitySchema>;
+type CampaignComplexity = z.infer<typeof CampaignComplexitySchema>;
 export type CampaignPhase = z.infer<typeof CampaignPhaseSchema>;
 export type SessionZeroQuestion = z.infer<typeof SessionZeroQuestionSchema>;
 export type CampaignDistinction = z.infer<typeof CampaignDistinctionSchema>;
 export type CampaignMechanic = z.infer<typeof CampaignMechanicSchema>;
 export type CampaignGuidance = z.infer<typeof CampaignGuidanceSchema>;
 export type CampaignPrinciple = z.infer<typeof CampaignPrincipleSchema>;
-export type IncitingIncident = z.infer<typeof IncitingIncidentSchema>;
+type IncitingIncident = z.infer<typeof IncitingIncidentSchema>;
 export type CampaignFrame = z.infer<typeof CampaignFrameSchema>;
 export type CampaignPlayer = z.infer<typeof CampaignPlayerSchema>;
 export type SessionNote = z.infer<typeof SessionNoteSchema>;
 export type SessionNPCInvolvement = z.infer<typeof SessionNPCInvolvementSchema>;
-export type NPCSessionAppearance = z.infer<typeof NPCSessionAppearanceSchema>;
-export type NPCQuestAppearance = z.infer<typeof NPCQuestAppearanceSchema>;
+type NPCSessionAppearance = z.infer<typeof NPCSessionAppearanceSchema>;
+type NPCQuestAppearance = z.infer<typeof NPCQuestAppearanceSchema>;
 export type NPCFeature = z.infer<typeof NPCFeatureSchema>;
 export type NPCRole = z.infer<typeof NPCRoleSchema>;
 export type NPCDisposition = z.infer<typeof NPCDispositionSchema>;
 export type CampaignNPC = z.infer<typeof CampaignNPCSchema>;
-export type PointOfInterest = z.infer<typeof PointOfInterestSchema>;
+type PointOfInterest = z.infer<typeof PointOfInterestSchema>;
 export type CampaignLocation = z.infer<typeof CampaignLocationSchema>;
 export type QuestNPCInvolvement = z.infer<typeof QuestNPCInvolvementSchema>;
-export type QuestCharacterInvolvement = z.infer<
+type QuestCharacterInvolvement = z.infer<
   typeof QuestCharacterInvolvementSchema
 >;
 export type CampaignQuest = z.infer<typeof CampaignQuestSchema>;
@@ -775,68 +775,16 @@ export type PartyInventoryItem = z.infer<typeof PartyInventoryItemSchema>;
 export type ShopSettings = z.infer<typeof ShopSettingsSchema>;
 export type Campaign = z.infer<typeof CampaignSchema>;
 export type BeastFeastState = NonNullable<Campaign['beastFeast']>;
-export type CalendarState = NonNullable<Campaign['calendar']>;
+type CalendarState = NonNullable<Campaign['calendar']>;
 
 // Re-export battle types for convenience
 export type { BattleState } from './battle';
 
 // Re-export calendar types for convenience
-export type {
-  CalendarDefinition,
-  CalendarEvent,
-  CalendarEventCategory,
-  CalendarMoon,
-  CalendarPreset,
-  CalendarSeason,
-} from './calendar';
-
 // Re-export beast-feast-cooking types for convenience
 export type {
   BeastFeastRecipe,
   CharacterCookingState,
-  Cookbook,
-  CookingSession,
-  FlavorDie,
-  FlavorProfile,
-  FlavorType,
   Ingredient,
-  IngredientQuality,
-  IngredientSourceType,
   Meal,
-  MealQuality,
-  SpecialIngredient,
 } from './beast-feast-cooking';
-
-// Re-export session-zero types and utilities for convenience
-// Note: SafetyLineSchema, SafetyVeilSchema, SafetyLine, SafetyVeil are NOT re-exported here
-// to avoid duplicate export conflicts - they are exported directly from session-zero in index.ts
-export {
-  calculateSessionZeroProgress,
-  CharacterConnectionSchema,
-  CONNECTION_TYPE_OPTIONS,
-  createEmptySessionZero,
-  DEFAULT_TONE_OPTIONS,
-  DefinedRangesSchema,
-  generateSessionZeroItemId,
-  HouseRuleSchema,
-  OptionalRulesConfigSchema,
-  SESSION_ZERO_CHECKLIST,
-  SessionZeroQuestionAnswerSchema,
-  SessionZeroSchema,
-  SUGGESTED_TABLE_AGREEMENTS,
-  TABLE_AGREEMENT_CATEGORIES,
-  TableAgreementSchema,
-  TonePreferenceSchema,
-  WorldbuildingNoteSchema,
-} from './session-zero';
-export type {
-  CharacterConnection,
-  DefinedRanges,
-  HouseRule,
-  OptionalRulesConfig,
-  SessionZero,
-  SessionZeroQuestionAnswer,
-  TableAgreement,
-  TonePreference,
-  WorldbuildingNote,
-} from './session-zero';

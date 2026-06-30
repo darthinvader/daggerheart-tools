@@ -253,7 +253,7 @@ interface ComparisonTableProps {
 /**
  * Table layout for comparing items side by side
  */
-export function ComparisonTable({ headers, rows }: ComparisonTableProps) {
+function ComparisonTable({ headers, rows }: ComparisonTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse">

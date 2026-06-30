@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { LogIn, Plus } from 'lucide-react';
+import { LogIn, Plus, WifiOff } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useAuth } from '@/components/providers';
@@ -68,11 +68,11 @@ function readViewMode(): CharacterViewMode {
 
 function CharactersPageHeader({
   stats,
-  isAuthenticated,
+  canManageCharacters,
   continueCharacter,
 }: {
   stats: ReturnType<typeof getCharacterListStats>;
-  isAuthenticated: boolean;
+  canManageCharacters: boolean;
   continueCharacter: CharacterSummary | null;
 }) {
   const meta =
@@ -103,7 +103,7 @@ function CharactersPageHeader({
             </div>
           )}
         </div>
-        {isAuthenticated && (
+        {canManageCharacters && (
           <Button asChild size="sm" className="h-8 shrink-0 px-2.5">
             <Link to="/character/new">
               <Plus className="size-3.5" />
@@ -176,7 +176,8 @@ function CharactersContent({
   isRestoring,
   isPermanentlyDeleting,
   isEmptyingBin,
-  isAuthenticated,
+  canManageCharacters,
+  isLocalOnly,
   onDelete,
   onRestore,
   onPermanentDelete,
@@ -187,7 +188,8 @@ function CharactersContent({
   isRestoring: boolean;
   isPermanentlyDeleting: boolean;
   isEmptyingBin: boolean;
-  isAuthenticated: boolean;
+  canManageCharacters: boolean;
+  isLocalOnly: boolean;
   onDelete: (id: string) => void;
   onRestore: (id: string) => void;
   onPermanentDelete: (id: string) => void;
@@ -245,11 +247,27 @@ function CharactersContent({
     <HubPage>
       <CharactersPageHeader
         stats={stats}
-        isAuthenticated={isAuthenticated}
+        canManageCharacters={canManageCharacters}
         continueCharacter={showFeatured ? featuredCharacter : null}
       />
 
-      {!isAuthenticated && (
+      {isLocalOnly && (
+        <HubSection dense className="py-2">
+          <Alert className="border-amber-200/80 bg-amber-50/80 py-2 dark:border-amber-900 dark:bg-amber-950/80">
+            <WifiOff className="size-4 text-amber-600 dark:text-amber-400" />
+            <AlertTitle className="text-sm text-amber-900 dark:text-amber-100">
+              Local-only mode
+            </AlertTitle>
+            <AlertDescription className="text-xs text-amber-800 dark:text-amber-200">
+              The cloud backend is unreachable. You can still build characters —
+              everything is stored in this browser until you sign in online
+              again.
+            </AlertDescription>
+          </Alert>
+        </HubSection>
+      )}
+
+      {!canManageCharacters && !isLocalOnly && (
         <HubSection dense className="py-2">
           <Alert className="border-amber-200/80 bg-amber-50/80 py-2 dark:border-amber-900 dark:bg-amber-950/80">
             <LogIn className="size-4 text-amber-600 dark:text-amber-400" />
@@ -288,7 +306,7 @@ function CharactersContent({
         onClearFilters={clearFilters}
         onDelete={onDelete}
         isDeleting={isDeleting}
-        isAuthenticated={isAuthenticated}
+        isAuthenticated={canManageCharacters}
       />
 
       <CharacterRecycleBinSection
@@ -307,7 +325,8 @@ function CharactersContent({
 }
 
 function CharactersPage() {
-  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const { isAuthenticated, isLoading: isAuthLoading, isLocalOnly } = useAuth();
+  const canManageCharacters = isAuthenticated || isLocalOnly;
   const { data: characters, isLoading, error, refetch } = useCharactersQuery();
   const deleteMutation = useDeleteCharacterMutation();
   const restoreMutation = useRestoreCharacterMutation();
@@ -364,7 +383,8 @@ function CharactersPage() {
         isRestoring={restoreMutation.isPending}
         isPermanentlyDeleting={permanentDeleteMutation.isPending}
         isEmptyingBin={emptyBinMutation.isPending}
-        isAuthenticated={isAuthenticated}
+        canManageCharacters={canManageCharacters}
+        isLocalOnly={isLocalOnly}
         onDelete={setDeleteTargetId}
         onRestore={id => {
           if (!restoreMutation.isPending) restoreMutation.mutate(id);

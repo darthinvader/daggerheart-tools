@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
 import { Button } from '@/components/ui/button';
 import {

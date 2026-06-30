@@ -13,7 +13,7 @@ const rootDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DEV_PORT = 5173;
 
 function isPortOpen(port) {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const socket = net.createConnection({ port, host: '127.0.0.1' });
     socket.setTimeout(1500);
     socket.on('connect', () => {
@@ -40,7 +40,7 @@ function spawnDetached(command, args) {
 }
 
 function run(command, args) {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const child = spawn(command, args, {
       cwd: rootDir,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -48,20 +48,20 @@ function run(command, args) {
     });
     let stdout = '';
     let stderr = '';
-    child.stdout?.on('data', (chunk) => {
+    child.stdout?.on('data', chunk => {
       stdout += chunk;
     });
-    child.stderr?.on('data', (chunk) => {
+    child.stderr?.on('data', chunk => {
       stderr += chunk;
     });
-    child.on('close', (code) => resolve({ code, stdout, stderr }));
+    child.on('close', code => resolve({ code, stdout, stderr }));
   });
 }
 
 async function waitForPort(port, attempts = 30, delayMs = 1000) {
   for (let i = 0; i < attempts; i += 1) {
     if (await isPortOpen(port)) return true;
-    await new Promise((r) => setTimeout(r, delayMs));
+    await new Promise(r => setTimeout(r, delayMs));
   }
   return false;
 }
@@ -90,7 +90,7 @@ async function main() {
   if (!cdpilotConnected) {
     console.log('[ensure-dev-env] Launching cdpilot browser...');
     spawnDetached('npx', ['-y', 'cdpilot', 'launch']);
-    await new Promise((r) => setTimeout(r, 3000));
+    await new Promise(r => setTimeout(r, 3000));
     const recheck = await run('npx', ['-y', 'cdpilot', 'status']);
     const ok =
       recheck.code === 0 && !recheck.stdout.includes('No browser connected');
@@ -104,7 +104,7 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+main().catch(error => {
   console.error('[ensure-dev-env] Failed:', error);
   process.exit(1);
 });

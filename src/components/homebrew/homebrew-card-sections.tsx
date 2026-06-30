@@ -127,7 +127,7 @@ interface VisibilityIconProps {
   visibility: HomebrewContent['visibility'];
 }
 
-export function VisibilityIcon({ visibility }: VisibilityIconProps) {
+function VisibilityIcon({ visibility }: VisibilityIconProps) {
   switch (visibility) {
     case 'public':
       return <Globe className="size-3 text-green-500" />;

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { generateId } from '@/lib/utils';
+
 import {
   CharacterTraitEnum,
   FeatureStatModifiersSchema,
@@ -7,13 +9,13 @@ import {
 } from './core';
 
 // Armor score allows 0 for max (unarmored)
-export const ArmorScoreSchema = z.object({
+const ArmorScoreSchema = z.object({
   current: z.number().int().min(0),
   max: z.number().int().min(0),
 });
 
 // Condition item (status effect)
-export const ConditionItemSchema = z.object({
+const ConditionItemSchema = z.object({
   name: z.string().min(1).max(40),
   description: z.string().optional(),
 });
@@ -50,7 +52,7 @@ export const CONDITION_PRESET_ICONS = [
   'Star',
 ] as const;
 
-export const CustomConditionDefinitionSchema = z.object({
+const CustomConditionDefinitionSchema = z.object({
   description: z.string().max(200).optional(),
   color: z.string().optional(),
   icon: z.string().optional(),
@@ -61,13 +63,8 @@ export type CustomConditionDefinition = z.infer<
 >;
 
 // Gold currency
-export const GoldDenominationEnum = z.enum([
-  'coins',
-  'handfuls',
-  'bags',
-  'chests',
-]);
-export const GoldSchema = z.object({
+const GoldDenominationEnum = z.enum(['coins', 'handfuls', 'bags', 'chests']);
+const GoldSchema = z.object({
   handfuls: z.number().int().min(0).default(0),
   bags: z.number().int().min(0).default(0),
   chests: z.number().int().min(0).default(0),
@@ -106,14 +103,11 @@ export const TraitStateSchema = z.object({
   bonus: z.number().int().default(0),
   marked: z.boolean().default(false),
 });
-export const TraitsSchema = z.record(z.string(), TraitStateSchema);
-export const CharacterTraitsSchema = z.record(
-  CharacterTraitEnum,
-  TraitStateSchema
-);
+const TraitsSchema = z.record(z.string(), TraitStateSchema);
+const CharacterTraitsSchema = z.record(CharacterTraitEnum, TraitStateSchema);
 
 // Experience entry
-export const ExperienceEntrySchema = z.object({
+const ExperienceEntrySchema = z.object({
   name: z.string().min(1),
   trait: z.string().optional(),
   bonus: z.number().int().min(1).default(2),
@@ -121,10 +115,10 @@ export const ExperienceEntrySchema = z.object({
   // Optional explicit modifiers for auto-calculation
   modifiers: FeatureStatModifiersSchema.optional(),
 });
-export const ExperiencesSchema = z.array(ExperienceEntrySchema);
+const ExperiencesSchema = z.array(ExperienceEntrySchema);
 
 // Custom feature
-export const CustomFeatureSchema = z.object({
+const CustomFeatureSchema = z.object({
   name: z.string().min(1),
   description: z.string().min(1),
   type: z.string().optional(),
@@ -143,7 +137,7 @@ export const CustomFeatureSchema = z.object({
 export const CustomFeaturesSchema = z.array(CustomFeatureSchema);
 
 /** Player-defined one-tap table shortcuts (SRD GameActions stay fixed in Combat). */
-export const TableActionSchema = z.object({
+const TableActionSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1).max(40),
   description: z.string().max(200).optional(),
@@ -155,6 +149,33 @@ export const TableActionSchema = z.object({
   stressDelta: z.number().int().optional(),
 });
 export const TableActionsSchema = z.array(TableActionSchema);
+
+const TABLE_ACTION_DRAFT_LABEL = 'New shortcut';
+
+/** Draft row for the actions studio — always passes TableActionSchema. */
+export function createTableActionDraft(): TableAction {
+  return {
+    id: generateId(),
+    label: TABLE_ACTION_DRAFT_LABEL,
+    description: '',
+  };
+}
+
+/** Drop invalid rows from persisted character data. */
+export function parseTableActionsFromStorage(raw: unknown): TableAction[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap(item => {
+    const parsed = TableActionSchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
+/** Only persist shortcuts with a non-empty label. */
+export function persistableTableActions(
+  actions: TableAction[] | null | undefined
+): TableAction[] {
+  return (actions ?? []).filter(action => action.label.trim().length > 0);
+}
 
 // Thresholds settings
 export const ThresholdsSettingsSchema = z.object({
@@ -175,17 +196,14 @@ export const ThresholdsSettingsSchema = z.object({
 });
 
 // Background (freeform text or Q&A pairs)
-export const BackgroundQAPairSchema = z.object({
+const BackgroundQAPairSchema = z.object({
   question: z.string(),
   answer: z.string(),
 });
-export const BackgroundSchema = z.union([
-  z.string(),
-  z.array(BackgroundQAPairSchema),
-]);
+const BackgroundSchema = z.union([z.string(), z.array(BackgroundQAPairSchema)]);
 
 // Physical description details
-export const DescriptionDetailsSchema = z.object({
+const DescriptionDetailsSchema = z.object({
   eyes: z.string().optional(),
   hair: z.string().optional(),
   skin: z.string().optional(),
@@ -196,7 +214,7 @@ export const DescriptionDetailsSchema = z.object({
 });
 
 // Connection (Q&A with optional player reference)
-export const ConnectionSchema = z.object({
+const ConnectionSchema = z.object({
   prompt: z.string(),
   answer: z.string(),
   withPlayer: z
@@ -212,29 +230,29 @@ export const LevelUpEntrySchema = z.object({
 });
 
 // Inferred TypeScript types
-export type Score = z.infer<typeof ScoreSchema>;
-export type ArmorScore = z.infer<typeof ArmorScoreSchema>;
-export type ConditionItem = z.infer<typeof ConditionItemSchema>;
-export type ConditionsDraft = z.infer<typeof ConditionsSchema>;
+type Score = z.infer<typeof ScoreSchema>;
+type ArmorScore = z.infer<typeof ArmorScoreSchema>;
+type ConditionItem = z.infer<typeof ConditionItemSchema>;
+type ConditionsDraft = z.infer<typeof ConditionsSchema>;
 export type Gold = z.infer<typeof GoldSchema>;
-export type ResourcesDraft = z.infer<typeof ResourcesSchema>;
-export type TraitState = z.infer<typeof TraitStateSchema>;
+type ResourcesDraft = z.infer<typeof ResourcesSchema>;
+type TraitState = z.infer<typeof TraitStateSchema>;
 export type TraitsDraft = z.infer<typeof TraitsSchema>;
-export type ExperienceDraft = z.infer<typeof ExperienceEntrySchema>;
-export type ExperiencesDraft = z.infer<typeof ExperiencesSchema>;
+type ExperienceDraft = z.infer<typeof ExperienceEntrySchema>;
+type ExperiencesDraft = z.infer<typeof ExperiencesSchema>;
 export type CustomFeature = z.infer<typeof CustomFeatureSchema>;
-export type CustomFeatures = z.infer<typeof CustomFeaturesSchema>;
+type CustomFeatures = z.infer<typeof CustomFeaturesSchema>;
 export type TableAction = z.infer<typeof TableActionSchema>;
-export type TableActions = z.infer<typeof TableActionsSchema>;
+type TableActions = z.infer<typeof TableActionsSchema>;
 export type ThresholdsSettings = z.infer<typeof ThresholdsSettingsSchema>;
 export type BackgroundQAPair = z.infer<typeof BackgroundQAPairSchema>;
-export type Background = z.infer<typeof BackgroundSchema>;
+type Background = z.infer<typeof BackgroundSchema>;
 export type DescriptionDetails = z.infer<typeof DescriptionDetailsSchema>;
 export type Connection = z.infer<typeof ConnectionSchema>;
 export type LevelUpEntry = z.infer<typeof LevelUpEntrySchema>;
 
 // Identity Form Schema (for editing character identity)
-export const IdentityFormValuesSchema = z.object({
+const IdentityFormValuesSchema = z.object({
   name: z.string(),
   pronouns: z.string(),
   calling: z.string(),
@@ -273,7 +291,7 @@ export const DEFAULT_IDENTITY_FORM_VALUES: IdentityFormValues = {
   connections: [],
 };
 
-export const DEFAULT_RESOURCES: ResourcesDraft = {
+const DEFAULT_RESOURCES: ResourcesDraft = {
   hp: { current: 10, max: 10 },
   stress: { current: 0, max: 6 },
   evasion: 10,

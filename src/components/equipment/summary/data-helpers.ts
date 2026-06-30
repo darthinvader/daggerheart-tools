@@ -4,29 +4,13 @@ import type {
   SecondaryWeapon,
   StandardArmor,
 } from '@/lib/schemas/equipment';
+import { formatDamageDice } from '@/lib/utils/format-damage';
 
 import type { EquipmentMode } from '../equipment-types';
 
 export type WeaponDisplayData = ReturnType<typeof getWeaponData>;
 export type ArmorDisplayData = ReturnType<typeof getArmorData>;
-export type WheelchairDisplayData = ReturnType<typeof getWheelchairData>;
-
-export function formatDamage(damage?: {
-  count: number;
-  diceType: number;
-  modifier: number;
-  type: string;
-}) {
-  if (!damage) return null;
-  const base = `${damage.count}d${damage.diceType}`;
-  const mod =
-    damage.modifier > 0
-      ? `+${damage.modifier}`
-      : damage.modifier < 0
-        ? String(damage.modifier)
-        : '';
-  return `${base}${mod} ${damage.type === 'mag' ? 'Magic' : 'Physical'}`;
-}
+type WheelchairDisplayData = ReturnType<typeof getWheelchairData>;
 
 export function getWeaponData(
   mode: EquipmentMode,
@@ -41,7 +25,7 @@ export function getWeaponData(
       name:
         data.name ||
         (mode === 'custom' ? 'Unnamed Custom' : 'Unnamed Homebrew'),
-      damage: formatDamage(data.damage),
+      damage: formatDamageDice(data.damage, 'label'),
       range: data.range,
       trait: data.trait,
       burden: data.burden,
@@ -54,7 +38,7 @@ export function getWeaponData(
   if (standard) {
     return {
       name: standard.name,
-      damage: formatDamage(standard.damage),
+      damage: formatDamageDice(standard.damage, 'label'),
       range: standard.range,
       trait: standard.trait,
       burden: standard.burden,
@@ -126,7 +110,7 @@ export function getWheelchairData(
       name:
         data.name ||
         (mode === 'custom' ? 'Unnamed Custom' : 'Unnamed Homebrew'),
-      damage: formatDamage(data.damage),
+      damage: formatDamageDice(data.damage, 'label'),
       range: data.range,
       trait: data.trait,
       burden: data.burden,
@@ -141,7 +125,7 @@ export function getWheelchairData(
   if (wheelchair) {
     return {
       name: wheelchair.name,
-      damage: formatDamage(wheelchair.damage),
+      damage: formatDamageDice(wheelchair.damage, 'label'),
       range: wheelchair.range,
       trait: wheelchair.trait,
       burden: wheelchair.burden,

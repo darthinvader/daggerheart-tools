@@ -199,10 +199,3 @@ export const GRACE_DOMAIN_CARDS: DomainCard[] = [
       'People know who you are and what you\u2019ve done, and they treat you differently because of it. When you leverage your notoriety to get what you want, you can mark a Stress before you roll to gain a +10 bonus to the result. Your food and drinks are always free wherever you go, and everything else you buy is reduced in price by one bag of gold (to a minimum of one handful). This card doesn\u2019t count against your loadout\u2019s domain card maximum of 5 and can\u2019t be placed in your vault.',
   },
 ];
-
-// Export just the card names for backward compatibility
-export const GRACE_DOMAIN_CARD_NAMES = GRACE_DOMAIN_CARDS.map(
-  card => card.name
-);
-
-export type GraceDomainCardName = (typeof GRACE_DOMAIN_CARD_NAMES)[number];

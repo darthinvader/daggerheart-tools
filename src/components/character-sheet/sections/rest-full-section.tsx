@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import { DowntimePanel } from '@/components/downtime-moves';
 import { RestTypeInlinePanel } from '@/components/rest/rest-studio';
 import { SheetSectionGuard } from '@/components/shared/sheet-section-guard';
@@ -11,7 +11,7 @@ import {
   SheetFlowSurface,
   SheetFlowZone,
   SheetFlowZones,
-} from '../section-layout';
+} from '../sheet-flow-layout';
 import { CombatPanel } from './combat-panel-ui';
 import { useRestHandler } from './shared';
 import { SheetSectionGridShell } from './sheet-section-grid-shell';

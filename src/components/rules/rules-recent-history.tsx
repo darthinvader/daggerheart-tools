@@ -119,6 +119,3 @@ function ResumeChip({
     </Link>
   );
 }
-
-/** @deprecated Use RulesResumeBar */
-export const RulesRecentHistoryBar = RulesResumeBar;

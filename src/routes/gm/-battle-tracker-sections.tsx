@@ -70,24 +70,14 @@ import type { Campaign } from '@/lib/schemas/campaign';
 import type { Environment } from '@/lib/schemas/environments';
 
 // Derive types from the hooks
-export type RosterState = ReturnType<
-  typeof useBattleRosterState
->['rosterState'];
-export type RosterActions = ReturnType<
-  typeof useBattleRosterState
->['rosterActions'];
-export type DialogState = ReturnType<
-  typeof useBattleDialogState
->['dialogState'];
-export type DialogActions = ReturnType<
-  typeof useBattleDialogState
->['dialogActions'];
+type RosterState = ReturnType<typeof useBattleRosterState>['rosterState'];
+type RosterActions = ReturnType<typeof useBattleRosterState>['rosterActions'];
+type DialogState = ReturnType<typeof useBattleDialogState>['dialogState'];
+type DialogActions = ReturnType<typeof useBattleDialogState>['dialogActions'];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants (re-exported for consumers)
 // ─────────────────────────────────────────────────────────────────────────────
-
-export { STATUS_COLORS, STATUS_ICONS };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Header Section

@@ -1,5 +1,6 @@
+import { Book, Home, Sparkles, Sword, Wrench } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-
+import { DynamicIcon } from '@/components/shared/dynamic-icon';
 import { EditableSection } from '@/components/shared/editable-section';
 import { TraitsIcon } from '@/components/shared/icons';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +11,6 @@ import {
   showsHeaderEditButton,
   showsInlineEditButton,
 } from '@/lib/character-sheet/section-mode';
-import { Book, DynamicIcon, Home, Sparkles, Sword, Wrench } from '@/lib/icons';
 import type { Community, CommunitySelection } from '@/lib/schemas/identity';
 import { cn } from '@/lib/utils';
 import { getCommunityColors, getCommunityIcon } from './community-config';

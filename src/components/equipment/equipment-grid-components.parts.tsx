@@ -1,9 +1,9 @@
+import { Accessibility as Wheelchair } from 'lucide-react';
+import { Axe, Power, Sword } from 'lucide-react';
 import type { ComponentType } from 'react';
-
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import type { LucideProps } from '@/lib/icons';
-import { Axe, Power, Sword, Wheelchair } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { ClickableCard } from './clickable-card';
@@ -30,7 +30,7 @@ interface WeaponCardProps {
   onToggleActivated?: () => void;
 }
 
-export function WeaponCard({
+function WeaponCard({
   icon,
   label,
   data,
@@ -94,7 +94,7 @@ interface ArmorCardProps {
   onToggleActivated?: () => void;
 }
 
-export function ArmorCard({
+function ArmorCard({
   data,
   isHomebrew,
   readOnly,
@@ -158,7 +158,7 @@ interface WheelchairCardProps {
   onToggleActivated?: () => void;
 }
 
-export function WheelchairCard({
+function WheelchairCard({
   data,
   isHomebrew,
   readOnly,

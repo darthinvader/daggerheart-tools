@@ -15,7 +15,7 @@ import type { FeatureStatModifiers } from '@/lib/schemas/core';
 import { cn } from '@/lib/utils';
 
 // Predefined physical characteristics from official ancestries
-export const PHYSICAL_CHARACTERISTIC_SUGGESTIONS = [
+const PHYSICAL_CHARACTERISTIC_SUGGESTIONS = [
   'Pointed ears',
   'Thick protective scales',
   'Luminous eyes',

@@ -116,7 +116,7 @@ export function aggregateEquipmentStats(
  * Aggregate from pre-normalized modifiers.
  * Use when you've already normalized the equipment.
  */
-export function aggregateNormalizedModifiers(
+function aggregateNormalizedModifiers(
   ...modifiers: NormalizedModifiers[]
 ): AggregatedEquipmentStats {
   const stats = createEmptyAggregatedStats();
@@ -176,9 +176,3 @@ export function getEquipmentStatsSummary(
 }
 
 // Re-export normalization utilities for convenience
-export {
-  createEmptyModifiers,
-  hasAnyModifiers,
-  type NormalizedModifiers,
-  normalizeEquipment,
-} from './normalize-equipment';

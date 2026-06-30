@@ -34,6 +34,7 @@ export function BeastformStudioBody({
       namespace="beastform"
       surface={surface}
       meta={BEASTFORM_STUDIO_META[subsection]}
+      headerMinimal
     >
       {children}
     </BuildStudioBody>

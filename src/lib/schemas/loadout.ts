@@ -1,7 +1,8 @@
 import type { LucideProps } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { z } from 'zod';
-import { DomainIcons, getIcon } from '@/lib/icons';
+import { DomainIcons } from '@/lib/icons';
 
 import {
   DomainNameSchema,
@@ -12,10 +13,10 @@ import {
 // Domain icon mapping for visual engagement
 // Returns Lucide icon components instead of emoji strings
 export const getDomainIcon = (domain: string): ComponentType<LucideProps> =>
-  getIcon(DomainIcons, domain);
+  DomainIcons[domain] ?? HelpCircle;
 
 // Legacy export for backward compatibility (components should use getDomainIcon)
-export const DOMAIN_ICONS = DomainIcons;
+const DOMAIN_ICONS = DomainIcons;
 
 // Domain color theme mapping
 export const DOMAIN_COLORS: Record<string, string> = {
@@ -63,7 +64,7 @@ export type LoadoutMode =
 // Per RAW: Max 5 active cards in loadout at any time, vault is unlimited
 // The tier affects card level limits, not loadout size
 // maxActiveCards can be adjusted for homebrew or special class features
-export const LoadoutRulesSchema = z.object({
+const LoadoutRulesSchema = z.object({
   maxActiveCards: z.number().int().min(1).default(5),
   maxVaultCards: z.number().int().min(0).optional(),
   maxRecallCost: z.number().int().min(0).optional(),
@@ -83,25 +84,6 @@ export type LoadoutRules = z.infer<typeof LoadoutRulesSchema>;
  * The maxCardLevel should be the character's actual level, not the tier max.
  * Use getLoadoutRulesForLevel() for accurate level-based restrictions.
  */
-export const LOADOUT_RULES_BY_TIER: Record<string, LoadoutRules> = {
-  '1': {
-    maxActiveCards: 5,
-    maxCardLevel: 1,
-  },
-  '2-4': {
-    maxActiveCards: 5,
-    maxCardLevel: 4,
-  },
-  '5-7': {
-    maxActiveCards: 5,
-    maxCardLevel: 7,
-  },
-  '8-10': {
-    maxActiveCards: 5,
-    maxCardLevel: 10,
-  },
-};
-
 // Lite card schema for storage (avoids heavy validation)
 export const DomainCardLiteSchema = z.object({
   name: z.string(),
@@ -124,14 +106,14 @@ export const DomainCardLiteSchema = z.object({
 export type DomainCardLite = z.infer<typeof DomainCardLiteSchema>;
 
 // Homebrew domain card schema - extends lite schema with required isHomebrew flag
-export const HomebrewDomainCardSchema = DomainCardLiteSchema.extend({
+const HomebrewDomainCardSchema = DomainCardLiteSchema.extend({
   isHomebrew: z.literal(true).default(true),
 });
 
 export type HomebrewDomainCard = z.infer<typeof HomebrewDomainCardSchema>;
 
 // Loadout selection state
-export const LoadoutSelectionSchema = z.object({
+const LoadoutSelectionSchema = z.object({
   mode: z
     .enum(['class-domains', 'all-domains', 'homebrew', 'custom'])
     .default('class-domains'),
@@ -155,39 +137,16 @@ export const DEFAULT_LOADOUT: LoadoutSelection = {
   creationComplete: false,
 };
 
-// Validation helpers
-export function validateLoadoutSelection(
-  selection: unknown
-): selection is LoadoutSelection {
-  try {
-    LoadoutSelectionSchema.parse(selection);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Get loadout rules for a tier string (LEGACY).
- * @deprecated Use getLoadoutRulesForLevel() for accurate card level restrictions.
- */
-export function getLoadoutRulesForTier(tier: string): LoadoutRules {
-  return LOADOUT_RULES_BY_TIER[tier] ?? LOADOUT_RULES_BY_TIER['1'];
-}
-
-/**
- * Get loadout rules for a specific character level.
- * Per SRD: "You cannot acquire a domain card with a level higher than your PC's."
- */
+/** Loadout rules for a character level (SRD: card level ≤ PC level). */
 export function getLoadoutRulesForLevel(level: number): LoadoutRules {
   const clampedLevel = Math.max(1, Math.min(10, level));
   return {
     maxActiveCards: 5,
-    maxCardLevel: clampedLevel, // Card level restriction = character level
+    maxCardLevel: clampedLevel,
   };
 }
 
-export function isCardAllowedInLoadout(
+function isCardAllowedInLoadout(
   card: DomainCardLite,
   rules: LoadoutRules,
   classDomains: string[],
@@ -211,21 +170,21 @@ export function isCardAllowedInLoadout(
   return true;
 }
 
-export function countTotalRecallCost(cards: DomainCardLite[]): number {
+function countTotalRecallCost(cards: DomainCardLite[]): number {
   return cards.reduce(
     (sum, card) => sum + (card.recallCost ?? card.hopeCost ?? 0),
     0
   );
 }
 
-export function getCardsByDomain(
+function getCardsByDomain(
   cards: DomainCardLite[],
   domain: string
 ): DomainCardLite[] {
   return cards.filter(card => card.domain === domain);
 }
 
-export function getCardsByLevel(
+function getCardsByLevel(
   cards: DomainCardLite[],
   maxLevel: number
 ): DomainCardLite[] {

@@ -54,9 +54,7 @@ export const TYPE_COLORS: Record<
   },
 };
 
-export const TYPES = ['Exploration', 'Event', 'Social', 'Traversal'] as const;
-export { TIERS };
-
+const TYPES = ['Exploration', 'Event', 'Social', 'Traversal'] as const;
 export interface FeatureState {
   id: string;
   name: string;

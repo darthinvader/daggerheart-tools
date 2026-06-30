@@ -1,13 +1,13 @@
 import { Check, Plus } from 'lucide-react';
+import { Accessibility as Wheelchair } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { useMemo } from 'react';
-
 import { RuleDeviationBanner } from '@/components/character-sheet/rule-deviation-banner';
 import { GearBazaarFocusFrame } from '@/components/shared/gear-bazaar';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { detectEquipmentSlotAdvisories } from '@/lib/character-sheet/equipment-advisories';
-import { Shield, Wheelchair } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import { EditSectionContent } from './edit-section-content';

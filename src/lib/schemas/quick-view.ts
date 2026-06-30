@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import {
-  type CombatGridLayout,
   CombatGridLayoutSchema,
   CombatGridShelvedSchema,
   DEFAULT_COMBAT_GRID_LAYOUT,
@@ -11,24 +10,16 @@ import {
   COMBAT_GRID_GAP_DEFAULT,
   COMBAT_PANEL_FONT_SIZE_DEFAULT,
   COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
-  type CombatGridChromeDefaults,
   CombatGridChromeDefaultsSchema,
-  type CombatGridDensity,
   CombatGridDensitySchema,
-  type CombatGridFontSizePx,
   CombatGridFontSizePxSchema,
-  type CombatGridGap,
-  type CombatGridGapPx,
   CombatGridGapPxSchema,
   CombatGridGapSchema,
-  CombatGridHeaderFontSizePxSchema,
   CombatGridInsetPxSchema,
   CombatGridPanelAccentsSchema,
   type CombatGridPanelChromeEntry,
   CombatGridPanelChromeSchema,
-  type CombatGridPanelRadius,
   CombatGridPanelRadiusSchema,
-  type CombatPanelAccent,
   resolveCombatGridFontSizePx,
   resolveCombatGridGapXPx,
   resolveCombatGridGapYPx,
@@ -89,7 +80,7 @@ export const DEFAULT_QUICK_VIEW_SECTIONS: z.infer<
 };
 
 /** Optional identity sub-fields (SRD character creation) */
-export const IdentityFieldPreferencesSchema = z.object({
+const IdentityFieldPreferencesSchema = z.object({
   pronouns: z.boolean().default(true),
   calling: z.boolean().default(true),
   description: z.boolean().default(true),
@@ -101,7 +92,7 @@ export const IdentityFieldPreferencesSchema = z.object({
 });
 
 /** Optional full-sheet sections players can hide */
-export const SheetSectionPreferencesSchema = z.object({
+const SheetSectionPreferencesSchema = z.object({
   notes: z.boolean().default(true),
   campaignNotes: z.boolean().default(true),
   tableActions: z.boolean().default(true),
@@ -119,75 +110,75 @@ export const SheetSectionPreferencesSchema = z.object({
   multiclass: z.boolean().default(true),
 });
 
-export const QuickViewPreferencesSchema = z.object({
-  sections: QuickViewSectionsSchema.default(DEFAULT_QUICK_VIEW_SECTIONS),
-  identityFields: IdentityFieldPreferencesSchema.optional(),
-  sheetSections: SheetSectionPreferencesSchema.optional(),
-  /** Desktop combat subsection grid (drag/resize) */
-  combatGridLayout: CombatGridLayoutSchema.optional(),
-  /** @deprecated — display is always 48×48 fine grid */
-  combatGridDensity: CombatGridDensitySchema.default('ultra'),
-  /** Always free placement — kept for save compat */
-  combatGridFreeLayout: z.boolean().default(true),
-  /** Horizontal space between combat subsection panels (px, 0–24) */
-  combatGridGapXPx: CombatGridGapPxSchema.default(COMBAT_GRID_GAP_DEFAULT),
-  /** Vertical space between combat subsection panels (px, 0–24) */
-  combatGridGapYPx: CombatGridGapPxSchema.default(COMBAT_GRID_GAP_DEFAULT),
-  /** Top margin inside the combat grid (px, 0–32; bottom stays flush for scroll) */
-  combatGridInsetTopPx: CombatGridInsetPxSchema.optional(),
-  /** Left margin inside the combat grid (px, 0–32) */
-  combatGridInsetLeftPx: CombatGridInsetPxSchema.optional(),
-  /** Right margin inside the combat grid (px, 0–32) */
-  combatGridInsetRightPx: CombatGridInsetPxSchema.optional(),
-  /** @deprecated — migrated to combatGridGapXPx / combatGridGapYPx */
+/** Legacy keys still accepted from stored JSON; stripped on normalize. */
+const QuickViewLegacyInputSchema = z.object({
+  combatGridDensity: CombatGridDensitySchema.optional(),
+  combatGridFreeLayout: z.boolean().optional(),
   combatGridGapPx: CombatGridGapPxSchema.optional(),
-  /** @deprecated — migrated to combatGridGapXPx / combatGridGapYPx */
   combatGridGap: CombatGridGapSchema.optional(),
-  /** Prevent drag/resize while playing */
-  combatGridLocked: z.boolean().default(false),
-  /** Subsection title text in panel headers */
-  combatGridShowLabels: z.boolean().default(true),
-  /** Fuse subsection chrome into the grid (combat section override) */
-  combatGridPanelFusion: z.boolean().optional(),
-  /** Sheet-wide default — fuse subsection borders/headers until hover */
-  gridPanelFusion: z.boolean().default(false),
-  /** Panel corner rounding */
-  combatGridPanelRadius: CombatGridPanelRadiusSchema.default('rounded'),
-  /** Scroll inside panels when content exceeds cell size */
-  combatGridPanelScroll: z.boolean().default(true),
-  /** Base body font size for all combat subsections (px, 8–18) */
-  combatGridFontSizePx: CombatGridFontSizePxSchema.default(
-    COMBAT_PANEL_FONT_SIZE_DEFAULT
-  ),
-  /** Base header font size for combat subsection titles (px, 8–18) */
-  combatGridHeaderFontSizePx: CombatGridHeaderFontSizePxSchema.default(
-    COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT
-  ),
-  /** Hidden combat panels — restore from header strip */
-  combatGridShelved: CombatGridShelvedSchema.optional(),
-  /** Per-panel accent color keys (@deprecated — use combatGridPanelChrome) */
-  combatGridPanelAccents: CombatGridPanelAccentsSchema,
-  /** Per-panel border, title, and accent chrome */
-  combatGridPanelChrome: CombatGridPanelChromeSchema,
-  /** Default subsection colors — overridden per panel in palette menus */
-  combatGridChromeDefaults: CombatGridChromeDefaultsSchema.optional(),
-  /** Closed combat panel items — keys are `panelId:itemKey`; restore from panel strip */
-  combatGridItemShelved: z
-    .record(z.string(), z.object({ label: z.string() }))
-    .optional(),
-  /** Per-panel custom order for list/grid rows — keys are item ids within each panel */
-  combatGridItemOrder: z.record(z.string(), z.array(z.string())).optional(),
-  /** @deprecated migrated to combatGridItemShelved */
+  combatGridPanelAccents: CombatGridPanelAccentsSchema.optional(),
   combatGridItemCollapsed: z.record(z.string(), z.literal(true)).optional(),
-  /** Per-section desktop grid prefs (all sections except combat legacy keys) */
-  sectionGrids: SectionGridsSchema,
-  /** Bumped when subsection grid defaults or shelve rules change */
-  sectionGridPrefsVersion: z.number().optional(),
-  /** 3D physics dice for rest recovery rolls */
-  restDice: RestDicePreferencesSchema.optional(),
-  /** Browse/purchase gear with default SRD pricing when no campaign shop is linked */
-  standaloneShopEnabled: z.boolean().optional(),
 });
+
+export const QuickViewPreferencesSchema = z
+  .object({
+    sections: QuickViewSectionsSchema.default(DEFAULT_QUICK_VIEW_SECTIONS),
+    identityFields: IdentityFieldPreferencesSchema.optional(),
+    sheetSections: SheetSectionPreferencesSchema.optional(),
+    /** Desktop combat subsection grid (drag/resize) */
+    combatGridLayout: CombatGridLayoutSchema.optional(),
+    /** Horizontal space between combat subsection panels (px, 0–24) */
+    combatGridGapXPx: CombatGridGapPxSchema.default(COMBAT_GRID_GAP_DEFAULT),
+    /** Vertical space between combat subsection panels (px, 0–24) */
+    combatGridGapYPx: CombatGridGapPxSchema.default(COMBAT_GRID_GAP_DEFAULT),
+    /** Top margin inside the combat grid (px, 0–32; bottom stays flush for scroll) */
+    combatGridInsetTopPx: CombatGridInsetPxSchema.optional(),
+    /** Left margin inside the combat grid (px, 0–32) */
+    combatGridInsetLeftPx: CombatGridInsetPxSchema.optional(),
+    /** Right margin inside the combat grid (px, 0–32) */
+    combatGridInsetRightPx: CombatGridInsetPxSchema.optional(),
+    /** Prevent drag/resize while playing */
+    combatGridLocked: z.boolean().default(false),
+    /** Subsection title text in panel headers */
+    combatGridShowLabels: z.boolean().default(true),
+    /** Fuse subsection chrome into the grid (combat section override) */
+    combatGridPanelFusion: z.boolean().optional(),
+    /** Sheet-wide default — fuse subsection borders/headers until hover */
+    gridPanelFusion: z.boolean().default(false),
+    /** Panel corner rounding */
+    combatGridPanelRadius: CombatGridPanelRadiusSchema.default('rounded'),
+    /** Scroll inside panels when content exceeds cell size */
+    combatGridPanelScroll: z.boolean().default(true),
+    /** Base body font size for all combat subsections (px, 8–18) */
+    combatGridFontSizePx: CombatGridFontSizePxSchema.default(
+      COMBAT_PANEL_FONT_SIZE_DEFAULT
+    ),
+    /** Base header font size for combat subsection titles (px, 8–18) */
+    combatGridHeaderFontSizePx: CombatGridFontSizePxSchema.default(
+      COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT
+    ),
+    /** Hidden combat panels — restore from header strip */
+    combatGridShelved: CombatGridShelvedSchema.optional(),
+    /** Per-panel border, title, and accent chrome */
+    combatGridPanelChrome: CombatGridPanelChromeSchema,
+    /** Default subsection colors — overridden per panel in palette menus */
+    combatGridChromeDefaults: CombatGridChromeDefaultsSchema.optional(),
+    /** Closed combat panel items — keys are `panelId:itemKey`; restore from panel strip */
+    combatGridItemShelved: z
+      .record(z.string(), z.object({ label: z.string() }))
+      .optional(),
+    /** Per-panel custom order for list/grid rows — keys are item ids within each panel */
+    combatGridItemOrder: z.record(z.string(), z.array(z.string())).optional(),
+    /** Per-section desktop grid prefs (all sections except combat legacy keys) */
+    sectionGrids: SectionGridsSchema,
+    /** Bumped when subsection grid defaults or shelve rules change */
+    sectionGridPrefsVersion: z.number().optional(),
+    /** 3D physics dice for rest recovery rolls */
+    restDice: RestDicePreferencesSchema.optional(),
+    /** Browse/purchase gear with default SRD pricing when no campaign shop is linked */
+    standaloneShopEnabled: z.boolean().optional(),
+  })
+  .merge(QuickViewLegacyInputSchema);
 
 export type QuickViewSections = z.infer<typeof QuickViewSectionsSchema>;
 export type IdentityFieldPreferences = z.infer<
@@ -197,27 +188,39 @@ export type SheetSectionPreferences = z.infer<
   typeof SheetSectionPreferencesSchema
 >;
 export type QuickViewPreferences = z.infer<typeof QuickViewPreferencesSchema>;
-export type { RestDicePreferences };
-
-export type {
-  CombatGridChromeDefaults,
-  CombatGridDensity,
-  CombatGridFontSizePx,
-  CombatGridGap,
-  CombatGridGapPx,
-  CombatGridLayout,
-  CombatGridPanelRadius,
-  CombatPanelAccent,
+export type NormalizedQuickViewPreferences = Omit<
+  QuickViewPreferences,
+  | 'combatGridDensity'
+  | 'combatGridFreeLayout'
+  | 'combatGridGap'
+  | 'combatGridGapPx'
+  | 'combatGridItemCollapsed'
+  | 'combatGridPanelAccents'
+  | 'identityFields'
+  | 'sheetSections'
+  | 'restDice'
+> & {
+  combatGridPanelFusion?: boolean;
+  identityFields: IdentityFieldPreferences;
+  sheetSections: SheetSectionPreferences;
+  restDice: RestDicePreferences;
 };
-export type { CombatGridPanelChromeEntry };
-export type CombatGridItemOrderMap = Partial<Record<string, string[]>>;
-export { DEFAULT_COMBAT_GRID_LAYOUT, normalizeCombatGridLayout };
 
+type QuickViewUpdate =
+  | QuickViewPreferences
+  | NormalizedQuickViewPreferences
+  | ((
+      prev: NormalizedQuickViewPreferences
+    ) => QuickViewPreferences | NormalizedQuickViewPreferences);
+
+export type SetQuickView = (value: QuickViewUpdate) => void;
+
+type CombatGridItemOrderMap = Partial<Record<string, string[]>>;
 function mergePanelChrome(
   prefs: QuickViewPreferences
 ): Record<string, CombatGridPanelChromeEntry> {
   const chrome: Record<string, CombatGridPanelChromeEntry> = {
-    ...(prefs.combatGridPanelChrome ?? {}),
+    ...prefs.combatGridPanelChrome,
   };
   // Legacy accents only seed chrome when a panel has no explicit accent yet.
   for (const [panelId, accent] of Object.entries(
@@ -231,8 +234,8 @@ function mergePanelChrome(
   return chrome;
 }
 
-/** Merge palette patches and keep deprecated accent map in sync. */
-export function applyCombatPanelChromePatches(
+/** Merge palette patches into panel chrome (legacy accent map is read-only input). */
+function applyCombatPanelChromePatches(
   prefs: QuickViewPreferences,
   updates: Partial<Record<string, Partial<CombatGridPanelChromeEntry>>>
 ): QuickViewPreferences {
@@ -257,20 +260,7 @@ export function applyCombatPanelChromePatches(
   return {
     ...prefs,
     combatGridPanelChrome: chrome,
-    combatGridPanelAccents: chromeToLegacyAccents(chrome),
   };
-}
-
-function chromeToLegacyAccents(
-  chrome: Record<string, CombatGridPanelChromeEntry>
-): Record<string, CombatPanelAccent> {
-  const accents: Record<string, CombatPanelAccent> = {};
-  for (const [panelId, entry] of Object.entries(chrome)) {
-    if (entry.accent && entry.accent !== 'default') {
-      accents[panelId] = entry.accent;
-    }
-  }
-  return accents;
 }
 
 export const DEFAULT_IDENTITY_FIELD_PREFERENCES: IdentityFieldPreferences = {
@@ -302,12 +292,10 @@ export const DEFAULT_SHEET_SECTION_PREFERENCES: SheetSectionPreferences = {
   multiclass: true,
 };
 
-export const DEFAULT_QUICK_VIEW_PREFERENCES: QuickViewPreferences = {
+export const DEFAULT_QUICK_VIEW_PREFERENCES: NormalizedQuickViewPreferences = {
   sections: DEFAULT_QUICK_VIEW_SECTIONS,
   identityFields: DEFAULT_IDENTITY_FIELD_PREFERENCES,
   sheetSections: DEFAULT_SHEET_SECTION_PREFERENCES,
-  combatGridDensity: 'ultra',
-  combatGridFreeLayout: true,
   combatGridGapXPx: COMBAT_GRID_GAP_DEFAULT,
   combatGridGapYPx: COMBAT_GRID_GAP_DEFAULT,
   combatGridLocked: false,
@@ -318,7 +306,6 @@ export const DEFAULT_QUICK_VIEW_PREFERENCES: QuickViewPreferences = {
   combatGridFontSizePx: COMBAT_PANEL_FONT_SIZE_DEFAULT,
   combatGridHeaderFontSizePx: COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
   combatGridShelved: [],
-  combatGridPanelAccents: {},
   combatGridPanelChrome: {},
   combatGridChromeDefaults: {},
   combatGridItemShelved: {},
@@ -328,20 +315,10 @@ export const DEFAULT_QUICK_VIEW_PREFERENCES: QuickViewPreferences = {
   standaloneShopEnabled: false,
 };
 
-export type NormalizedQuickViewPreferences = Omit<
-  Required<QuickViewPreferences>,
-  | 'combatGridGap'
-  | 'combatGridGapPx'
-  | 'combatGridItemCollapsed'
-  | 'combatGridPanelFusion'
-> & {
-  combatGridPanelFusion?: boolean;
-};
-
 function migrateCombatItemShelved(
   prefs: QuickViewPreferences
 ): Record<string, { label: string }> {
-  const shelved = { ...(prefs.combatGridItemShelved ?? {}) };
+  const shelved = { ...prefs.combatGridItemShelved };
   for (const key of Object.keys(prefs.combatGridItemCollapsed ?? {})) {
     if (shelved[key]) continue;
     const colon = key.indexOf(':');
@@ -361,8 +338,6 @@ export function normalizeQuickViewPreferences(
       identityFields: DEFAULT_IDENTITY_FIELD_PREFERENCES,
       sheetSections: DEFAULT_SHEET_SECTION_PREFERENCES,
       combatGridLayout: DEFAULT_COMBAT_GRID_LAYOUT,
-      combatGridDensity: 'ultra',
-      combatGridFreeLayout: true,
       combatGridGapXPx: COMBAT_GRID_GAP_DEFAULT,
       combatGridGapYPx: COMBAT_GRID_GAP_DEFAULT,
       combatGridInsetTopPx: resolveCombatGridInsetTopPx(),
@@ -376,7 +351,6 @@ export function normalizeQuickViewPreferences(
       combatGridFontSizePx: COMBAT_PANEL_FONT_SIZE_DEFAULT,
       combatGridHeaderFontSizePx: COMBAT_PANEL_HEADER_FONT_SIZE_DEFAULT,
       combatGridShelved: [],
-      combatGridPanelAccents: {},
       combatGridPanelChrome: {},
       combatGridChromeDefaults: {},
       combatGridItemShelved: {},
@@ -387,7 +361,6 @@ export function normalizeQuickViewPreferences(
       standaloneShopEnabled: false,
     };
   }
-  const density: CombatGridDensity = 'ultra';
   const sectionGridsMigration = migrateSectionGridsPrefs(
     prefs.sectionGrids,
     prefs.sectionGridPrefsVersion
@@ -408,12 +381,7 @@ export function normalizeQuickViewPreferences(
       ...DEFAULT_SHEET_SECTION_PREFERENCES,
       ...prefs.sheetSections,
     },
-    combatGridLayout: normalizeCombatGridLayout(
-      prefs.combatGridLayout,
-      density
-    ),
-    combatGridDensity: density,
-    combatGridFreeLayout: true,
+    combatGridLayout: normalizeCombatGridLayout(prefs.combatGridLayout),
     combatGridGapXPx,
     combatGridGapYPx,
     combatGridInsetTopPx,
@@ -429,7 +397,6 @@ export function normalizeQuickViewPreferences(
     combatGridHeaderFontSizePx: resolveCombatGridHeaderFontSizePx(prefs),
     combatGridShelved: prefs.combatGridShelved ?? [],
     combatGridPanelChrome,
-    combatGridPanelAccents: chromeToLegacyAccents(combatGridPanelChrome),
     combatGridChromeDefaults: prefs.combatGridChromeDefaults ?? {},
     combatGridItemShelved: migrateCombatItemShelved(prefs),
     combatGridItemOrder: prefs.combatGridItemOrder ?? {},
@@ -440,22 +407,23 @@ export function normalizeQuickViewPreferences(
   };
 }
 
-export function isIdentityFieldEnabled(
-  prefs: QuickViewPreferences | undefined | null,
-  field: keyof IdentityFieldPreferences
-): boolean {
-  return normalizeQuickViewPreferences(prefs).identityFields[field];
-}
-
 export function isSheetSectionEnabled(
-  prefs: QuickViewPreferences | undefined | null,
+  prefs:
+    | QuickViewPreferences
+    | NormalizedQuickViewPreferences
+    | undefined
+    | null,
   section: keyof SheetSectionPreferences
 ): boolean {
   return normalizeQuickViewPreferences(prefs).sheetSections[section];
 }
 
 export function isQuickViewSectionEnabled(
-  prefs: QuickViewPreferences | undefined | null,
+  prefs:
+    | QuickViewPreferences
+    | NormalizedQuickViewPreferences
+    | undefined
+    | null,
   section: keyof QuickViewSections
 ): boolean {
   return normalizeQuickViewPreferences(prefs).sections[section];

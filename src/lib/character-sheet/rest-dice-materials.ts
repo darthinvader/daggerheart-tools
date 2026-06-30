@@ -84,7 +84,7 @@ export function resolveRestDiceSoundMaterial(
   return AUTO_SOUND[material];
 }
 
-export const REST_DICE_SURFACE_THEME_IDS = [
+const REST_DICE_SURFACE_THEME_IDS = [
   'green-felt',
   'blue-felt',
   'red-felt',

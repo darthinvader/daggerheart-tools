@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { TierEnum } from './shared';
 
 export const AdversaryTierEnum = TierEnum;
-export const AdversaryTierSchema = AdversaryTierEnum;
+const AdversaryTierSchema = AdversaryTierEnum;
 
 export const AdversaryRoleEnum = z.enum([
   'Bruiser',
@@ -17,9 +17,8 @@ export const AdversaryRoleEnum = z.enum([
   'Standard',
   'Support',
 ]);
-export const AdversaryRoleSchema = AdversaryRoleEnum;
 
-export const AdversaryThresholdsSchema = z.union([
+const AdversaryThresholdsSchema = z.union([
   z.string(),
   z.object({
     major: z.number().nullable(),
@@ -28,20 +27,20 @@ export const AdversaryThresholdsSchema = z.union([
   }),
 ]);
 
-export const AdversaryAttackSchema = z.object({
+const AdversaryAttackSchema = z.object({
   modifier: z.union([z.string(), z.number()]),
   name: z.string(),
   range: z.string(),
   damage: z.string(),
 });
 
-export const AdversaryExperienceSchema = z.object({
+const AdversaryExperienceSchema = z.object({
   name: z.string(),
   bonus: z.number().int(),
   description: z.string().optional(),
 });
 
-export const AdversaryFeatureSchema = z.object({
+const AdversaryFeatureSchema = z.object({
   name: z.string(),
   type: z.string().optional(),
   description: z.string(),
@@ -50,7 +49,7 @@ export const AdversaryFeatureSchema = z.object({
 export const AdversarySchema = z.object({
   name: z.string(),
   tier: AdversaryTierSchema,
-  role: AdversaryRoleSchema,
+  role: AdversaryRoleEnum,
   description: z.string(),
   motivesAndTactics: z.string().optional(),
   difficulty: z.number(),
@@ -65,10 +64,10 @@ export const AdversarySchema = z.object({
   tags: z.array(z.string()).optional(),
 });
 
-export type AdversaryTier = z.infer<typeof AdversaryTierEnum>;
-export type AdversaryRole = z.infer<typeof AdversaryRoleEnum>;
-export type AdversaryAttack = z.infer<typeof AdversaryAttackSchema>;
-export type AdversaryThresholds = z.infer<typeof AdversaryThresholdsSchema>;
-export type AdversaryExperience = z.infer<typeof AdversaryExperienceSchema>;
-export type AdversaryFeature = z.infer<typeof AdversaryFeatureSchema>;
+type AdversaryTier = z.infer<typeof AdversaryTierEnum>;
+type AdversaryRole = z.infer<typeof AdversaryRoleEnum>;
+type AdversaryAttack = z.infer<typeof AdversaryAttackSchema>;
+type AdversaryThresholds = z.infer<typeof AdversaryThresholdsSchema>;
+type AdversaryExperience = z.infer<typeof AdversaryExperienceSchema>;
+type AdversaryFeature = z.infer<typeof AdversaryFeatureSchema>;
 export type Adversary = z.infer<typeof AdversarySchema>;

@@ -10,7 +10,7 @@ import {
   List,
   Sparkles,
 } from 'lucide-react';
-
+import { AlertTriangle, Leaf } from 'lucide-react';
 import { RulesSectionIcons } from '@/components/rules/rules-section-icons';
 import { tagToneClasses } from '@/components/rules/rules-utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -18,7 +18,6 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import type { RulesPage } from '@/lib/data/rules/rules-content';
-import { AlertTriangle, Leaf } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 const sectionThemes = {

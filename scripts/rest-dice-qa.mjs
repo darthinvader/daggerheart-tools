@@ -84,7 +84,9 @@ function customColorsCard(page) {
 
 async function openDiceCustomizer(page) {
   await page.goto(`${BASE}${CHARACTER_PATH}`, { waitUntil: 'networkidle' });
-  const sheetBtn = page.locator('button[aria-label="Customize character sheet"]');
+  const sheetBtn = page.locator(
+    'button[aria-label="Customize character sheet"]'
+  );
   await sheetBtn.waitFor({ state: 'visible', timeout: 15000 });
   await page.evaluate(() => {
     document
@@ -200,7 +202,9 @@ async function rollAndCapture(page, fileBase) {
   }
 
   await stage.screenshot({ path: `${OUT_DIR}/${fileBase}.png` });
-  pass(`${fileBase} (${metrics.canvasW}×${metrics.canvasH}${metrics.settled ? ', settled' : ''})`);
+  pass(
+    `${fileBase} (${metrics.canvasW}×${metrics.canvasH}${metrics.settled ? ', settled' : ''})`
+  );
   return true;
 }
 
@@ -305,7 +309,10 @@ async function testRollWithSettings(page) {
     await page.waitForTimeout(150);
   }
 
-  await short.getByRole('button', { name: /^Roll$/ }).first().click();
+  await short
+    .getByRole('button', { name: /^Roll$/ })
+    .first()
+    .click();
   const stage = page.locator('#rest-dice-stage.rest-dice-stage--visible');
   try {
     await stage.waitFor({ state: 'visible', timeout: 12000 });

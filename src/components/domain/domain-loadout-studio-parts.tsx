@@ -246,7 +246,7 @@ function DomainLoadoutDraftEditor({
   );
 }
 
-export function DomainLoadoutEditFocus({
+function DomainLoadoutEditFocus({
   model,
   classDomains,
   level,
@@ -382,7 +382,7 @@ function DomainLoadoutReadPanel({
   );
 }
 
-export function DomainLoadoutReadView({
+function DomainLoadoutReadView({
   selection,
   rules,
   model,
@@ -407,7 +407,7 @@ export function DomainLoadoutReadView({
   );
 }
 
-export function DomainVaultReadView({
+function DomainVaultReadView({
   selection,
   rules,
   model,

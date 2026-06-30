@@ -139,7 +139,7 @@ interface BrowseFilterCardProps {
   onSortChange: (value: 'recent' | 'forks' | 'name') => void;
 }
 
-export function BrowseFilterCard({
+function BrowseFilterCard({
   searchQuery,
   onSearchChange,
   typeFilter,
@@ -235,7 +235,7 @@ interface ResultsInfoBarProps {
   onClearFilters: () => void;
 }
 
-export function ResultsInfoBar({
+function ResultsInfoBar({
   totalCount,
   displayedCount,
   isLoading,

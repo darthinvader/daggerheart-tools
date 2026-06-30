@@ -23,18 +23,17 @@ export function LevelHistoryDisplay({
 
   const body =
     sorted.length === 0 ? (
-      <p className="text-muted-foreground text-sm">
-        No level-up selections recorded yet. Choices are saved automatically
-        when you level up (currently level {currentLevel}).
+      <p className="notes-studio-empty text-muted-foreground text-center text-xs">
+        No level-up selections yet (level {currentLevel}).
       </p>
     ) : (
-      <ul className="space-y-2">
+      <ul className="space-y-0.5">
         {sorted.map(entry => (
           <li
             key={entry.level}
             className={cn(
               embedded
-                ? 'rounded-lg border p-2.5'
+                ? 'level-studio-history-row'
                 : cn(shell.inlinePanel, 'space-y-2')
             )}
           >

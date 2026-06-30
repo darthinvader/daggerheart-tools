@@ -2,9 +2,14 @@
  * Hook for managing EquipmentForm state
  * Consolidates all state management, handlers, and side effects
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
-import { useLatestRef } from '@/hooks/use-latest-ref';
 import {
   createDefaultArmorContent,
   createDefaultCustomEquipmentContent,
@@ -58,13 +63,15 @@ function useOnChangeNotification(
   onChange?: (data: EquipmentFormData) => void
 ) {
   const prevDataRef = useRef<string | undefined>(undefined);
-  const onChangeRef = useLatestRef(onChange);
+  const notifyChange = useEffectEvent((data: EquipmentFormData) => {
+    onChange?.(data);
+  });
 
   useEffect(() => {
     const serialized = JSON.stringify(currentData);
-    if (onChangeRef.current && serialized !== prevDataRef.current) {
+    if (onChange && serialized !== prevDataRef.current) {
       prevDataRef.current = serialized;
-      onChangeRef.current(currentData);
+      notifyChange(currentData);
     }
   }, [currentData]);
 }

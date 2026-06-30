@@ -1,4 +1,7 @@
-import type { DemoHandlers, DemoState } from '@/components/demo/demo-types';
+import type {
+  CharacterSheetHandlers,
+  CharacterSheetState,
+} from '@/components/character-sheet/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 import {
@@ -14,8 +17,8 @@ interface CharacterOnboardingWizardProps {
   onClose: () => void;
   onFinishLater: () => void;
   onFinish: () => void;
-  state: DemoState;
-  handlers: DemoHandlers;
+  state: CharacterSheetState;
+  handlers: CharacterSheetHandlers;
   campaignId?: string;
 }
 

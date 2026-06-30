@@ -11,9 +11,11 @@ import {
   Plus,
   Shield,
   Skull,
+  Sparkles,
   Swords,
   Zap,
 } from 'lucide-react';
+import { useCallback } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,6 +32,9 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { Adversary } from '@/lib/schemas/adversaries';
+import { cn } from '@/lib/utils';
+
+import { parseFearCost } from './utils';
 
 // ============== Constants ==============
 
@@ -109,7 +114,7 @@ export const ROLE_CARD_COLORS: Record<
   },
 };
 
-export const DEFAULT_ROLE_COLORS = {
+const DEFAULT_ROLE_COLORS = {
   border: 'border-l-gray-500',
   bg: 'bg-gray-500/5',
   badge: 'bg-gray-500/20 text-gray-700 dark:text-gray-400',
@@ -128,33 +133,20 @@ export const ROLE_POINT_COSTS: Record<string, number> = {
   Minion: 1,
 };
 
-export const FEATURE_TYPE_COLORS: Record<string, string> = {
-  Passive: 'bg-gray-500/20 text-gray-700 dark:text-gray-300',
-  Action: 'bg-green-500/20 text-green-700 dark:text-green-400',
-  Reaction: 'bg-blue-500/20 text-blue-700 dark:text-blue-400',
-  Feature: 'bg-purple-500/20 text-purple-700 dark:text-purple-400',
-};
-
 // ============== Utility Functions ==============
 
-export function getPointCost(role: string): number {
+function getPointCost(role: string): number {
   return ROLE_POINT_COSTS[role] ?? 2;
 }
 
-export function getThresholdDisplay(
-  thresholds: Adversary['thresholds']
-): string {
+function getThresholdDisplay(thresholds: Adversary['thresholds']): string {
   if (typeof thresholds === 'string') return thresholds;
   return `${thresholds.major}/${thresholds.severe}${thresholds.massive ? `/${thresholds.massive}` : ''}`;
 }
 
 // ============== Helper Components ==============
 
-export function AdversaryAttackPanel({
-  attack,
-}: {
-  attack: Adversary['attack'];
-}) {
+function AdversaryAttackPanel({ attack }: { attack: Adversary['attack'] }) {
   return (
     <div className="rounded-md border border-red-500/20 bg-red-500/10 p-2">
       <p className="flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400">
@@ -168,7 +160,7 @@ export function AdversaryAttackPanel({
   );
 }
 
-export function AdversaryThresholdsPanel({
+function AdversaryThresholdsPanel({
   thresholds,
 }: {
   thresholds: Adversary['thresholds'];
@@ -207,45 +199,150 @@ export function AdversaryThresholdsPanel({
   );
 }
 
-type AdversaryFeature =
+const FEATURE_TYPE_STYLES: Record<string, string> = {
+  Passive: 'bg-gray-500/20 text-gray-600',
+  Action: 'bg-green-500/20 text-green-600',
+  Reaction: 'bg-blue-500/20 text-blue-600',
+};
+
+export type AdversaryFeature =
   | string
-  | { name: string; type?: string; description?: string };
+  | { name: string; type?: string; description?: string; isCustom?: boolean };
 
-function getFeatureType(f: AdversaryFeature): string {
-  if (typeof f === 'string') {
-    if (f.includes('Passive')) return 'Passive';
-    if (f.includes('Action')) return 'Action';
-    if (f.includes('Reaction')) return 'Reaction';
-    return 'Feature';
-  }
-  return f.type ?? 'Feature';
-}
-
-export function AdversaryFeatureItem({
+function AdversaryFeatureItem({
   feature,
+  fearPool,
+  onSpendFear,
 }: {
   feature: AdversaryFeature;
+  fearPool?: number;
+  onSpendFear?: (cost: number, featureName: string) => void;
 }) {
-  const featureName =
-    typeof feature === 'string' ? feature.split(' - ')[0] : feature.name;
-  const featureDesc =
-    typeof feature === 'string' ? feature : feature.description;
-  const featureType = getFeatureType(feature);
+  const isString = typeof feature === 'string';
+  const name = isString ? feature.split(':')[0].trim() : feature.name;
+  const type = isString ? null : feature.type;
+  const description = isString
+    ? feature.includes(':')
+      ? feature.split(':').slice(1).join(':').trim()
+      : ''
+    : feature.description;
+  const isCustom =
+    !isString && 'isCustom' in feature && Boolean(feature.isCustom);
+  const fearCost = description ? parseFearCost(description) : 0;
+  const canAfford =
+    fearCost > 0 && fearPool !== undefined && fearPool >= fearCost;
+  const isClickable = fearCost > 0 && onSpendFear;
+
+  const handleClick = useCallback(() => {
+    if (isClickable && canAfford) {
+      onSpendFear(fearCost, name);
+    }
+  }, [isClickable, canAfford, onSpendFear, fearCost, name]);
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (isClickable && canAfford && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        onSpendFear(fearCost, name);
+      }
+    },
+    [isClickable, canAfford, onSpendFear, fearCost, name]
+  );
 
   return (
-    <li className="bg-background/50 rounded-md border p-2">
-      <div className="mb-1 flex items-center gap-2">
-        <Badge
-          className={`text-xs ${FEATURE_TYPE_COLORS[featureType] ?? FEATURE_TYPE_COLORS.Feature}`}
-        >
-          {featureType}
-        </Badge>
-        <span className="text-sm font-medium">{featureName}</span>
+    <li
+      className={cn(
+        'bg-background/50 rounded p-2 text-sm',
+        isClickable &&
+          (canAfford
+            ? 'cursor-pointer transition-colors hover:bg-purple-500/10'
+            : 'cursor-not-allowed opacity-50')
+      )}
+      role={isClickable ? 'button' : undefined}
+      tabIndex={isClickable ? 0 : undefined}
+      aria-disabled={isClickable && !canAfford ? true : undefined}
+      aria-label={
+        isClickable ? `Spend ${fearCost} fear to activate ${name}` : undefined
+      }
+      onClick={isClickable && canAfford ? handleClick : undefined}
+      onKeyDown={isClickable && canAfford ? handleKeyDown : undefined}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-medium">{name}</span>
+        {type && (
+          <Badge
+            variant="outline"
+            className={cn('text-[10px]', FEATURE_TYPE_STYLES[type])}
+          >
+            {type}
+          </Badge>
+        )}
+        {fearCost > 0 && (
+          <Badge
+            variant="outline"
+            className="border-purple-500/40 bg-purple-500/20 text-[10px] text-purple-600 dark:text-purple-400"
+          >
+            💀 {fearCost}
+          </Badge>
+        )}
+        {isCustom && (
+          <Badge
+            variant="outline"
+            className="bg-blue-500/20 text-[10px] text-blue-600"
+          >
+            Custom
+          </Badge>
+        )}
       </div>
-      <p className="text-muted-foreground text-xs leading-relaxed">
-        {featureDesc}
-      </p>
+      {description && (
+        <p className="text-muted-foreground mt-1 text-xs">{description}</p>
+      )}
     </li>
+  );
+}
+
+export function AdversaryFeatureList({
+  features,
+  isModified,
+  fearPool,
+  onSpendFear,
+}: {
+  features: AdversaryFeature[];
+  isModified: boolean;
+  fearPool?: number;
+  onSpendFear?: (cost: number, featureName: string) => void;
+}) {
+  if (features.length === 0) return null;
+  return (
+    <div className="space-y-2 rounded-lg border-2 border-purple-500/20 bg-gradient-to-r from-purple-500/5 to-violet-500/5 p-3">
+      <div className="flex items-center gap-2">
+        <Sparkles className="size-4 text-purple-500" />
+        <span className="font-semibold text-purple-600 dark:text-purple-400">
+          Features
+        </span>
+        <Badge variant="secondary" className="text-xs">
+          {features.length}
+        </Badge>
+        {isModified && (
+          <Badge
+            variant="secondary"
+            className="bg-blue-500/20 text-[10px] text-blue-600"
+          >
+            Modified
+          </Badge>
+        )}
+      </div>
+      <ul className="space-y-2">
+        {features.map((f, i) => (
+          <AdversaryFeatureItem
+            key={i}
+            feature={f}
+            fearPool={fearPool}
+            onSpendFear={onSpendFear}
+          />
+        ))}
+      </ul>
+    </div>
   );
 }
 

@@ -1,8 +1,8 @@
+import { Accessibility as Wheelchair } from 'lucide-react';
+import { Wrench } from 'lucide-react';
 import type { ComponentType } from 'react';
-
 import { Badge } from '@/components/ui/badge';
 import type { LucideProps } from '@/lib/icons';
-import { Wheelchair, Wrench } from '@/lib/icons';
 
 import { FeatureDisplay, StatBadges } from './shared';
 

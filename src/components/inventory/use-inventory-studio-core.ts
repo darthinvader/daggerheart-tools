@@ -3,8 +3,10 @@ import { useCallback, useMemo, useState } from 'react';
 import { groupInventoryCatalog } from '@/components/shared/gear-bazaar';
 import { mergeItemsIntoInventory } from '@/features/inventory/merge-inventory-items';
 import type { AnyItem, InventoryState } from '@/lib/schemas/equipment';
-import { filterInventoryItems } from './inventory-filter-utils';
-import type { InventoryFilters } from './inventory-filters-panel';
+import {
+  filterInventoryItems,
+  type InventoryFilters,
+} from './inventory-filter-utils';
 import { useInventoryHandlers } from './use-inventory-handlers';
 import {
   useItemFilters,

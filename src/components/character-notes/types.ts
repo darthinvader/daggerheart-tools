@@ -16,7 +16,7 @@ export type NoteCategory =
   | 'quest'
   | 'lore';
 
-export interface CharacterNotesState {
+interface CharacterNotesState {
   notes: CharacterNote[];
   selectedNoteId: string | null;
 }

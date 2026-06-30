@@ -1,6 +1,6 @@
+import { Library } from 'lucide-react';
 import { ALL_CLASSES } from '@/lib/data/classes';
 import type { GameClass } from '@/lib/data/classes/types';
-import { Library } from '@/lib/icons';
 
 import { ClassCard } from './class-card';
 

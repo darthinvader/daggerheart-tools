@@ -17,7 +17,6 @@ import {
   normalizeEquipment,
 } from '@/lib/equipment-feature-parser';
 
-// eslint-disable-next-line max-lines-per-function -- Comprehensive test coverage in a single suite
 describe('Evasion Double-Count Prevention', () => {
   describe('normalizeEquipment for armor', () => {
     it('returns empty evasion for armor with legacy fields', () => {
@@ -262,7 +261,7 @@ describe('Evasion Double-Count Prevention', () => {
     });
 
     it('Scenario: Calculating final evasion (simulating overview-grids logic)', () => {
-      // This simulates how overview-grids.parts.tsx calculates autoEvasion
+      // This simulates how play-utils / combat editors calculate autoEvasion
       const classEvasion = 10; // Base class evasion
 
       const armor = {
@@ -279,7 +278,7 @@ describe('Evasion Double-Count Prevention', () => {
 
       const equipmentModifiers = aggregateEquipmentStats(armor, weapon);
 
-      // Final evasion calculation as done in overview-grids.parts.tsx:
+      // Final evasion calculation as done in play-utils / combat editors:
       // classEvasion + armorStats.evasionMod + equipmentFeatureModifiers.evasion
       const finalEvasion =
         classEvasion + armorEvasionMod + equipmentModifiers.evasion;

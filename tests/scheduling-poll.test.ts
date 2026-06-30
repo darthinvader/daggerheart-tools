@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { generateId } from '@/lib/utils';
+
 import {
   buildVoteMap,
   computeBestSlots,
@@ -16,7 +18,7 @@ import { SchedulingPollSchema } from '../src/lib/schemas/scheduling';
 
 function makeSlot(overrides?: Partial<PollSlot>): PollSlot {
   return {
-    id: overrides?.id ?? crypto.randomUUID(),
+    id: overrides?.id ?? generateId(),
     startTime: overrides?.startTime ?? '2025-07-01T18:00:00Z',
     endTime: overrides?.endTime ?? '2025-07-01T21:00:00Z',
     label: overrides?.label ?? '',
@@ -24,11 +26,10 @@ function makeSlot(overrides?: Partial<PollSlot>): PollSlot {
   };
 }
 
-// eslint-disable-next-line complexity
 function makePoll(overrides?: Partial<SchedulingPoll>): SchedulingPoll {
   const now = new Date().toISOString();
   return {
-    id: overrides?.id ?? crypto.randomUUID(),
+    id: overrides?.id ?? generateId(),
     gmId: overrides?.gmId ?? 'gm-1',
     campaignId: overrides?.campaignId,
     title: overrides?.title ?? 'Test Poll',
@@ -42,12 +43,6 @@ function makePoll(overrides?: Partial<SchedulingPoll>): SchedulingPoll {
     updatedAt: overrides?.updatedAt ?? now,
   };
 }
-
-const PLAYERS = [
-  { id: 'p1', name: 'Alice' },
-  { id: 'p2', name: 'Bob' },
-  { id: 'p3', name: 'Carol' },
-];
 
 // ---------------------------------------------------------------------------
 // Schema validation

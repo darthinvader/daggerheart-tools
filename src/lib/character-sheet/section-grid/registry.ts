@@ -10,20 +10,9 @@ import { createDefaultSectionLayout, type SheetGridLayout } from './layout';
 /** Sections that use the desktop drag/resize grid (all except mobile-only quick). */
 export type GridSectionId = Exclude<CharacterSectionId, 'quick'>;
 
-export const GRID_SECTION_IDS = [
-  'combat',
-  'rest',
-  'equipment',
-  'build-stats',
-  'identity',
-  'features',
-  'domain',
-  'level',
-  'companion',
-  'beastform',
-  'actions',
-  'notes',
-] as const satisfies readonly GridSectionId[];
+export const GRID_SECTION_IDS = CHARACTER_SECTIONS.filter(
+  section => !section.mobileOnly
+).map(section => section.id) as readonly GridSectionId[];
 
 export function isGridSectionId(id: string): id is GridSectionId {
   return (GRID_SECTION_IDS as readonly string[]).includes(id);
@@ -153,7 +142,7 @@ const BEASTFORM_LAYOUT: SheetGridLayout = [
   { i: 'active-form', x: 0, y: 18, w: 100, h: 35, minW: 1, minH: 1 },
 ];
 
-export const SECTION_GRID_CONFIGS: Record<GridSectionId, SectionGridConfig> = {
+const SECTION_GRID_CONFIGS: Record<GridSectionId, SectionGridConfig> = {
   combat: config(
     COMBAT_PANEL_IDS,
     COMBAT_PANEL_LABELS,
@@ -333,25 +322,8 @@ export function getSectionGridConfig(
   return SECTION_GRID_CONFIGS[sectionId];
 }
 
-export function getGridSectionLabel(sectionId: GridSectionId): string {
-  return (
-    CHARACTER_SECTIONS.find(section => section.id === sectionId)?.label ??
-    sectionId
-  );
-}
-
 export function defaultSectionGridLayout(
   sectionId: GridSectionId
 ): SheetGridLayout {
   return structuredClone(SECTION_GRID_CONFIGS[sectionId].defaultLayout);
-}
-
-export function sectionPanelSupportsItemColors(
-  sectionId: GridSectionId,
-  panelId: string
-): boolean {
-  const containers = SECTION_GRID_CONFIGS[sectionId].panelsWithItemContainers;
-  return containers
-    ? (containers as readonly string[]).includes(panelId)
-    : false;
 }

@@ -1,14 +1,14 @@
-import type { TabProps } from '@/components/demo/demo-types';
+import type { TabProps } from '@/components/character-sheet/types';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
-
 import {
-  IdentityStudioPanelRoot,
-  IdentityStudioPanelShell,
-  type IdentityStudioSubsection,
-} from './identity-studio-panel-shell';
+  StudioPanelRoot,
+  StudioPanelShell,
+} from '@/components/shared/studio-panel-shell';
+
 import {
   IdentityReadEditSurface,
   IdentityStudioBody,
+  type IdentityStudioSubsection,
 } from './identity-studio-parts';
 import { useIdentityStudioCore } from './use-identity-studio-core';
 
@@ -45,15 +45,17 @@ function makeIdentityPanel(
 ) {
   return function IdentityPanel(props: IdentityPanelProps) {
     return (
-      <IdentityStudioPanelRoot surface={props.surface}>
-        <IdentityStudioPanelShell
+      <StudioPanelRoot surface={props.surface}>
+        <StudioPanelShell
+          namespace="identity"
           subsection={subsection}
           surface={props.surface}
           scrollClassName={scrollClass}
+          dataTierAttr="data-identity-tier"
         >
           <IdentityHeritageStudioBody {...props} subsection={subsection} />
-        </IdentityStudioPanelShell>
-      </IdentityStudioPanelRoot>
+        </StudioPanelShell>
+      </StudioPanelRoot>
     );
   };
 }
