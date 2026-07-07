@@ -263,6 +263,98 @@ Nothing executed and nothing tier C/D: `Already token-lean. Ship.`
 
 ---
 
+## Comprehension improvement (the other half of the objective)
+
+Token cost is half the objective; the other half is **agent comprehension**.
+The single highest-leverage comprehension move is **AST skeleton + on-demand
+hydration**: feed the agent a file's signatures + types + imports (its API
+surface) with function bodies elided, then let it re-read the one file it
+actually edits to hydrate a body. The agent sees structure it _could not_ see
+if the full file blew its context budget — so this **improves** comprehension
+while cutting read cost ~60–75% on function-heavy files.
+
+`scripts/skeleton-scan.mjs` (this repo) does this with the real TS compiler:
+
+```bash
+node scripts/skeleton-scan.mjs <file>        # skeleton: signatures, elided bodies
+node scripts/skeleton-scan.mjs <dir>         # per-file full→skeleton token ratio
+node scripts/skeleton-scan.mjs src --map     # repo map: file → exported symbols
+```
+
+Safe by construction (mirrors this skill's rules): never drops a top-level
+declaration, signature, type, interface, enum, or import; never shortens
+identifiers; preserves intent JSDoc. Only function/method/constructor/accessor
+block bodies are elided, each marked `/* … elided … */` with the symbol name
+visible in the signature above (expand handle = file + symbol). Type-only files
+show ~94% (correct — types ARE the contract); function-heavy files show ~25%
+(74% saved). Measured on `src/components/battle-tracker`: 118k → 31k tokens.
+
+When to use: planning a change across an unfamiliar area (map → skeletons),
+reviewing a mega-file's API without paying for bodies, packing context for an
+external model. **Not** for files you're about to edit — read those in full.
+
+### Symbol-graph selection — smallest provably-relevant context
+
+Skeletonizing a whole directory still pays for files you won't touch. For a
+specific task, prefer **budget-constrained symbol-graph selection** (the
+mincut-context / cxpak pattern): build a file-level import graph via the TS
+AST, rank files with PageRank, seed from your query (a path fragment **or** a
+declared/exported symbol name), then greedily grow the smallest set of
+skeletons that fits a token budget — scoring candidates by seed proximity +
+PageRank + cohesion (share of the candidate's imports already in the
+selection, so each addition turns boundary import edges into internal edges).
+
+```bash
+pnpm skeleton:select -- calculateHp        # seed by symbol name; --budget defaults 6000
+pnpm skeleton:select -- stress-hp --budget 2500   # seed by path fragment; cap tokens
+```
+
+Output is the selected skeletons (seed first, then by hop distance) with a
+header reporting files selected, tokens used vs budget, and **import edges:
+internal / boundary (dangling)**. A high boundary count means the selector ran
+out of budget before closing the subgraph — re-run with a larger budget or
+`pnpm skeleton <file>` the specific dangling import. This is the
+comprehension-maximizer: the agent gets the minimal context that still covers
+the task's dependency neighborhood.
+
+### MCP Tools Tax — tiered catalog + on-demand schema hydration
+
+This workspace runs 7 MCP servers / 119 tools. Eagerly injecting every tool's
+full JSON schema into the agent context is the documented "MCP Tools Tax"
+(10k–60k tokens/turn in multi-server setups; see Tool Attention, mcp-lazy,
+Claude Code Tool Search). The fix is **tiered loading**: keep only a compact
+summary pool in context, then hydrate one tool's full schema on demand.
+
+`scripts/mcp-catalog-scan.mjs` emits three tiers and quantifies the tax:
+
+```bash
+pnpm mcp:catalog                 # summary tier + tax report (default)
+pnpm mcp:names                   # names-only tier (cheapest discovery index)
+pnpm mcp:full                    # full schemas (what eager injection costs)
+pnpm mcp:expand -- browser_click # on-demand: ONE tool's full schema
+pnpm mcp:catalog -- --server github   # filter to one server
+```
+
+Measured on this repo: full 29,047 tok → summary 6,244 tok (21%, **79%
+saved**) → names 1,462 tok (5%). Workflow: read `pnpm mcp:catalog` to pick a
+tool, then `pnpm mcp:expand -- <tool>` for the one tool you're about to call.
+Expand handle = tool name (globally unique across the catalog).
+
+### Axes measured as already-optimal (document, don't re-attack)
+
+- **Redundant primitive annotations** (`const x: string = 'y'`): **0 found**
+  repo-wide. Lint already enforces inference. No yield — this axis is done.
+- **String-literal dedup**: top repeats are import paths (not dedup-able — each
+  is a separate `import` statement) and Tailwind class strings (hoisting to a
+  constant hurts grep-ability → tier C). SRD-text duplicates live in
+  `src/lib/data/**`, which is off-limits. Low safe yield; document, don't
+  mass-execute.
+- **Aggressive minification** (LLMLingua-style perplexity dropping): destroys
+  code identifiers, JSON keys, and log patterns — tier D. The AST-skeleton
+  approach above is the comprehension-safe alternative.
+
+---
+
 ## Boundaries
 
 - Token cost only — not correctness/security/perf (use normal review)
@@ -307,6 +399,11 @@ pnpm tokens                  → per-file counts; error tier (>=12000) exits 1
 pnpm tokens:quiet            → quiet (errors only)
 pnpm tokens:all              → include warn tier + excluded-in-warn files
 pnpm check                   → full gate, tokens step included
+pnpm skeleton <path>         → AST skeleton (signatures, elided bodies)
+pnpm skeleton:map            → repo map (file → exported symbols)
+pnpm skeleton:select -- <q>  → budget-constrained symbol-graph selection (mincut-style)
+pnpm mcp:catalog             → tiered MCP tool catalog + tax report (names→summary→full)
+pnpm mcp:expand -- <tool>    → on-demand full schema for one MCP tool
 ```
 
 Pair with **ponytail-audit** (structural bloat) and **ponytail** (how to write
@@ -316,12 +413,14 @@ minimal code in the first place).
 
 ## Daggerheart Tools (this repo)
 
-| Tool                          | Role                                                                                                                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/token-scan.mjs`      | Counts tokens per file via `gpt-tokenizer` (`o200k_base`). Proxy for Claude (±10% absolute, accurate ranking + gates).                                                |
-| `token-scan.config.json`      | Budgets (`warnTokens` 6000, `errorTokens` 12000), exclusions (`src/lib/data/**`, `src/types/**`, `routeTree.gen.ts`, `**/*.d.ts`), warn-only for `src/lib/schemas/**` |
-| `pnpm tokens`                 | Run the scan; wired into `pnpm check` and `scripts/ponytail-verify.mjs`                                                                                               |
-| `scripts/complexity-scan.mjs` | Zero-dependency line-count gate, used by `pnpm check:fast` only (quick feedback, no `gpt-tokenizer` dep)                                                              |
+| Tool                           | Role                                                                                                                                                                                                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/token-scan.mjs`       | Counts tokens per file via `gpt-tokenizer` (`o200k_base`). Proxy for Claude (±10% absolute, accurate ranking + gates).                                                                                                                                                                            |
+| `token-scan.config.json`       | Budgets (`warnTokens` 6000, `errorTokens` 12000), exclusions (`src/lib/data/**`, `src/types/**`, `routeTree.gen.ts`, `**/*.d.ts`), warn-only for `src/lib/schemas/**`                                                                                                                             |
+| `pnpm tokens`                  | Run the scan; wired into `pnpm check` and `scripts/ponytail-verify.mjs`                                                                                                                                                                                                                           |
+| `scripts/complexity-scan.mjs`  | Zero-dependency line-count gate, used by `pnpm check:fast` only (quick feedback, no `gpt-tokenizer` dep)                                                                                                                                                                                          |
+| `scripts/skeleton-scan.mjs`    | AST skeleton generator (real TS compiler). Signatures + elided bodies + expand handles. Comprehension leverage: ~60–75% off function-heavy files. `pnpm skeleton` / `skeleton:map` / `skeleton:select` (budget-constrained symbol-graph selection via import graph + PageRank + cohesion scoring) |
+| `scripts/mcp-catalog-scan.mjs` | Tiered MCP tool catalog + on-demand schema hydration (the "MCP Tools Tax" fix). summary tier 6,244 tok vs full 29,047 tok = **79% saved** for this repo's 7 servers / 119 tools. `pnpm mcp:catalog` / `mcp:names` / `mcp:full` / `mcp:expand`                                                     |
 
 ### Philosophy (from the repo's own rules)
 

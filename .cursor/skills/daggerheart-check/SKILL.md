@@ -35,6 +35,21 @@ pnpm check        # full gate incl. production build
 | Build   | `pnpm build` (webpack; catches import/chunk errors tsc misses) |
 | Routes  | `pnpm routes:gen` after `src/routes/` edits                    |
 
+## Comprehension aids (not gates, use when context-budget matters)
+
+| Command                       | What                                                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm tokens`                 | per-file token counts (warn ≥6000, error ≥12000)                                                                                                                                                       |
+| `pnpm skeleton <path>`        | AST skeleton of a file/dir — signatures + elided bodies (~60–75% off function-heavy files)                                                                                                             |
+| `pnpm skeleton:map`           | repo map: file → exported symbols (know what's where before reading)                                                                                                                                   |
+| `pnpm skeleton:select -- <q>` | budget-constrained symbol-graph selection — seed by symbol/path, grow the minimal skeleton set within `--budget N` (import graph + PageRank + cohesion). Smallest provably-relevant context for a task |
+| `pnpm mcp:catalog`            | tiered MCP tool catalog + tax report (names → summary → full). Summary tier = 21% of full-schema cost (79% saved) for this repo's 119 tools                                                            |
+| `pnpm mcp:expand -- <tool>`   | on-demand full schema for ONE MCP tool (hydrate only the tool you're about to call)                                                                                                                    |
+
+These are read-time comprehension tools, not quality gates. Use `pnpm skeleton`
+when planning across an unfamiliar area or reviewing a mega-file's API without
+paying for bodies; read the full file when you're about to edit it.
+
 ## CI alignment
 
 GitHub Actions: `pnpm check` then `pnpm routes:gen` + route-tree diff. For failing PR checks, use **fix-ci** or subagent `ci-investigator`.

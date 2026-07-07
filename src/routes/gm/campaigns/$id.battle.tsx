@@ -12,9 +12,7 @@ import type {
   AdversaryTracker,
   EnvironmentTracker,
 } from '@/components/battle-tracker/types';
-import {
-  useBattleDialogState,
-} from '@/components/battle-tracker/use-battle-tracker-state';
+import { useBattleDialogState } from '@/components/battle-tracker/use-battle-tracker-state';
 import { useCampaignBattle } from '@/components/battle-tracker/use-campaign-battle';
 import { useCharacterRealtimeSync } from '@/components/battle-tracker/use-character-realtime';
 import { useUndoableRosterState } from '@/components/battle-tracker/use-undoable-roster-state';
