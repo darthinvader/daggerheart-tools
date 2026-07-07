@@ -4,6 +4,9 @@
     "sessionStart": [
       {
         "command": ".cursor/hooks/session-start-dev.sh"
+      },
+      {
+        "command": ".cursor/hooks/session-start-token-context.sh"
       }
     ],
     "workspaceOpen": [
@@ -14,6 +17,17 @@
     "afterFileEdit": [
       {
         "command": ".cursor/hooks/format-after-edit.sh"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": ".cursor/hooks/pretool-read-guard.sh",
+        "matcher": "Read"
+      }
+    ],
+    "preCompact": [
+      {
+        "command": ".cursor/hooks/pre-compact-brief.sh"
       }
     ]
   }

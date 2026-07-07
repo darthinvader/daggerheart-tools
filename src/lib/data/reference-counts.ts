@@ -10,6 +10,7 @@ export async function loadReferenceCounts(): Promise<Record<string, number>> {
     gmMoves,
     equipment,
     inventory,
+    campaignFrames,
   ] = await Promise.all([
     import('@/lib/data/adversaries').then(m => m.ADVERSARIES.length),
     import('@/lib/data/characters/ancestries').then(m => m.ANCESTRIES.length),
@@ -40,6 +41,9 @@ export async function loadReferenceCounts(): Promise<Record<string, number>> {
         m.ARMOR_MODIFICATIONS.length +
         m.RECIPES.length
     ),
+    import('@/lib/data/campaign-frames').then(
+      m => m.CAMPAIGN_FRAME_TEMPLATES.filter(f => f.id !== 'blank').length
+    ),
   ]);
 
   return {
@@ -52,5 +56,6 @@ export async function loadReferenceCounts(): Promise<Record<string, number>> {
     'gm-moves': gmMoves,
     equipment,
     inventory,
+    'campaign-frames': campaignFrames,
   };
 }

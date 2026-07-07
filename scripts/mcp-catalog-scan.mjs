@@ -39,7 +39,13 @@ import { homedir } from 'os';
 import { encode } from 'gpt-tokenizer/encoding/o200k_base';
 
 const argv = process.argv.slice(2).filter(a => a !== '--');
-const VALUE_FLAGS = new Set(['--expand', '--server', '--out']);
+const VALUE_FLAGS = new Set([
+  '--expand',
+  '--server',
+  '--out',
+  '--query',
+  '--top',
+]);
 const positional = [];
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
@@ -154,6 +160,44 @@ function filterServers(servers, serverFilter) {
   return servers.filter(s => s.name.toLowerCase().includes(f));
 }
 
+// Lightweight Tool-Attention (no embeddings): rank tools by keyword overlap
+// between the task query and the tool's name + description + required params.
+// Returns the top-k tools so the agent gets 2-8 candidates instead of browsing
+// all 119 — a further cut on top of the summary tier.
+const STOP = new Set(
+  'a an the for of to in on with and or by from create get list use this that is are be'.split(
+    ' '
+  )
+);
+function tokenize(s) {
+  return s
+    .toLowerCase()
+    .split(/[^a-z0-9_]+/)
+    .filter(t => t && !STOP.has(t));
+}
+function rankByQuery(servers, query, k) {
+  const terms = tokenize(query);
+  const scored = [];
+  for (const s of servers) {
+    for (const t of s.tools) {
+      const ps = paramSummary(t.desc);
+      const req = ps ? ps.required : [];
+      const name = t.desc.name.toLowerCase();
+      const desc = (t.desc.description ?? '').toLowerCase();
+      const reqStr = req.join(' ').toLowerCase();
+      let score = 0;
+      for (const term of terms) {
+        if (name.includes(term)) score += 3;
+        if (reqStr.includes(term)) score += 2;
+        if (desc.includes(term)) score += 1;
+      }
+      if (score > 0) scored.push({ server: s, tool: t, score });
+    }
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, k);
+}
+
 function findTool(servers, name) {
   const f = name.toLowerCase();
   for (const s of servers) {
@@ -200,6 +244,30 @@ function main() {
   }
   if (flag('--names')) {
     process.stdout.write(renderNames(servers) + '\n');
+    return;
+  }
+
+  // Tool-Attention: rank tools by query overlap, print top-k summary lines.
+  const query = flagVal('--query');
+  if (query) {
+    const k = Number(flagVal('--top') || 8);
+    const ranked = rankByQuery(servers, query, k);
+    if (!ranked.length) {
+      console.error(`No tools matched query "${query}". Browse all:`);
+      process.stdout.write(renderNames(servers) + '\n');
+      process.exit(1);
+    }
+    const total = servers.reduce((n, s) => n + s.tools.length, 0);
+    console.log(
+      `Top ${ranked.length}/${total} tools for "${query}"` +
+        ` — expand one: pnpm mcp:expand -- <name>`
+    );
+    console.log('');
+    for (const r of ranked) {
+      process.stdout.write(
+        `${r.server.name}: ${summaryLine(r.server, r.tool.desc)}\n`
+      );
+    }
     return;
   }
 

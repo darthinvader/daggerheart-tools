@@ -34,7 +34,7 @@ import { encode } from 'gpt-tokenizer/encoding/o200k_base';
 
 const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
 const argv = process.argv.slice(2).filter(a => a !== '--');
-const VALUE_FLAGS = new Set(['--out', '--select', '--budget']);
+const VALUE_FLAGS = new Set(['--out', '--select', '--budget', '--chat']);
 const args = [];
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
@@ -52,6 +52,7 @@ const flagVal = name => {
 const OUT = flagVal('--out');
 const SELECT = flagVal('--select');
 const BUDGET = Number(flagVal('--budget')) || 6000;
+const CHAT = flagVal('--chat'); // comma-sep files being edited (Aider-style seed)
 const target = args[0] ?? 'src';
 
 const isTsx = f => f.endsWith('.tsx');
@@ -297,6 +298,67 @@ function importSpecs(fileName, src) {
   return specs;
 }
 
+/** Local import binding name → resolved absolute file path. */
+function importBindings(fileName, src) {
+  const sf = ts.createSourceFile(
+    fileName,
+    src,
+    ts.ScriptTarget.Latest,
+    true,
+    isTsx(fileName) ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  );
+  const bindings = new Map();
+  for (const s of sf.statements) {
+    if (!ts.isImportDeclaration(s) || !ts.isStringLiteral(s.moduleSpecifier))
+      continue;
+    const target = resolveSpec(fileName, s.moduleSpecifier.text);
+    if (!target) continue;
+    const clause = s.importClause;
+    if (!clause) continue;
+    if (clause.name) bindings.set(clause.name.text, target);
+    const nb = clause.namedBindings;
+    if (!nb) continue;
+    if (ts.isNamespaceImport(nb)) bindings.set(nb.name.text, target);
+    else if (ts.isNamedImports(nb)) {
+      for (const el of nb.elements) bindings.set(el.name.text, target);
+    }
+  }
+  return bindings;
+}
+
+/** Files referenced by call/new on imported bindings (call-graph edges). */
+function callTargets(fileName, src, bindings) {
+  if (!bindings.size) return new Set();
+  const sf = ts.createSourceFile(
+    fileName,
+    src,
+    ts.ScriptTarget.Latest,
+    true,
+    isTsx(fileName) ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  );
+  const targets = new Set();
+  const addFromExpr = expr => {
+    if (ts.isIdentifier(expr)) {
+      const t = bindings.get(expr.text);
+      if (t && t !== fileName) targets.add(t);
+    } else if (
+      ts.isPropertyAccessExpression(expr) &&
+      ts.isIdentifier(expr.expression)
+    ) {
+      const t = bindings.get(expr.expression.text);
+      if (t && t !== fileName) targets.add(t);
+    }
+  };
+  const visit = node => {
+    if (ts.isCallExpression(node)) addFromExpr(node.expression);
+    else if (ts.isNewExpression(node) && node.expression)
+      addFromExpr(node.expression);
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return targets;
+}
+
 function declaredNames(fileName, src) {
   const sf = ts.createSourceFile(
     fileName,
@@ -330,11 +392,13 @@ function buildGraph(dir) {
   const nameIndex = new Map();
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
+    const bindings = importBindings(f, src);
     const tos = new Set();
     for (const sp of importSpecs(f, src)) {
       const t = resolveSpec(f, sp);
       if (t) tos.add(t);
     }
+    for (const t of callTargets(f, src, bindings)) tos.add(t);
     edges.set(f, tos);
     for (const nm of declaredNames(f, src)) {
       if (!nameIndex.has(nm)) nameIndex.set(nm, new Set());
@@ -389,7 +453,7 @@ function hopDistances(seeds, edges, files) {
   return dist;
 }
 
-function runSelect(query, budget, dir) {
+function runSelect(query, budget, dir, chatFiles = []) {
   const { files, edges, nameIndex } = buildGraph(dir);
   if (!files.length) {
     console.error(`No .ts/.tsx files under ${relative(ROOT, dir) || dir}`);
@@ -397,11 +461,19 @@ function runSelect(query, budget, dir) {
   }
   const pr = pageRank(files, edges);
   const maxPr = Math.max(...pr.values(), 1e-9);
-  const q = query.toLowerCase();
   const seeds = new Set();
-  for (const f of files) if (f.toLowerCase().includes(q)) seeds.add(f);
-  for (const [nm, fs] of nameIndex)
-    if (nm.toLowerCase().includes(q)) for (const f of fs) seeds.add(f);
+  // Chat files (the ones being edited) seed personalized PageRank first, so
+  // their import cone ranks highest — Aider-style context selection.
+  for (const cf of chatFiles) {
+    const abs = resolve(ROOT, cf).replaceAll('\\', '/');
+    if (files.includes(abs)) seeds.add(abs);
+  }
+  const q = (query ?? '').toLowerCase();
+  if (q) {
+    for (const f of files) if (f.toLowerCase().includes(q)) seeds.add(f);
+    for (const [nm, fs] of nameIndex)
+      if (nm.toLowerCase().includes(q)) for (const f of fs) seeds.add(f);
+  }
   if (!seeds.size) {
     console.error(
       `No files match "--select ${query}" (matched against path or any declared symbol name).`
@@ -471,7 +543,7 @@ function runSelect(query, budget, dir) {
   const seedRel = seedList.map(s => relative(ROOT, s).replaceAll('\\', '/'));
   const pct = ((used / budget) * 100).toFixed(0);
   console.log(
-    `select "${query}" | budget ${budget} | seeds ${seeds.size} (${seedRel.join(', ')})`
+    `select "${query ?? '(chat-seeded)'}" | budget ${budget} | seeds ${seeds.size} (${seedRel.join(', ')})`
   );
   console.log(
     `selected ${selected.size} files | ${used} tok (${pct}% of budget) | import edges: ${internal} internal / ${boundary} boundary (dangling)`
@@ -498,12 +570,18 @@ function runSelect(query, budget, dir) {
 function main() {
   const abs = resolve(ROOT, target);
 
-  if (SELECT) {
+  if (SELECT || CHAT) {
     const stSelect = statSafe(abs);
+    const chatFiles = CHAT
+      ? CHAT.split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+      : [];
     runSelect(
       SELECT,
       BUDGET,
-      stSelect?.isDirectory() ? abs : resolve(ROOT, 'src')
+      stSelect?.isDirectory() ? abs : resolve(ROOT, 'src'),
+      chatFiles
     );
     return;
   }

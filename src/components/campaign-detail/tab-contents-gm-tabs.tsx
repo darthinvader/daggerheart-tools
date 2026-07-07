@@ -30,7 +30,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { TabsContent } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Tooltip,
@@ -46,7 +45,7 @@ import type {
   CampaignPlayer,
 } from '@/lib/schemas/campaign';
 import type { SessionZero } from '@/lib/schemas/session-zero';
-
+import { CampaignStudioSection } from './campaign-studio/campaign-studio-section';
 import type { ChecklistItem } from './gm-tools/types';
 import { CampaignPanelSkeleton } from './tab-contents-shared';
 
@@ -102,7 +101,7 @@ export function GMToolsTabContent({
   onDeleteBattle,
 }: GMToolsTabProps) {
   return (
-    <TabsContent value="gm-tools" className="space-y-6">
+    <CampaignStudioSection className="space-y-6">
       <Suspense fallback={<CampaignPanelSkeleton />}>
         <GMToolsPanel
           campaignId={campaignId}
@@ -120,7 +119,7 @@ export function GMToolsTabContent({
           onDeleteBattle={onDeleteBattle}
         />
       </Suspense>
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }
 
@@ -140,7 +139,7 @@ export function SessionZeroTabContent({
   onBlur,
 }: SessionZeroTabProps) {
   return (
-    <TabsContent value="session-zero" className="space-y-6">
+    <CampaignStudioSection className="space-y-6">
       <Suspense fallback={<CampaignPanelSkeleton />}>
         <SessionZeroPanel
           sessionZero={sessionZero}
@@ -182,7 +181,7 @@ export function SessionZeroTabContent({
           />
         </CardContent>
       </Card>
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }
 
@@ -206,7 +205,7 @@ export function PlayersTabContent({
   const players = campaign.players ?? [];
 
   return (
-    <TabsContent value="players" className="space-y-6">
+    <CampaignStudioSection className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
@@ -360,7 +359,7 @@ export function PlayersTabContent({
         items={campaign.partyInventory ?? []}
         onUpdate={onUpdatePartyInventory}
       />
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }
 

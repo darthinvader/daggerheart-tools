@@ -28,7 +28,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { TabsContent } from '@/components/ui/tabs';
 import { useCampaign } from '@/features/campaigns/use-campaign-query';
 import { PLOVER_CAVE_INGREDIENTS } from '@/lib/data/beast-feast/cooking-data';
 import type {
@@ -38,7 +37,7 @@ import type {
 } from '@/lib/schemas/beast-feast-cooking';
 import { FLAVOR_DIE_MAP } from '@/lib/schemas/beast-feast-cooking';
 import type { CharacterCookingState } from '@/lib/schemas/campaign';
-
+import { CampaignStudioSection } from './campaign-studio/campaign-studio-section';
 import {
   calculateMealRating,
   type CookingResult,
@@ -491,7 +490,7 @@ export function BeastFeastTabContent({
 
   if (loading) {
     return (
-      <TabsContent value="beast-feast" className="space-y-6">
+      <CampaignStudioSection className="space-y-6">
         <Card>
           <CardContent className="flex items-center justify-center py-12">
             <div className="flex items-center gap-3">
@@ -500,12 +499,12 @@ export function BeastFeastTabContent({
             </div>
           </CardContent>
         </Card>
-      </TabsContent>
+      </CampaignStudioSection>
     );
   }
 
   return (
-    <TabsContent value="beast-feast" className="space-y-6">
+    <CampaignStudioSection className="space-y-6">
       <BeastFeastHeader saving={saving} />
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -718,6 +717,6 @@ export function BeastFeastTabContent({
         cookingResult={cookingResult}
         onSaveRecipe={handleSaveRecipe}
       />
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }

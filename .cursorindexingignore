@@ -1,0 +1,15 @@
+# Keep out of @codebase semantic search (still readable via @file / Read / shell).
+# Cursor already respects .gitignore for node_modules, .next, etc.
+
+# SRD static data — large, rarely needed as whole-file search hits
+src/lib/data/
+
+# Generated route tree
+src/routeTree.gen.ts
+
+# SQL migrations — noisy for TS/React semantic search
+supabase/migrations/
+
+# Agent artifacts (if present locally)
+.planning/
+.requirements/

@@ -37,14 +37,16 @@ pnpm check        # full gate incl. production build
 
 ## Comprehension aids (not gates, use when context-budget matters)
 
-| Command                       | What                                                                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm tokens`                 | per-file token counts (warn ≥6000, error ≥12000)                                                                                                                                                       |
-| `pnpm skeleton <path>`        | AST skeleton of a file/dir — signatures + elided bodies (~60–75% off function-heavy files)                                                                                                             |
-| `pnpm skeleton:map`           | repo map: file → exported symbols (know what's where before reading)                                                                                                                                   |
-| `pnpm skeleton:select -- <q>` | budget-constrained symbol-graph selection — seed by symbol/path, grow the minimal skeleton set within `--budget N` (import graph + PageRank + cohesion). Smallest provably-relevant context for a task |
-| `pnpm mcp:catalog`            | tiered MCP tool catalog + tax report (names → summary → full). Summary tier = 21% of full-schema cost (79% saved) for this repo's 119 tools                                                            |
-| `pnpm mcp:expand -- <tool>`   | on-demand full schema for ONE MCP tool (hydrate only the tool you're about to call)                                                                                                                    |
+| Command                                   | What                                                                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm tokens`                             | per-file token counts (warn ≥6000, error ≥12000)                                                                                            |
+| `pnpm skeleton <path>`                    | AST skeleton of a file/dir — signatures + elided bodies (~60–75% off function-heavy files)                                                  |
+| `pnpm skeleton:map`                       | repo map: file → exported symbols (know what's where before reading)                                                                        |
+| `pnpm skeleton:select -- <q>`             | budget-constrained symbol-graph selection — import + call graph, PageRank + cohesion. Add `--chat <file>` for Aider-style seeding           |
+| `pnpm mcp:catalog`                        | tiered MCP tool catalog + tax report (names → summary → full). Summary tier = 21% of full-schema cost (79% saved) for this repo's 119 tools |
+| `pnpm mcp:query "<task>"`                 | Tool-Attention: top-k relevant MCP tools for a task (keyword overlap, no embeddings) — 2–8 candidates instead of browsing all 119           |
+| `pnpm mcp:expand -- <tool>`               | on-demand full schema for ONE MCP tool (hydrate only the tool you're about to call)                                                         |
+| `pnpm mincut:pack -- "<task>" --budget N` | optional symbol-level min-cut (`npx mincut-context`) — finer than file-level `skeleton:select`                                              |
 
 These are read-time comprehension tools, not quality gates. Use `pnpm skeleton`
 when planning across an unfamiliar area or reviewing a mega-file's API without

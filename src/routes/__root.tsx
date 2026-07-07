@@ -52,10 +52,17 @@ function RootComponent() {
   const isCharacterSheetPage =
     /^\/character\/(view\/)?[^/]+$/.test(pathname) &&
     pathname !== '/character/new';
+  const isCampaignStudioPage = /^\/gm\/campaigns\/[^/]+$/.test(pathname);
   const isFullHeightRoute =
-    isReferencesBrowserPage || isRulesTopicPage || isCharacterSheetPage;
+    isReferencesBrowserPage ||
+    isRulesTopicPage ||
+    isCharacterSheetPage ||
+    isCampaignStudioPage;
   const hideFooter =
-    isRulesTopicPage || isReferencesBrowserPage || isCharacterSheetPage;
+    isRulesTopicPage ||
+    isReferencesBrowserPage ||
+    isCharacterSheetPage ||
+    isCampaignStudioPage;
 
   return (
     <AriaLiveAnnouncer>

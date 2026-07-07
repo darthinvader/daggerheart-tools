@@ -297,7 +297,7 @@ external model. **Not** for files you're about to edit — read those in full.
 
 Skeletonizing a whole directory still pays for files you won't touch. For a
 specific task, prefer **budget-constrained symbol-graph selection** (the
-mincut-context / cxpak pattern): build a file-level import graph via the TS
+mincut-context / cxpak pattern): build a file-level import + call graph via the TS
 AST, rank files with PageRank, seed from your query (a path fragment **or** a
 declared/exported symbol name), then greedily grow the smallest set of
 skeletons that fits a token budget — scoring candidates by seed proximity +
@@ -307,6 +307,7 @@ selection, so each addition turns boundary import edges into internal edges).
 ```bash
 pnpm skeleton:select -- calculateHp        # seed by symbol name; --budget defaults 6000
 pnpm skeleton:select -- stress-hp --budget 2500   # seed by path fragment; cap tokens
+pnpm skeleton:select -- --chat src/lib/api/characters.ts   # Aider-style: seed personalized PageRank from files being edited
 ```
 
 Output is the selected skeletons (seed first, then by hop distance) with a
@@ -316,6 +317,10 @@ out of budget before closing the subgraph — re-run with a larger budget or
 `pnpm skeleton <file>` the specific dangling import. This is the
 comprehension-maximizer: the agent gets the minimal context that still covers
 the task's dependency neighborhood.
+
+`--chat` (Aider repo-map pattern) re-seeds personalized PageRank from the file(s)
+you're actively editing, so their import cone ranks highest — use it when you
+already have a file open and want its neighborhood rather than a keyword match.
 
 ### MCP Tools Tax — tiered catalog + on-demand schema hydration
 
@@ -331,6 +336,7 @@ summary pool in context, then hydrate one tool's full schema on demand.
 pnpm mcp:catalog                 # summary tier + tax report (default)
 pnpm mcp:names                   # names-only tier (cheapest discovery index)
 pnpm mcp:full                    # full schemas (what eager injection costs)
+pnpm mcp:query "screenshot click"   # Tool-Attention: top-k tools for a task (default 8)
 pnpm mcp:expand -- browser_click # on-demand: ONE tool's full schema
 pnpm mcp:catalog -- --server github   # filter to one server
 ```
@@ -339,6 +345,71 @@ Measured on this repo: full 29,047 tok → summary 6,244 tok (21%, **79%
 saved**) → names 1,462 tok (5%). Workflow: read `pnpm mcp:catalog` to pick a
 tool, then `pnpm mcp:expand -- <tool>` for the one tool you're about to call.
 Expand handle = tool name (globally unique across the catalog).
+
+`pnpm mcp:query "<task>"` is a lightweight Tool-Attention pass (arXiv 2604.21816,
+asadani/tool-attention): it ranks tools by keyword overlap between the task and
+each tool's name + description + required params, returning the top-k so the
+agent gets 2–8 candidates instead of browsing all 119 — a further cut on top of
+the summary tier. (No embeddings / no API; trade-off vs ISO scoring is lower
+recall on paraphrased intents.)
+
+### Research-backed dimensions (surveyed, applied where reliable)
+
+A broad sweep of 2026 agent-context work surfaced these dimensions; the
+high-leverage + reliable ones are wired in, the rest are documented so they are
+not re-litigated.
+
+- **Prompt-cache discipline** (Anthropic "Lessons from building Claude Code";
+  AgentPatterns): keep a **static prefix** (rules, AGENTS.md, tool list) and put
+  **dynamic state last**; changing tools/models mid-session or editing the
+  cached prefix busts the KV cache (10× price delta). **Applied**: the
+  `token-leverage` rule + AGENTS.md are the static prefix — don't churn them
+  mid-session; the rule says so.
+- **Cursor hook-injection reliability caveat**: `additional_context` from
+  `sessionStart` / `postToolUse` is **frequently dropped** by a race condition
+  (Cursor forum, confirmed bug). Dependable injection = `.cursor/rules` files
+  (always-applied). **Applied**: the `token-leverage` rule carries the
+  agent-facing instructions; the `sessionStart` / `afterFileEdit` hooks are
+  best-effort supplements + filesystem side-effects (Prettier). The hard token
+  gate stays `pnpm check` (tokens step), which is reliable regardless.
+- **Rule polarity — guardrails beat guidance** (arXiv 2604.11088, 5,000+
+  Claude Code runs): **negative constraints** ("do NOT X") help; positive
+  directives ("follow X") hurt; always-apply rules should be short (<200 words).
+  **Applied**: `token-leverage.mdc` is written as negative constraints, ~150
+  words.
+- **Aider repo-map** (tree-sitter + personalized PageRank seeded from edited
+  files + binary-search budget fit): **Applied** via `skeleton:select --chat`
+  (seed personalized PageRank from files being edited). Not applied: full
+  call/reference edges (import + call graph now covers most of the dependency cone;
+  full symbol-level: `pnpm mincut:pack`)
+  and binary-search fit (greedy already lands ~96–100% of budget).
+- **Tool Attention** (arXiv 2604.21816, ISO scoring + two-phase lazy loader,
+  47.3k→2.4k tool tokens): **Applied** as `mcp:query` (keyword-overlap proxy,
+  no embeddings). Full ISO with sentence embeddings is the upgrade path if
+  recall on paraphrased intents becomes a problem.
+- **ACE — evolving playbook** (arXiv 2510.04618, ICLR 2026; ace-agent/ace):
+  treat context as a versioned playbook updated by Generator/Reflector/Curator.
+  **Not applied** — requires per-session LLM reflection calls; heavy for this
+  repo. Manual equivalent: keep this SKILL.md + `token-leverage.mdc` as the
+  playbook and revise them when a new failure pattern repeats 3×.
+- **Tool-output compression** (sqz, compressmcp, TOON; 40–95% on repeated
+  reads / JSON): intercepts MCP/shell output and dedups / TOON-encodes it.
+  **Not applied** — Cursor's `afterMCPExecution` output-rewrite is not
+  confirmed reliable. Revisit when Cursor confirms output-rewrite hooks.
+- **preToolUse Read guard** (token-pilot pattern): **Applied** —
+  `scripts/pretool-read-guard.mjs` + `.cursor/hooks/pretool-read-guard.sh`
+  deny whole-file Read >=6000 tok **or** >=400 lines (no limit/offset) and return
+  skeleton in `agent_message`. Read with `limit`+`offset` still allowed for editing.
+- **preCompact recovery brief**: **Applied** — `scripts/agent-session-state.mjs`
+  tracks edited files from `afterFileEdit`; `pre-compact-brief.sh` emits recovery
+  line with `--chat` hint.
+- **Call-graph edges in skeleton:select**: **Applied** — `importBindings` +
+  `callTargets` add callee-file edges beyond imports (mincut-context lite).
+- **mincut-context (optional external)**: **Wrapped** — `pnpm mincut:pack` runs
+  `npx mincut-context@latest pack` for symbol-level selection when file-level
+  `skeleton:select` is not enough.
+- **`.cursorindexingignore`**: **Applied** — SRD data, migrations, and
+  `routeTree.gen.ts` excluded from `@codebase` semantic search.
 
 ### Axes measured as already-optimal (document, don't re-attack)
 
@@ -402,8 +473,11 @@ pnpm check                   → full gate, tokens step included
 pnpm skeleton <path>         → AST skeleton (signatures, elided bodies)
 pnpm skeleton:map            → repo map (file → exported symbols)
 pnpm skeleton:select -- <q>  → budget-constrained symbol-graph selection (mincut-style)
+pnpm skeleton:select -- --chat <file>  → Aider-style: seed personalized PageRank from edited file(s)
 pnpm mcp:catalog             → tiered MCP tool catalog + tax report (names→summary→full)
+pnpm mcp:query "<task>"      → Tool-Attention: top-k relevant tools for a task (no full schemas)
 pnpm mcp:expand -- <tool>    → on-demand full schema for one MCP tool
+pnpm mincut:pack -- "<task>" --budget N  → optional symbol-level min-cut (npx mincut-context)
 ```
 
 Pair with **ponytail-audit** (structural bloat) and **ponytail** (how to write
@@ -413,14 +487,16 @@ minimal code in the first place).
 
 ## Daggerheart Tools (this repo)
 
-| Tool                           | Role                                                                                                                                                                                                                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/token-scan.mjs`       | Counts tokens per file via `gpt-tokenizer` (`o200k_base`). Proxy for Claude (±10% absolute, accurate ranking + gates).                                                                                                                                                                            |
-| `token-scan.config.json`       | Budgets (`warnTokens` 6000, `errorTokens` 12000), exclusions (`src/lib/data/**`, `src/types/**`, `routeTree.gen.ts`, `**/*.d.ts`), warn-only for `src/lib/schemas/**`                                                                                                                             |
-| `pnpm tokens`                  | Run the scan; wired into `pnpm check` and `scripts/ponytail-verify.mjs`                                                                                                                                                                                                                           |
-| `scripts/complexity-scan.mjs`  | Zero-dependency line-count gate, used by `pnpm check:fast` only (quick feedback, no `gpt-tokenizer` dep)                                                                                                                                                                                          |
-| `scripts/skeleton-scan.mjs`    | AST skeleton generator (real TS compiler). Signatures + elided bodies + expand handles. Comprehension leverage: ~60–75% off function-heavy files. `pnpm skeleton` / `skeleton:map` / `skeleton:select` (budget-constrained symbol-graph selection via import graph + PageRank + cohesion scoring) |
-| `scripts/mcp-catalog-scan.mjs` | Tiered MCP tool catalog + on-demand schema hydration (the "MCP Tools Tax" fix). summary tier 6,244 tok vs full 29,047 tok = **79% saved** for this repo's 7 servers / 119 tools. `pnpm mcp:catalog` / `mcp:names` / `mcp:full` / `mcp:expand`                                                     |
+| Tool                              | Role                                                                                                                                                                                                                                                                               |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/token-scan.mjs`          | Counts tokens per file via `gpt-tokenizer` (`o200k_base`). Proxy for Claude (±10% absolute, accurate ranking + gates).                                                                                                                                                             |
+| `token-scan.config.json`          | Budgets (`warnTokens` 6000, `errorTokens` 12000), exclusions (`src/lib/data/**`, `src/types/**`, `routeTree.gen.ts`, `**/*.d.ts`), warn-only for `src/lib/schemas/**`                                                                                                              |
+| `pnpm tokens`                     | Run the scan; wired into `pnpm check` and `scripts/ponytail-verify.mjs`                                                                                                                                                                                                            |
+| `scripts/complexity-scan.mjs`     | Zero-dependency line-count gate, used by `pnpm check:fast` only (quick feedback, no `gpt-tokenizer` dep)                                                                                                                                                                           |
+| `scripts/skeleton-scan.mjs`       | AST skeleton generator (real TS compiler). Signatures + elided bodies + expand handles. `pnpm skeleton` / `skeleton:map` / `skeleton:select` (import + call graph + PageRank + cohesion; `--chat` Aider-style)                                                                     |
+| `scripts/pretool-read-guard.mjs`  | preToolUse Read guard: deny >=6000 tok or >=400 lines; returns skeleton                                                                                                                                                                                                            |
+| `scripts/agent-session-state.mjs` | Session edited-file list for preCompact recovery brief                                                                                                                                                                                                                             |
+| `scripts/mcp-catalog-scan.mjs`    | Tiered MCP tool catalog + on-demand schema hydration (the "MCP Tools Tax" fix). summary tier 6,244 tok vs full 29,047 tok = **79% saved** for this repo's 7 servers / 119 tools. `pnpm mcp:catalog` / `mcp:names` / `mcp:full` / `mcp:query` (Tool-Attention top-k) / `mcp:expand` |
 
 ### Philosophy (from the repo's own rules)
 

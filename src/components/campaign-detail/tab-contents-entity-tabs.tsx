@@ -20,7 +20,6 @@ import { EditableOrganizations } from '@/components/campaign-detail/organization
 import { EditableQuests } from '@/components/campaign-detail/quest-components';
 import { EditableSessions } from '@/components/campaign-detail/session-components';
 import { EditableStoryThreads } from '@/components/campaign-detail/story-thread-components';
-import { TabsContent } from '@/components/ui/tabs';
 import {
   Tooltip,
   TooltipContent,
@@ -36,6 +35,7 @@ import type {
   SessionNote,
   StoryThread,
 } from '@/lib/schemas/campaign';
+import { CampaignStudioSection } from './campaign-studio/campaign-studio-section';
 
 interface SessionsTabProps {
   sessions: SessionNote[];
@@ -69,7 +69,7 @@ export function SessionsTabContent({
   onOrganizationsChange,
 }: SessionsTabProps) {
   return (
-    <TabsContent value="sessions" className="space-y-4">
+    <CampaignStudioSection className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -109,7 +109,7 @@ export function SessionsTabContent({
         onQuestsChange={onQuestsChange}
         onOrganizationsChange={onOrganizationsChange}
       />
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }
 
@@ -141,7 +141,7 @@ export function CharactersTabContent({
   onOrganizationsChange,
 }: CharactersTabProps) {
   return (
-    <TabsContent value="characters" className="space-y-4">
+    <CampaignStudioSection className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -179,7 +179,7 @@ export function CharactersTabContent({
         onLocationsChange={onLocationsChange}
         onOrganizationsChange={onOrganizationsChange}
       />
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }
 
@@ -213,7 +213,7 @@ export function LocationsTabContent({
   onOrganizationsChange,
 }: LocationsTabProps) {
   return (
-    <TabsContent value="locations" className="space-y-4">
+    <CampaignStudioSection className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -252,7 +252,7 @@ export function LocationsTabContent({
         onQuestsChange={onQuestsChange}
         onOrganizationsChange={onOrganizationsChange}
       />
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }
 
@@ -290,7 +290,7 @@ export function QuestsTabContent({
   onOrganizationsChange,
 }: QuestsTabProps) {
   return (
-    <TabsContent value="quests" className="space-y-6">
+    <CampaignStudioSection className="space-y-6">
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -365,7 +365,7 @@ export function QuestsTabContent({
           onStoryThreadsChange={onStoryThreadsChange}
         />
       </div>
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }
 
@@ -397,7 +397,7 @@ export function OrganizationsTabContent({
   onQuestsChange,
 }: OrganizationsTabProps) {
   return (
-    <TabsContent value="organizations" className="space-y-4">
+    <CampaignStudioSection className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -435,6 +435,6 @@ export function OrganizationsTabContent({
         onLocationsChange={onLocationsChange}
         onQuestsChange={onQuestsChange}
       />
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }

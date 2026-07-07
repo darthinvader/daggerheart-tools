@@ -5,5 +5,9 @@ export const Route = createFileRoute('/gm/campaigns')({
 });
 
 function CampaignsLayout() {
-  return <Outlet />;
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <Outlet />
+    </div>
+  );
 }

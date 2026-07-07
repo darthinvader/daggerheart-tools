@@ -12,13 +12,12 @@ import {
   HomebrewViewDialog,
 } from '@/components/homebrew';
 import { TabsContent as InnerTabsContent, Tabs } from '@/components/ui/tabs';
-import { TabsContent } from '@/components/ui/tabs';
 import type {
   HomebrewContent,
   HomebrewContentType,
   HomebrewVisibility,
 } from '@/lib/schemas/homebrew';
-
+import { CampaignStudioSection } from './campaign-studio/campaign-studio-section';
 import { CollectionsTabContent } from './collections-tab-content';
 import {
   addLinkedTags,
@@ -175,7 +174,7 @@ export function HomebrewTabContent({ campaignId }: HomebrewTabContentProps) {
   );
 
   return (
-    <TabsContent value="homebrew" className="space-y-6">
+    <CampaignStudioSection className="space-y-6">
       <HomebrewTabHeader onCreateClick={handleCreateAdversary} />
 
       {showCampaignInfo && (
@@ -297,7 +296,7 @@ export function HomebrewTabContent({ campaignId }: HomebrewTabContentProps) {
         onFormSubmit={handleFormSubmit}
         isSubmitting={isSubmitting}
       />
-    </TabsContent>
+    </CampaignStudioSection>
   );
 }
 

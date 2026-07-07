@@ -38,6 +38,7 @@ import { Route as ReferencesEnvironmentsRouteImport } from './routes/references/
 import { Route as ReferencesDomainCardsRouteImport } from './routes/references/domain-cards'
 import { Route as ReferencesCommunitiesRouteImport } from './routes/references/communities'
 import { Route as ReferencesClassesRouteImport } from './routes/references/classes'
+import { Route as ReferencesCampaignFramesRouteImport } from './routes/references/campaign-frames'
 import { Route as ReferencesAncestriesRouteImport } from './routes/references/ancestries'
 import { Route as ReferencesAdversariesRouteImport } from './routes/references/adversaries'
 import { Route as HomebrewNewRouteImport } from './routes/homebrew/new'
@@ -203,6 +204,12 @@ const ReferencesClassesRoute = ReferencesClassesRouteImport.update({
   path: '/classes',
   getParentRoute: () => ReferencesRoute,
 } as any)
+const ReferencesCampaignFramesRoute =
+  ReferencesCampaignFramesRouteImport.update({
+    id: '/campaign-frames',
+    path: '/campaign-frames',
+    getParentRoute: () => ReferencesRoute,
+  } as any)
 const ReferencesAncestriesRoute = ReferencesAncestriesRouteImport.update({
   id: '/ancestries',
   path: '/ancestries',
@@ -311,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/homebrew/new': typeof HomebrewNewRoute
   '/references/adversaries': typeof ReferencesAdversariesRoute
   '/references/ancestries': typeof ReferencesAncestriesRoute
+  '/references/campaign-frames': typeof ReferencesCampaignFramesRoute
   '/references/classes': typeof ReferencesClassesRoute
   '/references/communities': typeof ReferencesCommunitiesRoute
   '/references/domain-cards': typeof ReferencesDomainCardsRoute
@@ -352,6 +360,7 @@ export interface FileRoutesByTo {
   '/homebrew/new': typeof HomebrewNewRoute
   '/references/adversaries': typeof ReferencesAdversariesRoute
   '/references/ancestries': typeof ReferencesAncestriesRoute
+  '/references/campaign-frames': typeof ReferencesCampaignFramesRoute
   '/references/classes': typeof ReferencesClassesRoute
   '/references/communities': typeof ReferencesCommunitiesRoute
   '/references/domain-cards': typeof ReferencesDomainCardsRoute
@@ -401,6 +410,7 @@ export interface FileRoutesById {
   '/homebrew/new': typeof HomebrewNewRoute
   '/references/adversaries': typeof ReferencesAdversariesRoute
   '/references/ancestries': typeof ReferencesAncestriesRoute
+  '/references/campaign-frames': typeof ReferencesCampaignFramesRoute
   '/references/classes': typeof ReferencesClassesRoute
   '/references/communities': typeof ReferencesCommunitiesRoute
   '/references/domain-cards': typeof ReferencesDomainCardsRoute
@@ -451,6 +461,7 @@ export interface FileRouteTypes {
     | '/homebrew/new'
     | '/references/adversaries'
     | '/references/ancestries'
+    | '/references/campaign-frames'
     | '/references/classes'
     | '/references/communities'
     | '/references/domain-cards'
@@ -492,6 +503,7 @@ export interface FileRouteTypes {
     | '/homebrew/new'
     | '/references/adversaries'
     | '/references/ancestries'
+    | '/references/campaign-frames'
     | '/references/classes'
     | '/references/communities'
     | '/references/domain-cards'
@@ -540,6 +552,7 @@ export interface FileRouteTypes {
     | '/homebrew/new'
     | '/references/adversaries'
     | '/references/ancestries'
+    | '/references/campaign-frames'
     | '/references/classes'
     | '/references/communities'
     | '/references/domain-cards'
@@ -785,6 +798,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReferencesClassesRouteImport
       parentRoute: typeof ReferencesRoute
     }
+    '/references/campaign-frames': {
+      id: '/references/campaign-frames'
+      path: '/campaign-frames'
+      fullPath: '/references/campaign-frames'
+      preLoaderRoute: typeof ReferencesCampaignFramesRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
     '/references/ancestries': {
       id: '/references/ancestries'
       path: '/ancestries'
@@ -992,6 +1012,7 @@ const HomebrewRouteWithChildren = HomebrewRoute._addFileChildren(
 interface ReferencesRouteChildren {
   ReferencesAdversariesRoute: typeof ReferencesAdversariesRoute
   ReferencesAncestriesRoute: typeof ReferencesAncestriesRoute
+  ReferencesCampaignFramesRoute: typeof ReferencesCampaignFramesRoute
   ReferencesClassesRoute: typeof ReferencesClassesRoute
   ReferencesCommunitiesRoute: typeof ReferencesCommunitiesRoute
   ReferencesDomainCardsRoute: typeof ReferencesDomainCardsRoute
@@ -1005,6 +1026,7 @@ interface ReferencesRouteChildren {
 const ReferencesRouteChildren: ReferencesRouteChildren = {
   ReferencesAdversariesRoute: ReferencesAdversariesRoute,
   ReferencesAncestriesRoute: ReferencesAncestriesRoute,
+  ReferencesCampaignFramesRoute: ReferencesCampaignFramesRoute,
   ReferencesClassesRoute: ReferencesClassesRoute,
   ReferencesCommunitiesRoute: ReferencesCommunitiesRoute,
   ReferencesDomainCardsRoute: ReferencesDomainCardsRoute,

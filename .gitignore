@@ -118,6 +118,9 @@ visual-qa/
 # Agent planning / TDD artifacts (local only)
 .planning/
 .requirements/
+.cursor/agent-session.json
+.tools/venv-swe-pruner/
+.tools/swe-pruner-model/
 task_plan.md
 findings.md
 progress.md

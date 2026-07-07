@@ -136,6 +136,11 @@ export const defaultNavLinks: NavLink[] = [
         label: 'GM Moves',
         icon: <Compass className="size-4" />,
       },
+      {
+        to: '/references/campaign-frames',
+        label: 'Campaign Frames',
+        icon: <Map className="size-4" />,
+      },
     ],
   },
   {

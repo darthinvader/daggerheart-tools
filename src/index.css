@@ -13434,6 +13434,36 @@ main > div:first-child {
     transition: none;
   }
 
+  /* —— Campaign studio: sidebar + editor (mirrors character sheet split) —— */
+  .campaign-studio-split {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    min-height: 0;
+    transition: none;
+  }
+
+  @media (min-width: 1280px) {
+    .campaign-studio-split {
+      grid-template-columns: 320px minmax(0, 1fr);
+    }
+  }
+
+  .campaign-studio-split--collapsed {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .campaign-studio-sidebar {
+    width: 100%;
+    min-width: 0;
+    transition: none;
+  }
+
+  .campaign-studio-split .campaign-studio-content {
+    width: 100%;
+    min-width: 0;
+    transition: none;
+  }
+
   /* —— Combat: full-bleed react-grid-layout dashboard (desktop) —— */
   .character-sheet-content .sheet-section-enter-combat {
     display: flex;

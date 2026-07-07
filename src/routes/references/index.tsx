@@ -7,6 +7,7 @@ import {
   Compass,
   Home,
   Library,
+  Map,
   Shield,
   Skull,
   Sparkles,
@@ -164,6 +165,18 @@ const referenceCategories: ReferenceCategory[] = [
     icon: Compass,
     gradient: 'from-blue-500 to-cyan-600',
     tint: 'bg-blue-500/10',
+    audience: 'gm',
+  },
+  {
+    to: '/references/campaign-frames',
+    countKey: 'campaign-frames',
+    title: 'Campaign Frames',
+    description: 'Official frames, complexity, and session-zero hooks.',
+    tooltip:
+      'Pre-built campaign settings from the rulebook — pitch, themes, distinctions, and mechanics.',
+    icon: Map,
+    gradient: 'from-fuchsia-500 to-violet-600',
+    tint: 'bg-fuchsia-500/10',
     audience: 'gm',
   },
 ];

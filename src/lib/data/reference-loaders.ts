@@ -27,3 +27,9 @@ export function loadEnvironments() {
 export function loadGmMoves() {
   return import('@/lib/data/gm-moves').then(m => m.GM_MOVES);
 }
+
+export function loadCampaignFrames() {
+  return import('@/lib/data/campaign-frames').then(m =>
+    m.CAMPAIGN_FRAME_TEMPLATES.filter(frame => frame.id !== 'blank')
+  );
+}

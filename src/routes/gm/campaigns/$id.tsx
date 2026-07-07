@@ -14,7 +14,7 @@ import {
 import { useCallback, useEffect, useMemo } from 'react';
 import { z } from 'zod';
 
-import { CampaignHeader } from '@/components/campaign-detail';
+import { CampaignStudioLayout } from '@/components/campaign-detail/campaign-studio/campaign-studio-layout';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { copyToClipboard } from '@/lib/utils';
 
@@ -22,7 +22,6 @@ import {
   CampaignLoadingState,
   CampaignNotFoundState,
 } from './-campaign-detail/campaign-detail-states';
-import { CampaignTabs } from './-campaign-detail/campaign-tabs';
 import { type TabValue, validTabs } from './-campaign-detail/tab-config';
 import { useCampaignDetailState } from './-campaign-detail/use-campaign-detail-state';
 
@@ -144,53 +143,45 @@ function CampaignDetailPage() {
   const frame = campaign.frame;
 
   return (
-    <div className="container mx-auto px-4 py-4">
-      {/* Header */}
-      <CampaignHeader
-        campaign={campaign}
-        saving={saving}
-        hasChanges={hasChanges}
-        saveStatus={saveStatus}
-        onBack={handleBack}
-        onNameChange={handleNameChange}
-        onNameBlur={handleSave}
-        onCopyInviteCode={copyInviteCode}
-        onSave={handleSave}
-        onPhaseChange={handlePhaseChange}
-        onBeastFeastToggle={handleBeastFeastToggle}
-        onCalendarToggle={handleCalendarToggle}
-        onShopToggle={handleShopToggle}
-      />
-
-      <CampaignTabs
-        tab={tab}
-        setActiveTab={setActiveTab}
-        frame={frame}
-        updateFrame={updateFrame}
-        onFrameBlur={handleSave}
-        campaign={campaign}
-        inviteLink={inviteLink}
-        onCopyInviteCode={copyInviteCode}
-        onCopyInviteLink={copyInviteLink}
-        onSaveStart={markSaving}
-        onPendingChange={markPendingChange}
-        onSessionsChange={handleDirectSaveChange}
-        onNPCsChange={handleDirectSaveChange}
-        onLocationsChange={handleDirectSaveChange}
-        onQuestsChange={handleDirectSaveChange}
-        onStoryThreadsChange={handleDirectSaveChange}
-        onOrganizationsChange={handleDirectSaveChange}
-        onAddNPC={handleAddNPCFromGenerator}
-        onAddLocation={handleAddLocationFromGenerator}
-        onAddQuest={handleAddQuestFromGenerator}
-        onChecklistChange={handleChecklistChange}
-        onSessionZeroChange={handleSessionZeroChange}
-        onDeleteBattle={handleDeleteBattle}
-        onPartyInventoryChange={handlePartyInventoryChange}
-        onPlayersChange={handlePlayersChange}
-        setCampaign={setCampaign}
-        markChanged={markChanged}
-      />
-    </div>
+    <CampaignStudioLayout
+      tab={tab}
+      setActiveTab={setActiveTab}
+      frame={frame}
+      updateFrame={updateFrame}
+      onFrameBlur={handleSave}
+      campaign={campaign}
+      inviteLink={inviteLink}
+      onCopyInviteCode={copyInviteCode}
+      onCopyInviteLink={copyInviteLink}
+      onBack={handleBack}
+      saving={saving}
+      hasChanges={hasChanges}
+      saveStatus={saveStatus}
+      onSave={handleSave}
+      onNameChange={handleNameChange}
+      onNameBlur={handleSave}
+      onPhaseChange={handlePhaseChange}
+      onBeastFeastToggle={handleBeastFeastToggle}
+      onCalendarToggle={handleCalendarToggle}
+      onShopToggle={handleShopToggle}
+      onSaveStart={markSaving}
+      onPendingChange={markPendingChange}
+      onSessionsChange={handleDirectSaveChange}
+      onNPCsChange={handleDirectSaveChange}
+      onLocationsChange={handleDirectSaveChange}
+      onQuestsChange={handleDirectSaveChange}
+      onStoryThreadsChange={handleDirectSaveChange}
+      onOrganizationsChange={handleDirectSaveChange}
+      onAddNPC={handleAddNPCFromGenerator}
+      onAddLocation={handleAddLocationFromGenerator}
+      onAddQuest={handleAddQuestFromGenerator}
+      onChecklistChange={handleChecklistChange}
+      onSessionZeroChange={handleSessionZeroChange}
+      onDeleteBattle={handleDeleteBattle}
+      onPartyInventoryChange={handlePartyInventoryChange}
+      onPlayersChange={handlePlayersChange}
+      setCampaign={setCampaign}
+      markChanged={markChanged}
+    />
   );
 }
