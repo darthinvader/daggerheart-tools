@@ -56,6 +56,7 @@
     "mincut:pack": "npx --yes mincut-context@latest pack",
     "swe:prune": "node scripts/swe-pruner-prune.mjs",
     "ace:reflect": "node scripts/ace-reflect.mjs",
+    "verify:hooks": "node scripts/verify-hooks.mjs",
     "complexity:quiet": "node scripts/complexity-scan.mjs --quiet",
     "test": "vitest --run",
     "test:backend": "vitest --run tests/backend",

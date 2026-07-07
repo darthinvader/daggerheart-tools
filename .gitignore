@@ -119,6 +119,7 @@ visual-qa/
 .planning/
 .requirements/
 .cursor/agent-session.json
+.cursor/hook-events.jsonl
 .tools/venv-swe-pruner/
 .tools/swe-pruner-model/
 task_plan.md

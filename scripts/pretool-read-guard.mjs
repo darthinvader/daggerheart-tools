@@ -11,17 +11,23 @@ import { resolve, relative } from 'path';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { encode } from 'gpt-tokenizer/encoding/o200k_base';
+import { logHookEvent } from './hook-telemetry.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
-const THRESHOLD = 6000;
-const LINE_THRESHOLD = 400;
+// Align with warn budget — agents were whole-reading 3–5k tok files unchecked at 6k.
+const THRESHOLD = 4000;
+const LINE_THRESHOLD = 300;
+// SRD/static data: stricter (campaign-frames.ts is ~24k tok).
+const DATA_THRESHOLD = 1500;
+const DATA_LINE_THRESHOLD = 120;
 const SKEL_CAP = 9000;
 const PRUNE_CAP = 14_000;
 
 const GUARD_PREFIXES = ['src/', 'app/', 'tests/', 'scripts/'];
 const GUARD_EXT = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.css']);
 
-function allow() {
+function allow(reason = 'default') {
+  logHookEvent('preToolUse:Read', 'allow', { reason });
   process.stdout.write(JSON.stringify({ permission: 'allow' }) + '\n');
   process.exit(0);
 }
@@ -79,11 +85,17 @@ function deny(rel, n, skeleton, lines, pruned) {
     : skeleton;
   const via = pruned ? 'pruned excerpt' : 'skeleton';
   const msg =
-    `Read blocked: ${rel} is ${n} tokens / ${lines} lines (>=${THRESHOLD} tok or >=${LINE_THRESHOLD} lines). ` +
+    `Read blocked: ${rel} is ${n} tokens / ${lines} lines (>=${tokLimit} tok or >=${lineLimit} lines). ` +
     `Showing ${via} — or \`pnpm skeleton ${rel}\` / ` +
     `\`pnpm skeleton:select -- <symbol> --chat ${rel}\`. ` +
     `To read a slice for editing, call Read with limit+offset.\n\n` +
     body;
+  logHookEvent('preToolUse:Read', 'deny', {
+    rel,
+    tokens: n,
+    lines,
+    pruned: Boolean(pruned),
+  });
   process.stdout.write(
     JSON.stringify({
       permission: 'deny',
@@ -129,7 +141,10 @@ try {
 
 const n = encode(text).length;
 const lines = text.split('\n').length;
-if (n < THRESHOLD && lines < LINE_THRESHOLD) allow();
+const isData = rel.startsWith('src/lib/data/');
+const tokLimit = isData ? DATA_THRESHOLD : THRESHOLD;
+const lineLimit = isData ? DATA_LINE_THRESHOLD : LINE_THRESHOLD;
+if (n < tokLimit && lines < lineLimit) allow('under_threshold');
 
 const sk = spawnSync(process.execPath, ['scripts/skeleton-scan.mjs', abs], {
   cwd: ROOT,

@@ -8,7 +8,7 @@ alwaysApply: true
 Negative constraints (enforced): do NOT do these — they blow the agent context budget.
 
 - Do NOT request full MCP schemas up front. Browse `pnpm mcp:catalog` (summary ~6.2k tok) or `pnpm mcp:catalog -- --query "<task>"` (top-k relevant), then `pnpm mcp:expand -- <tool>` for the one tool you call. Full schemas cost ~29k tok for 119 tools.
-- Do NOT read a large unfamiliar file whole when you will not edit it. Use `pnpm skeleton <file>` or `pnpm skeleton:select -- <symbol|path> --budget 6000` (add `--chat <file>` to bias toward files you are editing). The `preToolUse` Read hook blocks whole-file reads >=6000 tok and returns a skeleton — use Read with `limit`+`offset` when editing a slice.
+- Do NOT read a large unfamiliar file whole when you will not edit it. **Discovery:** `Grep` / `pnpm skeleton:select -- <symbol> --chat <file> --budget 6000` first. **Structure:** `pnpm skeleton <file>`. The `preToolUse` Read hook blocks whole-file reads (>=4000 tok / >=300 lines; `src/lib/data/**` stricter) and returns a skeleton — use Read with `limit`+`offset` only when editing that slice.
 - Do NOT grow an edited file past 12000 tokens (error) or 6000 (warn). The afterFileEdit hook flags breaches; `pnpm check` fails on error. Split via `/ponytail-tokens`.
 - Do NOT minify names or whitespace to save tokens — it breaks grep (tier D).
 - Do NOT churn `.cursor/rules/*.mdc` or `AGENTS.md` mid-session — they are the cached static prompt prefix; edits bust the KV cache.
