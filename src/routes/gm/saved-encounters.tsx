@@ -12,6 +12,7 @@ import {
 import { type KeyboardEvent, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { GmWorkspacePage } from '@/components/gm/gm-workspace-page';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,13 +42,12 @@ import {
   type StandaloneBattleSummary,
 } from '@/features/campaigns/campaign-storage';
 import { campaignKeys } from '@/features/campaigns/use-campaign-query';
+import { BATTLE_STATUS_COLORS } from '@/lib/battle-status-config';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/gm/saved-encounters')({
   component: SavedEncountersPage,
 });
-
-import { BATTLE_STATUS_COLORS } from '@/lib/battle-status-config';
 
 function EncounterLoadingSkeleton({ count = 3 }: { count?: number }) {
   return (
@@ -77,7 +77,7 @@ function StandaloneEncounterItem({
   );
 
   return (
-    <div className="group hover:bg-muted/50 flex items-center gap-3 rounded-xl border p-3 transition-all hover:shadow-sm">
+    <div className="battle-encounter-row group flex items-center gap-3 p-3">
       <div className="bg-primary/5 flex size-10 shrink-0 items-center justify-center rounded-lg">
         <Swords className="size-5 text-red-500" />
       </div>
@@ -150,8 +150,15 @@ interface CampaignEncounterItemProps {
 }
 
 function CampaignEncounterItem({ battle }: CampaignEncounterItemProps) {
+  const isLive = battle.status === 'active' || battle.status === 'paused';
+
   return (
-    <div className="group hover:bg-muted/50 flex items-center gap-3 rounded-xl border p-3 transition-all hover:shadow-sm">
+    <div
+      className={cn(
+        'battle-encounter-row group flex items-center gap-3 p-3',
+        isLive && 'battle-encounter-row--active'
+      )}
+    >
       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
         <FolderOpen className="size-5 text-blue-500" />
       </div>
@@ -269,26 +276,15 @@ function SavedEncountersPage() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-6 sm:py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-red-500/10">
-            <Swords className="size-6 text-red-500" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">Combat Encounters</h1>
-            <p className="text-muted-foreground text-sm">
-              Manage your combat encounters for one-off sessions or campaigns
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Standalone Encounters */}
-        <Card>
-          <CardHeader className="to-background bg-gradient-to-r from-red-500/5">
+    <GmWorkspacePage
+      icon={Swords}
+      tone="rose"
+      title="Combat encounters"
+      description="Manage combat encounters for one-off sessions or campaigns."
+    >
+      <div className="grid gap-6 xl:grid-cols-2 2xl:grid-cols-3">
+        <Card className="border-border/60 shadow-sm">
+          <CardHeader className="border-border/40 bg-muted/15 border-b">
             <CardTitle className="flex items-center gap-2 text-base">
               <Swords className="size-5 text-red-500" />
               Standalone Encounters
@@ -347,8 +343,8 @@ function SavedEncountersPage() {
         </Card>
 
         {/* Campaign Encounters */}
-        <Card>
-          <CardHeader className="to-background bg-gradient-to-r from-blue-500/5">
+        <Card className="border-border/60 shadow-sm">
+          <CardHeader className="border-border/40 bg-muted/15 border-b">
             <CardTitle className="flex items-center gap-2 text-base">
               <FolderOpen className="size-5 text-blue-500" />
               Campaign Encounters
@@ -389,6 +385,6 @@ function SavedEncountersPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </GmWorkspacePage>
   );
 }

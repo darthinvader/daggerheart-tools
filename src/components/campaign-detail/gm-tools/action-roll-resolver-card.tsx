@@ -1,24 +1,17 @@
 import { Dice5 } from 'lucide-react';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { GmToolCard } from './gm-tool-card';
 
 export function ActionRollResolverCard() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Dice5 className="h-4 w-4 text-amber-500" />
-          Action Roll Resolver
-        </CardTitle>
-        <CardDescription>Daggerheart roll outcomes at a glance</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2">
+    <GmToolCard
+      id="action-roll-resolver"
+      title="Action Roll Resolver"
+      hint="Daggerheart roll outcomes at a glance"
+      icon={Dice5}
+      iconClassName="text-amber-500"
+    >
+      <div className="space-y-2">
         <div className="rounded-md border-l-4 border-yellow-500 bg-yellow-500/5 p-2">
           <p className="text-xs font-bold text-yellow-600 dark:text-yellow-400">
             Critical Success (nat 20)
@@ -63,7 +56,7 @@ export function ActionRollResolverCard() {
             Fear. Make a hard GM move.
           </p>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

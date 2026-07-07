@@ -11,20 +11,23 @@ import {
 import type { CampaignQuest } from '@/lib/schemas/campaign';
 
 import { defaultQuestPayload } from './campaign-entity-defaults';
+import { runEntityMutation } from './entity-mutation-utils';
 import { useCampaignEntityCreators } from './use-campaign-entity-creators';
 
 interface UseQuestEntityHandlersProps {
   campaignId: string;
   onSaveStart: () => void;
-  onQuestsChange: () => void;
-  onNPCsChange?: () => void;
-  onLocationsChange?: () => void;
-  onOrganizationsChange?: () => void;
+  onSaveEnd: () => void;
+  onQuestsChange: () => void | Promise<void>;
+  onNPCsChange?: () => void | Promise<void>;
+  onLocationsChange?: () => void | Promise<void>;
+  onOrganizationsChange?: () => void | Promise<void>;
 }
 
 export function useQuestEntityHandlers({
   campaignId,
   onSaveStart,
+  onSaveEnd,
   onQuestsChange,
   onNPCsChange,
   onLocationsChange,
@@ -33,6 +36,8 @@ export function useQuestEntityHandlers({
   const { handleCreateNPC, handleCreateLocation, handleCreateOrganization } =
     useCampaignEntityCreators({
       campaignId,
+      onSaveStart,
+      onSaveEnd,
       onNPCsChange,
       onLocationsChange,
       onOrganizationsChange,
@@ -40,14 +45,17 @@ export function useQuestEntityHandlers({
 
   const handleAddQuest = useCallback(
     async (title?: string) => {
-      onSaveStart();
-      await addQuest(
-        campaignId,
-        defaultQuestPayload(title?.trim() || 'New Quest')
-      );
-      onQuestsChange();
+      const displayTitle = title?.trim() || 'New Quest';
+      return runEntityMutation({
+        onSaveStart,
+        onReload: onQuestsChange,
+        onSaveEnd,
+        mutate: () => addQuest(campaignId, defaultQuestPayload(displayTitle)),
+        errorMessage: 'Could not add quest',
+        successMessage: `Added ${displayTitle}`,
+      });
     },
-    [campaignId, onSaveStart, onQuestsChange]
+    [campaignId, onQuestsChange, onSaveEnd, onSaveStart]
   );
 
   const handleUpdateQuest = useCallback(
@@ -55,20 +63,35 @@ export function useQuestEntityHandlers({
       questId: string,
       updates: Partial<Omit<CampaignQuest, 'id' | 'createdAt' | 'updatedAt'>>
     ) => {
-      onSaveStart();
-      await updateQuest(campaignId, questId, updates);
-      onQuestsChange();
+      await runEntityMutation({
+        onSaveStart,
+        onReload: onQuestsChange,
+        onSaveEnd,
+        mutate: async () => {
+          const updated = await updateQuest(campaignId, questId, updates);
+          return updated ?? ({ id: questId } as CampaignQuest);
+        },
+        errorMessage: 'Could not update quest',
+      });
     },
-    [campaignId, onSaveStart, onQuestsChange]
+    [campaignId, onQuestsChange, onSaveEnd, onSaveStart]
   );
 
   const handleDeleteQuest = useCallback(
     async (questId: string) => {
-      onSaveStart();
-      await deleteQuest(campaignId, questId);
-      onQuestsChange();
+      await runEntityMutation({
+        onSaveStart,
+        onReload: onQuestsChange,
+        onSaveEnd,
+        mutate: async () => {
+          await deleteQuest(campaignId, questId);
+          return { id: questId } as CampaignQuest;
+        },
+        errorMessage: 'Could not delete quest',
+        successMessage: 'Quest removed',
+      });
     },
-    [campaignId, onSaveStart, onQuestsChange]
+    [campaignId, onQuestsChange, onSaveEnd, onSaveStart]
   );
 
   return {

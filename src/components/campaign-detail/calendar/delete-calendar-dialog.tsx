@@ -10,10 +10,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import type { Calendar } from '@/lib/schemas/calendar';
 
-// =====================================================================================
-// DeleteCalendarDialog — Confirmation dialog for calendar deletion (B1)
-// =====================================================================================
-
 interface DeleteCalendarDialogProps {
   calendar: Calendar | null;
   open: boolean;

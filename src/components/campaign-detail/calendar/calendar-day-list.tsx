@@ -3,10 +3,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { DayViewModel } from '../use-calendar-state';
 import { CalendarDayItem } from './calendar-day-item';
 
-// =====================================================================================
-// CalendarDayList — Mobile day list (role="listbox")
-// =====================================================================================
-
 interface CalendarDayListProps {
   days: DayViewModel[];
   selectedDay: number | null;

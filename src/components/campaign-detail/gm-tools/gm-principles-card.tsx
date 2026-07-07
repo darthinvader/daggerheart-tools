@@ -1,12 +1,6 @@
 import { Compass } from 'lucide-react';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { GmToolCard } from './gm-tool-card';
 
 export function GmPrinciplesCard() {
   const principles = [
@@ -41,24 +35,21 @@ export function GmPrinciplesCard() {
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Compass className="h-4 w-4 text-sky-500" />
-          GM Principles
-        </CardTitle>
-        <CardDescription>
-          Your north star while running the game
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-1">
+    <GmToolCard
+      id="gm-principles"
+      title="GM Principles"
+      hint="Your north star while running the game"
+      icon={Compass}
+      iconClassName="text-sky-500"
+    >
+      <div className="space-y-1">
         {principles.map(p => (
           <div key={p.title} className="bg-muted/50 rounded-md px-2 py-1.5">
             <p className="text-xs font-semibold">{p.title}</p>
             <p className="text-muted-foreground text-[11px]">{p.desc}</p>
           </div>
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

@@ -860,7 +860,7 @@ type IngredientSourceType = z.infer<typeof IngredientSourceTypeEnum>;
 type IngredientQuality = z.infer<typeof IngredientQualityEnum>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type SpecialIngredient = z.infer<typeof SpecialIngredientSchema>;
-type MealQuality = z.infer<typeof MealQualityEnum>;
+export type MealQuality = z.infer<typeof MealQualityEnum>;
 export type Meal = z.infer<typeof MealSchema>;
 export type BeastFeastRecipe = z.infer<typeof BeastFeastRecipeSchema>;
 type Cookbook = z.infer<typeof CookbookSchema>;
@@ -944,3 +944,23 @@ function doesMealMatchRecipe(
 function getTierTokensForRecipeMatch(partyTier: number): number {
   return Math.max(1, Math.min(4, partyTier));
 }
+
+export {
+  BEAST_FEAST_ARMOR,
+  BEAST_FEAST_MAGIC_WEAPONS,
+  BEAST_FEAST_PRIMARY_WEAPONS,
+  BEAST_INGREDIENT_TYPES,
+  BLOOM_INGREDIENT_TYPES,
+  BLOOM_ROLL_TABLE,
+  calculateFlavorDicePool,
+  calculateMealRating,
+  DIFFICULTY_FLAVOR_GUIDANCE,
+  doesMealMatchRecipe,
+  EXAMPLE_INGREDIENTS,
+  EXAMPLE_SPECIAL_INGREDIENTS,
+  getBloomFlavorFromRoll,
+  getMealQualityFromRating,
+  getTierTokensForRecipeMatch,
+  HP_TO_INGREDIENTS_MAP,
+  INGREDIENT_PROPERTIES,
+};

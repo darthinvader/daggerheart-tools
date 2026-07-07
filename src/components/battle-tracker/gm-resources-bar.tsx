@@ -117,7 +117,7 @@ export function GMResourcesBar({
     adversaries.filter(a => a.countdownEnabled).length;
 
   return (
-    <Card className="border-muted-foreground/15 from-muted/20 via-background to-muted/20 mb-4 border bg-gradient-to-r shadow-sm">
+    <Card className="battle-command-bar border-muted-foreground/15 from-muted/20 via-background to-muted/20 mb-4 border bg-gradient-to-r shadow-sm">
       <CardContent className="flex flex-wrap items-center justify-center gap-2 px-3 py-3">
         <FearCounter
           fearPool={fearPool}

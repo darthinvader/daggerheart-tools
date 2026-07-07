@@ -10,17 +10,19 @@ import {
 } from '@/features/campaigns/campaign-storage';
 import type { SessionNote } from '@/lib/schemas/campaign';
 
+import { runEntityMutation } from './entity-mutation-utils';
 import { useCampaignEntityCreators } from './use-campaign-entity-creators';
 
 interface UseSessionEntityHandlersProps {
   campaignId: string;
   nextSessionNumber: number;
   onSaveStart: () => void;
-  onSessionsChange: () => void;
-  onNPCsChange?: () => void;
-  onLocationsChange?: () => void;
-  onQuestsChange?: () => void;
-  onOrganizationsChange?: () => void;
+  onSaveEnd: () => void;
+  onSessionsChange: () => void | Promise<void>;
+  onNPCsChange?: () => void | Promise<void>;
+  onLocationsChange?: () => void | Promise<void>;
+  onQuestsChange?: () => void | Promise<void>;
+  onOrganizationsChange?: () => void | Promise<void>;
 }
 
 function formatError(label: string, err: unknown): string {
@@ -35,6 +37,7 @@ export function useSessionEntityHandlers({
   campaignId,
   nextSessionNumber,
   onSaveStart,
+  onSaveEnd,
   onSessionsChange,
   onNPCsChange,
   onLocationsChange,
@@ -50,29 +53,21 @@ export function useSessionEntityHandlers({
     handleCreateOrganization,
   } = useCampaignEntityCreators({
     campaignId,
+    onSaveStart,
+    onSaveEnd,
     onNPCsChange,
     onLocationsChange,
     onQuestsChange,
     onOrganizationsChange,
   });
 
-  const sessionOp = useCallback(
-    async (label: string, op: () => Promise<unknown>) => {
-      try {
-        setError(null);
-        onSaveStart();
-        await op();
-        onSessionsChange();
-      } catch (err) {
-        setError(formatError(label, err));
-      }
-    },
-    [onSaveStart, onSessionsChange]
-  );
-
-  const handleAddSession = useCallback(
-    () =>
-      sessionOp('add session', () =>
+  const handleAddSession = useCallback(async () => {
+    setError(null);
+    return runEntityMutation({
+      onSaveStart,
+      onReload: onSessionsChange,
+      onSaveEnd,
+      mutate: () =>
         addSession(campaignId, {
           sessionNumber: nextSessionNumber,
           title: `Session ${nextSessionNumber}`,
@@ -92,10 +87,11 @@ export function useSessionEntityHandlers({
           status: 'planned',
           agenda: '',
           rewards: '',
-        })
-      ),
-    [campaignId, nextSessionNumber, sessionOp]
-  );
+        }),
+      errorMessage: 'Could not add session',
+      successMessage: `Added Session ${nextSessionNumber}`,
+    });
+  }, [campaignId, nextSessionNumber, onSaveEnd, onSaveStart, onSessionsChange]);
 
   const handleUpdateSession = useCallback(
     async (
@@ -103,17 +99,41 @@ export function useSessionEntityHandlers({
       updates: Partial<Omit<SessionNote, 'id' | 'createdAt' | 'updatedAt'>>
     ) => {
       if (Object.keys(updates).length === 0) return;
-      await sessionOp('update session', () =>
-        updateSession(campaignId, sessionId, updates)
-      );
+      setError(null);
+      try {
+        await runEntityMutation({
+          onSaveStart,
+          onReload: onSessionsChange,
+          onSaveEnd,
+          mutate: async () => {
+            const updated = await updateSession(campaignId, sessionId, updates);
+            return updated ?? ({ id: sessionId } as SessionNote);
+          },
+          errorMessage: 'Could not update session',
+        });
+      } catch (err) {
+        setError(formatError('update session', err));
+      }
     },
-    [campaignId, sessionOp]
+    [campaignId, onSaveEnd, onSaveStart, onSessionsChange]
   );
 
   const handleDeleteSession = useCallback(
-    (sessionId: string) =>
-      sessionOp('delete session', () => deleteSession(campaignId, sessionId)),
-    [campaignId, sessionOp]
+    async (sessionId: string) => {
+      setError(null);
+      await runEntityMutation({
+        onSaveStart,
+        onReload: onSessionsChange,
+        onSaveEnd,
+        mutate: async () => {
+          await deleteSession(campaignId, sessionId);
+          return { id: sessionId } as SessionNote;
+        },
+        errorMessage: 'Could not delete session',
+        successMessage: 'Session removed',
+      });
+    },
+    [campaignId, onSaveEnd, onSaveStart, onSessionsChange]
   );
 
   return {

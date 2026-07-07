@@ -2,12 +2,13 @@ import { Dices } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   resolveDualityRoll,
   rollDice,
   rollDuality,
 } from '@/lib/mechanics/dice-engine';
+
+import { GmToolCard } from './gm-tool-card';
 
 export function DiceRollerCard() {
   const [result, setResult] = useState<{
@@ -54,14 +55,13 @@ export function DiceRollerCard() {
           : 'text-foreground';
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Dices className="h-4 w-4 text-indigo-500" />
-          Dice Roller
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <GmToolCard
+      id="dice-roller"
+      title="Dice Roller"
+      icon={Dices}
+      iconClassName="text-indigo-500"
+    >
+      <div className="space-y-3">
         {result && (
           <div className="bg-muted rounded-lg p-3 text-center">
             <p className={`text-2xl font-bold ${critColor}`}>{result.total}</p>
@@ -85,7 +85,7 @@ export function DiceRollerCard() {
             </Button>
           ))}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

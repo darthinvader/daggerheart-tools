@@ -37,6 +37,8 @@ import {
   useEntityCardState,
   useModalState,
 } from './entity-card-utils';
+import { EntityFilterBanner } from './entity-filter-banner';
+import { entityCardDomId, useEntityAddFocus } from './entity-list-utils';
 import {
   NPCPickerModal,
   type NPCPickerResult,
@@ -138,6 +140,7 @@ interface EditableLocationsProps {
   campaignId: string;
   onSaveStart: () => void;
   onPendingChange: () => void;
+  onSaveEnd: () => void;
   onLocationsChange: () => void;
   onNPCsChange?: () => void;
   onQuestsChange?: () => void;
@@ -157,6 +160,7 @@ export function EditableLocations({
   campaignId,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onLocationsChange,
   onNPCsChange,
   onQuestsChange,
@@ -181,11 +185,29 @@ export function EditableLocations({
   } = useLocationEntityHandlers({
     campaignId,
     onSaveStart,
+    onSaveEnd,
     onLocationsChange,
     onNPCsChange,
     onQuestsChange,
     onOrganizationsChange,
   });
+
+  const focusAfterAdd = useEntityAddFocus('location');
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setTypeFilter(null);
+  };
+
+  const handleConfirmAdd = async (name: string) => {
+    const created = await handleAddLocation(name);
+    if (created) {
+      focusAfterAdd(created.id, {
+        expand: id => setExpandedId(id),
+        clearFilters,
+      });
+    }
+  };
 
   const filteredLocations = useMemo(
     () =>
@@ -257,6 +279,11 @@ export function EditableLocations({
         </Select>
       </div>
 
+      <EntityFilterBanner
+        hiddenCount={locations.length - sortedLocations.length}
+        onClear={clearFilters}
+      />
+
       {locations.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12">
@@ -292,25 +319,26 @@ export function EditableLocations({
         </Card>
       ) : (
         sortedLocations.map(location => (
-          <LocationCard
-            key={location.id}
-            location={location}
-            npcs={npcs}
-            quests={quests}
-            sessions={sessions}
-            organizations={organizations}
-            isExpanded={expandedId === location.id}
-            onToggle={() =>
-              setExpandedId(expandedId === location.id ? null : location.id)
-            }
-            onUpdate={updates => handleUpdateLocation(location.id, updates)}
-            onDelete={() => handleDeleteLocation(location.id)}
-            onCreateNPC={handleCreateNPC}
-            onCreateQuest={handleCreateQuest}
-            onCreateOrganization={handleCreateOrganization}
-            onSaveStart={onSaveStart}
-            onPendingChange={onPendingChange}
-          />
+          <div key={location.id} id={entityCardDomId('location', location.id)}>
+            <LocationCard
+              location={location}
+              npcs={npcs}
+              quests={quests}
+              sessions={sessions}
+              organizations={organizations}
+              isExpanded={expandedId === location.id}
+              onToggle={() =>
+                setExpandedId(expandedId === location.id ? null : location.id)
+              }
+              onUpdate={updates => handleUpdateLocation(location.id, updates)}
+              onDelete={() => handleDeleteLocation(location.id)}
+              onCreateNPC={handleCreateNPC}
+              onCreateQuest={handleCreateQuest}
+              onCreateOrganization={handleCreateOrganization}
+              onSaveStart={onSaveStart}
+              onPendingChange={onPendingChange}
+            />
+          </div>
         ))
       )}
 
@@ -319,8 +347,11 @@ export function EditableLocations({
         onOpenChange={setAddDialogOpen}
         title="Add New Location"
         label="Add Location"
-        placeholder="Enter location name..."
-        onConfirm={handleAddLocation}
+        fieldLabel="Location name"
+        placeholder="e.g. Thornwall Keep"
+        defaultName="New Location"
+        description="Cities, dungeons, taverns, and landmarks in your world."
+        onConfirm={handleConfirmAdd}
       />
     </div>
   );

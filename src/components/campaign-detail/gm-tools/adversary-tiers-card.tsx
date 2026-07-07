@@ -1,21 +1,8 @@
-import { ChevronDown, Shield } from 'lucide-react';
-import { useState } from 'react';
+import { Shield } from 'lucide-react';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
+import { GmToolCard } from './gm-tool-card';
 
 export function AdversaryTiersCard() {
-  const [open, setOpen] = useState(false);
   const tiers = [
     {
       tier: 'Tier 1 (Minion)',
@@ -52,44 +39,32 @@ export function AdversaryTiersCard() {
   ];
 
   return (
-    <Card>
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <CollapsibleTrigger asChild>
-          <CardHeader className="cursor-pointer">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Shield className="h-4 w-4 text-orange-500" />
-              Adversary Tiers
-              <ChevronDown
-                className={`ml-auto h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`}
-              />
-            </CardTitle>
-            <CardDescription>
-              Quick reference for building encounters
-            </CardDescription>
-          </CardHeader>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <CardContent className="space-y-1.5">
-            {tiers.map(t => (
-              <div key={t.tier} className="bg-muted/50 rounded-md px-2 py-1.5">
-                <p className={`text-xs font-bold ${t.color}`}>{t.tier}</p>
-                <div className="text-muted-foreground grid grid-cols-2 gap-x-3 text-[11px]">
-                  <span>HP: {t.hp}</span>
-                  <span>Damage: {t.damage}</span>
-                  <span>Difficulty: {t.difficulty}</span>
-                  <span>Evasion: {t.evasion}</span>
-                </div>
-              </div>
-            ))}
-            <div className="bg-muted/50 rounded-md px-2 py-1.5">
-              <p className="text-muted-foreground text-[11px]">
-                <span className="font-semibold">Damage Thresholds:</span> Minor{' '}
-                {'<'}5 · Major 5–9 · Severe 10+
-              </p>
+    <GmToolCard
+      id="adversary-tiers"
+      title="Adversary Tiers"
+      hint="Quick reference for building encounters"
+      icon={Shield}
+      iconClassName="text-orange-500"
+    >
+      <div className="space-y-1.5">
+        {tiers.map(t => (
+          <div key={t.tier} className="bg-muted/50 rounded-md px-2 py-1.5">
+            <p className={`text-xs font-bold ${t.color}`}>{t.tier}</p>
+            <div className="text-muted-foreground grid grid-cols-2 gap-x-3 text-[11px]">
+              <span>HP: {t.hp}</span>
+              <span>Damage: {t.damage}</span>
+              <span>Difficulty: {t.difficulty}</span>
+              <span>Evasion: {t.evasion}</span>
             </div>
-          </CardContent>
-        </CollapsibleContent>
-      </Collapsible>
-    </Card>
+          </div>
+        ))}
+        <div className="bg-muted/50 rounded-md px-2 py-1.5">
+          <p className="text-muted-foreground text-[11px]">
+            <span className="font-semibold">Damage Thresholds:</span> Minor{' '}
+            {'<'}5 · Major 5–9 · Severe 10+
+          </p>
+        </div>
+      </div>
+    </GmToolCard>
   );
 }

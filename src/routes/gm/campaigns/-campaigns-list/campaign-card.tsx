@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Clock, SlidersHorizontal, Trash2, User } from 'lucide-react';
 
+import { getCampaignEntityCounts } from '@/components/campaign-detail/campaign-utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -23,18 +24,15 @@ const AVATAR_COLORS = [
 ];
 
 function CampaignContentBar({ campaign }: { campaign: Campaign }) {
-  const total =
-    campaign.sessions.length +
-    campaign.npcs.length +
-    campaign.locations.length +
-    campaign.quests.length;
+  const counts = getCampaignEntityCounts(campaign);
+  const total = counts.chronicleTotal;
   if (total === 0) return null;
 
   const segments = [
-    { count: campaign.sessions.length, color: 'bg-blue-400' },
-    { count: campaign.npcs.length, color: 'bg-indigo-400' },
-    { count: campaign.locations.length, color: 'bg-rose-400' },
-    { count: campaign.quests.length, color: 'bg-amber-400' },
+    { count: counts.sessions, color: 'bg-blue-400' },
+    { count: counts.npcs, color: 'bg-indigo-400' },
+    { count: counts.locations, color: 'bg-rose-400' },
+    { count: counts.quests, color: 'bg-amber-400' },
   ];
 
   return (
@@ -64,9 +62,10 @@ export function CampaignCard({ campaign, onDelete }: CampaignCardProps) {
   const complexity = getComplexityLabel(campaign.frame.complexity);
   const statusCfg = STATUS_CONFIG[campaign.status] ?? STATUS_CONFIG.draft;
   const colorIndex = campaign.name.charCodeAt(0) % AVATAR_COLORS.length;
+  const counts = getCampaignEntityCounts(campaign);
 
   return (
-    <Card className="group relative cursor-pointer overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+    <Card className="group border-border/60 relative cursor-pointer overflow-hidden shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
       {/* Top accent bar */}
       <div className={`h-1 w-full ${complexity.bar}`} />
 
@@ -133,11 +132,11 @@ export function CampaignCard({ campaign, onDelete }: CampaignCardProps) {
         <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           <span className="inline-flex items-center gap-1">
             <User className="size-3" />
-            {campaign.players.length}
+            {campaign.players?.length ?? 0}
           </span>
           <span className="inline-flex items-center gap-1">
             <Clock className="size-3" />
-            {campaign.sessions.length} sessions
+            {counts.sessions} sessions
           </span>
           <span className="ml-auto inline-flex items-center gap-1">
             <SlidersHorizontal className="size-3" />
@@ -145,9 +144,9 @@ export function CampaignCard({ campaign, onDelete }: CampaignCardProps) {
           </span>
         </div>
 
-        {campaign.frame.themes.length > 0 && (
+        {(campaign.frame.themes ?? []).length > 0 && (
           <div className="flex flex-wrap gap-1">
-            {campaign.frame.themes.slice(0, 3).map(theme => (
+            {(campaign.frame.themes ?? []).slice(0, 3).map(theme => (
               <span
                 key={theme}
                 className="bg-secondary rounded-full px-2 py-0.5 text-[10px] font-medium"
@@ -155,9 +154,9 @@ export function CampaignCard({ campaign, onDelete }: CampaignCardProps) {
                 {theme}
               </span>
             ))}
-            {campaign.frame.themes.length > 3 && (
+            {(campaign.frame.themes ?? []).length > 3 && (
               <span className="text-muted-foreground text-[10px]">
-                +{campaign.frame.themes.length - 3}
+                +{(campaign.frame.themes ?? []).length - 3}
               </span>
             )}
           </div>

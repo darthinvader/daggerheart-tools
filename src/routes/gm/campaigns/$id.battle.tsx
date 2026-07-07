@@ -5,6 +5,7 @@
 // initial-load effect, dialog handler bridge).
 
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { Swords } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { GMResourcesBar } from '@/components/battle-tracker/gm-resources-bar';
@@ -16,6 +17,7 @@ import { useBattleDialogState } from '@/components/battle-tracker/use-battle-tra
 import { useCampaignBattle } from '@/components/battle-tracker/use-campaign-battle';
 import { useCharacterRealtimeSync } from '@/components/battle-tracker/use-character-realtime';
 import { useUndoableRosterState } from '@/components/battle-tracker/use-undoable-roster-state';
+import { GmWorkspacePage } from '@/components/gm/gm-workspace-page';
 import { Button } from '@/components/ui/button';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { getCampaign } from '@/features/campaigns/campaign-storage';
@@ -160,71 +162,87 @@ function CampaignBattlePage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-4 sm:py-8">
-      <CampaignBattleHeader
-        campaign={campaign}
-        battleName={campaignBattle.name}
-        status={campaignBattle.status}
-        isDirty={campaignBattle.isDirty}
-        isSaving={isSaving}
-        onNameChange={campaignBattle.setBattleName}
-        onStart={campaignBattle.startBattle}
-        onPause={campaignBattle.pauseBattle}
-        onEnd={campaignBattle.endBattle}
-        onSave={handleManualSave}
-        onAddCharacter={() => dialogActions.setIsAddCharacterOpen(true)}
-        onAddAdversary={() => dialogActions.setIsAddAdversaryOpen(true)}
-        onOpenFightBuilder={() => setIsFightBuilderOpen(true)}
-      />
+    <GmWorkspacePage
+      immersive
+      icon={Swords}
+      tone="rose"
+      title={campaign.name}
+      bodyClassName="flex min-h-0 flex-col"
+    >
+      <div className="battle-workspace flex min-h-0 flex-1 flex-col px-3 py-3 sm:px-5 lg:px-6">
+        <CampaignBattleHeader
+          campaign={campaign}
+          battleName={campaignBattle.name}
+          status={campaignBattle.status}
+          isDirty={campaignBattle.isDirty}
+          isSaving={isSaving}
+          onNameChange={campaignBattle.setBattleName}
+          onStart={campaignBattle.startBattle}
+          onPause={campaignBattle.pauseBattle}
+          onEnd={campaignBattle.endBattle}
+          onSave={handleManualSave}
+          onAddCharacter={() => dialogActions.setIsAddCharacterOpen(true)}
+          onAddAdversary={() => dialogActions.setIsAddAdversaryOpen(true)}
+          onOpenFightBuilder={() => setIsFightBuilderOpen(true)}
+          stats={{
+            round: rosterState.currentRound,
+            pcCount: rosterState.characters.length,
+            adversaryCount: rosterState.adversaries.length,
+            environmentCount: rosterState.environments.length,
+          }}
+        />
 
-      <GMResourcesBar
-        characterCount={rosterState.characters.length}
-        environments={rosterState.environments}
-        adversaries={rosterState.adversaries}
-        fearPool={rosterState.fearPool}
-        maxFear={rosterState.maxFear}
-        selection={rosterState.selection}
-        spotlight={rosterState.spotlight}
-        useMassiveThreshold={rosterState.useMassiveThreshold}
-        undoActions={undoActions}
-        onFearChange={rosterActions.setFearPool}
-        onUseMassiveThresholdChange={rosterActions.setUseMassiveThreshold}
-        onAddEnvironment={() => dialogActions.setIsAddEnvironmentOpen(true)}
-        onSelectEnvironment={rosterActions.handleSelect}
-        onRemoveEnvironment={rosterActions.handleRemove}
-        onSpotlightEnvironment={rosterActions.handleSpotlight}
-        onEditEnvironment={setEditingEnvironment}
-        onEnvironmentChange={rosterActions.updateEnvironment}
-        onAdversaryChange={rosterActions.updateAdversary}
-        onReduceAllCountdowns={handleReduceAllCountdowns}
-      />
+        <GMResourcesBar
+          characterCount={rosterState.characters.length}
+          environments={rosterState.environments}
+          adversaries={rosterState.adversaries}
+          fearPool={rosterState.fearPool}
+          maxFear={rosterState.maxFear}
+          selection={rosterState.selection}
+          spotlight={rosterState.spotlight}
+          useMassiveThreshold={rosterState.useMassiveThreshold}
+          undoActions={undoActions}
+          onFearChange={rosterActions.setFearPool}
+          onUseMassiveThresholdChange={rosterActions.setUseMassiveThreshold}
+          onAddEnvironment={() => dialogActions.setIsAddEnvironmentOpen(true)}
+          onSelectEnvironment={rosterActions.handleSelect}
+          onRemoveEnvironment={rosterActions.handleRemove}
+          onSpotlightEnvironment={rosterActions.handleSpotlight}
+          onEditEnvironment={setEditingEnvironment}
+          onEnvironmentChange={rosterActions.updateEnvironment}
+          onAdversaryChange={rosterActions.updateAdversary}
+          onReduceAllCountdowns={handleReduceAllCountdowns}
+        />
 
-      <BattleRosterLayout
-        rosterState={rosterState}
-        rosterActions={rosterActions}
-        setEditingAdversary={setEditingAdversary}
-      />
+        <BattleRosterLayout
+          rosterState={rosterState}
+          rosterActions={rosterActions}
+          setEditingAdversary={setEditingAdversary}
+          onAddCharacterClick={() => dialogActions.setIsAddCharacterOpen(true)}
+          onAddAdversaryClick={() => dialogActions.setIsAddAdversaryOpen(true)}
+        />
 
-      <BattleDialogs
-        dialogState={dialogState}
-        dialogActions={dialogActions}
-        campaignPlayers={campaign.players ?? []}
-        existingCharacterIds={existingCharacterIds}
-        selectedAdversary={editingAdversary}
-        selectedEnvironment={editingEnvironment}
-        isFightBuilderOpen={isFightBuilderOpen}
-        currentCharacterCount={rosterState.characters.length}
-        onAddCampaignCharacter={handleAddCampaignCharacter}
-        onAddManualCharacter={handleAddCharacter}
-        onAddAdversary={handleAddAdversary}
-        onAddEnvironment={handleAddEnvironment}
-        onSaveAdversary={handleSaveAdversary}
-        onSaveEnvironment={handleSaveEnvironment}
-        onCloseAdversaryEdit={() => setEditingAdversary(null)}
-        onCloseEnvironmentEdit={() => setEditingEnvironment(null)}
-        onCloseFightBuilder={() => setIsFightBuilderOpen(false)}
-        onAddFromWizard={handleAddFromWizard}
-      />
-    </div>
+        <BattleDialogs
+          dialogState={dialogState}
+          dialogActions={dialogActions}
+          campaignPlayers={campaign.players ?? []}
+          existingCharacterIds={existingCharacterIds}
+          selectedAdversary={editingAdversary}
+          selectedEnvironment={editingEnvironment}
+          isFightBuilderOpen={isFightBuilderOpen}
+          currentCharacterCount={rosterState.characters.length}
+          onAddCampaignCharacter={handleAddCampaignCharacter}
+          onAddManualCharacter={handleAddCharacter}
+          onAddAdversary={handleAddAdversary}
+          onAddEnvironment={handleAddEnvironment}
+          onSaveAdversary={handleSaveAdversary}
+          onSaveEnvironment={handleSaveEnvironment}
+          onCloseAdversaryEdit={() => setEditingAdversary(null)}
+          onCloseEnvironmentEdit={() => setEditingEnvironment(null)}
+          onCloseFightBuilder={() => setIsFightBuilderOpen(false)}
+          onAddFromWizard={handleAddFromWizard}
+        />
+      </div>
+    </GmWorkspacePage>
   );
 }

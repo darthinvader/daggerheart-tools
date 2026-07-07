@@ -2,15 +2,9 @@ import { Lightbulb } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 
 import { IMPROV_PROMPTS } from './constants';
+import { GmToolCard } from './gm-tool-card';
 
 export function ImprovHelperCard() {
   const [improv, setImprov] = useState<string>('');
@@ -22,15 +16,14 @@ export function ImprovHelperCard() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Lightbulb className="h-4 w-4 text-amber-500" />
-          Improv Helper
-        </CardTitle>
-        <CardDescription>Prompts to spark your imagination</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <GmToolCard
+      id="improv-helper"
+      title="Improv Helper"
+      hint="Prompts to spark your imagination"
+      icon={Lightbulb}
+      iconClassName="text-amber-500"
+    >
+      <div className="space-y-4">
         <Button variant="outline" onClick={getImprovPrompt} className="w-full">
           Get a Prompt
         </Button>
@@ -41,7 +34,7 @@ export function ImprovHelperCard() {
             </p>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

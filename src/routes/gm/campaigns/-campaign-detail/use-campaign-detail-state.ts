@@ -24,6 +24,8 @@ import {
   updateCampaign,
   updateCampaignFrame,
 } from '@/features/campaigns/campaign-storage';
+import { CAMPAIGN_PHASE_CONFIG } from '@/lib/campaign-phase-config';
+import { CAMPAIGN_STATUS_CONFIG } from '@/lib/campaign-status-config';
 import type {
   Campaign,
   CampaignFrame,
@@ -251,6 +253,12 @@ export function useCampaignDetailState(
       await updateCampaign(id, {
         name: current.name,
         phase: current.phase,
+        status: current.status,
+        notes: current.notes,
+        players: current.players,
+        sessionPrepChecklist: current.sessionPrepChecklist,
+        partyInventory: current.partyInventory,
+        sessionZero: current.sessionZero,
         beastFeastEnabled: current.beastFeastEnabled,
         calendarEnabled: current.calendarEnabled,
         calendar: current.calendar,
@@ -335,6 +343,40 @@ export function useCampaignDetailState(
         }
         setChangeVersion(v => v + 1);
         return { ...current, phase };
+      });
+      const cfg = CAMPAIGN_PHASE_CONFIG[phase];
+      toast.success(`Story phase: ${cfg.label}`, {
+        description: cfg.description,
+      });
+    },
+    [setCampaign]
+  );
+
+  const handleStatusChange = useCallback(
+    (status: Campaign['status']) => {
+      setCampaign(current => {
+        if (!current) {
+          return current;
+        }
+        setChangeVersion(v => v + 1);
+        return { ...current, status };
+      });
+      const cfg = CAMPAIGN_STATUS_CONFIG[status];
+      toast.success(`Campaign status: ${cfg.label}`, {
+        description: cfg.description,
+      });
+    },
+    [setCampaign]
+  );
+
+  const handleNotesChange = useCallback(
+    (notes: string) => {
+      setCampaign(current => {
+        if (!current) {
+          return current;
+        }
+        setChangeVersion(v => v + 1);
+        return { ...current, notes };
       });
     },
     [setCampaign]
@@ -439,14 +481,18 @@ export function useCampaignDetailState(
     setSubformPendingChanges(true);
   }, []);
 
+  const markSaveEnd = useCallback(() => {
+    setDirectSaving(false);
+    setSubformPendingChanges(false);
+  }, []);
+
   const handleDirectSaveChange = useCallback(async () => {
     try {
       await reloadCampaignData();
     } finally {
-      setDirectSaving(false);
-      setSubformPendingChanges(false);
+      markSaveEnd();
     }
-  }, [reloadCampaignData]);
+  }, [reloadCampaignData, markSaveEnd]);
 
   // Compute save status - directSaving takes precedence for immediate feedback
   const saveStatus =
@@ -467,6 +513,8 @@ export function useCampaignDetailState(
     handleSave,
     handleNameChange,
     handlePhaseChange,
+    handleStatusChange,
+    handleNotesChange,
     handleBeastFeastToggle,
     handleCalendarToggle,
     handleShopToggle,
@@ -483,5 +531,6 @@ export function useCampaignDetailState(
     handleDirectSaveChange,
     markSaving,
     markPendingChange,
+    markSaveEnd,
   };
 }

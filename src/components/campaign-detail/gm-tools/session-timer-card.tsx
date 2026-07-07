@@ -2,7 +2,8 @@ import { Timer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+import { GmToolCard } from './gm-tool-card';
 
 export function SessionTimerCard() {
   const [startTime, setStartTime] = useState<number | null>(null);
@@ -42,14 +43,13 @@ export function SessionTimerCard() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Timer className="h-4 w-4 text-green-500" />
-          Session Timer
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center gap-3">
+    <GmToolCard
+      id="session-timer"
+      title="Session Timer"
+      icon={Timer}
+      iconClassName="text-green-500"
+    >
+      <div className="flex flex-col items-center gap-3">
         <p className="font-mono text-3xl font-bold tracking-wider">{display}</p>
         <div className="flex gap-2">
           <Button
@@ -68,7 +68,7 @@ export function SessionTimerCard() {
             Reset
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

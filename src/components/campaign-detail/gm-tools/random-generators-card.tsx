@@ -2,13 +2,6 @@ import { ArrowRight, Dice5 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -19,6 +12,7 @@ import {
   NON_ADDABLE_TYPES,
   NPC_DERIVED_TYPES,
 } from './generator-config';
+import { GmToolCard } from './gm-tool-card';
 import type { RandomResult, RandomResultType } from './types';
 
 interface RandomGeneratorsCardProps {
@@ -102,15 +96,14 @@ export function RandomGeneratorsCard({
   getTypeLabel,
 }: RandomGeneratorsCardProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Dice5 className="h-4 w-4 text-purple-500" />
-          Random Generators
-        </CardTitle>
-        <CardDescription>Quick inspiration when you need it</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <GmToolCard
+      id="random-generators"
+      title="Random Generators"
+      hint="Quick inspiration when you need it"
+      icon={Dice5}
+      iconClassName="text-purple-500"
+    >
+      <div className="space-y-4">
         <div className="flex flex-wrap gap-2">
           {GENERATOR_BUTTONS.map(config => (
             <GeneratorButton
@@ -128,7 +121,7 @@ export function RandomGeneratorsCard({
             getTypeLabel={getTypeLabel}
           />
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

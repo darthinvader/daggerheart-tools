@@ -451,21 +451,27 @@ function CharacterSelectCard({
                   Joined successfully
                 </p>
                 <p className="text-sm">
-                  You have been added to the campaign. Your GM can now see your
-                  character selection.
+                  You have been added to the campaign. Open your character sheet
+                  to continue playing.
                 </p>
               </div>
             </div>
-            <Button asChild className="w-full">
-              <Link
-                to="/gm/campaigns/$id"
-                params={{ id: joinedCampaignId }}
-                search={{ tab: 'overview' }}
-              >
-                Go to Campaign
-                <ArrowRight className="ml-1 size-4" />
-              </Link>
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {selectedCharacterId ? (
+                <Button asChild className="flex-1">
+                  <Link
+                    to="/character/view/$characterId"
+                    params={{ characterId: selectedCharacterId }}
+                  >
+                    Open Character Sheet
+                    <ArrowRight className="ml-1 size-4" />
+                  </Link>
+                </Button>
+              ) : null}
+              <Button asChild variant="outline" className="flex-1">
+                <Link to="/">Back to Home</Link>
+              </Button>
+            </div>
           </div>
         )}
 

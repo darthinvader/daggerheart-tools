@@ -5,10 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import type { MoonPhaseInfo } from '../use-calendar-state';
 import { MoonPhaseIcon } from './moon-phase-icon';
 
-// =====================================================================================
-// CalendarDayItem — single day item for mobile list view
-// =====================================================================================
-
 interface CalendarDayItemProps {
   dayIndex: number;
   dayOfMonth: number;

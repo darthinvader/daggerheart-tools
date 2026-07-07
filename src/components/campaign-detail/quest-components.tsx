@@ -44,6 +44,8 @@ import {
   useModalState,
   useSelectChangeHandler,
 } from './entity-card-utils';
+import { EntityFilterBanner } from './entity-filter-banner';
+import { entityCardDomId, useEntityAddFocus } from './entity-list-utils';
 import { TagInputSection } from './entity-tag-input';
 import {
   QUEST_STATUS_OPTIONS,
@@ -77,6 +79,7 @@ interface EditableQuestsProps {
   campaignId: string;
   onSaveStart: () => void;
   onPendingChange: () => void;
+  onSaveEnd: () => void;
   onQuestsChange: () => void;
   onNPCsChange?: () => void;
   onLocationsChange?: () => void;
@@ -96,6 +99,7 @@ export function EditableQuests({
   campaignId,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onQuestsChange,
   onNPCsChange,
   onLocationsChange,
@@ -123,11 +127,30 @@ export function EditableQuests({
   } = useQuestEntityHandlers({
     campaignId,
     onSaveStart,
+    onSaveEnd,
     onQuestsChange,
     onNPCsChange,
     onLocationsChange,
     onOrganizationsChange,
   });
+
+  const focusAfterAdd = useEntityAddFocus('quest');
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setStatusFilter(null);
+    setTypeFilter(null);
+  };
+
+  const handleConfirmAdd = async (title: string) => {
+    const created = await handleAddQuest(title);
+    if (created) {
+      focusAfterAdd(created.id, {
+        expand: id => setExpandedId(id),
+        clearFilters,
+      });
+    }
+  };
 
   const filteredQuests = useMemo(
     () =>
@@ -234,6 +257,11 @@ export function EditableQuests({
         </div>
       </div>
 
+      <EntityFilterBanner
+        hiddenCount={quests.length - sortedQuests.length}
+        onClear={clearFilters}
+      />
+
       {quests.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12">
@@ -270,25 +298,26 @@ export function EditableQuests({
         </Card>
       ) : (
         sortedQuests.map(quest => (
-          <QuestCard
-            key={quest.id}
-            quest={quest}
-            npcs={npcs}
-            locations={locations}
-            sessions={sessions}
-            organizations={organizations}
-            isExpanded={expandedId === quest.id}
-            onToggle={() =>
-              setExpandedId(expandedId === quest.id ? null : quest.id)
-            }
-            onUpdate={updates => handleUpdateQuest(quest.id, updates)}
-            onDelete={() => handleDeleteQuest(quest.id)}
-            onCreateNPC={handleCreateNPC}
-            onCreateLocation={handleCreateLocation}
-            onCreateOrganization={handleCreateOrganization}
-            onSaveStart={onSaveStart}
-            onPendingChange={onPendingChange}
-          />
+          <div key={quest.id} id={entityCardDomId('quest', quest.id)}>
+            <QuestCard
+              quest={quest}
+              npcs={npcs}
+              locations={locations}
+              sessions={sessions}
+              organizations={organizations}
+              isExpanded={expandedId === quest.id}
+              onToggle={() =>
+                setExpandedId(expandedId === quest.id ? null : quest.id)
+              }
+              onUpdate={updates => handleUpdateQuest(quest.id, updates)}
+              onDelete={() => handleDeleteQuest(quest.id)}
+              onCreateNPC={handleCreateNPC}
+              onCreateLocation={handleCreateLocation}
+              onCreateOrganization={handleCreateOrganization}
+              onSaveStart={onSaveStart}
+              onPendingChange={onPendingChange}
+            />
+          </div>
         ))
       )}
 
@@ -297,8 +326,11 @@ export function EditableQuests({
         onOpenChange={setAddDialogOpen}
         title="Add New Quest"
         label="Add Quest"
-        placeholder="Enter quest title..."
-        onConfirm={handleAddQuest}
+        fieldLabel="Quest title"
+        placeholder="e.g. Recover the Sunstone"
+        defaultName="New Quest"
+        description="Main plots, side quests, rumors, and objectives for your party."
+        onConfirm={handleConfirmAdd}
       />
     </div>
   );

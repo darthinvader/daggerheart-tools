@@ -5,14 +5,11 @@ import { Badge } from '@/components/ui/badge';
 import type { MoonPhaseInfo } from '../use-calendar-state';
 import { MoonPhaseIcon } from './moon-phase-icon';
 
-// =====================================================================================
-// CalendarDayCell — single day cell in the month grid (React.memo)
-// =====================================================================================
-
 interface CalendarDayCellProps {
   dayIndex: number;
   dayOfMonth: number;
   eventCount: number;
+  eventDotColors: string[];
   moonPhases: MoonPhaseInfo[];
   isSelected: boolean;
   isToday: boolean;
@@ -24,6 +21,7 @@ export const CalendarDayCell = memo(function CalendarDayCell({
   dayIndex,
   dayOfMonth,
   eventCount,
+  eventDotColors,
   moonPhases,
   isSelected,
   isToday,
@@ -45,22 +43,32 @@ export const CalendarDayCell = memo(function CalendarDayCell({
         aria-current={isToday ? 'date' : undefined}
         aria-selected={isSelected}
         className={[
-          'flex h-11 w-full min-w-11 flex-col items-center justify-center rounded-md text-sm transition-colors',
+          'flex h-14 w-full min-w-11 flex-col items-center justify-center rounded-md text-sm transition-colors',
           'hover:bg-accent hover:text-accent-foreground',
           'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
-          isToday && 'ring-primary ring-2',
-          isSelected && 'bg-primary text-primary-foreground',
+          isToday && 'ring-primary bg-primary/5 ring-2',
+          isSelected &&
+            'bg-primary text-primary-foreground hover:bg-primary/90',
         ]
           .filter(Boolean)
           .join(' ')}
       >
         <span className="font-medium">{dayOfMonth + 1}</span>
-        <span className="flex items-center gap-0.5">
-          {eventCount > 0 && (
+        <span className="flex min-h-3 items-center gap-0.5">
+          {eventDotColors.length > 0 ? (
+            eventDotColors.map((color, i) => (
+              <span
+                key={`${color}-${i}`}
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: color }}
+                aria-hidden="true"
+              />
+            ))
+          ) : eventCount > 0 ? (
             <Badge variant="secondary" className="h-3 px-1 text-[9px]">
               {eventCount}
             </Badge>
-          )}
+          ) : null}
           {moonPhases.map(mp => (
             <MoonPhaseIcon
               key={mp.name}

@@ -2,16 +2,10 @@ import { Clock } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { generateId } from '@/lib/utils';
 
+import { GmToolCard } from './gm-tool-card';
 import type { CountdownClock } from './types';
 
 export function CountdownClocksCard() {
@@ -56,17 +50,14 @@ export function CountdownClocksCard() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Clock className="h-4 w-4 text-orange-500" />
-          Countdown Clocks
-        </CardTitle>
-        <CardDescription>
-          Track progress toward events and threats
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <GmToolCard
+      id="countdown-clocks"
+      title="Countdown Clocks"
+      hint="Track progress toward events and threats"
+      icon={Clock}
+      iconClassName="text-orange-500"
+    >
+      <div className="space-y-3">
         {clocks.map(clock => (
           <div key={clock.id} className="bg-muted/50 rounded-lg p-2">
             <div className="mb-1 flex items-center justify-between">
@@ -78,7 +69,7 @@ export function CountdownClocksCard() {
                   className="h-6 w-6 p-0"
                   onClick={() => unfillSegment(clock.id)}
                 >
-                  \u2212
+                  −
                 </Button>
                 <Button
                   size="sm"
@@ -94,7 +85,7 @@ export function CountdownClocksCard() {
                   className="h-6 w-6 p-0 text-red-500"
                   onClick={() => removeClock(clock.id)}
                 >
-                  \u00d7
+                  ×
                 </Button>
               </div>
             </div>
@@ -114,7 +105,7 @@ export function CountdownClocksCard() {
             </div>
             {clock.filled === clock.segments && (
               <p className="mt-1 animate-pulse text-[11px] font-medium text-red-500">
-                \u26a0 Clock Complete!
+                ⚠ Clock Complete!
               </p>
             )}
           </div>
@@ -147,7 +138,7 @@ export function CountdownClocksCard() {
             Add
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

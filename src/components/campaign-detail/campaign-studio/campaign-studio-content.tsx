@@ -1,4 +1,5 @@
 import {
+  BeastFeastModuleGate,
   BeastFeastTabContent,
   CalendarTabContent,
   CharactersTabContent,
@@ -15,10 +16,15 @@ import {
   WorldTabContent,
 } from '@/components/campaign-detail';
 import { ShopSettingsPanel } from '@/components/shop/shop-settings-panel';
+import { getCampaignSectionGuide } from '@/lib/campaign-studio/section-guides';
 import { getCampaignStudioSection } from '@/lib/campaign-studio/sections';
 import type { Campaign, CampaignFrame } from '@/lib/schemas/campaign';
 import { cn } from '@/lib/utils';
 import type { TabValue } from '@/routes/gm/campaigns/-campaign-detail/tab-config';
+
+import { CampaignStudioSectionGuide } from './campaign-studio-section-guide';
+import { CampaignStudioSectionNav } from './campaign-studio-section-nav';
+import { CampaignStudioTabHeader } from './campaign-studio-tab-header';
 
 const FRAME_TABS = new Set<TabValue>([
   'overview',
@@ -38,6 +44,7 @@ type CampaignStudioContentProps = {
   onCopyInviteLink: () => void;
   onSaveStart: () => void;
   onPendingChange: () => void;
+  onSaveEnd: () => void;
   onSessionsChange: () => void;
   onNPCsChange: () => void;
   onLocationsChange: () => void;
@@ -59,6 +66,11 @@ type CampaignStudioContentProps = {
   onPlayersChange: (players: Campaign['players']) => void;
   setCampaign: React.Dispatch<React.SetStateAction<Campaign | null>>;
   markChanged: () => void;
+  onNavigateTab: (tab: TabValue) => void;
+  onPhaseChange?: (phase: Campaign['phase']) => void;
+  onStatusChange?: (status: Campaign['status']) => void;
+  onNotesChange?: (notes: string) => void;
+  focusMode?: boolean;
 };
 
 export function CampaignStudioContent({
@@ -72,6 +84,7 @@ export function CampaignStudioContent({
   onCopyInviteLink,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onSessionsChange,
   onNPCsChange,
   onLocationsChange,
@@ -88,29 +101,42 @@ export function CampaignStudioContent({
   onPlayersChange,
   setCampaign,
   markChanged,
+  onNavigateTab,
+  onPhaseChange,
+  onStatusChange,
+  onNotesChange,
+  focusMode = false,
 }: CampaignStudioContentProps) {
   const section = getCampaignStudioSection(tab);
   const isFrameTab = FRAME_TABS.has(tab);
+  const meta =
+    onPhaseChange && onStatusChange && onNotesChange
+      ? {
+          phase: campaign.phase,
+          status: campaign.status,
+          notes: campaign.notes ?? '',
+          onPhaseChange,
+          onStatusChange,
+          onNotesChange,
+        }
+      : undefined;
+  const frameTabProps = {
+    frame,
+    updateFrame,
+    onBlur: onFrameBlur,
+    campaign,
+    onNavigateTab,
+    meta,
+  };
+  const entityCount = section?.getCount?.(campaign);
 
   const content =
     tab === 'overview' ? (
-      <OverviewTabContent
-        frame={frame}
-        updateFrame={updateFrame}
-        onBlur={onFrameBlur}
-      />
+      <OverviewTabContent {...frameTabProps} />
     ) : tab === 'world' ? (
-      <WorldTabContent
-        frame={frame}
-        updateFrame={updateFrame}
-        onBlur={onFrameBlur}
-      />
+      <WorldTabContent {...frameTabProps} />
     ) : tab === 'mechanics' ? (
-      <MechanicsTabContent
-        frame={frame}
-        updateFrame={updateFrame}
-        onBlur={onFrameBlur}
-      />
+      <MechanicsTabContent {...frameTabProps} />
     ) : tab === 'sessions' ? (
       <SessionsTabContent
         sessions={campaign.sessions ?? []}
@@ -121,7 +147,12 @@ export function CampaignStudioContent({
         campaignId={campaign.id}
         onSaveStart={onSaveStart}
         onPendingChange={onPendingChange}
+        onSaveEnd={onSaveEnd}
         onSessionsChange={onSessionsChange}
+        onNPCsChange={onNPCsChange}
+        onLocationsChange={onLocationsChange}
+        onQuestsChange={onQuestsChange}
+        onOrganizationsChange={onOrganizationsChange}
       />
     ) : tab === 'characters' ? (
       <CharactersTabContent
@@ -133,7 +164,11 @@ export function CampaignStudioContent({
         campaignId={campaign.id}
         onSaveStart={onSaveStart}
         onPendingChange={onPendingChange}
+        onSaveEnd={onSaveEnd}
         onNPCsChange={onNPCsChange}
+        onLocationsChange={onLocationsChange}
+        onQuestsChange={onQuestsChange}
+        onOrganizationsChange={onOrganizationsChange}
       />
     ) : tab === 'locations' ? (
       <LocationsTabContent
@@ -145,7 +180,11 @@ export function CampaignStudioContent({
         campaignId={campaign.id}
         onSaveStart={onSaveStart}
         onPendingChange={onPendingChange}
+        onSaveEnd={onSaveEnd}
         onLocationsChange={onLocationsChange}
+        onNPCsChange={onNPCsChange}
+        onQuestsChange={onQuestsChange}
+        onOrganizationsChange={onOrganizationsChange}
       />
     ) : tab === 'quests' ? (
       <QuestsTabContent
@@ -158,8 +197,12 @@ export function CampaignStudioContent({
         campaignId={campaign.id}
         onSaveStart={onSaveStart}
         onPendingChange={onPendingChange}
+        onSaveEnd={onSaveEnd}
         onQuestsChange={onQuestsChange}
         onStoryThreadsChange={onStoryThreadsChange}
+        onNPCsChange={onNPCsChange}
+        onLocationsChange={onLocationsChange}
+        onOrganizationsChange={onOrganizationsChange}
       />
     ) : tab === 'organizations' ? (
       <OrganizationsTabContent
@@ -170,6 +213,7 @@ export function CampaignStudioContent({
         campaignId={campaign.id}
         onSaveStart={onSaveStart}
         onPendingChange={onPendingChange}
+        onSaveEnd={onSaveEnd}
         onOrganizationsChange={onOrganizationsChange}
         onNPCsChange={onNPCsChange}
         onLocationsChange={onLocationsChange}
@@ -189,16 +233,21 @@ export function CampaignStudioContent({
       />
     ) : tab === 'session-zero' ? (
       <SessionZeroTabContent
+        campaignId={campaign.id}
         frame={frame}
         updateFrame={updateFrame}
+        onBlur={onFrameBlur}
         sessionZero={campaign.sessionZero}
         onSessionZeroChange={onSessionZeroChange}
-        onBlur={onFrameBlur}
       />
     ) : tab === 'homebrew' ? (
       <HomebrewTabContent campaignId={campaign.id} />
-    ) : tab === 'beast-feast' && campaign.beastFeastEnabled ? (
-      <BeastFeastTabContent campaignId={campaign.id} />
+    ) : tab === 'beast-feast' ? (
+      campaign.beastFeastEnabled ? (
+        <BeastFeastTabContent campaignId={campaign.id} />
+      ) : (
+        <BeastFeastModuleGate />
+      )
     ) : tab === 'calendar' && campaign.calendarEnabled ? (
       <CalendarTabContent
         campaign={campaign}
@@ -229,17 +278,36 @@ export function CampaignStudioContent({
     <div
       key={tab}
       className={cn(
-        'campaign-studio-pane',
-        isFrameTab && 'campaign-studio-pane--frame mx-auto max-w-4xl'
+        'campaign-studio-pane w-full min-w-0',
+        section && `campaign-studio-pane--${section.group}`
       )}
     >
-      {section && isFrameTab ? (
-        <div className="mb-5 space-y-1">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {section.label}
-          </h2>
-          <p className="text-muted-foreground text-sm">{section.summary}</p>
-        </div>
+      {section && !focusMode ? (
+        <>
+          <CampaignStudioTabHeader
+            section={section}
+            count={entityCount}
+            nav={
+              <CampaignStudioSectionNav
+                campaign={campaign}
+                activeTab={tab}
+                onNavigate={onNavigateTab}
+              />
+            }
+            className={isFrameTab ? undefined : 'mb-5'}
+          />
+          {(() => {
+            const guide = getCampaignSectionGuide(tab);
+            return guide ? (
+              <CampaignStudioSectionGuide
+                campaignId={campaign.id}
+                tab={tab}
+                guide={guide}
+                className="mb-5"
+              />
+            ) : null;
+          })()}
+        </>
       ) : null}
       {content}
     </div>

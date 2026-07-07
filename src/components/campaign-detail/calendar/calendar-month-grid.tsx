@@ -3,13 +3,6 @@ import { useCallback, useRef, useState } from 'react';
 import type { DayViewModel } from '../use-calendar-state';
 import { CalendarDayCell } from './calendar-day-cell';
 
-// =====================================================================================
-// CalendarMonthGrid — Desktop month grid with role="grid" and roving tabindex
-// =====================================================================================
-
-// -------------------------------------------------------------------------------------
-// Helper: build rows of (DayViewModel | null)[] from a flat days array
-// -------------------------------------------------------------------------------------
 function buildRows(
   days: DayViewModel[],
   weekLength: number
@@ -41,9 +34,6 @@ function buildRows(
   return rows;
 }
 
-// -------------------------------------------------------------------------------------
-// Helper: build a dayIndex → flat-index map for O(1) lookup
-// -------------------------------------------------------------------------------------
 function buildDayIndexToFlatMap(days: DayViewModel[]): Map<number, number> {
   const map = new Map<number, number>();
   for (let i = 0; i < days.length; i++) {
@@ -52,9 +42,6 @@ function buildDayIndexToFlatMap(days: DayViewModel[]): Map<number, number> {
   return map;
 }
 
-// -------------------------------------------------------------------------------------
-// Key → focus-index updater lookup (replaces switch statement)
-// -------------------------------------------------------------------------------------
 type FocusIndexUpdater = (current: number, max: number, step: number) => number;
 
 const KEY_NAV_UPDATERS: Record<string, FocusIndexUpdater> = {
@@ -66,9 +53,6 @@ const KEY_NAV_UPDATERS: Record<string, FocusIndexUpdater> = {
   End: (_cur, max) => max,
 };
 
-// -------------------------------------------------------------------------------------
-// Sub-component: renders a single cell — either empty <td> or <CalendarDayCell>
-// -------------------------------------------------------------------------------------
 interface MonthGridCellProps {
   cell: DayViewModel | null;
   colIdx: number;
@@ -98,6 +82,7 @@ function MonthGridCell({
       dayIndex={cell.dayIndex}
       dayOfMonth={cell.dayOfMonth}
       eventCount={cell.eventCount}
+      eventDotColors={cell.eventDotColors}
       moonPhases={cell.moonPhases}
       isSelected={cell.dayIndex === selectedDay}
       isToday={cell.dayIndex === currentDay}
@@ -106,10 +91,6 @@ function MonthGridCell({
     />
   );
 }
-
-// -------------------------------------------------------------------------------------
-// Main component
-// -------------------------------------------------------------------------------------
 
 interface CalendarMonthGridProps {
   days: DayViewModel[];

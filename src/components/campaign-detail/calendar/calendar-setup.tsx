@@ -25,10 +25,6 @@ import {
 } from '@/lib/schemas/calendar';
 import { generateId } from '@/lib/utils';
 
-// =====================================================================================
-// CalendarSetup — Preset picker + custom wizard
-// =====================================================================================
-
 interface CalendarSetupProps {
   onSetup: (calendar: CalendarState) => void;
 }
@@ -53,10 +49,6 @@ const PRESETS = [
     factory: createHarptos,
   },
 ];
-
-// =====================================================================================
-// Helpers
-// =====================================================================================
 
 /** Call `action` when Enter or Space is pressed, matching native button behavior. */
 function handleActivationKeyDown(
@@ -101,10 +93,6 @@ function buildCustomCalendarState(
   };
 }
 
-// =====================================================================================
-// Sub-components — Preset picker mode
-// =====================================================================================
-
 interface PresetCardProps {
   label: string;
   desc: string;
@@ -135,14 +123,15 @@ interface PresetPickerProps {
 
 function PresetPicker({ onPreset, onCustom }: PresetPickerProps) {
   return (
-    <div className="mx-auto max-w-lg space-y-4 py-8">
-      <h3 className="text-center text-lg font-semibold">
-        Set Up Your Calendar
-      </h3>
-      <p className="text-muted-foreground text-center text-sm">
-        Choose a preset or create a custom calendar.
-      </p>
-      <div className="space-y-2">
+    <div className="calendar-setup mx-auto max-w-3xl space-y-6 py-6">
+      <div className="text-center">
+        <h3 className="text-xl font-semibold">Set Up Your Calendar</h3>
+        <p className="text-muted-foreground mt-2 text-sm">
+          Track in-world time, moons, seasons, and campaign events. Pick a
+          preset or build your own.
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
         {PRESETS.map(preset => (
           <PresetCard
             key={preset.value}
@@ -160,10 +149,6 @@ function PresetPicker({ onPreset, onCustom }: PresetPickerProps) {
     </div>
   );
 }
-
-// =====================================================================================
-// Sub-components — Custom calendar form sections
-// =====================================================================================
 
 interface EraEpochSectionProps {
   eraName: string;
@@ -352,10 +337,6 @@ function WeekdaysSection({ weekdays, onWeekdaysChange }: WeekdaysSectionProps) {
   );
 }
 
-// =====================================================================================
-// Sub-component — Custom calendar form (wraps all sections)
-// =====================================================================================
-
 interface CustomCalendarFormProps {
   onSetup: (calendar: CalendarState) => void;
   onBack: () => void;
@@ -469,10 +450,6 @@ function CustomCalendarForm({ onSetup, onBack }: CustomCalendarFormProps) {
     </div>
   );
 }
-
-// =====================================================================================
-// Main exported component
-// =====================================================================================
 
 export function CalendarSetup({ onSetup }: CalendarSetupProps) {
   const [mode, setMode] = useState<'pick' | 'custom'>('pick');

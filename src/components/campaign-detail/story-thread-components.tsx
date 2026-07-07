@@ -1,7 +1,7 @@
 // Story Thread components - Collapsible list with status badges
 
 import { ChevronDown, Plus, Sparkles, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
   AlertDialog,
@@ -33,11 +33,11 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { StoryThread } from '@/lib/schemas/campaign';
-import { useStoryThreadEntityHandlers } from './use-story-thread-entity-handlers';
 
-// =====================================================================================
-// Constants
-// =====================================================================================
+import { useEntityListExpansion } from './campaign-studio/use-entity-list-expansion';
+import { useEntityCardState } from './entity-card-utils';
+import { entityCardDomId, useEntityAddFocus } from './entity-list-utils';
+import { useStoryThreadEntityHandlers } from './use-story-thread-entity-handlers';
 
 const STATUS_CONFIG = {
   seeding: {
@@ -67,31 +67,25 @@ const STATUS_OPTIONS = [
   { value: 'resolved', label: 'Resolved' },
 ] as const;
 
-// =====================================================================================
-// Types
-// =====================================================================================
-
 interface EditableStoryThreadsProps {
   storyThreads: StoryThread[];
   campaignId: string;
   onSaveStart: () => void;
   onPendingChange: () => void;
+  onSaveEnd: () => void;
   onStoryThreadsChange: () => void;
 }
-
-// =====================================================================================
-// StoryThreadCard
-// =====================================================================================
 
 interface StoryThreadCardProps {
   thread: StoryThread;
   isExpanded: boolean;
   onToggle: () => void;
   onUpdate: (
-    threadId: string,
     updates: Partial<Omit<StoryThread, 'id' | 'createdAt' | 'updatedAt'>>
   ) => Promise<void>;
   onDelete: (threadId: string) => Promise<void>;
+  onSaveStart: () => void;
+  onPendingChange: () => void;
 }
 
 function StoryThreadCard({
@@ -100,13 +94,24 @@ function StoryThreadCard({
   onToggle,
   onUpdate,
   onDelete,
+  onSaveStart,
+  onPendingChange,
 }: StoryThreadCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const statusConfig = STATUS_CONFIG[thread.status];
+
+  const { localEntity, handleTextChange, handleBlur } = useEntityCardState({
+    entity: thread,
+    normalizer: (entity: StoryThread) => entity,
+    onUpdate,
+    onSaveStart,
+    onPendingChange,
+  });
+
+  const statusConfig = STATUS_CONFIG[localEntity.status];
 
   return (
     <>
-      <Card>
+      <Card id={entityCardDomId('story-thread', thread.id)}>
         <Collapsible open={isExpanded} onOpenChange={onToggle}>
           <CollapsibleTrigger asChild>
             <button
@@ -118,7 +123,7 @@ function StoryThreadCard({
               />
               <Sparkles className="h-4 w-4 shrink-0 text-purple-500" />
               <span className="min-w-0 flex-1 truncate font-medium">
-                {thread.title}
+                {localEntity.title}
               </span>
               <Badge className={statusConfig.className} variant="outline">
                 {statusConfig.label}
@@ -128,26 +133,23 @@ function StoryThreadCard({
 
           <CollapsibleContent>
             <CardContent className="space-y-4 border-t pt-4">
-              {/* Title */}
               <div className="space-y-1.5">
                 <Label htmlFor={`thread-title-${thread.id}`}>Title</Label>
                 <Input
                   id={`thread-title-${thread.id}`}
-                  value={thread.title}
-                  onChange={e => onUpdate(thread.id, { title: e.target.value })}
+                  value={localEntity.title}
+                  onChange={e => handleTextChange('title', e.target.value)}
+                  onBlur={handleBlur}
                   placeholder="Story thread title"
                 />
               </div>
 
-              {/* Status */}
               <div className="space-y-1.5">
                 <Label>Status</Label>
                 <Select
-                  value={thread.status}
+                  value={localEntity.status}
                   onValueChange={v =>
-                    onUpdate(thread.id, {
-                      status: v as StoryThread['status'],
-                    })
+                    handleTextChange('status', v as StoryThread['status'])
                   }
                 >
                   <SelectTrigger>
@@ -163,33 +165,32 @@ function StoryThreadCard({
                 </Select>
               </div>
 
-              {/* Description */}
               <div className="space-y-1.5">
                 <Label htmlFor={`thread-desc-${thread.id}`}>Description</Label>
                 <Textarea
                   id={`thread-desc-${thread.id}`}
-                  value={thread.description}
+                  value={localEntity.description}
                   onChange={e =>
-                    onUpdate(thread.id, { description: e.target.value })
+                    handleTextChange('description', e.target.value)
                   }
+                  onBlur={handleBlur}
                   placeholder="What this story thread is about..."
                   rows={3}
                 />
               </div>
 
-              {/* Notes */}
               <div className="space-y-1.5">
                 <Label htmlFor={`thread-notes-${thread.id}`}>Notes</Label>
                 <Textarea
                   id={`thread-notes-${thread.id}`}
-                  value={thread.notes}
-                  onChange={e => onUpdate(thread.id, { notes: e.target.value })}
+                  value={localEntity.notes}
+                  onChange={e => handleTextChange('notes', e.target.value)}
+                  onBlur={handleBlur}
                   placeholder="GM notes..."
                   rows={2}
                 />
               </div>
 
-              {/* Delete */}
               <div className="flex justify-end">
                 <Button
                   variant="ghost"
@@ -211,8 +212,8 @@ function StoryThreadCard({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Story Thread</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &ldquo;{thread.title}&rdquo;? This
-              action cannot be undone.
+              Are you sure you want to delete &ldquo;{localEntity.title}
+              &rdquo;? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -230,18 +231,21 @@ function StoryThreadCard({
   );
 }
 
-// =====================================================================================
-// Main Component
-// =====================================================================================
-
 export function EditableStoryThreads({
   storyThreads,
   campaignId,
   onSaveStart,
-  onPendingChange: _onPendingChange,
+  onPendingChange,
+  onSaveEnd,
   onStoryThreadsChange,
 }: EditableStoryThreadsProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const focusAfterAdd = useEntityAddFocus('story-thread');
+  const threadIds = useMemo(
+    () => storyThreads.map(thread => thread.id),
+    [storyThreads]
+  );
+  const { isExpanded, toggle, expandIncluding } =
+    useEntityListExpansion(threadIds);
 
   const {
     handleAddStoryThread,
@@ -250,13 +254,21 @@ export function EditableStoryThreads({
   } = useStoryThreadEntityHandlers({
     campaignId,
     onSaveStart,
+    onSaveEnd,
     onStoryThreadsChange,
   });
+
+  const handleAddWithFocus = async () => {
+    const created = await handleAddStoryThread();
+    if (created) {
+      focusAfterAdd(created.id, { expand: expandIncluding });
+    }
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Button onClick={handleAddStoryThread} className="flex-1">
+        <Button onClick={() => void handleAddWithFocus()} className="flex-1">
           <Plus className="mr-2 h-4 w-4" />
           Add Story Thread
         </Button>
@@ -271,7 +283,7 @@ export function EditableStoryThreads({
               description="Track foreshadowing and plot development arcs across sessions."
               action={{
                 label: 'Add First Story Thread',
-                onClick: handleAddStoryThread,
+                onClick: () => void handleAddWithFocus(),
                 variant: 'outline',
               }}
             />
@@ -282,12 +294,12 @@ export function EditableStoryThreads({
           <StoryThreadCard
             key={thread.id}
             thread={thread}
-            isExpanded={expandedId === thread.id}
-            onToggle={() =>
-              setExpandedId(prev => (prev === thread.id ? null : thread.id))
-            }
-            onUpdate={handleUpdateStoryThread}
+            isExpanded={isExpanded(thread.id)}
+            onToggle={() => toggle(thread.id)}
+            onUpdate={updates => handleUpdateStoryThread(thread.id, updates)}
             onDelete={handleDeleteStoryThread}
+            onSaveStart={onSaveStart}
+            onPendingChange={onPendingChange}
           />
         ))
       )}

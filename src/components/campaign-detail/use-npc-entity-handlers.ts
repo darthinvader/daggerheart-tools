@@ -11,19 +11,22 @@ import {
 import type { CampaignNPC } from '@/lib/schemas/campaign';
 
 import { defaultNPCPayload } from './campaign-entity-defaults';
+import { runEntityMutation } from './entity-mutation-utils';
 import { useCampaignEntityCreators } from './use-campaign-entity-creators';
 
 interface UseNPCEntityHandlersOptions {
   campaignId: string;
   onSaveStart: () => void;
-  onNPCsChange: () => void;
-  onLocationsChange?: () => void;
-  onOrganizationsChange?: () => void;
+  onSaveEnd: () => void;
+  onNPCsChange: () => void | Promise<void>;
+  onLocationsChange?: () => void | Promise<void>;
+  onOrganizationsChange?: () => void | Promise<void>;
 }
 
 export function useNPCEntityHandlers({
   campaignId,
   onSaveStart,
+  onSaveEnd,
   onNPCsChange,
   onLocationsChange,
   onOrganizationsChange,
@@ -31,20 +34,25 @@ export function useNPCEntityHandlers({
   const { handleCreateLocation, handleCreateOrganization } =
     useCampaignEntityCreators({
       campaignId,
+      onSaveStart,
+      onSaveEnd,
       onLocationsChange,
       onOrganizationsChange,
     });
 
   const handleAddNPC = useCallback(
     async (name?: string) => {
-      onSaveStart();
-      await addNPC(
-        campaignId,
-        defaultNPCPayload(name?.trim() || 'New Character')
-      );
-      onNPCsChange();
+      const displayName = name?.trim() || 'New Character';
+      return runEntityMutation({
+        onSaveStart,
+        onReload: onNPCsChange,
+        onSaveEnd,
+        mutate: () => addNPC(campaignId, defaultNPCPayload(displayName)),
+        errorMessage: 'Could not add character',
+        successMessage: `Added ${displayName}`,
+      });
     },
-    [campaignId, onSaveStart, onNPCsChange]
+    [campaignId, onNPCsChange, onSaveEnd, onSaveStart]
   );
 
   const handleUpdateNPC = useCallback(
@@ -52,31 +60,44 @@ export function useNPCEntityHandlers({
       npcId: string,
       updates: Partial<Omit<CampaignNPC, 'id' | 'createdAt' | 'updatedAt'>>
     ) => {
-      onSaveStart();
-      await updateNPC(campaignId, npcId, updates);
-      onNPCsChange();
+      await runEntityMutation({
+        onSaveStart,
+        onReload: onNPCsChange,
+        onSaveEnd,
+        mutate: async () => {
+          const updated = await updateNPC(campaignId, npcId, updates);
+          return updated ?? ({ id: npcId } as CampaignNPC);
+        },
+        errorMessage: 'Could not update character',
+      });
     },
-    [campaignId, onSaveStart, onNPCsChange]
+    [campaignId, onNPCsChange, onSaveEnd, onSaveStart]
   );
 
   const handleDeleteNPC = useCallback(
     async (npcId: string) => {
-      onSaveStart();
-      await deleteNPC(campaignId, npcId);
-      onNPCsChange();
+      await runEntityMutation({
+        onSaveStart,
+        onReload: onNPCsChange,
+        onSaveEnd,
+        mutate: async () => {
+          await deleteNPC(campaignId, npcId);
+          return { id: npcId } as CampaignNPC;
+        },
+        errorMessage: 'Could not delete character',
+        successMessage: 'Character removed',
+      });
     },
-    [campaignId, onSaveStart, onNPCsChange]
+    [campaignId, onNPCsChange, onSaveEnd, onSaveStart]
   );
 
   const handleCreateNPCWithName = useCallback(
     async (name: string): Promise<string> => {
-      onSaveStart();
-      const newNPC = await addNPC(campaignId, defaultNPCPayload(name));
-      onNPCsChange();
-      if (!newNPC) throw new Error('Failed to create NPC');
-      return newNPC.id;
+      const created = await handleAddNPC(name);
+      if (!created) throw new Error('Failed to create NPC');
+      return created.id;
     },
-    [campaignId, onSaveStart, onNPCsChange]
+    [handleAddNPC]
   );
 
   return {

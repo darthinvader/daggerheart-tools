@@ -1,12 +1,6 @@
 import { Theater } from 'lucide-react';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { GmToolCard } from './gm-tool-card';
 
 export function SceneTypeGuidanceCard() {
   const sceneTypes = [
@@ -48,17 +42,14 @@ export function SceneTypeGuidanceCard() {
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Theater className="h-4 w-4 text-indigo-500" />
-          Scene Type Guide
-        </CardTitle>
-        <CardDescription>
-          Choose scene type to set stakes and Fear budget
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2">
+    <GmToolCard
+      id="scene-type-guidance"
+      title="Scene Type Guide"
+      hint="Choose scene type to set stakes and Fear budget"
+      icon={Theater}
+      iconClassName="text-indigo-500"
+    >
+      <div className="space-y-2">
         {sceneTypes.map(s => (
           <div key={s.type} className="bg-muted/50 rounded-md px-2 py-1.5">
             <div className="flex items-center justify-between">
@@ -73,7 +64,7 @@ export function SceneTypeGuidanceCard() {
             </p>
           </div>
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

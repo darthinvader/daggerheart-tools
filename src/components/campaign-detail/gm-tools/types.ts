@@ -19,6 +19,8 @@ export interface GMToolsPanelProps {
   checklistItems: ChecklistItem[];
   onChecklistChange: (items: ChecklistItem[]) => void;
   onDeleteBattle: (battleId: string) => void | Promise<void>;
+  /** Full-width workspace layout (standalone /gm/table-tools) */
+  variant?: 'embedded' | 'workspace';
 }
 
 export type RandomResultType =

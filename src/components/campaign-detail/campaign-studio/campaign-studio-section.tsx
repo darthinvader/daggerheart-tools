@@ -11,7 +11,7 @@ export function CampaignStudioSection({
   className?: string;
 }) {
   return (
-    <div className={cn('campaign-studio-section space-y-6', className)}>
+    <div className={cn('campaign-studio-section w-full space-y-6', className)}>
       {children}
     </div>
   );

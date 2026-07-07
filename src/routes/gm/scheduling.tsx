@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 
+import { GmWorkspacePage } from '@/components/gm/gm-workspace-page';
 import { PollCreateForm } from '@/components/scheduling/poll-create-form';
 import { PollVotingCard } from '@/components/scheduling/poll-voting-card';
 import { Badge } from '@/components/ui/badge';
@@ -37,7 +38,6 @@ import {
 import type { SchedulingVoteInput } from '@/features/scheduling/scheduling-storage';
 import type { SchedulingPoll } from '@/lib/schemas/scheduling';
 import { cn } from '@/lib/utils';
-
 import { useSchedulingState } from './-use-scheduling-state';
 
 export const Route = createFileRoute('/gm/scheduling')({
@@ -72,11 +72,20 @@ function SchedulingDashboard() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <SchedulingHeader onToggleCreate={toggleShowCreate} />
-
+    <GmWorkspacePage
+      icon={CalendarCheck}
+      tone="violet"
+      title="Session scheduling"
+      description="Create polls and share voting links with your players."
+      actions={
+        <Button onClick={toggleShowCreate} className="gap-2">
+          <CalendarPlus className="size-4" />
+          New poll
+        </Button>
+      }
+    >
       {showCreate && (
-        <Card className="mb-6">
+        <Card className="border-border/60 mb-6 shadow-sm">
           <CardHeader>
             <CardTitle className="text-base">Create Scheduling Poll</CardTitle>
             <CardDescription>
@@ -120,7 +129,7 @@ function SchedulingDashboard() {
         onArchive={handleArchivePoll}
         onDelete={handleDeletePoll}
       />
-    </div>
+    </GmWorkspacePage>
   );
 }
 
@@ -130,38 +139,18 @@ function SchedulingDashboard() {
 
 function SchedulingLoadingSkeleton() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="bg-muted mb-6 h-8 w-48 animate-pulse rounded" />
+    <GmWorkspacePage
+      icon={CalendarCheck}
+      tone="violet"
+      title="Session scheduling"
+      description="Loading polls…"
+    >
       <div className="space-y-4">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-muted h-24 animate-pulse rounded-lg" />
+          <div key={i} className="bg-muted h-24 animate-pulse rounded-xl" />
         ))}
       </div>
-    </div>
-  );
-}
-
-interface SchedulingHeaderProps {
-  onToggleCreate: () => void;
-}
-
-function SchedulingHeader({ onToggleCreate }: SchedulingHeaderProps) {
-  return (
-    <div className="mb-6 flex items-center justify-between">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <CalendarCheck className="h-6 w-6 text-blue-500" />
-          Session Scheduling
-        </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Create polls and share voting links with your players
-        </p>
-      </div>
-      <Button onClick={onToggleCreate} className="gap-2">
-        <CalendarPlus className="h-4 w-4" />
-        New Poll
-      </Button>
-    </div>
+    </GmWorkspacePage>
   );
 }
 

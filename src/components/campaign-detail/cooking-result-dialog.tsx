@@ -21,7 +21,12 @@ import type { FlavorType } from '@/lib/schemas/beast-feast-cooking';
 import {
   DIE_SIZE_MAP,
   type FlavorDie,
+  getMealQualityFromRating,
 } from '@/lib/schemas/beast-feast-cooking';
+import {
+  FLAVOR_BADGE_CLASSES,
+  MEAL_QUALITY_CLASSES,
+} from './beast-feast/beast-feast-ui';
 
 // =====================================================================================
 // Types
@@ -57,6 +62,8 @@ export interface CookingResult {
   specialEffects: SpecialEffect[];
   temporaryBenefits?: string[];
   duration?: number; // Hours the meal effects last
+  recipeMatchTokens?: number;
+  matchedRecipeNames?: string[];
 }
 
 export interface CookingResultDialogProps {
@@ -70,25 +77,9 @@ export interface CookingResultDialogProps {
 // Flavor Colors (consistent with beast-feast-tab-content)
 // =====================================================================================
 
-const flavorColors: Record<FlavorType, string> = {
-  Sweet: 'bg-pink-500/20 text-pink-700 dark:text-pink-300 border-pink-500/40',
-  Salty:
-    'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40',
-  Bitter:
-    'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
-  Sour: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border-yellow-500/40',
-  Savory: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/40',
-  Weird:
-    'bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/40',
-};
+const flavorColors = FLAVOR_BADGE_CLASSES;
 
-const qualityStyles: Record<CookingResult['quality'], string> = {
-  Poor: 'bg-gray-500/20 text-gray-700 dark:text-gray-300 border-gray-500/40',
-  Decent: 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/40',
-  Good: 'bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/40',
-  Excellent:
-    'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40',
-};
+const qualityStyles = MEAL_QUALITY_CLASSES;
 
 const qualityStars: Record<CookingResult['quality'], number> = {
   Poor: 1,
@@ -167,13 +158,10 @@ export function calculateMealRating(matchedSets: MatchedSet[]): number {
 }
 
 /**
- * Determines meal quality from the rating.
+ * Determines meal quality from the rating (rulebook thresholds).
  */
 export function getMealQuality(rating: number): CookingResult['quality'] {
-  if (rating >= 16) return 'Excellent';
-  if (rating >= 9) return 'Good';
-  if (rating >= 4) return 'Decent';
-  return 'Poor';
+  return getMealQualityFromRating(rating);
 }
 
 /**
@@ -355,6 +343,31 @@ function MealBenefitsDisplay({
   );
 }
 
+function RecipeMatchDisplay({
+  tokens,
+  recipeNames,
+}: {
+  tokens: number;
+  recipeNames: string[];
+}) {
+  if (tokens <= 0 || recipeNames.length === 0) return null;
+
+  return (
+    <div className="space-y-2">
+      <h4 className="text-sm font-medium">Cookbook match</h4>
+      <div className="rounded-lg border border-green-500/40 bg-green-500/10 p-3 text-sm">
+        <p>
+          Matched: <strong>{recipeNames.join(', ')}</strong>
+        </p>
+        <p className="text-muted-foreground mt-1">
+          Add <strong>{tokens}</strong> tier token{tokens === 1 ? '' : 's'} —
+          spend instead of discarding dice when cooking this profile again.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function IngredientsUsedDisplay({ ingredients }: { ingredients: string[] }) {
   return (
     <div className="space-y-2">
@@ -434,27 +447,29 @@ export function CookingResultDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && handleClose()}>
-      <DialogContent className="w-[98vw] max-w-2xl sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
-            <ChefHat className="size-5" />
-            {cookingResult.quality === 'Poor'
-              ? 'Meal Prepared...'
-              : 'Meal Prepared Successfully!'}
-          </DialogTitle>
-          <DialogDescription>
-            {cookingResult.quality === 'Excellent'
-              ? 'An exceptional dish! The flavors harmonize perfectly.'
-              : cookingResult.quality === 'Good'
-                ? 'A satisfying meal with great flavor combinations.'
-                : cookingResult.quality === 'Decent'
-                  ? 'An acceptable meal. Room for improvement.'
-                  : 'This meal could use some work. Try different flavor combinations.'}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="w-[98vw] max-w-2xl gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <div className="border-b bg-gradient-to-br from-amber-500/15 via-orange-500/5 to-transparent px-6 py-5">
+          <DialogHeader className="space-y-1 text-left">
+            <DialogTitle className="flex items-center gap-2 text-amber-800 dark:text-amber-200">
+              <ChefHat className="size-5" />
+              {cookingResult.quality === 'Poor'
+                ? 'Meal prepared'
+                : 'Feast complete!'}
+            </DialogTitle>
+            <DialogDescription className="text-sm">
+              {cookingResult.quality === 'Excellent'
+                ? 'An exceptional dish! The flavors harmonize perfectly.'
+                : cookingResult.quality === 'Good'
+                  ? 'A satisfying meal with great flavor combinations.'
+                  : cookingResult.quality === 'Decent'
+                    ? 'An acceptable meal. Room for improvement.'
+                    : 'This meal could use some work. Try different flavor combinations.'}
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
         <ScrollArea className="max-h-[60vh]">
-          <div className="space-y-6 py-4 pr-4">
+          <div className="space-y-6 px-6 py-4">
             {!showSaveRecipe ? (
               <>
                 <MealHeader
@@ -477,6 +492,14 @@ export function CookingResultDialog({
                     />
                   )}
 
+                {cookingResult.recipeMatchTokens &&
+                  cookingResult.recipeMatchTokens > 0 && (
+                    <RecipeMatchDisplay
+                      tokens={cookingResult.recipeMatchTokens}
+                      recipeNames={cookingResult.matchedRecipeNames ?? []}
+                    />
+                  )}
+
                 <IngredientsUsedDisplay
                   ingredients={cookingResult.ingredientNames}
                 />
@@ -492,7 +515,7 @@ export function CookingResultDialog({
         </ScrollArea>
 
         {!showSaveRecipe && (
-          <DialogFooter>
+          <DialogFooter className="border-t px-6 py-4">
             {onSaveRecipe && (
               <Button variant="outline" onClick={() => setShowSaveRecipe(true)}>
                 Save as Recipe

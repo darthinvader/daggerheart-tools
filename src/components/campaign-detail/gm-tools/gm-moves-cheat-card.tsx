@@ -1,12 +1,6 @@
 import { BookOpen } from 'lucide-react';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { GmToolCard } from './gm-tool-card';
 
 export function GmMovesCheatCard() {
   const softMoves = [
@@ -25,15 +19,14 @@ export function GmMovesCheatCard() {
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <BookOpen className="h-4 w-4 text-teal-500" />
-          GM Moves Cheat Sheet
-        </CardTitle>
-        <CardDescription>Quick reminder of available moves</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <GmToolCard
+      id="gm-moves-cheat-sheet"
+      title="GM Moves Cheat Sheet"
+      hint="Quick reminder of available moves"
+      icon={BookOpen}
+      iconClassName="text-teal-500"
+    >
+      <div className="space-y-3">
         <div>
           <p className="mb-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
             Soft Moves
@@ -64,7 +57,7 @@ export function GmMovesCheatCard() {
             ))}
           </ul>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

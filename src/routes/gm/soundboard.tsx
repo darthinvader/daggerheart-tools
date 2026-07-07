@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router';
 import { Music } from 'lucide-react';
 
+import { GmWorkspacePage } from '@/components/gm/gm-workspace-page';
 import SoundboardPanel from '@/components/soundboard/soundboard-panel';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 
@@ -19,20 +20,14 @@ export const Route = createFileRoute('/gm/soundboard')({
 
 function SoundboardPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <span className="text-2xl font-bold tracking-tight">
-          <Music className="mr-2 inline-block size-7 text-pink-500" />
-          Soundboard
-        </span>
-        <p className="text-muted-foreground mt-2 max-w-2xl text-base leading-relaxed">
-          Manage ambient music, background tracks, and sound effects for your
-          sessions. Add YouTube, SoundCloud, or direct audio links — no files
-          uploaded to our servers.
-        </p>
-      </div>
-
+    <GmWorkspacePage
+      icon={Music}
+      tone="pink"
+      title="Soundboard"
+      description="Ambient music, background tracks, and sound effects for your sessions. Add YouTube, SoundCloud, or direct links — nothing is uploaded to our servers."
+      bodyClassName="!px-4 lg:!px-6"
+    >
       <SoundboardPanel />
-    </div>
+    </GmWorkspacePage>
   );
 }

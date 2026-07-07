@@ -34,6 +34,8 @@ import {
   useModalState,
   useNPCInvolvementHandlers,
 } from './entity-card-utils';
+import { EntityFilterBanner } from './entity-filter-banner';
+import { scrollToEntityCard } from './entity-list-utils';
 import {
   SessionBasicInfoSection,
   SessionCardHeader,
@@ -64,6 +66,7 @@ interface EditableSessionsProps {
   campaignId: string;
   onSaveStart: () => void;
   onPendingChange: () => void;
+  onSaveEnd: () => void;
   onSessionsChange: () => void;
   onNPCsChange?: () => void;
   onLocationsChange?: () => void;
@@ -125,6 +128,7 @@ export function EditableSessions({
   campaignId,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onSessionsChange,
   onNPCsChange,
   onLocationsChange,
@@ -154,12 +158,24 @@ export function EditableSessions({
     campaignId,
     nextSessionNumber,
     onSaveStart,
+    onSaveEnd,
     onSessionsChange,
     onNPCsChange,
     onLocationsChange,
     onQuestsChange,
     onOrganizationsChange,
   });
+
+  const clearFilters = () => setSearchQuery('');
+
+  const handleAddSessionWithFocus = async () => {
+    const created = await handleAddSession();
+    if (created) {
+      setExpandedIds(prev => new Set(prev).add(created.id));
+      clearFilters();
+      scrollToEntityCard('session', created.id);
+    }
+  };
 
   const sortedSessions = useMemo(
     () => [...sessions].sort((a, b) => b.sessionNumber - a.sessionNumber),
@@ -193,7 +209,10 @@ export function EditableSessions({
       )}
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Button onClick={handleAddSession} className="w-full sm:w-auto">
+        <Button
+          onClick={() => void handleAddSessionWithFocus()}
+          className="w-full sm:w-auto"
+        >
           <Plus className="mr-2 h-4 w-4" />
           Add Session {nextSessionNumber}
         </Button>
@@ -216,6 +235,11 @@ export function EditableSessions({
           )}
         </div>
       </div>
+
+      <EntityFilterBanner
+        hiddenCount={sessions.length - filteredSessions.length}
+        onClear={clearFilters}
+      />
 
       {filteredSessions.length === 0 ? (
         <Card className="border-dashed">

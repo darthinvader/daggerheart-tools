@@ -5,7 +5,8 @@
  * used by the overview/world/mechanics tabs.
  */
 import { Skeleton } from '@/components/ui/skeleton';
-import type { CampaignFrame } from '@/lib/schemas/campaign';
+import type { Campaign, CampaignFrame } from '@/lib/schemas/campaign';
+import type { TabValue } from '@/routes/gm/campaigns/-campaign-detail/tab-config';
 
 export function CampaignPanelSkeleton() {
   return (
@@ -16,8 +17,20 @@ export function CampaignPanelSkeleton() {
   );
 }
 
+interface CampaignStudioMetaProps {
+  phase: Campaign['phase'];
+  status: Campaign['status'];
+  notes: string;
+  onPhaseChange: (phase: Campaign['phase']) => void;
+  onStatusChange: (status: Campaign['status']) => void;
+  onNotesChange: (notes: string) => void;
+}
+
 export interface FrameTabProps {
   frame: CampaignFrame;
   updateFrame: (updates: Partial<CampaignFrame>) => void;
   onBlur: () => void;
+  campaign?: Campaign;
+  onNavigateTab?: (tab: TabValue) => void;
+  meta?: CampaignStudioMetaProps;
 }

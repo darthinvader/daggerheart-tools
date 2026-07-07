@@ -5,6 +5,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -12,16 +13,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  getCategoryColor,
+  getCategoryLabel,
+} from '@/lib/calendar/calendar-category-utils';
 import type { CalendarDate } from '@/lib/calendar/calendar-engine';
 import type { CalendarEvent, CustomCategory } from '@/lib/schemas/calendar';
+import { MAX_EVENT_SPAN } from '@/lib/schemas/calendar';
 
 import type { MoonPhaseInfo } from '../use-calendar-state';
-import { MoonPhaseIcon } from './moon-phase-icon';
-
-// =====================================================================================
-// DayDetailPanel — Events CRUD for a selected day
-// =====================================================================================
+import { MoonPhasesSection } from './calendar-moon-phases-section';
 
 interface DayDetailPanelProps {
   dayIndex: number;
@@ -48,61 +51,59 @@ const BUILTIN_CATEGORY_OPTIONS: CategoryOption[] = [
   { value: 'custom', label: 'Custom' },
 ];
 
-// -------------------------------------------------------------------------------------
-// Sub-components
-// -------------------------------------------------------------------------------------
-
-function MoonPhasesSection({
-  moonPhases,
-}: {
-  moonPhases: readonly MoonPhaseInfo[];
-}) {
-  if (moonPhases.length === 0) return null;
-
-  return (
-    <div className="flex gap-2">
-      {moonPhases.map(mp => (
-        <span
-          key={mp.name}
-          className="text-muted-foreground flex items-center gap-1 text-xs"
-        >
-          <MoonPhaseIcon
-            phase={mp.phase}
-            moonName={mp.name}
-            phaseName={mp.phaseName}
-            illumination={mp.illumination}
-            size={14}
-          />
-          {mp.phaseName}
-        </span>
-      ))}
-    </div>
-  );
+function formatEventSpan(event: CalendarEvent, viewingDay: number): string {
+  const end = event.endDay ?? event.absoluteDay;
+  if (end <= event.absoluteDay) return '';
+  if (viewingDay > event.absoluteDay && viewingDay < end) {
+    return 'Continues from earlier day';
+  }
+  return `${end - event.absoluteDay + 1} days`;
 }
 
 function EventCard({
   event,
-  categoryLabel,
+  viewingDay,
+  customCategories,
   onEdit,
   onDelete,
 }: {
   event: CalendarEvent;
-  categoryLabel: string;
+  viewingDay: number;
+  customCategories: readonly CustomCategory[];
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const color = getCategoryColor(event.category, customCategories);
+  const label = getCategoryLabel(event.category, customCategories);
+  const spanLabel = formatEventSpan(event, viewingDay);
+
   return (
-    <div className="flex items-start justify-between rounded-md border p-2 text-sm">
-      <div className="flex-1">
+    <div
+      className="flex items-start gap-2 rounded-md border p-2 text-sm"
+      style={{ borderLeftWidth: 3, borderLeftColor: color }}
+    >
+      <div className="min-w-0 flex-1">
         <div className="font-medium">{event.title}</div>
-        {event.description && (
-          <div className="text-muted-foreground">{event.description}</div>
-        )}
-        <span className="text-muted-foreground text-xs capitalize">
-          {categoryLabel}
-        </span>
+        {event.description ? (
+          <div className="text-muted-foreground mt-0.5 text-xs">
+            {event.description}
+          </div>
+        ) : null}
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span
+            className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
+            style={{ backgroundColor: color }}
+          >
+            {label}
+          </span>
+          {spanLabel ? (
+            <span className="text-muted-foreground text-[10px]">
+              {spanLabel}
+            </span>
+          ) : null}
+        </div>
       </div>
-      <div className="ml-2 flex gap-1">
+      <div className="flex shrink-0 gap-1">
         <Button
           variant="ghost"
           size="icon"
@@ -126,62 +127,34 @@ function EventCard({
   );
 }
 
-function EventsList({
-  events,
-  adding,
-  getCategoryLabel,
-  onStartEditing,
-  onDeleteEvent,
-}: {
-  events: readonly CalendarEvent[];
-  adding: boolean;
-  getCategoryLabel: (value: string) => string;
-  onStartEditing: (event: CalendarEvent) => void;
-  onDeleteEvent: (eventId: string) => void;
-}) {
-  if (events.length === 0 && !adding) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        No events — select &quot;Add Event&quot; to create one.
-      </p>
-    );
-  }
-
-  return (
-    <>
-      {events.map(event => (
-        <EventCard
-          key={event.id}
-          event={event}
-          categoryLabel={getCategoryLabel(event.category)}
-          onEdit={() => onStartEditing(event)}
-          onDelete={() => onDeleteEvent(event.id)}
-        />
-      ))}
-    </>
-  );
-}
-
 function EventForm({
   title,
   description,
   category,
+  multiDay,
+  spanDays,
   editingId,
   categoryOptions,
   onTitleChange,
   onDescriptionChange,
   onCategoryChange,
+  onMultiDayChange,
+  onSpanDaysChange,
   onSubmit,
   onCancel,
 }: {
   title: string;
   description: string;
   category: string;
+  multiDay: boolean;
+  spanDays: number;
   editingId: string | null;
   categoryOptions: CategoryOption[];
   onTitleChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
   onCategoryChange: (value: string) => void;
+  onMultiDayChange: (value: boolean) => void;
+  onSpanDaysChange: (value: number) => void;
   onSubmit: (e: FormEvent) => void;
   onCancel: () => void;
 }) {
@@ -218,6 +191,33 @@ function EventForm({
           ))}
         </SelectContent>
       </Select>
+      <div className="flex items-center justify-between gap-2 rounded-md border px-3 py-2">
+        <Label htmlFor="multi-day" className="text-sm font-normal">
+          Multi-day event
+        </Label>
+        <Switch
+          id="multi-day"
+          checked={multiDay}
+          onCheckedChange={onMultiDayChange}
+        />
+      </div>
+      {multiDay ? (
+        <div>
+          <Label htmlFor="span-days" className="text-xs">
+            Duration (days)
+          </Label>
+          <Input
+            id="span-days"
+            type="number"
+            min={2}
+            max={MAX_EVENT_SPAN + 1}
+            value={spanDays}
+            onChange={e => onSpanDaysChange(Number(e.target.value))}
+            className="mt-1"
+            aria-label="Event duration in days"
+          />
+        </div>
+      ) : null}
       <div className="flex gap-2">
         <Button type="submit" size="sm">
           {submitLabel}
@@ -230,19 +230,6 @@ function EventForm({
   );
 }
 
-function AddEventButton({ onClick }: { onClick: () => void }) {
-  return (
-    <Button variant="outline" size="sm" onClick={onClick} className="w-full">
-      <Plus className="mr-1 h-3 w-3" />
-      Add Event
-    </Button>
-  );
-}
-
-// -------------------------------------------------------------------------------------
-// Form-state hook
-// -------------------------------------------------------------------------------------
-
 function useEventForm(
   dayIndex: number,
   onAddEvent: (event: Omit<CalendarEvent, 'id'>) => void,
@@ -250,17 +237,29 @@ function useEventForm(
 ) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [eventStartDay, setEventStartDay] = useState(dayIndex);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<string>('custom');
+  const [multiDay, setMultiDay] = useState(false);
+  const [spanDays, setSpanDays] = useState(2);
 
   const resetForm = useCallback(() => {
     setTitle('');
     setDescription('');
     setCategory('custom');
+    setMultiDay(false);
+    setSpanDays(2);
+    setEventStartDay(dayIndex);
     setAdding(false);
     setEditingId(null);
-  }, []);
+  }, [dayIndex]);
+
+  const buildEndDay = useCallback((): number | undefined => {
+    if (!multiDay) return undefined;
+    const clamped = Math.min(Math.max(spanDays, 2), MAX_EVENT_SPAN + 1);
+    return eventStartDay + clamped - 1;
+  }, [eventStartDay, multiDay, spanDays]);
 
   const handleSubmit = useCallback(
     (e: FormEvent) => {
@@ -268,7 +267,8 @@ function useEventForm(
       if (!title.trim()) return;
 
       const payload = {
-        absoluteDay: dayIndex,
+        absoluteDay: eventStartDay,
+        endDay: buildEndDay(),
         title: title.trim(),
         description: description.trim(),
         category,
@@ -283,11 +283,12 @@ function useEventForm(
       resetForm();
     },
     [
-      dayIndex,
+      eventStartDay,
       title,
       description,
       category,
       editingId,
+      buildEndDay,
       onAddEvent,
       onUpdateEvent,
       resetForm,
@@ -296,9 +297,14 @@ function useEventForm(
 
   const startEditing = useCallback((event: CalendarEvent) => {
     setEditingId(event.id);
+    setEventStartDay(event.absoluteDay);
     setTitle(event.title);
     setDescription(event.description);
     setCategory(event.category);
+    const end = event.endDay ?? event.absoluteDay;
+    const isMulti = end > event.absoluteDay;
+    setMultiDay(isMulti);
+    setSpanDays(isMulti ? end - event.absoluteDay + 1 : 2);
     setAdding(true);
   }, []);
 
@@ -310,19 +316,19 @@ function useEventForm(
     title,
     description,
     category,
+    multiDay,
+    spanDays,
     setTitle,
     setDescription,
     setCategory,
+    setMultiDay,
+    setSpanDays,
     resetForm,
     handleSubmit,
     startEditing,
     startAdding,
   };
 }
-
-// -------------------------------------------------------------------------------------
-// Main component
-// -------------------------------------------------------------------------------------
 
 export function DayDetailPanel({
   dayIndex,
@@ -342,24 +348,19 @@ export function DayDetailPanel({
     return [...BUILTIN_CATEGORY_OPTIONS, ...custom];
   }, [customCategories]);
 
-  /** Resolve a category value (built-in name or custom UUID) to a display label. */
-  const getCategoryLabel = useCallback(
-    (value: string): string => {
-      const match = categoryOptions.find(o => o.value === value);
-      return match?.label ?? value;
-    },
-    [categoryOptions]
-  );
-
   const {
     adding,
     editingId,
     title,
     description,
     category,
+    multiDay,
+    spanDays,
     setTitle,
     setDescription,
     setCategory,
+    setMultiDay,
+    setSpanDays,
     resetForm,
     handleSubmit,
     startEditing,
@@ -367,11 +368,16 @@ export function DayDetailPanel({
   } = useEventForm(dayIndex, onAddEvent, onUpdateEvent);
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-base">
-          {weekday}, {monthName} {date.dayOfMonth + 1}
-        </CardTitle>
+    <Card className="calendar-day-panel h-full">
+      <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+        <div>
+          <CardTitle className="text-base">
+            {weekday}, {monthName} {date.dayOfMonth + 1}
+          </CardTitle>
+          <p className="text-muted-foreground mt-0.5 text-xs">
+            {events.length} event{events.length === 1 ? '' : 's'}
+          </p>
+        </div>
         <Button
           variant="ghost"
           size="sm"
@@ -384,29 +390,52 @@ export function DayDetailPanel({
       <CardContent className="space-y-3">
         <MoonPhasesSection moonPhases={moonPhases} />
 
-        <EventsList
-          events={events}
-          adding={adding}
-          getCategoryLabel={getCategoryLabel}
-          onStartEditing={startEditing}
-          onDeleteEvent={onDeleteEvent}
-        />
+        {events.length === 0 && !adding ? (
+          <p className="text-muted-foreground text-sm">
+            No events on this day.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {events.map(event => (
+              <EventCard
+                key={event.id}
+                event={event}
+                viewingDay={dayIndex}
+                customCategories={customCategories}
+                onEdit={() => startEditing(event)}
+                onDelete={() => onDeleteEvent(event.id)}
+              />
+            ))}
+          </div>
+        )}
 
         {adding ? (
           <EventForm
             title={title}
             description={description}
             category={category}
+            multiDay={multiDay}
+            spanDays={spanDays}
             editingId={editingId}
             categoryOptions={categoryOptions}
             onTitleChange={setTitle}
             onDescriptionChange={setDescription}
             onCategoryChange={setCategory}
+            onMultiDayChange={setMultiDay}
+            onSpanDaysChange={setSpanDays}
             onSubmit={handleSubmit}
             onCancel={resetForm}
           />
         ) : (
-          <AddEventButton onClick={startAdding} />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={startAdding}
+            className="w-full"
+          >
+            <Plus className="mr-1 h-3 w-3" />
+            Add Event
+          </Button>
         )}
       </CardContent>
     </Card>

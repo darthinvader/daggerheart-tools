@@ -2,9 +2,12 @@ import {
   createFileRoute,
   type ErrorComponentProps,
   Outlet,
+  useRouterState,
 } from '@tanstack/react-router';
+import { GmWorkspaceShell } from '@/components/gm/gm-workspace-shell';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { requireAuth } from '@/lib/auth';
+import { isGmCampaignStudioPath } from '@/lib/gm-workspace/nav';
 
 export const Route = createFileRoute('/gm')({
   beforeLoad: async () => {
@@ -34,5 +37,15 @@ function GmLoadingState() {
 }
 
 function GmLayout() {
-  return <Outlet />;
+  const pathname = useRouterState({ select: s => s.location.pathname });
+
+  if (isGmCampaignStudioPath(pathname)) {
+    return <Outlet />;
+  }
+
+  return (
+    <GmWorkspaceShell>
+      <Outlet />
+    </GmWorkspaceShell>
+  );
 }

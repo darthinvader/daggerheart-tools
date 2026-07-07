@@ -39,6 +39,8 @@ import {
   useEntityCardState,
   useModalState,
 } from './entity-card-utils';
+import { EntityFilterBanner } from './entity-filter-banner';
+import { entityCardDomId, useEntityAddFocus } from './entity-list-utils';
 import {
   LocationPickerModal,
   NPCPickerModal,
@@ -135,6 +137,7 @@ interface EditableOrganizationsProps {
   campaignId: string;
   onSaveStart: () => void;
   onPendingChange: () => void;
+  onSaveEnd: () => void;
   onOrganizationsChange: () => void;
   onNPCsChange?: () => void;
   onLocationsChange?: () => void;
@@ -153,6 +156,7 @@ export function EditableOrganizations({
   campaignId,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onOrganizationsChange,
   onNPCsChange,
   onLocationsChange,
@@ -176,11 +180,29 @@ export function EditableOrganizations({
   } = useOrganizationEntityHandlers({
     campaignId,
     onSaveStart,
+    onSaveEnd,
     onOrganizationsChange,
     onNPCsChange,
     onLocationsChange,
     onQuestsChange,
   });
+
+  const focusAfterAdd = useEntityAddFocus('organization');
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setTypeFilter(null);
+  };
+
+  const handleConfirmAdd = async (name: string) => {
+    const created = await handleAddOrganization(name);
+    if (created) {
+      focusAfterAdd(created.id, {
+        expand: id => setExpandedId(id),
+        clearFilters,
+      });
+    }
+  };
 
   const filteredOrganizations = useMemo(
     () =>
@@ -251,6 +273,11 @@ export function EditableOrganizations({
         </Select>
       </div>
 
+      <EntityFilterBanner
+        hiddenCount={organizations.length - sortedOrganizations.length}
+        onClear={clearFilters}
+      />
+
       {organizations.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12">
@@ -286,32 +313,36 @@ export function EditableOrganizations({
         </Card>
       ) : (
         sortedOrganizations.map(organization => (
-          <OrganizationCard
+          <div
             key={organization.id}
-            organization={organization}
-            npcs={npcs}
-            locations={locations}
-            quests={quests}
-            otherOrganizations={organizations.filter(
-              o => o.id !== organization.id
-            )}
-            isExpanded={expandedId === organization.id}
-            onToggle={() =>
-              setExpandedId(
-                expandedId === organization.id ? null : organization.id
-              )
-            }
-            onUpdate={updates =>
-              handleUpdateOrganization(organization.id, updates)
-            }
-            onDelete={() => handleDeleteOrganization(organization.id)}
-            onCreateNPC={handleCreateNPC}
-            onCreateLocation={handleCreateLocation}
-            onCreateQuest={handleCreateQuest}
-            onCreateOrganization={handleCreateOrganization}
-            onSaveStart={onSaveStart}
-            onPendingChange={onPendingChange}
-          />
+            id={entityCardDomId('organization', organization.id)}
+          >
+            <OrganizationCard
+              organization={organization}
+              npcs={npcs}
+              locations={locations}
+              quests={quests}
+              otherOrganizations={organizations.filter(
+                o => o.id !== organization.id
+              )}
+              isExpanded={expandedId === organization.id}
+              onToggle={() =>
+                setExpandedId(
+                  expandedId === organization.id ? null : organization.id
+                )
+              }
+              onUpdate={updates =>
+                handleUpdateOrganization(organization.id, updates)
+              }
+              onDelete={() => handleDeleteOrganization(organization.id)}
+              onCreateNPC={handleCreateNPC}
+              onCreateLocation={handleCreateLocation}
+              onCreateQuest={handleCreateQuest}
+              onCreateOrganization={handleCreateOrganization}
+              onSaveStart={onSaveStart}
+              onPendingChange={onPendingChange}
+            />
+          </div>
         ))
       )}
 
@@ -320,8 +351,11 @@ export function EditableOrganizations({
         onOpenChange={setAddDialogOpen}
         title="Add New Organization"
         label="Add Organization"
-        placeholder="Enter organization name..."
-        onConfirm={handleAddOrganization}
+        fieldLabel="Organization name"
+        placeholder="e.g. The Silver Compact"
+        defaultName="New Organization"
+        description="Guilds, factions, governments, and other groups in your world."
+        onConfirm={handleConfirmAdd}
       />
     </div>
   );

@@ -228,8 +228,17 @@ export function FramePreview({ frame }: { frame: CampaignFrame }) {
           <ul className="space-y-1.5">
             {frame.mechanics.map(mechanic => (
               <li key={mechanic.id} className="flex items-center gap-2">
-                <Sparkles className="size-4 text-violet-500" />
-                <span className="text-sm">{mechanic.name}</span>
+                <Sparkles className="size-4 shrink-0 text-violet-500" />
+                <span className="text-sm">
+                  {mechanic.name}
+                  {mechanic.rules.length > 0 ? (
+                    <span className="text-muted-foreground">
+                      {' '}
+                      · {mechanic.rules.length} rule
+                      {mechanic.rules.length === 1 ? '' : 's'}
+                    </span>
+                  ) : null}
+                </span>
               </li>
             ))}
           </ul>

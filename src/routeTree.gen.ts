@@ -43,6 +43,7 @@ import { Route as ReferencesAncestriesRouteImport } from './routes/references/an
 import { Route as ReferencesAdversariesRouteImport } from './routes/references/adversaries'
 import { Route as HomebrewNewRouteImport } from './routes/homebrew/new'
 import { Route as HomebrewBrowseRouteImport } from './routes/homebrew/browse'
+import { Route as GmTableToolsRouteImport } from './routes/gm/table-tools'
 import { Route as GmSoundboardRouteImport } from './routes/gm/soundboard'
 import { Route as GmSchedulingRouteImport } from './routes/gm/scheduling'
 import { Route as GmSavedEncountersRouteImport } from './routes/gm/saved-encounters'
@@ -230,6 +231,11 @@ const HomebrewBrowseRoute = HomebrewBrowseRouteImport.update({
   path: '/browse',
   getParentRoute: () => HomebrewRoute,
 } as any)
+const GmTableToolsRoute = GmTableToolsRouteImport.update({
+  id: '/table-tools',
+  path: '/table-tools',
+  getParentRoute: () => GmRoute,
+} as any)
 const GmSoundboardRoute = GmSoundboardRouteImport.update({
   id: '/soundboard',
   path: '/soundboard',
@@ -314,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/gm/saved-encounters': typeof GmSavedEncountersRoute
   '/gm/scheduling': typeof GmSchedulingRoute
   '/gm/soundboard': typeof GmSoundboardRoute
+  '/gm/table-tools': typeof GmTableToolsRoute
   '/homebrew/browse': typeof HomebrewBrowseRoute
   '/homebrew/new': typeof HomebrewNewRoute
   '/references/adversaries': typeof ReferencesAdversariesRoute
@@ -356,6 +363,7 @@ export interface FileRoutesByTo {
   '/gm/saved-encounters': typeof GmSavedEncountersRoute
   '/gm/scheduling': typeof GmSchedulingRoute
   '/gm/soundboard': typeof GmSoundboardRoute
+  '/gm/table-tools': typeof GmTableToolsRoute
   '/homebrew/browse': typeof HomebrewBrowseRoute
   '/homebrew/new': typeof HomebrewNewRoute
   '/references/adversaries': typeof ReferencesAdversariesRoute
@@ -406,6 +414,7 @@ export interface FileRoutesById {
   '/gm/saved-encounters': typeof GmSavedEncountersRoute
   '/gm/scheduling': typeof GmSchedulingRoute
   '/gm/soundboard': typeof GmSoundboardRoute
+  '/gm/table-tools': typeof GmTableToolsRoute
   '/homebrew/browse': typeof HomebrewBrowseRoute
   '/homebrew/new': typeof HomebrewNewRoute
   '/references/adversaries': typeof ReferencesAdversariesRoute
@@ -457,6 +466,7 @@ export interface FileRouteTypes {
     | '/gm/saved-encounters'
     | '/gm/scheduling'
     | '/gm/soundboard'
+    | '/gm/table-tools'
     | '/homebrew/browse'
     | '/homebrew/new'
     | '/references/adversaries'
@@ -499,6 +509,7 @@ export interface FileRouteTypes {
     | '/gm/saved-encounters'
     | '/gm/scheduling'
     | '/gm/soundboard'
+    | '/gm/table-tools'
     | '/homebrew/browse'
     | '/homebrew/new'
     | '/references/adversaries'
@@ -548,6 +559,7 @@ export interface FileRouteTypes {
     | '/gm/saved-encounters'
     | '/gm/scheduling'
     | '/gm/soundboard'
+    | '/gm/table-tools'
     | '/homebrew/browse'
     | '/homebrew/new'
     | '/references/adversaries'
@@ -833,6 +845,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomebrewBrowseRouteImport
       parentRoute: typeof HomebrewRoute
     }
+    '/gm/table-tools': {
+      id: '/gm/table-tools'
+      path: '/table-tools'
+      fullPath: '/gm/table-tools'
+      preLoaderRoute: typeof GmTableToolsRouteImport
+      parentRoute: typeof GmRoute
+    }
     '/gm/soundboard': {
       id: '/gm/soundboard'
       path: '/soundboard'
@@ -979,6 +998,7 @@ interface GmRouteChildren {
   GmSavedEncountersRoute: typeof GmSavedEncountersRoute
   GmSchedulingRoute: typeof GmSchedulingRoute
   GmSoundboardRoute: typeof GmSoundboardRoute
+  GmTableToolsRoute: typeof GmTableToolsRoute
   GmIndexRoute: typeof GmIndexRoute
 }
 
@@ -988,6 +1008,7 @@ const GmRouteChildren: GmRouteChildren = {
   GmSavedEncountersRoute: GmSavedEncountersRoute,
   GmSchedulingRoute: GmSchedulingRoute,
   GmSoundboardRoute: GmSoundboardRoute,
+  GmTableToolsRoute: GmTableToolsRoute,
   GmIndexRoute: GmIndexRoute,
 }
 

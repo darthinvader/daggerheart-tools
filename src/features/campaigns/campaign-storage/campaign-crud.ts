@@ -1,5 +1,8 @@
 import { getAuthenticatedUser } from '@/lib/auth';
-import { createCampaignFrameFromTemplate } from '@/lib/data/campaign-frames';
+import {
+  CAMPAIGN_TEMPLATE_MODULES,
+  createCampaignFrameFromTemplate,
+} from '@/lib/data/campaign-frames';
 import type {
   BeastFeastState,
   Campaign,
@@ -87,6 +90,8 @@ export async function createCampaign(
     throw new Error(`Template not found: ${templateId}`);
   }
 
+  const moduleDefaults = CAMPAIGN_TEMPLATE_MODULES[templateId] ?? {};
+
   const campaignData: Partial<CampaignRow> = {
     name: name ?? frame.name,
     frame,
@@ -101,6 +106,9 @@ export async function createCampaign(
     invite_code: generateInviteCode(),
     status: 'draft',
     notes: '',
+    beast_feast_enabled: moduleDefaults.beastFeastEnabled ?? false,
+    calendar_enabled: moduleDefaults.calendarEnabled ?? false,
+    shop_enabled: moduleDefaults.shopEnabled ?? false,
   };
 
   const { data, error } = await supabase
@@ -130,6 +138,7 @@ export async function updateCampaign(
       | 'players'
       | 'sessionPrepChecklist'
       | 'partyInventory'
+      | 'sessionZero'
       | 'beastFeastEnabled'
       | 'calendar'
       | 'calendarEnabled'

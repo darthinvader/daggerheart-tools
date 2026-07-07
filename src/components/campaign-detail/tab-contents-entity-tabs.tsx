@@ -2,17 +2,9 @@
  * Campaign detail — entity-collection tabs.
  *
  * Sessions, Characters (NPCs), Locations, Quests (+ story threads),
- * Organizations. Each is a header + a single editable entity list.
+ * Organizations. Tab-level titles live in CampaignStudioTabHeader.
  */
-import {
-  Building2,
-  HelpCircle,
-  Map,
-  Scroll,
-  Sparkles,
-  Target,
-  Users,
-} from 'lucide-react';
+import { Sparkles, Target } from 'lucide-react';
 
 import { EditableLocations } from '@/components/campaign-detail/location-components';
 import { EditableNPCs } from '@/components/campaign-detail/npc-components';
@@ -20,12 +12,6 @@ import { EditableOrganizations } from '@/components/campaign-detail/organization
 import { EditableQuests } from '@/components/campaign-detail/quest-components';
 import { EditableSessions } from '@/components/campaign-detail/session-components';
 import { EditableStoryThreads } from '@/components/campaign-detail/story-thread-components';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import type {
   Campaign,
   CampaignLocation,
@@ -35,17 +21,23 @@ import type {
   SessionNote,
   StoryThread,
 } from '@/lib/schemas/campaign';
-import { CampaignStudioSection } from './campaign-studio/campaign-studio-section';
 
-interface SessionsTabProps {
+import { CampaignStudioSection } from './campaign-studio/campaign-studio-section';
+import { EntitySubSection } from './campaign-studio/entity-sub-section';
+
+type EntityTabSaveProps = {
+  onSaveStart: () => void;
+  onPendingChange: () => void;
+  onSaveEnd: () => void;
+};
+
+interface SessionsTabProps extends EntityTabSaveProps {
   sessions: SessionNote[];
   npcs: CampaignNPC[];
   locations: CampaignLocation[];
   quests: CampaignQuest[];
   organizations: CampaignOrganization[];
   campaignId: string;
-  onSaveStart: () => void;
-  onPendingChange: () => void;
   onSessionsChange: () => void | Promise<void>;
   onNPCsChange?: () => void | Promise<void>;
   onLocationsChange?: () => void | Promise<void>;
@@ -62,6 +54,7 @@ export function SessionsTabContent({
   campaignId,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onSessionsChange,
   onNPCsChange,
   onLocationsChange,
@@ -69,31 +62,7 @@ export function SessionsTabContent({
   onOrganizationsChange,
 }: SessionsTabProps) {
   return (
-    <CampaignStudioSection className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Scroll className="h-4 w-4 text-amber-500" />
-            Session Notes
-          </h3>
-          <p className="text-muted-foreground text-xs">
-            Track what happens each session, key moments, and story progress
-          </p>
-        </div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-            </TooltipTrigger>
-            <TooltipContent side="left" className="max-w-xs">
-              <p>
-                Record what happened each session: highlights, NPC interactions,
-                quest progress, and memorable moments.
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
+    <CampaignStudioSection>
       <EditableSessions
         sessions={sessions}
         npcs={npcs}
@@ -103,6 +72,7 @@ export function SessionsTabContent({
         campaignId={campaignId}
         onSaveStart={onSaveStart}
         onPendingChange={onPendingChange}
+        onSaveEnd={onSaveEnd}
         onSessionsChange={onSessionsChange}
         onNPCsChange={onNPCsChange}
         onLocationsChange={onLocationsChange}
@@ -113,18 +83,18 @@ export function SessionsTabContent({
   );
 }
 
-interface CharactersTabProps {
+interface CharactersTabProps extends EntityTabSaveProps {
   npcs: CampaignNPC[];
   locations: CampaignLocation[];
   quests: CampaignQuest[];
   sessions: SessionNote[];
   organizations: CampaignOrganization[];
   campaignId: string;
-  onSaveStart: () => void;
-  onPendingChange: () => void;
   onNPCsChange: () => void | Promise<void>;
   onLocationsChange?: () => void | Promise<void>;
+  onQuestsChange?: () => void | Promise<void>;
   onOrganizationsChange?: () => void | Promise<void>;
+  onSessionsChange?: () => void | Promise<void>;
 }
 
 export function CharactersTabContent({
@@ -136,36 +106,14 @@ export function CharactersTabContent({
   campaignId,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onNPCsChange,
   onLocationsChange,
+  onQuestsChange,
   onOrganizationsChange,
 }: CharactersTabProps) {
   return (
-    <CampaignStudioSection className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Users className="h-4 w-4 text-indigo-500" />
-            Campaign Characters
-          </h3>
-          <p className="text-muted-foreground text-xs">
-            NPCs, villains, allies, and other characters in your story
-          </p>
-        </div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-            </TooltipTrigger>
-            <TooltipContent side="left" className="max-w-xs">
-              <p>
-                All NPCs in your world: allies, villains, shopkeepers, rulers.
-                Track their motivations and secrets!
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
+    <CampaignStudioSection>
       <EditableNPCs
         npcs={npcs}
         locations={locations}
@@ -175,6 +123,7 @@ export function CharactersTabContent({
         campaignId={campaignId}
         onSaveStart={onSaveStart}
         onPendingChange={onPendingChange}
+        onSaveEnd={onSaveEnd}
         onNPCsChange={onNPCsChange}
         onLocationsChange={onLocationsChange}
         onOrganizationsChange={onOrganizationsChange}
@@ -183,19 +132,18 @@ export function CharactersTabContent({
   );
 }
 
-interface LocationsTabProps {
+interface LocationsTabProps extends EntityTabSaveProps {
   locations: Campaign['locations'];
   npcs: CampaignNPC[];
   quests: CampaignQuest[];
   sessions: SessionNote[];
   organizations: CampaignOrganization[];
   campaignId: string;
-  onSaveStart: () => void;
-  onPendingChange: () => void;
   onLocationsChange: () => void | Promise<void>;
   onNPCsChange?: () => void | Promise<void>;
   onQuestsChange?: () => void | Promise<void>;
   onOrganizationsChange?: () => void | Promise<void>;
+  onSessionsChange?: () => void | Promise<void>;
 }
 
 export function LocationsTabContent({
@@ -207,37 +155,14 @@ export function LocationsTabContent({
   campaignId,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onLocationsChange,
   onNPCsChange,
   onQuestsChange,
   onOrganizationsChange,
 }: LocationsTabProps) {
   return (
-    <CampaignStudioSection className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Map className="h-4 w-4 text-emerald-500" />
-            Campaign Locations
-          </h3>
-          <p className="text-muted-foreground text-xs">
-            Cities, dungeons, and points of interest in your world
-          </p>
-        </div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-            </TooltipTrigger>
-            <TooltipContent side="left" className="max-w-xs">
-              <p>
-                Cities, dungeons, taverns, and landmarks. Add points of interest
-                to make locations come alive!
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
+    <CampaignStudioSection>
       <EditableLocations
         locations={locations ?? []}
         npcs={npcs}
@@ -247,6 +172,7 @@ export function LocationsTabContent({
         campaignId={campaignId}
         onSaveStart={onSaveStart}
         onPendingChange={onPendingChange}
+        onSaveEnd={onSaveEnd}
         onLocationsChange={onLocationsChange}
         onNPCsChange={onNPCsChange}
         onQuestsChange={onQuestsChange}
@@ -256,7 +182,7 @@ export function LocationsTabContent({
   );
 }
 
-interface QuestsTabProps {
+interface QuestsTabProps extends EntityTabSaveProps {
   quests: Campaign['quests'];
   storyThreads: StoryThread[];
   npcs: CampaignNPC[];
@@ -264,13 +190,12 @@ interface QuestsTabProps {
   sessions: SessionNote[];
   organizations: CampaignOrganization[];
   campaignId: string;
-  onSaveStart: () => void;
-  onPendingChange: () => void;
   onQuestsChange: () => void | Promise<void>;
   onStoryThreadsChange: () => void | Promise<void>;
   onNPCsChange?: () => void | Promise<void>;
   onLocationsChange?: () => void | Promise<void>;
   onOrganizationsChange?: () => void | Promise<void>;
+  onSessionsChange?: () => void | Promise<void>;
 }
 
 export function QuestsTabContent({
@@ -283,41 +208,27 @@ export function QuestsTabContent({
   campaignId,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onQuestsChange,
   onStoryThreadsChange,
   onNPCsChange,
   onLocationsChange,
   onOrganizationsChange,
 }: QuestsTabProps) {
+  const questList = quests ?? [];
+  const threadList = storyThreads ?? [];
+
   return (
-    <CampaignStudioSection className="space-y-6">
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <Target className="h-4 w-4 text-red-500" />
-              Quests & Plot Hooks
-            </h3>
-            <p className="text-muted-foreground text-xs">
-              Main quests, side quests, and story threads
-            </p>
-          </div>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-              </TooltipTrigger>
-              <TooltipContent side="left" className="max-w-xs">
-                <p>
-                  Track main storylines, side quests, rumors, and plot hooks.
-                  Link NPCs and locations involved!
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
+    <CampaignStudioSection className="space-y-8">
+      <EntitySubSection
+        title="Quests & plot hooks"
+        description="Main storylines, side quests, rumors, and objectives. Link NPCs and locations involved."
+        icon={Target}
+        iconClassName="text-red-500"
+        count={questList.length}
+      >
         <EditableQuests
-          quests={quests ?? []}
+          quests={questList}
           npcs={npcs}
           locations={locations}
           sessions={sessions}
@@ -325,62 +236,45 @@ export function QuestsTabContent({
           campaignId={campaignId}
           onSaveStart={onSaveStart}
           onPendingChange={onPendingChange}
+          onSaveEnd={onSaveEnd}
           onQuestsChange={onQuestsChange}
           onNPCsChange={onNPCsChange}
           onLocationsChange={onLocationsChange}
           onOrganizationsChange={onOrganizationsChange}
         />
-      </div>
+      </EntitySubSection>
 
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <Sparkles className="h-4 w-4 text-purple-500" />
-              Story Threads
-            </h3>
-            <p className="text-muted-foreground text-xs">
-              Foreshadowing, plot arcs, and narrative threads
-            </p>
-          </div>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-              </TooltipTrigger>
-              <TooltipContent side="left" className="max-w-xs">
-                <p>
-                  Narrative arcs that weave through your campaign. Track
-                  foreshadowing from seeding through to resolution.
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
+      <EntitySubSection
+        title="Story threads"
+        description="Narrative arcs, foreshadowing, and long-running plot beats from seeding through resolution."
+        icon={Sparkles}
+        iconClassName="text-purple-500"
+        count={threadList.length}
+      >
         <EditableStoryThreads
-          storyThreads={storyThreads ?? []}
+          storyThreads={threadList}
           campaignId={campaignId}
           onSaveStart={onSaveStart}
           onPendingChange={onPendingChange}
+          onSaveEnd={onSaveEnd}
           onStoryThreadsChange={onStoryThreadsChange}
         />
-      </div>
+      </EntitySubSection>
     </CampaignStudioSection>
   );
 }
 
-interface OrganizationsTabProps {
+interface OrganizationsTabProps extends EntityTabSaveProps {
   organizations: CampaignOrganization[];
   npcs: CampaignNPC[];
   locations: CampaignLocation[];
   quests: CampaignQuest[];
   campaignId: string;
-  onSaveStart: () => void;
-  onPendingChange: () => void;
   onOrganizationsChange: () => void | Promise<void>;
   onNPCsChange?: () => void | Promise<void>;
   onLocationsChange?: () => void | Promise<void>;
   onQuestsChange?: () => void | Promise<void>;
+  onSessionsChange?: () => void | Promise<void>;
 }
 
 export function OrganizationsTabContent({
@@ -391,37 +285,14 @@ export function OrganizationsTabContent({
   campaignId,
   onSaveStart,
   onPendingChange,
+  onSaveEnd,
   onOrganizationsChange,
   onNPCsChange,
   onLocationsChange,
   onQuestsChange,
 }: OrganizationsTabProps) {
   return (
-    <CampaignStudioSection className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Building2 className="h-4 w-4 text-purple-500" />
-            Organizations & Factions
-          </h3>
-          <p className="text-muted-foreground text-xs">
-            Guilds, factions, governments, and other groups in your world
-          </p>
-        </div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-            </TooltipTrigger>
-            <TooltipContent side="left" className="max-w-xs">
-              <p>
-                Guilds, governments, cults, and factions. Track their goals,
-                resources, and relationships!
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
+    <CampaignStudioSection>
       <EditableOrganizations
         organizations={organizations ?? []}
         npcs={npcs}
@@ -430,6 +301,7 @@ export function OrganizationsTabContent({
         campaignId={campaignId}
         onSaveStart={onSaveStart}
         onPendingChange={onPendingChange}
+        onSaveEnd={onSaveEnd}
         onOrganizationsChange={onOrganizationsChange}
         onNPCsChange={onNPCsChange}
         onLocationsChange={onLocationsChange}

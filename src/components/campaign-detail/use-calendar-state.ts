@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
+import { toast } from 'sonner';
 
+import { getCategoryColor } from '@/lib/calendar/calendar-category-utils';
 import {
   advanceDay,
   dayIndexToDate,
@@ -27,13 +29,13 @@ import type {
   CustomCategory,
   MultiCalendarEnvelope,
 } from '@/lib/schemas/calendar';
-import { MAX_EVENTS_PER_CALENDAR } from '@/lib/schemas/calendar';
+import {
+  MAX_EVENTS_PER_CALENDAR,
+  MAX_TOTAL_EVENTS,
+} from '@/lib/schemas/calendar';
 import type { Campaign } from '@/lib/schemas/campaign';
 import { generateId } from '@/lib/utils';
 
-// =====================================================================================
-// useCalendarState — v2 multi-calendar envelope support
-// =====================================================================================
 
 interface UseCalendarStateInput {
   campaign: Campaign;
@@ -53,6 +55,8 @@ export interface DayViewModel {
   dayOfMonth: number;
   weekday: string;
   eventCount: number;
+  /** Up to 3 category accent colors for event dots in the grid. */
+  eventDotColors: string[];
   moonPhases: MoonPhaseInfo[];
 }
 
@@ -179,12 +183,32 @@ export function useCalendarState({
   const eventActions = useMemo(
     () => ({
       addEvent: (event: Omit<CalendarEvent, 'id'>) => {
-        updateActive(cal => {
-          if (cal.events.length >= MAX_EVENTS_PER_CALENDAR) return cal;
-          return {
+        updateEnvelope(env => {
+          const totalEvents = env.calendars.reduce(
+            (sum, cal) => sum + cal.events.length,
+            0
+          );
+          const active = getActiveCalendar(env);
+          if (
+            !active ||
+            active.events.length >= MAX_EVENTS_PER_CALENDAR ||
+            totalEvents >= MAX_TOTAL_EVENTS
+          ) {
+            if (active && active.events.length >= MAX_EVENTS_PER_CALENDAR) {
+              toast.error(
+                `This calendar is at the ${MAX_EVENTS_PER_CALENDAR}-event limit.`
+              );
+            } else if (totalEvents >= MAX_TOTAL_EVENTS) {
+              toast.error(
+                `Campaign is at the ${MAX_TOTAL_EVENTS}-event limit across all calendars.`
+              );
+            }
+            return env;
+          }
+          return updateCalendarInEnvelope(env, env.activeCalendarId, cal => ({
             ...cal,
             events: [...cal.events, { ...event, id: generateId() }],
-          };
+          }));
         });
       },
       updateEvent: (event: CalendarEvent) => {
@@ -200,7 +224,7 @@ export function useCalendarState({
         }));
       },
     }),
-    [updateActive]
+    [updateEnvelope, updateActive]
   );
 
   const setCalendar = useCallback(
@@ -268,6 +292,11 @@ export function useCalendarState({
           customCategories: cal.customCategories.filter(
             c => c.id !== categoryId
           ),
+          events: cal.events.map(event =>
+            event.category === categoryId
+              ? { ...event, category: 'custom' }
+              : event
+          ),
         }));
       },
     }),
@@ -323,11 +352,18 @@ export function buildDayViewModels(
       return { name: moon.name, phase, phaseName, illumination };
     });
 
+    const eventDotColors = (events ?? [])
+      .slice(0, 3)
+      .map(event =>
+        getCategoryColor(event.category, calendar.customCategories)
+      );
+
     days.push({
       dayIndex,
       dayOfMonth: d,
       weekday,
       eventCount: events?.length ?? 0,
+      eventDotColors,
       moonPhases,
     });
   }

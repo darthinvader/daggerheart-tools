@@ -45,6 +45,7 @@ import type {
   CampaignPlayer,
 } from '@/lib/schemas/campaign';
 import type { SessionZero } from '@/lib/schemas/session-zero';
+import { CampaignFrameEditSection } from './campaign-studio/campaign-frame-edit-section';
 import { CampaignStudioSection } from './campaign-studio/campaign-studio-section';
 import type { ChecklistItem } from './gm-tools/types';
 import { CampaignPanelSkeleton } from './tab-contents-shared';
@@ -101,9 +102,10 @@ export function GMToolsTabContent({
   onDeleteBattle,
 }: GMToolsTabProps) {
   return (
-    <CampaignStudioSection className="space-y-6">
+    <div className="campaign-studio-gm-tools -mx-3 min-h-0 sm:-mx-5 lg:-mx-8 xl:-mx-10">
       <Suspense fallback={<CampaignPanelSkeleton />}>
         <GMToolsPanel
+          variant="workspace"
           campaignId={campaignId}
           battles={battles}
           playerNames={playerNames}
@@ -119,11 +121,12 @@ export function GMToolsTabContent({
           onDeleteBattle={onDeleteBattle}
         />
       </Suspense>
-    </CampaignStudioSection>
+    </div>
   );
 }
 
 interface SessionZeroTabProps {
+  campaignId: string;
   frame: CampaignFrame;
   updateFrame: (updates: Partial<CampaignFrame>) => void;
   sessionZero: Campaign['sessionZero'];
@@ -132,12 +135,15 @@ interface SessionZeroTabProps {
 }
 
 export function SessionZeroTabContent({
+  campaignId,
   frame,
   updateFrame,
   sessionZero,
   onSessionZeroChange,
   onBlur,
 }: SessionZeroTabProps) {
+  const questionCount = frame.sessionZeroQuestions.length;
+
   return (
     <CampaignStudioSection className="space-y-6">
       <Suspense fallback={<CampaignPanelSkeleton />}>
@@ -148,39 +154,29 @@ export function SessionZeroTabContent({
         />
       </Suspense>
 
-      {/* Legacy Session Zero Questions (from Campaign Frame) */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <MessageSquare className="h-4 w-4 text-teal-500" />
-            Additional Session Zero Questions
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Custom discussion prompts from your campaign frame template.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Custom questions from your campaign frame
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditableQuestions
-            questions={frame.sessionZeroQuestions}
-            onChange={sessionZeroQuestions =>
-              updateFrame({ sessionZeroQuestions })
-            }
-            onBlur={onBlur}
-          />
-        </CardContent>
-      </Card>
+      <CampaignFrameEditSection
+        title="Session zero questions"
+        hint="Discussion prompts for your table — frame-specific or custom. Share during session zero or character creation."
+        icon={MessageSquare}
+        iconClassName="text-teal-500"
+        defaultOpen={questionCount > 0}
+        storageKey={`${campaignId}:frame:session-zero-questions`}
+        badge={
+          questionCount > 0 ? (
+            <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-[10px] font-medium tabular-nums">
+              {questionCount}
+            </span>
+          ) : undefined
+        }
+      >
+        <EditableQuestions
+          questions={frame.sessionZeroQuestions}
+          onChange={sessionZeroQuestions =>
+            updateFrame({ sessionZeroQuestions })
+          }
+          onBlur={onBlur}
+        />
+      </CampaignFrameEditSection>
     </CampaignStudioSection>
   );
 }

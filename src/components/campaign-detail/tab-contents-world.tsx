@@ -5,12 +5,14 @@
 import { BookOpen, Scroll, Sparkles, Users, Zap } from 'lucide-react';
 
 import { EditableDistinctions } from '@/components/campaign-detail/editable-distinctions';
+import { EditableGuidanceGroup } from '@/components/campaign-detail/editable-guidance';
 import { EditablePrinciples } from '@/components/campaign-detail/editable-principles';
-import { Badge } from '@/components/ui/badge';
+import { GuidanceTemplateImport } from '@/components/campaign-detail/guidance-template-import';
+import { TagInput } from '@/components/campaign-detail/tag-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { CampaignFrame, CampaignGuidance } from '@/lib/schemas/campaign';
+import type { CampaignFrame } from '@/lib/schemas/campaign';
 
 import {
   CampaignFrameEditBody,
@@ -18,57 +20,6 @@ import {
 } from './campaign-studio/campaign-frame-edit-section';
 import { CampaignStudioSection } from './campaign-studio/campaign-studio-section';
 import type { FrameTabProps } from './tab-contents-shared';
-
-function GuidanceSection({
-  title,
-  items,
-}: {
-  title: string;
-  items: CampaignGuidance[];
-}) {
-  if (items.length === 0) return null;
-  return (
-    <div className="space-y-3">
-      <h4 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-        {title}
-      </h4>
-      <div className="space-y-3">
-        {items.map(item => (
-          <div
-            key={item.id}
-            className="bg-muted/30 space-y-2 rounded-lg border p-3"
-          >
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs">
-                {item.type}
-              </Badge>
-              <span className="text-sm font-medium">{item.name}</span>
-            </div>
-            <p className="text-muted-foreground text-sm">{item.description}</p>
-            {item.questions.length > 0 ? (
-              <div className="space-y-1 pt-1">
-                <span className="text-muted-foreground text-xs font-medium">
-                  Character questions
-                </span>
-                <ul className="space-y-1">
-                  {item.questions.map((q, i) => (
-                    <li
-                      key={i}
-                      className="text-muted-foreground flex items-start gap-2 text-xs italic"
-                    >
-                      <span className="text-primary mt-0.5">•</span>
-                      <span>{q}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function buildIncidentUpdate(
   current: CampaignFrame['incitingIncident'],
@@ -82,13 +33,19 @@ function buildIncidentUpdate(
   };
 }
 
-export function WorldTabContent({ frame, updateFrame, onBlur }: FrameTabProps) {
+export function WorldTabContent({
+  frame,
+  updateFrame,
+  onBlur,
+  campaign,
+}: FrameTabProps) {
   const incident = frame.incitingIncident;
   const hooks = incident?.hooks ?? [];
-  const hasGuidance =
-    frame.communityGuidance.length > 0 ||
-    frame.ancestryGuidance.length > 0 ||
-    frame.classGuidance.length > 0;
+  const guidanceCount =
+    frame.communityGuidance.length +
+    frame.ancestryGuidance.length +
+    frame.classGuidance.length;
+  const storagePrefix = campaign?.id;
 
   return (
     <CampaignStudioSection>
@@ -98,6 +55,9 @@ export function WorldTabContent({ frame, updateFrame, onBlur }: FrameTabProps) {
           hint="Ongoing world-building notes — history, factions, and evolving lore from play."
           icon={Scroll}
           iconClassName="text-amber-500"
+          storageKey={
+            storagePrefix ? `${storagePrefix}:frame:world-notes` : undefined
+          }
         >
           <Textarea
             value={frame.worldNotes ?? ''}
@@ -105,7 +65,7 @@ export function WorldTabContent({ frame, updateFrame, onBlur }: FrameTabProps) {
             onBlur={onBlur}
             rows={6}
             placeholder="Record evolving world lore, history, faction developments, and other details that emerge during play..."
-            className="bg-background"
+            className="bg-background/80 min-h-[10rem] w-full resize-y leading-relaxed"
           />
         </CampaignFrameEditSection>
 
@@ -114,6 +74,9 @@ export function WorldTabContent({ frame, updateFrame, onBlur }: FrameTabProps) {
           hint="What makes your world unique? Magic systems, technology, cultures, or cosmic forces that set it apart."
           icon={Sparkles}
           iconClassName="text-violet-500"
+          storageKey={
+            storagePrefix ? `${storagePrefix}:frame:distinctions` : undefined
+          }
         >
           <EditableDistinctions
             distinctions={frame.distinctions}
@@ -127,6 +90,9 @@ export function WorldTabContent({ frame, updateFrame, onBlur }: FrameTabProps) {
           hint="The catalyst that brings the party together and kicks off the adventure. What disrupts the status quo?"
           icon={Zap}
           iconClassName="text-yellow-500"
+          storageKey={
+            storagePrefix ? `${storagePrefix}:frame:incident` : undefined
+          }
         >
           <div className="space-y-4">
             <div>
@@ -162,52 +128,85 @@ export function WorldTabContent({ frame, updateFrame, onBlur }: FrameTabProps) {
                 className="bg-background mt-1"
               />
             </div>
-            {hooks.length > 0 ? (
-              <div>
-                <Label className="text-xs">Adventure hooks</Label>
-                <ul className="mt-1 space-y-1">
-                  {hooks.map((hook, i) => (
-                    <li
-                      key={i}
-                      className="text-muted-foreground flex items-start gap-2 text-sm"
-                    >
-                      <span className="text-primary mt-0.5">•</span>
-                      <span>{hook}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+            <div>
+              <Label className="text-xs">Adventure hooks</Label>
+              <p className="text-muted-foreground mb-2 text-[11px]">
+                Optional one-line prompts you can drop into play or session
+                zero.
+              </p>
+              <TagInput
+                tags={hooks}
+                onChange={nextHooks =>
+                  updateFrame({
+                    incitingIncident: buildIncidentUpdate(incident, {
+                      hooks: nextHooks,
+                    }),
+                  })
+                }
+                onBlur={onBlur}
+                placeholder="Add a hook and press Enter…"
+                variant="sky"
+              />
+            </div>
           </div>
         </CampaignFrameEditSection>
 
-        {hasGuidance ? (
-          <CampaignFrameEditSection
-            title="Character creation guidance"
-            hint="Frame-specific guidance for communities, ancestries, and classes to help players build fitting characters."
-            icon={Users}
-            iconClassName="text-teal-500"
-          >
-            <GuidanceSection
-              title="Community guidance"
+        <CampaignFrameEditSection
+          title="Character creation guidance"
+          hint="Frame-specific notes for communities, ancestries, and classes — share with players during session zero or character building."
+          icon={Users}
+          iconClassName="text-teal-500"
+          defaultOpen={guidanceCount > 0}
+          storageKey={
+            storagePrefix ? `${storagePrefix}:frame:guidance` : undefined
+          }
+          badge={
+            guidanceCount > 0 ? (
+              <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-[10px] font-medium tabular-nums">
+                {guidanceCount}
+              </span>
+            ) : undefined
+          }
+        >
+          <div className="space-y-6">
+            <GuidanceTemplateImport frame={frame} onImport={updateFrame} />
+            <EditableGuidanceGroup
+              type="community"
+              label="Community guidance"
               items={frame.communityGuidance}
+              onChange={communityGuidance => updateFrame({ communityGuidance })}
+              onBlur={onBlur}
+              campaignId={campaign?.id}
             />
-            <GuidanceSection
-              title="Ancestry guidance"
+            <EditableGuidanceGroup
+              type="ancestry"
+              label="Ancestry guidance"
               items={frame.ancestryGuidance}
+              onChange={ancestryGuidance => updateFrame({ ancestryGuidance })}
+              onBlur={onBlur}
+              campaignId={campaign?.id}
             />
-            <GuidanceSection
-              title="Class guidance"
+            <EditableGuidanceGroup
+              type="class"
+              label="Class guidance"
               items={frame.classGuidance}
+              onChange={classGuidance => updateFrame({ classGuidance })}
+              onBlur={onBlur}
+              campaignId={campaign?.id}
             />
-          </CampaignFrameEditSection>
-        ) : null}
+          </div>
+        </CampaignFrameEditSection>
 
         <CampaignFrameEditSection
           title="Player principles"
           hint="Guidelines for players: how to engage with the world, collaborate, and embody the campaign's spirit."
           icon={Users}
           iconClassName="text-blue-500"
+          storageKey={
+            storagePrefix
+              ? `${storagePrefix}:frame:player-principles`
+              : undefined
+          }
         >
           <EditablePrinciples
             principles={frame.playerPrinciples}
@@ -222,6 +221,9 @@ export function WorldTabContent({ frame, updateFrame, onBlur }: FrameTabProps) {
           hint="Reminders for yourself: pacing, tone, when to be generous or challenging, storytelling goals."
           icon={BookOpen}
           iconClassName="text-orange-500"
+          storageKey={
+            storagePrefix ? `${storagePrefix}:frame:gm-principles` : undefined
+          }
         >
           <EditablePrinciples
             principles={frame.gmPrinciples}

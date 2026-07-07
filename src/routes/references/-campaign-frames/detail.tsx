@@ -1,6 +1,8 @@
-import { Sparkles } from 'lucide-react';
-
 import { getComplexityInfo } from '@/components/campaign-detail/campaign-utils';
+import {
+  CompactMechanicBlock,
+  FrameGuidanceSection,
+} from '@/components/campaign-detail/frame-content-blocks';
 import {
   DetailBody,
   DetailProse,
@@ -37,6 +39,10 @@ export function CampaignFrameDetail({
   frame: CampaignFrameTemplate;
 }) {
   const accent = frameAccents[frame.id] ?? defaultAccent;
+  const hasGuidance =
+    frame.communityGuidance.length > 0 ||
+    frame.ancestryGuidance.length > 0 ||
+    frame.classGuidance.length > 0;
 
   return (
     <DetailBody>
@@ -109,23 +115,23 @@ export function CampaignFrameDetail({
         </DetailSection>
       ) : null}
 
+      {hasGuidance ? (
+        <DetailSection title="Character creation guidance">
+          <FrameGuidanceSection
+            communityGuidance={frame.communityGuidance}
+            ancestryGuidance={frame.ancestryGuidance}
+            classGuidance={frame.classGuidance}
+          />
+        </DetailSection>
+      ) : null}
+
       {frame.mechanics.length > 0 ? (
         <DetailSection title="Custom mechanics">
-          <ul className="space-y-2">
+          <div className="space-y-2">
             {frame.mechanics.map(mechanic => (
-              <li key={mechanic.id} className="flex items-start gap-2">
-                <Sparkles className="mt-0.5 size-4 shrink-0 text-violet-500" />
-                <div>
-                  <p className="text-sm font-medium">{mechanic.name}</p>
-                  {mechanic.description ? (
-                    <DetailProse className="mt-0.5 text-sm">
-                      {mechanic.description}
-                    </DetailProse>
-                  ) : null}
-                </div>
-              </li>
+              <CompactMechanicBlock key={mechanic.id} mechanic={mechanic} />
             ))}
-          </ul>
+          </div>
         </DetailSection>
       ) : null}
 

@@ -1,6 +1,6 @@
 export { BeastFeastTabContent } from './beast-feast-tab-content';
+export { BeastFeastModuleGate } from './beast-feast/beast-feast-module-gate';
 export { CalendarTabContent } from './calendar-tab-content';
-export { CampaignHeader } from './campaign-header';
 export { HomebrewTabContent } from './homebrew-tab-content';
 export {
   CharactersTabContent,

@@ -17,10 +17,6 @@ import { generateId } from '@/lib/utils';
 
 import { CalendarColorPicker } from './calendar-color-picker';
 
-// =====================================================================================
-// CategoryManager — CRUD for custom event categories (C4)
-// =====================================================================================
-
 interface CategoryManagerProps {
   categories: readonly CustomCategory[];
   onAdd: (category: CustomCategory) => void;

@@ -1,7 +1,5 @@
 /**
  * Story Thread Entity Handlers Hook
- *
- * Consolidates CRUD operations for EditableStoryThreads.
  */
 import { useCallback } from 'react';
 
@@ -12,50 +10,79 @@ import {
 } from '@/features/campaigns/campaign-storage';
 import type { StoryThread } from '@/lib/schemas/campaign';
 
+import { runEntityMutation } from './entity-mutation-utils';
+
 interface UseStoryThreadEntityHandlersProps {
   campaignId: string;
   onSaveStart: () => void;
-  onStoryThreadsChange: () => void;
+  onSaveEnd: () => void;
+  onStoryThreadsChange: () => void | Promise<void>;
 }
 
 export function useStoryThreadEntityHandlers({
   campaignId,
   onSaveStart,
+  onSaveEnd,
   onStoryThreadsChange,
 }: UseStoryThreadEntityHandlersProps) {
   const handleAddStoryThread = useCallback(async () => {
-    onSaveStart();
-    await addStoryThread(campaignId, {
-      title: 'New Story Thread',
-      status: 'seeding',
-      description: '',
-      hints: [],
-      relatedQuests: [],
-      relatedNpcs: [],
-      notes: '',
+    return runEntityMutation({
+      onSaveStart,
+      onReload: onStoryThreadsChange,
+      onSaveEnd,
+      mutate: () =>
+        addStoryThread(campaignId, {
+          title: 'New Story Thread',
+          status: 'seeding',
+          description: '',
+          hints: [],
+          relatedQuests: [],
+          relatedNpcs: [],
+          notes: '',
+        }),
+      errorMessage: 'Could not add story thread',
+      successMessage: 'Story thread added',
     });
-    onStoryThreadsChange();
-  }, [campaignId, onSaveStart, onStoryThreadsChange]);
+  }, [campaignId, onSaveEnd, onSaveStart, onStoryThreadsChange]);
 
   const handleUpdateStoryThread = useCallback(
     async (
       threadId: string,
       updates: Partial<Omit<StoryThread, 'id' | 'createdAt' | 'updatedAt'>>
     ) => {
-      onSaveStart();
-      await updateStoryThread(campaignId, threadId, updates);
-      onStoryThreadsChange();
+      await runEntityMutation({
+        onSaveStart,
+        onReload: onStoryThreadsChange,
+        onSaveEnd,
+        mutate: async () => {
+          const updated = await updateStoryThread(
+            campaignId,
+            threadId,
+            updates
+          );
+          return updated ?? ({ id: threadId } as StoryThread);
+        },
+        errorMessage: 'Could not update story thread',
+      });
     },
-    [campaignId, onSaveStart, onStoryThreadsChange]
+    [campaignId, onSaveEnd, onSaveStart, onStoryThreadsChange]
   );
 
   const handleDeleteStoryThread = useCallback(
     async (threadId: string) => {
-      onSaveStart();
-      await deleteStoryThread(campaignId, threadId);
-      onStoryThreadsChange();
+      await runEntityMutation({
+        onSaveStart,
+        onReload: onStoryThreadsChange,
+        onSaveEnd,
+        mutate: async () => {
+          await deleteStoryThread(campaignId, threadId);
+          return { id: threadId } as StoryThread;
+        },
+        errorMessage: 'Could not delete story thread',
+        successMessage: 'Story thread removed',
+      });
     },
-    [campaignId, onSaveStart, onStoryThreadsChange]
+    [campaignId, onSaveEnd, onSaveStart, onStoryThreadsChange]
   );
 
   return {

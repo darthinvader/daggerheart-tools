@@ -1,21 +1,8 @@
-import { AlertTriangle, ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
+import { GmToolCard } from './gm-tool-card';
 
 export function ConditionsReferenceCard() {
-  const [open, setOpen] = useState(false);
   const conditions = [
     {
       name: 'Frightened',
@@ -55,33 +42,21 @@ export function ConditionsReferenceCard() {
   ];
 
   return (
-    <Card>
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <CollapsibleTrigger asChild>
-          <CardHeader className="cursor-pointer">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <AlertTriangle className="h-4 w-4 text-red-500" />
-              Conditions Reference
-              <ChevronDown
-                className={`ml-auto h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`}
-              />
-            </CardTitle>
-            <CardDescription>
-              Common conditions and their effects
-            </CardDescription>
-          </CardHeader>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <CardContent className="space-y-1.5">
-            {conditions.map(c => (
-              <div key={c.name} className="bg-muted/50 rounded-md px-2 py-1.5">
-                <p className={`text-xs font-bold ${c.color}`}>{c.name}</p>
-                <p className="text-muted-foreground text-xs">{c.effect}</p>
-              </div>
-            ))}
-          </CardContent>
-        </CollapsibleContent>
-      </Collapsible>
-    </Card>
+    <GmToolCard
+      id="conditions-reference"
+      title="Conditions Reference"
+      hint="Common conditions and their effects"
+      icon={AlertTriangle}
+      iconClassName="text-red-500"
+    >
+      <div className="space-y-1.5">
+        {conditions.map(c => (
+          <div key={c.name} className="bg-muted/50 rounded-md px-2 py-1.5">
+            <p className={`text-xs font-bold ${c.color}`}>{c.name}</p>
+            <p className="text-muted-foreground text-xs">{c.effect}</p>
+          </div>
+        ))}
+      </div>
+    </GmToolCard>
   );
 }

@@ -59,6 +59,8 @@ function CampaignDetailPage() {
     handleSave,
     handleNameChange,
     handlePhaseChange,
+    handleStatusChange,
+    handleNotesChange,
     handleBeastFeastToggle,
     handleCalendarToggle,
     handleShopToggle,
@@ -75,6 +77,7 @@ function CampaignDetailPage() {
     handleDirectSaveChange,
     markSaving,
     markPendingChange,
+    markSaveEnd,
   } = useCampaignDetailState(id, tab, hasChildRoute);
 
   const setActiveTab = useCallback(
@@ -161,11 +164,14 @@ function CampaignDetailPage() {
       onNameChange={handleNameChange}
       onNameBlur={handleSave}
       onPhaseChange={handlePhaseChange}
+      onStatusChange={handleStatusChange}
+      onNotesChange={handleNotesChange}
       onBeastFeastToggle={handleBeastFeastToggle}
       onCalendarToggle={handleCalendarToggle}
       onShopToggle={handleShopToggle}
       onSaveStart={markSaving}
       onPendingChange={markPendingChange}
+      onSaveEnd={markSaveEnd}
       onSessionsChange={handleDirectSaveChange}
       onNPCsChange={handleDirectSaveChange}
       onLocationsChange={handleDirectSaveChange}
@@ -180,6 +186,7 @@ function CampaignDetailPage() {
       onDeleteBattle={handleDeleteBattle}
       onPartyInventoryChange={handlePartyInventoryChange}
       onPlayersChange={handlePlayersChange}
+      onCampaignReload={handleDirectSaveChange}
       setCampaign={setCampaign}
       markChanged={markChanged}
     />

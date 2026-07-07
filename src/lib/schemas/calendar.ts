@@ -25,7 +25,7 @@ export const MAX_CALENDARS_PER_CAMPAIGN = 10 as const;
 export const MAX_EVENTS_PER_CALENDAR = 200 as const;
 
 /** Maximum total events across all calendars in a campaign. */
-const MAX_TOTAL_EVENTS = 2000 as const;
+export const MAX_TOTAL_EVENTS = 2000 as const;
 
 /** Maximum custom categories per calendar. */
 const MAX_CUSTOM_CATEGORIES = 50 as const;

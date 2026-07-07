@@ -43,7 +43,7 @@ export const CAMPAIGN_STUDIO_GROUP_LABELS: Record<
   modules: 'Modules',
 };
 
-export const CAMPAIGN_STUDIO_SECTIONS: CampaignStudioSectionDef[] = [
+const CAMPAIGN_STUDIO_SECTIONS: CampaignStudioSectionDef[] = [
   {
     id: 'overview',
     label: 'Overview',

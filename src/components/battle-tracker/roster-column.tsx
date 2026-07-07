@@ -16,6 +16,7 @@ interface RosterColumnProps {
   children: React.ReactNode;
   className?: string;
   headerClassName?: string;
+  tone?: 'blue' | 'rose' | 'neutral';
 }
 
 export function RosterColumn({
@@ -27,17 +28,25 @@ export function RosterColumn({
   children,
   className,
   headerClassName,
+  tone = 'neutral',
 }: RosterColumnProps) {
+  const toneHeaderClass = {
+    blue: 'from-blue-500/10 to-background border-blue-500/15',
+    rose: 'from-rose-500/10 to-background border-rose-500/15',
+    neutral: 'from-muted/40 to-background',
+  }[tone];
+
   return (
     <Card
       className={cn(
-        'flex h-[calc(100vh-220px)] min-h-[28rem] flex-col overflow-hidden',
+        'battle-roster-panel border-border/70 flex h-[calc(100vh-260px)] min-h-[28rem] flex-col overflow-hidden shadow-sm',
         className
       )}
     >
       <CardHeader
         className={cn(
-          'from-muted/40 to-background flex-none border-b bg-gradient-to-r py-3',
+          'flex-none border-b bg-gradient-to-r py-3',
+          toneHeaderClass,
           headerClassName
         )}
       >

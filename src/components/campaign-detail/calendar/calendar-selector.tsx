@@ -1,14 +1,22 @@
 import {
   Download,
   MoreHorizontal,
+  Palette,
   Pencil,
   Plus,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,10 +29,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   calendarFromExport,
   exportCalendar,
+  exportFullCalendar,
   importCalendarDefinition,
+  importFullCalendar,
 } from '@/lib/calendar/calendar-export';
 import type { Calendar } from '@/lib/schemas/calendar';
 import {
@@ -33,13 +44,9 @@ import {
 } from '@/lib/schemas/calendar';
 import { generateId } from '@/lib/utils';
 
-// =====================================================================================
-// CalendarSelector — Dropdown to switch / manage multiple calendars (A1)
-// =====================================================================================
+import { CalendarColorPicker } from './calendar-color-picker';
 
-/** Trigger a browser download for a calendar export JSON. */
-function triggerExportDownload(cal: Calendar): void {
-  const json = exportCalendar(cal);
+function triggerExportDownload(cal: Calendar, json: string): void {
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -56,32 +63,25 @@ interface CalendarSelectorProps {
   onCreate: (calendar: Calendar) => void;
   onDelete: (calendarId: string) => void;
   onRename: (calendarId: string, newName: string) => void;
-}
-
-// ---------------------------------------------------------------------------
-// Sub-components
-// ---------------------------------------------------------------------------
-
-interface CalendarRenameFormProps {
-  renameValue: string;
-  onRenameValueChange: (value: string) => void;
-  onCommitRename: () => void;
+  onSetColor: (calendarId: string, color: string) => void;
 }
 
 function CalendarRenameForm({
   renameValue,
   onRenameValueChange,
   onCommitRename,
-}: CalendarRenameFormProps) {
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onCommitRename();
-  };
-
+}: {
+  renameValue: string;
+  onRenameValueChange: (value: string) => void;
+  onCommitRename: () => void;
+}) {
   return (
     <form
       className="flex flex-1 items-center gap-1 px-2 py-1"
-      onSubmit={handleSubmit}
+      onSubmit={e => {
+        e.preventDefault();
+        onCommitRename();
+      }}
     >
       <Input
         value={renameValue}
@@ -96,30 +96,26 @@ function CalendarRenameForm({
   );
 }
 
-interface CalendarItemActionsProps {
-  cal: Calendar;
-  canDelete: boolean;
-  onStartRename: (cal: Calendar, e: React.MouseEvent) => void;
-  onExport: (cal: Calendar, e: React.MouseEvent) => void;
-  onDelete: (calId: string) => void;
-  onCloseParent: () => void;
-}
-
 function CalendarItemActions({
   cal,
   canDelete,
   onStartRename,
-  onExport,
+  onExportDefinition,
+  onExportFull,
+  onStartColorEdit,
   onDelete,
   onCloseParent,
-}: CalendarItemActionsProps) {
+}: {
+  cal: Calendar;
+  canDelete: boolean;
+  onStartRename: (cal: Calendar, e: React.MouseEvent) => void;
+  onExportDefinition: (cal: Calendar, e: React.MouseEvent) => void;
+  onExportFull: (cal: Calendar, e: React.MouseEvent) => void;
+  onStartColorEdit: (cal: Calendar, e: React.MouseEvent) => void;
+  onDelete: (calId: string) => void;
+  onCloseParent: () => void;
+}) {
   const stopPropagation = (e: React.MouseEvent) => e.stopPropagation();
-
-  const handleDelete = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onCloseParent();
-    onDelete(cal.id);
-  };
 
   return (
     <DropdownMenu>
@@ -139,16 +135,31 @@ function CalendarItemActions({
           <Pencil className="mr-2 h-3.5 w-3.5" />
           Rename
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={e => onExport(cal, e)}>
-          <Download className="mr-2 h-3.5 w-3.5" />
-          Export
+        <DropdownMenuItem onClick={e => onStartColorEdit(cal, e)}>
+          <Palette className="mr-2 h-3.5 w-3.5" />
+          Accent color
         </DropdownMenuItem>
-        {canDelete && (
-          <DropdownMenuItem variant="destructive" onClick={handleDelete}>
+        <DropdownMenuItem onClick={e => onExportDefinition(cal, e)}>
+          <Download className="mr-2 h-3.5 w-3.5" />
+          Export definition
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={e => onExportFull(cal, e)}>
+          <Download className="mr-2 h-3.5 w-3.5" />
+          Export with events
+        </DropdownMenuItem>
+        {canDelete ? (
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={e => {
+              e.stopPropagation();
+              onCloseParent();
+              onDelete(cal.id);
+            }}
+          >
             <Trash2 className="mr-2 h-3.5 w-3.5" />
             Delete
           </DropdownMenuItem>
-        )}
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -161,14 +172,17 @@ export function CalendarSelector({
   onCreate,
   onDelete,
   onRename,
+  onSetColor,
 }: CalendarSelectorProps) {
   const [open, setOpen] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [colorDialogCal, setColorDialogCal] = useState<Calendar | null>(null);
+  const [colorValue, setColorValue] = useState<string>(DEFAULT_CALENDAR_COLOR);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const activeName =
-    calendars.find(c => c.id === activeCalendarId)?.name ?? 'Calendar';
+  const activeCal = calendars.find(c => c.id === activeCalendarId);
+  const activeName = activeCal?.name ?? 'Calendar';
   const atCapacity = calendars.length >= MAX_CALENDARS_PER_CAMPAIGN;
   const closeMenu = () => setOpen(false);
 
@@ -187,33 +201,51 @@ export function CalendarSelector({
     setRenameValue('');
   };
 
-  const handleExport = (cal: Calendar, e: React.MouseEvent) => {
+  const handleExportDefinition = (cal: Calendar, e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    triggerExportDownload(cal);
+    triggerExportDownload(cal, exportCalendar(cal));
+    toast.success(`Exported "${cal.name}" definition`);
   };
 
-  const handleImportClick = () => {
-    fileInputRef.current?.click();
+  const handleExportFull = (cal: Calendar, e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    triggerExportDownload(cal, exportFullCalendar(cal));
+    toast.success(`Exported "${cal.name}" with events`);
+  };
+
+  const startColorEdit = (cal: Calendar, e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setColorDialogCal(cal);
+    setColorValue(cal.color);
+    closeMenu();
+  };
+
+  const commitColor = () => {
+    if (colorDialogCal) {
+      onSetColor(colorDialogCal.id, colorValue);
+      toast.success('Calendar color updated');
+    }
+    setColorDialogCal(null);
   };
 
   const handleNewCalendar = () => {
-    // Clone the active calendar's definition with a fresh name/id/events
-    const activeCalendar = calendars.find(c => c.id === activeCalendarId);
-    if (!activeCalendar) return;
-    const newCal: Calendar = {
+    if (!activeCal) return;
+    onCreate({
       id: generateId(),
       name: `Calendar ${calendars.length + 1}`,
       color: DEFAULT_CALENDAR_COLOR,
-      preset: activeCalendar.preset,
-      definition: activeCalendar.definition,
+      preset: activeCal.preset,
+      definition: activeCal.definition,
       currentDay: 0,
-      epochLabel: activeCalendar.epochLabel,
-      eraName: activeCalendar.eraName,
+      epochLabel: activeCal.epochLabel,
+      eraName: activeCal.eraName,
       events: [],
       customCategories: [],
-    };
-    onCreate(newCal);
+    });
+    toast.success('New calendar created');
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -222,19 +254,29 @@ export function CalendarSelector({
     const reader = new FileReader();
     reader.onload = () => {
       const raw = reader.result as string;
-      const result = importCalendarDefinition(raw);
-      if (result.success) {
-        const cal = calendarFromExport(result.data);
+      const fullResult = importFullCalendar(raw);
+      if (fullResult.success) {
+        onCreate(fullResult.data);
+        toast.success(`Imported "${fullResult.data.name}" with events`);
+        e.target.value = '';
+        return;
+      }
+
+      const defResult = importCalendarDefinition(raw);
+      if (defResult.success) {
+        const cal = calendarFromExport(defResult.data);
         onCreate(cal);
+        toast.success(`Imported "${cal.name}" definition`);
       } else {
-        globalThis.alert(
-          'Import failed: the selected file is not a valid calendar export.'
+        toast.error(
+          defResult.success === false
+            ? defResult.error
+            : 'Import failed — invalid calendar file.'
         );
       }
+      e.target.value = '';
     };
     reader.readAsText(file);
-    // Reset so the same file can be re-selected
-    e.target.value = '';
   };
 
   return (
@@ -245,16 +287,14 @@ export function CalendarSelector({
             <span
               className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full"
               style={{
-                backgroundColor:
-                  calendars.find(c => c.id === activeCalendarId)?.color ??
-                  '#6366f1',
+                backgroundColor: activeCal?.color ?? DEFAULT_CALENDAR_COLOR,
               }}
               aria-hidden="true"
             />
             {activeName}
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-64">
+        <DropdownMenuContent align="start" className="w-72">
           <DropdownMenuLabel>Calendars</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuRadioGroup
@@ -287,7 +327,9 @@ export function CalendarSelector({
                   cal={cal}
                   canDelete={calendars.length > 1}
                   onStartRename={startRename}
-                  onExport={handleExport}
+                  onExportDefinition={handleExportDefinition}
+                  onExportFull={handleExportFull}
+                  onStartColorEdit={startColorEdit}
                   onDelete={onDelete}
                   onCloseParent={closeMenu}
                 />
@@ -301,7 +343,10 @@ export function CalendarSelector({
               <Plus className="mr-2 h-3.5 w-3.5" />
               New Calendar
             </DropdownMenuItem>
-            <DropdownMenuItem disabled={atCapacity} onClick={handleImportClick}>
+            <DropdownMenuItem
+              disabled={atCapacity}
+              onClick={() => fileInputRef.current?.click()}
+            >
               <Upload className="mr-2 h-3.5 w-3.5" />
               Import Calendar
             </DropdownMenuItem>
@@ -309,15 +354,40 @@ export function CalendarSelector({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Hidden file input for import */}
       <input
         ref={fileInputRef}
         type="file"
-        accept=".json"
+        accept=".json,application/json"
         className="hidden"
         onChange={handleFileChange}
         aria-hidden="true"
       />
+
+      <Dialog
+        open={colorDialogCal !== null}
+        onOpenChange={o => {
+          if (!o) setColorDialogCal(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>
+              Accent color{colorDialogCal ? ` — ${colorDialogCal.name}` : ''}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Label id="cal-accent-color">Pick a color</Label>
+            <CalendarColorPicker
+              value={colorValue}
+              onChange={setColorValue}
+              labelId="cal-accent-color"
+            />
+            <Button className="w-full" onClick={commitColor}>
+              Save color
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

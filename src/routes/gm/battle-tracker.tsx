@@ -3,20 +3,18 @@ import {
   type ErrorComponentProps,
   useSearch,
 } from '@tanstack/react-router';
+import { Swords } from 'lucide-react';
 import { useCallback } from 'react';
 import { z } from 'zod';
-import { DetailSidebar } from '@/components/battle-tracker/detail-sidebar';
+
+import { BattleRosterGrid } from '@/components/battle-tracker/battle-roster-grid';
+import { BattleWorkspaceHeader } from '@/components/battle-tracker/battle-workspace-header';
 import { GMResourcesBar } from '@/components/battle-tracker/gm-resources-bar';
-import { useSpendFear } from '@/components/battle-tracker/use-spend-fear';
+import { GmWorkspacePage } from '@/components/gm/gm-workspace-page';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { useUndoShortcuts } from '@/lib/undo';
 
-import {
-  BattleDialogs,
-  BattleHeader,
-  LinkCampaignDialog,
-  RosterGrid,
-} from './-battle-tracker-sections';
+import { BattleDialogs, LinkCampaignDialog } from './-battle-tracker-sections';
 import { useBattleTrackerPageState } from './-use-battle-tracker-page-state';
 
 const searchSchema = z.object({
@@ -105,88 +103,101 @@ function BattleTrackerPage() {
     [dialogActions]
   );
 
-  const handleSpendFear = useSpendFear(rosterState, rosterActions);
-
   return (
-    <div className="container mx-auto px-4 py-4 sm:py-8">
-      <BattleHeader
-        battleName={battleName}
-        battleStatus={battleStatus}
-        activeBattleId={activeBattleId}
-        campaigns={campaigns}
-        isSaving={saveBattleMutation.isPending}
-        isLinking={linkToCampaignMutation.isPending}
-        onBattleNameChange={setBattleName}
-        onStart={handleStartBattle}
-        onPause={handlePauseBattle}
-        onEnd={handleEndBattle}
-        onNewBattle={handleNewBattle}
-        onSave={handleSave}
-        onLinkClick={handleOpenLinkDialog}
-        onAddCharacterClick={handleOpenAddCharacter}
-        onAddAdversaryClick={handleOpenAddAdversary}
-        onFightBuilderClick={handleOpenFightBuilder}
-      />
+    <GmWorkspacePage
+      immersive
+      icon={Swords}
+      tone="rose"
+      title="Quick battle"
+      bodyClassName="flex min-h-0 flex-col"
+    >
+      <div className="battle-workspace flex min-h-0 flex-1 flex-col px-3 py-3 sm:px-5 lg:px-6">
+        <BattleWorkspaceHeader
+          mode="standalone"
+          battleName={battleName}
+          status={
+            battleStatus as 'planning' | 'active' | 'paused' | 'completed'
+          }
+          activeBattleId={activeBattleId}
+          campaigns={campaigns}
+          isSaving={saveBattleMutation.isPending}
+          isLinking={linkToCampaignMutation.isPending}
+          onNameChange={setBattleName}
+          onStart={handleStartBattle}
+          onPause={handlePauseBattle}
+          onEnd={handleEndBattle}
+          onNewBattle={handleNewBattle}
+          onSave={handleSave}
+          onLinkClick={handleOpenLinkDialog}
+          onAddCharacter={handleOpenAddCharacter}
+          onAddAdversary={handleOpenAddAdversary}
+          onOpenFightBuilder={handleOpenFightBuilder}
+          stats={{
+            round: rosterState.currentRound,
+            pcCount: rosterState.characters.length,
+            adversaryCount: rosterState.adversaries.length,
+            environmentCount: rosterState.environments.length,
+          }}
+        />
 
-      <GMResourcesBar
-        characterCount={rosterState.characters.length}
-        environments={rosterState.environments}
-        adversaries={rosterState.adversaries}
-        fearPool={rosterState.fearPool}
-        maxFear={rosterState.maxFear}
-        selection={rosterState.selection}
-        spotlight={rosterState.spotlight}
-        useMassiveThreshold={rosterState.useMassiveThreshold}
-        undoActions={undoActions}
-        onFearChange={rosterActions.setFearPool}
-        onUseMassiveThresholdChange={rosterActions.setUseMassiveThreshold}
-        onAddEnvironment={handleOpenAddEnvironment}
-        onSelectEnvironment={rosterActions.handleSelect}
-        onRemoveEnvironment={rosterActions.handleRemove}
-        onSpotlightEnvironment={rosterActions.handleSpotlight}
-        onEditEnvironment={setEditingEnvironment}
-        onEnvironmentChange={rosterActions.updateEnvironment}
-        onAdversaryChange={rosterActions.updateAdversary}
-        onReduceAllCountdowns={handleReduceAllCountdowns}
-      />
+        <GMResourcesBar
+          characterCount={rosterState.characters.length}
+          environments={rosterState.environments}
+          adversaries={rosterState.adversaries}
+          fearPool={rosterState.fearPool}
+          maxFear={rosterState.maxFear}
+          selection={rosterState.selection}
+          spotlight={rosterState.spotlight}
+          useMassiveThreshold={rosterState.useMassiveThreshold}
+          undoActions={undoActions}
+          onFearChange={rosterActions.setFearPool}
+          onUseMassiveThresholdChange={rosterActions.setUseMassiveThreshold}
+          onAddEnvironment={handleOpenAddEnvironment}
+          onSelectEnvironment={rosterActions.handleSelect}
+          onRemoveEnvironment={rosterActions.handleRemove}
+          onSpotlightEnvironment={rosterActions.handleSpotlight}
+          onEditEnvironment={setEditingEnvironment}
+          onEnvironmentChange={rosterActions.updateEnvironment}
+          onAdversaryChange={rosterActions.updateAdversary}
+          onReduceAllCountdowns={handleReduceAllCountdowns}
+        />
 
-      <RosterGrid
-        rosterState={rosterState}
-        rosterActions={rosterActions}
-        onEditAdversary={setEditingAdversary}
-        onSpendFear={handleSpendFear}
-        onAddCharacterClick={handleOpenAddCharacter}
-        onAddAdversaryClick={handleOpenAddAdversary}
-        DetailSidebarComponent={DetailSidebar}
-      />
+        <BattleRosterGrid
+          rosterState={rosterState}
+          rosterActions={rosterActions}
+          onEditAdversary={setEditingAdversary}
+          onAddCharacterClick={handleOpenAddCharacter}
+          onAddAdversaryClick={handleOpenAddAdversary}
+        />
 
-      <BattleDialogs
-        dialogState={dialogState}
-        dialogActions={dialogActions}
-        editingAdversary={editingAdversary}
-        editingEnvironment={editingEnvironment}
-        isFightBuilderOpen={isFightBuilderOpen}
-        characterCount={rosterState.characters.length}
-        onAddCharacter={handleAddCharacter}
-        onAddAdversary={handleAddAdversary}
-        onAddEnvironment={handleAddEnvironment}
-        onAddFromWizard={handleAddFromWizard}
-        onSaveAdversary={handleSaveAdversary}
-        onSaveEnvironment={handleSaveEnvironment}
-        setEditingAdversary={setEditingAdversary}
-        setEditingEnvironment={setEditingEnvironment}
-        setIsFightBuilderOpen={setIsFightBuilderOpen}
-      />
+        <BattleDialogs
+          dialogState={dialogState}
+          dialogActions={dialogActions}
+          editingAdversary={editingAdversary}
+          editingEnvironment={editingEnvironment}
+          isFightBuilderOpen={isFightBuilderOpen}
+          characterCount={rosterState.characters.length}
+          onAddCharacter={handleAddCharacter}
+          onAddAdversary={handleAddAdversary}
+          onAddEnvironment={handleAddEnvironment}
+          onAddFromWizard={handleAddFromWizard}
+          onSaveAdversary={handleSaveAdversary}
+          onSaveEnvironment={handleSaveEnvironment}
+          setEditingAdversary={setEditingAdversary}
+          setEditingEnvironment={setEditingEnvironment}
+          setIsFightBuilderOpen={setIsFightBuilderOpen}
+        />
 
-      <LinkCampaignDialog
-        isOpen={isLinkDialogOpen}
-        campaigns={campaigns}
-        selectedCampaignId={selectedCampaignId}
-        isLinking={linkToCampaignMutation.isPending}
-        onOpenChange={setIsLinkDialogOpen}
-        onCampaignSelect={setSelectedCampaignId}
-        onLink={handleLinkToCampaign}
-      />
-    </div>
+        <LinkCampaignDialog
+          isOpen={isLinkDialogOpen}
+          campaigns={campaigns}
+          selectedCampaignId={selectedCampaignId}
+          isLinking={linkToCampaignMutation.isPending}
+          onOpenChange={setIsLinkDialogOpen}
+          onCampaignSelect={setSelectedCampaignId}
+          onLink={handleLinkToCampaign}
+        />
+      </div>
+    </GmWorkspacePage>
   );
 }

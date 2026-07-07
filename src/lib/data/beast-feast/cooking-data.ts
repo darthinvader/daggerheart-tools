@@ -261,7 +261,10 @@ export const PLOVER_CAVE_INGREDIENTS: Omit<Ingredient, 'id' | 'createdAt'>[] = [
 /**
  * Special ingredients with unique mechanical effects.
  */
-const FEATURED_INGREDIENTS: Omit<SpecialIngredient, 'id' | 'createdAt'>[] = [
+export const FEATURED_INGREDIENTS: Omit<
+  SpecialIngredient,
+  'id' | 'createdAt'
+>[] = [
   {
     name: 'Diregazelle Skull Marrow',
     description: 'Marrow from the swift diregazelle, infused with speed.',
@@ -387,7 +390,7 @@ const FEATURED_INGREDIENTS: Omit<SpecialIngredient, 'id' | 'createdAt'>[] = [
 /**
  * Maps beast names to their harvestable ingredients.
  */
-interface BeastIngredientData {
+export interface BeastIngredientData {
   beastName: string;
   maxHP: number;
   ingredientCount: number;
@@ -399,7 +402,7 @@ interface BeastIngredientData {
 /**
  * Pre-defined beasts and their ingredients for the Plover Caves.
  */
-const PLOVER_CAVE_BEASTS: BeastIngredientData[] = [
+export const PLOVER_CAVE_BEASTS: BeastIngredientData[] = [
   // Shallows
   {
     beastName: 'Cave Beetle',
@@ -554,7 +557,7 @@ const PLOVER_CAVE_BEASTS: BeastIngredientData[] = [
 /**
  * Basic recipes that new adventurers might know.
  */
-const STARTER_RECIPES: Omit<
+export const STARTER_RECIPES: Omit<
   BeastFeastRecipe,
   'id' | 'createdAt' | 'updatedAt'
 >[] = [
@@ -683,3 +686,24 @@ function getFeaturedIngredient(
     ) ?? null
   );
 }
+
+/** All ingredient templates available for manual add / harvest tools. */
+export const ALL_INGREDIENT_TEMPLATES: Omit<Ingredient, 'id' | 'createdAt'>[] =
+  [...PLOVER_CAVE_INGREDIENTS, ...FEATURED_INGREDIENTS];
+
+export function createIngredientFromTemplate(
+  template: Omit<Ingredient, 'id' | 'createdAt'>
+): Ingredient {
+  return {
+    ...template,
+    id: generateId('ing'),
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export {
+  getFeaturedIngredient,
+  getIngredientCountForBeast,
+  getIngredientsForBeast,
+  getRandomBloom,
+};

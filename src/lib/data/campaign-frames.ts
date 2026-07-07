@@ -1,9 +1,25 @@
+import { regenerateFrameIds } from '@/lib/campaign-studio/frame-import';
 import type { CampaignFrame } from '../schemas/campaign';
+import { generateId } from '../utils';
 
 /**
  * Pre-built campaign frame templates from the Daggerheart rulebook.
  * GMs can use these as starting points or inspiration for their own campaigns.
  */
+/** Recommended module toggles when creating a campaign from a template. */
+export const CAMPAIGN_TEMPLATE_MODULES: Record<
+  string,
+  {
+    beastFeastEnabled?: boolean;
+    calendarEnabled?: boolean;
+    shopEnabled?: boolean;
+  }
+> = {
+  blank: {},
+  witherwild: {},
+  'beast-feast': { beastFeastEnabled: true },
+};
+
 export const CAMPAIGN_FRAME_TEMPLATES: CampaignFrame[] = [
   {
     id: 'blank',
@@ -233,21 +249,14 @@ export const CAMPAIGN_FRAME_TEMPLATES: CampaignFrame[] = [
     mechanics: [
       {
         id: 'witherwild-corruption',
-        name: 'Witherwild Corruption',
+        name: 'Corruption from the Witherwild',
         description:
-          'Track corruption levels as PCs encounter Withered threats.',
+          'Adversaries and environments can gain the Withered type. Describe how the Witherwild warped them. Keep about 20 Wither tokens on hand (they can be the same tokens you use for Fear).',
         rules: [
-          'When exposed to Witherwild energy, mark corruption.',
-          'At 3 corruption, gain a minor mutation.',
-        ],
-      },
-      {
-        id: 'fanewick-spirits',
-        name: 'Fanewick Spirits',
-        description: 'Faint Divinities can be bargained with for boons.',
-        rules: [
-          'Spirits require offerings.',
-          'Roll to negotiate - success grants a boon, failure may anger them.',
+          'When a PC takes Severe damage from a Withered adversary or environment, they gain a Wither token on their character sheet.',
+          'After gaining a token, the PC rolls their Fear Die. If the result is equal to or below their Wither token count, they immediately gain a scar, clear all Wither tokens, and describe how the Witherwild permanently changed them.',
+          'At the end of each session, clear all Wither tokens from PC sheets; the GM gains an equal amount of Fear.',
+          'If a PC dies with Wither tokens on their sheet, their body is permanently taken over by the Witherwild.',
         ],
       },
     ],
@@ -2037,8 +2046,49 @@ export const CAMPAIGN_THEME_OPTIONS = [
 /**
  * Get a campaign frame template by ID
  */
-function getCampaignFrameTemplate(id: string): CampaignFrame | undefined {
+export function getCampaignFrameTemplate(
+  id: string
+): CampaignFrame | undefined {
   return CAMPAIGN_FRAME_TEMPLATES.find(frame => frame.id === id);
+}
+
+/** Clone guidance arrays from a template with fresh IDs (safe to merge). */
+export function cloneGuidanceFromTemplate(
+  templateId: string
+): Pick<
+  CampaignFrame,
+  'communityGuidance' | 'ancestryGuidance' | 'classGuidance'
+> | null {
+  const template = getCampaignFrameTemplate(templateId);
+  if (!template || templateId === 'blank') return null;
+
+  const remap = (items: CampaignFrame['communityGuidance']) =>
+    items.map(item => ({
+      ...item,
+      id: `${item.id}-${generateId()}`,
+    }));
+
+  return {
+    communityGuidance: remap(template.communityGuidance),
+    ancestryGuidance: remap(template.ancestryGuidance),
+    classGuidance: remap(template.classGuidance),
+  };
+}
+
+/** Clone mechanics from a template with fresh IDs (safe to merge). */
+export function cloneMechanicsFromTemplate(
+  templateId: string
+): CampaignFrame['mechanics'] | null {
+  const template = getCampaignFrameTemplate(templateId);
+  if (!template || templateId === 'blank' || template.mechanics.length === 0) {
+    return null;
+  }
+
+  return template.mechanics.map(mechanic => ({
+    ...mechanic,
+    id: `${mechanic.id}-${generateId()}`,
+    rules: [...mechanic.rules],
+  }));
 }
 
 /**
@@ -2051,9 +2101,11 @@ export function createCampaignFrameFromTemplate(
   const template = getCampaignFrameTemplate(templateId);
   if (!template) return undefined;
 
-  return {
-    ...template,
-    id: newId,
-    isTemplate: false,
-  };
+  return regenerateFrameIds(
+    {
+      ...template,
+      isTemplate: false,
+    },
+    newId
+  );
 }

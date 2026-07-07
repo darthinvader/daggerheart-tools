@@ -6,10 +6,6 @@ import {
 } from '@/lib/schemas/calendar';
 import { cn } from '@/lib/utils';
 
-// =====================================================================================
-// CalendarColorPicker — Accessible swatch grid using radiogroup semantics (H1)
-// =====================================================================================
-
 interface CalendarColorPickerProps {
   value: string;
   onChange: (color: string) => void;

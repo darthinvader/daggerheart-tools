@@ -1,6 +1,16 @@
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { LayoutGrid, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useState } from 'react';
 
+import { getCampaignEntityCounts } from '@/components/campaign-detail/campaign-utils';
 import { Button } from '@/components/ui/button';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer';
+import { CAMPAIGN_PHASE_CONFIG } from '@/lib/campaign-phase-config';
 import {
   CAMPAIGN_STUDIO_GROUP_LABELS,
   type CampaignStudioSectionDef,
@@ -9,6 +19,13 @@ import {
 import type { Campaign } from '@/lib/schemas/campaign';
 import { cn } from '@/lib/utils';
 import type { TabValue } from '@/routes/gm/campaigns/-campaign-detail/tab-config';
+
+const MOBILE_PRIMARY_TABS: TabValue[] = [
+  'overview',
+  'sessions',
+  'characters',
+  'gm-tools',
+];
 
 function StudioNavItem({
   section,
@@ -32,8 +49,8 @@ function StudioNavItem({
       aria-selected={isActive}
       onClick={onSelect}
       className={cn(
-        'hover:bg-muted/60 flex w-full touch-manipulation items-center gap-2.5 border-b text-left transition-colors',
-        compact ? 'min-h-12 px-4 py-3' : 'px-4 py-2.5',
+        'group/nav hover:bg-muted/60 flex w-full touch-manipulation items-center gap-2.5 border-b text-left transition-colors',
+        compact ? 'min-h-12 px-4 py-3' : 'min-h-11 px-4 py-2',
         isActive && 'bg-primary/5 border-l-primary border-l-2'
       )}
     >
@@ -63,7 +80,12 @@ function StudioNavItem({
             </span>
           ) : null}
         </div>
-        <span className="text-muted-foreground mt-0.5 line-clamp-2 block text-[11px] leading-snug">
+        <span
+          className={cn(
+            'text-muted-foreground mt-0.5 line-clamp-2 block text-[11px] leading-snug transition-opacity',
+            !isActive && 'hidden lg:group-hover/nav:block'
+          )}
+        >
           {section.summary}
         </span>
       </div>
@@ -142,15 +164,17 @@ export function CampaignStudioSidebar({
   return (
     <aside
       className={cn(
-        'campaign-studio-sidebar border-border/60 bg-muted/20 hidden h-full min-h-0 min-w-0 flex-col overflow-hidden border-r lg:flex',
+        'campaign-studio-sidebar border-border/60 bg-card/30 hidden h-full min-h-0 min-w-0 flex-col overflow-hidden border-r lg:flex',
         className
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
+      <div className="border-border/40 flex items-center justify-between gap-2 border-b px-3 py-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold">Campaign studio</p>
-          <p className="text-muted-foreground text-[11px]">
-            Frame, chronicle, tools
+          <p className="text-sm font-semibold tracking-tight">
+            Campaign studio
+          </p>
+          <p className="text-muted-foreground truncate text-[11px]">
+            {campaign.name}
           </p>
         </div>
         {onCollapse ? (
@@ -187,7 +211,38 @@ export function CampaignStudioSidebar({
           </div>
         ))}
       </nav>
+      <SidebarStatsFooter campaign={campaign} />
     </aside>
+  );
+}
+
+function SidebarStatsFooter({ campaign }: { campaign: Campaign }) {
+  const counts = getCampaignEntityCounts(campaign);
+  const phase = CAMPAIGN_PHASE_CONFIG[campaign.phase ?? 'act-1'];
+  const PhaseIcon = phase.icon;
+
+  return (
+    <div className="border-border/40 text-muted-foreground shrink-0 border-t px-4 py-3 text-[10px]">
+      <p className="mb-1.5 font-semibold tracking-wide uppercase">
+        At a glance
+      </p>
+      <div
+        className={cn(
+          'mb-2 flex items-center gap-1.5 rounded-md border px-2 py-1.5 text-[11px] font-medium',
+          phase.color
+        )}
+      >
+        <PhaseIcon className="size-3 shrink-0" aria-hidden />
+        <span className="truncate">{phase.label}</span>
+      </div>
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1 tabular-nums">
+        <span>{counts.sessions} sessions</span>
+        <span>{counts.npcs} NPCs</span>
+        <span>{counts.locations} locations</span>
+        <span>{counts.quests} quests</span>
+        <span className="col-span-2">{counts.players} players</span>
+      </div>
+    </div>
   );
 }
 
@@ -200,59 +255,105 @@ export function CampaignStudioMobileNav({
   activeTab: TabValue;
   onTabChange: (tab: TabValue) => void;
 }) {
+  const [sectionsOpen, setSectionsOpen] = useState(false);
   const groups = getCampaignStudioSectionsByGroup(campaign);
-  const primary = groups.flatMap(g => g.sections).slice(0, 5);
-  const overflow = groups.flatMap(g => g.sections).slice(5);
+  const allSections = groups.flatMap(g => g.sections);
+  const primary = allSections.filter(s => MOBILE_PRIMARY_TABS.includes(s.id));
+  const isOverflowActive = !MOBILE_PRIMARY_TABS.includes(activeTab);
+  const activeSection = allSections.find(s => s.id === activeTab);
+
+  const handleTabSelect = (tab: TabValue) => {
+    onTabChange(tab);
+    setSectionsOpen(false);
+  };
 
   return (
-    <nav
-      className="border-border/60 bg-background/95 supports-backdrop-filter:bg-background/80 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur lg:hidden"
-      aria-label="Campaign sections"
-    >
-      <div className="flex items-stretch justify-around gap-0.5 px-1 py-1.5">
-        {primary.map(section => {
-          const Icon = section.icon;
-          const isActive = section.id === activeTab;
-          return (
-            <button
-              key={section.id}
-              type="button"
-              onClick={() => onTabChange(section.id)}
-              className={cn(
-                'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[10px] font-medium',
-                isActive
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:bg-muted/60'
-              )}
-            >
-              <Icon className={cn('size-4', section.iconTone)} />
-              <span className="truncate">{section.label}</span>
-            </button>
-          );
-        })}
-      </div>
-      {overflow.length > 0 ? (
-        <div className="border-border/60 flex gap-1 overflow-x-auto border-t px-2 py-1.5">
-          {overflow.map(section => {
+    <>
+      <nav
+        className="border-border/60 bg-background/95 supports-backdrop-filter:bg-background/80 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur lg:hidden"
+        aria-label="Campaign sections"
+      >
+        <div className="flex items-stretch justify-around gap-0.5 px-1 py-1.5">
+          {primary.map(section => {
+            const Icon = section.icon;
             const isActive = section.id === activeTab;
             return (
               <button
                 key={section.id}
                 type="button"
-                onClick={() => onTabChange(section.id)}
+                onClick={() => handleTabSelect(section.id)}
                 className={cn(
-                  'shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium',
+                  'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[10px] font-medium',
                   isActive
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground'
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-muted-foreground hover:bg-muted/60'
                 )}
               >
-                {section.label}
+                <Icon className={cn('size-4', section.iconTone)} />
+                <span className="truncate">{section.label}</span>
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setSectionsOpen(true)}
+            className={cn(
+              'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[10px] font-medium',
+              isOverflowActive
+                ? 'bg-primary/10 text-primary'
+                : 'text-muted-foreground hover:bg-muted/60'
+            )}
+            aria-label={
+              isOverflowActive && activeSection
+                ? `Current section: ${activeSection.label}. Open all sections`
+                : 'Open all sections'
+            }
+          >
+            <LayoutGrid className="size-4" />
+            <span className="truncate">
+              {isOverflowActive && activeSection
+                ? activeSection.label
+                : 'Sections'}
+            </span>
+          </button>
         </div>
-      ) : null}
-    </nav>
+      </nav>
+
+      <Drawer open={sectionsOpen} onOpenChange={setSectionsOpen}>
+        <DrawerContent className="max-h-[85vh]">
+          <DrawerHeader className="border-b pb-3 text-left">
+            <DrawerTitle>Campaign sections</DrawerTitle>
+            <p className="text-muted-foreground text-sm">
+              Jump to any part of your campaign studio
+            </p>
+          </DrawerHeader>
+          <nav
+            className="overflow-y-auto overscroll-contain pb-6"
+            aria-label="All campaign sections"
+          >
+            {groups.map(group => (
+              <div key={group.group}>
+                <p className="text-muted-foreground bg-muted/30 px-4 py-2 text-[10px] font-semibold tracking-wide uppercase">
+                  {CAMPAIGN_STUDIO_GROUP_LABELS[group.group]}
+                </p>
+                {group.sections.map(section => (
+                  <DrawerClose key={section.id} asChild>
+                    <div>
+                      <StudioNavItem
+                        section={section}
+                        isActive={section.id === activeTab}
+                        count={section.getCount?.(campaign)}
+                        onSelect={() => handleTabSelect(section.id)}
+                        compact
+                      />
+                    </div>
+                  </DrawerClose>
+                ))}
+              </div>
+            ))}
+          </nav>
+        </DrawerContent>
+      </Drawer>
+    </>
   );
 }

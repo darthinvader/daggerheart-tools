@@ -1,3 +1,29 @@
+import type { Campaign } from '@/lib/schemas/campaign';
+
+export function getCampaignEntityCounts(campaign: Campaign) {
+  const sessions = campaign.sessions ?? [];
+  const npcs = campaign.npcs ?? [];
+  const locations = campaign.locations ?? [];
+  const quests = campaign.quests ?? [];
+  const players = campaign.players ?? [];
+  const organizations = campaign.organizations ?? [];
+
+  return {
+    sessions: sessions.length,
+    npcs: npcs.length,
+    locations: locations.length,
+    quests: quests.length,
+    players: players.length,
+    organizations: organizations.length,
+    chronicleTotal:
+      sessions.length +
+      npcs.length +
+      locations.length +
+      quests.length +
+      organizations.length,
+  };
+}
+
 export function getComplexityInfo(complexity: string) {
   switch (complexity) {
     case '1':

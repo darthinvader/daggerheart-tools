@@ -1,12 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  LogIn,
-  Map,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, Check, LogIn, Map, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -14,6 +7,8 @@ import {
   FrameCard,
   FramePreview,
 } from '@/components/campaign-detail/campaign-frame-components';
+import { GmBackLink } from '@/components/gm/gm-page-shell';
+import { GmWorkspacePage } from '@/components/gm/gm-workspace-page';
 import { useAuth } from '@/components/providers';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -118,33 +113,14 @@ function NewCampaignPage() {
   };
 
   return (
-    <div className="container mx-auto max-w-5xl px-4 py-8">
-      {/* Back button */}
-      <Button
-        variant="ghost"
-        size="sm"
-        className="mb-6"
-        onClick={() => navigate({ to: '/gm/campaigns' })}
-      >
-        <ArrowLeft className="mr-2 size-4" />
-        Back to Campaigns
-      </Button>
-
-      {/* Header */}
-      <div className="mb-2">
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10">
-            <Sparkles className="size-5 text-emerald-500" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">Create New Campaign</h1>
-            <p className="text-muted-foreground text-sm">
-              Choose a campaign frame to get started. You can customize
-              everything after creation.
-            </p>
-          </div>
-        </div>
-      </div>
+    <GmWorkspacePage
+      icon={Sparkles}
+      tone="emerald"
+      title="Create new campaign"
+      description="Choose a campaign frame to get started. You can customize everything after creation."
+      bodyClassName="w-full max-w-7xl"
+    >
+      <GmBackLink to="/gm/campaigns" label="Back to campaigns" />
 
       <StepIndicator
         currentStep={currentStep}
@@ -171,11 +147,11 @@ function NewCampaignPage() {
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
         {/* Left column: Name + Frame selection */}
-        <div className="space-y-6 lg:col-span-3">
+        <div className="space-y-6 xl:col-span-1">
           {/* Name section */}
-          <Card>
+          <Card className="border-border/60 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <span className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-full text-xs font-bold">
@@ -227,9 +203,9 @@ function NewCampaignPage() {
         </div>
 
         {/* Right column: Preview + Create */}
-        <div className="lg:col-span-2">
-          <div className="lg:sticky lg:top-20">
-            <Card>
+        <div className="xl:col-span-1">
+          <div className="xl:sticky xl:top-4">
+            <Card className="border-border/60 shadow-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <span className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-full text-xs font-bold">
@@ -280,6 +256,6 @@ function NewCampaignPage() {
           </div>
         </div>
       </div>
-    </div>
+    </GmWorkspacePage>
   );
 }

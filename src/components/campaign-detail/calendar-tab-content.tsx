@@ -7,7 +7,12 @@ import {
   getMoonPhaseName,
   getWeekdayName,
 } from '@/lib/calendar/calendar-engine';
-import type { CalendarMoon } from '@/lib/schemas/calendar';
+import type { CalendarDate } from '@/lib/calendar/calendar-engine';
+import type {
+  CalendarEvent,
+  CalendarMoon,
+  CustomCategory,
+} from '@/lib/schemas/calendar';
 import type { Campaign } from '@/lib/schemas/campaign';
 
 import { CalendarDayList } from './calendar/calendar-day-list';
@@ -15,14 +20,33 @@ import { CalendarHeader } from './calendar/calendar-header';
 import { CalendarMonthGrid } from './calendar/calendar-month-grid';
 import { CalendarSelector } from './calendar/calendar-selector';
 import { CalendarSetup } from './calendar/calendar-setup';
+import { CalendarTodayPanel } from './calendar/calendar-today-panel';
 import { CategoryManager } from './calendar/category-manager';
 import { DayDetailPanel } from './calendar/day-detail-panel';
 import { DeleteCalendarDialog } from './calendar/delete-calendar-dialog';
-import { buildDayViewModels, useCalendarState } from './use-calendar-state';
+import {
+  buildDayViewModels,
+  type MoonPhaseInfo,
+  useCalendarState,
+} from './use-calendar-state';
 
-// =====================================================================================
-// CalendarResponsiveGrid — desktop month grid / mobile day list
-// =====================================================================================
+interface SelectedDayDetailProps {
+  dayIndex: number;
+  date: CalendarDate;
+  monthName: string;
+  weekday: string;
+  events: readonly CalendarEvent[];
+  moonPhases: readonly MoonPhaseInfo[];
+  customCategories: readonly CustomCategory[];
+  onAddEvent: (event: Omit<CalendarEvent, 'id'>) => void;
+  onUpdateEvent: (event: CalendarEvent) => void;
+  onDeleteEvent: (eventId: string) => void;
+  onClose: () => void;
+}
+
+function SelectedDayDetail(props: SelectedDayDetailProps) {
+  return <DayDetailPanel {...props} />;
+}
 
 interface CalendarResponsiveGridProps {
   days: ReturnType<typeof buildDayViewModels>;
@@ -40,8 +64,7 @@ function CalendarResponsiveGrid({
   onSelectDay,
 }: CalendarResponsiveGridProps) {
   return (
-    <div className="flex-1">
-      {/* Desktop: month grid */}
+    <div className="calendar-grid min-w-0 flex-1">
       <div className="hidden md:block">
         <CalendarMonthGrid
           days={days}
@@ -51,7 +74,6 @@ function CalendarResponsiveGrid({
           onSelectDay={onSelectDay}
         />
       </div>
-      {/* Mobile: day list */}
       <div className="block md:hidden">
         <CalendarDayList
           days={days}
@@ -63,10 +85,6 @@ function CalendarResponsiveGrid({
     </div>
   );
 }
-
-// =====================================================================================
-// CalendarTabContent — Top-level orchestrator for the Campaign Calendar tab
-// =====================================================================================
 
 interface CalendarTabContentProps {
   campaign: Campaign;
@@ -87,6 +105,7 @@ export function CalendarTabContent({
     currentWeekday,
     currentSeason,
     currentMoonPhases,
+    currentDayEvents,
     eventsByDay,
     advanceCampaignDay,
     addEvent,
@@ -97,18 +116,17 @@ export function CalendarTabContent({
     removeCalendar,
     switchCalendar,
     renameCalendar,
+    setCalendarColor,
     addCustomCategory,
     updateCustomCategory,
     deleteCustomCategory,
   } = useCalendarState({ campaign, setCampaign, markChanged });
 
-  // Delete calendar confirmation state
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const calendarToDelete = deleteTarget
     ? (calendars.find(c => c.id === deleteTarget) ?? null)
     : null;
 
-  // View state — which month is being displayed
   const [viewMonth, setViewMonth] = useState<{
     year: number;
     monthIndex: number;
@@ -121,7 +139,6 @@ export function CalendarTabContent({
 
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
-  // Reset view month and selection when the active calendar changes
   useEffect(() => {
     if (currentDate) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -133,7 +150,14 @@ export function CalendarTabContent({
     setSelectedDay(null);
   }, [activeCalendarId]);
 
-  // Navigate months
+  const viewingCampaignMonth = useMemo(() => {
+    if (!currentDate) return true;
+    return (
+      viewMonth.year === currentDate.year &&
+      viewMonth.monthIndex === currentDate.monthIndex
+    );
+  }, [currentDate, viewMonth]);
+
   const handleNavigateMonth = useCallback(
     (direction: -1 | 1) => {
       if (!activeCalendar) return;
@@ -141,7 +165,6 @@ export function CalendarTabContent({
         let newMonth = prev.monthIndex + direction;
         let newYear = prev.year;
         if (newMonth < 0) {
-          if (prev.year === 0) return prev; // Already at earliest month — no-op
           newMonth = activeCalendar.definition.months.length - 1;
           newYear -= 1;
         } else if (newMonth >= activeCalendar.definition.months.length) {
@@ -154,7 +177,15 @@ export function CalendarTabContent({
     [activeCalendar]
   );
 
-  // Build day view models for the current view month
+  const handleGoToCampaignToday = useCallback(() => {
+    if (!currentDate || !activeCalendar) return;
+    setViewMonth({
+      year: currentDate.year,
+      monthIndex: currentDate.monthIndex,
+    });
+    setSelectedDay(activeCalendar.currentDay);
+  }, [activeCalendar, currentDate]);
+
   const days = useMemo(() => {
     if (!activeCalendar) return [];
     return buildDayViewModels(
@@ -165,7 +196,6 @@ export function CalendarTabContent({
     );
   }, [activeCalendar, viewMonth.year, viewMonth.monthIndex, eventsByDay]);
 
-  // Selected day details
   const selectedDayDetails = useMemo(() => {
     if (selectedDay === null || !activeCalendar) return null;
     const date = dayIndexToDate(selectedDay, activeCalendar.definition);
@@ -186,22 +216,18 @@ export function CalendarTabContent({
     return { date, weekday, monthName, events, moonPhases };
   }, [selectedDay, activeCalendar, eventsByDay]);
 
-  // Stable callback for day selection
   const handleSelectDay = useCallback((dayIndex: number) => {
     setSelectedDay(prev => (prev === dayIndex ? null : dayIndex));
   }, []);
 
-  // Close day detail panel
   const handleCloseDetail = useCallback(() => {
     setSelectedDay(null);
   }, []);
 
-  // Delete-dialog open/close
   const handleDeleteDialogChange = useCallback((open: boolean) => {
     if (!open) setDeleteTarget(null);
   }, []);
 
-  // Confirm calendar deletion
   const handleConfirmDelete = useCallback(
     (id: string) => {
       removeCalendar(id);
@@ -210,17 +236,40 @@ export function CalendarTabContent({
     [removeCalendar]
   );
 
-  // --- Render ---
+  const yearLabel = useMemo(() => {
+    if (!currentDate || !activeCalendar) return '';
+    return activeCalendar.eraName
+      ? `${currentDate.year + 1} ${activeCalendar.epochLabel || activeCalendar.eraName}`
+      : `Year ${currentDate.year + 1}`;
+  }, [activeCalendar, currentDate]);
 
-  // No calendar configured — show setup wizard
+  const selectedDayDetailProps =
+    selectedDayDetails && selectedDay !== null && activeCalendar
+      ? {
+          dayIndex: selectedDay,
+          date: selectedDayDetails.date,
+          monthName: selectedDayDetails.monthName,
+          weekday: selectedDayDetails.weekday,
+          events: selectedDayDetails.events,
+          moonPhases: selectedDayDetails.moonPhases,
+          customCategories: activeCalendar.customCategories,
+          onAddEvent: addEvent,
+          onUpdateEvent: updateEvent,
+          onDeleteEvent: deleteEvent,
+          onClose: handleCloseDetail,
+        }
+      : null;
+
   if (!activeCalendar || !currentDate || !currentWeekday) {
     return <CalendarSetup onSetup={setCalendar} />;
   }
 
+  const monthName =
+    activeCalendar.definition.months[currentDate.monthIndex]?.name ?? '';
+
   return (
-    <div className="space-y-4 py-4">
-      {/* Calendar management toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="calendar-workspace space-y-4 py-2">
+      <div className="calendar-toolbar flex flex-wrap items-center gap-2">
         <CalendarSelector
           calendars={calendars}
           activeCalendarId={activeCalendarId}
@@ -228,6 +277,7 @@ export function CalendarTabContent({
           onCreate={createCalendar}
           onDelete={setDeleteTarget}
           onRename={renameCalendar}
+          onSetColor={setCalendarColor}
         />
         <CategoryManager
           categories={activeCalendar.customCategories}
@@ -245,41 +295,56 @@ export function CalendarTabContent({
         currentMoonPhases={currentMoonPhases}
         epochLabel={activeCalendar.epochLabel}
         eraName={activeCalendar.eraName}
+        calendarColor={activeCalendar.color}
         onAdvanceDay={advanceCampaignDay}
         onNavigateMonth={handleNavigateMonth}
+        onGoToCampaignToday={handleGoToCampaignToday}
         viewMonth={viewMonth}
+        viewingCampaignMonth={viewingCampaignMonth}
       />
 
-      <div className="flex flex-col gap-4 md:flex-row">
-        <CalendarResponsiveGrid
-          days={days}
-          selectedDay={selectedDay}
-          currentDay={activeCalendar.currentDay}
-          weekdays={activeCalendar.definition.weekdays}
-          onSelectDay={handleSelectDay}
-        />
+      <div className="calendar-body grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="calendar-main min-w-0 rounded-xl border p-3 md:p-4">
+          <CalendarResponsiveGrid
+            days={days}
+            selectedDay={selectedDay}
+            currentDay={activeCalendar.currentDay}
+            weekdays={activeCalendar.definition.weekdays}
+            onSelectDay={handleSelectDay}
+          />
+        </div>
 
-        {/* Day detail panel */}
-        {selectedDayDetails && selectedDay !== null && (
-          <div className="w-full md:w-80">
-            <DayDetailPanel
-              dayIndex={selectedDay}
-              date={selectedDayDetails.date}
-              monthName={selectedDayDetails.monthName}
-              weekday={selectedDayDetails.weekday}
-              events={selectedDayDetails.events}
-              moonPhases={selectedDayDetails.moonPhases}
-              customCategories={activeCalendar.customCategories}
-              onAddEvent={addEvent}
-              onUpdateEvent={updateEvent}
-              onDeleteEvent={deleteEvent}
-              onClose={handleCloseDetail}
-            />
-          </div>
-        )}
+        <aside className="calendar-sidebar space-y-4">
+          <CalendarTodayPanel
+            weekday={currentWeekday}
+            monthName={monthName}
+            dayOfMonth={currentDate.dayOfMonth}
+            yearLabel={yearLabel}
+            seasonName={currentSeason?.name ?? null}
+            moonPhases={currentMoonPhases}
+            events={currentDayEvents}
+            customCategories={activeCalendar.customCategories}
+            onSelectDay={handleGoToCampaignToday}
+          />
+
+          {selectedDayDetailProps ? (
+            <div className="hidden md:block">
+              <SelectedDayDetail {...selectedDayDetailProps} />
+            </div>
+          ) : (
+            <div className="text-muted-foreground hidden rounded-xl border border-dashed p-4 text-center text-sm md:block">
+              Select a day on the grid to add or edit events.
+            </div>
+          )}
+        </aside>
       </div>
 
-      {/* Delete calendar confirmation */}
+      {selectedDayDetailProps ? (
+        <div className="md:hidden">
+          <SelectedDayDetail {...selectedDayDetailProps} />
+        </div>
+      ) : null}
+
       <DeleteCalendarDialog
         calendar={calendarToDelete}
         open={deleteTarget !== null}

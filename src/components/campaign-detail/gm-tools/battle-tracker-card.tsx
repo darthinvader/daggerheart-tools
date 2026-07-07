@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import {
   ExternalLink,
-  Flag,
+  Library,
   Pause,
   Play,
   Plus,
@@ -23,18 +23,18 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import {
+  BATTLE_STATUS_COLORS,
+  BATTLE_STATUS_ICONS,
+} from '@/lib/battle-status-config';
 import type { BattleState } from '@/lib/schemas/battle';
+import { cn } from '@/lib/utils';
+
+import { GmToolCard } from './gm-tool-card';
 
 interface BattleTrackerCardProps {
   campaignId: string;
@@ -47,61 +47,82 @@ export function BattleTrackerCard({
   battles,
   onDeleteBattle,
 }: BattleTrackerCardProps) {
-  const statusColors: Record<string, string> = {
-    planning:
-      'bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30',
-    active:
-      'bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30',
-    paused:
-      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30',
-    completed:
-      'bg-gray-500/20 text-gray-700 dark:text-gray-400 border-gray-500/30',
-  };
-
-  const statusIcons: Record<string, React.ReactNode> = {
-    planning: <Swords className="h-3 w-3" />,
-    active: <Play className="h-3 w-3" />,
-    paused: <Pause className="h-3 w-3" />,
-    completed: <Flag className="h-3 w-3" />,
-  };
+  const activeBattle = battles.find(
+    b => b.status === 'active' || b.status === 'paused'
+  );
 
   return (
-    <Card className="md:col-span-2">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Swords className="h-4 w-4 text-red-500" />
-          Battle Tracker
-        </CardTitle>
-        <CardDescription>Manage encounters for your campaign</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Link
-          to="/gm/campaigns/$id/battle"
-          params={{ id: campaignId }}
-          search={{ tab: 'gm-tools', new: true }}
-          className="block"
-        >
-          <Button className="w-full gap-2">
-            <Plus className="h-4 w-4" />
-            New Combat Encounter
-          </Button>
-        </Link>
+    <GmToolCard
+      id="battle-tracker"
+      title="Battle Tracker"
+      hint="Combat encounters linked to this campaign"
+      icon={Swords}
+      iconClassName="text-rose-500"
+      className="md:col-span-2"
+    >
+      <div className="space-y-4">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Link
+            to="/gm/campaigns/$id/battle"
+            params={{ id: campaignId }}
+            search={{ new: true }}
+            className="block flex-1"
+          >
+            <Button className="battle-workspace-fight-builder-btn w-full gap-2">
+              <Plus className="size-4" />
+              New combat encounter
+            </Button>
+          </Link>
+          {activeBattle ? (
+            <Link
+              to="/gm/campaigns/$id/battle"
+              params={{ id: campaignId }}
+              search={{ battleId: activeBattle.id }}
+              className="block flex-1"
+            >
+              <Button variant="outline" className="w-full gap-2">
+                <Play className="size-4" />
+                Resume {activeBattle.name}
+              </Button>
+            </Link>
+          ) : null}
+        </div>
 
-        {battles.length > 0 && (
-          <div className="space-y-2">
-            <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-              Saved Encounters ({battles.length})
-            </p>
-            <div className="max-h-50 space-y-2 overflow-y-auto pr-1">
-              {battles.map(battle => (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+            Saved encounters ({battles.length})
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 gap-1 text-xs"
+            asChild
+          >
+            <Link to="/gm/saved-encounters">
+              <Library className="size-3.5" />
+              All encounters
+            </Link>
+          </Button>
+        </div>
+
+        {battles.length > 0 ? (
+          <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+            {battles.map(battle => {
+              const isLive =
+                battle.status === 'active' || battle.status === 'paused';
+
+              return (
                 <div
                   key={battle.id}
-                  className="group hover:bg-muted/50 flex items-center justify-between rounded-lg border p-2 transition-colors"
+                  className={cn(
+                    'battle-encounter-row group flex items-center justify-between gap-2 p-2.5',
+                    isLive && 'battle-encounter-row--active'
+                  )}
                 >
                   <Link
                     to="/gm/campaigns/$id/battle"
                     params={{ id: campaignId }}
-                    search={{ tab: 'gm-tools', battleId: battle.id }}
+                    search={{ battleId: battle.id }}
                     className="min-w-0 flex-1"
                   >
                     <div className="flex items-center gap-2">
@@ -110,41 +131,56 @@ export function BattleTrackerCard({
                       </p>
                       <Badge
                         variant="outline"
-                        className={`shrink-0 text-xs ${statusColors[battle.status]}`}
+                        className={cn(
+                          'shrink-0 gap-0.5 text-[10px] capitalize',
+                          BATTLE_STATUS_COLORS[battle.status]
+                        )}
                       >
-                        {statusIcons[battle.status]}
-                        <span className="ml-1 capitalize">{battle.status}</span>
+                        {BATTLE_STATUS_ICONS[battle.status]}
+                        {battle.status}
                       </Badge>
                     </div>
-                    <div className="text-muted-foreground mt-0.5 flex items-center gap-3 text-xs">
+                    <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0 text-xs">
                       <span>{battle.characters.length} PCs</span>
-                      <span>·</span>
-                      <span>{battle.adversaries.length} Adversaries</span>
-                      {battle.environments.length > 0 && (
+                      <span aria-hidden>·</span>
+                      <span>{battle.adversaries.length} foes</span>
+                      {battle.environments.length > 0 ? (
                         <>
-                          <span>·</span>
-                          <span>{battle.environments.length} Env</span>
+                          <span aria-hidden>·</span>
+                          <span>{battle.environments.length} env</span>
                         </>
-                      )}
+                      ) : null}
+                      {battle.currentRound > 1 ? (
+                        <>
+                          <span aria-hidden>·</span>
+                          <span>Round {battle.currentRound}</span>
+                        </>
+                      ) : null}
                     </div>
                   </Link>
-                  <div className="ml-2 flex shrink-0 items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-1">
                     <Link
                       to="/gm/campaigns/$id/battle"
                       params={{ id: campaignId }}
-                      search={{ tab: 'gm-tools', battleId: battle.id }}
+                      search={{ battleId: battle.id }}
                     >
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button
                             size="icon"
                             variant="ghost"
-                            className="h-7 w-7"
+                            className="size-7"
                           >
-                            <ExternalLink className="h-3 w-3" />
+                            {isLive ? (
+                              <Pause className="size-3.5" />
+                            ) : (
+                              <ExternalLink className="size-3.5" />
+                            )}
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>Open Battle</TooltipContent>
+                        <TooltipContent>
+                          {isLive ? 'Resume encounter' : 'Open encounter'}
+                        </TooltipContent>
                       </Tooltip>
                     </Link>
                     <AlertDialog>
@@ -154,20 +190,20 @@ export function BattleTrackerCard({
                             <Button
                               size="icon"
                               variant="ghost"
-                              className="h-7 w-7 opacity-0 transition-opacity group-hover:opacity-100"
+                              className="size-7 opacity-0 transition-opacity group-hover:opacity-100"
                             >
-                              <Trash2 className="text-destructive h-3 w-3" />
+                              <Trash2 className="text-destructive size-3.5" />
                             </Button>
                           </AlertDialogTrigger>
                         </TooltipTrigger>
-                        <TooltipContent>Delete Battle</TooltipContent>
+                        <TooltipContent>Delete encounter</TooltipContent>
                       </Tooltip>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Delete Battle</AlertDialogTitle>
+                          <AlertDialogTitle>Delete encounter</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Are you sure you want to delete this battle? This
-                            action cannot be undone.
+                            Delete &ldquo;{battle.name}&rdquo;? This cannot be
+                            undone.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -182,17 +218,16 @@ export function BattleTrackerCard({
                     </AlertDialog>
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        )}
-
-        {battles.length === 0 && (
-          <p className="text-muted-foreground py-2 text-center text-sm">
-            No saved encounters yet. Start a new combat to track your battles!
+        ) : (
+          <p className="text-muted-foreground rounded-xl border border-dashed py-6 text-center text-sm">
+            No saved encounters yet. Start combat to track spotlight, fear, and
+            HP in one place.
           </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </GmToolCard>
   );
 }

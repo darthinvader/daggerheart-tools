@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { GmToolCard } from '@/components/campaign-detail/gm-tools/gm-tool-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -631,107 +632,115 @@ export default function LootGenerator() {
   }, [results]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Gift className="mr-2 size-4" />
-          Generate Loot
-        </Button>
-      </DialogTrigger>
+    <GmToolCard
+      id="loot-generator"
+      title="Loot Generator"
+      hint="Generate random loot for your session"
+      icon={Gift}
+      iconClassName="text-amber-500"
+    >
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm" className="w-full">
+            <Gift className="mr-2 size-4" />
+            Generate Loot
+          </Button>
+        </DialogTrigger>
 
-      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>Loot Drop Generator</DialogTitle>
-          <DialogDescription>
-            Generate random loot for your Daggerheart session.
-          </DialogDescription>
-        </DialogHeader>
+        <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Loot Drop Generator</DialogTitle>
+            <DialogDescription>
+              Generate random loot for your Daggerheart session.
+            </DialogDescription>
+          </DialogHeader>
 
-        {/* Controls */}
-        <div className="grid grid-cols-3 gap-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="loot-tier">Tier</Label>
-            <Select value={tier} onValueChange={v => setTier(v as Tier)}>
-              <SelectTrigger id="loot-tier" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TIER_OPTIONS.map(opt => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {/* Controls */}
+          <div className="grid grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="loot-tier">Tier</Label>
+              <Select value={tier} onValueChange={v => setTier(v as Tier)}>
+                <SelectTrigger id="loot-tier" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIER_OPTIONS.map(opt => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="loot-count">Items</Label>
-            <Input
-              id="loot-count"
-              type="number"
-              min={1}
-              max={5}
-              value={count}
-              onChange={e => setCount(Number(e.target.value))}
-            />
-          </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="loot-count">Items</Label>
+              <Input
+                id="loot-count"
+                type="number"
+                min={1}
+                max={5}
+                value={count}
+                onChange={e => setCount(Number(e.target.value))}
+              />
+            </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="loot-category">Category</Label>
-            <Select
-              value={category}
-              onValueChange={v => setCategory(v as Category)}
-            >
-              <SelectTrigger id="loot-category" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORY_OPTIONS.map(opt => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <Button onClick={handleGenerate} className="w-full">
-          <Dices className="mr-2 size-4" />
-          {results.length > 0 ? 'Roll Again' : 'Generate'}
-        </Button>
-
-        {/* Results */}
-        {results.length > 0 && (
-          <div className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {results.map((item, idx) => (
-                <LootItemCard key={idx} item={item} />
-              ))}
+            <div className="space-y-1.5">
+              <Label htmlFor="loot-category">Category</Label>
+              <Select
+                value={category}
+                onValueChange={v => setCategory(v as Category)}
+              >
+                <SelectTrigger id="loot-category" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORY_OPTIONS.map(opt => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
-        )}
 
-        {/* Footer */}
-        {results.length > 0 && (
-          <DialogFooter>
-            <Button variant="outline" size="sm" onClick={handleCopy}>
-              {copied ? (
-                <>
-                  <Check className="mr-2 size-4" />
-                  Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="mr-2 size-4" />
-                  Copy to Clipboard
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        )}
-      </DialogContent>
-    </Dialog>
+          <Button onClick={handleGenerate} className="w-full">
+            <Dices className="mr-2 size-4" />
+            {results.length > 0 ? 'Roll Again' : 'Generate'}
+          </Button>
+
+          {/* Results */}
+          {results.length > 0 && (
+            <div className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                {results.map((item, idx) => (
+                  <LootItemCard key={idx} item={item} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Footer */}
+          {results.length > 0 && (
+            <DialogFooter>
+              <Button variant="outline" size="sm" onClick={handleCopy}>
+                {copied ? (
+                  <>
+                    <Check className="mr-2 size-4" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-2 size-4" />
+                    Copy to Clipboard
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          )}
+        </DialogContent>
+      </Dialog>
+    </GmToolCard>
   );
 }
