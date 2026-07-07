@@ -5,7 +5,6 @@ import {
   PenTool,
   Ruler,
   Scroll,
-  Search,
   Shuffle,
   Sparkles,
   Star,
@@ -18,7 +17,6 @@ interface IconProps {
 }
 
 // Common icons used across multiple selectors - now using Lucide icons
-export const SearchIcon = Search;
 export const HomebrewIcon = Library; // Campaign-linked homebrew content
 export const CustomIcon = PenTool; // Player-created custom content
 const LegacyHomebrewIcon = Wrench; // Legacy export for backwards compatibility

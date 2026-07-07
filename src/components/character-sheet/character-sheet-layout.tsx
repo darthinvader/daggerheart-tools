@@ -1,7 +1,4 @@
-import { Check, Loader2, Unlink, Users } from 'lucide-react';
 import {
-  lazy,
-  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -11,38 +8,7 @@ import {
 
 import { UndoRedoControls } from '@/components/battle-tracker/undo-redo-controls';
 import type { LevelUpResult } from '@/components/level-up';
-/** Tighter than hubPadding — content pane is already inset by the sidebar */
-const sheetContentPadding = 'px-4 py-5 lg:px-5 xl:px-6';
 import { useCompactSheet } from '@/hooks/use-compact-sheet';
-import {
-  type CharacterSectionId,
-  DEFAULT_DESKTOP_SECTION,
-  DEFAULT_MOBILE_SECTION,
-  normalizeCharacterSection,
-} from '@/lib/character-sheet/sections';
-
-// Lazy-load heavy modals — only opened on user action
-const LevelUpModal = lazy(() =>
-  import('@/components/level-up/level-up-modal')
-    .then(m => ({ default: m.LevelUpModal }))
-    .catch(() => ({ default: () => <ModalLoadError name="Level Up" /> }))
-);
-const CharacterOnboardingWizard = lazy(() =>
-  import('@/components/character-onboarding/character-onboarding-wizard')
-    .then(m => ({ default: m.CharacterOnboardingWizard }))
-    .catch(() => ({ default: () => <ModalLoadError name="Onboarding" /> }))
-);
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import { getCharacterIdentitySummary } from '@/lib/character-sheet/character-identity';
 import { autoLayoutCombatGridLayout } from '@/lib/character-sheet/combat-grid-auto-layout';
 import {
@@ -57,6 +23,12 @@ import {
   type GridSectionId,
   isGridSectionId,
 } from '@/lib/character-sheet/section-grid';
+import {
+  type CharacterSectionId,
+  DEFAULT_DESKTOP_SECTION,
+  DEFAULT_MOBILE_SECTION,
+  normalizeCharacterSection,
+} from '@/lib/character-sheet/sections';
 import type { Campaign } from '@/lib/schemas/campaign';
 import {
   DEFAULT_SHOP_SETTINGS,
@@ -68,9 +40,16 @@ import {
 } from '@/lib/schemas/quick-view';
 import type { UndoActions } from '@/lib/undo';
 import { cn } from '@/lib/utils';
-
 import { CharacterSectionRenderer } from './character-section-renderer';
+import {
+  type CampaignSummary,
+  CharacterCampaignSection,
+} from './character-sheet-campaign-section';
 import { CharacterSheetContentProvider } from './character-sheet-content-context';
+import {
+  CharacterOnboardingSection,
+  LevelUpSection,
+} from './character-sheet-modals';
 import { CharacterSheetSidebar } from './character-sheet-sidebar';
 import { EditAllHub } from './edit-all-hub';
 import { EnhancedCharacterHeader } from './enhanced-header';
@@ -84,24 +63,10 @@ import { useHasCompanionFeature } from './use-character-sheet-api';
 import { useCharacterSheetAutoSync } from './use-character-sheet-auto-sync';
 import { useScrollToSectionZone } from './use-scroll-to-section-zone';
 
-/** Fallback UI shown when a modal chunk fails to load */
-function ModalLoadError({ name }: { name: string }) {
-  return (
-    <div className="p-8 text-center text-red-500">
-      <p className="font-medium">Failed to load {name}</p>
-      <p className="text-sm">Please refresh the page and try again.</p>
-    </div>
-  );
-}
+/** Tighter than hubPadding — content pane is already inset by the sidebar */
+const sheetContentPadding = 'px-4 py-5 lg:px-5 xl:px-6';
 
-interface CampaignSummary {
-  id: string;
-  name: string;
-  status: Campaign['status'];
-  role?: Campaign['players'][number]['role'];
-}
-
-interface CharacterSheetLayoutProps {
+export interface CharacterSheetLayoutProps {
   activeTab: string;
   activeZone?: string;
   handlers: CharacterSheetHandlers;
@@ -526,335 +491,4 @@ function getTierNumber(level: number): number {
   if (level <= 4) return 2;
   if (level <= 7) return 3;
   return 4;
-}
-
-function CharacterOnboardingSection({
-  isOpen,
-  readOnly,
-  onDismiss,
-  onFinish,
-  onFinishLater,
-  state,
-  handlers,
-  campaignId,
-}: {
-  isOpen: boolean;
-  readOnly: boolean;
-  onDismiss: () => void;
-  onFinish: () => void;
-  onFinishLater: () => void;
-  state: CharacterSheetState;
-  handlers: CharacterSheetHandlers;
-  campaignId?: string;
-}) {
-  if (readOnly) return null;
-  if (!isOpen) return null;
-
-  return (
-    <Suspense fallback={null}>
-      <CharacterOnboardingWizard
-        isOpen={isOpen}
-        onClose={onDismiss}
-        onFinishLater={onFinishLater}
-        onFinish={onFinish}
-        state={state}
-        handlers={handlers}
-        campaignId={campaignId}
-      />
-    </Suspense>
-  );
-}
-
-function CampaignListItem({
-  campaign,
-  isActive,
-  multipleCampaigns,
-  readOnly,
-  isUnlinkingCampaign,
-  onSelect,
-  onUnlink,
-}: {
-  campaign: CampaignSummary;
-  isActive: boolean;
-  multipleCampaigns: boolean;
-  readOnly: boolean;
-  isUnlinkingCampaign: boolean;
-  onSelect: () => void;
-  onUnlink: (campaignId: string) => void;
-}) {
-  const handleUnlink = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onUnlink(campaign.id);
-  };
-
-  return (
-    <button
-      type="button"
-      className={`flex w-full items-center justify-between rounded-lg border p-3 text-left transition-colors ${
-        isActive
-          ? 'border-primary bg-primary/5 ring-primary/20 ring-1'
-          : 'bg-muted/50 hover:bg-muted'
-      } ${multipleCampaigns ? 'cursor-pointer' : 'cursor-default'}`}
-      onClick={onSelect}
-    >
-      <div className="flex items-center gap-2">
-        {multipleCampaigns && (
-          <div
-            className={`flex size-4 items-center justify-center rounded-full border ${
-              isActive
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-muted-foreground/40'
-            }`}
-          >
-            {isActive && <Check className="size-3" />}
-          </div>
-        )}
-        <span className="font-medium">{campaign.name}</span>
-      </div>
-      <div className="flex items-center gap-1.5">
-        {isActive && multipleCampaigns && (
-          <Badge variant="default" className="text-[10px]">
-            Active
-          </Badge>
-        )}
-        <Badge variant="outline" className="text-xs capitalize">
-          {campaign.status}
-        </Badge>
-        {campaign.role && (
-          <Badge variant="secondary" className="text-xs capitalize">
-            {campaign.role}
-          </Badge>
-        )}
-        {!readOnly && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="ml-1 h-7 w-7 p-0 text-red-500 hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950"
-            onClick={handleUnlink}
-            disabled={isUnlinkingCampaign}
-          >
-            {isUnlinkingCampaign ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Unlink className="size-3.5" />
-            )}
-            <span className="sr-only">Leave {campaign.name}</span>
-          </Button>
-        )}
-      </div>
-    </button>
-  );
-}
-
-function JoinCampaignForm({
-  inviteCode,
-  onInviteCodeChange,
-  onJoinCampaign,
-  canJoinCampaign,
-  isJoiningCampaign,
-  joinCampaignError,
-  joinCampaignSuccess,
-}: {
-  inviteCode: string;
-  onInviteCodeChange: (value: string) => void;
-  onJoinCampaign: () => void;
-  canJoinCampaign: boolean;
-  isJoiningCampaign: boolean;
-  joinCampaignError: Error | null;
-  joinCampaignSuccess: boolean;
-}) {
-  const handleCodeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onInviteCodeChange(event.target.value);
-  };
-
-  return (
-    <div className="space-y-2">
-      <h4 className="text-sm font-medium">Join a Campaign</h4>
-      <div className="flex items-center gap-2">
-        <Input
-          id="campaign-invite-code"
-          value={inviteCode}
-          onChange={handleCodeChange}
-          placeholder="Enter invite code"
-          maxLength={12}
-          className="font-mono uppercase"
-        />
-        <Button
-          type="button"
-          onClick={onJoinCampaign}
-          disabled={!canJoinCampaign}
-        >
-          {isJoiningCampaign ? 'Joining...' : 'Join'}
-        </Button>
-      </div>
-      {joinCampaignError && (
-        <p className="text-destructive text-sm">
-          Invalid invite code. Please try again.
-        </p>
-      )}
-      {joinCampaignSuccess && (
-        <p className="text-sm text-green-600">
-          Successfully joined the campaign!
-        </p>
-      )}
-    </div>
-  );
-}
-
-function CharacterCampaignSection({
-  campaigns,
-  inviteCode,
-  onInviteCodeChange,
-  onJoinCampaign,
-  canJoinCampaign,
-  isJoiningCampaign,
-  joinCampaignError,
-  joinCampaignSuccess,
-  readOnly,
-  onUnlinkCampaign,
-  isUnlinkingCampaign,
-  selectedCampaignId,
-  onSelectCampaign,
-}: {
-  campaigns: CampaignSummary[];
-  inviteCode: string;
-  onInviteCodeChange: (value: string) => void;
-  onJoinCampaign: () => void;
-  canJoinCampaign: boolean;
-  isJoiningCampaign: boolean;
-  joinCampaignError: Error | null;
-  joinCampaignSuccess: boolean;
-  readOnly: boolean;
-  onUnlinkCampaign: (campaignId: string) => void;
-  isUnlinkingCampaign: boolean;
-  selectedCampaignId?: string;
-  onSelectCampaign?: (campaignId: string) => void;
-}) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const activeCampaign = selectedCampaignId
-    ? campaigns.find(c => c.id === selectedCampaignId)
-    : campaigns[0];
-  const campaignLabel = activeCampaign?.name ?? 'No campaign';
-  const multipleCampaigns = campaigns.length > 1;
-  const defaultCampaignId = selectedCampaignId ?? campaigns[0]?.id;
-
-  const handleOpenModal = () => setIsModalOpen(true);
-
-  return (
-    <>
-      <SmartTooltip content="Manage campaign membership">
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-7 gap-1.5 px-2 text-xs"
-          onClick={handleOpenModal}
-        >
-          <Users className="size-3.5" />
-          <span className="hidden sm:inline">{campaignLabel}</span>
-          {multipleCampaigns && (
-            <Badge variant="secondary" className="ml-1 h-4 px-1 text-[10px]">
-              +{campaigns.length - 1}
-            </Badge>
-          )}
-        </Button>
-      </SmartTooltip>
-
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Campaign Membership</DialogTitle>
-            <DialogDescription>
-              View your current campaigns or join a new one with an invite code.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            {/* Current campaigns */}
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Current Campaigns</h4>
-              {campaigns.length === 0 ? (
-                <p className="text-muted-foreground text-sm">
-                  Not part of any campaign yet.
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {campaigns.map(campaign => (
-                    <CampaignListItem
-                      key={campaign.id}
-                      campaign={campaign}
-                      isActive={campaign.id === defaultCampaignId}
-                      multipleCampaigns={multipleCampaigns}
-                      readOnly={readOnly}
-                      isUnlinkingCampaign={isUnlinkingCampaign}
-                      onSelect={() =>
-                        multipleCampaigns && onSelectCampaign?.(campaign.id)
-                      }
-                      onUnlink={onUnlinkCampaign}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Join campaign */}
-            {!readOnly && (
-              <JoinCampaignForm
-                inviteCode={inviteCode}
-                onInviteCodeChange={onInviteCodeChange}
-                onJoinCampaign={onJoinCampaign}
-                canJoinCampaign={canJoinCampaign}
-                isJoiningCampaign={isJoiningCampaign}
-                joinCampaignError={joinCampaignError}
-                joinCampaignSuccess={joinCampaignSuccess}
-              />
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
-
-function LevelUpSection({
-  readOnly,
-  isOpen,
-  onClose,
-  onConfirm,
-  state,
-  currentTraits,
-  currentExperiences,
-  ownedCardNames,
-}: {
-  readOnly: boolean;
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: (result: LevelUpResult) => void;
-  state: CharacterSheetState;
-  currentTraits: { name: string; marked: boolean }[];
-  currentExperiences: { id: string; name: string; value: number }[];
-  ownedCardNames: string[];
-}) {
-  if (readOnly || !isOpen) return null;
-
-  return (
-    <Suspense fallback={null}>
-      <LevelUpModal
-        isOpen={isOpen}
-        onClose={onClose}
-        onConfirm={onConfirm}
-        currentLevel={state.progression.currentLevel}
-        currentTier={state.progression.currentTier}
-        currentTraits={currentTraits}
-        currentExperiences={currentExperiences}
-        tierHistory={state.progression.tierHistory}
-        classSelection={state.classSelection}
-        unlockedSubclassFeatures={state.unlockedSubclassFeatures}
-        ownedCardNames={ownedCardNames}
-        currentCompanionTraining={state.companion?.training}
-        hasCompanion={!!state.companion}
-        companionName={state.companion?.name}
-        companionExperiences={state.companion?.experiences ?? []}
-      />
-    </Suspense>
-  );
 }

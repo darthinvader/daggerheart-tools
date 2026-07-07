@@ -9,7 +9,6 @@ import { supabase } from '@/lib/supabase';
 import type { CharacterTracker } from './types';
 import { characterRecordToTracker } from './utils';
 
-// Debug flag - set to true to see realtime logs in console
 const DEBUG_REALTIME = process.env.NODE_ENV === 'development';
 
 function log(...args: unknown[]) {
@@ -21,16 +20,13 @@ function log(...args: unknown[]) {
 /**
  * Subscribe to realtime updates for campaign characters in battle.
  * When a player updates their character (HP, stress, conditions, etc.),
- * this hook will automatically sync those changes to the battle tracker.
+ * the roster syncs automatically.
  *
- * This hook:
- * 1. Watches for Supabase realtime UPDATE events on the characters table
- * 2. When a linked character is updated, fetches the full record from the API
- * 3. Converts it to a CharacterTracker and updates the battle roster
- * 4. Preserves DM notes (which are battle-specific, not character-specific)
- *
- * @param characters - Current list of CharacterTrackers in the battle
- * @param onCharacterUpdate - Callback to update a specific character in the roster
+ * Protocol:
+ * 1. Watch Supabase realtime UPDATE events on the characters table
+ * 2. When a linked character updates, fetch the full record from the API
+ * 3. Convert it to a CharacterTracker and update the battle roster
+ * 4. Preserve DM notes (battle-specific, not character-specific)
  */
 export function useCharacterRealtimeSync(
   characters: CharacterTracker[],
@@ -41,10 +37,8 @@ export function useCharacterRealtimeSync(
 ) {
   const queryClient = useQueryClient();
 
-  // Stable reference for the update callback
   const onCharacterUpdateRef = useRef(onCharacterUpdate);
 
-  // Get all source character IDs that need realtime updates with stable identity
   const sourceCharacterIds = useMemo(() => {
     return characters
       .filter(
@@ -57,26 +51,23 @@ export function useCharacterRealtimeSync(
       }));
   }, [characters]);
 
-  // Create a stable string key for the subscription identity
-  // This prevents recreating the subscription when the array reference changes
+  // Stable string key so the subscription isn't recreated when the array
+  // reference changes but the underlying IDs haven't.
   const subscriptionKey = useMemo(() => {
     const ids = sourceCharacterIds.map(c => c.sourceId).sort();
     return ids.join(',');
   }, [sourceCharacterIds]);
 
-  // Keep a stable ref of sourceCharacterIds for use in callback
   const sourceCharacterIdsRef = useRef(sourceCharacterIds);
 
-  // Update refs when values change (must be in effect per React 19)
+  // Update refs when values change (must be in an effect per React 19).
   useEffect(() => {
     onCharacterUpdateRef.current = onCharacterUpdate;
     sourceCharacterIdsRef.current = sourceCharacterIds;
   });
 
-  // Handler for when a character is updated - fetch fresh data and update tracker
   const handleCharacterUpdate = useCallback(
     async (characterId: string) => {
-      // Find the tracker mapping for this character
       const mapping = sourceCharacterIdsRef.current.find(
         m => m.sourceId === characterId
       );
@@ -89,14 +80,11 @@ export function useCharacterRealtimeSync(
       log('Fetching updated character:', characterId);
 
       try {
-        // Fetch the full character record from the API
-        // This ensures we get properly validated data with all computed fields
+        // Fetch the full record (not the realtime payload) to get properly
+        // validated data with all computed fields.
         const character = await fetchCharacter(characterId);
-
-        // Convert to a tracker
         const newTracker = characterRecordToTracker(character);
 
-        // Update the character in the roster, preserving DM notes and tracker ID
         onCharacterUpdateRef.current(mapping.trackerId, prev => ({
           ...newTracker,
           id: prev.id, // Keep the tracker ID (battle-specific)
@@ -105,7 +93,6 @@ export function useCharacterRealtimeSync(
 
         log('Updated tracker for character:', characterId);
 
-        // Also invalidate the query cache so other components get fresh data
         void queryClient.invalidateQueries({
           queryKey: characterQueryKeys.detail(characterId),
         });
@@ -120,7 +107,6 @@ export function useCharacterRealtimeSync(
     [queryClient]
   );
 
-  // Set up Supabase realtime subscription
   useEffect(() => {
     if (subscriptionKey.length === 0) {
       log('No linked characters to watch');
@@ -130,14 +116,11 @@ export function useCharacterRealtimeSync(
     const characterIds = subscriptionKey.split(',');
     log('Setting up realtime subscription for characters:', characterIds);
 
-    // Create a unique channel name based on the characters being watched
-    // Using a hash of the IDs to keep the name short but unique
     const channelName = `battle-chars-${hashString(subscriptionKey)}`;
     const channel = supabase.channel(channelName);
 
-    // Listen for postgres changes on the characters table
-    // We subscribe to ALL updates on the table and filter in the handler
-    // because Supabase's filter syntax for multiple IDs can be problematic
+    // Subscribe to ALL updates on the table and filter in the handler —
+    // Supabase's filter syntax for multiple IDs can be problematic.
     channel.on(
       'postgres_changes',
       {
@@ -152,21 +135,18 @@ export function useCharacterRealtimeSync(
           return;
         }
 
-        // Check if this is a character we're watching
         if (!characterIds.includes(updatedId)) {
-          return; // Not a character we care about
+          return;
         }
 
         log('Received realtime update for character:', updatedId);
 
-        // Fetch fresh data and update the tracker
         handleCharacterUpdate(updatedId).catch(() => {
-          // Error is already handled by the function
+          // Error already handled by handleCharacterUpdate.
         });
       }
     );
 
-    // Subscribe to the channel
     channel.subscribe(status => {
       log('Subscription status:', status);
       if (status === 'SUBSCRIBED') {
@@ -184,9 +164,6 @@ export function useCharacterRealtimeSync(
   }, [subscriptionKey, handleCharacterUpdate]);
 }
 
-/**
- * Simple hash function to create a short unique string from character IDs
- */
 function hashString(str: string): string {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -198,8 +175,8 @@ function hashString(str: string): string {
 }
 
 /**
- * Hook to manually refresh a linked character's data from the backend.
- * Useful for cases where realtime might not trigger (e.g., initial load, reconnection).
+ * Manually refresh a linked character's data from the backend.
+ * Use when realtime might not trigger (initial load, reconnection).
  */
 export function useRefreshLinkedCharacter() {
   const queryClient = useQueryClient();
@@ -223,13 +200,12 @@ export function useRefreshLinkedCharacter() {
           notes: prev.notes,
         }));
 
-        // Invalidate cache
         queryClient
           .invalidateQueries({
             queryKey: characterQueryKeys.detail(sourceCharacterId),
           })
           .catch(() => {
-            // Cache invalidation failure is non-critical
+            // Cache invalidation failure is non-critical.
           });
 
         return true;

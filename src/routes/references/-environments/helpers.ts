@@ -27,6 +27,7 @@ export function getEnvironmentId(environment: EnvironmentItem): string {
   return environment.name;
 }
 
+/** @public Used via dynamic import in global-search/load-reference-hits. */
 export function getEnvironmentSearchText(environment: EnvironmentItem) {
   const impulses = environment.impulses.join(' ').toLowerCase();
   const adversaries = environment.potentialAdversaries.join(' ').toLowerCase();

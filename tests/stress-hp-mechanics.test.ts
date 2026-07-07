@@ -7,7 +7,7 @@ import {
   shouldAddVulnerableFromStress,
   TAG_TEAM_HOPE_COST,
   tryTagTeam,
-} from '@/lib/mechanics';
+} from '@/lib/mechanics/stress-hp-utils';
 
 describe('Stress & HP Mechanics (SRD Compliance)', () => {
   describe('calculateStressMark', () => {

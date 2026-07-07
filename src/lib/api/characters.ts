@@ -497,11 +497,6 @@ export async function createCharacter(
 
 const characterSaveChains = new Map<string, Promise<unknown>>();
 
-/** Clears in-flight save queue — for tests only. */
-export function resetCharacterSaveQueueForTests(): void {
-  characterSaveChains.clear();
-}
-
 function enqueueCharacterSave<T>(
   id: string,
   task: () => Promise<T>

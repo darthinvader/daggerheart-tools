@@ -14,9 +14,7 @@ export interface EffectiveThresholds {
 
 export type AdversaryThresholdsValue = string | EffectiveThresholds;
 
-/**
- * Normalizes attack modifier values, handling unicode minus signs.
- */
+/** Normalizes attack modifier values, handling unicode minus signs. */
 function normalizeAttackModifier(value: string | number): number {
   if (typeof value === 'number') return value;
   const normalized = normalizeMinusSigns(value);
@@ -24,9 +22,6 @@ function normalizeAttackModifier(value: string | number): number {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
-/**
- * Gets the effective attack values for an adversary, applying overrides.
- */
 export function getEffectiveAdversaryAttack(adversary: AdversaryTracker) {
   const source = adversary.source;
   return {
@@ -53,9 +48,7 @@ function parseThresholdString(
   return null;
 }
 
-/**
- * Computes the massive threshold (2× severe if not explicitly set).
- */
+/** Computes the massive threshold (2× severe if not explicitly set). */
 function computeMassiveThreshold(
   severe: number | null | undefined,
   explicit: number | null | undefined
@@ -64,20 +57,16 @@ function computeMassiveThreshold(
   return severe != null ? severe * 2 : null;
 }
 
-/**
- * Gets the effective threshold values for an adversary.
- * Parses string thresholds (e.g., "8/15") into object with computed massive.
- */
+/** Parses string thresholds (e.g. "8/15") into an object with computed massive. */
 export function getEffectiveAdversaryThresholds(
   adversary: AdversaryTracker
 ): AdversaryThresholdsValue {
   const source = adversary.source;
   const override = adversary.thresholdsOverride;
 
-  // Handle string thresholds (e.g., "8/15")
   if (typeof source.thresholds === 'string') {
     const parsed = parseThresholdString(source.thresholds);
-    if (!parsed) return source.thresholds; // Return unparseable string as-is
+    if (!parsed) return source.thresholds;
 
     const major = override?.major ?? parsed.major;
     const severe = override?.severe ?? parsed.severe;
@@ -88,7 +77,6 @@ export function getEffectiveAdversaryThresholds(
     };
   }
 
-  // Handle object thresholds
   const major = override?.major ?? source.thresholds.major;
   const severe = override?.severe ?? source.thresholds.severe;
   return {
@@ -101,23 +89,14 @@ export function getEffectiveAdversaryThresholds(
   };
 }
 
-/**
- * Gets the effective features for an adversary, applying overrides.
- */
 export function getEffectiveAdversaryFeatures(adversary: AdversaryTracker) {
   return adversary.featuresOverride ?? adversary.source.features;
 }
 
-/**
- * Gets the effective difficulty for an adversary, applying overrides.
- */
 function getEffectiveAdversaryDifficulty(adversary: AdversaryTracker) {
   return adversary.difficultyOverride ?? adversary.source.difficulty;
 }
 
-/**
- * Checks if an adversary has any modifications applied.
- */
 function hasAdversaryModifications(adversary: AdversaryTracker): boolean {
   return Boolean(
     adversary.attackOverride ||
@@ -127,9 +106,6 @@ function hasAdversaryModifications(adversary: AdversaryTracker): boolean {
   );
 }
 
-/**
- * Gets all effective values for an adversary in a single call.
- */
 export function getAdversaryEffectiveValues(adversary: AdversaryTracker) {
   return {
     effectiveAttack: getEffectiveAdversaryAttack(adversary),

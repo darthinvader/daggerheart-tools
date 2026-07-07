@@ -1,8 +1,6 @@
 /**
- * Entity Card Utilities
- *
- * Shared hooks and components for campaign entity cards
- * (NPC, Quest, Location, Organization, Session)
+ * Entity Card Utilities — shared hooks/components for campaign entity cards
+ * (NPC, Quest, Location, Organization, Session).
  */
 import { useCallback, useState } from 'react';
 
@@ -21,42 +19,25 @@ import { generateId } from '@/lib/utils';
 
 import { ENTITY_SYSTEM_KEYS, getEntityUpdates } from './entity-diff-utils';
 
-// =====================================================================================
-// useEntityCardState - Shared state management for entity cards
-// =====================================================================================
-
 interface UseEntityCardStateOptions<T> {
-  /** The entity from props */
   entity: T;
-  /** Function to normalize the entity (fill in defaults) */
+  /** Fills in defaults */
   normalizer: (entity: T) => T;
-  /** Called when changes should be saved */
   onUpdate: (updates: Partial<T>) => Promise<void>;
-  /** Called when save starts */
   onSaveStart?: () => void;
-  /** Called when there are pending unsaved changes */
   onPendingChange?: () => void;
 }
 
 interface EntityCardState<T> {
-  /** Current local state */
   localEntity: T;
-  /** Update local entity and schedule auto-save */
   setLocalEntity: React.Dispatch<React.SetStateAction<T>>;
-  /** Schedule auto-save for the current state */
   scheduleAutoSave: (data: T) => void;
-  /** Flush pending saves immediately */
   flush: () => void;
-  /** Handle text field changes with auto-save */
   handleTextChange: <K extends keyof T>(field: K, value: T[K]) => void;
-  /** Handle blur to flush saves */
   handleBlur: () => void;
 }
 
-/**
- * Hook that encapsulates common entity card state management.
- * Handles ID tracking, local/base state sync, and auto-save integration.
- */
+/** Entity card state: ID tracking, local/base sync, auto-save integration. */
 export function useEntityCardState<T extends { id: string }>({
   entity,
   normalizer,
@@ -68,7 +49,6 @@ export function useEntityCardState<T extends { id: string }>({
   const [localEntity, setLocalEntity] = useState(() => normalizer(entity));
   const [baseEntity, setBaseEntity] = useState(() => normalizer(entity));
 
-  // Sync local state when prop changes
   if (trackedId !== entity.id) {
     setTrackedId(entity.id);
     setLocalEntity(normalizer(entity));
@@ -121,20 +101,13 @@ export function useEntityCardState<T extends { id: string }>({
   };
 }
 
-// =====================================================================================
-// useEntityIdListHandlers - Handlers for adding/removing IDs from entity lists
-// =====================================================================================
-
 interface UseEntityIdListHandlersOptions<T> {
   localEntity?: T;
   setLocalEntity: React.Dispatch<React.SetStateAction<T>>;
   scheduleAutoSave: (data: T) => void;
 }
 
-/**
- * Creates add/remove handlers for an ID list field on an entity.
- * Returns memoized handlers that update the local entity and schedule auto-save.
- */
+/** Memoized add/remove/toggle handlers for an ID-list field on an entity. */
 export function useEntityIdListHandlers<T>(
   field: keyof T,
   { setLocalEntity, scheduleAutoSave }: UseEntityIdListHandlersOptions<T>
@@ -185,20 +158,13 @@ export function useEntityIdListHandlers<T>(
   return { handleAdd, handleRemove, handleToggle };
 }
 
-// =====================================================================================
-// useStringArrayHandlers - Handlers for adding/removing strings from entity arrays
-// =====================================================================================
-
 interface UseStringArrayHandlersOptions<T> {
   localEntity: T;
   setLocalEntity: React.Dispatch<React.SetStateAction<T>>;
   scheduleAutoSave: (data: T) => void;
 }
 
-/**
- * Creates add/remove handlers for a string array field on an entity.
- * Useful for rewards, tags, highlights, etc.
- */
+/** Add/remove handlers for a string-array field (rewards, tags, highlights). */
 export function useStringArrayHandlers<T>(
   field: keyof T,
   {
@@ -246,19 +212,12 @@ export function useStringArrayHandlers<T>(
   };
 }
 
-// =====================================================================================
-// useSelectChangeHandler - Generic select field change handler
-// =====================================================================================
-
 interface UseSelectChangeHandlerOptions<T> {
   setLocalEntity: React.Dispatch<React.SetStateAction<T>>;
   scheduleAutoSave: (data: T) => void;
 }
 
-/**
- * Creates a memoized select change handler for a specific field.
- * Reduces complexity by consolidating multiple similar handlers.
- */
+/** Memoized select-change handler for one field (consolidates similar handlers). */
 export function useSelectChangeHandler<T, K extends keyof T>(
   field: K,
   { setLocalEntity, scheduleAutoSave }: UseSelectChangeHandlerOptions<T>
@@ -274,10 +233,6 @@ export function useSelectChangeHandler<T, K extends keyof T>(
     [field, setLocalEntity, scheduleAutoSave]
   );
 }
-
-// =====================================================================================
-// useObjectivesHandlers - Handlers for quest objectives (objects with id, text, completed)
-// =====================================================================================
 
 interface QuestObjective {
   id: string;
@@ -297,10 +252,7 @@ export interface ObjectivesHandlers {
   removeObjective: (id: string) => void;
 }
 
-/**
- * Hook for managing quest objectives (add, toggle, remove).
- * Works with arrays of { id, text, completed } objects.
- */
+/** Quest objectives (add/toggle/remove) over `{ id, text, completed }[]`. */
 export function useObjectivesHandlers<T>({
   setLocalEntity,
   scheduleAutoSave,
@@ -366,10 +318,6 @@ export function useObjectivesHandlers<T>({
   return { addObjective, toggleObjective, removeObjective };
 }
 
-// =====================================================================================
-// useModalState - Manages multiple modal open/close states
-// =====================================================================================
-
 type ModalStateMap<K extends string> = Record<K, boolean>;
 
 interface UseModalStateResult<K extends string> {
@@ -379,10 +327,7 @@ interface UseModalStateResult<K extends string> {
   setModalOpen: (key: K, open: boolean) => void;
 }
 
-/**
- * Hook to manage multiple modal states efficiently.
- * Replaces multiple useState calls for modal visibility.
- */
+/** Multiple modal open/close states in one object (replaces N useState calls). */
 export function useModalState<K extends string>(
   keys: readonly K[]
 ): UseModalStateResult<K> {
@@ -408,10 +353,6 @@ export function useModalState<K extends string>(
   return { modals, openModal, closeModal, setModalOpen };
 }
 
-// =====================================================================================
-// useNPCInvolvementHandlers - Handlers for managing NPC involvement arrays
-// =====================================================================================
-
 export interface NPCPickerResult {
   npcId: string;
   npcName: string;
@@ -421,7 +362,6 @@ export interface NPCPickerResult {
   locationIds?: string[];
 }
 
-/** Base interface that all NPC involvements must satisfy */
 interface BaseNPCInvolvement {
   id: string;
   npcId: string;
@@ -434,7 +374,6 @@ interface UseNPCInvolvementHandlersOptions<
   setLocalEntity: React.Dispatch<React.SetStateAction<TEntity>>;
   scheduleAutoSave: (data: TEntity) => void;
   involvementField: keyof TEntity;
-  /** Factory function to create a new involvement from picker result */
   createInvolvement: (result: NPCPickerResult) => TInvolvement;
 }
 
@@ -531,14 +470,7 @@ export function useNPCInvolvementHandlers<
   };
 }
 
-// =====================================================================================
-// usePickerHandlerWithModal - Creates a handler that adds an ID and closes a modal
-// =====================================================================================
-
-/**
- * Creates a callback that adds an item (or extracts ID from picker result) and closes a modal.
- * Useful for NPC/Location/Quest pickers that need to add to a list and close the picker.
- */
+/** Adds an item (or extracts ID from a picker result) and closes the modal. */
 export function usePickerHandlerWithModal<T>(
   addHandler: (id: string) => void,
   closeModal: (key: T) => void,
@@ -553,10 +485,6 @@ export function usePickerHandlerWithModal<T>(
     [addHandler, closeModal, modalKey]
   );
 }
-
-// =====================================================================================
-// DeleteConfirmDialog - Reusable delete confirmation dialog
-// =====================================================================================
 
 interface DeleteConfirmDialogProps {
   open: boolean;

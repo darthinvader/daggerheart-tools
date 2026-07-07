@@ -48,7 +48,6 @@ type CharacterSectionConditional = 'companion' | 'beastform';
 export interface CharacterSectionDef {
   id: CharacterSectionId;
   label: string;
-  /** Short line for sidebar / drawer nav */
   summary: string;
   /** Fuller job description — shown in section intro header (mobile) */
   purpose: string;
@@ -257,7 +256,6 @@ function isSectionVisible(
 
 /** Maps legacy `?tab=` values from the old multi-tab sheet to canonical sections. */
 const LEGACY_TAB_MAP: Record<string, CharacterSectionId> = {
-  // Canonical ids
   quick: 'quick',
   combat: 'combat',
   rest: 'rest',
@@ -273,23 +271,19 @@ const LEGACY_TAB_MAP: Record<string, CharacterSectionId> = {
   notes: 'notes',
   countdowns: 'rest',
 
-  // Legacy top-level tabs
   stats: 'combat',
   overview: 'build-stats',
   gear: 'equipment',
   character: 'build-stats',
   session: 'notes',
 
-  // Stats section zones (legacy play)
   'core-stats': 'build-stats',
   'status-bonuses': 'combat',
   'play-actions': 'actions',
   downtime: 'rest',
 
-  // Combat aliases
   fight: 'combat',
 
-  // Character build zones
   'heritage-class': 'features',
   'identity-story': 'identity',
   'build-identity': 'identity',
@@ -298,7 +292,6 @@ const LEGACY_TAB_MAP: Record<string, CharacterSectionId> = {
   build: 'build-stats',
   'character-build': 'build-stats',
 
-  // Gear zones
   'equipment-items': 'equipment',
   items: 'equipment',
   inventory: 'equipment',
@@ -306,12 +299,10 @@ const LEGACY_TAB_MAP: Record<string, CharacterSectionId> = {
   'spells-abilities': 'features',
   abilities: 'features',
 
-  // Session zones
   'session-log': 'notes',
   'notes-journal': 'notes',
   journal: 'notes',
 
-  // Quick aliases
   'quick-view': 'quick',
 };
 

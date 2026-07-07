@@ -1,8 +1,7 @@
 /**
  * Character Stats Engine - Core Calculations
  *
- * This is the SINGLE source of truth for all character stat calculations.
- * All components should use this engine instead of performing their own calculations.
+ * SINGLE source of truth for all character stat calculations.
  *
  * Calculation Rules (per SRD):
  * - HP: Class base HP only (level-up HP additions tracked separately in resources)
@@ -37,16 +36,7 @@ import {
   type ProgressionInput,
   type TraitsInput,
 } from './types';
-// ============================================
-// Individual Stat Calculators
-// ============================================
 
-/**
- * Calculate HP with breakdown.
- * Formula: Class base HP only.
- * Per SRD, HP is only increased via level-up selections ("Permanently gain one Hit Point slot"),
- * NOT automatically per tier. Level-up selections are tracked separately in resources.hp.max.
- */
 export function calculateHp(classInput: ClassInput): CalculatedHp {
   return {
     classBase: classInput.baseHp,
@@ -54,10 +44,6 @@ export function calculateHp(classInput: ClassInput): CalculatedHp {
   };
 }
 
-/**
- * Calculate Evasion with breakdown.
- * Formula: Class base + Armor modifier + Equipment feature modifiers
- */
 export function calculateEvasion(
   classInput: ClassInput,
   armorInput: ArmorInput,
@@ -74,17 +60,9 @@ export function calculateEvasion(
   };
 }
 
-/**
- * Maximum Armor Score allowed per SRD:
- * "Your character's Armor Score, with all bonuses included, can never exceed 12."
- */
+/** Per SRD: "Armor Score, with all bonuses included, can never exceed 12." */
 const MAX_ARMOR_SCORE = 12;
 
-/**
- * Calculate Armor Score with breakdown.
- * Formula: Armor base + Equipment feature modifiers
- * Capped at MAX_ARMOR_SCORE (12) per SRD.
- */
 export function calculateArmorScore(
   armorInput: ArmorInput,
   equipmentModifiers: EquipmentModifiersInput
@@ -98,29 +76,23 @@ export function calculateArmorScore(
 }
 
 /**
- * Calculate base proficiency from level per SRD:
+ * Base proficiency from level per SRD:
  * - Level 1: Proficiency 1
  * - Level 2+: +1 (total 2)
  * - Level 5+: +1 (total 3)
  * - Level 8+: +1 (total 4)
- * Max proficiency is 6 per SRD.
  */
 function getLevelBasedProficiency(level: number): number {
-  let proficiency = 1; // Level 1 starts at 1
-  if (level >= 2) proficiency++; // Level 2 achievement
-  if (level >= 5) proficiency++; // Level 5 achievement
-  if (level >= 8) proficiency++; // Level 8 achievement
+  let proficiency = 1;
+  if (level >= 2) proficiency++;
+  if (level >= 5) proficiency++;
+  if (level >= 8) proficiency++;
   return proficiency;
 }
 
 /** Maximum proficiency allowed per SRD */
 const MAX_PROFICIENCY = 6;
 
-/**
- * Calculate Proficiency with breakdown.
- * Formula: Level-based proficiency + Equipment feature modifiers + manual bonuses
- * Capped at MAX_PROFICIENCY (6) per SRD.
- */
 export function calculateProficiency(
   equipmentModifiers: EquipmentModifiersInput,
   baseProficiency: number = 1,
@@ -135,10 +107,6 @@ export function calculateProficiency(
   };
 }
 
-/**
- * Calculate a single threshold with breakdown.
- * Formula for armored: Armor base + Level + Equipment feature modifiers
- */
 function calculateThreshold(
   baseValue: number,
   level: number,
@@ -154,7 +122,6 @@ function calculateThreshold(
 }
 
 /**
- * Calculate all thresholds with breakdown.
  * Per SRD:
  * - Armored: threshold = armor base + level + equipment modifiers
  * - Unarmored: Major = level, Severe = 2×level (+ equipment modifiers)
@@ -199,10 +166,6 @@ export function calculateThresholds(
   };
 }
 
-/**
- * Calculate a single trait with breakdown.
- * Formula: Base value + Bonus + Armor agility modifier (for Agility only) + Equipment trait modifiers
- */
 function calculateTrait(
   trait: CharacterTrait,
   baseValue: number,
@@ -224,9 +187,6 @@ function calculateTrait(
   };
 }
 
-/**
- * Calculate all traits with breakdown.
- */
 export function calculateTraits(
   traitsInput: TraitsInput,
   armorInput: ArmorInput,
@@ -249,21 +209,9 @@ export function calculateTraits(
   return result;
 }
 
-// ============================================
-// Main Engine Function
-// ============================================
-
-/**
- * Calculate all character stats from inputs.
- * This is the main entry point for stat calculations.
- *
- * @param input - Complete input with class, armor, equipment, progression, and traits
- * @returns Complete calculated stats with breakdowns
- */
 export function calculateCharacterStats(
   input: Partial<CharacterStatsInput>
 ): CharacterStatsOutput {
-  // Apply defaults for any missing inputs
   const classInput = input.class ?? DEFAULT_CLASS_INPUT;
   const armorInput = input.armor ?? DEFAULT_ARMOR_INPUT;
   const equipmentModifiers =
@@ -292,14 +240,6 @@ export function calculateCharacterStats(
   };
 }
 
-// ============================================
-// Convenience Functions
-// ============================================
-
-/**
- * Get just the total values without breakdowns.
- * Useful for simple display components.
- */
 export function getStatTotals(output: CharacterStatsOutput) {
   return {
     hp: output.hp.total,
@@ -314,9 +254,6 @@ export function getStatTotals(output: CharacterStatsOutput) {
   };
 }
 
-/**
- * Check if any equipment modifiers are active.
- */
 export function hasEquipmentModifiers(output: CharacterStatsOutput): boolean {
   if (output.evasion.equipmentModifier !== 0) return true;
   if (output.armorScore.equipmentModifier !== 0) return true;

@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 
-export function loadEnv() {
+function loadEnv() {
   const envPath = resolve(process.cwd(), '.env');
   if (!existsSync(envPath)) return;
   for (const line of readFileSync(envPath, 'utf8').split('\n')) {
@@ -27,11 +27,11 @@ export function loadEnv() {
 loadEnv();
 
 export const BASE = process.env.QA_BASE_URL || 'http://localhost:5173';
-export const QA_EMAIL =
+const QA_EMAIL =
   process.env.QA_EMAIL?.trim() ||
   process.env.VITE_DEV_AUTH_EMAIL?.trim() ||
   'qa@daggerheart.local';
-export const QA_PASSWORD =
+const QA_PASSWORD =
   process.env.QA_PASSWORD ||
   process.env.VITE_DEV_AUTH_PASSWORD ||
   'QaTestPass123!';

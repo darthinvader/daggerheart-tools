@@ -1,1 +1,1 @@
-export * from './feature-modifiers-section';
+export { FeatureModifiersSection } from './feature-modifiers-section';

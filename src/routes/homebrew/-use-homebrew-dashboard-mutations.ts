@@ -9,7 +9,7 @@ import {
   usePermanentlyDeleteHomebrewContent,
   useRestoreHomebrewContent,
   useUpdateHomebrewContent,
-} from '@/features/homebrew';
+} from '@/features/homebrew/use-homebrew-query';
 
 export function useHomebrewDashboardMutations() {
   const createMutation = useCreateHomebrewContent();

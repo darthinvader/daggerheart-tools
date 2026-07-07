@@ -1,0 +1,7 @@
+{
+  "warnLines": 500,
+  "errorLines": 800,
+  "exclude": ["src/routeTree.gen.ts", "src/lib/data/**", "src/types/**"],
+  "excludeGlobs": ["**/*.d.ts"],
+  "note": "Schemas (src/lib/schemas/**) are reported at warn only; splitting Zod schemas hurts cohesion more than it helps AI search."
+}

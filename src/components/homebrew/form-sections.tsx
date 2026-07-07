@@ -1,7 +1,3 @@
-/**
- * Reusable form sections for homebrew forms
- * Consolidates common patterns like string list editors
- */
 import { Plus, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -11,35 +7,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 
-// =====================================================================================
-// StringListSection - For editing arrays of strings (tags, questions, connections, etc.)
-// =====================================================================================
-
 interface StringListSectionProps {
-  /** Section title */
   title: string;
-  /** Icon to display next to title */
   icon: ReactNode;
-  /** Color class for the icon */
   iconColor: string;
-  /** Description text */
   description?: string;
-  /** Current list of items */
   items: string[];
-  /** Called when items change */
   onChange: (items: string[]) => void;
-  /** Placeholder for the input field */
   placeholder: string;
-  /** Border/bg color class (e.g., 'orange-500') */
+  /** Tailwind color stem, e.g. 'orange-500' (used as border-${colorClass}/30). */
   colorClass: string;
-  /** Display mode: 'badges' for inline badges, 'list' for stacked items */
+  /** 'badges' = inline badges; 'list' = stacked rows. */
   displayMode?: 'badges' | 'list';
 }
 
-/**
- * A reusable section for editing a list of strings.
- * Used for class items, background questions, connections, etc.
- */
 export function StringListSection({
   title,
   icon,
@@ -139,10 +120,6 @@ export function StringListSection({
   );
 }
 
-// =====================================================================================
-// NameDescriptionListSection - For editing arrays of {id, name, description} items
-// =====================================================================================
-
 interface NameDescriptionItem {
   id: string;
   name: string;
@@ -150,39 +127,25 @@ interface NameDescriptionItem {
 }
 
 interface NameDescriptionListSectionProps<T extends NameDescriptionItem> {
-  /** Section title */
   title: string;
-  /** Icon to display next to title */
   icon: ReactNode;
-  /** Color class for the icon (e.g., 'text-emerald-500') */
+  /** Tailwind text color class, e.g. 'text-emerald-500'. */
   iconColor: string;
-  /** Description text */
   description?: string;
-  /** Current list of items */
   items: T[];
-  /** Called when items change */
   onChange: (items: T[]) => void;
-  /** Placeholder for the name input */
   namePlaceholder: string;
-  /** Placeholder for the description textarea */
   descriptionPlaceholder: string;
-  /** Border/bg color class (e.g., 'emerald-500') */
+  /** Tailwind color stem, e.g. 'emerald-500'. */
   colorClass: string;
-  /** Empty state message */
   emptyMessage: string;
-  /** Add button label */
   addButtonLabel: string;
-  /** Optional render function for additional content per item */
   renderExtra?: (
     item: T,
     updateItem: (updates: Partial<T>) => void
   ) => ReactNode;
 }
 
-/**
- * A reusable section for editing a list of name+description items.
- * Used for class features, starting equipment, etc.
- */
 export function NameDescriptionListSection<T extends NameDescriptionItem>({
   title,
   icon,

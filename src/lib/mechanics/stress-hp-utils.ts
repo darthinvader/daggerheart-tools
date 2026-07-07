@@ -8,24 +8,12 @@
  */
 
 interface StressMarkResult {
-  /** Amount of stress actually marked */
   stressMarked: number;
-  /** Amount that overflowed to HP (when stress is full) */
   hpOverflow: number;
-  /** Whether character should become Vulnerable (stress now full) */
   shouldBecomeVulnerable: boolean;
-  /** New stress current value */
   newStressCurrent: number;
 }
 
-/**
- * Calculate stress marking with overflow to HP per SRD rules.
- *
- * @param currentStress - Current stress value
- * @param maxStress - Maximum stress slots
- * @param amountToMark - How much stress to mark
- * @returns Result with stress marked, HP overflow, and vulnerability status
- */
 export function calculateStressMark(
   currentStress: number,
   maxStress: number,
@@ -53,11 +41,6 @@ export function calculateStressMark(
   };
 }
 
-/**
- * Apply stress change with HP overflow and vulnerability tracking.
- *
- * @returns Updated resources and whether Vulnerable should be added
- */
 export function applyStressWithOverflow(
   currentStress: number,
   maxStress: number,
@@ -68,7 +51,7 @@ export function applyStressWithOverflow(
   newHp: number;
   shouldBecomeVulnerable: boolean;
 } {
-  // If reducing stress (clearing), no overflow
+  // Reducing stress (clearing) → no overflow.
   if (targetStress <= currentStress) {
     return {
       newStress: Math.max(0, targetStress),
@@ -77,7 +60,6 @@ export function applyStressWithOverflow(
     };
   }
 
-  // Marking additional stress
   const amountToMark = targetStress - currentStress;
   const result = calculateStressMark(currentStress, maxStress, amountToMark);
 
@@ -88,9 +70,6 @@ export function applyStressWithOverflow(
   };
 }
 
-/**
- * Check if "Vulnerable" condition should be auto-added based on stress state.
- */
 export function shouldAddVulnerableFromStress(
   currentStress: number,
   maxStress: number,
@@ -103,16 +82,12 @@ export function shouldAddVulnerableFromStress(
   return isStressFull && !hasVulnerable;
 }
 
-/**
- * Per SRD Page 29: "When you critically succeed, you clear one Stress if any is marked"
- */
+/** Per SRD Page 29: "When you critically succeed, you clear one Stress if any is marked" */
 export function clearStressOnCriticalSuccess(currentStress: number): number {
   return Math.max(0, currentStress - 1);
 }
 
-/**
- * Per SRD Page 32: Tag Team costs 3 Hope, once per session
- */
+/** Per SRD Page 32: Tag Team costs 3 Hope, once per session */
 export const TAG_TEAM_HOPE_COST = 3;
 
 export interface TagTeamResult {
@@ -121,13 +96,6 @@ export interface TagTeamResult {
   errorMessage?: string;
 }
 
-/**
- * Attempt to use Tag Team ability.
- *
- * @param currentHope - Current Hope amount
- * @param tagTeamUsedThisSession - Whether Tag Team was already used this session
- * @returns Result with success status and new hope value
- */
 export function tryTagTeam(
   currentHope: number,
   tagTeamUsedThisSession: boolean

@@ -1,4 +1,4 @@
-export interface TraitValue {
+interface TraitValue {
   value: number;
   bonus: number;
   marked: boolean;

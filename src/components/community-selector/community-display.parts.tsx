@@ -2,7 +2,7 @@ import { Book, Home, Sparkles, Sword, Wrench } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { DynamicIcon } from '@/components/shared/dynamic-icon';
 import { EditableSection } from '@/components/shared/editable-section';
-import { TraitsIcon } from '@/components/shared/icons';
+import { TraitsIcon } from '@/components/shared/icons/emoji-icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';

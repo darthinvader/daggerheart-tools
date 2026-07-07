@@ -17,8 +17,6 @@ import { getAncestryByName, getCommunityByName } from '@/lib/schemas/identity';
 import { normalizeQuickViewPreferences } from '@/lib/schemas/quick-view';
 import { normalizeIdentityBackground } from '@/lib/utils/identity-background';
 
-/** Whether the class draft includes a companion subclass feature.
- */
 export function getHasCompanionFeatureFromClassDraft(
   classDraft: CharacterRecord['classDraft']
 ): boolean {
@@ -41,23 +39,14 @@ export function getHasCompanionFeatureFromClassDraft(
   return hasCompanionFlag(subclass) && Boolean(subclass.companion);
 }
 
-/**
- * Type for the return value of useCharacterState hook
- */
 type CharacterStateHook = ReturnType<
   typeof import('@/components/character-sheet/character-state-hooks').useCharacterState
 >;
 
-/**
- * Type for the return value of useSessionState hook
- */
 type SessionStateHook = ReturnType<
   typeof import('@/components/character-sheet/character-state-hooks').useSessionState
 >;
 
-/**
- * Hydrates identity state from server data
- */
 export function hydrateIdentity(
   serverData: CharacterRecord,
   setIdentity: CharacterStateHook['setIdentity']
@@ -79,10 +68,6 @@ export function hydrateIdentity(
     connections: serverData.identity.connections || [],
   });
 }
-
-/**
- * Hydrates ancestry state from server data
- */
 
 function hydrateAncestry(
   serverData: CharacterRecord,
@@ -151,9 +136,6 @@ function hydrateAncestry(
   }
 }
 
-/**
- * Hydrates community state from server data
- */
 function hydrateCommunity(
   serverData: CharacterRecord,
   setCommunity: CharacterStateHook['setCommunity']
@@ -186,9 +168,6 @@ function hydrateCommunity(
   }
 }
 
-/**
- * Hydrates class selection from server data
- */
 function deriveClassSelectionDomains(
   pairs: ReturnType<typeof parseClassDraftPairs>,
   isHomebrew: boolean,
@@ -237,9 +216,6 @@ function hydrateClassSelection(
   );
 }
 
-/**
- * Hydrates thresholds from server data
- */
 function hydrateThresholds(
   serverData: CharacterRecord,
   setThresholds: CharacterStateHook['setThresholds']
@@ -262,9 +238,6 @@ function hydrateThresholds(
   }
 }
 
-/**
- * Hydrates inventory from server data
- */
 function hydrateInventory(
   serverData: CharacterRecord,
   setInventory: CharacterStateHook['setInventory']
@@ -303,7 +276,6 @@ function hydrateInventory(
   });
 }
 
-// Default values for equipment hydration
 const DEFAULT_HOMEBREW_PRIMARY = { type: 'Primary' as const, features: [] };
 const DEFAULT_HOMEBREW_SECONDARY = { type: 'Secondary' as const, features: [] };
 const DEFAULT_HOMEBREW_ARMOR = { features: [] };
@@ -315,14 +287,10 @@ const DEFAULT_HOMEBREW_WHEELCHAIR = {
 };
 
 /**
- * Hydrates equipment from server data.
- * Uses helper to build equipment object with defaults.
- *
- * Complexity note: This function has high cyclomatic complexity due to
- * many fallback expressions (||, ??), but each line is a simple independent
- * property assignment with no branching logic.
+ * Complexity note: high cyclomatic complexity from many fallback expressions
+ * (||, ??), but each line is a simple independent property assignment with no
+ * branching logic — intentional flat-defaults shape.
  */
-
 function hydrateEquipment(
   serverData: CharacterRecord,
   setEquipment: CharacterStateHook['setEquipment']
@@ -364,7 +332,6 @@ function hydrateEquipment(
   setEquipment(equipment as never);
 }
 
-// Default values for resources hydration
 const DEFAULT_HP = { current: 6, max: 6 };
 const DEFAULT_STRESS = { current: 0, max: 6 };
 const DEFAULT_HOPE = { current: 2, max: 6 };
@@ -379,14 +346,10 @@ const DEFAULT_GOLD = {
 };
 
 /**
- * Hydrates resources from server data.
- * Uses simple property access with defaults for each field.
- *
- * Complexity note: This function has high cyclomatic complexity due to
- * many fallback expressions (||, ??), but each line is a simple independent
- * property assignment with no branching logic.
+ * Complexity note: high cyclomatic complexity from many fallback expressions
+ * (||, ??), but each line is a simple independent property assignment with no
+ * branching logic — intentional flat-defaults shape.
  */
-
 function hydrateResources(
   serverData: CharacterRecord,
   setResources: CharacterStateHook['setResources'],
@@ -415,9 +378,6 @@ function hydrateResources(
   });
 }
 
-/**
- * Hydrates traits from server data
- */
 function hydrateTraits(
   serverData: CharacterRecord,
   setTraits: CharacterStateHook['setTraits']
@@ -445,9 +405,6 @@ function hydrateTraits(
   }
 }
 
-/**
- * Hydrates session state (companion, scars, countdowns, etc.)
- */
 function hydrateSessionStateHook(
   serverData: CharacterRecord,
   SessionStateHook: SessionStateHook
@@ -510,9 +467,6 @@ function hydrateSessionStateHook(
   );
 }
 
-/**
- * Main hydration function - orchestrates all hydration
- */
 export function hydrateCharacterState(
   serverData: CharacterRecord,
   charState: CharacterStateHook,
@@ -561,7 +515,7 @@ export function hydrateCharacterState(
     ),
   });
 
-  // experiences is stored as { items: [...] } with { id, name, value }
+  // Server stores experiences as { items: [...] } with { id, name, value }.
   const experienceItems = serverData.experiences?.items ?? [];
   charState.setExperiences({
     items: experienceItems.map((e, i) => ({

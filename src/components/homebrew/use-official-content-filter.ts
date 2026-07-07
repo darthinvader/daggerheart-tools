@@ -68,7 +68,6 @@ function applyFilters(
   } = filters;
   let result = items;
 
-  // Apply search
   if (searchQuery.trim()) {
     const query = searchQuery.toLowerCase();
     result = result.filter(
@@ -78,27 +77,22 @@ function applyFilters(
     );
   }
 
-  // Apply tier filter
   if (tierFilter !== 'all') {
     result = result.filter(item => item.tier === tierFilter);
   }
 
-  // Apply role filter (adversaries)
   if (roleFilter !== 'all' && activeCategory === 'adversary') {
     result = result.filter(item => item.role === roleFilter);
   }
 
-  // Apply domain filter (domain cards)
   if (domainFilter !== 'all' && activeCategory === 'domain_card') {
     result = result.filter(item => item.domain === domainFilter);
   }
 
-  // Apply level filter (domain cards)
   if (levelFilter !== 'all' && activeCategory === 'domain_card') {
     result = result.filter(item => String(item.level) === levelFilter);
   }
 
-  // Apply equipment category filter
   if (equipmentCategoryFilter !== 'all' && activeCategory === 'equipment') {
     result = result.filter(item => {
       const cat = item.category ?? 'Primary Weapon';
@@ -131,7 +125,6 @@ function groupItems(
     groups.set(groupKey, existing);
   }
 
-  // Sort items within each group
   for (const [key, groupItems] of groups) {
     groups.set(
       key,
@@ -139,7 +132,6 @@ function groupItems(
     );
   }
 
-  // Handle 'all' category or non-standard categories
   if (
     activeCategory === 'all' ||
     activeCategory === 'subclass' ||
@@ -159,7 +151,6 @@ function groupItems(
     return { groups, orderedGroups };
   }
 
-  // Use shared config for standard categories
   const configGroups = getGroupConfigs(
     activeCategory as
       | 'adversary'
@@ -173,7 +164,6 @@ function groupItems(
     return { groups, orderedGroups };
   }
 
-  // Fallback to alphabetical
   const orderedGroups = Array.from(groups.keys())
     .sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)))
     .map(
@@ -193,19 +183,16 @@ interface UseOfficialContentFilterParams {
 export function useOfficialContentFilter({
   allItems,
 }: UseOfficialContentFilterParams) {
-  // Category tab state
   const [activeCategory, setActiveCategory] =
     useState<OfficialContentType>('adversary');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Filter states
   const [tierFilter, setTierFilter] = useState('all');
   const [roleFilter, setRoleFilter] = useState('all');
   const [domainFilter, setDomainFilter] = useState('all');
   const [levelFilter, setLevelFilter] = useState('all');
   const [equipmentCategoryFilter, setEquipmentCategoryFilter] = useState('all');
 
-  // Reset filters when category changes
   const handleCategoryChange = useCallback((type: OfficialContentType) => {
     setActiveCategory(type);
     setSearchQuery('');
@@ -216,19 +203,16 @@ export function useOfficialContentFilter({
     setEquipmentCategoryFilter('all');
   }, []);
 
-  // Get items for current category
   const categoryItems = useMemo(() => {
     return allItems.filter(item => item.type === activeCategory);
   }, [allItems, activeCategory]);
 
-  // Get category-specific filter options from shared config
   const categoryFilters = useMemo(() => {
     return activeCategory !== 'all'
       ? (CATEGORY_FILTER_CONFIG[activeCategory] ?? {})
       : {};
   }, [activeCategory]);
 
-  // Apply category-specific filters using extracted pure function
   const filteredCategoryItems = useMemo(() => {
     return applyFilters(categoryItems, {
       searchQuery,
@@ -250,21 +234,15 @@ export function useOfficialContentFilter({
     activeCategory,
   ]);
 
-  // Group items and get ordered groups using extracted pure function
   const { groups: groupedDisplayItems, orderedGroups } = useMemo(() => {
     return groupItems(filteredCategoryItems, activeCategory);
   }, [filteredCategoryItems, activeCategory]);
 
   return {
-    // Category state
     activeCategory,
     handleCategoryChange,
-
-    // Search
     searchQuery,
     setSearchQuery,
-
-    // Filter states
     tierFilter,
     setTierFilter,
     roleFilter,
@@ -275,8 +253,6 @@ export function useOfficialContentFilter({
     setLevelFilter,
     equipmentCategoryFilter,
     setEquipmentCategoryFilter,
-
-    // Derived data
     categoryFilters,
     filteredCategoryItems,
     groupedDisplayItems,

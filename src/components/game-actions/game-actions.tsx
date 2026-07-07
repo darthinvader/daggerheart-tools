@@ -14,7 +14,7 @@ import {
   clearStressOnCriticalSuccess,
   TAG_TEAM_HOPE_COST,
   tryTagTeam,
-} from '@/lib/mechanics';
+} from '@/lib/mechanics/stress-hp-utils';
 import { cn } from '@/lib/utils';
 
 interface GameActionsState {

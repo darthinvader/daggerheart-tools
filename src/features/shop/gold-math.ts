@@ -3,10 +3,6 @@ import type { Gold } from '@/lib/schemas/character-state';
 import type { EstimatedCost } from '../characters/logic/cost';
 import { normalizeHandfuls } from '../characters/logic/cost';
 
-// =====================================================================================
-// Gold ↔ Coins conversion
-// =====================================================================================
-
 /** Convert a Gold object to total coins (1 handful = 10 coins, 1 bag = 100, 1 chest = 1000). */
 export function goldToCoins(gold: Gold): number {
   return (
@@ -17,7 +13,6 @@ export function goldToCoins(gold: Gold): number {
   );
 }
 
-/** Convert total coins back to a Gold-compatible object. */
 export function coinsToGold(
   totalCoins: number
 ): Pick<Gold, 'handfuls' | 'bags' | 'chests' | 'coins'> {
@@ -28,20 +23,10 @@ export function coinsToGold(
   return { coins, handfuls, bags, chests };
 }
 
-// =====================================================================================
-// EstimatedCost ↔ handfuls bridge
-// =====================================================================================
-
-/** Flatten an EstimatedCost to a single handful value for arithmetic. */
 export function costToHandfuls(cost: EstimatedCost): number {
   return cost.handfuls + cost.bags * 10 + cost.chests * 100;
 }
 
-// =====================================================================================
-// Affordability & subtraction
-// =====================================================================================
-
-/** Check whether the player can afford a price (in handfuls). */
 export function canAfford(gold: Gold, priceHandfuls: number): boolean {
   return goldToCoins(gold) >= priceHandfuls * 10;
 }
@@ -67,11 +52,6 @@ export function subtractGold(
   };
 }
 
-// =====================================================================================
-// Display formatting
-// =====================================================================================
-
-/** Convert handfuls to a breakdown of {chests, bags, handfuls, coins}. */
 export function handfulsToGoldParts(totalHandfuls: number): {
   chests: number;
   bags: number;
@@ -81,7 +61,6 @@ export function handfulsToGoldParts(totalHandfuls: number): {
   return coinsToGold(Math.round(Math.max(0, totalHandfuls) * 10));
 }
 
-/** Convert denomination parts back to a total handful count. */
 export function goldPartsToHandfuls(parts: {
   chests?: number;
   bags?: number;
@@ -96,7 +75,6 @@ export function goldPartsToHandfuls(parts: {
   );
 }
 
-/** Format a price (in handfuls) as a human-readable string. */
 export function formatGoldAmount(handfuls: number): string {
   const { chests, bags, handfuls: h, coins } = handfulsToGoldParts(handfuls);
   const parts: string[] = [];
@@ -142,7 +120,6 @@ function formatDisplayValue(
   return parseFloat(value.toFixed(decimals)).toString();
 }
 
-/** Value + denomination metadata for compact price badges. */
 export function formatGoldDisplayParts(
   priceHandfuls: number,
   gold: Pick<Gold, 'displayDenomination' | 'showCoins'>
@@ -170,7 +147,7 @@ export function resolveGoldDisplayDenom(
   return denom;
 }
 
-/** Whether coin denomination is visible (character override, then campaign default). */
+/** Character override, then campaign default. */
 export function resolveGoldShowCoins(
   gold: Gold,
   campaignShowCoins?: boolean
@@ -178,7 +155,7 @@ export function resolveGoldShowCoins(
   return gold.showCoins ?? campaignShowCoins ?? false;
 }
 
-/** Total coins for wealth display, omitting coin slots when showCoins is off. */
+/** Omits coin slots when showCoins is off. */
 export function totalCoinsRespectingShowCoins(
   gold: Gold,
   showCoins?: boolean
@@ -192,7 +169,6 @@ export function totalCoinsRespectingShowCoins(
   );
 }
 
-/** Resolved prefs for price badges, shop labels, and worn-gear pickers. */
 export function resolveGoldDisplayPrefs(
   gold: Gold,
   campaignShowCoins?: boolean
@@ -204,7 +180,6 @@ export function resolveGoldDisplayPrefs(
   };
 }
 
-/** Hero total + handful breakdown for the gold vault studio. */
 export function formatWealthHeroDisplay(
   gold: Gold,
   prefs: Pick<Gold, 'displayDenomination' | 'showCoins'>
@@ -234,7 +209,7 @@ export function formatWealthHeroDisplay(
   };
 }
 
-/** Compact label (e.g. `3 H`) in the user's gold display denomination. */
+/** Compact label (e.g. `3 H`) in the user's chosen display denomination. */
 export function formatGoldInDisplayDenom(
   priceHandfuls: number,
   gold: Pick<Gold, 'displayDenomination' | 'showCoins'>

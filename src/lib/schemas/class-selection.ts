@@ -12,7 +12,6 @@ import {
   SubclassNameSchema,
 } from './core';
 
-// Class icon mapping for visual engagement
 // Returns Lucide icon components instead of emoji strings
 const getClassIcon = (className: string): ComponentType<LucideProps> =>
   ClassIcons[className] ?? HelpCircle;
@@ -20,7 +19,6 @@ const getClassIcon = (className: string): ComponentType<LucideProps> =>
 // Legacy export for backward compatibility (components should use getClassIcon)
 const CLASS_ICONS = ClassIcons;
 
-// Class color theme mapping
 export const CLASS_COLORS: Record<string, string> = {
   Bard: 'text-pink-500',
   Druid: 'text-green-500',
@@ -60,7 +58,6 @@ const HomebrewClassSchema = BaseClassSchema.extend({
   subclasses: z.array(HomebrewSubclassSchema).min(1),
 });
 
-// Standard class with subclasses array (matches the data structure)
 const StandardClassWithSubclassesSchema = BaseClassSchema.extend({
   subclasses: z.array(BaseSubclassSchema).min(1),
 });
@@ -184,7 +181,6 @@ export const DEFAULT_CLASS_DRAFT: ClassDraft = {
   homebrewClass: undefined,
 };
 
-// Utility to get spellcast trait from subclass
 function getSpellcastTrait(
   subclass: z.infer<typeof BaseSubclassSchema>
 ): string | undefined {
@@ -193,7 +189,6 @@ function getSpellcastTrait(
   return trait as string;
 }
 
-// Validation helpers
 function validateClassSelection(
   selection: unknown
 ): selection is ClassSelection {

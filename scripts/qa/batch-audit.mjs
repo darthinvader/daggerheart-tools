@@ -7,7 +7,7 @@
  * @param {import('playwright').Page} page
  * @param {() => { checks: { id: string, ok: boolean, detail?: string }[], meta?: Record<string, unknown> }} auditFn
  */
-export async function runBatchAudit(page, auditFn) {
+async function runBatchAudit(page, auditFn) {
   return page.evaluate(auditFn);
 }
 
@@ -26,7 +26,7 @@ export function reportChecks(checks, pass, fail, prefix = '') {
 }
 
 /** In-browser audit for Build Stats section — keep self-contained for evaluate(). */
-export function statsSectionAuditSource() {
+function statsSectionAuditSource() {
   const EXPECTED_PANELS = [
     'vitals',
     'traits',

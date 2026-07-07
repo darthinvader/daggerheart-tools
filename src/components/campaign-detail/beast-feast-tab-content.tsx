@@ -1,6 +1,3 @@
-// Beast Feast Campaign Frame - Cooking Mechanics Tab Content
-// Provides ingredient inventory, cooking UI, and party cookbook management
-
 import {
   ChefHat,
   Loader2,
@@ -54,10 +51,6 @@ import {
 } from './cooking-result-dialog';
 import { useBeastFeastState } from './use-beast-feast-state';
 
-// =====================================================================================
-// Flavor Badge Component
-// =====================================================================================
-
 const flavorColors: Record<FlavorType, string> = {
   Sweet: 'bg-pink-500/20 text-pink-700 dark:text-pink-300 border-pink-500/40',
   Salty:
@@ -83,10 +76,6 @@ function FlavorBadge({
     </Badge>
   );
 }
-
-// =====================================================================================
-// Ingredient Card Component
-// =====================================================================================
 
 interface IngredientCardProps {
   ingredient: Ingredient;
@@ -151,10 +140,6 @@ function IngredientCard({
   );
 }
 
-// =====================================================================================
-// Recipe Card Component
-// =====================================================================================
-
 interface RecipeCardProps {
   recipe: BeastFeastRecipe;
 }
@@ -185,10 +170,6 @@ function RecipeCard({ recipe }: RecipeCardProps) {
   );
 }
 
-// =====================================================================================
-// Character Cooking Stats Card Component
-// =====================================================================================
-
 interface CharacterCookingStatsCardProps {
   characterName: string;
   stats: CharacterCookingState | undefined;
@@ -216,7 +197,6 @@ function CharacterCookingStatsCard({
       </div>
 
       <div className="space-y-2">
-        {/* Ingredient Capacity */}
         <div className="space-y-1">
           <div className="flex items-center justify-between text-xs">
             <span className="flex items-center gap-1">
@@ -230,7 +210,6 @@ function CharacterCookingStatsCard({
           <Progress value={capacityPercentage} className="h-2" />
         </div>
 
-        {/* Stats */}
         <div className="grid grid-cols-2 gap-2 text-sm">
           <div className="bg-muted/50 flex items-center justify-between rounded px-2 py-1">
             <span className="text-muted-foreground">Meals contributed:</span>
@@ -246,17 +225,9 @@ function CharacterCookingStatsCard({
   );
 }
 
-// =====================================================================================
-// Sample Data - Initial state for demo purposes
-// =====================================================================================
-
 function generateIngredientId(): string {
   return `ing-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 }
-
-// =====================================================================================
-// Pure Cooking Helpers
-// =====================================================================================
 
 function buildFlavorDicePool(ingredients: Ingredient[]): FlavorDiceEntry[] {
   const flavorMap = new Map<FlavorType, number>();
@@ -293,10 +264,6 @@ function extractSpecialEffects(ingredients: Ingredient[]) {
     });
 }
 
-// =====================================================================================
-// Beast Feast Header Component
-// =====================================================================================
-
 function BeastFeastHeader({ saving }: { saving: boolean }) {
   return (
     <Card>
@@ -321,10 +288,6 @@ function BeastFeastHeader({ saving }: { saving: boolean }) {
   );
 }
 
-// =====================================================================================
-// Beast Feast Tab Content Component
-// =====================================================================================
-
 interface BeastFeastTabContentProps {
   campaignId: string;
 }
@@ -332,7 +295,6 @@ interface BeastFeastTabContentProps {
 export function BeastFeastTabContent({
   campaignId,
 }: BeastFeastTabContentProps) {
-  // Get campaign data for players
   const { data: campaign } = useCampaign(campaignId);
   const players = campaign?.players ?? [];
   const eligiblePlayers = useMemo(
@@ -340,7 +302,6 @@ export function BeastFeastTabContent({
     [players]
   );
 
-  // Use persistent state from campaign storage
   const {
     loading,
     saving,
@@ -357,18 +318,15 @@ export function BeastFeastTabContent({
   const ingredients = beastFeast.ingredients;
   const recipes = beastFeast.recipes;
 
-  // State for cooking UI
   const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
   const [ingredientToAdd, setIngredientToAdd] = useState<string>('');
   const [selectedCookId, setSelectedCookId] = useState<string>('');
 
-  // State for cooking result dialog
   const [showCookingResult, setShowCookingResult] = useState(false);
   const [cookingResult, setCookingResult] = useState<CookingResult | null>(
     null
   );
 
-  // Toggle ingredient selection for cooking
   const toggleIngredientSelection = useCallback((ingredientId: string) => {
     setSelectedIngredients(prev =>
       prev.includes(ingredientId)
@@ -377,7 +335,6 @@ export function BeastFeastTabContent({
     );
   }, []);
 
-  // Add a new ingredient from the predefined list
   const handleAddIngredient = useCallback(async () => {
     if (!ingredientToAdd) return;
 
@@ -404,7 +361,6 @@ export function BeastFeastTabContent({
     }
   }, [ingredientToAdd, addIngredient]);
 
-  // Remove an ingredient from inventory
   const handleRemoveIngredient = useCallback(
     async (ingredientId: string) => {
       try {
@@ -421,32 +377,20 @@ export function BeastFeastTabContent({
     [removeIngredient]
   );
 
-  // Cook selected ingredients
   const handleCookMeal = useCallback(async () => {
     if (selectedIngredients.length === 0) return;
 
-    // Get the selected ingredient objects
     const selectedObjects = ingredients.filter(ing =>
       selectedIngredients.includes(ing.id)
     );
 
-    // Step 1: Build the flavor dice pool from selected ingredients
     const flavorDicePool = buildFlavorDicePool(selectedObjects);
-
-    // Step 2: Roll the dice
     const rollResults = rollFlavorDice(flavorDicePool);
-
-    // Step 3: Find matched sets
     const matchedSets = findMatchedSets(rollResults);
-
-    // Step 4: Calculate meal rating and quality
     const mealRating = calculateMealRating(matchedSets);
     const quality = getMealQuality(mealRating);
-
-    // Step 5: Extract special effects from featured ingredients
     const specialEffects = extractSpecialEffects(selectedObjects);
 
-    // Step 6: Build the cooking result
     const ingredientNames = selectedObjects.map(ing => ing.name);
     const result: CookingResult = {
       mealName: generateMealName(ingredientNames),
@@ -459,11 +403,9 @@ export function BeastFeastTabContent({
       specialEffects,
     };
 
-    // Step 7: Show the result dialog
     setCookingResult(result);
     setShowCookingResult(true);
 
-    // Step 8: Remove the used ingredients (persist to storage)
     try {
       const remainingIngredients = ingredients.filter(
         ing => !selectedIngredients.includes(ing.id)
@@ -471,7 +413,6 @@ export function BeastFeastTabContent({
       await setIngredients(remainingIngredients);
       setSelectedIngredients([]);
 
-      // Step 9: Track character cooking contribution
       if (selectedCookId) {
         const selectedPlayer = players.find(
           p => p.characterId === selectedCookId
@@ -497,12 +438,10 @@ export function BeastFeastTabContent({
     incrementMealsContributed,
   ]);
 
-  // Save a new recipe from cooking result
   const handleSaveRecipe = useCallback(
     async (mealName: string) => {
       if (!cookingResult) return;
 
-      // Find the selected cook's name
       const selectedPlayer = players.find(
         p => p.characterId === selectedCookId
       );
@@ -531,7 +470,6 @@ export function BeastFeastTabContent({
       try {
         await addRecipe(newRecipe);
 
-        // Track recipe contribution for the selected cook
         if (selectedCookId) {
           await addRecipeContribution(selectedCookId, recipeId, createdByName);
         }
@@ -547,12 +485,10 @@ export function BeastFeastTabContent({
     [cookingResult, addRecipe, selectedCookId, players, addRecipeContribution]
   );
 
-  // Get selected ingredient objects
   const selectedIngredientObjects = ingredients.filter(ing =>
     selectedIngredients.includes(ing.id)
   );
 
-  // Show loading state
   if (loading) {
     return (
       <TabsContent value="beast-feast" className="space-y-6">
@@ -570,11 +506,9 @@ export function BeastFeastTabContent({
 
   return (
     <TabsContent value="beast-feast" className="space-y-6">
-      {/* Header */}
       <BeastFeastHeader saving={saving} />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Ingredient Inventory */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Ingredient Inventory</CardTitle>
@@ -583,7 +517,6 @@ export function BeastFeastTabContent({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* Add ingredient controls */}
             <div className="flex gap-2">
               <Select
                 value={ingredientToAdd}
@@ -610,7 +543,6 @@ export function BeastFeastTabContent({
               </Button>
             </div>
 
-            {/* Ingredient list */}
             <ScrollArea className="h-96">
               <div className="space-y-2 pr-4">
                 {ingredients.length === 0 ? (
@@ -634,9 +566,7 @@ export function BeastFeastTabContent({
           </CardContent>
         </Card>
 
-        {/* Cooking Area */}
         <div className="space-y-6">
-          {/* Cook Meal Card */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -649,7 +579,6 @@ export function BeastFeastTabContent({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Chef Selection */}
               {players.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center gap-1 text-sm font-medium">
@@ -729,7 +658,6 @@ export function BeastFeastTabContent({
             </CardContent>
           </Card>
 
-          {/* Party Cookbook */}
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Party Cookbook</CardTitle>
@@ -755,7 +683,6 @@ export function BeastFeastTabContent({
             </CardContent>
           </Card>
 
-          {/* Character Cooking Stats */}
           {eligiblePlayers.length > 0 && (
             <Card>
               <CardHeader>
@@ -785,7 +712,6 @@ export function BeastFeastTabContent({
         </div>
       </div>
 
-      {/* Cooking Result Dialog */}
       <CookingResultDialog
         isOpen={showCookingResult}
         onClose={() => setShowCookingResult(false)}

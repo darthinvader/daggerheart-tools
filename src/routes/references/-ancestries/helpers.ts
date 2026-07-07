@@ -15,6 +15,7 @@ export function getAncestryId(ancestry: Ancestry): string {
   return ancestry.name;
 }
 
+/** @public Used via dynamic import in global-search/load-reference-hits. */
 export function getAncestrySearchText(ancestry: Ancestry): string {
   return [
     ancestry.name,

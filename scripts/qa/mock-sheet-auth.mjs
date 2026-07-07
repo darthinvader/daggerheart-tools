@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /** Fast mock Supabase auth + character row for sheet QA (no login round trip). */
 
-export const MOCK_USER_ID = 'qa-user-123';
+const MOCK_USER_ID = 'qa-user-123';
 export const MOCK_CHAR_ID = 'qa-char-001';
-export const MOCK_CAMPAIGN_ID = 'qa-campaign-001';
+const MOCK_CAMPAIGN_ID = 'qa-campaign-001';
 
-export function buildMockCharacter(overrides = {}) {
+function buildMockCharacter(overrides = {}) {
   const now = new Date().toISOString();
   return {
     id: MOCK_CHAR_ID,

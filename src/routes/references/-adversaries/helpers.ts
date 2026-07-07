@@ -90,6 +90,7 @@ export function parseExperience(
   };
 }
 
+/** @public Used via dynamic import in global-search/load-reference-hits. */
 export function getAdversarySearchText(adversary: AdversaryItem) {
   const cached = adversarySearchCache.get(adversary);
   if (cached) return cached;

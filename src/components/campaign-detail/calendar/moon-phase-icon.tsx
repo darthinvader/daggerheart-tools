@@ -1,9 +1,5 @@
 import { memo } from 'react';
 
-// =====================================================================================
-// MoonPhaseIcon — Pure SVG rendering of a moon phase from a 0–1 float
-// =====================================================================================
-
 interface MoonPhaseIconProps {
   /** 0–1 float: 0 = new, 0.5 = full. */
   phase: number;
@@ -24,23 +20,20 @@ export const MoonPhaseIcon = memo(function MoonPhaseIcon({
   const cx = r;
   const cy = r;
 
-  // Map phase (0–1) to illumination shape via a terminator curve
-  // phase 0 = new (dark), 0.25 = first quarter, 0.5 = full, 0.75 = last quarter
+  // Map phase (0–1) to illumination shape via a terminator curve:
+  // 0 = new (dark), 0.25 = first quarter, 0.5 = full, 0.75 = last quarter.
   const p = ((phase % 1) + 1) % 1;
 
   // The illuminated edge is always a half-circle.
   // The terminator edge is an ellipse that varies from full-left to full-right.
-  // k controls the terminator: -1 = concave left, 0 = straight, 1 = convex right
+  // k controls the terminator: -1 = concave left, 0 = straight, 1 = convex right.
   const k = Math.cos(p * 2 * Math.PI);
 
-  // Build the illuminated path
-  // We sweep two arcs: one for the outer edge (semicircle), one for the terminator
+  // Two arcs: the outer edge (semicircle) + the terminator ellipse.
   const terminatorRx = Math.abs(k) * r;
 
-  // Determine which side is illuminated
   const isRightLit = p < 0.5;
 
-  // Top and bottom points of the vertical axis
   const topY = cy - r;
   const botY = cy + r;
 
@@ -68,9 +61,7 @@ export const MoonPhaseIcon = memo(function MoonPhaseIcon({
       role="img"
       className="inline-block"
     >
-      {/* Dark background */}
       <circle cx={cx} cy={cy} r={r - 0.5} fill="currentColor" opacity={0.15} />
-      {/* Illuminated portion */}
       {d && <path d={d} fill="currentColor" opacity={0.8} />}
     </svg>
   );

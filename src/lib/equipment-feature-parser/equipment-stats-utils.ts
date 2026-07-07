@@ -1,18 +1,8 @@
-/**
- * Equipment Stats Utilities
- *
- * Provides helper functions to extract aggregated stat modifiers from
- * equipment state, suitable for use in auto-calculation contexts.
- */
-
 import type { EquipmentState } from '@/components/equipment';
 
 import { aggregateEquipmentStats } from './aggregate-stats';
 import type { AggregatedEquipmentStats } from './types';
 
-/**
- * Get the active armor from equipment state (considering homebrew mode)
- */
 function getActiveArmor(equipment: EquipmentState) {
   if (equipment.armorMode === 'homebrew') {
     return equipment.homebrewArmor;
@@ -20,9 +10,6 @@ function getActiveArmor(equipment: EquipmentState) {
   return equipment.armor;
 }
 
-/**
- * Get the active weapon from equipment state (considering homebrew mode)
- */
 function getActivePrimaryWeapon(equipment: EquipmentState) {
   if (equipment.primaryWeaponMode === 'homebrew') {
     return equipment.homebrewPrimaryWeapon;
@@ -30,9 +17,6 @@ function getActivePrimaryWeapon(equipment: EquipmentState) {
   return equipment.primaryWeapon;
 }
 
-/**
- * Get the active secondary weapon from equipment state (considering homebrew mode)
- */
 function getActiveSecondaryWeapon(equipment: EquipmentState) {
   if (equipment.secondaryWeaponMode === 'homebrew') {
     return equipment.homebrewSecondaryWeapon;
@@ -40,9 +24,6 @@ function getActiveSecondaryWeapon(equipment: EquipmentState) {
   return equipment.secondaryWeapon;
 }
 
-/**
- * Get the active combat wheelchair if enabled
- */
 function getActiveCombatWheelchair(equipment: EquipmentState) {
   if (!equipment.useCombatWheelchair) return null;
   if (equipment.wheelchairMode === 'homebrew') {
@@ -52,15 +33,10 @@ function getActiveCombatWheelchair(equipment: EquipmentState) {
 }
 
 /**
- * Get aggregated stat modifiers from all equipped items.
- *
- * Uses a unified approach:
- * - For standard equipment: uses structured fields (evasionModifier, agilityModifier)
- * - For homebrew equipment: uses explicit statModifiers if set, otherwise parses features
- * - Falls back to parsing feature descriptions when no structured data available
- *
- * @param equipment - The equipment state containing all equipped items
- * @returns Aggregated stat modifiers from all equipment
+ * Unified stat-modifier aggregation across all equipped items:
+ * - Standard equipment: structured fields (evasionModifier, agilityModifier)
+ * - Homebrew equipment: explicit statModifiers if set, else parsed features
+ * - Fallback: feature-description parsing when no structured data available
  */
 export function getEquipmentFeatureModifiers(
   equipment: EquipmentState
@@ -70,16 +46,10 @@ export function getEquipmentFeatureModifiers(
   const secondaryWeapon = getActiveSecondaryWeapon(equipment);
   const wheelchair = getActiveCombatWheelchair(equipment);
 
-  // Collect activated custom equipment slots
   const activeCustomSlots = (equipment.customSlots ?? []).filter(
     slot => slot.activated !== false
   );
 
-  // Unified aggregator handles:
-  // - Explicit statModifiers (homebrew)
-  // - Legacy armor fields (evasionModifier, agilityModifier)
-  // - Feature parsing (fallback)
-  // - Custom equipment feature descriptions (parsed for modifiers)
   return aggregateEquipmentStats(
     armor,
     primaryWeapon,
@@ -89,27 +59,16 @@ export function getEquipmentFeatureModifiers(
   );
 }
 
-/**
- * Extended auto-calculate context that includes equipment feature modifiers.
- */
 interface ExtendedAutoCalculateContext {
-  /** Class base HP */
   classHp: number;
-  /** Class tier (1-4), for tier-based features (not HP per SRD) */
+  /** For tier-based features (not HP per SRD) */
   classTier: number;
-  /** Class base evasion */
   classEvasion: number;
-  /** Character level */
   level: number;
-  /** Armor base score */
   armorScore: number;
-  /** Armor base evasion modifier (from armor type) */
   armorEvasionModifier: number;
-  /** Armor base thresholds major */
   armorThresholdsMajor: number;
-  /** Armor base thresholds severe */
   armorThresholdsSevere: number;
-  /** Equipment feature modifiers (parsed from all equipment) */
   equipmentFeatureModifiers: AggregatedEquipmentStats;
 }
 
@@ -126,9 +85,6 @@ interface BuildAutoCalculateContextParams {
   equipment: EquipmentState;
 }
 
-/**
- * Build an extended auto-calculate context from class selection and equipment.
- */
 function buildAutoCalculateContext(
   params: BuildAutoCalculateContextParams
 ): ExtendedAutoCalculateContext {
@@ -146,11 +102,7 @@ function buildAutoCalculateContext(
 }
 
 /**
- * Compute extended auto values including equipment feature modifiers.
  * Per SRD: HP is only gained through class base + level-up selections.
- *
- * @param ctx - Extended auto-calculate context
- * @returns Computed auto values with equipment feature modifiers applied
  */
 function computeExtendedAutoValues(ctx: ExtendedAutoCalculateContext) {
   const levelBonus = Math.max(0, ctx.level);

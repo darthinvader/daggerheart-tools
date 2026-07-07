@@ -15,7 +15,6 @@ export {
   GRID_SECTION_IDS,
   type GridSectionId,
   isGridSectionId,
-  type SectionGridConfig,
 } from './registry';
 export {
   applySectionPanelChromePatches,
@@ -23,5 +22,4 @@ export {
   migrateSectionGridsPrefs,
   patchSectionGridPrefs,
   SECTION_GRID_PREFS_VERSION,
-  type SectionGridPrefs,
 } from './prefs';

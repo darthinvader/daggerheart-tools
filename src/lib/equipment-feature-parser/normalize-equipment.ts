@@ -2,7 +2,7 @@
  * Equipment Normalizer
  *
  * Converts raw equipment data into a unified modifier format.
- * This is the SINGLE source of truth for how equipment modifiers are extracted.
+ * SINGLE source of truth for how equipment modifiers are extracted.
  *
  * Rules:
  * 1. Armor: Uses legacy fields (evasionModifier, agilityModifier), NOT feature text
@@ -14,7 +14,6 @@
 import { parseFeatureDescription } from './parse-feature';
 import type { CharacterTrait, EquipmentFeature } from './types';
 
-/** Normalized equipment modifiers - the unified format */
 export interface NormalizedModifiers {
   evasion: number;
   proficiency: number;
@@ -24,13 +23,10 @@ export interface NormalizedModifiers {
   attackRolls: number;
   spellcastRolls: number;
   traits: Record<CharacterTrait, number>;
-  /** Source of the modifiers for debugging/display */
   source: 'legacy-armor' | 'explicit' | 'parsed' | 'none';
-  /** Equipment name for display */
   equipmentName?: string;
 }
 
-/** Create empty normalized modifiers */
 function createEmptyModifiers(
   source: NormalizedModifiers['source'] = 'none'
 ): NormalizedModifiers {
@@ -54,7 +50,6 @@ function createEmptyModifiers(
   };
 }
 
-/** Trait modifiers from explicit statModifiers */
 interface TraitModifiers {
   Agility?: number;
   Strength?: number;
@@ -64,7 +59,6 @@ interface TraitModifiers {
   Knowledge?: number;
 }
 
-/** Explicit stat modifiers (from schema) */
 interface ExplicitStatModifiers {
   evasion?: number;
   proficiency?: number;
@@ -76,7 +70,6 @@ interface ExplicitStatModifiers {
   traits?: TraitModifiers;
 }
 
-/** Armor-like equipment with legacy fields */
 interface ArmorLike {
   name?: string;
   evasionModifier?: number;
@@ -85,21 +78,18 @@ interface ArmorLike {
   statModifiers?: ExplicitStatModifiers;
 }
 
-/** Weapon-like equipment (no legacy fields) */
 interface WeaponLike {
   name?: string;
   features?: EquipmentFeature[];
   statModifiers?: ExplicitStatModifiers;
 }
 
-/** Check if equipment has legacy armor fields */
 function hasLegacyArmorFields(equipment: unknown): equipment is ArmorLike {
   if (!equipment || typeof equipment !== 'object') return false;
   const e = equipment as Record<string, unknown>;
   return 'evasionModifier' in e || 'agilityModifier' in e;
 }
 
-/** Check if equipment has explicit stat modifiers */
 function hasExplicitModifiers(
   equipment: unknown
 ): equipment is { statModifiers: ExplicitStatModifiers } {
@@ -113,29 +103,18 @@ function hasExplicitModifiers(
 }
 
 /**
- * Normalize armor modifiers using legacy fields.
- *
  * IMPORTANT: Armor base stats (evasionModifier, agilityModifier) are NOT
- * "feature modifiers" - they are base armor stats that are already applied
- * separately via getArmorStats(). Including them here would cause double-counting.
- *
- * This function returns EMPTY modifiers for standard armor to prevent double-counting.
- * Homebrew armor with explicit statModifiers will be handled by normalizeFromExplicit().
+ * "feature modifiers" - they are base armor stats already applied separately
+ * via getArmorStats(). Including them here would cause double-counting.
+ * Returns EMPTY modifiers for standard armor; homebrew armor with explicit
+ * statModifiers is handled by normalizeFromExplicit().
  */
 function normalizeFromLegacyArmor(armor: ArmorLike): NormalizedModifiers {
-  // Return empty modifiers - armor base stats are handled separately
-  // by getArmorStats() in play-utils.ts and combat editors.
-  // Only parse additional features that go beyond the base stats.
   const mods = createEmptyModifiers('legacy-armor');
   mods.equipmentName = armor.name;
-  // DO NOT add evasionModifier or agilityModifier here - they are base armor stats
-  // that are already accounted for in armorStats.evasionMod and trait calculations.
   return mods;
 }
 
-/**
- * Normalize modifiers from explicit statModifiers field.
- */
 function normalizeFromExplicit(equipment: {
   name?: string;
   statModifiers: ExplicitStatModifiers;
@@ -164,7 +143,6 @@ function normalizeFromExplicit(equipment: {
   return mods;
 }
 
-/** Simple stat keys that can be directly incremented */
 const SIMPLE_STAT_KEYS = new Set([
   'evasion',
   'proficiency',
@@ -175,15 +153,11 @@ const SIMPLE_STAT_KEYS = new Set([
   'spellcastRolls',
 ]);
 
-/**
- * Apply a parsed modifier to the normalized modifiers object.
- */
 function applyModifier(
   mods: NormalizedModifiers,
   stat: string,
   value: number
 ): void {
-  // Handle simple stats
   if (SIMPLE_STAT_KEYS.has(stat)) {
     const key = stat as keyof Pick<
       NormalizedModifiers,
@@ -199,13 +173,11 @@ function applyModifier(
     return;
   }
 
-  // Handle trait stats
   if (stat in mods.traits) {
     mods.traits[stat as CharacterTrait] += value;
   }
 }
 
-/** Apply explicit modifiers from a feature object (if present). */
 function applyFeatureModifiers(
   mods: NormalizedModifiers,
   modifiers: EquipmentFeature['modifiers']
@@ -243,9 +215,6 @@ function applyFeatureModifiers(
   return applied;
 }
 
-/**
- * Normalize modifiers by parsing feature text.
- */
 function normalizeFromFeatures(equipment: WeaponLike): NormalizedModifiers {
   const mods = createEmptyModifiers('parsed');
   mods.equipmentName = equipment.name;
@@ -285,11 +254,9 @@ function normalizeFromFeatures(equipment: WeaponLike): NormalizedModifiers {
 }
 
 /**
- * Normalize any equipment to unified modifiers.
- *
  * Priority:
- * 1. If equipment has explicit statModifiers → use those
- * 2. If equipment has legacy armor fields → use those (skip feature parsing)
+ * 1. Explicit statModifiers → use those
+ * 2. Legacy armor fields → use those (skip feature parsing)
  * 3. Otherwise → parse features
  */
 export function normalizeEquipment(equipment: unknown): NormalizedModifiers {
@@ -297,25 +264,19 @@ export function normalizeEquipment(equipment: unknown): NormalizedModifiers {
     return createEmptyModifiers('none');
   }
 
-  // Priority 1: Explicit stat modifiers (homebrew with configured modifiers)
   if (hasExplicitModifiers(equipment)) {
     return normalizeFromExplicit(
       equipment as { name?: string; statModifiers: ExplicitStatModifiers }
     );
   }
 
-  // Priority 2: Legacy armor fields (standard armor)
   if (hasLegacyArmorFields(equipment)) {
     return normalizeFromLegacyArmor(equipment);
   }
 
-  // Priority 3: Parse features (weapons, wheelchair, etc.)
   return normalizeFromFeatures(equipment as WeaponLike);
 }
 
-/**
- * Check if normalized modifiers have any non-zero values.
- */
 export function hasAnyModifiers(mods: NormalizedModifiers): boolean {
   if (mods.evasion !== 0) return true;
   if (mods.proficiency !== 0) return true;

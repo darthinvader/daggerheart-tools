@@ -11,15 +11,15 @@ import { WARRIOR } from './warrior';
 import { WIZARD } from './wizard';
 // ======================================================================================
 
-export * from './bard';
-export * from './druid';
-export * from './guardian';
-export * from './ranger';
-export * from './rogue';
-export * from './seraph';
-export * from './sorcerer';
-export * from './warrior';
-export * from './wizard';
+export { BARD } from './bard';
+export { DRUID } from './druid';
+export { GUARDIAN } from './guardian';
+export { RANGER } from './ranger';
+export { ROGUE } from './rogue';
+export { SERAPH } from './seraph';
+export { SORCERER } from './sorcerer';
+export { WARRIOR } from './warrior';
+export { WIZARD } from './wizard';
 
 export const ALL_CLASSES = [
   BARD,

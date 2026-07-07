@@ -1,9 +1,5 @@
 import { z } from 'zod';
 
-// =====================================================================================
-// Dice Result Schemas
-// =====================================================================================
-
 /**
  * The four possible outcomes of a resolved Duality Roll.
  * Per SRD Page 28-29.
@@ -26,7 +22,6 @@ export const DUALITY_ADVANCEMENT: Record<DualityOutcome, number> = {
   failure_with_fear: 1,
 };
 
-/** Validates single dice notation strings like "1d8", "2d6", "3d10" */
 const DiceNotationSchema = z.string().regex(/^\d+d\d+$/, {
   message: 'Invalid dice notation. Expected format: NdS (e.g., "2d6")',
 });
@@ -63,7 +58,6 @@ const EffectDieResultSchema = z.object({
 });
 export type EffectDieResult = z.infer<typeof EffectDieResultSchema>;
 
-/** Options for a Duality Roll */
 const DualityRollOptionsSchema = z.object({
   advantage: z.boolean().default(false),
   disadvantage: z.boolean().default(false),
@@ -71,10 +65,7 @@ const DualityRollOptionsSchema = z.object({
 });
 export type DualityRollOptions = z.infer<typeof DualityRollOptionsSchema>;
 
-/**
- * Raw result of a Duality Roll before difficulty comparison.
- * Contains the dice values and computed total.
- */
+/** Raw Duality Roll result, before difficulty comparison. */
 const DualityRollResultSchema = z.object({
   hopeDie: z.number().int().min(1).max(12),
   fearDie: z.number().int().min(1).max(12),

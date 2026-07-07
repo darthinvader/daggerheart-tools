@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useCreateHomebrewContent,
   usePublicHomebrewContentInfinite,
-} from '@/features/homebrew';
+} from '@/features/homebrew/use-homebrew-query';
 import type {
   HomebrewContent,
   HomebrewContentType,

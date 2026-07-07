@@ -9,6 +9,11 @@ const tasks = [
   { label: 'oxlint', command: 'pnpm', args: ['run', 'lint:fast'] },
   { label: 'type-check', command: 'pnpm', args: ['run', 'type-check'] },
   { label: 'test', command: 'pnpm', args: ['run', 'test'] },
+  {
+    label: 'complexity',
+    command: 'node',
+    args: ['scripts/complexity-scan.mjs', '--quiet'],
+  },
 ];
 
 function runTask({ label, command, args }) {
@@ -35,4 +40,4 @@ if (failed.length > 0) {
   process.exit(1);
 }
 
-console.log('\n✅ check:fast passed (oxlint + type-check + test)');
+console.log('\n✅ check:fast passed (oxlint + type-check + test + complexity)');

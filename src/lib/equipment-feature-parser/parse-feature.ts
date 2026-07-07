@@ -27,12 +27,8 @@ import type {
   StatModifier,
 } from './types';
 
-/**
- * Parse a numeric modifier from a matched string like "+1", "−2", "-1"
- */
 function parseModifierValue(match: string): number {
   const normalized = normalizeMinusSigns(match.trim());
-  // Extract sign and number
   const signMatch = normalized.match(/^([+-])?(\d+)/);
   if (!signMatch) return 0;
 
@@ -41,13 +37,9 @@ function parseModifierValue(match: string): number {
   return sign * value;
 }
 
-/**
- * Map stat name from description to ModifiableStat type
- */
 function mapStatName(statText: string): ModifiableStat | null {
   const normalized = statText.trim().toLowerCase();
 
-  // Direct mappings
   const statMap: Record<string, ModifiableStat> = {
     evasion: 'evasion',
     proficiency: 'proficiency',
@@ -62,7 +54,6 @@ function mapStatName(statText: string): ModifiableStat | null {
     return statMap[normalized];
   }
 
-  // Check for trait names
   for (const trait of CHARACTER_TRAITS) {
     if (normalized === trait.toLowerCase()) {
       return trait;
@@ -72,16 +63,10 @@ function mapStatName(statText: string): ModifiableStat | null {
   return null;
 }
 
-/**
- * Parse modifiers from the pattern: "+X to [Stat]" or "−X to [Stat]"
- * Examples: "+1 to Evasion", "−1 to Finesse", "+2 to Armor Score"
- */
 function parseToPattern(description: string): StatModifier[] {
   const modifiers: StatModifier[] = [];
   const normalized = normalizeMinusSigns(description);
 
-  // Pattern: [+/-]X to [Stat Name]
-  // Captures: modifier value, stat name
   const pattern =
     /([+-]?\d+)\s*to\s+(Evasion|Proficiency|Armor Score|Major damage threshold|Severe damage threshold|attack rolls|Spellcast Rolls|Agility|Strength|Finesse|Instinct|Presence|Knowledge)/gi;
 
@@ -98,15 +83,10 @@ function parseToPattern(description: string): StatModifier[] {
   return modifiers;
 }
 
-/**
- * Parse modifiers from the pattern: "You gain a +X bonus to your [Trait]."
- * Examples: "You gain a +1 bonus to your Agility."
- */
 function parseBonusPattern(description: string): StatModifier[] {
   const modifiers: StatModifier[] = [];
   const normalized = normalizeMinusSigns(description);
 
-  // Pattern: gain a [+/-]X bonus to your [Trait]
   const pattern =
     /gain\s+a\s+([+-]?\d+)\s*bonus\s+to\s+(?:your\s+)?(Agility|Strength|Finesse|Instinct|Presence|Knowledge|Evasion|Proficiency)/gi;
 
@@ -123,15 +103,10 @@ function parseBonusPattern(description: string): StatModifier[] {
   return modifiers;
 }
 
-/**
- * Parse modifiers from standalone patterns: "−X Proficiency", "+X Proficiency"
- * Examples: "−1 Proficiency", "+1 Proficiency"
- */
 function parseStandalonePattern(description: string): StatModifier[] {
   const modifiers: StatModifier[] = [];
   const normalized = normalizeMinusSigns(description);
 
-  // Pattern: [+/-]X [Stat] (without "to")
   const pattern =
     /([+-]\d+)\s+(Proficiency|Evasion|Agility|Strength|Finesse|Instinct|Presence|Knowledge)(?:[,.\s]|$)/gi;
 
@@ -148,15 +123,10 @@ function parseStandalonePattern(description: string): StatModifier[] {
   return modifiers;
 }
 
-/**
- * Parse the "all character traits and Evasion" pattern
- * Example: "−1 to all character traits and Evasion"
- */
 function parseAllTraitsPattern(description: string): StatModifier[] {
   const modifiers: StatModifier[] = [];
   const normalized = normalizeMinusSigns(description);
 
-  // Pattern: [+/-]X to all character traits
   const pattern = /([+-]?\d+)\s*to\s+all\s+character\s+traits/gi;
 
   let match;
@@ -164,7 +134,6 @@ function parseAllTraitsPattern(description: string): StatModifier[] {
     const value = parseModifierValue(match[1]);
 
     if (value !== 0) {
-      // Add modifier for each trait
       for (const trait of CHARACTER_TRAITS) {
         modifiers.push({
           stat: trait,
@@ -173,7 +142,6 @@ function parseAllTraitsPattern(description: string): StatModifier[] {
         });
       }
 
-      // Check if "and Evasion" is also present
       if (/and\s+Evasion/i.test(normalized)) {
         modifiers.push({
           stat: 'evasion',
@@ -187,16 +155,11 @@ function parseAllTraitsPattern(description: string): StatModifier[] {
   return modifiers;
 }
 
-/**
- * Parse a single equipment feature description and extract all stat modifiers.
- */
 export function parseFeatureDescription(description: string): StatModifier[] {
   if (!description) return [];
 
-  // Collect all modifiers from different patterns
   const allModifiers: StatModifier[] = [];
 
-  // Try each pattern type
   allModifiers.push(...parseAllTraitsPattern(description));
 
   // Only parse other patterns if we didn't find "all traits" pattern
@@ -217,9 +180,6 @@ export function parseFeatureDescription(description: string): StatModifier[] {
   });
 }
 
-/**
- * Parse a complete equipment feature object and return structured effect data.
- */
 export function parseFeature(feature: EquipmentFeature): ParsedFeatureEffect {
   const modifiers = parseFeatureDescription(feature.description);
 
@@ -230,18 +190,12 @@ export function parseFeature(feature: EquipmentFeature): ParsedFeatureEffect {
   };
 }
 
-/**
- * Parse all features from an array and return all effects.
- */
 export function parseFeatures(
   features: EquipmentFeature[]
 ): ParsedFeatureEffect[] {
   return features.map(parseFeature);
 }
 
-/**
- * Check if a feature has any parseable stat modifiers.
- */
 export function hasStatModifiers(feature: EquipmentFeature): boolean {
   return parseFeatureDescription(feature.description).length > 0;
 }

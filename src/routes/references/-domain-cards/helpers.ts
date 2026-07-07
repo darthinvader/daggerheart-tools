@@ -6,6 +6,7 @@ export function getCardId(card: DomainCard): string {
   return `${card.domain}-${card.name}`;
 }
 
+/** @public Used via dynamic import in global-search/load-reference-hits. */
 export function getDomainCardSearchText(card: DomainCard): string {
   return [
     card.name,

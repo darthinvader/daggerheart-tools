@@ -27,21 +27,15 @@ export type CharacterTracker = {
   notes: string;
   /** ID of the source character if added from campaign */
   sourceCharacterId?: string;
-  /** Character's class name */
   className?: string;
-  /** Character's subclass name */
   subclassName?: string;
-  /** Active domain cards in loadout */
   loadout?: BattleCard[];
-  /** Armor score if available */
   armorScore?: number;
-  /** Damage thresholds */
   thresholds?: {
     major: number;
     severe: number;
     massive?: number;
   };
-  /** Whether to use massive threshold for this character */
   useMassiveThreshold?: boolean;
   /**
    * If true, this character is linked to a player's live character.
@@ -50,30 +44,24 @@ export type CharacterTracker = {
    */
   isLinkedCharacter?: boolean;
 
-  // Extended identity fields
   ancestry?: string;
   community?: string;
   pronouns?: string;
 
-  // Character level & progression
   level?: number;
   tier?: number;
   proficiency?: number;
 
-  // Resources
   hope?: { current: number; max: number };
   armorSlots?: { current: number; max: number };
   gold?: number;
 
-  // Experiences (XP items)
   experiences?: Array<{ id: string; name: string; value: number }>;
 
-  // Equipment summary
   primaryWeapon?: string;
   secondaryWeapon?: string;
   armor?: string;
 
-  // Equipment details (for full display)
   equipment?: {
     primary?: {
       name: string;
@@ -97,7 +85,6 @@ export type CharacterTracker = {
     };
   };
 
-  // Core scores (6 stats)
   coreScores?: {
     agility?: number;
     strength?: number;
@@ -107,10 +94,8 @@ export type CharacterTracker = {
     knowledge?: number;
   };
 
-  // Traits (mapped by trait name)
   traits?: Record<string, { value: number; bonus: number; marked: boolean }>;
 
-  // Inventory items (stash)
   inventory?: Array<{
     name: string;
     quantity: number;
@@ -120,7 +105,6 @@ export type CharacterTracker = {
     features?: Array<{ name: string; description: string }>;
   }>;
 
-  // Vault cards (stored domain cards)
   vaultCards?: BattleCard[];
 };
 
@@ -164,11 +148,8 @@ export type AdversaryTracker = {
     total: number;
     timestamp: number;
   };
-  /** Countdown tracker for adversary events */
   countdown?: number;
-  /** Whether countdown is enabled (can be ticked down) */
   countdownEnabled?: boolean;
-  /** Whether this adversary has acted in the current round */
   hasActedThisRound?: boolean;
 };
 
@@ -187,7 +168,6 @@ export type EnvironmentTracker = {
   notes: string;
   features: EnvironmentFeatureEntry[];
   countdown?: number;
-  /** Whether countdown is enabled (can be ticked down) */
   countdownEnabled?: boolean;
 };
 
@@ -201,7 +181,6 @@ export type TrackerSelection = {
   id: string;
 };
 
-/** Extended spotlight history entry with timestamp and round info */
 export type SpotlightHistoryEntry = {
   selection: TrackerSelection;
   timestamp: number;
@@ -209,7 +188,6 @@ export type SpotlightHistoryEntry = {
   entityName: string;
 };
 
-/** Roll history entry for tracking attack/damage rolls */
 export type RollHistoryEntry = {
   id: string;
   type: 'attack' | 'damage';

@@ -7,10 +7,6 @@ import { Layers, Package, Sparkles, Target } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Section Header Pill Component
-// ─────────────────────────────────────────────────────────────────────────────
-
 interface SectionPillProps {
   children: React.ReactNode;
   color: 'rose' | 'emerald' | 'yellow' | 'violet' | 'amber' | 'indigo' | 'sky';
@@ -43,10 +39,6 @@ function SectionPill({ children, color, icon }: SectionPillProps) {
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Class Overview Section
-// ─────────────────────────────────────────────────────────────────────────────
-
 interface ClassOverviewSectionProps {
   description: string;
   domains?: string[];
@@ -74,10 +66,6 @@ export function ClassOverviewSection({
     </div>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Class Base Stats Section
-// ─────────────────────────────────────────────────────────────────────────────
 
 interface ClassBaseStatsSectionProps {
   startingHitPoints?: number;
@@ -110,10 +98,6 @@ export function ClassBaseStatsSection({
     </div>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Class Hope Feature Section
-// ─────────────────────────────────────────────────────────────────────────────
 
 interface HopeFeature {
   name: string;
@@ -149,10 +133,6 @@ export function ClassHopeFeatureSection({
     </div>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Class Features Section
-// ─────────────────────────────────────────────────────────────────────────────
 
 interface ClassFeature {
   name: string;
@@ -191,10 +171,6 @@ export function ClassFeaturesSection({ features }: ClassFeaturesSectionProps) {
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Class Items Section
-// ─────────────────────────────────────────────────────────────────────────────
-
 interface ClassItemsSectionProps {
   items: string[];
 }
@@ -215,10 +191,6 @@ export function ClassItemsSection({ items }: ClassItemsSectionProps) {
     </div>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Subclasses Section
-// ─────────────────────────────────────────────────────────────────────────────
 
 interface SubclassFeature {
   name: string;
@@ -317,10 +289,6 @@ function SubclassFeatureItem({ feature }: { feature: SubclassFeature }) {
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Background Questions Section
-// ─────────────────────────────────────────────────────────────────────────────
-
 interface BackgroundQuestionsSectionProps {
   questions: string[];
 }
@@ -341,10 +309,6 @@ export function BackgroundQuestionsSection({
     </div>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Connections Section
-// ─────────────────────────────────────────────────────────────────────────────
 
 interface ConnectionsSectionProps {
   connections: string[];

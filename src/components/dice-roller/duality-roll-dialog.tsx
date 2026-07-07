@@ -28,11 +28,7 @@ import { resolveDualityRoll, rollDuality } from '@/lib/mechanics/dice-engine';
 import type { DualityOutcome, ResolvedDualityRoll } from '@/lib/schemas/dice';
 import { cn } from '@/lib/utils';
 
-// =====================================================================================
-// Types
-// =====================================================================================
-
-/** Minimal experience info for pre-roll resource spending */
+/** Minimal experience info for pre-roll resource spending. */
 export interface RollExperience {
   id: string;
   name: string;
@@ -42,27 +38,18 @@ export interface RollExperience {
 interface DualityRollDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Pre-filled modifier (e.g., from a trait click) */
+  /** Pre-filled modifier (e.g., from a trait click). */
   defaultModifier?: number;
-  /** Label for what's being rolled (e.g., "Agility Check") */
+  /** Label for what's being rolled (e.g., "Agility Check"). */
   rollLabel?: string;
-  /** Default effect die notation */
   defaultEffectDie?: string;
-  /** Callbacks for resource pool updates */
   onHopeChange?: (delta: number) => void;
   onFearChange?: (delta: number) => void;
   onStressClear?: () => void;
-  /** Current Hope tokens available for pre-roll spending */
   currentHope?: number;
-  /** Available experiences that can be burned for bonus */
   experiences?: RollExperience[];
-  /** Callback when Hope is spent pre-roll (amount to deduct) */
   onSpendHope?: (amount: number) => void;
 }
-
-// =====================================================================================
-// Constants
-// =====================================================================================
 
 const OUTCOME_CONFIG: Record<
   DualityOutcome,
@@ -98,14 +85,9 @@ const OUTCOME_CONFIG: Record<
   },
 };
 
-/** Regex for validating multi-dice notation like "2d6+1d4+3" or "3d8 + 2d6 + 2" */
+/** Regex for validating multi-dice notation like "2d6+1d4+3" or "3d8 + 2d6 + 2". */
 const MULTI_DICE_REGEX = /^(\d+d\d+|\d+)(\s*\+\s*(\d+d\d+|\d+))*$/;
 
-// =====================================================================================
-// Sub-components
-// =====================================================================================
-
-/** Large die face display for Hope or Fear */
 const DieFace = memo(function DieFace({
   label,
   value,
@@ -137,7 +119,6 @@ const DieFace = memo(function DieFace({
   );
 });
 
-/** Outcome banner with icon and label */
 const OutcomeBanner = memo(function OutcomeBanner({
   outcome,
 }: {
@@ -159,13 +140,11 @@ const OutcomeBanner = memo(function OutcomeBanner({
   );
 });
 
-/** Displays the full resolved roll result */
 const RollResultDisplay = memo(function RollResultDisplay({
   result,
 }: {
   result: ResolvedDualityRoll;
 }) {
-  // Build modifier breakdown string
   const breakdownParts: string[] = [`${result.hopeDie} + ${result.fearDie}`];
   if (result.modifier !== 0) {
     breakdownParts.push(
@@ -183,7 +162,6 @@ const RollResultDisplay = memo(function RollResultDisplay({
 
   return (
     <div className="animate-in fade-in-0 slide-in-from-bottom-2 flex flex-col gap-3 duration-300">
-      {/* Die faces */}
       <div className="flex items-center justify-center gap-4">
         <DieFace
           label="Hope"
@@ -199,7 +177,6 @@ const RollResultDisplay = memo(function RollResultDisplay({
         />
       </div>
 
-      {/* Advantage/Disadvantage die */}
       {result.advantageDie !== undefined && (
         <div className="flex items-center justify-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
           <Dices className="size-5" />
@@ -213,16 +190,13 @@ const RollResultDisplay = memo(function RollResultDisplay({
         </div>
       )}
 
-      {/* Total and breakdown */}
       <div className="flex flex-col items-center gap-0.5">
         <span className="text-3xl font-bold tabular-nums">{result.total}</span>
         <span className="text-muted-foreground text-xs">{breakdown}</span>
       </div>
 
-      {/* Outcome banner */}
       <OutcomeBanner outcome={result.outcome} />
 
-      {/* Resource generation indicators */}
       <div className="flex items-center justify-center gap-3">
         {result.hopeGenerated > 0 && (
           <Badge className="border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300">
@@ -242,7 +216,6 @@ const RollResultDisplay = memo(function RollResultDisplay({
         )}
       </div>
 
-      {/* Effect die result */}
       {result.effectDieResult && (
         <div className="flex flex-col items-center gap-1 rounded-lg border border-orange-500/30 bg-orange-500/10 p-2">
           <span className="text-xs font-semibold tracking-wider text-orange-700 uppercase dark:text-orange-300">
@@ -269,7 +242,6 @@ const RollResultDisplay = memo(function RollResultDisplay({
   );
 });
 
-/** Modifier input and advantage/disadvantage toggles */
 const RollConfigInputs = memo(function RollConfigInputs({
   modifier,
   onModifierChange,
@@ -287,7 +259,6 @@ const RollConfigInputs = memo(function RollConfigInputs({
 }) {
   return (
     <>
-      {/* Modifier */}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="roll-modifier">Modifier</Label>
         <Input
@@ -299,7 +270,6 @@ const RollConfigInputs = memo(function RollConfigInputs({
         />
       </div>
 
-      {/* Advantage / Disadvantage toggles */}
       <div className="flex items-center gap-2">
         <Button
           variant={hasAdvantage ? 'default' : 'outline'}
@@ -330,7 +300,6 @@ const RollConfigInputs = memo(function RollConfigInputs({
   );
 });
 
-/** Pre-roll resource spending panel for Hope and Experience */
 const ResourceSpendingPanel = memo(function ResourceSpendingPanel({
   currentHope,
   availableHope,
@@ -366,7 +335,6 @@ const ResourceSpendingPanel = memo(function ResourceSpendingPanel({
         Spend Resources
       </span>
 
-      {/* Spend Hope for +1 each */}
       {currentHope !== undefined && (
         <div className="flex items-center justify-between">
           <div className="flex flex-col">
@@ -407,7 +375,6 @@ const ResourceSpendingPanel = memo(function ResourceSpendingPanel({
         </div>
       )}
 
-      {/* Burn Experience for bonus */}
       {experiences && experiences.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
@@ -450,7 +417,6 @@ const ResourceSpendingPanel = memo(function ResourceSpendingPanel({
         </div>
       )}
 
-      {/* Total bonus summary */}
       {resourceBonus > 0 && (
         <div className="flex items-center justify-between border-t border-sky-500/20 pt-2">
           <span className="text-xs font-medium text-sky-700 dark:text-sky-300">
@@ -465,7 +431,6 @@ const ResourceSpendingPanel = memo(function ResourceSpendingPanel({
   );
 });
 
-/** Effect die switch and notation input with multi-dice validation */
 const EffectDieToggle = memo(function EffectDieToggle({
   effectDieEnabled,
   onEffectDieEnabledChange,
@@ -513,10 +478,6 @@ const EffectDieToggle = memo(function EffectDieToggle({
   );
 });
 
-// =====================================================================================
-// Main Component
-// =====================================================================================
-
 export const DualityRollDialog = memo(function DualityRollDialog({
   open,
   onOpenChange,
@@ -539,16 +500,14 @@ export const DualityRollDialog = memo(function DualityRollDialog({
   const [isRolling, setIsRolling] = useState(false);
   const rollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Pre-roll resource spending
   const [hopeSpent, setHopeSpent] = useState(0);
   const [burnedExperienceIds, setBurnedExperienceIds] = useState<Set<string>>(
     () => new Set()
   );
 
-  // Reset state when dialog opens with new props
   useEffect(() => {
     if (open) {
-      // Defer state updates to avoid synchronous setState in effect warning
+      // Defer state updates to avoid synchronous setState-in-effect warning.
       const timer = setTimeout(() => {
         setModifier(defaultModifier);
         setEffectDieNotation(defaultEffectDie);
@@ -561,7 +520,6 @@ export const DualityRollDialog = memo(function DualityRollDialog({
     }
   }, [open, defaultModifier, defaultEffectDie]);
 
-  // Cleanup roll timer on unmount
   useEffect(() => {
     return () => {
       if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
@@ -594,12 +552,11 @@ export const DualityRollDialog = memo(function DualityRollDialog({
   const handleRoll = useCallback(() => {
     setIsRolling(true);
 
-    // Deduct spent Hope pre-roll
     if (totalHopeSpent > 0) {
       onSpendHope?.(totalHopeSpent);
     }
 
-    // Brief delay for animation feel
+    // Brief delay for animation feel.
     if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
     rollTimerRef.current = setTimeout(() => {
       const rawRoll = rollDuality(effectiveModifier, {
@@ -615,7 +572,6 @@ export const DualityRollDialog = memo(function DualityRollDialog({
       setResult(resolved);
       setIsRolling(false);
 
-      // Fire callbacks
       if (resolved.hopeGenerated > 0) {
         onHopeChange?.(resolved.hopeGenerated);
       }
@@ -641,7 +597,7 @@ export const DualityRollDialog = memo(function DualityRollDialog({
 
   const handleRollAgain = useCallback(() => {
     resetResult();
-    // Small delay so the UI resets visually before re-rolling
+    // Small delay so the UI resets visually before re-rolling.
     if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
     rollTimerRef.current = setTimeout(handleRoll, 50);
   }, [resetResult, handleRoll]);
@@ -699,7 +655,6 @@ export const DualityRollDialog = memo(function DualityRollDialog({
             onToggleDisadvantage={toggleDisadvantage}
           />
 
-          {/* Resource Spending (Hope & Experience) */}
           {hasResources && !result && (
             <ResourceSpendingPanel
               currentHope={currentHope}
@@ -713,11 +668,11 @@ export const DualityRollDialog = memo(function DualityRollDialog({
                   const next = new Set(prev);
                   if (next.has(id)) {
                     next.delete(id);
-                    // Auto-unspend 1 Hope when deselecting
+                    // Auto-unspend 1 Hope when deselecting (via set-size cost).
                     setHopeSpent(h => Math.max(0, h));
                   } else {
                     next.add(id);
-                    // Auto-spend 1 Hope when selecting
+                    // Auto-spend 1 Hope when selecting (via set-size cost).
                   }
                   return next;
                 });
@@ -741,7 +696,6 @@ export const DualityRollDialog = memo(function DualityRollDialog({
             }}
           />
 
-          {/* Roll Button or Result */}
           {result ? (
             <RollResultDisplay result={result} />
           ) : (
@@ -758,7 +712,6 @@ export const DualityRollDialog = memo(function DualityRollDialog({
           )}
         </div>
 
-        {/* Footer with Roll Again */}
         {result && (
           <DialogFooter>
             <Button

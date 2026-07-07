@@ -9,7 +9,6 @@ import type {
   Calendar,
   CalendarDefinition,
   CalendarEvent,
-  CustomCategory,
   MultiCalendarEnvelope,
 } from '../../src/lib/schemas/calendar';
 import {
@@ -24,14 +23,9 @@ import {
 let _idCounter = 0;
 
 /** Deterministic ID generator for tests (avoids crypto dependency). */
-export function testId(prefix = 'test'): string {
+function testId(prefix = 'test'): string {
   _idCounter += 1;
   return `${prefix}-${_idCounter}`;
-}
-
-/** Reset the test ID counter (call in beforeEach if needed). */
-export function resetTestIds(): void {
-  _idCounter = 0;
 }
 
 /** Minimal valid CalendarDefinition. */
@@ -103,18 +97,6 @@ export function makeEvent(
     title: 'Test Event',
     description: '',
     category: 'custom',
-    ...overrides,
-  };
-}
-
-/** Build a valid CustomCategory. */
-export function makeCategory(
-  overrides: Partial<CustomCategory> = {}
-): CustomCategory {
-  return {
-    id: testId('cat'),
-    name: 'Investigation',
-    color: '#f97316',
     ...overrides,
   };
 }

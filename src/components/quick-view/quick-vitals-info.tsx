@@ -17,7 +17,7 @@ import { NumberControl } from '@/components/shared/labeled-counter/number-contro
 import {
   applyStressWithOverflow,
   shouldAddVulnerableFromStress,
-} from '@/lib/mechanics';
+} from '@/lib/mechanics/stress-hp-utils';
 import type { Scar } from '@/lib/schemas/session-state';
 import { cn } from '@/lib/utils';
 

@@ -1,0 +1,7 @@
+{
+  "warnTokens": 6000,
+  "errorTokens": 12000,
+  "exclude": ["src/routeTree.gen.ts", "src/lib/data/**", "src/types/**"],
+  "excludeGlobs": ["**/*.d.ts"],
+  "note": "Schemas (src/lib/schemas/**) are reported at warn only — splitting Zod schemas hurts cohesion more than it saves tokens. Tokenizer: gpt-tokenizer o200k_base (proxy for Claude; ±10% absolute, accurate ranking)."
+}

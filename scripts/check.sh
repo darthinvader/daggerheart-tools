@@ -26,6 +26,8 @@ run_step "type-check" pnpm type-check
 run_step "format" pnpm format:check
 run_step "eslint" pnpm lint
 run_step "test" pnpm test
+run_step "tokens" pnpm tokens:quiet
+run_step "verify" pnpm verify:quiet
 
 failed=0
 for i in "${!pids[@]}"; do

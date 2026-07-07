@@ -21,7 +21,7 @@ import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-disp
 import {
   applyStressWithOverflow,
   shouldAddVulnerableFromStress,
-} from '@/lib/mechanics';
+} from '@/lib/mechanics/stress-hp-utils';
 import { cn } from '@/lib/utils';
 
 import { CombatChip, CombatPanel, CombatTrack } from './combat-panel-ui';

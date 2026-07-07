@@ -11,22 +11,14 @@ import type {
   RestType,
 } from './types';
 
-/**
- * Roll 1d4.
- */
 function rollD4(): number {
   return Math.floor(Math.random() * 4) + 1;
 }
 
 /**
- * Calculate Fear gain for GM when party takes a rest.
- * Per Daggerheart Chapter 3 rulebook:
+ * Per Daggerheart Chapter 3:
  * - Short Rest: GM gains 1d4 Fear
  * - Long Rest: GM gains (number of PCs + 1d4) Fear
- *
- * @param restType The type of rest being taken
- * @param partySize Number of player characters in the party (only used for long rest)
- * @returns Object with dice roll, party bonus (if applicable), and total Fear gained
  */
 export function calculateFearGain(
   restType: RestType,
@@ -43,7 +35,6 @@ export function calculateFearGain(
     };
   }
 
-  // Long rest: party size + 1d4
   return {
     diceRoll,
     partyBonus: partySize,
@@ -52,9 +43,6 @@ export function calculateFearGain(
   };
 }
 
-/**
- * Get a human-readable summary of Fear gain from rest.
- */
 export function getFearGainSummary(fearGain: FearGainResult): string {
   if (fearGain.restType === 'short') {
     return `GM gains ${fearGain.total} Fear (1d4: ${fearGain.diceRoll})`;
@@ -62,11 +50,6 @@ export function getFearGainSummary(fearGain: FearGainResult): string {
   return `GM gains ${fearGain.total} Fear (${fearGain.partyBonus} PCs + 1d4: ${fearGain.diceRoll})`;
 }
 
-/**
- * Roll 1d4+tier for short rest recovery.
- * @param tier Character's current tier (1-4)
- * @returns Object with dice roll, tier bonus, and total
- */
 export function rollRestRecovery(tier: number): {
   diceRoll: number;
   tierBonus: number;
@@ -80,14 +63,6 @@ export function rollRestRecovery(tier: number): {
   };
 }
 
-/**
- * Execute a rest move and get the result.
- * @param move The rest move to execute
- * @param tier Character's tier (for 1d4+tier calculations)
- * @param currentValue Current value of the resource (for capping)
- * @param target Target name (self or ally)
- * @param preparingWithParty Whether preparing with party (for Hope bonus)
- */
 export function executeRestMove(
   move: RestMove,
   tier: number,
@@ -100,7 +75,6 @@ export function executeRestMove(
     total: number;
   }
 ): RestMoveResult {
-  // Handle "Prepare" move specially
   if (move.id === 'prepare') {
     const hopeGained = preparingWithParty ? 2 : 1;
     return {
@@ -112,7 +86,6 @@ export function executeRestMove(
     };
   }
 
-  // Handle "Work on a Project" - no numeric recovery
   if (move.id === 'work-on-project') {
     return {
       moveId: move.id,
@@ -123,12 +96,11 @@ export function executeRestMove(
     };
   }
 
-  // Full clear (long rest recovery moves)
   if (move.isFullClear) {
     return {
       moveId: move.id,
       moveName: move.name,
-      amount: currentValue, // Clear all marked (which equals current marked amount)
+      amount: currentValue, // Clear all marked (equals current marked amount)
       isFullClear: true,
       target,
     };
@@ -150,12 +122,6 @@ export function executeRestMove(
   };
 }
 
-/**
- * Create a full rest result from move results.
- * @param restType The type of rest taken
- * @param moveResults Results of the moves executed during rest
- * @param fearGain Optional Fear gain result for GM tracking
- */
 export function createRestResult(
   restType: RestType,
   moveResults: RestMoveResult[],
@@ -169,9 +135,6 @@ export function createRestResult(
   };
 }
 
-/**
- * Get a human-readable summary of a rest move result.
- */
 export function getRestMoveResultSummary(result: RestMoveResult): string {
   if (result.moveId === 'prepare') {
     return `Gained ${result.amount} Hope`;
@@ -193,9 +156,6 @@ export function getRestMoveResultSummary(result: RestMoveResult): string {
   return `Cleared ${result.amount}${rollPart}`;
 }
 
-/**
- * Format a rest result for display/logging.
- */
 export function formatRestResult(result: RestResult): string {
   const restTypeLabel =
     result.restType === 'short' ? 'Short Rest' : 'Long Rest';
@@ -205,7 +165,6 @@ export function formatRestResult(result: RestResult): string {
 
   let output = `${restTypeLabel}\n${moveSummaries}`;
 
-  // Add Fear gain information if present
   if (result.fearGain) {
     output += `\n  - ${getFearGainSummary(result.fearGain)}`;
   }

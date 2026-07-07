@@ -1,9 +1,3 @@
-/**
- * Homebrew Content React Query Hooks
- *
- * Provides React Query hooks for all homebrew CRUD operations.
- */
-
 import type {
   InfiniteData,
   UseInfiniteQueryResult,
@@ -65,10 +59,6 @@ const STALE_2_MIN = 1000 * 60 * 2;
 const STALE_1_MIN = 1000 * 60;
 const STALE_30_SEC = 1000 * 30;
 
-// =====================================================================================
-// Query Keys
-// =====================================================================================
-
 export const homebrewKeys = {
   all: ['homebrew'] as const,
   lists: () => [...homebrewKeys.all, 'list'] as const,
@@ -99,13 +89,6 @@ export const homebrewKeys = {
 
 type HomebrewListResult = Awaited<ReturnType<typeof listMyHomebrewContent>>;
 
-// =====================================================================================
-// Query Hooks
-// =====================================================================================
-
-/**
- * Get a single homebrew content item
- */
 export function useHomebrewContent(id: string | undefined) {
   return useQuery({
     queryKey: homebrewKeys.detail(id ?? ''),
@@ -115,9 +98,6 @@ export function useHomebrewContent(id: string | undefined) {
   });
 }
 
-/**
- * Get multiple homebrew items by ID
- */
 export function useHomebrewContentBatch(ids: string[], enabled = true) {
   return useQuery({
     queryKey: homebrewKeys.batch(ids),
@@ -127,9 +107,6 @@ export function useHomebrewContentBatch(ids: string[], enabled = true) {
   });
 }
 
-/**
- * List current user's homebrew content
- */
 export function useMyHomebrewContent(options: ListHomebrewOptions = {}) {
   return useQuery({
     queryKey: homebrewKeys.myContent(options),
@@ -138,9 +115,6 @@ export function useMyHomebrewContent(options: ListHomebrewOptions = {}) {
   });
 }
 
-/**
- * List starred homebrew content for the current user
- */
 export function useStarredHomebrewContent() {
   return useQuery({
     queryKey: [...homebrewKeys.lists(), 'starred'] as const,
@@ -149,9 +123,6 @@ export function useStarredHomebrewContent() {
   });
 }
 
-/**
- * List public homebrew content
- */
 export function usePublicHomebrewContent(options: ListHomebrewOptions = {}) {
   return useQuery({
     queryKey: homebrewKeys.publicContent(options),
@@ -160,9 +131,6 @@ export function usePublicHomebrewContent(options: ListHomebrewOptions = {}) {
   });
 }
 
-/**
- * List homebrew content for a campaign
- */
 export function useCampaignHomebrewContent(
   campaignId: string | undefined,
   options: ListHomebrewOptions = {}
@@ -178,9 +146,6 @@ export function useCampaignHomebrewContent(
   });
 }
 
-/**
- * Get homebrew content for character building
- */
 export function useHomebrewForCharacter(
   contentType: HomebrewContentType,
   campaignId?: string
@@ -192,9 +157,6 @@ export function useHomebrewForCharacter(
   });
 }
 
-/**
- * Get current user's homebrew stats
- */
 function useMyHomebrewStats() {
   return useQuery({
     queryKey: homebrewKeys.stats(),
@@ -203,15 +165,8 @@ function useMyHomebrewStats() {
   });
 }
 
-// =====================================================================================
-// Infinite Query Hooks (for pagination/infinite scroll)
-// =====================================================================================
-
 const DEFAULT_PAGE_SIZE = 20;
 
-/**
- * Infinite scroll for current user's homebrew content
- */
 export function useMyHomebrewContentInfinite(
   options: Omit<ListHomebrewOptions, 'limit' | 'offset'> = {}
 ): UseInfiniteQueryResult<InfiniteData<HomebrewListResult, number>, Error> {
@@ -240,9 +195,6 @@ export function useMyHomebrewContentInfinite(
   });
 }
 
-/**
- * Infinite scroll for public homebrew content
- */
 export function usePublicHomebrewContentInfinite(
   options: Omit<ListHomebrewOptions, 'limit' | 'offset'> = {}
 ): UseInfiniteQueryResult<InfiniteData<HomebrewListResult, number>, Error> {
@@ -271,9 +223,6 @@ export function usePublicHomebrewContentInfinite(
   });
 }
 
-/**
- * Infinite scroll for campaign homebrew content
- */
 function useCampaignHomebrewContentInfinite(
   campaignId: string | undefined,
   options: Omit<ListHomebrewOptions, 'limit' | 'offset'> = {}
@@ -309,32 +258,19 @@ function useCampaignHomebrewContentInfinite(
   });
 }
 
-// =====================================================================================
-// Mutation Hooks
-// =====================================================================================
-
-/**
- * Create new homebrew content
- */
 export function useCreateHomebrewContent() {
   const queryClient = useQueryClient();
 
   return useMutation<HomebrewContent, Error, CreateHomebrewContentInput>({
     mutationFn: createHomebrewContent,
     onSuccess: newContent => {
-      // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
       queryClient.invalidateQueries({ queryKey: homebrewKeys.stats() });
-
-      // Set the new content in cache
       queryClient.setQueryData(homebrewKeys.detail(newContent.id), newContent);
     },
   });
 }
 
-/**
- * Update homebrew content
- */
 export function useUpdateHomebrewContent() {
   const queryClient = useQueryClient();
 
@@ -373,36 +309,26 @@ export function useUpdateHomebrewContent() {
       ),
     onSuccess: (updatedContent, { id }) => {
       if (updatedContent) {
-        // Update cache
         queryClient.setQueryData(homebrewKeys.detail(id), updatedContent);
       }
-      // Invalidate lists
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
     },
   });
 }
 
-/**
- * Delete homebrew content
- */
 export function useDeleteHomebrewContent() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: deleteHomebrewContent,
     onSuccess: (_, id) => {
-      // Remove from cache
       queryClient.removeQueries({ queryKey: homebrewKeys.detail(id) });
-      // Invalidate lists (including deleted list)
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
       queryClient.invalidateQueries({ queryKey: homebrewKeys.stats() });
     },
   });
 }
 
-/**
- * List deleted homebrew content (recycle bin)
- */
 export function useDeletedHomebrewContent() {
   return useQuery({
     queryKey: homebrewKeys.deletedContent(),
@@ -411,16 +337,12 @@ export function useDeletedHomebrewContent() {
   });
 }
 
-/**
- * Restore a soft-deleted homebrew content item
- */
 export function useRestoreHomebrewContent() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: restoreHomebrewContent,
     onSuccess: (_, id) => {
-      // Invalidate lists
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
       queryClient.invalidateQueries({ queryKey: homebrewKeys.stats() });
       queryClient.invalidateQueries({ queryKey: homebrewKeys.detail(id) });
@@ -428,43 +350,30 @@ export function useRestoreHomebrewContent() {
   });
 }
 
-/**
- * Permanently delete a homebrew content item
- */
 export function usePermanentlyDeleteHomebrewContent() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: permanentlyDeleteHomebrewContent,
     onSuccess: (_, id) => {
-      // Remove from cache
       queryClient.removeQueries({ queryKey: homebrewKeys.detail(id) });
-      // Invalidate lists
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
       queryClient.invalidateQueries({ queryKey: homebrewKeys.stats() });
     },
   });
 }
 
-/**
- * Empty the recycle bin (permanently delete all soft-deleted items)
- */
 export function useEmptyRecycleBin() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: emptyRecycleBin,
     onSuccess: () => {
-      // Invalidate all lists
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
       queryClient.invalidateQueries({ queryKey: homebrewKeys.stats() });
     },
   });
 }
-
-// =====================================================================================
-// Engagement Hooks
-// =====================================================================================
 
 export function useMyHomebrewStars(homebrewIds: string[] = []) {
   return useQuery({
@@ -635,30 +544,22 @@ export function useDeleteHomebrewComment() {
   });
 }
 
-/**
- * Fork homebrew content
- */
 function useForkHomebrewContent() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: forkHomebrewContent,
     onSuccess: forkedContent => {
-      // Add to cache
       queryClient.setQueryData(
         homebrewKeys.detail(forkedContent.id),
         forkedContent
       );
-      // Invalidate lists
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
       queryClient.invalidateQueries({ queryKey: homebrewKeys.stats() });
     },
   });
 }
 
-/**
- * Update homebrew visibility
- */
 function useUpdateHomebrewVisibility() {
   const queryClient = useQueryClient();
 
@@ -680,9 +581,6 @@ function useUpdateHomebrewVisibility() {
   });
 }
 
-/**
- * Link homebrew to campaign
- */
 export function useLinkHomebrewToCampaign() {
   const queryClient = useQueryClient();
 
@@ -695,7 +593,6 @@ export function useLinkHomebrewToCampaign() {
       campaignId: string;
     }) => linkHomebrewToCampaign(homebrewId, campaignId),
     onSuccess: (_, { homebrewId, campaignId }) => {
-      // Invalidate relevant queries
       queryClient.invalidateQueries({
         queryKey: homebrewKeys.detail(homebrewId),
       });
@@ -707,9 +604,6 @@ export function useLinkHomebrewToCampaign() {
   });
 }
 
-/**
- * Unlink homebrew from campaign
- */
 export function useUnlinkHomebrewFromCampaign() {
   const queryClient = useQueryClient();
 
@@ -722,7 +616,6 @@ export function useUnlinkHomebrewFromCampaign() {
       campaignId: string;
     }) => unlinkHomebrewFromCampaign(homebrewId, campaignId),
     onSuccess: (_, { homebrewId, campaignId }) => {
-      // Invalidate relevant queries
       queryClient.invalidateQueries({
         queryKey: homebrewKeys.detail(homebrewId),
       });
@@ -734,9 +627,6 @@ export function useUnlinkHomebrewFromCampaign() {
   });
 }
 
-/**
- * Link homebrew to character
- */
 export function useLinkHomebrewToCharacter() {
   const queryClient = useQueryClient();
 
@@ -754,9 +644,6 @@ export function useLinkHomebrewToCharacter() {
   });
 }
 
-/**
- * Unlink homebrew from character
- */
 function useUnlinkHomebrewFromCharacter() {
   const queryClient = useQueryClient();
 
@@ -774,13 +661,6 @@ function useUnlinkHomebrewFromCharacter() {
   });
 }
 
-// =====================================================================================
-// Prefetch Helpers
-// =====================================================================================
-
-/**
- * Prefetch homebrew content
- */
 function usePrefetchHomebrewContent() {
   const queryClient = useQueryClient();
 

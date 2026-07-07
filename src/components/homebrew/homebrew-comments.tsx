@@ -13,7 +13,7 @@ import {
   useAddHomebrewComment,
   useDeleteHomebrewComment,
   useHomebrewComments,
-} from '@/features/homebrew';
+} from '@/features/homebrew/use-homebrew-query';
 import { cn } from '@/lib/utils';
 
 interface HomebrewCommentsProps {

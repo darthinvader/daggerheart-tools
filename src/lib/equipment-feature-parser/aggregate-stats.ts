@@ -2,12 +2,8 @@
  * Equipment Stats Aggregator
  *
  * Aggregates normalized equipment modifiers into a single stats object.
- * This module ONLY works with normalized data from normalize-equipment.ts.
- *
- * The normalization layer handles all the complexity of:
- * - Legacy armor fields vs feature parsing
- * - Explicit statModifiers vs parsed features
- * - Equipment type detection
+ * This module ONLY works with normalized data from normalize-equipment.ts,
+ * which handles legacy fields, explicit statModifiers, and type detection.
  */
 
 import {
@@ -26,9 +22,6 @@ const INITIAL_TRAITS: Record<CharacterTrait, number> = {
   Knowledge: 0,
 };
 
-/**
- * Create an empty aggregated stats object.
- */
 export function createEmptyAggregatedStats(): AggregatedEquipmentStats {
   return {
     evasion: 0,
@@ -43,9 +36,6 @@ export function createEmptyAggregatedStats(): AggregatedEquipmentStats {
   };
 }
 
-/**
- * Add normalized modifiers to aggregated stats.
- */
 function addModifiers(
   stats: AggregatedEquipmentStats,
   mods: NormalizedModifiers
@@ -62,7 +52,7 @@ function addModifiers(
     stats.traits[trait] += mods.traits[trait];
   }
 
-  // Track source for display
+  // Track source for display.
   if (hasAnyModifiers(mods)) {
     stats.parsedFeatures.push({
       featureName: mods.equipmentName ?? 'Equipment',
@@ -74,18 +64,8 @@ function addModifiers(
 
 /**
  * Aggregate stat modifiers from all equipped items.
- *
- * Each equipment item is normalized first, then aggregated.
- * The normalization handles all equipment-type-specific logic.
- *
- * Both weapons are always aggregated regardless of burden.
- * Two-handed warnings are handled at the UI level only.
- *
- * @param armor - The equipped armor (if any)
- * @param primaryWeapon - The equipped primary weapon (if any)
- * @param secondaryWeapon - The equipped secondary weapon (if any)
- * @param wheelchair - The equipped combat wheelchair (if any)
- * @returns Aggregated stat modifiers from all equipment
+ * Both weapons are always aggregated regardless of burden; two-handed
+ * warnings are handled at the UI level only (do not affect stats).
  */
 export function aggregateEquipmentStats(
   armor?: unknown,
@@ -96,13 +76,12 @@ export function aggregateEquipmentStats(
 ): AggregatedEquipmentStats {
   const stats = createEmptyAggregatedStats();
 
-  // Normalize each equipment piece and aggregate
   addModifiers(stats, normalizeEquipment(armor));
   addModifiers(stats, normalizeEquipment(primaryWeapon));
   addModifiers(stats, normalizeEquipment(secondaryWeapon));
   addModifiers(stats, normalizeEquipment(wheelchair));
 
-  // Process custom equipment slots (feature descriptions are parsed for modifiers)
+  // Custom slots: feature descriptions are parsed for modifiers.
   if (customSlots) {
     for (const slot of customSlots) {
       addModifiers(stats, normalizeEquipment(slot));
@@ -112,10 +91,6 @@ export function aggregateEquipmentStats(
   return stats;
 }
 
-/**
- * Aggregate from pre-normalized modifiers.
- * Use when you've already normalized the equipment.
- */
 function aggregateNormalizedModifiers(
   ...modifiers: NormalizedModifiers[]
 ): AggregatedEquipmentStats {
@@ -128,13 +103,11 @@ function aggregateNormalizedModifiers(
   return stats;
 }
 
-/** Format a stat modifier for display */
 function formatModifier(label: string, value: number): string {
   const sign = value > 0 ? '+' : '';
   return `${label}: ${sign}${value}`;
 }
 
-/** Stat labels for summary display */
 const STAT_LABELS: Array<{
   key: keyof AggregatedEquipmentStats;
   label: string;
@@ -148,16 +121,11 @@ const STAT_LABELS: Array<{
   { key: 'spellcastRolls', label: 'Spellcast Rolls' },
 ];
 
-/**
- * Get a human-readable summary of equipment stat modifiers.
- * Useful for tooltips or debug displays.
- */
 export function getEquipmentStatsSummary(
   stats: AggregatedEquipmentStats
 ): string[] {
   const lines: string[] = [];
 
-  // Add simple stat modifiers
   for (const { key, label } of STAT_LABELS) {
     const value = stats[key];
     if (typeof value === 'number' && value !== 0) {
@@ -165,7 +133,6 @@ export function getEquipmentStatsSummary(
     }
   }
 
-  // Add trait modifiers
   for (const [trait, value] of Object.entries(stats.traits)) {
     if (value !== 0) {
       lines.push(formatModifier(trait, value));
@@ -174,5 +141,3 @@ export function getEquipmentStatsSummary(
 
   return lines;
 }
-
-// Re-export normalization utilities for convenience

@@ -15,7 +15,7 @@ import {
   clearStressOnCriticalSuccess,
   TAG_TEAM_HOPE_COST,
   tryTagTeam,
-} from '@/lib/mechanics';
+} from '@/lib/mechanics/stress-hp-utils';
 import { isSheetSectionEnabled } from '@/lib/schemas/quick-view';
 import { cn } from '@/lib/utils';
 

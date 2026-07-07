@@ -1,8 +1,7 @@
 /**
  * Character Stats Engine - State Adapters
- *
- * Converts component state (from CharacterSheetState, EquipmentState, etc.)
- * into the engine's input format.
+ * Converts component state (CharacterSheetState, EquipmentState, etc.) into
+ * the engine's input format.
  */
 
 import type { EquipmentState } from '@/components/equipment';
@@ -26,7 +25,6 @@ import {
   type TraitsInput,
 } from './types';
 
-/** Class selection state from components */
 interface ClassSelectionState {
   className: string | null;
   isHomebrew?: boolean;
@@ -36,15 +34,11 @@ interface ClassSelectionState {
   };
 }
 
-/** Progression state from components */
 interface ProgressionState {
   currentLevel: number;
   tier?: number;
 }
 
-/**
- * Extract class input from class selection state.
- */
 export function extractClassInput(
   classSelection: ClassSelectionState | null | undefined
 ): ClassInput {
@@ -52,7 +46,6 @@ export function extractClassInput(
     return DEFAULT_CLASS_INPUT;
   }
 
-  // Homebrew class
   if (classSelection.isHomebrew && classSelection.homebrewClass) {
     return {
       baseHp: classSelection.homebrewClass.startingHitPoints,
@@ -61,7 +54,6 @@ export function extractClassInput(
     };
   }
 
-  // Standard class
   const gameClass = classSelection.className
     ? getClassByName(classSelection.className)
     : null;
@@ -73,9 +65,6 @@ export function extractClassInput(
   };
 }
 
-/**
- * Extract armor input from equipment state.
- */
 export function extractArmorInput(
   equipment: EquipmentState | null | undefined
 ): ArmorInput {
@@ -99,14 +88,10 @@ export function extractArmorInput(
     agilityModifier:
       armor.agilityModifier ?? DEFAULT_ARMOR_INPUT.agilityModifier,
     baseThresholds: armor.baseThresholds ?? DEFAULT_ARMOR_INPUT.baseThresholds,
-    isUnarmored: false, // Explicitly armored when armor is equipped
+    isUnarmored: false, // Explicitly armored (contrast with DEFAULT_ARMOR_INPUT)
   };
 }
 
-/**
- * Extract equipment modifiers from equipment state.
- * Uses the equipment feature parser/normalizer.
- */
 function extractEquipmentModifiers(
   equipment: EquipmentState | null | undefined
 ): EquipmentModifiersInput {
@@ -128,9 +113,6 @@ function extractEquipmentModifiers(
   };
 }
 
-/**
- * Extract progression input from progression state.
- */
 function extractProgressionInput(
   progression: ProgressionState | null | undefined
 ): ProgressionInput {
@@ -143,9 +125,6 @@ function extractProgressionInput(
   };
 }
 
-/**
- * Extract traits input from traits state.
- */
 function extractTraitsInput(
   traits: ComponentTraitsState | null | undefined
 ): TraitsInput {
@@ -172,10 +151,6 @@ export function getTierFromLevel(level: number): number {
   return 4;
 }
 
-/**
- * Build equipment-style modifiers from active beastform state.
- * Returns DEFAULT_EQUIPMENT_MODIFIERS when beastform is inactive or invalid.
- */
 export function buildBeastformModifiers(
   beastform: BeastformState | null | undefined
 ): EquipmentModifiersInput {
@@ -191,7 +166,7 @@ export function buildBeastformModifiers(
   const traits = { ...DEFAULT_EQUIPMENT_MODIFIERS.traits };
   traits[form.traitBonus.trait] += form.traitBonus.value;
 
-  // Evolution activation grants an additional +1 to a chosen trait
+  // Evolution activation grants an additional +1 to a chosen trait.
   if (
     beastform.activationMethod === 'evolution' &&
     beastform.evolutionBonusTrait
@@ -207,9 +182,6 @@ export function buildBeastformModifiers(
   };
 }
 
-/**
- * Merge two EquipmentModifiersInput objects by summing their values.
- */
 function mergeEquipmentModifiers(
   a: EquipmentModifiersInput,
   b: EquipmentModifiersInput
@@ -233,10 +205,6 @@ function mergeEquipmentModifiers(
   };
 }
 
-/**
- * Build complete engine input from component states.
- * This is the main function to use in components.
- */
 export function buildEngineInput(
   classSelection: ClassSelectionState | null | undefined,
   equipment: EquipmentState | null | undefined,
@@ -247,7 +215,6 @@ export function buildEngineInput(
   const classInput = extractClassInput(classSelection);
   const progressionInput = extractProgressionInput(progression);
 
-  // Update class tier based on level
   classInput.tier = getTierFromLevel(progressionInput.level);
 
   const equipmentMods = extractEquipmentModifiers(equipment);

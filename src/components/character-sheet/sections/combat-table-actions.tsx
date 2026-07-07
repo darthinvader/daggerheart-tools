@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import {
   applyStressWithOverflow,
   shouldAddVulnerableFromStress,
-} from '@/lib/mechanics';
+} from '@/lib/mechanics/stress-hp-utils';
 import type { TableAction } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';
 

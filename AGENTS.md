@@ -160,8 +160,11 @@ All commands use **pnpm**.
 | `pnpm supabase:push`     | Apply pending `supabase/migrations/` to linked remote (`SUPABASE_ACCESS_TOKEN` in `.env`; see `.cursor/MCP-LINUX.md`) |
 | `pnpm lint` / `lint:fix` | ESLint (cached; `src app tests scripts` only — never `.next/`)                                                        |
 | `pnpm lint:fast`         | Oxlint (~2s) — use for quick local feedback                                                                           |
-| `pnpm check`             | Full gate: type-check + format + ESLint + test (parallel), then **production build**                                  |
-| `pnpm check:fast`        | Oxlint + type-check + test in parallel (~35s typical)                                                                 |
+| `pnpm check`             | Full gate: type-check + format + ESLint + test + tokens + verify (parallel), then **production build**                |
+| `pnpm check:fast`        | Oxlint + type-check + test + complexity in parallel (~40s typical)                                                    |
+| `pnpm verify`            | Agent-maintainability gate: knip + tokens + orphan-scan + barrel audit (`scripts/ponytail-verify.mjs`)                |
+| `pnpm complexity`        | File-size budget scan (`scripts/complexity-scan.mjs`); warn ≥500, error ≥800 lines                                    |
+| `pnpm tokens`            | LLM token-cost scan (`scripts/token-scan.mjs`, `gpt-tokenizer` o200k_base); warn ≥6000, error ≥12000 tokens           |
 | `pnpm format`            | Prettier write                                                                                                        |
 | `pnpm routes:gen`        | Regenerate `routeTree.gen.ts` **required after route file changes**                                                   |
 | `pnpm routes:watch`      | Watch mode for route generation                                                                                       |
@@ -312,6 +315,29 @@ When the owner asks for repo-wide simplification (`/ponytail-audit`, "fix all",
 Report-only (`/ponytail-audit report`) only when explicitly requested. Do not
 stop after findings and wait for another "fix all".
 
+### Token budget (agent context cost)
+
+When the owner asks to count/minimize LLM tokens (`/ponytail-tokens`, "minimize
+tokens", "make it cheaper for AI"), use skill **`ponytail-tokens`**
+(`.cursor/skills/ponytail-tokens/SKILL.md`) — the token-focused companion to
+ponytail-audit:
+
+1. **Measure** — `pnpm tokens` (per-file `gpt-tokenizer` `o200k_base` counts;
+   proxy for Claude, ±10% absolute, accurate ranking + gates) + a comment-density probe.
+2. **Classify, don't minify** — strip comments that only narrate the code
+   (`// Return the result`, `/** Get the user */`, section banners, `@param`
+   that restates the type); **keep** intent (SRD rules, non-obvious WHY,
+   constraints, disambiguation, lifecycle semantics). Never shorten identifier
+   names or whitespace — that is the minification trap (hurts agent search,
+   ~12% resolution drop) and is tier D.
+3. **Execute A/B** — top ~15–20 comment-dense files, `pnpm check:fast` per batch.
+4. **Verify + report** — `pnpm tokens` delta + **`pnpm check`** (tokens step is
+   in the gate) + measured before→after per file.
+
+Budgets: `token-scan.config.json` (`warn` 6000, `error` 12000). Excludes
+`src/lib/data/**`, `src/types/**`, `routeTree.gen.ts`; `src/lib/schemas/**` is
+warn-only (splitting cohesive Zod hurts more than it saves).
+
 ### UI skills (product maturity)
 
 | Tier            | Routes                                      | Skill                                                             |
@@ -338,3 +364,4 @@ Router: **`daggerheart-ui`**. Desktop/laptop/tablet (≥768px) share the same pa
 10. **Backend schema contract**: when changing `src/lib/api/characters.ts` writes or `supabase/migrations/` for `characters`, update `src/lib/api/characters-db-schema.ts` and run `pnpm test:backend`. Optional late-migration columns go in `CHARACTER_DB_OPTIONAL_COLUMNS`. **Apply migrations to hosted Supabase** after adding SQL: `supabase login` then `pnpm supabase:push` (or Supabase MCP `apply_migration` when MCP is connected). Migrations in git are **not** auto-applied to remote.
 11. **Equipment subsection pattern**: shop/inventory use `GearBazaar` + shared `gear-bazaar` primitives; gold uses `GoldVault` + `useGoldStudioCore`; worn gear uses `EquipmentKitHub` + `useEquipmentKitStudioCore`. Gold display prefs: always `resolveGoldDisplayPrefs(gold, campaignShowCoins)` for badges and shop labels.
 12. **AI toolkit**: `/plan` for multi-hour work (`.planning/`); `/ship` before finishing; `/fix-ci` + `/review` + `/babysit` for PR flow; `daggerheart-ui` routes UI/a11y/perf skills; `playwright-skill` for QA scripts; `tdd` for lib logic; `recursive-decomposition` for wide codebase audits; invoke `toolkit` skill for full map.
+13. **Token budget** (`pnpm tokens`, `gpt-tokenizer` o200k_base): keep source files under **6000 tokens warn / 12000 error**. Schemas (`src/lib/schemas/**`) and SRD data (`src/lib/data/**`) are excluded/warn-only — cohesion beats token savings there. The tokenizer is a Claude proxy (±10% absolute, accurate ranking). Prefer **intent-only comments** — strip JSDoc that narrates an obvious function/field name (the `frontend-core` rule already forbids it); KEEP SRD-rule explanations, behavior parentheticals ("resets on long rest"), and `@public` dynamic-import tags. Do NOT minify names/whitespace — research shows minification cuts ~12% of agent resolution rate.

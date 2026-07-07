@@ -104,6 +104,7 @@ export function getEquipmentId(item: EquipmentItem): string {
   return `${item.type}-${item.data.name}`;
 }
 
+/** @public Used via dynamic import in global-search/load-reference-hits. */
 export function getEquipmentSearchText(item: EquipmentItem): string {
   return getDetailCopyText(item).toLowerCase();
 }

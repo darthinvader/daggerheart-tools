@@ -12,7 +12,7 @@ import {
   useDeleteHomebrewCollection,
   useHomebrewCollections,
   useHomebrewContentBatch,
-} from '@/features/homebrew';
+} from '@/features/homebrew/use-homebrew-query';
 import type {
   HomebrewCollection,
   HomebrewContent,

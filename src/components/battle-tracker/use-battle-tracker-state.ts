@@ -6,7 +6,7 @@ import {
   useState,
 } from 'react';
 
-import { useCampaignHomebrewContent } from '@/features/homebrew';
+import { useCampaignHomebrewContent } from '@/features/homebrew/use-homebrew-query';
 import { ADVERSARIES } from '@/lib/data/adversaries';
 import { ENVIRONMENTS } from '@/lib/data/environments';
 import type { Adversary } from '@/lib/schemas/adversaries';

@@ -52,6 +52,7 @@ export function getInventoryId(item: InventoryItem): string {
   return `${item.type}-${item.data.name}`;
 }
 
+/** @public Used via dynamic import in global-search/load-reference-hits. */
 export function getInventorySearchText(item: InventoryItem): string {
   return getItemCopyText(item).toLowerCase();
 }

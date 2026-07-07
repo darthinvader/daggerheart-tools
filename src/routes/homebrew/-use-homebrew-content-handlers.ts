@@ -12,7 +12,7 @@ import type {
   useEmptyRecycleBin,
   usePermanentlyDeleteHomebrewContent,
   useRestoreHomebrewContent,
-} from '@/features/homebrew';
+} from '@/features/homebrew/use-homebrew-query';
 import type { HomebrewContent } from '@/lib/schemas/homebrew';
 
 /** Discriminated union describing a destructive action awaiting confirmation. */

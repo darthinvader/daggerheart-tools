@@ -33,7 +33,6 @@ export interface EditSurfaceContext extends SheetDisplayModeProps {
 const COMBAT_SECTION_IDS = new Set<CharacterSectionId>(['combat', 'quick']);
 const REST_SECTION_IDS = new Set<CharacterSectionId>(['rest']);
 
-/** Resolve the edit surface from section context or legacy play/build props. */
 export function resolveEditSurface(ctx: EditSurfaceContext): EditSurface {
   if (ctx.readOnly) return 'readonly';
   if (ctx.sectionId) {
@@ -45,7 +44,6 @@ export function resolveEditSurface(ctx: EditSurfaceContext): EditSurface {
   return 'build-inline';
 }
 
-/** Resolve play vs build from explicit props (defaults to build). */
 export function resolveDisplayMode(
   props: SheetDisplayModeProps,
   defaultMode: SheetSectionMode = 'build'
@@ -75,12 +73,10 @@ export function allowsTraitMarks(surface: EditSurface): boolean {
   return surface === 'combat';
 }
 
-/** Trait score editors — build sections only. */
 export function allowsTraitScoreEdit(surface: EditSurface): boolean {
   return surface === 'build-inline' || surface === 'build-modal';
 }
 
-/** Whether a surface may open an edit modal / large picker. */
 export function allowsEditModalForSurface(surface: EditSurface): boolean {
   return surface === 'build-inline' || surface === 'build-modal';
 }
@@ -90,7 +86,6 @@ export function showsSectionEditLink(_surface: EditSurface): boolean {
   return false;
 }
 
-/** Whether a display should expose its full edit modal / picker. */
 export function allowsEditModal(
   props: SheetDisplayModeProps & {
     readOnly?: boolean;
@@ -109,7 +104,6 @@ export interface SheetEditPlacementContext extends SheetDisplayModeProps {
   canChange?: boolean;
 }
 
-/** Header edit trigger — build surfaces with visible section title. */
 export function showsHeaderEditButton(ctx: SheetEditPlacementContext): boolean {
   return (
     allowsEditModal(ctx) && !ctx.hideHeader && !ctx.compact && !!ctx.canChange

@@ -308,7 +308,6 @@ const RangerCompanionSchema = z.object({
 
 export type CompanionDamageDie = z.infer<typeof CompanionDamageDieSchema>;
 export type CompanionRange = z.infer<typeof CompanionRangeSchema>;
-export type CompanionExperience = z.infer<typeof CompanionExperienceSchema>;
 export type CompanionTraining = z.infer<typeof CompanionTrainingSchema>;
 export type RangerCompanion = z.infer<typeof RangerCompanionSchema>;
 

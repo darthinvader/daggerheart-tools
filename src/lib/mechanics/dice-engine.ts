@@ -6,14 +6,6 @@ import type {
   ResolvedDualityRoll,
 } from '../schemas/dice';
 
-// =====================================================================================
-// Dice Utilities
-// =====================================================================================
-
-/**
- * Parse dice notation string into count and sides.
- * @example parseDiceNotation('2d6') → { count: 2, sides: 6 }
- */
 function parseDiceNotation(notation: string): {
   count: number;
   sides: number;
@@ -27,13 +19,6 @@ function parseDiceNotation(notation: string): {
   return { count: Number(match[1]), sides: Number(match[2]) };
 }
 
-/**
- * Roll one or more dice of the same type.
- * Uses crypto.getRandomValues for better randomness when available.
- *
- * @param sides - Number of sides per die (e.g., 6, 12, 20)
- * @param count - Number of dice to roll (default: 1)
- */
 export function rollDice(sides: number, count = 1): DiceRollResult {
   if (sides < 1 || count < 1) {
     throw new Error(`Invalid dice parameters: ${count}d${sides}`);
@@ -51,10 +36,6 @@ export function rollDice(sides: number, count = 1): DiceRollResult {
   };
 }
 
-/**
- * Roll effect/damage dice from notation string.
- * @example rollEffectDie('2d6') → { notation: '2d6', rolls: [3, 5], total: 8 }
- */
 function rollEffectDie(notation: string): EffectDieResult {
   const { count, sides } = parseDiceNotation(notation);
   const result = rollDice(sides, count);
@@ -78,7 +59,6 @@ function rollMultiEffectDie(notation: string): EffectDieResult {
 
   for (const part of parts) {
     const trimmed = part.trim();
-    // Flat modifier: early continue
     if (!trimmed.includes('d')) {
       const flat = Number(trimmed);
       if (Number.isNaN(flat)) {
@@ -105,9 +85,6 @@ function rollMultiEffectDie(notation: string): EffectDieResult {
  * Per SRD Page 28:
  * "When you make an action roll, roll your two Duality Dice (2d12).
  *  One represents Hope, the other Fear."
- *
- * @param modifier - Total modifier to add (trait + experience bonuses)
- * @param options - Optional advantage/disadvantage/effect die
  */
 export function rollDuality(
   modifier = 0,
@@ -126,13 +103,11 @@ export function rollDuality(
   if (options?.advantage && !options?.disadvantage) {
     const extraHope = randomInt(1, 12);
     advantageDie = extraHope;
-    // Replace total: use the higher Hope die
     const keptHope = Math.max(hopeDie, extraHope);
     total = keptHope + fearDie + modifier;
   } else if (options?.disadvantage && !options?.advantage) {
     const extraFear = randomInt(1, 12);
     disadvantageDie = extraFear;
-    // Replace total: use the lower Hope die (effectively keeping the original d12 Hope)
     const keptHope = Math.min(hopeDie, extraFear);
     total = keptHope + fearDie + modifier;
   }
@@ -166,15 +141,11 @@ export function rollDuality(
  *
  * When no difficulty is provided, outcome is determined purely by which die
  * is higher (the DM handles pass/fail separately).
- *
- * @param roll - The raw duality roll result
- * @param difficulty - Optional target difficulty number
  */
 export function resolveDualityRoll(
   roll: DualityRollResult,
   difficulty?: number
 ): ResolvedDualityRoll {
-  // When difficulty is provided, check for failure
   const isSuccess = difficulty === undefined || roll.total >= difficulty;
 
   // Per SRD Page 29: Matching dice (doubles) = Critical Success
@@ -201,7 +172,6 @@ export function resolveDualityRoll(
     };
   }
 
-  // Failure — check which die is higher
   const isHopeHigher = roll.hopeDie > roll.fearDie;
   return {
     ...roll,
@@ -213,14 +183,7 @@ export function resolveDualityRoll(
   };
 }
 
-// =====================================================================================
-// Internal Helpers
-// =====================================================================================
-
-/**
- * Generate a random integer between min and max (inclusive).
- * Uses crypto.getRandomValues when available for better entropy.
- */
+/** Uses crypto.getRandomValues when available for better entropy. */
 function randomInt(min: number, max: number): number {
   const range = max - min + 1;
   if (typeof globalThis.crypto?.getRandomValues === 'function') {

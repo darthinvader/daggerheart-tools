@@ -7,6 +7,7 @@ export function getMoveId(move: GMMove): string {
   return move.id;
 }
 
+/** @public Used via dynamic import in global-search/load-reference-hits. */
 export function getGMMoveSearchText(move: GMMove) {
   return [
     move.name,

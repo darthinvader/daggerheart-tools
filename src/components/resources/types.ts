@@ -1,4 +1,4 @@
-export interface ResourceValue {
+interface ResourceValue {
   current: number;
   max: number;
 }

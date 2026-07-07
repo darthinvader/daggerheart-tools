@@ -9,7 +9,7 @@ import {
   useCollectionItems,
   useHomebrewCollections,
   useHomebrewContentBatch,
-} from '@/features/homebrew';
+} from '@/features/homebrew/use-homebrew-query';
 import type { HomebrewContent } from '@/lib/schemas/homebrew';
 
 export function useHomebrewCollectionState() {

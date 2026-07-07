@@ -14,7 +14,7 @@ import {
   useLinkHomebrewToCharacter,
   useMyHomebrewStars,
   useToggleHomebrewStar,
-} from '@/features/homebrew';
+} from '@/features/homebrew/use-homebrew-query';
 import type { HomebrewContent } from '@/lib/schemas/homebrew';
 
 interface UseHomebrewListDataOptions {
