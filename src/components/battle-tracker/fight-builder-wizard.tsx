@@ -1,15 +1,15 @@
 /**
  * Fight Builder Wizard (shell).
  *
- * Wires the state hook into the sidebar / search / suggestions / selected
- * tray / adversary grid / detail panel / header / footer sub-views. Pure
- * helpers + sub-components live in the `-helpers` / `-parts` / `use-*`
- * siblings.
+ * `mode="builder"` — party sidebar + battle points + suggestions.
+ * `mode="quick"` — same center grid + detail panel as builder, no sidebar
+ * (used for “Add to encounter”).
  */
 import { AdversaryDetailPanel } from '@/components/battle-tracker/adversary-detail-panel';
 import { CustomAdversaryBuilder } from '@/components/battle-tracker/custom-adversary-builder';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import type { Adversary } from '@/lib/schemas/adversaries';
+import { cn } from '@/lib/utils';
 
 import { WizardSidebar } from './fight-builder-wizard-controls';
 import { getSelectedCount } from './fight-builder-wizard-helpers';
@@ -21,7 +21,10 @@ import {
   WizardFooter,
   WizardHeader,
 } from './fight-builder-wizard-panels';
-import { useFightBuilderWizardState } from './use-fight-builder-wizard-state';
+import {
+  type EncounterPickerMode,
+  useFightBuilderWizardState,
+} from './use-fight-builder-wizard-state';
 
 interface FightBuilderWizardProps {
   isOpen: boolean;
@@ -29,16 +32,23 @@ interface FightBuilderWizardProps {
   onAddAdversaries: (
     adversaries: { adversary: Adversary; count: number }[]
   ) => void;
-  currentCharacterCount: number;
+  currentCharacterCount?: number;
+  mode?: EncounterPickerMode;
+  adversariesPool?: Adversary[];
 }
 
 export function FightBuilderWizard({
   isOpen,
   onOpenChange,
   onAddAdversaries,
-  currentCharacterCount,
+  currentCharacterCount = 4,
+  mode = 'builder',
+  adversariesPool,
 }: FightBuilderWizardProps) {
+  const isQuick = mode === 'quick';
   const wizard = useFightBuilderWizardState({
+    mode,
+    adversariesPool,
     currentCharacterCount,
     onAddAdversaries,
     onOpenChange,
@@ -48,43 +58,61 @@ export function FightBuilderWizard({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         aria-describedby={undefined}
-        className="flex h-full w-full flex-col gap-0 p-0 sm:h-auto sm:max-h-[90vh] sm:max-w-[95vw]"
+        className={cn(
+          'encounter-picker-dialog flex h-full w-full flex-col gap-0 p-0 sm:h-auto sm:max-h-[90vh]',
+          isQuick ? 'sm:max-w-[92vw]' : 'sm:max-w-[95vw]'
+        )}
       >
-        <WizardHeader onOpenCustomBuilder={wizard.handleOpenCustomBuilder} />
+        <WizardHeader
+          mode={mode}
+          onOpenCustomBuilder={wizard.handleOpenCustomBuilder}
+        />
 
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <WizardSidebar
-            pcCount={wizard.pcCount}
-            onPcCountChange={wizard.setPcCount}
-            partyTier={wizard.partyTier}
-            onPartyTierChange={wizard.setPartyTier}
-            difficulty={wizard.difficulty}
-            onDifficultyChange={wizard.setDifficulty}
-            baseBattlePoints={wizard.baseBattlePoints}
-            modifiedPoints={wizard.modifiedPoints}
-            spentPoints={wizard.spentPoints}
-            remainingPoints={wizard.remainingPoints}
-            isBalanced={wizard.isBalanced}
-            isOverBudget={wizard.isOverBudget}
-          />
+          {!isQuick ? (
+            <WizardSidebar
+              pcCount={wizard.pcCount}
+              onPcCountChange={wizard.setPcCount}
+              partyTier={wizard.partyTier}
+              onPartyTierChange={wizard.setPartyTier}
+              difficulty={wizard.difficulty}
+              onDifficultyChange={wizard.setDifficulty}
+              baseBattlePoints={wizard.baseBattlePoints}
+              modifiedPoints={wizard.modifiedPoints}
+              spentPoints={wizard.spentPoints}
+              remainingPoints={wizard.remainingPoints}
+              isBalanced={wizard.isBalanced}
+              isOverBudget={wizard.isOverBudget}
+            />
+          ) : null}
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <AdversarySearchBar
+              mode={mode}
               search={wizard.search}
               onSearchChange={wizard.setSearch}
               partyTier={wizard.partyTier}
               availableCount={wizard.filteredAdversaries.length}
+              tierFilter={wizard.tierFilter}
+              roleFilter={wizard.roleFilter}
+              onTierFilterChange={wizard.setTierFilter}
+              onRoleFilterChange={wizard.setRoleFilter}
+              activeFilters={wizard.activeFilters}
+              onClearFilters={wizard.clearFilters}
             />
-            <SuggestionsPanel
-              suggestions={wizard.suggestions}
-              showSuggestions={wizard.showSuggestions}
-              onShowSuggestions={wizard.setShowSuggestions}
-              onApplySuggestion={wizard.applySuggestion}
-            />
+            {!isQuick ? (
+              <SuggestionsPanel
+                suggestions={wizard.suggestions}
+                showSuggestions={wizard.showSuggestions}
+                onShowSuggestions={wizard.setShowSuggestions}
+                onApplySuggestion={wizard.applySuggestion}
+              />
+            ) : null}
             <SelectedAdversariesPanel
               selectedAdversaries={wizard.selectedAdversaries}
               onReset={wizard.reset}
               onRemove={wizard.removeAdversary}
+              showPointCosts={!isQuick}
             />
             <AdversaryListGrid
               filteredAdversaries={wizard.filteredAdversaries}
@@ -94,6 +122,7 @@ export function FightBuilderWizard({
               onAdd={wizard.addAdversary}
               onRemove={wizard.removeAdversary}
               onView={wizard.setViewingAdversary}
+              showPointCost={!isQuick}
             />
           </div>
 
@@ -106,6 +135,7 @@ export function FightBuilderWizard({
         </div>
 
         <WizardFooter
+          mode={mode}
           isBalanced={wizard.isBalanced}
           isOverBudget={wizard.isOverBudget}
           spentPoints={wizard.spentPoints}

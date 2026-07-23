@@ -2,7 +2,6 @@
  * Campaign battle route — all modal dialogs (character, adversary,
  * environment, fight builder) in one fragment.
  */
-import { AddAdversaryDialogEnhanced } from '@/components/battle-tracker/adversary-dialog-enhanced';
 import { CampaignCharacterDialog } from '@/components/battle-tracker/campaign-character-dialog';
 import {
   EditAdversaryDialog,
@@ -82,11 +81,16 @@ export function BattleDialogs({
         onDraftChange={dialogActions.setCharacterDraft}
       />
 
-      <AddAdversaryDialogEnhanced
+      <FightBuilderWizard
+        mode="quick"
         isOpen={dialogState.isAddAdversaryOpen}
-        adversaries={dialogState.filteredAdversaries}
         onOpenChange={dialogActions.setIsAddAdversaryOpen}
-        onAdd={onAddAdversary}
+        adversariesPool={dialogState.filteredAdversaries}
+        onAddAdversaries={items => {
+          for (const { adversary, count } of items) {
+            for (let i = 0; i < count; i++) onAddAdversary(adversary);
+          }
+        }}
       />
 
       <AddEnvironmentDialogEnhanced

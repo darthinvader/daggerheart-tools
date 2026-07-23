@@ -25,8 +25,9 @@ export function GmMovesCheatCard() {
       hint="Quick reminder of available moves"
       icon={BookOpen}
       iconClassName="text-teal-500"
+      defaultOpen={false}
     >
-      <div className="space-y-3">
+      <div className="grid gap-2 sm:grid-cols-2">
         <div>
           <p className="mb-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
             Soft Moves

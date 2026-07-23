@@ -21,8 +21,9 @@ describe('gm-workspace nav', () => {
     expect(isGmWorkspacePath('/gm/campaigns/abc')).toBe(false);
   });
 
-  it('resolves active nav item for dashboard', () => {
+  it('resolves active nav item for command center', () => {
     expect(getActiveGmNavItem('/gm')?.id).toBe('dashboard');
+    expect(getActiveGmNavItem('/gm')?.label).toBe('Command center');
   });
 
   it('resolves active nav item for table tools', () => {

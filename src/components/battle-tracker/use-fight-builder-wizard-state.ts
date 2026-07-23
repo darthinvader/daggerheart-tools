@@ -22,7 +22,11 @@ import {
   type SelectedAdversary,
 } from './fight-builder-wizard-helpers';
 
+export type EncounterPickerMode = 'builder' | 'quick';
+
 export interface UseFightBuilderWizardArgs {
+  mode?: EncounterPickerMode;
+  adversariesPool?: Adversary[];
   currentCharacterCount: number;
   onAddAdversaries: (
     adversaries: { adversary: Adversary; count: number }[]
@@ -64,16 +68,38 @@ export interface UseFightBuilderWizardResult {
   handleCloseDetail: () => void;
   handleCancel: () => void;
   canAffordViewing: boolean;
+  mode: EncounterPickerMode;
+  tierFilter: string;
+  setTierFilter: (value: string) => void;
+  roleFilter: string;
+  setRoleFilter: (value: string) => void;
+  clearFilters: () => void;
+  activeFilters: number;
+}
+
+function matchesSearch(adv: Adversary, search: string): boolean {
+  if (search === '') return true;
+  const lower = search.toLowerCase();
+  return (
+    adv.name.toLowerCase().includes(lower) ||
+    adv.role.toLowerCase().includes(lower) ||
+    adv.description.toLowerCase().includes(lower)
+  );
 }
 
 export function useFightBuilderWizardState({
+  mode = 'builder',
+  adversariesPool,
   currentCharacterCount,
   onAddAdversaries,
   onOpenChange,
 }: UseFightBuilderWizardArgs): UseFightBuilderWizardResult {
+  const isQuick = mode === 'quick';
   const [pcCount, setPcCount] = useState(currentCharacterCount || 4);
   const [partyTier, setPartyTier] = useState<'1' | '2' | '3' | '4'>('1');
   const [difficulty, setDifficulty] = useState<DifficultyKey>('standard');
+  const [tierFilter, setTierFilter] = useState('All');
+  const [roleFilter, setRoleFilter] = useState('All');
   const [selectedAdversaries, setSelectedAdversaries] = useState<
     SelectedAdversary[]
   >([]);
@@ -97,25 +123,40 @@ export function useFightBuilderWizardState({
     [selectedAdversaries]
   );
 
-  const remainingPoints = modifiedPoints - spentPoints;
-  const isBalanced = Math.abs(remainingPoints) <= 1;
-  const isOverBudget = remainingPoints < -1;
+  const remainingPoints = isQuick
+    ? Number.MAX_SAFE_INTEGER
+    : modifiedPoints - spentPoints;
+  const isBalanced = isQuick || Math.abs(modifiedPoints - spentPoints) <= 1;
+  const isOverBudget = !isQuick && modifiedPoints - spentPoints < -1;
+
+  const sourceAdversaries = adversariesPool ?? ADVERSARIES;
 
   const filteredAdversaries = useMemo(() => {
-    return ADVERSARIES.filter(adv => {
-      const tierMatch = adv.tier === partyTier;
-      const searchMatch =
-        search === '' ||
-        adv.name.toLowerCase().includes(search.toLowerCase()) ||
-        adv.role.toLowerCase().includes(search.toLowerCase());
-      return tierMatch && searchMatch;
+    return sourceAdversaries.filter(adv => {
+      const tierMatch = isQuick
+        ? tierFilter === 'All' || adv.tier === tierFilter
+        : adv.tier === partyTier;
+      const roleMatch = isQuick
+        ? roleFilter === 'All' || adv.role === roleFilter
+        : true;
+      return tierMatch && roleMatch && matchesSearch(adv, search);
     });
-  }, [partyTier, search]);
+  }, [isQuick, partyTier, roleFilter, search, sourceAdversaries, tierFilter]);
 
   const suggestions = useMemo(
-    () => getEncounterSuggestions({ partyTier, pcCount }),
-    [partyTier, pcCount]
+    () => (isQuick ? [] : getEncounterSuggestions({ partyTier, pcCount })),
+    [isQuick, partyTier, pcCount]
   );
+
+  const activeFilters =
+    (isQuick && tierFilter !== 'All' ? 1 : 0) +
+    (isQuick && roleFilter !== 'All' ? 1 : 0);
+
+  const clearFilters = useCallback(() => {
+    setTierFilter('All');
+    setRoleFilter('All');
+    setSearch('');
+  }, []);
 
   const addAdversary = useCallback((adversary: Adversary) => {
     setSelectedAdversaries(prev => addAdversarySelection(prev, adversary));
@@ -157,11 +198,14 @@ export function useFightBuilderWizardState({
   const handleCloseDetail = useCallback(() => setViewingAdversary(null), []);
   const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
 
-  const canAffordViewing = viewingAdversary
-    ? remainingPoints >= (ROLE_POINT_COSTS[viewingAdversary.role] ?? 2)
-    : false;
+  const canAffordViewing = isQuick
+    ? true
+    : viewingAdversary
+      ? remainingPoints >= (ROLE_POINT_COSTS[viewingAdversary.role] ?? 2)
+      : false;
 
   return {
+    mode,
     pcCount,
     setPcCount,
     partyTier,
@@ -195,5 +239,11 @@ export function useFightBuilderWizardState({
     handleCloseDetail,
     handleCancel,
     canAffordViewing,
+    tierFilter,
+    setTierFilter,
+    roleFilter,
+    setRoleFilter,
+    clearFilters,
+    activeFilters,
   };
 }

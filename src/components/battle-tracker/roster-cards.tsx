@@ -26,18 +26,20 @@ import {
   AdversaryHeader,
   AdversaryStatsRow,
 } from './adversary-card-parts';
+import { ROLE_CARD_COLORS } from './adversary-card-shared';
+import { BattleUnitCardShell } from './battle-unit-card-shell';
 import {
   CardActions,
   EnvironmentFeaturesSummary,
   EnvironmentHeader,
   StatBadge,
-  TIER_BORDER_COLORS,
 } from './roster-cards-parts';
 import { CountdownControl, StatMini } from './stat-controls';
 import type {
   AdversaryTracker,
   CharacterTracker,
   EnvironmentTracker,
+  RollHistoryEntry,
 } from './types';
 import {
   useAdversaryRollState,
@@ -50,7 +52,7 @@ export const CharacterCard = memo(function CharacterCard({
   isSpotlight,
   useMassiveThreshold,
   onSelect,
-  onRemove,
+  onDefeat,
   onSpotlight,
   onChange,
 }: {
@@ -59,7 +61,7 @@ export const CharacterCard = memo(function CharacterCard({
   isSpotlight: boolean;
   useMassiveThreshold?: boolean;
   onSelect: (character: CharacterTracker) => void;
-  onRemove: (character: CharacterTracker) => void;
+  onDefeat: (character: CharacterTracker) => void;
   onSpotlight: (character: CharacterTracker) => void;
   onChange: (id: string, fn: (c: CharacterTracker) => CharacterTracker) => void;
 }) {
@@ -69,9 +71,9 @@ export const CharacterCard = memo(function CharacterCard({
     () => onSelect(character),
     [onSelect, character]
   );
-  const handleRemoveClick = useCallback(
-    () => onRemove(character),
-    [onRemove, character]
+  const handleDefeatClick = useCallback(
+    () => onDefeat(character),
+    [onDefeat, character]
   );
   const handleSpotlightClick = useCallback(
     () => onSpotlight(character),
@@ -94,113 +96,103 @@ export const CharacterCard = memo(function CharacterCard({
   );
 
   return (
-    <div
-      className={cn(
-        'group bg-card relative overflow-hidden rounded-xl border p-3 transition-all duration-200',
-        'hover:border-blue-500/30 hover:shadow-md',
-        'border-l-4 border-l-blue-500',
-        isSelected && 'ring-primary shadow-md ring-2',
-        isSpotlight && 'shadow-lg ring-2 shadow-amber-400/10 ring-amber-400'
-      )}
+    <BattleUnitCardShell
+      borderClass="border-l-blue-500"
+      bgClass="bg-blue-500/5"
+      isSelected={isSelected}
+      isSpotlight={isSpotlight}
     >
-      {isSpotlight && (
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-400/5 to-transparent" />
-      )}
-      <div className="relative">
-        <div className="mb-2.5 flex items-start justify-between gap-2">
-          <button
-            onClick={handleSelectClick}
-            className="min-w-0 flex-1 text-left"
-          >
-            <div className="flex items-center gap-2">
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-blue-500/15 text-sm">
-                {isReadOnly ? '👤' : '🧙'}
-              </div>
-              <p className="truncate font-semibold">{character.name}</p>
-              {isReadOnly && (
-                <Badge variant="secondary" className="text-[10px]">
-                  Live
-                </Badge>
-              )}
-              {isSpotlight && (
-                <Badge className="border-amber-400/50 bg-amber-500/15 text-[10px] text-amber-600 dark:text-amber-400">
-                  <Sparkles className="mr-0.5 size-3" />
-                  Spotlight
-                </Badge>
-              )}
+      <div className="mb-1 flex items-start justify-between gap-1">
+        <button
+          onClick={handleSelectClick}
+          className="min-w-0 flex-1 text-left"
+        >
+          <div className="flex items-center gap-1">
+            <div className="flex size-5 shrink-0 items-center justify-center rounded bg-blue-500/15 text-[10px]">
+              {isReadOnly ? '👤' : '🧙'}
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1">
+            <p className="truncate text-xs font-semibold">{character.name}</p>
+            {isReadOnly ? (
+              <Badge variant="secondary" className="h-4 px-1 text-[9px]">
+                Live
+              </Badge>
+            ) : null}
+            {isSpotlight ? (
+              <Badge className="h-4 border-amber-400/50 bg-amber-500/15 px-1 text-[9px] text-amber-600 dark:text-amber-400">
+                <Sparkles className="mr-0.5 size-2.5" />
+              </Badge>
+            ) : null}
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-0.5">
+            <StatBadge
+              icon={<Shield className="size-2.5" />}
+              value={character.evasion ?? '—'}
+              tooltip="Evasion"
+            />
+            {character.armorScore !== undefined && character.armorScore > 0 ? (
               <StatBadge
-                icon={<Shield className="size-3" />}
-                value={character.evasion ?? '—'}
-                tooltip="Evasion (Difficulty to hit)"
+                icon={<Shield className="size-2.5" />}
+                value={
+                  character.armorSlots
+                    ? `${character.armorSlots.current}/${character.armorSlots.max}`
+                    : character.armorScore
+                }
+                tooltip="Armor"
+                className="border-yellow-500/40 text-yellow-600 dark:text-yellow-400"
               />
-              {character.armorScore !== undefined &&
-                character.armorScore > 0 && (
-                  <StatBadge
-                    icon={<Shield className="size-3" />}
-                    value={
-                      character.armorSlots
-                        ? `${character.armorSlots.current}/${character.armorSlots.max}`
-                        : character.armorScore
-                    }
-                    tooltip="Armor Slots (Current / Max)"
-                    className="border-yellow-500/40 text-yellow-600 dark:text-yellow-400"
-                  />
-                )}
-              {character.thresholds && (
-                <StatBadge
-                  icon={<Crosshair className="size-3" />}
-                  value={
-                    <>
-                      {character.thresholds.major}/{character.thresholds.severe}
-                      {useMassiveThreshold &&
-                        character.thresholds.massive &&
-                        `/${character.thresholds.massive}`}
-                    </>
-                  }
-                  tooltip={`Thresholds (Major / Severe${useMassiveThreshold ? ' / Massive' : ''})`}
-                  className="border-orange-500/40 text-orange-600 dark:text-orange-400"
-                />
-              )}
-              {character.hope && (
-                <StatBadge
-                  icon={<Star className="size-3" />}
-                  value={`${character.hope.current}/${character.hope.max}`}
-                  tooltip="Hope (Current / Max)"
-                  className="border-amber-500/40 text-amber-600 dark:text-amber-400"
-                />
-              )}
-            </div>
-          </button>
-          <CardActions
-            isSpotlight={isSpotlight}
-            onSpotlight={handleSpotlightClick}
-            onRemove={handleRemoveClick}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <StatMini
-            label="HP"
-            value={character.hp.current}
-            max={character.hp.max}
-            colorClass="text-red-600 dark:text-red-400"
-            icon={<Heart className="size-3" />}
-            readOnly={isReadOnly}
-            onChange={handleHpChange}
-          />
-          <StatMini
-            label="Stress"
-            value={character.stress.current}
-            max={character.stress.max}
-            colorClass="text-purple-600 dark:text-purple-400"
-            icon={<Zap className="size-3" />}
-            readOnly={isReadOnly}
-            onChange={handleStressChange}
-          />
-        </div>
+            ) : null}
+            {character.thresholds ? (
+              <StatBadge
+                icon={<Crosshair className="size-2.5" />}
+                value={
+                  <>
+                    {character.thresholds.major}/{character.thresholds.severe}
+                    {useMassiveThreshold && character.thresholds.massive
+                      ? `/${character.thresholds.massive}`
+                      : ''}
+                  </>
+                }
+                tooltip="Thresholds"
+                className="border-orange-500/40 text-orange-600 dark:text-orange-400"
+              />
+            ) : null}
+            {character.hope ? (
+              <StatBadge
+                icon={<Star className="size-2.5" />}
+                value={`${character.hope.current}/${character.hope.max}`}
+                tooltip="Hope"
+                className="border-amber-500/40 text-amber-600 dark:text-amber-400"
+              />
+            ) : null}
+          </div>
+        </button>
+        <CardActions
+          isSpotlight={isSpotlight}
+          onSpotlight={handleSpotlightClick}
+          onDefeat={handleDefeatClick}
+        />
       </div>
-    </div>
+      <div className="grid grid-cols-2 gap-1">
+        <StatMini
+          label="HP"
+          value={character.hp.current}
+          max={character.hp.max}
+          colorClass="text-red-600 dark:text-red-400"
+          icon={<Heart className="size-2.5" />}
+          readOnly={isReadOnly}
+          onChange={handleHpChange}
+        />
+        <StatMini
+          label="Stress"
+          value={character.stress.current}
+          max={character.stress.max}
+          colorClass="text-purple-600 dark:text-purple-400"
+          icon={<Zap className="size-2.5" />}
+          readOnly={isReadOnly}
+          onChange={handleStressChange}
+        />
+      </div>
+    </BattleUnitCardShell>
   );
 });
 
@@ -210,20 +202,24 @@ export const AdversaryCard = memo(function AdversaryCard({
   isSpotlight,
   useMassiveThreshold,
   onSelect,
-  onRemove,
+  onDefeat,
   onSpotlight,
   onChange,
   onEdit,
+  currentRound,
+  onRecordRoll,
 }: {
   adversary: AdversaryTracker;
   isSelected: boolean;
   isSpotlight: boolean;
   useMassiveThreshold?: boolean;
   onSelect: (adversary: AdversaryTracker) => void;
-  onRemove: (adversary: AdversaryTracker) => void;
+  onDefeat: (adversary: AdversaryTracker) => void;
   onSpotlight: (adversary: AdversaryTracker) => void;
   onChange: (id: string, fn: (a: AdversaryTracker) => AdversaryTracker) => void;
   onEdit?: (adversary: AdversaryTracker) => void;
+  currentRound?: number;
+  onRecordRoll?: (entry: Omit<RollHistoryEntry, 'id'>) => void;
 }) {
   const source = adversary.source;
   const countdown = adversary.countdown ?? 0;
@@ -242,15 +238,18 @@ export const AdversaryCard = memo(function AdversaryCard({
     effectiveAttack,
     sourceAttackModifier: source.attack.modifier,
     onChange,
+    entityName: source.name,
+    currentRound,
+    onRecordRoll,
   });
 
   const handleSelectClick = useCallback(
     () => onSelect(adversary),
     [onSelect, adversary]
   );
-  const handleRemoveClick = useCallback(
-    () => onRemove(adversary),
-    [onRemove, adversary]
+  const handleDefeatClick = useCallback(
+    () => onDefeat(adversary),
+    [onDefeat, adversary]
   );
   const handleSpotlightClick = useCallback(
     () => onSpotlight(adversary),
@@ -281,31 +280,23 @@ export const AdversaryCard = memo(function AdversaryCard({
     [adversary.id, onChange]
   );
 
-  const tierBorder = TIER_BORDER_COLORS[source.tier] ?? 'border-l-gray-500';
+  const roleColors = ROLE_CARD_COLORS[source.role] ?? ROLE_CARD_COLORS.Standard;
 
   return (
-    <div
-      className={cn(
-        'group bg-card relative overflow-hidden rounded-xl border p-3 transition-all duration-200',
-        'hover:shadow-md',
-        'border-l-4',
-        tierBorder,
-        isSelected && 'ring-primary shadow-md ring-2',
-        isSpotlight && 'shadow-lg ring-2 shadow-amber-400/10 ring-amber-400',
-        adversary.hasActedThisRound && 'opacity-60 grayscale-[0.3]'
-      )}
+    <BattleUnitCardShell
+      borderClass={roleColors.border}
+      bgClass={roleColors.bg}
+      isSelected={isSelected}
+      isSpotlight={isSpotlight}
+      isDimmed={adversary.hasActedThisRound}
     >
-      {isSpotlight && (
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-400/5 to-transparent" />
-      )}
-
-      {adversary.hasActedThisRound && (
-        <div className="pointer-events-none absolute top-3 right-3">
-          <div className="flex size-8 items-center justify-center rounded-full bg-green-500/20">
-            <Check className="size-5 text-green-500" />
+      {adversary.hasActedThisRound ? (
+        <div className="pointer-events-none absolute top-1.5 right-1.5">
+          <div className="flex size-5 items-center justify-center rounded-full bg-green-500/20">
+            <Check className="size-3 text-green-500" />
           </div>
         </div>
-      )}
+      ) : null}
 
       <div className="relative">
         <AdversaryHeader
@@ -318,7 +309,7 @@ export const AdversaryCard = memo(function AdversaryCard({
           useMassiveThreshold={useMassiveThreshold}
           onSelect={handleSelectClick}
           onSpotlight={handleSpotlightClick}
-          onRemove={handleRemoveClick}
+          onDefeat={handleDefeatClick}
           onEdit={onEdit ? handleEditClick : undefined}
         />
         <AdversaryStatsRow adversary={adversary} onChange={onChange} />
@@ -349,7 +340,7 @@ export const AdversaryCard = memo(function AdversaryCard({
           onToggleActed={handleToggleActed}
         />
       </div>
-    </div>
+    </BattleUnitCardShell>
   );
 });
 
@@ -358,7 +349,7 @@ export const EnvironmentCard = memo(function EnvironmentCard({
   isSelected,
   isSpotlight,
   onSelect,
-  onRemove,
+  onDefeat,
   onSpotlight,
   onChange,
   onEdit,
@@ -367,7 +358,7 @@ export const EnvironmentCard = memo(function EnvironmentCard({
   isSelected: boolean;
   isSpotlight: boolean;
   onSelect: () => void;
-  onRemove: () => void;
+  onDefeat: () => void;
   onSpotlight: () => void;
   onChange: (
     id: string,
@@ -408,7 +399,7 @@ export const EnvironmentCard = memo(function EnvironmentCard({
           isSpotlight={isSpotlight}
           onSelect={onSelect}
           onSpotlight={onSpotlight}
-          onRemove={onRemove}
+          onDefeat={onDefeat}
           onEdit={onEdit}
         />
         <EnvironmentFeaturesSummary environment={environment} />

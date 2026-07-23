@@ -1,13 +1,7 @@
-import { ChevronDown, RotateCcw, Trash2 } from 'lucide-react';
+import { ChevronDown, FileText, RotateCcw, Trash2 } from 'lucide-react';
 
+import { GmListRow, GmListStack } from '@/components/gm/gm-surface';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import {
   Collapsible,
   CollapsibleContent,
@@ -55,94 +49,89 @@ export function RecycleBinSection({
     <Collapsible
       open={trashOpen}
       onOpenChange={onTrashOpenChange}
-      className="mt-8"
+      className="mt-6"
     >
-      <div className="flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <CollapsibleTrigger asChild>
-          <Button variant="ghost" className="text-muted-foreground gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground gap-2"
+          >
             <Trash2 className="size-4" />
-            Recycle Bin ({trashedCampaigns.length})
+            Recycle bin ({trashedCampaigns.length})
             <ChevronDown
               className={`size-4 transition-transform ${trashOpen ? 'rotate-180' : ''}`}
             />
           </Button>
         </CollapsibleTrigger>
-        {trashOpen && (
+        {trashOpen ? (
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             className="text-destructive hover:bg-destructive/10"
             onClick={onEmptyTrash}
           >
-            Empty Trash
+            Empty trash
           </Button>
-        )}
+        ) : null}
       </div>
-      <CollapsibleContent className="mt-4">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <CollapsibleContent>
+        <GmListStack className="opacity-80">
           {trashedCampaigns.map(campaign => {
             const complexity = getComplexityLabel(campaign.frame.complexity);
             return (
-              <Card
+              <GmListRow
                 key={campaign.id}
-                className="border-dashed opacity-70 transition-opacity hover:opacity-100"
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="min-w-0 flex-1">
-                      <CardTitle className="truncate text-base">
-                        {campaign.name}
-                      </CardTitle>
-                      <CardDescription className="mt-1">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${complexity.color}`}
+                stripeTone="rose"
+                icon={FileText}
+                title={campaign.name}
+                subtitle={
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${complexity.color}`}
+                    >
+                      {complexity.label}
+                    </span>
+                    <span className="text-muted-foreground text-xs">
+                      Deleted {formatDeletedDate(campaign.deletedAt)}
+                    </span>
+                  </span>
+                }
+                trailing={
+                  <div className="flex gap-0.5">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8 text-green-600 hover:bg-green-500/10"
+                          onClick={() => onRestore(campaign.id)}
                         >
-                          {complexity.label}
-                        </span>
-                        <span className="text-muted-foreground ml-2 text-xs">
-                          Deleted {formatDeletedDate(campaign.deletedAt)}
-                        </span>
-                      </CardDescription>
-                    </div>
-                    <div className="flex gap-1">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 text-green-600 hover:bg-green-500/10"
-                            onClick={() => onRestore(campaign.id)}
-                          >
-                            <RotateCcw className="size-4" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Restore campaign</TooltipContent>
-                      </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-destructive hover:bg-destructive/10 size-8"
-                            onClick={() => onPermanentDelete(campaign)}
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Delete permanently</TooltipContent>
-                      </Tooltip>
-                    </div>
+                          <RotateCcw className="size-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Restore</TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive hover:bg-destructive/10 size-8"
+                          onClick={() => onPermanentDelete(campaign)}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Delete permanently</TooltipContent>
+                    </Tooltip>
                   </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground line-clamp-2 text-sm">
-                    {campaign.frame.pitch || 'No pitch defined'}
-                  </p>
-                </CardContent>
-              </Card>
+                }
+              />
             );
           })}
-        </div>
+        </GmListStack>
       </CollapsibleContent>
     </Collapsible>
   );

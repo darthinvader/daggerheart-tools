@@ -15,7 +15,6 @@ import {
 import { useCallback, useEffect, useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -418,63 +417,60 @@ export default function TrackCard({
   const isDirect = track.source === 'direct';
 
   return (
-    <Card
+    <div
       className={cn(
-        'group transition-all duration-200',
-        isPlaying && 'ring-primary/30 shadow-md ring-2',
-        isPaused && 'ring-muted-foreground/15 ring-1',
-        !active && 'hover:shadow-sm'
+        'gm-surface-card flex flex-col gap-3 rounded-lg p-3 transition-colors',
+        isPlaying && 'bg-primary/5',
+        isPaused && 'bg-muted/40'
       )}
     >
-      <CardContent className="flex flex-col gap-3 py-4">
-        <TrackHeader
-          track={track}
-          categoryColor={cat.color}
-          CategoryIcon={CategoryIcon}
-          isPlaying={isPlaying}
+      <TrackHeader
+        track={track}
+        categoryColor={cat.color}
+        CategoryIcon={CategoryIcon}
+        isPlaying={isPlaying}
+      />
+
+      {/* Progress bar — direct tracks only, visible when active */}
+      {isDirect && active && progress && (
+        <TrackProgressBar
+          trackName={track.name}
+          progress={progress}
+          onSeek={handleSeek}
         />
+      )}
 
-        {/* Progress bar — direct tracks only, visible when active */}
-        {isDirect && active && progress && (
-          <TrackProgressBar
-            trackName={track.name}
-            progress={progress}
-            onSeek={handleSeek}
-          />
-        )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          <PlaybackButtons
+      <div className="flex flex-wrap items-center gap-2">
+        <PlaybackButtons
+          track={track}
+          isPlaying={isPlaying}
+          isPaused={isPaused}
+          isEmbed={isEmbed}
+          active={active}
+          onPlay={onPlay}
+          onPause={onPause}
+          onResume={onResume}
+          onStop={onStop}
+        />
+        <div className="flex flex-1 items-center gap-2">
+          <VolumeControls
             track={track}
-            isPlaying={isPlaying}
-            isPaused={isPaused}
-            isEmbed={isEmbed}
-            active={active}
-            onPlay={onPlay}
-            onPause={onPause}
-            onResume={onResume}
-            onStop={onStop}
+            isDirect={isDirect}
+            onValueChange={handleVolumeChange}
+            onValueCommit={handleVolumeCommit}
           />
-          <div className="flex flex-1 items-center gap-2">
-            <VolumeControls
-              track={track}
-              isDirect={isDirect}
-              onValueChange={handleVolumeChange}
-              onValueCommit={handleVolumeCommit}
-            />
-            <LoopToggle
-              track={track}
-              isDirect={isDirect}
-              onToggle={handleLoopToggle}
-            />
-          </div>
-          <EmbedIndicator isEmbed={isEmbed} active={active} />
-          <DeleteButton track={track} onDelete={onDelete} />
+          <LoopToggle
+            track={track}
+            isDirect={isDirect}
+            onToggle={handleLoopToggle}
+          />
         </div>
+        <EmbedIndicator isEmbed={isEmbed} active={active} />
+        <DeleteButton track={track} onDelete={onDelete} />
+      </div>
 
-        {/* Tags */}
-        <TrackTags tags={track.tags} />
-      </CardContent>
-    </Card>
+      {/* Tags */}
+      <TrackTags tags={track.tags} />
+    </div>
   );
 }

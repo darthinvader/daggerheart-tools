@@ -139,6 +139,7 @@ export function useCampaignBattle(
         traits: c.traits,
         inventory: c.inventory,
         vaultCards: c.vaultCards,
+        isDefeated: c.isDefeated,
       })),
       adversaries: rosterState.adversaries.map(a => ({
         id: a.id,
@@ -154,6 +155,7 @@ export function useCampaignBattle(
         lastAttackRoll: a.lastAttackRoll,
         lastDamageRoll: a.lastDamageRoll,
         countdown: a.countdown,
+        isDefeated: a.isDefeated,
       })),
       environments: rosterState.environments.map(e => ({
         id: e.id,
@@ -420,6 +422,7 @@ export function battleCharactersToTrackers(
     traits: c.traits,
     inventory: c.inventory,
     vaultCards: c.vaultCards,
+    isDefeated: c.isDefeated,
   }));
 }
 
@@ -441,6 +444,7 @@ export function battleAdversariesToTrackers(
     lastAttackRoll: a.lastAttackRoll,
     lastDamageRoll: a.lastDamageRoll,
     countdown: a.countdown,
+    isDefeated: a.isDefeated,
   }));
 }
 

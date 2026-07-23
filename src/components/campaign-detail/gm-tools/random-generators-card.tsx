@@ -35,8 +35,9 @@ function GeneratorButton({
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
+          className="h-7 px-2 text-[11px]"
           onClick={() => onRoll(config.list, config.type)}
         >
           <Icon className="mr-1 h-3 w-3" />
@@ -103,8 +104,8 @@ export function RandomGeneratorsCard({
       icon={Dice5}
       iconClassName="text-purple-500"
     >
-      <div className="space-y-4">
-        <div className="flex flex-wrap gap-2">
+      <div className="space-y-2">
+        <div className="flex flex-wrap gap-1">
           {GENERATOR_BUTTONS.map(config => (
             <GeneratorButton
               key={config.type}

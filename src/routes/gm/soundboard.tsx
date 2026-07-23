@@ -1,6 +1,3 @@
-// GM Soundboard — Audio/Music Manager for ambient music and SFX
-// Route: /gm/soundboard
-
 import {
   createFileRoute,
   type ErrorComponentProps,
@@ -25,7 +22,8 @@ function SoundboardPage() {
       tone="pink"
       title="Soundboard"
       description="Ambient music, background tracks, and sound effects for your sessions. Add YouTube, SoundCloud, or direct links — nothing is uploaded to our servers."
-      bodyClassName="!px-4 lg:!px-6"
+      scrollMode="fill"
+      bodyClassName="min-h-0"
     >
       <SoundboardPanel />
     </GmWorkspacePage>

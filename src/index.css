@@ -8882,7 +8882,7 @@ main > div:first-child {
   flex-shrink: 0;
 }
 
-.character-sheet-content .combat-panel-bare {
+:is(.character-sheet-content, .combat-grid-surface) .combat-panel-bare {
   border: none;
   padding: 0;
   background: transparent;
@@ -13628,16 +13628,40 @@ main > div:first-child {
 
   .gm-quick-action-card {
     border-radius: var(--radius);
-    border: 1px solid oklch(from var(--border) l c h / 0.65);
-    background: oklch(from var(--card) l c h / 0.85);
-    box-shadow: 0 1px 2px oklch(0 0 0 / 0.04);
+    border: none;
+    background: oklch(from var(--muted) l c h / 0.22);
+    box-shadow: none;
   }
 
   .gm-quick-action-card:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 4px 12px oklch(0 0 0 / 0.06),
-      0 0 0 1px oklch(from var(--border) l c h / 0.5);
+    background: oklch(from var(--muted) l c h / 0.32);
+    transform: none;
+    box-shadow: none;
+  }
+
+  .gm-surface-card {
+    border-radius: var(--radius);
+    background: oklch(from var(--muted) l c h / 0.12);
+  }
+
+  .gm-metric-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    background: oklch(from var(--muted) l c h / 0.35);
+  }
+
+  .gm-list-stack {
+    border-radius: var(--radius);
+    background: oklch(from var(--muted) l c h / 0.12);
+    overflow: hidden;
+  }
+
+  .gm-list-row + .gm-list-row {
+    border-top: 1px solid oklch(from var(--border) l c h / 0.12);
   }
 
   .gm-stat-card {
@@ -13719,6 +13743,21 @@ main > div:first-child {
   .gm-tool-card:hover {
     border-color: oklch(from var(--border) l c h / 0.9);
     box-shadow: 0 4px 24px oklch(0 0 0 / 0.06);
+  }
+
+  /* Table tools — single free CombatGrid (no section headers) */
+  .gm-tools-panel--section-grid .gm-table-tools-unified-grid {
+    width: 100%;
+    padding: 0.25rem;
+    box-sizing: border-box;
+  }
+
+  .gm-tools-panel--section-grid .gm-tool-card--grid {
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font-size: 0.8125rem;
   }
 
   .gm-callout--safety {
@@ -13815,7 +13854,7 @@ main > div:first-child {
   }
 
   .battle-workspace-toolbar {
-    padding: 0.35rem 0.15rem;
+    padding: 0;
   }
 
   .battle-workspace-fight-builder-btn {
@@ -13830,6 +13869,97 @@ main > div:first-child {
 
   .battle-workspace-fight-builder-btn:hover {
     filter: brightness(1.06);
+  }
+
+  /* —— Battle shell (rebuilt workspace) —— */
+  .battle-shell {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .battle-shell__header {
+    border-bottom: 1px solid oklch(from var(--border) l c h / 0.28);
+  }
+
+  .battle-shell__tools-bar {
+    background: oklch(from var(--muted) l c h / 0.06);
+    border-radius: calc(var(--radius) - 2px);
+    padding: 0.25rem;
+  }
+
+  .battle-roster-master {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .battle-roster-master__list {
+    min-height: 0;
+  }
+
+  .battle-roster-master__detail {
+    border-color: oklch(from var(--border) l c h / 0.28);
+    background: oklch(from var(--muted) l c h / 0.04);
+  }
+
+  .battle-roster-card {
+    border: none;
+    box-shadow: none;
+    background: oklch(from var(--muted) l c h / 0.1);
+  }
+
+  .battle-unit-card {
+    border-color: oklch(from var(--border) l c h / 0.35);
+    background: oklch(from var(--card) l c h / 0.65);
+  }
+
+  .battle-unit-card:hover {
+    border-color: oklch(from var(--border) l c h / 0.55);
+  }
+
+  .encounter-picker-dialog [data-slot='scroll-area-viewport'] {
+    max-height: min(52vh, 28rem);
+  }
+
+  .encounter-picker-grid .adversary-select-card {
+    height: 100%;
+  }
+
+  .battle-roster-section__items {
+    align-items: stretch;
+  }
+
+  .battle-roster-card:hover {
+    background: oklch(from var(--muted) l c h / 0.16);
+  }
+
+  .battle-detail-pane [data-slot='tabs-list'] {
+    background: transparent;
+  }
+
+  .battle-inspector-resize__handle {
+    border-color: oklch(from var(--border) l c h / 0.35);
+    background: oklch(from var(--muted) l c h / 0.08);
+    touch-action: none;
+  }
+
+  .battle-inspector-resize__handle:hover,
+  .battle-inspector-resize__handle:active {
+    background: oklch(from var(--primary) l c h / 0.12);
+    border-color: oklch(from var(--primary) l c h / 0.35);
+  }
+
+  .battle-graveyard-section__trigger:focus-visible {
+    outline: 2px solid oklch(from var(--ring) l c h / 0.5);
+    outline-offset: 2px;
+  }
+
+  .battle-graveyard-row {
+    border-color: oklch(from var(--border) l c h / 0.3);
+  }
+
+  .battle-session-log [data-slot='scroll-area-viewport'] {
+    max-height: min(48vh, 22rem);
   }
 
   .battle-command-bar [data-slot='card-content'] {
@@ -14164,7 +14294,7 @@ main > div:first-child {
     height: 100%;
   }
 
-  .character-sheet-content .combat-grid-host {
+  :is(.character-sheet-content, .combat-grid-surface) .combat-grid-host {
     flex: 1;
     width: 100%;
     min-height: 0;
@@ -14177,7 +14307,9 @@ main > div:first-child {
     scrollbar-width: thin;
   }
 
-  .character-sheet-content .combat-grid-rgl .react-grid-item {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-rgl
+    .react-grid-item {
     transition: none;
     overflow: hidden;
   }
@@ -14185,7 +14317,9 @@ main > div:first-child {
   .character-sheet-content
     .combat-grid-rgl
     .react-grid-item.react-draggable-dragging,
-  .character-sheet-content .combat-grid-rgl .react-grid-item.resizing {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-rgl
+    .react-grid-item.resizing {
     z-index: 120 !important;
   }
 
@@ -14205,11 +14339,13 @@ main > div:first-child {
     border-radius: 0;
   }
 
-  .character-sheet-content .combat-grid-rgl .react-resizable-handle::after {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-rgl
+    .react-resizable-handle::after {
     border-color: color-mix(in oklab, var(--primary), transparent 35%);
   }
 
-  .character-sheet-content .combat-grid-panel {
+  :is(.character-sheet-content, .combat-grid-surface) .combat-grid-panel {
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -14228,7 +14364,8 @@ main > div:first-child {
     backdrop-filter: blur(10px);
   }
 
-  .character-sheet-content .combat-grid-panel-header {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -14244,7 +14381,8 @@ main > div:first-child {
     user-select: none;
   }
 
-  .character-sheet-content .combat-grid-panel-drag-zone {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-drag-zone {
     display: flex;
     align-items: center;
     gap: 0.3125rem;
@@ -14268,14 +14406,14 @@ main > div:first-child {
     background: color-mix(in oklab, var(--primary), transparent 96%);
   }
 
-  .character-sheet-content .combat-grid-panel-grip {
+  :is(.character-sheet-content, .combat-grid-surface) .combat-grid-panel-grip {
     width: 0.875rem;
     height: 0.875rem;
     flex-shrink: 0;
     color: color-mix(in oklab, var(--foreground), transparent 62%);
   }
 
-  .character-sheet-content .combat-grid-panel-label {
+  :is(.character-sheet-content, .combat-grid-surface) .combat-grid-panel-label {
     flex: 1;
     min-width: 0;
     font-size: 1em;
@@ -14286,7 +14424,7 @@ main > div:first-child {
     line-height: 1.2;
   }
 
-  .character-sheet-content .combat-grid-panel-layer {
+  :is(.character-sheet-content, .combat-grid-surface) .combat-grid-panel-layer {
     flex-shrink: 0;
     padding: 0.0625rem 0.3125rem;
     border-radius: 0.25rem;
@@ -14302,13 +14440,15 @@ main > div:first-child {
     user-select: none;
   }
 
-  .character-sheet-content .combat-grid-panel-layer[data-custom-layer] {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-layer[data-custom-layer] {
     color: color-mix(in oklab, var(--primary), transparent 10%);
     background: color-mix(in oklab, var(--primary), transparent 92%);
     border-color: color-mix(in oklab, var(--primary), transparent 75%);
   }
 
-  .character-sheet-content .combat-grid-panel-header-actions {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-header-actions {
     display: flex;
     align-items: center;
     gap: 0.0625rem;
@@ -14318,17 +14458,20 @@ main > div:first-child {
     z-index: 2;
   }
 
-  .character-sheet-content .combat-grid-panel-settings,
-  .character-sheet-content .combat-grid-panel-shelf {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-settings,
+  :is(.character-sheet-content, .combat-grid-surface) .combat-grid-panel-shelf {
     opacity: 0.55;
   }
 
-  .character-sheet-content .combat-grid-panel-settings:hover,
-  .character-sheet-content .combat-grid-panel-shelf:hover {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-settings:hover,
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-shelf:hover {
     opacity: 1;
   }
 
-  .character-sheet-content .combat-grid-panel-body {
+  :is(.character-sheet-content, .combat-grid-surface) .combat-grid-panel-body {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -14339,7 +14482,9 @@ main > div:first-child {
     background: var(--combat-panel-content-bg, transparent);
   }
 
-  .character-sheet-content .combat-grid-scroll-panels .combat-cell-shell {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-scroll-panels
+    .combat-cell-shell {
     flex: 1;
     min-height: 0;
     overflow-x: hidden;
@@ -14348,27 +14493,40 @@ main > div:first-child {
     scrollbar-width: thin;
   }
 
-  .character-sheet-content .combat-grid-scroll-panels .combat-panel {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-scroll-panels
+    .combat-panel {
     min-height: 0;
     flex: 1 1 auto;
   }
 
-  .character-sheet-content .combat-grid-scroll-panels .combat-flow-list {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-scroll-panels
+    .combat-flow-list {
     overflow: visible;
     flex: 0 1 auto;
   }
 
-  .character-sheet-content .combat-grid-clip-panels .combat-cell-shell,
-  .character-sheet-content .combat-grid-clip-panels .combat-panel,
-  .character-sheet-content .combat-grid-clip-panels .combat-flow-list {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-clip-panels
+    .combat-cell-shell,
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-clip-panels
+    .combat-panel,
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-clip-panels
+    .combat-flow-list {
     overflow: hidden;
   }
 
-  .character-sheet-content .combat-grid-hide-labels .combat-grid-panel-label {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-hide-labels
+    .combat-grid-panel-label {
     display: none;
   }
 
-  .character-sheet-content .combat-grid-panel-fusion {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-fusion {
     position: relative;
     background: transparent;
     box-shadow: none;
@@ -14376,7 +14534,9 @@ main > div:first-child {
     border-radius: 0;
   }
 
-  .character-sheet-content .combat-grid-panel-fusion .combat-grid-panel-header {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-fusion
+    .combat-grid-panel-header {
     position: absolute;
     top: 0;
     right: 0;
@@ -14401,7 +14561,9 @@ main > div:first-child {
       background 0.16s ease;
   }
 
-  .character-sheet-content .combat-grid-panel-fusion .combat-grid-panel-body {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-fusion
+    .combat-grid-panel-body {
     background: transparent;
   }
 
@@ -14435,9 +14597,12 @@ main > div:first-child {
       color-mix(in oklab, var(--foreground), transparent 94%);
   }
 
-  .character-sheet-content .combat-grid-panel-fusion:hover,
-  .character-sheet-content .combat-grid-panel-fusion:focus-within,
-  .character-sheet-content .combat-grid-panel-fusion[data-panel-chrome-pinned],
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-fusion:hover,
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-fusion:focus-within,
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-panel-fusion[data-panel-chrome-pinned],
   .character-sheet-content
     .combat-grid-rgl
     .react-grid-item.react-draggable-dragging
@@ -14454,15 +14619,21 @@ main > div:first-child {
     backdrop-filter: blur(10px);
   }
 
-  .character-sheet-content .combat-grid-locked .react-resizable-handle {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-locked
+    .react-resizable-handle {
     display: none;
   }
 
-  .character-sheet-content .combat-grid-locked .combat-grid-panel-drag-zone {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-locked
+    .combat-grid-panel-drag-zone {
     cursor: default;
   }
 
-  .character-sheet-content .combat-grid-locked .combat-grid-panel-grip {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-grid-locked
+    .combat-grid-panel-grip {
     opacity: 0.35;
   }
 
@@ -14549,7 +14720,7 @@ main > div:first-child {
     font-size: var(--combat-panel-font-base, 11px);
   }
 
-  .character-sheet-content .combat-panel {
+  :is(.character-sheet-content, .combat-grid-surface) .combat-panel {
     display: flex;
     flex-direction: column;
     gap: var(--combat-cell-gap, 0.4375rem);
@@ -15511,10 +15682,18 @@ main > div:first-child {
     min-height: 0;
   }
 
-  .character-sheet-content .combat-panel > .combat-flow-list,
-  .character-sheet-content .combat-panel > .combat-tile-grid,
-  .character-sheet-content .combat-panel > .combat-track,
-  .character-sheet-content .combat-panel > .combat-vitals-grid {
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-panel
+    > .combat-flow-list,
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-panel
+    > .combat-tile-grid,
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-panel
+    > .combat-track,
+  :is(.character-sheet-content, .combat-grid-surface)
+    .combat-panel
+    > .combat-vitals-grid {
     flex: 1;
     min-height: 0;
   }

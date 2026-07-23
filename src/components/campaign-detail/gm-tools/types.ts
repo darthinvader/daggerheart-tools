@@ -21,6 +21,8 @@ export interface GMToolsPanelProps {
   onDeleteBattle: (battleId: string) => void | Promise<void>;
   /** Full-width workspace layout (standalone /gm/table-tools) */
   variant?: 'embedded' | 'workspace';
+  /** Section-grid layout (standalone table tools only). */
+  layoutMode?: 'masonry' | 'section-grid';
 }
 
 export type RandomResultType =

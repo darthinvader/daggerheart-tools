@@ -201,11 +201,11 @@ export const journeys: Record<HomePersona, JourneyStep[]> = {
       cta: 'New campaign',
     },
     {
-      title: 'Combat encounters',
+      title: 'Battles',
       description:
         'Adversary rosters, Fear pool, spotlight tracking, and environments.',
-      to: '/gm/saved-encounters',
-      cta: 'Encounters',
+      to: '/gm/battles',
+      cta: 'Open battles',
     },
     {
       title: 'Session scheduling',
@@ -231,10 +231,10 @@ export const journeys: Record<HomePersona, JourneyStep[]> = {
       cta: 'References',
     },
     {
-      title: 'Quick battle',
+      title: 'Battles',
       description:
-        'Standalone tracker when you need combat now, no campaign required.',
-      to: '/gm/battle-tracker',
+        'Standalone tracker or campaign fights — Fear, spotlight, and SRD adversaries.',
+      to: '/gm/battles',
       cta: 'Battle tracker',
     },
   ],
@@ -297,13 +297,13 @@ export const toolkitLanes: ToolkitLane[] = [
     accent: 'bg-amber-500/[0.06]',
     ring: 'ring-amber-500/30',
     featured: {
-      title: 'GM Dashboard',
+      title: 'GM command center',
       to: '/gm',
       icon: Crown,
     },
     links: [
       { label: 'New campaign', to: '/gm/campaigns/new' },
-      { label: 'Encounters', to: '/gm/saved-encounters' },
+      { label: 'Battles', to: '/gm/battles' },
       { label: 'Scheduling', to: '/gm/scheduling' },
     ],
   },

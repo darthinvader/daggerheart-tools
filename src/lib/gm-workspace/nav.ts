@@ -1,6 +1,5 @@
 import {
   CalendarCheck,
-  Dices,
   FolderOpen,
   FolderPlus,
   LayoutDashboard,
@@ -47,8 +46,8 @@ const prefix =
 const GM_NAV_ITEMS: GmNavItem[] = [
   {
     id: 'dashboard',
-    label: 'Dashboard',
-    summary: 'Overview, stats, and quick links',
+    label: 'Command center',
+    summary: 'Resume play and live battle status',
     href: '/gm',
     icon: LayoutDashboard,
     tone: 'amber',
@@ -64,9 +63,7 @@ const GM_NAV_ITEMS: GmNavItem[] = [
     tone: 'blue',
     group: 'campaigns',
     match: pathname =>
-      pathname === '/gm/campaigns' ||
-      /^\/gm\/campaigns\/[^/]+$/.test(pathname) ||
-      /^\/gm\/campaigns\/[^/]+\/battle$/.test(pathname),
+      pathname === '/gm/campaigns' || /^\/gm\/campaigns\/[^/]+$/.test(pathname),
   },
   {
     id: 'new-campaign',
@@ -89,24 +86,18 @@ const GM_NAV_ITEMS: GmNavItem[] = [
     match: exact('/gm/table-tools'),
   },
   {
-    id: 'battle-tracker',
-    label: 'Quick battle',
-    summary: 'Standalone combat tracker',
-    href: '/gm/battle-tracker',
-    icon: Dices,
-    tone: 'orange',
-    group: 'combat',
-    match: prefix('/gm/battle-tracker'),
-  },
-  {
-    id: 'encounters',
-    label: 'Saved encounters',
-    summary: 'Reuse fight setups',
-    href: '/gm/saved-encounters',
+    id: 'battles',
+    label: 'Battles',
+    summary: 'Combat tracker, rosters, and saved fights',
+    href: '/gm/battles',
     icon: Swords,
     tone: 'rose',
     group: 'combat',
-    match: prefix('/gm/saved-encounters'),
+    match: pathname =>
+      pathname.startsWith('/gm/battles') ||
+      pathname.startsWith('/gm/battle-tracker') ||
+      pathname.startsWith('/gm/saved-encounters') ||
+      /^\/gm\/campaigns\/[^/]+\/battle$/.test(pathname),
   },
   {
     id: 'scheduling',
@@ -142,7 +133,26 @@ export function getGmNavItemsByGroup(): Record<GmNavGroupId, GmNavItem[]> {
 }
 
 export function getActiveGmNavItem(pathname: string): GmNavItem | undefined {
-  return GM_NAV_ITEMS.find(item => item.match(pathname));
+  const matches = GM_NAV_ITEMS.filter(item => item.match(pathname));
+  if (matches.length === 0) return undefined;
+
+  return [...matches].sort((a, b) => {
+    if (a.href === pathname && b.href !== pathname) return -1;
+    if (b.href === pathname && a.href !== pathname) return 1;
+    return b.href.length - a.href.length;
+  })[0];
+}
+
+/** Standalone battle play — full viewport, no workspace sidebar. */
+export function isGmImmersiveBattlePath(
+  pathname: string,
+  search: Record<string, unknown>
+): boolean {
+  if (pathname !== '/gm/battles' && !pathname.startsWith('/gm/battles/')) {
+    return false;
+  }
+  const battleId = search.battleId;
+  return typeof battleId === 'string' && battleId.length > 0;
 }
 
 /** Campaign studio routes manage their own chrome — skip workspace shell. */

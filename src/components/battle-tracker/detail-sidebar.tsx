@@ -1,42 +1,25 @@
 import {
-  History,
+  Heart,
   Info,
   MousePointerClick,
+  Shield,
+  Skull,
   Sparkles,
   Swords,
   TreePine,
   User,
+  Zap,
 } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
-const SelectedItemDetails = lazy(() =>
-  import('./detail-panels/detail-panels').then(m => ({
-    default: m.SelectedItemDetails,
-  }))
-);
-import { RollHistoryPanel } from './roll-history-panel';
-import { SpotlightHistoryTimeline } from './spotlight-history-timeline';
+import { BattleSessionLog } from './battle-session-log';
 import type {
   AdversaryTracker,
   BattleCard,
@@ -49,8 +32,15 @@ import type {
 } from './types';
 import { VaultCardManagementPanel } from './vault-card-management-panel';
 
+const SelectedItemDetails = lazy(() =>
+  import('./detail-panels/detail-panels').then(m => ({
+    default: m.SelectedItemDetails,
+  }))
+);
+
 interface DetailSidebarProps {
   item: TrackerItem | null;
+  className?: string;
   spotlight: TrackerSelection | null;
   spotlightHistory: TrackerSelection[];
   spotlightHistoryTimeline: SpotlightHistoryEntry[];
@@ -80,8 +70,15 @@ interface DetailSidebarProps {
   ) => void;
 }
 
+const KIND_ICONS: Record<string, React.ReactNode> = {
+  character: <User className="size-3 text-blue-500" />,
+  adversary: <Swords className="size-3 text-red-500" />,
+  environment: <TreePine className="size-3 text-emerald-500" />,
+};
+
 export function DetailSidebar({
   item,
+  className,
   spotlight,
   spotlightHistory,
   spotlightHistoryTimeline,
@@ -111,7 +108,6 @@ export function DetailSidebar({
     return environments.find(e => e.id === s.id)?.source.name ?? '---';
   };
 
-  // Handler for moving vault card to loadout
   const handleMoveToLoadout = (card: BattleCard, cardIndex: number) => {
     if (!item || item.kind !== 'character') return;
     onCharacterChange(item.id, c => {
@@ -125,7 +121,6 @@ export function DetailSidebar({
     });
   };
 
-  // Handler for moving loadout card to vault
   const handleMoveToVault = (card: BattleCard, cardIndex: number) => {
     if (!item || item.kind !== 'character') return;
     onCharacterChange(item.id, c => {
@@ -140,95 +135,172 @@ export function DetailSidebar({
   };
 
   return (
-    <Card className="border-muted-foreground/15 flex h-[calc(100vh-220px)] min-h-[28rem] flex-col overflow-hidden shadow-sm">
-      <CardHeader className="from-muted/40 to-background flex-none border-b bg-gradient-to-r py-3">
-        <div className="flex items-center gap-2">
-          <Info className="text-primary size-4 shrink-0 self-center" />
-          <CardTitle className="text-sm">Details</CardTitle>
-          <Badge variant="outline" className="ml-auto text-[10px] tabular-nums">
-            Round {currentRound}
-          </Badge>
-        </div>
-        <CardDescription className="text-xs">
-          Select an item to view full information
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex-1 overflow-hidden p-0">
-        <Tabs defaultValue="details" className="flex h-full flex-col">
-          <TabsList className="mx-3 mt-2 grid w-auto grid-cols-3">
-            <TabsTrigger value="details" className="text-xs">
-              Details
-            </TabsTrigger>
-            <TabsTrigger value="history" className="text-xs">
-              History
-            </TabsTrigger>
-            <TabsTrigger value="cards" className="text-xs">
-              Cards
-            </TabsTrigger>
-          </TabsList>
+    <div
+      className={cn(
+        'battle-detail-pane flex min-h-0 flex-1 flex-col overflow-hidden',
+        className
+      )}
+    >
+      <InspectorUnitHeader item={item} currentRound={currentRound} />
 
-          <TabsContent value="details" className="mt-0 flex-1 overflow-hidden">
-            <ScrollArea className="h-full">
-              <div className="space-y-4 p-3">
-                <SpotlightSection
-                  spotlight={spotlight}
-                  spotlightHistory={spotlightHistory}
-                  getSpotlightName={getSpotlightName}
-                  onClear={onClearSpotlight}
-                  onSelect={onSetSpotlight}
-                />
-                <Separator />
-                <ItemDetailSection
-                  item={item}
-                  useMassiveThreshold={useMassiveThreshold}
-                  onCharacterChange={onCharacterChange}
-                  onAdversaryChange={onAdversaryChange}
-                  onEnvironmentChange={onEnvironmentChange}
-                  fearPool={fearPool}
-                  onSpendFear={onSpendFear}
-                />
-              </div>
-            </ScrollArea>
-          </TabsContent>
+      <CompactSpotlightBar
+        spotlight={spotlight}
+        spotlightHistory={spotlightHistory}
+        getSpotlightName={getSpotlightName}
+        onClear={onClearSpotlight}
+        onSelect={onSetSpotlight}
+      />
 
-          <TabsContent value="history" className="mt-0 flex-1 overflow-hidden">
-            <ScrollArea className="h-full">
-              <div className="space-y-6 p-3">
-                <SpotlightHistoryTimeline
-                  history={spotlightHistoryTimeline}
-                  currentRound={currentRound}
-                  spotlight={spotlight}
-                  onSelectSpotlight={onSetSpotlight}
-                  onClearHistory={onClearSpotlightHistoryTimeline}
-                />
-                <Separator />
-                <RollHistoryPanel
-                  history={rollHistory}
-                  currentRound={currentRound}
-                  onClearHistory={onClearRollHistory}
-                />
-              </div>
-            </ScrollArea>
-          </TabsContent>
+      <Tabs defaultValue="details" className="flex min-h-0 flex-1 flex-col">
+        <TabsList className="mx-2 mt-1 grid h-8 w-auto grid-cols-3">
+          <TabsTrigger value="details" className="text-[11px]">
+            Details
+          </TabsTrigger>
+          <TabsTrigger value="history" className="text-[11px]">
+            Session
+          </TabsTrigger>
+          <TabsTrigger value="cards" className="text-[11px]">
+            Cards
+          </TabsTrigger>
+        </TabsList>
 
-          <TabsContent value="cards" className="mt-0 flex-1 overflow-hidden">
-            <ScrollArea className="h-full">
-              <div className="p-3">
-                <CardsTabPanel
-                  item={item}
-                  onMoveToLoadout={handleMoveToLoadout}
-                  onMoveToVault={handleMoveToVault}
-                />
-              </div>
-            </ScrollArea>
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-    </Card>
+        <TabsContent
+          value="details"
+          className="mt-0 min-h-0 flex-1 overflow-hidden"
+        >
+          <ScrollArea className="h-full">
+            <div className="p-2">
+              <ItemDetailSection
+                item={item}
+                useMassiveThreshold={useMassiveThreshold}
+                onCharacterChange={onCharacterChange}
+                onAdversaryChange={onAdversaryChange}
+                onEnvironmentChange={onEnvironmentChange}
+                fearPool={fearPool}
+                onSpendFear={onSpendFear}
+              />
+            </div>
+          </ScrollArea>
+        </TabsContent>
+
+        <TabsContent
+          value="history"
+          className="mt-0 min-h-0 flex-1 overflow-hidden"
+        >
+          <ScrollArea className="h-full">
+            <div className="p-2">
+              <BattleSessionLog
+                spotlightHistory={spotlightHistoryTimeline}
+                rollHistory={rollHistory}
+                currentRound={currentRound}
+                spotlight={spotlight}
+                onSelectSpotlight={onSetSpotlight}
+                onClearSpotlightHistory={onClearSpotlightHistoryTimeline}
+                onClearRollHistory={onClearRollHistory}
+              />
+            </div>
+          </ScrollArea>
+        </TabsContent>
+
+        <TabsContent
+          value="cards"
+          className="mt-0 min-h-0 flex-1 overflow-hidden"
+        >
+          <ScrollArea className="h-full">
+            <div className="p-2">
+              <CardsTabPanel
+                item={item}
+                onMoveToLoadout={handleMoveToLoadout}
+                onMoveToVault={handleMoveToVault}
+              />
+            </div>
+          </ScrollArea>
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 }
 
-function SpotlightSection({
+function InspectorUnitHeader({
+  item,
+  currentRound,
+}: {
+  item: TrackerItem | null;
+  currentRound: number;
+}) {
+  if (!item) {
+    return (
+      <div className="border-b px-2 py-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-muted-foreground text-[11px]">
+            Select a roster unit for full stats
+          </p>
+          <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+            R{currentRound}
+          </Badge>
+        </div>
+      </div>
+    );
+  }
+
+  const defeated = item.kind !== 'environment' && item.isDefeated === true;
+  const name =
+    item.kind === 'character'
+      ? item.name
+      : item.kind === 'adversary'
+        ? item.source.name
+        : item.source.name;
+
+  return (
+    <div className="border-b px-2 py-2">
+      <div className="flex items-start gap-2">
+        {KIND_ICONS[item.kind]}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1">
+            <p className="truncate text-sm font-semibold">{name}</p>
+            {defeated ? (
+              <Badge
+                variant="secondary"
+                className="h-4 gap-0.5 px-1 text-[9px]"
+              >
+                <Skull className="size-2.5" />
+                Graveyard
+              </Badge>
+            ) : null}
+            <Badge variant="outline" className="ml-auto h-4 px-1 text-[9px]">
+              R{currentRound}
+            </Badge>
+          </div>
+          {item.kind === 'character' || item.kind === 'adversary' ? (
+            <div className="text-muted-foreground mt-1 flex flex-wrap gap-2 text-[10px]">
+              <span className="inline-flex items-center gap-0.5">
+                <Heart className="size-2.5 text-red-500" />
+                {item.hp.current}/{item.hp.max}
+              </span>
+              <span className="inline-flex items-center gap-0.5">
+                <Zap className="size-2.5 text-amber-500" />
+                {item.stress.current}/{item.stress.max}
+              </span>
+              {item.kind === 'character' && item.evasion !== undefined ? (
+                <span className="inline-flex items-center gap-0.5">
+                  <Shield className="size-2.5" />
+                  EV {item.evasion}
+                </span>
+              ) : null}
+              {item.kind === 'adversary' ? (
+                <span className="inline-flex items-center gap-0.5">
+                  T{item.source.tier} {item.source.role}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CompactSpotlightBar({
   spotlight,
   spotlightHistory,
   getSpotlightName,
@@ -241,96 +313,53 @@ function SpotlightSection({
   onClear: () => void;
   onSelect: (s: TrackerSelection) => void;
 }) {
-  const kindIcons: Record<string, React.ReactNode> = {
-    character: <User className="size-3 shrink-0 self-center text-blue-500" />,
-    adversary: <Swords className="size-3 shrink-0 self-center text-red-500" />,
-    environment: (
-      <TreePine className="size-3 shrink-0 self-center text-emerald-500" />
-    ),
-  };
-
-  const kindBgColors: Record<string, string> = {
-    character: 'from-blue-500/10 to-cyan-500/10 border-blue-400/40',
-    adversary: 'from-red-500/10 to-orange-500/10 border-red-400/40',
-    environment: 'from-emerald-500/10 to-teal-500/10 border-emerald-400/40',
-  };
-
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Sparkles className="size-4 shrink-0 self-center text-amber-500" />
-          <span className="text-sm font-semibold">Spotlight</span>
+    <div className="border-b px-2 py-1.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1">
+          <Sparkles className="size-3 shrink-0 text-amber-500" />
+          <span className="text-[10px] font-semibold tracking-wide uppercase">
+            Spotlight
+          </span>
         </div>
-        {spotlight && (
+        {spotlight ? (
           <Button
             size="sm"
             variant="ghost"
             onClick={onClear}
-            className="h-6 text-xs"
+            className="h-5 px-1 text-[10px]"
           >
             Clear
           </Button>
-        )}
+        ) : null}
       </div>
       {spotlight ? (
-        <div
-          className={cn(
-            'rounded-xl border-2 bg-gradient-to-r p-3',
-            kindBgColors[spotlight.kind] ??
-              'border-amber-400/50 from-amber-500/10 to-yellow-500/10'
-          )}
-        >
-          <div className="flex items-center gap-2">
-            {kindIcons[spotlight.kind]}
-            <span className="font-semibold text-amber-700 dark:text-amber-400">
-              {getSpotlightName(spotlight)}
-            </span>
-          </div>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Currently in the spotlight
-          </p>
+        <div className="mt-1 flex items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-500/10 px-2 py-1">
+          {KIND_ICONS[spotlight.kind]}
+          <span className="truncate text-[11px] font-medium">
+            {getSpotlightName(spotlight)}
+          </span>
         </div>
       ) : (
-        <div className="border-muted-foreground/20 bg-muted/20 flex flex-col items-center rounded-xl border-2 border-dashed py-5 text-center">
-          <MousePointerClick className="text-muted-foreground mb-2 size-6 opacity-40" />
-          <p className="text-muted-foreground text-xs font-medium">
-            No spotlight set
-          </p>
-          <p className="text-muted-foreground mt-0.5 text-[10px]">
-            Click the ★ button on any item
-          </p>
-        </div>
+        <p className="text-muted-foreground mt-1 text-[10px]">
+          Tap ★ on a card to set spotlight
+        </p>
       )}
-      {spotlightHistory.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <History className="text-muted-foreground size-3 shrink-0 self-center" />
-            <span className="text-muted-foreground text-xs">History</span>
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {spotlightHistory.map(s => (
-              <TooltipProvider key={`${s.kind}-${s.id}`}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Badge
-                      variant="outline"
-                      className="hover:bg-accent flex cursor-pointer items-center gap-1 text-xs leading-none"
-                      onClick={() => onSelect(s)}
-                    >
-                      {kindIcons[s.kind]}
-                      {getSpotlightName(s)}
-                    </Badge>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Click to spotlight again</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            ))}
-          </div>
+      {spotlightHistory.length > 0 ? (
+        <div className="mt-1.5 flex flex-wrap gap-0.5">
+          {spotlightHistory.slice(0, 6).map(s => (
+            <button
+              key={`${s.kind}-${s.id}`}
+              type="button"
+              onClick={() => onSelect(s)}
+              className="hover:bg-muted/40 inline-flex max-w-full items-center gap-0.5 rounded border px-1 py-0.5 text-[10px]"
+            >
+              {KIND_ICONS[s.kind]}
+              <span className="truncate">{getSpotlightName(s)}</span>
+            </button>
+          ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -376,8 +405,8 @@ function ItemDetailSection({
   if (!item) {
     return (
       <EmptyState
-        title="Select an item from the roster"
-        description="Click on a character, adversary, or environment to view details"
+        title="No unit selected"
+        description="Click a party member or foe to inspect stats, features, and rolls"
         icon={MousePointerClick}
       />
     );

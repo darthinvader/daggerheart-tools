@@ -1,14 +1,16 @@
 import {
   createFileRoute,
   type ErrorComponentProps,
+  Link,
 } from '@tanstack/react-router';
-import { Wrench } from 'lucide-react';
+import { Swords, Wrench } from 'lucide-react';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { toast } from 'sonner';
 
 import type { ChecklistItem } from '@/components/campaign-detail/gm-tools/types';
 import { CampaignPanelSkeleton } from '@/components/campaign-detail/tab-contents-shared';
 import { GmWorkspacePage } from '@/components/gm/gm-workspace-page';
+import { Button } from '@/components/ui/button';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 
 const GMToolsPanel = lazy(() =>
@@ -21,11 +23,19 @@ const STANDALONE_CHECKLIST_KEY = 'gm-standalone-prep-checklist';
 
 const DEFAULT_CHECKLIST: ChecklistItem[] = [
   { id: 's-1', text: 'Review safety tools & lines/veils', checked: false },
-  { id: 's-2', text: 'Check Fear pool and spotlight plan', checked: false },
-  { id: 's-3', text: 'Prep 2–3 sensory scene details', checked: false },
+  {
+    id: 's-2',
+    text: 'Set Fear pool to 0 — refill on PC failures',
+    checked: false,
+  },
+  {
+    id: 's-3',
+    text: 'Prep spotlight plan and environment features',
+    checked: false,
+  },
   {
     id: 's-4',
-    text: 'Have a backup encounter or complication',
+    text: 'Have a backup battle or complication',
     checked: false,
   },
 ];
@@ -73,13 +83,22 @@ function TableToolsPage() {
       icon={Wrench}
       tone="violet"
       title="Table tools"
-      description="Everything you need at the table — dice, timers, generators, and quick reference. Link a campaign to save generated content to your world."
+      description="Prep → play → improv. Timer and dice up top; reference cards below."
       scrollMode="fill"
-      bodyClassName="!p-0"
+      bodyClassName="!p-0 flex min-h-0 flex-1 flex-col"
+      actions={
+        <Button asChild variant="secondary" size="sm">
+          <Link to="/gm/battles">
+            <Swords className="mr-1.5 size-4" />
+            Battles
+          </Link>
+        </Button>
+      }
     >
       <Suspense fallback={<CampaignPanelSkeleton />}>
         <GMToolsPanel
           variant="workspace"
+          layoutMode="section-grid"
           campaignId=""
           battles={[]}
           checklistItems={checklist}

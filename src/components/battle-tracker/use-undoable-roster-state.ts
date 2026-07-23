@@ -201,6 +201,16 @@ function buildWrappedActions(
     rosterActions.handleRemove(item);
   };
 
+  const handleDefeat = (item: TrackerItem) => {
+    pushUndo(`Send ${item.kind} to graveyard`);
+    rosterActions.handleDefeat(item);
+  };
+
+  const handleRevive = (item: TrackerItem) => {
+    pushUndo(`Revive ${item.kind}`);
+    rosterActions.handleRevive(item);
+  };
+
   const addCharacter = (draft: NewCharacterDraft) => {
     pushUndo('Add character');
     const result = rosterActions.addCharacter(draft);
@@ -231,6 +241,8 @@ function buildWrappedActions(
     spendFear,
     setUseMassiveThreshold,
     handleRemove,
+    handleDefeat,
+    handleRevive,
     addCharacter,
     addAdversary,
     addEnvironment,

@@ -42,11 +42,13 @@ export function GmPrinciplesCard() {
       icon={Compass}
       iconClassName="text-sky-500"
     >
-      <div className="space-y-1">
+      <div className="grid gap-1 sm:grid-cols-2">
         {principles.map(p => (
-          <div key={p.title} className="bg-muted/50 rounded-md px-2 py-1.5">
-            <p className="text-xs font-semibold">{p.title}</p>
-            <p className="text-muted-foreground text-[11px]">{p.desc}</p>
+          <div key={p.title} className="bg-muted/30 rounded px-2 py-1.5">
+            <p className="text-[11px] leading-tight font-semibold">{p.title}</p>
+            <p className="text-muted-foreground text-[10px] leading-snug">
+              {p.desc}
+            </p>
           </div>
         ))}
       </div>

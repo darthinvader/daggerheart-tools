@@ -1,8 +1,14 @@
 export type GmToolSectionId = 'table' | 'prep' | 'reference' | 'generators';
 
+export type GmToolLayout = 'compact' | 'standard' | 'wide' | 'full';
+
 export type GmToolDefinition = {
   name: string;
   section: GmToolSectionId;
+  /** Hidden from grid when shown in the play strip (workspace mode). */
+  playStrip?: boolean;
+  /** Grid footprint — compact chips vs wide reference panels. */
+  layout?: GmToolLayout;
 };
 
 export const GM_TOOL_SECTIONS: {
@@ -10,31 +16,59 @@ export const GM_TOOL_SECTIONS: {
   label: string;
 }[] = [
   { id: 'all', label: 'All' },
-  { id: 'table', label: 'At the table' },
-  { id: 'prep', label: 'Session prep' },
-  { id: 'reference', label: 'Quick reference' },
-  { id: 'generators', label: 'Generators' },
+  { id: 'prep', label: 'Prep' },
+  { id: 'table', label: 'Play' },
+  { id: 'generators', label: 'Improv' },
+  { id: 'reference', label: 'Reference' },
+];
+
+export const GM_TOOL_SECTION_LABELS: Record<GmToolSectionId, string> = {
+  prep: 'Session prep',
+  table: 'At the table',
+  generators: 'Improv & generators',
+  reference: 'Quick reference',
+};
+
+export const GM_TOOL_SECTION_ORDER: GmToolSectionId[] = [
+  'prep',
+  'table',
+  'generators',
+  'reference',
 ];
 
 export const GM_TOOL_DEFINITIONS: GmToolDefinition[] = [
-  { name: 'GM Principles', section: 'prep' },
-  { name: 'Session Timer', section: 'table' },
-  { name: 'Dice Roller', section: 'table' },
-  { name: 'Battle Tracker', section: 'prep' },
-  { name: 'Countdown Clocks', section: 'table' },
-  { name: 'Random Generators', section: 'generators' },
-  { name: 'Improv Helper', section: 'generators' },
-  { name: 'Player Spotlight', section: 'table' },
-  { name: 'Action Roll Resolver', section: 'table' },
-  { name: 'Quick Reference', section: 'reference' },
-  { name: 'Conditions Reference', section: 'reference' },
-  { name: 'Scene Type Guidance', section: 'reference' },
-  { name: 'GM Moves Cheat Sheet', section: 'reference' },
-  { name: 'Adversary Tiers', section: 'reference' },
-  { name: 'Session Prep Checklist', section: 'prep' },
-  { name: 'Quick Notes', section: 'prep' },
-  { name: 'Loot Generator', section: 'generators' },
+  { name: 'GM Principles', section: 'prep', layout: 'wide' },
+  {
+    name: 'Session Timer',
+    section: 'table',
+    playStrip: true,
+    layout: 'compact',
+  },
+  { name: 'Dice Roller', section: 'table', playStrip: true, layout: 'compact' },
+  { name: 'Battle Tracker', section: 'prep', layout: 'standard' },
+  { name: 'Countdown Clocks', section: 'table', layout: 'standard' },
+  { name: 'Random Generators', section: 'generators', layout: 'full' },
+  { name: 'Improv Helper', section: 'generators', layout: 'compact' },
+  { name: 'Player Spotlight', section: 'table', layout: 'standard' },
+  { name: 'Action Roll Resolver', section: 'table', layout: 'wide' },
+  { name: 'Quick Reference', section: 'reference', layout: 'wide' },
+  { name: 'Conditions Reference', section: 'reference', layout: 'wide' },
+  { name: 'Scene Type Guidance', section: 'reference', layout: 'standard' },
+  { name: 'GM Moves Cheat Sheet', section: 'reference', layout: 'wide' },
+  { name: 'Adversary Tiers', section: 'reference', layout: 'standard' },
+  { name: 'Session Prep Checklist', section: 'prep', layout: 'standard' },
+  { name: 'Quick Notes', section: 'prep', layout: 'standard' },
+  { name: 'Loot Generator', section: 'generators', layout: 'compact' },
 ];
+
+export function groupGmToolsBySection(
+  tools: GmToolDefinition[]
+): { section: GmToolSectionId; tools: GmToolDefinition[] }[] {
+  return GM_TOOL_SECTION_ORDER.map(section => ({
+    section,
+    tools: tools.filter(t => t.section === section),
+  })).filter(group => group.tools.length > 0);
+}
 
 export function filterGmTools(
   tools: GmToolDefinition[],

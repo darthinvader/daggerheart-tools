@@ -55,7 +55,7 @@ export function BattleTrackerCard({
     <GmToolCard
       id="battle-tracker"
       title="Battle Tracker"
-      hint="Combat encounters linked to this campaign"
+      hint="Battles linked to this campaign"
       icon={Swords}
       iconClassName="text-rose-500"
       className="md:col-span-2"
@@ -70,7 +70,7 @@ export function BattleTrackerCard({
           >
             <Button className="battle-workspace-fight-builder-btn w-full gap-2">
               <Plus className="size-4" />
-              New combat encounter
+              New battle
             </Button>
           </Link>
           {activeBattle ? (
@@ -90,7 +90,7 @@ export function BattleTrackerCard({
 
         <div className="flex items-center justify-between gap-2">
           <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-            Saved encounters ({battles.length})
+            Saved battles ({battles.length})
           </p>
           <Button
             variant="ghost"
@@ -98,9 +98,9 @@ export function BattleTrackerCard({
             className="h-7 gap-1 text-xs"
             asChild
           >
-            <Link to="/gm/saved-encounters">
+            <Link to="/gm/battles">
               <Library className="size-3.5" />
-              All encounters
+              All battles
             </Link>
           </Button>
         </div>
@@ -179,7 +179,7 @@ export function BattleTrackerCard({
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          {isLive ? 'Resume encounter' : 'Open encounter'}
+                          {isLive ? 'Resume battle' : 'Open battle'}
                         </TooltipContent>
                       </Tooltip>
                     </Link>
@@ -196,11 +196,11 @@ export function BattleTrackerCard({
                             </Button>
                           </AlertDialogTrigger>
                         </TooltipTrigger>
-                        <TooltipContent>Delete encounter</TooltipContent>
+                        <TooltipContent>Delete battle</TooltipContent>
                       </Tooltip>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Delete encounter</AlertDialogTitle>
+                          <AlertDialogTitle>Delete battle</AlertDialogTitle>
                           <AlertDialogDescription>
                             Delete &ldquo;{battle.name}&rdquo;? This cannot be
                             undone.
@@ -223,8 +223,8 @@ export function BattleTrackerCard({
           </div>
         ) : (
           <p className="text-muted-foreground rounded-xl border border-dashed py-6 text-center text-sm">
-            No saved encounters yet. Start combat to track spotlight, fear, and
-            HP in one place.
+            No saved battles yet. Start combat to track spotlight, fear, and HP
+            in one place.
           </p>
         )}
       </div>

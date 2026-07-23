@@ -16,8 +16,10 @@ description: >-
 ## MCP priority
 
 1. **blowback** — screenshots, console, HMR
-2. **cdpilot** — a11y tree, PDF
+2. **cdpilot** — a11y tree, PDF (attaches to external Chrome from `pnpm dev:agent`; not for Playwright QA)
 3. **agent-browser** / **cursor-ide-browser** — flows
+
+**Visual QA (GM):** `pnpm qa:gm:visual` — headless Playwright at 1920×1080 (or `GM_VISUAL_WIDTH`/`HEIGHT`), saves PNGs to `.mcp_screenshot/gm-audit/`. Does **not** open a visible Chrome window unless `GM_VISUAL_HEADED=1`. The external Chrome from session `cdpilot` is for MCP tools only; use Cursor’s built-in browser or the saved PNGs to review.
 
 Screenshots: `.mcp_screenshot/` (gitignored).
 

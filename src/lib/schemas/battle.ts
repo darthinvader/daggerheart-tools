@@ -49,6 +49,8 @@ const BattleCharacterSchema = z.object({
     .optional(),
   /** If true, stats sync from player (read-only for DM) */
   isLinkedCharacter: z.boolean().optional(),
+  /** Sent to graveyard — kept for revive, not shown in active roster */
+  isDefeated: z.boolean().optional(),
 
   // Extended identity fields
   ancestry: z.string().optional(),
@@ -235,6 +237,8 @@ const BattleAdversarySchema = z.object({
     .optional(),
   /** Countdown tracker for adversary events */
   countdown: z.number().optional(),
+  /** Sent to graveyard — kept for revive */
+  isDefeated: z.boolean().optional(),
 });
 
 /**

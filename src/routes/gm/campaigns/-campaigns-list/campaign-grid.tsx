@@ -1,10 +1,11 @@
+import { Link } from '@tanstack/react-router';
 import { FolderOpen, Search } from 'lucide-react';
 
-import { Card, CardContent } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
+import { GmEmptyState, GmListStack } from '@/components/gm/gm-surface';
+import { Button } from '@/components/ui/button';
 import type { Campaign } from '@/lib/schemas/campaign';
 
-import { CampaignCard } from './campaign-card';
+import { CampaignListRow } from './campaign-list-row';
 
 interface CampaignGridProps {
   campaigns: Campaign[];
@@ -22,53 +23,43 @@ export function CampaignGrid({
   if (campaigns.length === 0) {
     if (isFiltered) {
       return (
-        <Card className="border-dashed">
-          <CardContent className="py-16">
-            <EmptyState
-              icon={Search}
-              title="No matching campaigns"
-              description="Try adjusting your search terms or clearing the filters to see more results."
-              action={
-                onClearFilters
-                  ? {
-                      label: 'Clear Filters',
-                      onClick: onClearFilters,
-                      variant: 'outline',
-                    }
-                  : undefined
-              }
-            />
-          </CardContent>
-        </Card>
+        <GmEmptyState
+          icon={Search}
+          title="No matching campaigns"
+          description="Try adjusting your search terms or clearing the filters."
+          action={
+            onClearFilters ? (
+              <Button variant="outline" onClick={onClearFilters}>
+                Clear filters
+              </Button>
+            ) : undefined
+          }
+        />
       );
     }
     return (
-      <Card className="border-dashed">
-        <CardContent className="py-16">
-          <EmptyState
-            icon={FolderOpen}
-            title="No campaigns yet"
-            description="Your adventure begins with a single campaign. Create one now and start building your world."
-            action={{
-              label: 'Create Campaign',
-              to: '/gm/campaigns/new',
-              variant: 'default',
-            }}
-          />
-        </CardContent>
-      </Card>
+      <GmEmptyState
+        icon={FolderOpen}
+        title="No campaigns yet"
+        description="Start with an official campaign frame from the SRD — customize pitch, themes, and mechanics in the studio."
+        action={
+          <Button asChild>
+            <Link to="/gm/campaigns/new">Create campaign</Link>
+          </Button>
+        }
+      />
     );
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <GmListStack>
       {campaigns.map(campaign => (
-        <CampaignCard
+        <CampaignListRow
           key={campaign.id}
           campaign={campaign}
           onDelete={onDelete}
         />
       ))}
-    </div>
+    </GmListStack>
   );
 }

@@ -29,7 +29,6 @@ import {
   BattleSaveTooltip,
   BattleStatChip,
   BattleStatusBadge,
-  BattleWorkspaceHero,
   type BattleWorkspaceStatus,
 } from './battle-workspace-ui';
 
@@ -202,117 +201,94 @@ export function BattleWorkspaceHeader(props: BattleWorkspaceHeaderProps) {
       </Button>
     ) : (
       <Button variant="ghost" size="sm" asChild className="h-8 w-fit gap-1.5">
-        <Link to="/gm/saved-encounters">
+        <Link to="/gm/battles">
           <ArrowLeft className="size-4" />
-          <span className="hidden sm:inline">Encounters library</span>
-          <span className="sm:hidden">Encounters</span>
+          <span className="hidden sm:inline">All battles</span>
+          <span className="sm:hidden">Battles</span>
         </Link>
       </Button>
     );
 
-  const contextLabel =
-    props.mode === 'campaign' ? 'Campaign combat' : 'Standalone encounter';
-
-  const description =
-    props.mode === 'campaign'
-      ? 'Linked to your campaign — party sheets sync when characters are added from the roster.'
-      : 'Quick combat for one-off sessions. Link to a campaign anytime to keep encounters with your story.';
+  const contextLabel = props.mode === 'campaign' ? 'Campaign' : 'Standalone';
 
   return (
-    <header className="battle-workspace-header mb-4 shrink-0 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <header className="battle-workspace-header mb-2 shrink-0 space-y-1.5">
+      <div className="battle-workspace-bar gm-surface-card flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1.5">
         {backLink}
-        <span className="text-muted-foreground hidden text-xs font-medium tracking-wide uppercase sm:inline">
+        <span className="text-muted-foreground hidden text-[10px] font-medium tracking-wide uppercase sm:inline">
           {contextLabel}
         </span>
-      </div>
-
-      <BattleWorkspaceHero
-        eyebrow="Battle tracker"
-        title={
-          <Input
-            value={battleName}
-            onChange={e => onNameChange(e.target.value)}
-            className="battle-workspace-name-input h-auto border-0 bg-transparent px-0 text-xl font-bold shadow-none focus-visible:ring-0 sm:text-2xl"
-            placeholder="Encounter name..."
-          />
-        }
-        description={description}
-        badges={
-          <>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span>
-                    <BattleStatusBadge status={status} />
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>
-                  {status === 'planning' && (
-                    <p>
-                      Start the battle to track spotlight and enable auto-save.
-                    </p>
-                  )}
-                  {status === 'active' && <p>Battle in progress.</p>}
-                  {status === 'paused' && (
-                    <p>Battle paused — resume when ready.</p>
-                  )}
-                  {status === 'completed' && <p>Encounter ended.</p>}
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <BattleSaveTooltip
+        <Input
+          value={battleName}
+          onChange={e => onNameChange(e.target.value)}
+          className="battle-workspace-name-input h-8 min-w-[8rem] flex-1 border-0 bg-transparent px-1 text-base font-semibold shadow-none focus-visible:ring-0 sm:max-w-[16rem]"
+          placeholder="Encounter name..."
+        />
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span>
+                <BattleStatusBadge status={status} className="h-6" />
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {status === 'planning' && (
+                <p>Start the battle to track spotlight and enable auto-save.</p>
+              )}
+              {status === 'active' && <p>Battle in progress.</p>}
+              {status === 'paused' && <p>Battle paused — resume when ready.</p>}
+              {status === 'completed' && <p>Encounter ended.</p>}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <BattleSaveTooltip
+          isSaving={isSaving}
+          isDirty={isDirty}
+          isAutoSaveEnabled={isAutoSaveEnabled}
+          mode={props.mode}
+        >
+          <span>
+            <BattleSaveIndicator
               isSaving={isSaving}
               isDirty={isDirty}
               isAutoSaveEnabled={isAutoSaveEnabled}
-              mode={props.mode}
-            >
-              <span>
-                <BattleSaveIndicator
-                  isSaving={isSaving}
-                  isDirty={isDirty}
-                  isAutoSaveEnabled={isAutoSaveEnabled}
-                  isPersisted={isPersisted}
-                />
-              </span>
-            </BattleSaveTooltip>
-          </>
-        }
-        stats={
-          stats ? (
-            <>
+              isPersisted={isPersisted}
+            />
+          </span>
+        </BattleSaveTooltip>
+        {stats ? (
+          <div className="hidden flex-wrap items-center gap-1 md:flex">
+            <BattleStatChip
+              icon={Swords}
+              label="Round"
+              value={stats.round}
+              tone="amber"
+            />
+            <BattleStatChip
+              icon={User}
+              label="PCs"
+              value={stats.pcCount}
+              tone="blue"
+            />
+            <BattleStatChip
+              icon={Skull}
+              label="Foes"
+              value={stats.adversaryCount}
+              tone="rose"
+            />
+            {stats.environmentCount > 0 ? (
               <BattleStatChip
                 icon={Swords}
-                label="Round"
-                value={stats.round}
-                tone="amber"
+                label="Env"
+                value={stats.environmentCount}
+                tone="neutral"
               />
-              <BattleStatChip
-                icon={User}
-                label="PCs"
-                value={stats.pcCount}
-                tone="blue"
-              />
-              <BattleStatChip
-                icon={Skull}
-                label="Foes"
-                value={stats.adversaryCount}
-                tone="rose"
-              />
-              {stats.environmentCount > 0 ? (
-                <BattleStatChip
-                  icon={Swords}
-                  label="Env"
-                  value={stats.environmentCount}
-                  tone="neutral"
-                />
-              ) : null}
-            </>
-          ) : undefined
-        }
-      />
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
-      <div className="battle-workspace-toolbar flex flex-wrap items-center gap-2">
+      <div className="battle-workspace-toolbar flex flex-wrap items-center gap-1.5 px-0.5">
         <StatusControls
           status={status}
           onStart={onStart}
@@ -324,7 +300,7 @@ export function BattleWorkspaceHeader(props: BattleWorkspaceHeaderProps) {
           showNewBattle={props.mode === 'standalone'}
         />
 
-        <div className="border-border hidden h-7 border-l sm:block" />
+        <div className="border-border hidden h-6 border-l sm:block" />
 
         <TooltipProvider>
           <Tooltip>
@@ -366,9 +342,9 @@ export function BattleWorkspaceHeader(props: BattleWorkspaceHeaderProps) {
           </Button>
         ) : null}
 
-        <div className="border-border ml-auto hidden h-7 border-l sm:block" />
+        <div className="border-border ml-auto hidden h-6 border-l sm:block" />
 
-        <span className="text-muted-foreground hidden text-xs font-medium sm:inline">
+        <span className="text-muted-foreground hidden text-[10px] font-medium sm:inline">
           Add to roster
         </span>
         <Button

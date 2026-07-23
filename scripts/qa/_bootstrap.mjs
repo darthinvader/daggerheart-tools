@@ -123,7 +123,10 @@ export async function launchBrowser(options = {}) {
   const {
     width = 1400,
     height = 900,
-    headless = true,
+    // Headless by default — set QA_HEADED=1 or GM_VISUAL_HEADED=1 to open system Chrome.
+    headless = !(
+      process.env.QA_HEADED === '1' || process.env.GM_VISUAL_HEADED === '1'
+    ),
     slowMo = 0,
     viewport,
   } = options;

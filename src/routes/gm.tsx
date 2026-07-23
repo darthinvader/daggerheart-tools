@@ -7,7 +7,10 @@ import {
 import { GmWorkspaceShell } from '@/components/gm/gm-workspace-shell';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import { requireAuth } from '@/lib/auth';
-import { isGmCampaignStudioPath } from '@/lib/gm-workspace/nav';
+import {
+  isGmCampaignStudioPath,
+  isGmImmersiveBattlePath,
+} from '@/lib/gm-workspace/nav';
 
 export const Route = createFileRoute('/gm')({
   beforeLoad: async () => {
@@ -24,22 +27,32 @@ export const Route = createFileRoute('/gm')({
 
 function GmLoadingState() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="bg-muted mb-6 h-8 w-32 animate-pulse rounded" />
-      <div className="bg-muted mb-4 h-5 w-64 animate-pulse rounded" />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-muted h-24 animate-pulse rounded-lg" />
-        ))}
+    <GmWorkspaceShell>
+      <div className="space-y-4 p-4 lg:p-6">
+        <div className="bg-muted h-7 w-40 animate-pulse rounded-md" />
+        <div className="bg-muted h-4 w-72 max-w-full animate-pulse rounded" />
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="bg-muted h-16 animate-pulse rounded-lg" />
+          ))}
+        </div>
       </div>
-    </div>
+    </GmWorkspaceShell>
   );
 }
 
 function GmLayout() {
-  const pathname = useRouterState({ select: s => s.location.pathname });
+  const { pathname, search } = useRouterState({
+    select: s => ({
+      pathname: s.location.pathname,
+      search: s.location.search as Record<string, unknown>,
+    }),
+  });
 
-  if (isGmCampaignStudioPath(pathname)) {
+  if (
+    isGmCampaignStudioPath(pathname) ||
+    isGmImmersiveBattlePath(pathname, search)
+  ) {
     return <Outlet />;
   }
 

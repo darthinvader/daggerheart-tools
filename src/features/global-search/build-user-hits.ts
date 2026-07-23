@@ -124,9 +124,9 @@ export function buildEncounterHits(
     id: `encounter-standalone:${battle.id}`,
     category: 'encounter',
     title: battle.name,
-    subtitle: 'Standalone encounter',
+    subtitle: 'Standalone battle',
     searchText: battle.name.toLowerCase(),
-    to: '/gm/battle-tracker',
+    to: '/gm/battles',
     search: { battleId: battle.id },
   }));
 

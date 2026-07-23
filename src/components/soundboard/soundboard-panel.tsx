@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { GmEmptyState } from '@/components/gm/gm-surface';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -368,19 +369,12 @@ export default function SoundboardPanel() {
 
     if (tracks.length === 0) {
       return (
-        <div className="flex flex-col items-center gap-4 py-16 text-center">
-          <div className="bg-primary/5 ring-primary/10 flex size-20 items-center justify-center rounded-2xl ring-1">
-            <ListMusic className="text-primary/60 size-10" />
-          </div>
-          <div className="space-y-1">
-            <p className="text-lg font-semibold">No tracks yet</p>
-            <p className="text-muted-foreground max-w-sm text-sm leading-relaxed">
-              Add YouTube links, SoundCloud tracks, or direct audio URLs to
-              build your session soundboard.
-            </p>
-          </div>
-          <AddTrackDialog onAdd={handleAddTrack} />
-        </div>
+        <GmEmptyState
+          icon={ListMusic}
+          title="No tracks yet"
+          description="Add YouTube, SoundCloud, or direct audio URLs to build your session soundboard."
+          action={<AddTrackDialog onAdd={handleAddTrack} />}
+        />
       );
     }
 
@@ -418,9 +412,9 @@ export default function SoundboardPanel() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
       {/* Toolbar */}
-      <div className="bg-card flex flex-wrap items-center gap-3 rounded-xl border p-3 shadow-sm">
+      <div className="gm-surface-card flex flex-wrap items-center gap-3 rounded-lg px-3 py-2.5">
         {/* Master volume */}
         <div className="flex items-center gap-2">
           <Tooltip>
@@ -512,10 +506,10 @@ export default function SoundboardPanel() {
               onClick={() => setFilter(cat.value)}
               aria-label={`Filter by ${cat.label}`}
               className={cn(
-                'flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-all',
+                'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
                 filter === cat.value
-                  ? 'bg-primary text-primary-foreground border-transparent'
-                  : 'border-border bg-background hover:bg-muted'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
               )}
             >
               {cat.icon}

@@ -24,7 +24,7 @@ import {
   parseDiceExpression,
   resolveAttackMod,
 } from './roster-cards-dice';
-import type { AdversaryTracker } from './types';
+import type { AdversaryTracker, RollHistoryEntry } from './types';
 
 export interface AdversaryRollState {
   attackMod: number;
@@ -61,11 +61,17 @@ export function useAdversaryRollState({
   effectiveAttack,
   sourceAttackModifier,
   onChange,
+  entityName,
+  currentRound,
+  onRecordRoll,
 }: {
   adversary: AdversaryTracker;
   effectiveAttack: AdversaryTracker['source']['attack'];
   sourceAttackModifier: AdversaryTracker['source']['attack']['modifier'];
   onChange: (id: string, fn: (a: AdversaryTracker) => AdversaryTracker) => void;
+  entityName?: string;
+  currentRound?: number;
+  onRecordRoll?: (entry: Omit<RollHistoryEntry, 'id'>) => void;
 }): AdversaryRollState {
   const attackModStr = String(effectiveAttack.modifier);
   const attackModDice: DiceExpression | null = parseDiceExpression(
@@ -167,9 +173,28 @@ export function useAdversaryRollState({
             timestamp: Date.now(),
           },
         }));
+        onRecordRoll?.({
+          type: 'damage',
+          entityId: adversary.id,
+          entityName: entityName ?? adversary.source.name,
+          entityKind: 'adversary',
+          roll: finalResult.rolls[0] ?? finalResult.total,
+          total: finalResult.total,
+          dice: finalResult.dice,
+          rolls: finalResult.rolls,
+          timestamp: Date.now(),
+          round: currentRound,
+        });
       }
     }, 60);
-  }, [adversary.id, onChange]);
+  }, [
+    adversary.id,
+    adversary.source.name,
+    currentRound,
+    entityName,
+    onChange,
+    onRecordRoll,
+  ]);
 
   const rollAttackAction = useCallback(() => {
     if (attackIntervalRef.current) clearInterval(attackIntervalRef.current);
@@ -206,9 +231,30 @@ export function useAdversaryRollState({
           ...a,
           lastAttackRoll: { ...result, timestamp: Date.now() },
         }));
+        onRecordRoll?.({
+          type: 'attack',
+          entityId: adversary.id,
+          entityName: entityName ?? adversary.source.name,
+          entityKind: 'adversary',
+          roll: result.roll,
+          total: result.total,
+          dice: 'd20',
+          modifier: attackModStrRef.current,
+          isCritical: result.roll === 20,
+          isFumble: result.roll === 1,
+          timestamp: Date.now(),
+          round: currentRound,
+        });
       }
     }, 60);
-  }, [adversary.id, onChange]);
+  }, [
+    adversary.id,
+    adversary.source.name,
+    currentRound,
+    entityName,
+    onChange,
+    onRecordRoll,
+  ]);
 
   return {
     attackMod,

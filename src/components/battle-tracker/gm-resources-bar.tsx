@@ -11,7 +11,6 @@ import { useCallback, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Tooltip,
   TooltipContent,
@@ -19,6 +18,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { UndoActions } from '@/lib/undo';
+import { cn } from '@/lib/utils';
 import type { FearGainResult } from '../rest';
 import GlobalSaveDC from './global-save-dc';
 import {
@@ -65,6 +65,7 @@ export function GMResourcesBar({
   onEnvironmentChange,
   onAdversaryChange: _onAdversaryChange,
   onReduceAllCountdowns,
+  className,
 }: {
   characterCount: number;
   environments: EnvironmentTracker[];
@@ -95,6 +96,7 @@ export function GMResourcesBar({
     fn: (a: AdversaryTracker) => AdversaryTracker
   ) => void;
   onReduceAllCountdowns: () => void;
+  className?: string;
 }) {
   // Fear has no hard cap in Daggerheart rules - use a high default (99) for practical display
   const maxFear = maxFearProp ?? 99;
@@ -117,8 +119,8 @@ export function GMResourcesBar({
     adversaries.filter(a => a.countdownEnabled).length;
 
   return (
-    <Card className="battle-command-bar border-muted-foreground/15 from-muted/20 via-background to-muted/20 mb-4 border bg-gradient-to-r shadow-sm">
-      <CardContent className="flex flex-wrap items-center justify-center gap-2 px-3 py-3">
+    <div className={cn('battle-command-bar', className)}>
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         <FearCounter
           fearPool={fearPool}
           maxFear={maxFear}
@@ -157,7 +159,7 @@ export function GMResourcesBar({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-[3.25rem] gap-1.5 rounded-xl border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-2.5 text-amber-600 hover:bg-amber-500/20 hover:text-amber-700 dark:text-amber-400"
+                className="h-8 min-h-0 gap-1 rounded-md bg-amber-500/10 px-2 text-amber-600 hover:bg-amber-500/20 hover:text-amber-700 dark:text-amber-400"
                 onClick={onReduceAllCountdowns}
                 disabled={enabledCountdowns === 0}
               >
@@ -185,7 +187,7 @@ export function GMResourcesBar({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-[3.25rem] gap-1.5 rounded-xl border-2 border-indigo-500/30 bg-gradient-to-r from-indigo-500/10 to-violet-500/10 px-2.5 text-indigo-600 hover:bg-indigo-500/20 hover:text-indigo-700 dark:text-indigo-400"
+                className="h-8 min-h-0 gap-1 rounded-md bg-indigo-500/10 px-2 text-indigo-600 hover:bg-indigo-500/20 hover:text-indigo-700 dark:text-indigo-400"
                 onClick={() => setIsPartyRestOpen(true)}
                 disabled={characterCount === 0}
               >
@@ -215,9 +217,8 @@ export function GMResourcesBar({
         ) : (
           <EmptyEnvironmentPanel onAddEnvironment={onAddEnvironment} />
         )}
-      </CardContent>
+      </div>
 
-      {/* Party Rest Dialog */}
       <PartyRestDialog
         isOpen={isPartyRestOpen}
         onClose={() => setIsPartyRestOpen(false)}
@@ -226,6 +227,6 @@ export function GMResourcesBar({
         maxFear={maxFear}
         onRestComplete={handlePartyRestComplete}
       />
-    </Card>
+    </div>
   );
 }

@@ -10,8 +10,9 @@ export function ActionRollResolverCard() {
       hint="Daggerheart roll outcomes at a glance"
       icon={Dice5}
       iconClassName="text-amber-500"
+      defaultOpen={false}
     >
-      <div className="space-y-2">
+      <div className="grid gap-1.5 sm:grid-cols-2">
         <div className="rounded-md border-l-4 border-yellow-500 bg-yellow-500/5 p-2">
           <p className="text-xs font-bold text-yellow-600 dark:text-yellow-400">
             Critical Success (nat 20)

@@ -21,37 +21,37 @@ const TONE_CLASSES: Record<
   amber: {
     glow: 'gm-page__glow--amber',
     icon: 'bg-amber-500/10 text-amber-500',
-    accent: 'border-t-amber-500',
+    accent: 'border-l-amber-500',
   },
   blue: {
     glow: 'gm-page__glow--blue',
     icon: 'bg-blue-500/10 text-blue-500',
-    accent: 'border-t-blue-500',
+    accent: 'border-l-blue-500',
   },
   emerald: {
     glow: 'gm-page__glow--emerald',
     icon: 'bg-emerald-500/10 text-emerald-500',
-    accent: 'border-t-emerald-500',
+    accent: 'border-l-emerald-500',
   },
   violet: {
     glow: 'gm-page__glow--violet',
     icon: 'bg-violet-500/10 text-violet-500',
-    accent: 'border-t-violet-500',
+    accent: 'border-l-violet-500',
   },
   rose: {
     glow: 'gm-page__glow--rose',
     icon: 'bg-rose-500/10 text-rose-500',
-    accent: 'border-t-rose-500',
+    accent: 'border-l-rose-500',
   },
   orange: {
     glow: 'gm-page__glow--orange',
     icon: 'bg-orange-500/10 text-orange-500',
-    accent: 'border-t-orange-500',
+    accent: 'border-l-orange-500',
   },
   pink: {
     glow: 'gm-page__glow--pink',
     icon: 'bg-pink-500/10 text-pink-500',
-    accent: 'border-t-pink-500',
+    accent: 'border-l-pink-500',
   },
 };
 
@@ -69,7 +69,7 @@ export function GmBackLink({
       asChild
       variant="ghost"
       size="sm"
-      className={cn('text-muted-foreground mb-4 -ml-2 h-8', className)}
+      className={cn('text-muted-foreground mb-2 -ml-2 h-8', className)}
     >
       <Link to={to}>
         <ArrowLeft className="mr-1.5 size-4" aria-hidden />
@@ -99,25 +99,25 @@ export function GmPageHeader({
   return (
     <div
       className={cn(
-        'mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between',
+        'mb-0 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between',
         className
       )}
     >
-      <div className="flex min-w-0 items-start gap-3">
+      <div className="flex min-w-0 items-center gap-2">
         <div
           className={cn(
-            'flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-black/5 ring-inset dark:ring-white/10',
+            'flex size-8 shrink-0 items-center justify-center rounded-lg',
             toneClasses.icon
           )}
         >
-          <Icon className="size-5" aria-hidden />
+          <Icon className="size-4" aria-hidden />
         </div>
         <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl lg:text-3xl">
+          <h1 className="text-base font-semibold tracking-tight sm:text-lg">
             {title}
           </h1>
           {description ? (
-            <p className="text-muted-foreground mt-1 max-w-2xl text-sm leading-relaxed">
+            <p className="text-muted-foreground mt-0.5 max-w-3xl text-xs leading-snug sm:text-sm">
               {description}
             </p>
           ) : null}
@@ -148,30 +148,28 @@ export function GmQuickActionCard({
   const toneClasses = TONE_CLASSES[tone];
 
   return (
-    <Link to={to} className="group block h-full">
+    <Link to={to} className="group block">
       <div
         className={cn(
-          'gm-quick-action-card h-full border-t-4 transition-all duration-200',
+          'gm-quick-action-card flex min-h-9 items-center gap-2 border-l-[3px] p-2 sm:p-2.5',
           toneClasses.accent
         )}
       >
-        <div className="flex items-start justify-between gap-2 p-4">
-          <div
-            className={cn(
-              'flex size-10 shrink-0 items-center justify-center rounded-lg',
-              toneClasses.icon
-            )}
-          >
-            <Icon className="size-5" aria-hidden />
-          </div>
-          <ChevronRight className="text-muted-foreground size-4 opacity-0 transition-opacity group-hover:opacity-100" />
+        <div
+          className={cn(
+            'flex size-7 shrink-0 items-center justify-center rounded-md sm:size-8',
+            toneClasses.icon
+          )}
+        >
+          <Icon className="size-4" aria-hidden />
         </div>
-        <div className="px-4 pb-4">
-          <p className="text-sm font-semibold tracking-tight">{title}</p>
-          <p className="text-muted-foreground mt-1 line-clamp-2 text-xs leading-relaxed">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{title}</p>
+          <p className="text-muted-foreground line-clamp-1 text-[11px] leading-snug sm:text-xs">
             {description}
           </p>
         </div>
+        <ChevronRight className="text-muted-foreground size-3.5 shrink-0 opacity-40 transition-opacity group-hover:opacity-80 sm:size-4" />
       </div>
     </Link>
   );
@@ -188,9 +186,9 @@ export function GmSectionTitle({
 }) {
   return (
     <div
-      className={cn('mb-4 flex items-center justify-between gap-2', className)}
+      className={cn('mb-1 flex items-center justify-between gap-2', className)}
     >
-      <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+      <h2 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
         {title}
       </h2>
       {action}

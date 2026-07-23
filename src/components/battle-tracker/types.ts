@@ -106,6 +106,8 @@ export type CharacterTracker = {
   }>;
 
   vaultCards?: BattleCard[];
+  /** In graveyard — removed from active roster but kept for revive */
+  isDefeated?: boolean;
 };
 
 type AdversaryAttackOverride = {
@@ -151,6 +153,8 @@ export type AdversaryTracker = {
   countdown?: number;
   countdownEnabled?: boolean;
   hasActedThisRound?: boolean;
+  /** In graveyard — removed from active roster but kept for revive */
+  isDefeated?: boolean;
 };
 
 type EnvironmentFeatureEntry = {

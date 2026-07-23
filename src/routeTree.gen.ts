@@ -48,6 +48,7 @@ import { Route as GmSoundboardRouteImport } from './routes/gm/soundboard'
 import { Route as GmSchedulingRouteImport } from './routes/gm/scheduling'
 import { Route as GmSavedEncountersRouteImport } from './routes/gm/saved-encounters'
 import { Route as GmCampaignsRouteImport } from './routes/gm/campaigns'
+import { Route as GmBattlesRouteImport } from './routes/gm/battles'
 import { Route as GmBattleTrackerRouteImport } from './routes/gm/battle-tracker'
 import { Route as CharacterNewRouteImport } from './routes/character/new'
 import { Route as CharacterCharacterIdRouteImport } from './routes/character/$characterId'
@@ -256,6 +257,11 @@ const GmCampaignsRoute = GmCampaignsRouteImport.update({
   path: '/campaigns',
   getParentRoute: () => GmRoute,
 } as any)
+const GmBattlesRoute = GmBattlesRouteImport.update({
+  id: '/battles',
+  path: '/battles',
+  getParentRoute: () => GmRoute,
+} as any)
 const GmBattleTrackerRoute = GmBattleTrackerRouteImport.update({
   id: '/battle-tracker',
   path: '/battle-tracker',
@@ -316,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/character/$characterId': typeof CharacterCharacterIdRoute
   '/character/new': typeof CharacterNewRoute
   '/gm/battle-tracker': typeof GmBattleTrackerRoute
+  '/gm/battles': typeof GmBattlesRoute
   '/gm/campaigns': typeof GmCampaignsRouteWithChildren
   '/gm/saved-encounters': typeof GmSavedEncountersRoute
   '/gm/scheduling': typeof GmSchedulingRoute
@@ -360,6 +367,7 @@ export interface FileRoutesByTo {
   '/character/$characterId': typeof CharacterCharacterIdRoute
   '/character/new': typeof CharacterNewRoute
   '/gm/battle-tracker': typeof GmBattleTrackerRoute
+  '/gm/battles': typeof GmBattlesRoute
   '/gm/saved-encounters': typeof GmSavedEncountersRoute
   '/gm/scheduling': typeof GmSchedulingRoute
   '/gm/soundboard': typeof GmSoundboardRoute
@@ -410,6 +418,7 @@ export interface FileRoutesById {
   '/character/$characterId': typeof CharacterCharacterIdRoute
   '/character/new': typeof CharacterNewRoute
   '/gm/battle-tracker': typeof GmBattleTrackerRoute
+  '/gm/battles': typeof GmBattlesRoute
   '/gm/campaigns': typeof GmCampaignsRouteWithChildren
   '/gm/saved-encounters': typeof GmSavedEncountersRoute
   '/gm/scheduling': typeof GmSchedulingRoute
@@ -462,6 +471,7 @@ export interface FileRouteTypes {
     | '/character/$characterId'
     | '/character/new'
     | '/gm/battle-tracker'
+    | '/gm/battles'
     | '/gm/campaigns'
     | '/gm/saved-encounters'
     | '/gm/scheduling'
@@ -506,6 +516,7 @@ export interface FileRouteTypes {
     | '/character/$characterId'
     | '/character/new'
     | '/gm/battle-tracker'
+    | '/gm/battles'
     | '/gm/saved-encounters'
     | '/gm/scheduling'
     | '/gm/soundboard'
@@ -555,6 +566,7 @@ export interface FileRouteTypes {
     | '/character/$characterId'
     | '/character/new'
     | '/gm/battle-tracker'
+    | '/gm/battles'
     | '/gm/campaigns'
     | '/gm/saved-encounters'
     | '/gm/scheduling'
@@ -880,6 +892,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GmCampaignsRouteImport
       parentRoute: typeof GmRoute
     }
+    '/gm/battles': {
+      id: '/gm/battles'
+      path: '/battles'
+      fullPath: '/gm/battles'
+      preLoaderRoute: typeof GmBattlesRouteImport
+      parentRoute: typeof GmRoute
+    }
     '/gm/battle-tracker': {
       id: '/gm/battle-tracker'
       path: '/battle-tracker'
@@ -994,6 +1013,7 @@ const GmCampaignsRouteWithChildren = GmCampaignsRoute._addFileChildren(
 
 interface GmRouteChildren {
   GmBattleTrackerRoute: typeof GmBattleTrackerRoute
+  GmBattlesRoute: typeof GmBattlesRoute
   GmCampaignsRoute: typeof GmCampaignsRouteWithChildren
   GmSavedEncountersRoute: typeof GmSavedEncountersRoute
   GmSchedulingRoute: typeof GmSchedulingRoute
@@ -1004,6 +1024,7 @@ interface GmRouteChildren {
 
 const GmRouteChildren: GmRouteChildren = {
   GmBattleTrackerRoute: GmBattleTrackerRoute,
+  GmBattlesRoute: GmBattlesRoute,
   GmCampaignsRoute: GmCampaignsRouteWithChildren,
   GmSavedEncountersRoute: GmSavedEncountersRoute,
   GmSchedulingRoute: GmSchedulingRoute,

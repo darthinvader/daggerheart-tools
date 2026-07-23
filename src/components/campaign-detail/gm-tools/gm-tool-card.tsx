@@ -9,6 +9,8 @@ import {
 } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 
+import { useGmToolSurface } from './gm-tool-surface-context';
+
 function readOpen(storageKey: string | undefined, defaultOpen: boolean) {
   if (!storageKey || typeof window === 'undefined') return defaultOpen;
   try {
@@ -21,14 +23,61 @@ function readOpen(storageKey: string | undefined, defaultOpen: boolean) {
   return defaultOpen;
 }
 
+function GmToolCardHeader({
+  title,
+  hint,
+  icon: Icon,
+  iconClassName,
+  isCompact,
+  trailing,
+}: {
+  title: string;
+  hint?: string;
+  icon: LucideIcon;
+  iconClassName: string;
+  isCompact: boolean;
+  trailing?: ReactNode;
+}) {
+  return (
+    <>
+      <div
+        className={cn(
+          'flex shrink-0 items-center justify-center rounded-md',
+          isCompact ? 'size-6' : 'size-7',
+          iconClassName
+        )}
+      >
+        <Icon className={isCompact ? 'size-3' : 'size-3.5'} aria-hidden />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p
+          className={cn(
+            'leading-tight font-medium',
+            isCompact ? 'text-xs' : 'text-sm'
+          )}
+        >
+          {title}
+        </p>
+        {hint && !isCompact ? (
+          <p className="text-muted-foreground mt-px line-clamp-1 text-[10px] leading-snug">
+            {hint}
+          </p>
+        ) : null}
+      </div>
+      {trailing}
+    </>
+  );
+}
+
 export function GmToolCard({
   id,
   title,
   hint,
-  icon: Icon,
+  icon,
   iconClassName = 'text-violet-500',
   children,
   defaultOpen = true,
+  density = 'default',
   className,
 }: {
   id?: string;
@@ -38,10 +87,13 @@ export function GmToolCard({
   iconClassName?: string;
   children: ReactNode;
   defaultOpen?: boolean;
+  density?: 'default' | 'compact';
   className?: string;
 }) {
+  const surface = useGmToolSurface();
   const storageKey = id ? `gm-tool-card:${id}` : undefined;
   const [open, setOpen] = useState(() => readOpen(storageKey, defaultOpen));
+  const isCompact = density === 'compact';
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
@@ -56,46 +108,99 @@ export function GmToolCard({
     [storageKey]
   );
 
+  if (surface === 'grid') {
+    return (
+      <div
+        className={cn(
+          'gm-tool-card gm-tool-card--grid h-full min-h-0',
+          isCompact && 'gm-tool-card--compact',
+          className
+        )}
+      >
+        {children}
+      </div>
+    );
+  }
+
+  if (surface === 'panel') {
+    return (
+      <div
+        className={cn(
+          'gm-tool-card gm-tool-card--panel flex h-full min-h-0 flex-col overflow-hidden',
+          isCompact && 'gm-tool-card--compact',
+          className
+        )}
+      >
+        <div
+          className={cn(
+            'gm-tool-card__panel-header flex shrink-0 items-center gap-2 px-2.5',
+            isCompact ? 'py-1.5' : 'py-2'
+          )}
+        >
+          <GmToolCardHeader
+            title={title}
+            hint={hint}
+            icon={icon}
+            iconClassName={iconClassName}
+            isCompact={isCompact}
+          />
+        </div>
+        <div
+          className={cn(
+            'gm-tool-card__panel-body min-h-0 flex-1 overflow-auto overscroll-contain px-2.5 pb-2.5',
+            isCompact ? 'pt-1.5' : 'pt-2'
+          )}
+        >
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Collapsible open={open} onOpenChange={handleOpenChange}>
       <div
         className={cn(
-          'gm-tool-card border-border/60 bg-card overflow-hidden rounded-xl border shadow-sm',
+          'gm-tool-card overflow-hidden rounded-md',
+          isCompact && 'gm-tool-card--compact',
           className
         )}
       >
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="hover:bg-muted/25 data-[state=open]:border-border/40 flex w-full items-start gap-3 border-b border-transparent px-4 py-3.5 text-left transition-colors"
+            className={cn(
+              'hover:bg-muted/25 flex w-full items-center gap-2 px-2.5 text-left transition-colors',
+              isCompact ? 'py-1.5' : 'py-2'
+            )}
           >
-            <div
-              className={cn(
-                'bg-background ring-border/60 flex size-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset',
-                iconClassName
-              )}
-            >
-              <Icon className={cn('size-4', iconClassName)} aria-hidden />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold tracking-tight">{title}</p>
-              {hint ? (
-                <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
-                  {hint}
-                </p>
-              ) : null}
-            </div>
-            <ChevronDown
-              className={cn(
-                'text-muted-foreground mt-1 size-4 shrink-0 transition-transform',
-                open && 'rotate-180'
-              )}
-              aria-hidden
+            <GmToolCardHeader
+              title={title}
+              hint={hint}
+              icon={icon}
+              iconClassName={iconClassName}
+              isCompact={isCompact}
+              trailing={
+                <ChevronDown
+                  className={cn(
+                    'text-muted-foreground size-3 shrink-0 opacity-60 transition-transform',
+                    open && 'rotate-180'
+                  )}
+                  aria-hidden
+                />
+              }
             />
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="px-4 py-4">{children}</div>
+          <div
+            className={cn(
+              'border-border/20 border-t px-2.5',
+              isCompact ? 'py-2' : 'py-2.5'
+            )}
+          >
+            {children}
+          </div>
         </CollapsibleContent>
       </div>
     </Collapsible>

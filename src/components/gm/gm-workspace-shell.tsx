@@ -54,13 +54,13 @@ function GmNavLink({
       onClick={onNavigate}
       className={cn(
         'group/gm-nav hover:bg-muted/60 flex w-full touch-manipulation items-center gap-2.5 border-b text-left transition-colors',
-        compact ? 'min-h-12 px-4 py-3' : 'min-h-11 px-3 py-2',
+        compact ? 'min-h-11 px-4 py-2.5' : 'min-h-9 px-2.5 py-1.5',
         isActive && 'bg-primary/5 border-l-primary border-l-2'
       )}
     >
       <div
         className={cn(
-          'flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset',
+          'flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset',
           isActive
             ? TONE_ACTIVE[item.tone]
             : 'bg-background text-muted-foreground ring-border/50'
@@ -106,18 +106,14 @@ function GmSidebarNav({
         if (items.length === 0) return null;
         return (
           <div key={groupId}>
-            <p className="text-muted-foreground px-3 pt-3 pb-1 text-[10px] font-semibold tracking-wider uppercase">
+            <p className="text-muted-foreground px-2.5 pt-2 pb-0.5 text-[10px] font-semibold tracking-wider uppercase">
               {GM_NAV_GROUP_LABELS[groupId]}
             </p>
             {items.map(item => (
               <GmNavLink
                 key={item.id}
                 item={item}
-                isActive={
-                  active?.id === item.id ||
-                  (item.id === 'campaigns' &&
-                    /^\/gm\/campaigns\/[^/]+/.test(pathname))
-                }
+                isActive={active?.id === item.id}
                 onNavigate={onNavigate}
                 compact={compact}
               />
@@ -137,8 +133,8 @@ export function GmWorkspaceShell({ children }: { children: ReactNode }) {
   return (
     <div className="gm-workspace flex min-h-0 w-full flex-1 overflow-hidden">
       {!collapsed ? (
-        <aside className="gm-workspace-sidebar border-border/60 bg-muted/15 hidden h-full min-h-0 w-56 shrink-0 flex-col overflow-hidden border-r lg:flex xl:w-60">
-          <div className="border-border/60 flex items-center gap-2 border-b px-3 py-3">
+        <aside className="gm-workspace-sidebar border-border/60 bg-muted/15 hidden h-full min-h-0 w-52 shrink-0 flex-col overflow-hidden border-r lg:flex xl:w-56">
+          <div className="border-border/60 flex items-center gap-2 border-b px-2.5 py-2">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <Crown className="size-4" aria-hidden />
             </div>

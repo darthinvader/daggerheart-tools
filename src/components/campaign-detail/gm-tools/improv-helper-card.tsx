@@ -18,22 +18,25 @@ export function ImprovHelperCard() {
   return (
     <GmToolCard
       id="improv-helper"
-      title="Improv Helper"
-      hint="Prompts to spark your imagination"
+      title="Improv helper"
+      hint="Prompts to spark imagination"
       icon={Lightbulb}
       iconClassName="text-amber-500"
+      defaultOpen={false}
+      density="compact"
     >
-      <div className="space-y-4">
-        <Button variant="outline" onClick={getImprovPrompt} className="w-full">
-          Get a Prompt
+      <div className="space-y-2">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={getImprovPrompt}
+          className="h-7 w-full text-xs"
+        >
+          Get a prompt
         </Button>
-        {improv && (
-          <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-3">
-            <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
-              {improv}
-            </p>
-          </div>
-        )}
+        {improv ? (
+          <p className="text-muted-foreground text-xs leading-snug">{improv}</p>
+        ) : null}
       </div>
     </GmToolCard>
   );

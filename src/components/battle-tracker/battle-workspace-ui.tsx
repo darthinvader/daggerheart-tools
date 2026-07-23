@@ -112,17 +112,16 @@ export function BattleStatChip({
   tone?: 'blue' | 'rose' | 'amber' | 'neutral';
 }) {
   const toneClass = {
-    blue: 'border-blue-500/25 bg-blue-500/8 text-blue-700 dark:text-blue-300',
-    rose: 'border-rose-500/25 bg-rose-500/8 text-rose-700 dark:text-rose-300',
-    amber:
-      'border-amber-500/25 bg-amber-500/8 text-amber-700 dark:text-amber-300',
-    neutral: 'border-border/60 bg-muted/30 text-foreground',
+    blue: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
+    rose: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
+    amber: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
+    neutral: 'bg-muted/40 text-foreground',
   }[tone];
 
   return (
     <div
       className={cn(
-        'flex min-w-[5.5rem] flex-col gap-0.5 rounded-xl border px-3 py-2',
+        'flex min-w-[5.5rem] flex-col gap-0.5 rounded-lg px-3 py-2',
         toneClass
       )}
     >

@@ -4,7 +4,6 @@
  * Dialogs for standalone battle tracker (header/roster live in battle-tracker/).
  */
 import { AddCharacterDialog } from '@/components/battle-tracker/add-character-dialog';
-import { AddAdversaryDialogEnhanced } from '@/components/battle-tracker/adversary-dialog-enhanced';
 import {
   EditAdversaryDialog,
   EditEnvironmentDialog,
@@ -92,11 +91,16 @@ export function BattleDialogs({
         onCancel={() => dialogActions.setIsAddCharacterOpen(false)}
       />
 
-      <AddAdversaryDialogEnhanced
+      <FightBuilderWizard
+        mode="quick"
         isOpen={dialogState.isAddAdversaryOpen}
         onOpenChange={dialogActions.setIsAddAdversaryOpen}
-        adversaries={dialogState.filteredAdversaries}
-        onAdd={onAddAdversary}
+        adversariesPool={dialogState.filteredAdversaries}
+        onAddAdversaries={items => {
+          for (const { adversary, count } of items) {
+            for (let i = 0; i < count; i++) onAddAdversary(adversary);
+          }
+        }}
       />
 
       <AddEnvironmentDialogEnhanced

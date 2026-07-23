@@ -74,17 +74,18 @@ function CampaignsList() {
       tone="blue"
       title="My campaigns"
       description="Manage campaign frames, chronicle, and party settings."
+      contentWidth="full"
       actions={
-        <Button asChild disabled={!isAuthenticated} size="lg">
+        <Button asChild disabled={!isAuthenticated} size="sm">
           <Link to="/gm/campaigns/new">
-            <Plus className="mr-2 size-5" />
-            New Campaign
+            <Plus className="mr-1.5 size-4" />
+            New campaign
           </Link>
         </Button>
       }
     >
       {!isAuthLoading && !isAuthenticated && (
-        <Alert className="mb-6 border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950">
+        <Alert className="mb-3 border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950">
           <LogIn className="size-4 text-amber-600 dark:text-amber-400" />
           <AlertTitle className="text-amber-800 dark:text-amber-200">
             Account Required

@@ -114,7 +114,7 @@ describe('global search user hits', () => {
 
     expect(encounterHits).toHaveLength(2);
     expect(encounterHits[0]).toMatchObject({
-      to: '/gm/battle-tracker',
+      to: '/gm/battles',
       search: { battleId: 'solo-1' },
     });
     expect(encounterHits[1]).toMatchObject({

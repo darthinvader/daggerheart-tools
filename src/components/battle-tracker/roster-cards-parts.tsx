@@ -7,10 +7,12 @@
 import {
   MapPin,
   Pencil,
+  RotateCcw,
   Shield,
+  Skull,
   Sparkles,
+  Trash2,
   TreePine,
-  X,
   Zap,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -37,6 +39,42 @@ export const TIER_BORDER_COLORS: Record<string, string> = {
   '3': 'border-l-orange-500',
   '4': 'border-l-red-500',
 };
+
+export const TIER_STRIPE_COLORS: Record<string, string> = {
+  '1': 'bg-emerald-500',
+  '2': 'bg-yellow-500',
+  '3': 'bg-orange-500',
+  '4': 'bg-red-500',
+};
+
+export function battleRosterCardClass({
+  isSelected,
+  isSpotlight,
+  className,
+}: {
+  isSelected?: boolean;
+  isSpotlight?: boolean;
+  className?: string;
+}) {
+  return cn(
+    'battle-roster-card group relative flex gap-1.5 rounded-lg p-2 transition-colors',
+    isSelected && 'ring-primary/50 ring-1',
+    isSpotlight && 'ring-1 ring-amber-400/60',
+    className
+  );
+}
+
+export function BattleRosterStripe({ className }: { className: string }) {
+  return (
+    <div
+      className={cn(
+        'battle-roster-card__stripe w-0.5 shrink-0 self-stretch rounded-full',
+        className
+      )}
+      aria-hidden
+    />
+  );
+}
 
 export const TIER_BG_COLORS: Record<string, string> = {
   '1': 'bg-emerald-500/10',
@@ -278,21 +316,54 @@ export function ThresholdsDisplay({
 export function CardActions({
   isSpotlight,
   onSpotlight,
-  onRemove,
+  onDefeat,
   onEdit,
+  variant = 'active',
+  onRevive,
+  onPermanentlyRemove,
 }: {
   isSpotlight: boolean;
   onSpotlight: () => void;
-  onRemove: () => void;
+  onDefeat?: () => void;
   onEdit?: () => void;
+  variant?: 'active' | 'graveyard';
+  onRevive?: () => void;
+  onPermanentlyRemove?: () => void;
 }) {
+  if (variant === 'graveyard') {
+    return (
+      <div className="flex items-center gap-0.5">
+        <Button
+          size="icon"
+          variant="ghost"
+          className="size-6 text-emerald-600 hover:bg-emerald-500/10"
+          onClick={onRevive}
+          title="Revive"
+          aria-label="Revive"
+        >
+          <RotateCcw className="size-3.5" />
+        </Button>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="hover:bg-destructive/10 hover:text-destructive size-6"
+          onClick={onPermanentlyRemove}
+          title="Remove permanently"
+          aria-label="Remove permanently"
+        >
+          <Trash2 className="size-3.5" />
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center gap-0.5">
       <Button
         size="icon"
         variant="ghost"
         className={cn(
-          'size-7 hover:bg-amber-500/10',
+          'size-6 hover:bg-amber-500/10',
           isSpotlight && 'text-amber-500'
         )}
         onClick={onSpotlight}
@@ -305,7 +376,7 @@ export function CardActions({
         <Button
           size="icon"
           variant="ghost"
-          className="hover:bg-muted size-7"
+          className="hover:bg-muted size-6"
           onClick={onEdit}
           title="Edit"
           aria-label="Edit"
@@ -313,15 +384,18 @@ export function CardActions({
           <Pencil className="size-3.5" />
         </Button>
       )}
-      <Button
-        size="icon"
-        variant="ghost"
-        className="hover:bg-destructive/10 hover:text-destructive size-7"
-        onClick={onRemove}
-        aria-label="Remove"
-      >
-        <X className="size-3.5" />
-      </Button>
+      {onDefeat ? (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="hover:bg-muted-foreground/15 size-6"
+          onClick={onDefeat}
+          title="Send to graveyard"
+          aria-label="Send to graveyard"
+        >
+          <Skull className="size-3.5" />
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -333,14 +407,14 @@ export function EnvironmentHeader({
   isSpotlight,
   onSelect,
   onSpotlight,
-  onRemove,
+  onDefeat,
   onEdit,
 }: {
   source: EnvironmentTracker['source'];
   isSpotlight: boolean;
   onSelect: () => void;
   onSpotlight: () => void;
-  onRemove: () => void;
+  onDefeat: () => void;
   onEdit?: () => void;
 }) {
   return (
@@ -373,7 +447,7 @@ export function EnvironmentHeader({
       <CardActions
         isSpotlight={isSpotlight}
         onSpotlight={onSpotlight}
-        onRemove={onRemove}
+        onDefeat={onDefeat}
         onEdit={onEdit}
       />
     </div>

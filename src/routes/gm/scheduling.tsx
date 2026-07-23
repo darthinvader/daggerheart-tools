@@ -1,5 +1,4 @@
-// GM Scheduling Dashboard — list, create, and manage scheduling polls
-// Route: /gm/scheduling
+// GM Scheduling Dashboard
 
 import {
   createFileRoute,
@@ -18,18 +17,13 @@ import {
 } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 
+import { GmSectionTitle } from '@/components/gm/gm-page-shell';
+import { GmEmptyState, GmSurfaceCard } from '@/components/gm/gm-surface';
 import { GmWorkspacePage } from '@/components/gm/gm-workspace-page';
 import { PollCreateForm } from '@/components/scheduling/poll-create-form';
 import { PollVotingCard } from '@/components/scheduling/poll-voting-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { RouteErrorFallback } from '@/components/ui/route-error-fallback';
 import {
   computeBestSlots,
@@ -77,6 +71,7 @@ function SchedulingDashboard() {
       tone="violet"
       title="Session scheduling"
       description="Create polls and share voting links with your players."
+      contentWidth="full"
       actions={
         <Button onClick={toggleShowCreate} className="gap-2">
           <CalendarPlus className="size-4" />
@@ -85,21 +80,15 @@ function SchedulingDashboard() {
       }
     >
       {showCreate && (
-        <Card className="border-border/60 mb-6 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-base">Create Scheduling Poll</CardTitle>
-            <CardDescription>
-              Add time slots for your next session. Players will vote via a
-              shareable link.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PollCreateForm
-              onSubmit={handleCreate}
-              onCancel={closeShowCreate}
-            />
-          </CardContent>
-        </Card>
+        <GmSurfaceCard
+          title="Create poll"
+          description="Add time slots — players vote via a shareable link."
+          icon={CalendarPlus}
+          tone="violet"
+          className="mb-2.5"
+        >
+          <PollCreateForm onSubmit={handleCreate} onCancel={closeShowCreate} />
+        </GmSurfaceCard>
       )}
 
       {hasNoPolls && !showCreate && (
@@ -115,7 +104,7 @@ function SchedulingDashboard() {
         onConfirmSlot={handleConfirmSlot}
         onArchive={handleArchivePoll}
         onDelete={handleDeletePoll}
-        className="mb-8"
+        className="mb-4"
       />
 
       <PollListSection
@@ -133,10 +122,6 @@ function SchedulingDashboard() {
   );
 }
 
-// =====================================================================================
-// Sub-components
-// =====================================================================================
-
 function SchedulingLoadingSkeleton() {
   return (
     <GmWorkspacePage
@@ -145,9 +130,9 @@ function SchedulingLoadingSkeleton() {
       title="Session scheduling"
       description="Loading polls…"
     >
-      <div className="space-y-4">
+      <div className="space-y-2">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-muted h-24 animate-pulse rounded-xl" />
+          <div key={i} className="bg-muted h-20 animate-pulse rounded-lg" />
         ))}
       </div>
     </GmWorkspacePage>
@@ -160,22 +145,17 @@ interface SchedulingEmptyStateProps {
 
 function SchedulingEmptyState({ onCreate }: SchedulingEmptyStateProps) {
   return (
-    <Card className="border-dashed">
-      <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="bg-primary/5 mb-4 flex size-16 items-center justify-center rounded-2xl">
-          <CalendarCheck className="text-primary/60 h-8 w-8" />
-        </div>
-        <h3 className="mb-1 text-lg font-semibold">No scheduling polls yet</h3>
-        <p className="text-muted-foreground mb-6 max-w-sm text-sm leading-relaxed">
-          Create a poll with time slots, then share the voting link with your
-          players so they can mark their availability.
-        </p>
-        <Button onClick={onCreate} className="gap-2" size="lg">
-          <CalendarPlus className="h-4 w-4" />
-          Create Your First Poll
+    <GmEmptyState
+      icon={CalendarCheck}
+      title="No scheduling polls yet"
+      description="Create a poll with time slots, then share the voting link with your players."
+      action={
+        <Button onClick={onCreate} className="gap-2">
+          <CalendarPlus className="size-4" />
+          Create your first poll
         </Button>
-      </CardContent>
-    </Card>
+      }
+    />
   );
 }
 
@@ -207,35 +187,25 @@ function PollListSection({
   if (polls.length === 0) return null;
 
   return (
-    <div className={className ? `space-y-4 ${className}` : 'space-y-4'}>
-      <h2
-        className={
-          titleClassName
-            ? `text-lg font-semibold ${titleClassName}`
-            : 'text-lg font-semibold'
-        }
-      >
-        {title}
-      </h2>
-      {polls.map(poll => (
-        <PollCard
-          key={poll.id}
-          poll={poll}
-          isExpanded={expandedPollId === poll.id}
-          onToggleExpand={() => onToggleExpand(poll.id)}
-          onCopyLink={() => onCopyLink(poll.shareCode)}
-          onConfirmSlot={slotId => onConfirmSlot(poll.id, slotId)}
-          onArchive={() => onArchive(poll.id)}
-          onDelete={() => onDelete(poll.id)}
-        />
-      ))}
+    <div className={className ? `space-y-3 ${className}` : 'space-y-3'}>
+      <GmSectionTitle title={title} className={titleClassName} />
+      <div className="gm-list-stack">
+        {polls.map(poll => (
+          <PollCard
+            key={poll.id}
+            poll={poll}
+            isExpanded={expandedPollId === poll.id}
+            onToggleExpand={() => onToggleExpand(poll.id)}
+            onCopyLink={() => onCopyLink(poll.shareCode)}
+            onConfirmSlot={slotId => onConfirmSlot(poll.id, slotId)}
+            onArchive={() => onArchive(poll.id)}
+            onDelete={() => onDelete(poll.id)}
+          />
+        ))}
+      </div>
     </div>
   );
 }
-
-// =====================================================================================
-// Poll card component
-// =====================================================================================
 
 interface PollCardProps {
   poll: SchedulingPoll;
@@ -303,17 +273,20 @@ function PollCard({
   }, []);
 
   return (
-    <Card
+    <article
       className={cn(
-        'overflow-hidden transition-all',
-        poll.status === 'confirmed' && 'border-green-300 dark:border-green-700'
+        'gm-surface-card overflow-hidden rounded-lg',
+        poll.status === 'confirmed' && 'ring-1 ring-green-500/30'
       )}
     >
-      <CardHeader className="cursor-pointer pb-3" onClick={onToggleExpand}>
+      <header
+        className="cursor-pointer px-3 py-2.5 sm:px-3.5"
+        onClick={onToggleExpand}
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <CardTitle className="flex flex-wrap items-center gap-2 text-base leading-tight">
-              <StatusIcon className={cn('h-4 w-4', status.color)} />
+            <div className="flex flex-wrap items-center gap-2 text-sm leading-tight font-medium">
+              <StatusIcon className={cn('size-4', status.color)} />
               <span className="truncate">{poll.title}</span>
               <Badge
                 variant={status.variant}
@@ -321,23 +294,22 @@ function PollCard({
               >
                 {status.label}
               </Badge>
-            </CardTitle>
-            {poll.description && (
-              <CardDescription className="mt-1 text-sm">
+            </div>
+            {poll.description ? (
+              <p className="text-muted-foreground mt-1 text-xs">
                 {poll.description}
-              </CardDescription>
-            )}
+              </p>
+            ) : null}
           </div>
           <div className="text-muted-foreground flex shrink-0 items-center gap-1">
-            <Users className="h-3.5 w-3.5" />
+            <Users className="size-3.5" />
             <span className="text-xs font-medium">{totalVoters}</span>
           </div>
         </div>
 
-        {/* Confirmed slot summary */}
-        {confirmedSlot && (
-          <div className="mt-3 flex items-center gap-2 rounded-lg bg-green-50/50 px-3 py-2 text-sm font-medium dark:bg-green-950/20">
-            <Clock className="h-4 w-4 text-green-500" />
+        {confirmedSlot ? (
+          <div className="mt-2.5 flex items-center gap-2 rounded-md bg-green-500/8 px-2.5 py-1.5 text-xs font-medium">
+            <Clock className="size-3.5 text-green-600 dark:text-green-400" />
             <span>
               {new Date(confirmedSlot.startTime).toLocaleDateString(undefined, {
                 weekday: 'short',
@@ -357,37 +329,36 @@ function PollCard({
               })}
             </span>
           </div>
-        )}
-      </CardHeader>
+        ) : null}
+      </header>
 
-      {/* Actions bar (always visible) */}
-      <CardContent className="pt-0">
-        <div className="flex flex-wrap gap-2">
+      <div className="px-3 pb-3 sm:px-3.5">
+        <div className="flex flex-wrap gap-1.5">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={e => {
               e.stopPropagation();
               onCopyLink();
             }}
-            className="gap-1.5 rounded-lg"
+            className="h-8 gap-1.5"
           >
-            <Link2 className="h-3.5 w-3.5" />
-            Copy Link
+            <Link2 className="size-3.5" />
+            Copy link
           </Button>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={e => {
               e.stopPropagation();
               window.open(`/schedule/${poll.shareCode}`, '_blank');
             }}
-            className="gap-1.5 rounded-lg"
+            className="h-8 gap-1.5"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Open Vote Page
+            <ExternalLink className="size-3.5" />
+            Vote page
           </Button>
-          {poll.status === 'open' && (
+          {poll.status === 'open' ? (
             <Button
               variant="ghost"
               size="sm"
@@ -395,11 +366,11 @@ function PollCard({
                 e.stopPropagation();
                 onArchive();
               }}
-              className="gap-1.5 rounded-lg"
+              className="h-8"
             >
               Archive
             </Button>
-          )}
+          ) : null}
           <Button
             variant="ghost"
             size="sm"
@@ -407,16 +378,15 @@ function PollCard({
               e.stopPropagation();
               onDelete();
             }}
-            className="gap-1.5 text-red-500 hover:bg-red-50 hover:text-red-600"
+            className="text-destructive hover:bg-destructive/10 h-8 gap-1.5"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="size-3.5" />
             Delete
           </Button>
         </div>
 
-        {/* Expanded view: detailed voting card */}
-        {isExpanded && (
-          <div className="bg-muted/20 mt-4 rounded-xl border p-4">
+        {isExpanded ? (
+          <div className="bg-muted/25 mt-3 rounded-lg p-3">
             <PollVotingCard
               poll={poll}
               slotSummaries={slotSummaries}
@@ -430,8 +400,8 @@ function PollCard({
               onArchivePoll={onArchive}
             />
           </div>
-        )}
-      </CardContent>
-    </Card>
+        ) : null}
+      </div>
+    </article>
   );
 }

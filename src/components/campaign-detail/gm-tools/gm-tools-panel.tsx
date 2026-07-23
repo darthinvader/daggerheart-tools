@@ -1,17 +1,20 @@
 import { Search } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
-import LootGenerator from '@/components/loot-generator/loot-generator';
+import { GmPlayStrip } from '@/components/gm/tools/gm-play-strip';
+import { GmTableToolsSectionGrid } from '@/components/gm/tools/gm-table-tools-section-grid';
 import { Input } from '@/components/ui/input';
 import {
   filterGmTools,
   GM_TOOL_DEFINITIONS,
+  GM_TOOL_SECTION_LABELS,
   GM_TOOL_SECTIONS,
+  type GmToolLayout,
   type GmToolSectionId,
+  groupGmToolsBySection,
 } from '@/lib/gm-tools/filter-tools';
 import { cn } from '@/lib/utils';
-
 import { ActionRollResolverCard } from './action-roll-resolver-card';
 import { AdversaryTiersCard } from './adversary-tiers-card';
 import { BattleTrackerCard } from './battle-tracker-card';
@@ -21,10 +24,10 @@ import { RANDOM_NPC_NAMES } from './constants';
 import { CountdownClocksCard } from './countdown-clocks-card';
 import { DiceRollerCard } from './dice-roller-card';
 import { TYPE_LABELS } from './generator-config';
-import { GmTipOfTheDay, SafetyToolsReminder } from './gm-header';
 import { GmMovesCheatCard } from './gm-moves-cheat-card';
 import { GmPrinciplesCard } from './gm-principles-card';
 import { ImprovHelperCard } from './improv-helper-card';
+import { LootGeneratorLauncher } from './loot-generator-launcher';
 import { PlayerSpotlightCard } from './player-spotlight-card';
 import { QuickNotesCard } from './quick-notes-card';
 import { QuickReferenceCard } from './quick-reference-card';
@@ -52,7 +55,7 @@ const TOOL_RENDERERS: Record<
   'GM Moves Cheat Sheet': () => <GmMovesCheatCard key="moves" />,
   'Adversary Tiers': () => <AdversaryTiersCard key="adversary" />,
   'Quick Notes': () => <QuickNotesCard key="notes" />,
-  'Loot Generator': () => <LootGenerator key="loot" />,
+  'Loot Generator': () => <LootGeneratorLauncher key="loot" />,
 };
 
 type ToolRenderContext = {
@@ -115,6 +118,45 @@ function renderTool(
   }
 }
 
+function GmToolsSectionHeader({ label }: { label: string }) {
+  return <h3 className="gm-tools-section__title mb-1.5 first:mt-0">{label}</h3>;
+}
+
+const LAYOUT_CLASS: Record<GmToolLayout, string> = {
+  compact: 'gm-tool-cell--compact',
+  standard: 'gm-tool-cell--standard',
+  wide: 'gm-tool-cell--wide',
+  full: 'gm-tool-cell--full',
+};
+
+function GmToolCell({ name, children }: { name: string; children: ReactNode }) {
+  const def = GM_TOOL_DEFINITIONS.find(t => t.name === name);
+  const layout = def?.layout ?? 'standard';
+  return (
+    <div className={cn('gm-tool-cell min-w-0', LAYOUT_CLASS[layout])}>
+      {children}
+    </div>
+  );
+}
+
+function GmToolsMasonry({
+  tools,
+  renderTool,
+}: {
+  tools: typeof GM_TOOL_DEFINITIONS;
+  renderTool: (name: string) => ReactNode;
+}) {
+  return (
+    <div className="gm-tools-masonry">
+      {tools.map(def => (
+        <GmToolCell key={def.name} name={def.name}>
+          {renderTool(def.name)}
+        </GmToolCell>
+      ))}
+    </div>
+  );
+}
+
 export function GMToolsPanel({
   campaignId,
   battles,
@@ -126,6 +168,7 @@ export function GMToolsPanel({
   onChecklistChange,
   onDeleteBattle,
   variant = 'embedded',
+  layoutMode = 'masonry',
 }: GMToolsPanelProps) {
   const [randomResult, setRandomResult] = useState<RandomResult | null>(null);
   const [adding, setAdding] = useState(false);
@@ -196,56 +239,67 @@ export function GMToolsPanel({
   };
 
   const isWorkspace = variant === 'workspace';
+  const useSectionGrid = isWorkspace && layoutMode === 'section-grid';
 
-  const filtered = filterGmTools(
-    GM_TOOL_DEFINITIONS.filter(
-      tool => !(isWorkspace && !campaignId && tool.name === 'Battle Tracker')
-    ),
-    toolFilter,
-    activeSection
+  const baseTools = useMemo(
+    () =>
+      GM_TOOL_DEFINITIONS.filter(
+        tool => !(isWorkspace && !campaignId && tool.name === 'Battle Tracker')
+      ),
+    [campaignId, isWorkspace]
   );
+
+  const filtered = useMemo(() => {
+    const list = filterGmTools(baseTools, toolFilter, activeSection);
+    if (isWorkspace && activeSection === 'all' && !toolFilter.trim()) {
+      return list.filter(tool => !tool.playStrip);
+    }
+    return list;
+  }, [activeSection, baseTools, isWorkspace, toolFilter]);
+
+  const grouped = useMemo(() => groupGmToolsBySection(filtered), [filtered]);
+
+  const showGrouped =
+    activeSection === 'all' && !toolFilter.trim() && grouped.length > 0;
+
+  const renderToolNode = (name: string) => renderTool(name, panelProps, ctx);
 
   return (
     <div
       className={cn(
         'gm-tools-panel flex min-h-0 flex-1 flex-col',
-        isWorkspace && 'gm-tools-panel--workspace'
+        isWorkspace && 'gm-tools-panel--workspace',
+        useSectionGrid && 'gm-tools-panel--section-grid'
       )}
     >
       <div
         className={cn(
-          'gm-tools-panel__masthead space-y-3',
-          isWorkspace &&
-            'border-border/60 bg-muted/10 border-b px-4 py-4 lg:px-8'
+          'gm-tools-panel__masthead shrink-0 space-y-2',
+          isWorkspace && 'px-3 py-2 sm:px-4 lg:px-5'
         )}
       >
-        <div className="grid gap-3 lg:grid-cols-2">
-          <SafetyToolsReminder />
-          <GmTipOfTheDay />
-        </div>
-
-        <div className="gm-tools-panel__filter flex flex-col gap-3 p-3 sm:flex-row sm:items-center lg:px-0">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
-            <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+            <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
             <Input
               value={toolFilter}
               onChange={e => setToolFilter(e.target.value)}
               placeholder="Filter tools…"
-              className="bg-background h-9 pl-9 text-sm"
+              className="bg-muted/30 h-8 border-0 pl-8 text-sm shadow-none"
               aria-label="Filter GM tools"
             />
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {GM_TOOL_SECTIONS.map(section => (
               <button
                 key={section.id}
                 type="button"
                 onClick={() => setActiveSection(section.id)}
                 className={cn(
-                  'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+                  'rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors',
                   activeSection === section.id
                     ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                 )}
               >
                 {section.label}
@@ -257,25 +311,33 @@ export function GMToolsPanel({
 
       <div
         className={cn(
-          'gm-tools-panel__grid min-h-0 flex-1 overflow-y-auto',
-          isWorkspace ? 'px-4 py-5 lg:px-8' : 'pt-2'
+          'gm-tools-panel__grid min-h-0 flex-1',
+          isWorkspace ? 'px-3 py-2 sm:px-4 lg:px-5' : 'overflow-y-auto pt-1.5',
+          useSectionGrid && 'gm-tools-panel__grid--section-grid overflow-y-auto'
         )}
       >
+        {isWorkspace ? <GmPlayStrip /> : null}
+
         {filtered.length === 0 ? (
-          <p className="text-muted-foreground py-12 text-center text-sm">
-            No tools match your filter. Try another section or clear the search.
+          <p className="text-muted-foreground py-10 text-center text-sm">
+            No tools match your filter.
           </p>
-        ) : (
-          <div
-            className={cn(
-              'grid auto-rows-min gap-4',
-              isWorkspace
-                ? 'md:grid-cols-2 xl:grid-cols-3'
-                : 'md:grid-cols-2 xl:grid-cols-3'
-            )}
-          >
-            {filtered.map(def => renderTool(def.name, panelProps, ctx))}
+        ) : useSectionGrid ? (
+          <GmTableToolsSectionGrid
+            tools={filtered}
+            renderTool={renderToolNode}
+          />
+        ) : showGrouped ? (
+          <div className="space-y-4">
+            {grouped.map(({ section, tools }) => (
+              <section key={section}>
+                <GmToolsSectionHeader label={GM_TOOL_SECTION_LABELS[section]} />
+                <GmToolsMasonry tools={tools} renderTool={renderToolNode} />
+              </section>
+            ))}
           </div>
+        ) : (
+          <GmToolsMasonry tools={filtered} renderTool={renderToolNode} />
         )}
       </div>
     </div>

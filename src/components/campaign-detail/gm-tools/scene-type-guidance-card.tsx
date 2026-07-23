@@ -48,6 +48,7 @@ export function SceneTypeGuidanceCard() {
       hint="Choose scene type to set stakes and Fear budget"
       icon={Theater}
       iconClassName="text-indigo-500"
+      defaultOpen={false}
     >
       <div className="space-y-2">
         {sceneTypes.map(s => (

@@ -45,6 +45,7 @@ export function AdversaryTiersCard() {
       hint="Quick reference for building encounters"
       icon={Shield}
       iconClassName="text-orange-500"
+      defaultOpen={false}
     >
       <div className="space-y-1.5">
         {tiers.map(t => (

@@ -42,7 +42,7 @@ export const GLOBAL_SEARCH_GROUP_LABELS: Record<GlobalSearchCategory, string> =
     character: 'Characters',
     campaign: 'Campaigns',
     homebrew: 'Homebrew',
-    encounter: 'Encounters',
+    encounter: 'Battles',
     'rules-page': 'Rules topics',
     'rules-section': 'Rules sections',
     'reference-page': 'SRD browsers',

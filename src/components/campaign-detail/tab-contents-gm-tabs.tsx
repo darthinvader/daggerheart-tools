@@ -6,20 +6,13 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Copy, FileText, HelpCircle, MessageSquare, Users } from 'lucide-react';
+import { Copy, FileText, MessageSquare, Users } from 'lucide-react';
 import { lazy, Suspense } from 'react';
-
 import { EditableQuestions } from '@/components/campaign-detail/editable-questions';
 import { PartyInventory } from '@/components/campaign-detail/party-inventory';
+import { GmEmptyState, GmSurfaceCard } from '@/components/gm/gm-surface';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -31,12 +24,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { fetchCharacter } from '@/lib/api/characters';
 import type { BattleState } from '@/lib/schemas/battle';
 import type {
@@ -102,7 +89,7 @@ export function GMToolsTabContent({
   onDeleteBattle,
 }: GMToolsTabProps) {
   return (
-    <div className="campaign-studio-gm-tools -mx-3 min-h-0 sm:-mx-5 lg:-mx-8 xl:-mx-10">
+    <div className="flex min-h-0 flex-col gap-3">
       <Suspense fallback={<CampaignPanelSkeleton />}>
         <GMToolsPanel
           variant="workspace"
@@ -202,154 +189,125 @@ export function PlayersTabContent({
 
   return (
     <CampaignStudioSection className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <FileText className="h-4 w-4 text-blue-500" />
-            Invite Players
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <HelpCircle className="text-muted-foreground h-4 w-4 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p>
-                    Share the invite link or code with players. They can then
-                    select or create their character.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </CardTitle>
-          <CardDescription>
-            Share this link or invite code with your players so they can join
-            and select a character.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <GmSurfaceCard
+        title="Invite players"
+        description="Share the link or invite code so players can join and pick a character."
+        icon={FileText}
+        tone="blue"
+      >
+        <div className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-xs">Invite Link</Label>
+            <Label className="text-xs">Invite link</Label>
             <div className="flex gap-2">
               <Input value={inviteLink} readOnly />
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 size="icon"
                 onClick={onCopyInviteLink}
                 disabled={!inviteLink}
                 aria-label="Copy invite link"
               >
-                <Copy className="h-4 w-4" />
+                <Copy className="size-4" />
               </Button>
             </div>
           </div>
           <div className="space-y-2">
-            <Label className="text-xs">Invite Code</Label>
+            <Label className="text-xs">Invite code</Label>
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="font-mono">
+              <Badge variant="secondary" className="font-mono">
                 {campaign.inviteCode ?? 'Unavailable'}
               </Badge>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8"
+                className="size-8"
                 onClick={onCopyInviteCode}
                 disabled={!campaign.inviteCode}
                 aria-label="Copy invite code"
               >
-                <Copy className="h-4 w-4" />
+                <Copy className="size-4" />
               </Button>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </GmSurfaceCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Users className="h-4 w-4 text-green-500" />
-            Players
-          </CardTitle>
-          <CardDescription>
-            Track who has joined and which character they selected.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {players.length === 0 ? (
-            <div className="py-12 text-center">
-              <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-                <Users className="text-muted-foreground h-6 w-6" />
-              </div>
-              <h3 className="mb-2 font-medium">No players have joined yet</h3>
-              <p className="text-muted-foreground mx-auto max-w-sm text-sm">
-                Share the invite link or code above with your players. Once they
-                join, they can select or create a character for this campaign.
-              </p>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Player</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Character</TableHead>
-                  <TableHead>Notes</TableHead>
-                  <TableHead className="text-right">View</TableHead>
+      <GmSurfaceCard
+        title="Players"
+        description="Who joined and which character they selected."
+        icon={Users}
+        tone="emerald"
+      >
+        {players.length === 0 ? (
+          <GmEmptyState
+            icon={Users}
+            title="No players yet"
+            description="Share the invite link above. Once they join, they can select or create a character."
+          />
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Player</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Character</TableHead>
+                <TableHead>Notes</TableHead>
+                <TableHead className="text-right">View</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {players.map(player => (
+                <TableRow key={player.id}>
+                  <TableCell className="font-medium">
+                    {player.name || 'Unnamed Player'}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="capitalize">
+                      {player.role}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <CharacterNameCell player={player} />
+                  </TableCell>
+                  <TableCell>
+                    <Textarea
+                      value={player.notes ?? ''}
+                      onChange={e => {
+                        const updated = players.map(p =>
+                          p.id === player.id
+                            ? { ...p, notes: e.target.value }
+                            : p
+                        );
+                        onUpdatePlayers(updated);
+                      }}
+                      rows={2}
+                      placeholder="GM notes..."
+                      className="min-w-[160px] text-xs"
+                    />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {player.characterId ? (
+                      <Button variant="outline" size="sm" asChild>
+                        <Link
+                          to="/character/view/$characterId"
+                          params={{ characterId: player.characterId }}
+                          search={{ tab: 'combat' }}
+                        >
+                          View
+                        </Link>
+                      </Button>
+                    ) : (
+                      <span className="text-muted-foreground text-xs">—</span>
+                    )}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {players.map(player => (
-                  <TableRow key={player.id}>
-                    <TableCell className="font-medium">
-                      {player.name || 'Unnamed Player'}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="capitalize">
-                        {player.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <CharacterNameCell player={player} />
-                    </TableCell>
-                    <TableCell>
-                      <Textarea
-                        value={player.notes ?? ''}
-                        onChange={e => {
-                          const updated = players.map(p =>
-                            p.id === player.id
-                              ? { ...p, notes: e.target.value }
-                              : p
-                          );
-                          onUpdatePlayers(updated);
-                        }}
-                        rows={2}
-                        placeholder="GM notes..."
-                        className="min-w-[160px] text-xs"
-                      />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {player.characterId ? (
-                        <Button variant="outline" size="sm" asChild>
-                          <Link
-                            to="/character/view/$characterId"
-                            params={{ characterId: player.characterId }}
-                            search={{ tab: 'combat' }}
-                          >
-                            View
-                          </Link>
-                        </Button>
-                      ) : (
-                        <span className="text-muted-foreground text-xs">—</span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </GmSurfaceCard>
 
       <PartyInventory
         items={campaign.partyInventory ?? []}

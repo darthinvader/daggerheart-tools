@@ -173,6 +173,24 @@ function removeRosterItem(
   if (item.kind === 'environment') {
     setEnvironments(prev => prev.filter(entry => entry.id !== item.id));
   }
+  clearSelectionForItem(
+    item,
+    selection,
+    spotlight,
+    setSelection,
+    setSpotlight,
+    setSpotlightHistory
+  );
+}
+
+function clearSelectionForItem(
+  item: TrackerItem,
+  selection: TrackerSelection | null,
+  spotlight: TrackerSelection | null,
+  setSelection: Dispatch<SetStateAction<TrackerSelection | null>>,
+  setSpotlight: Dispatch<SetStateAction<TrackerSelection | null>>,
+  setSpotlightHistory: Dispatch<SetStateAction<TrackerSelection[]>>
+) {
   if (selection?.id === item.id && selection.kind === item.kind) {
     setSelection(null);
   }
@@ -182,6 +200,61 @@ function removeRosterItem(
   setSpotlightHistory(prev =>
     prev.filter(entry => !(entry.kind === item.kind && entry.id === item.id))
   );
+}
+
+function defeatRosterItem(
+  item: TrackerItem,
+  selection: TrackerSelection | null,
+  spotlight: TrackerSelection | null,
+  setCharacters: Dispatch<SetStateAction<CharacterTracker[]>>,
+  setAdversaries: Dispatch<SetStateAction<AdversaryTracker[]>>,
+  setSelection: Dispatch<SetStateAction<TrackerSelection | null>>,
+  setSpotlight: Dispatch<SetStateAction<TrackerSelection | null>>,
+  setSpotlightHistory: Dispatch<SetStateAction<TrackerSelection[]>>
+) {
+  if (item.kind === 'character') {
+    setCharacters(prev =>
+      prev.map(entry =>
+        entry.id === item.id ? { ...entry, isDefeated: true } : entry
+      )
+    );
+  } else if (item.kind === 'adversary') {
+    setAdversaries(prev =>
+      prev.map(entry =>
+        entry.id === item.id ? { ...entry, isDefeated: true } : entry
+      )
+    );
+  } else {
+    return;
+  }
+  clearSelectionForItem(
+    item,
+    selection,
+    spotlight,
+    setSelection,
+    setSpotlight,
+    setSpotlightHistory
+  );
+}
+
+function reviveRosterItem(
+  item: TrackerItem,
+  setCharacters: Dispatch<SetStateAction<CharacterTracker[]>>,
+  setAdversaries: Dispatch<SetStateAction<AdversaryTracker[]>>
+) {
+  if (item.kind === 'character') {
+    setCharacters(prev =>
+      prev.map(entry =>
+        entry.id === item.id ? { ...entry, isDefeated: false } : entry
+      )
+    );
+  } else if (item.kind === 'adversary') {
+    setAdversaries(prev =>
+      prev.map(entry =>
+        entry.id === item.id ? { ...entry, isDefeated: false } : entry
+      )
+    );
+  }
 }
 
 export function useBattleRosterState() {
@@ -260,6 +333,33 @@ export function useBattleRosterState() {
       bumpRosterVersion();
     },
     [selection, spotlight, bumpRosterVersion]
+  );
+  const handleDefeat = useCallback(
+    (item: TrackerItem) => {
+      if (item.kind === 'environment') {
+        handleRemove(item);
+        return;
+      }
+      defeatRosterItem(
+        item,
+        selection,
+        spotlight,
+        setCharacters,
+        setAdversaries,
+        setSelection,
+        setSpotlight,
+        setSpotlightHistory
+      );
+      bumpRosterVersion();
+    },
+    [selection, spotlight, bumpRosterVersion, handleRemove]
+  );
+  const handleRevive = useCallback(
+    (item: TrackerItem) => {
+      reviveRosterItem(item, setCharacters, setAdversaries);
+      bumpRosterVersion();
+    },
+    [bumpRosterVersion]
   );
   const addCharacter = useCallback(
     (draft: NewCharacterDraft) => {
@@ -381,6 +481,8 @@ export function useBattleRosterState() {
       handleSelect,
       handleSpotlight,
       handleRemove,
+      handleDefeat,
+      handleRevive,
       addCharacter,
       addAdversary,
       addEnvironment,
@@ -400,8 +502,12 @@ export function useBattleRosterState() {
         bumpRosterVersion();
       },
       // Roll history management
-      addRollToHistory: (entry: RollHistoryEntry) => {
-        setRollHistory(prev => [entry, ...prev].slice(0, 100)); // Keep last 100 rolls
+      addRollToHistory: (entry: Omit<RollHistoryEntry, 'id'>) => {
+        const id =
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `roll-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+        setRollHistory(prev => [{ ...entry, id }, ...prev].slice(0, 100));
         bumpRosterVersion();
       },
       clearRollHistory: () => {
@@ -449,6 +555,8 @@ export function useBattleRosterState() {
       handleSelect,
       handleSpotlight,
       handleRemove,
+      handleDefeat,
+      handleRevive,
       addCharacter,
       addAdversary,
       addEnvironment,

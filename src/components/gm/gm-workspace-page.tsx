@@ -13,6 +13,7 @@ export function GmWorkspacePage({
   children,
   immersive = false,
   scrollMode = 'page',
+  contentWidth = 'full',
   className,
   bodyClassName,
 }: {
@@ -25,6 +26,8 @@ export function GmWorkspacePage({
   immersive?: boolean;
   /** `page` scrolls the body; `fill` constrains height for flex children (e.g. tools grid). */
   scrollMode?: 'page' | 'fill';
+  /** `wide` fills the workspace column; `readable` is deprecated alias for `wide`. */
+  contentWidth?: 'full' | 'wide' | 'readable';
   className?: string;
   bodyClassName?: string;
 }) {
@@ -36,7 +39,7 @@ export function GmWorkspacePage({
       )}
     >
       {!immersive ? (
-        <header className="gm-workspace-page__header border-border/60 bg-background/80 shrink-0 border-b px-4 py-4 backdrop-blur-sm lg:px-8">
+        <header className="gm-workspace-page__header bg-background/90 shrink-0 px-3 py-1.5 backdrop-blur-sm sm:px-4">
           <GmPageHeader
             icon={icon}
             tone={tone}
@@ -52,7 +55,9 @@ export function GmWorkspacePage({
         className={cn(
           'gm-workspace-page__body flex min-h-0 flex-1 flex-col overscroll-contain',
           scrollMode === 'fill' ? 'overflow-hidden' : 'overflow-y-auto',
-          immersive ? 'p-0' : 'px-4 py-5 lg:px-8 lg:py-6',
+          immersive ? 'p-0' : 'px-3 py-2 sm:px-4',
+          contentWidth !== 'full' &&
+            'mx-auto w-full max-w-[min(100%,88rem)] 2xl:max-w-[min(100%,96rem)]',
           bodyClassName
         )}
       >

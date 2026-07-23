@@ -49,7 +49,7 @@ export function AdversaryHeader({
   useMassiveThreshold,
   onSelect,
   onSpotlight,
-  onRemove,
+  onDefeat,
   onEdit,
 }: {
   source: AdversaryTracker['source'];
@@ -61,35 +61,34 @@ export function AdversaryHeader({
   useMassiveThreshold?: boolean;
   onSelect: () => void;
   onSpotlight: () => void;
-  onRemove: () => void;
+  onDefeat: () => void;
   onEdit?: () => void;
 }) {
   const formatThreshold = (value: number | null | undefined) => value ?? '—';
   const isStringThresholds = typeof effectiveThresholds === 'string';
 
   return (
-    <div className="mb-2.5 flex items-start justify-between gap-2">
+    <div className="mb-1 flex items-start justify-between gap-1.5">
       <button onClick={onSelect} className="min-w-0 flex-1 text-left">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <div
             className={cn(
-              'flex size-7 shrink-0 items-center justify-center rounded-md text-sm',
+              'flex size-6 shrink-0 items-center justify-center rounded text-xs',
               TIER_BG_COLORS[source.tier] ?? 'bg-muted'
             )}
             title={source.role}
           >
             {ROLE_ICONS[source.role] ?? '⚔️'}
           </div>
-          <p className="truncate font-semibold">{source.name}</p>
+          <p className="truncate text-xs font-semibold">{source.name}</p>
           {isSpotlight && (
-            <Badge className="border-amber-400/50 bg-amber-500/15 text-[10px] text-amber-600 dark:text-amber-400">
-              <Sparkles className="mr-0.5 size-3" />
-              Spotlight
+            <Badge className="h-4 border-amber-400/50 bg-amber-500/15 px-1 text-[9px] text-amber-600 dark:text-amber-400">
+              <Sparkles className="mr-0.5 size-2.5" />
             </Badge>
           )}
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-1">
-          <Badge variant="outline" className="h-5 gap-0.5 text-xs">
+        <div className="mt-0.5 flex flex-wrap items-center gap-0.5">
+          <Badge variant="outline" className="h-4 gap-0.5 px-1 text-[9px]">
             T{source.tier} {source.role}
           </Badge>
           <Tooltip>
@@ -97,12 +96,12 @@ export function AdversaryHeader({
               <Badge
                 variant="outline"
                 className={cn(
-                  'h-5 gap-0.5 text-xs',
+                  'h-4 gap-0.5 px-1 text-[9px]',
                   hasDifficultyOverride &&
                     'bg-blue-500/15 text-blue-600 dark:text-blue-400'
                 )}
               >
-                <Crosshair className="size-3" />
+                <Crosshair className="size-2.5" />
                 {effectiveDifficulty}
                 {hasDifficultyOverride && (
                   <span className="text-[10px]">*</span>
@@ -119,11 +118,11 @@ export function AdversaryHeader({
               <Badge
                 variant="outline"
                 className={cn(
-                  'h-5 gap-0.5 border-orange-500/40 text-xs text-orange-600 dark:text-orange-400',
+                  'h-4 gap-0.5 border-orange-500/40 px-1 text-[9px] text-orange-600 dark:text-orange-400',
                   hasThresholdsOverride && 'bg-blue-500/15'
                 )}
               >
-                <Shield className="size-3" />
+                <Shield className="size-2.5" />
                 {isStringThresholds
                   ? effectiveThresholds
                   : `${formatThreshold(effectiveThresholds.major)}/${formatThreshold(effectiveThresholds.severe)}${useMassiveThreshold && effectiveThresholds.massive != null ? `/${formatThreshold(effectiveThresholds.massive)}` : ''}`}
@@ -145,7 +144,7 @@ export function AdversaryHeader({
       <CardActions
         isSpotlight={isSpotlight}
         onSpotlight={onSpotlight}
-        onRemove={onRemove}
+        onDefeat={onDefeat}
         onEdit={onEdit}
       />
     </div>
@@ -160,7 +159,7 @@ export function AdversaryStatsRow({
   onChange: (id: string, fn: (a: AdversaryTracker) => AdversaryTracker) => void;
 }) {
   return (
-    <div className="mb-2.5 grid grid-cols-2 gap-2">
+    <div className="mb-1 grid grid-cols-2 gap-1">
       <StatMini
         label="HP"
         value={adversary.hp.current}
@@ -219,7 +218,7 @@ export function AdversaryAttackBar({
   attackMod: number;
 }) {
   return (
-    <div className="bg-muted/20 mb-2.5 space-y-1.5 rounded-lg border p-2 text-xs">
+    <div className="bg-muted/20 mb-1 space-y-1 rounded border p-1.5 text-[10px]">
       <div className="flex items-center justify-between gap-2">
         <Tooltip>
           <TooltipTrigger asChild>

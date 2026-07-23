@@ -371,11 +371,11 @@ function QuantityControls({
             e.stopPropagation();
             onDecrement();
           }}
-          className="size-7"
+          className="size-6"
         >
-          <Minus className="size-3" />
+          <Minus className="size-2.5" />
         </Button>
-        <span className="bg-primary text-primary-foreground min-w-[1.75rem] rounded px-1 text-center text-sm font-bold">
+        <span className="bg-primary text-primary-foreground min-w-[1.25rem] rounded px-0.5 text-center text-[10px] font-bold">
           {selectedCount}
         </span>
         <Button
@@ -385,10 +385,10 @@ function QuantityControls({
             e.stopPropagation();
             onIncrement();
           }}
-          className="size-7"
+          className="size-6"
           disabled={!canAfford}
         >
-          <Plus className="size-3" />
+          <Plus className="size-2.5" />
         </Button>
       </div>
     );
@@ -402,10 +402,10 @@ function QuantityControls({
           e.stopPropagation();
           onIncrement();
         }}
-        className="size-8 shrink-0"
+        className="size-7 shrink-0"
         disabled={!canAfford}
       >
-        <Plus className="size-4" />
+        <Plus className="size-3.5" />
       </Button>
     </div>
   );
@@ -427,12 +427,12 @@ function AdversaryQuickStats({
   onToggleExpand?: () => void;
 }) {
   return (
-    <div className="bg-background/60 flex items-center justify-between gap-2 rounded-md border px-2 py-1.5">
-      <div className="flex items-center gap-3 text-xs">
+    <div className="bg-background/60 flex items-center justify-between gap-1 rounded px-1.5 py-1 text-[10px]">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="flex items-center gap-1 font-medium text-red-600 dark:text-red-400">
-              <Heart className="size-3" />
+            <span className="flex items-center gap-0.5 font-medium text-red-600 dark:text-red-400">
+              <Heart className="size-2.5" />
               {adversary.hp}
             </span>
           </TooltipTrigger>
@@ -440,21 +440,21 @@ function AdversaryQuickStats({
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="text-muted-foreground flex items-center gap-1">
-              <Crosshair className="size-3" />
+            <span className="text-muted-foreground flex items-center gap-0.5">
+              <Crosshair className="size-2.5" />
               {adversary.difficulty}
             </span>
           </TooltipTrigger>
-          <TooltipContent>Difficulty to hit</TooltipContent>
+          <TooltipContent>Difficulty</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
-              <Shield className="size-3" />
+            <span className="flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
+              <Shield className="size-2.5" />
               {thresholdDisplay}
             </span>
           </TooltipTrigger>
-          <TooltipContent>Thresholds (Major/Severe)</TooltipContent>
+          <TooltipContent>Thresholds</TooltipContent>
         </Tooltip>
       </div>
       {showExpandedDetails && onToggleExpand && (
@@ -480,6 +480,7 @@ interface AdversarySelectCardProps {
   isExpanded?: boolean;
   canAfford?: boolean;
   showExpandedDetails?: boolean;
+  showPointCost?: boolean;
   onToggleExpand?: () => void;
   onIncrement: () => void;
   onDecrement: () => void;
@@ -491,6 +492,7 @@ export function AdversarySelectCard({
   isExpanded = false,
   canAfford = true,
   showExpandedDetails = true,
+  showPointCost = true,
   onToggleExpand,
   onIncrement,
   onDecrement,
@@ -502,32 +504,43 @@ export function AdversarySelectCard({
 
   return (
     <Card
-      className={`overflow-hidden border-l-4 transition-all hover:shadow-md ${roleColors.border} ${isSelected ? 'ring-primary shadow-md ring-2' : ''} ${!canAfford && !isSelected ? 'opacity-50' : ''}`}
+      className={cn(
+        'adversary-select-card overflow-hidden border-l-4 transition-all hover:shadow-sm',
+        roleColors.border,
+        isSelected && 'ring-primary shadow-sm ring-2',
+        !canAfford && !isSelected && 'opacity-50'
+      )}
     >
-      <CardContent className={`p-0 ${roleColors.bg}`}>
+      <CardContent className={cn('p-0', roleColors.bg)}>
         <Collapsible
           open={isExpanded && showExpandedDetails}
           onOpenChange={onToggleExpand}
         >
-          {/* Header */}
-          <div className="p-3">
-            <div className="mb-2 flex items-start justify-between gap-2">
+          <div className="p-2">
+            <div className="mb-1 flex items-start justify-between gap-1.5">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm leading-tight font-bold">
+                <p className="truncate text-xs leading-tight font-semibold">
                   {adversary.name}
                 </p>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <Badge className={`text-xs ${roleColors.badge}`}>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                  <Badge
+                    className={cn('h-4 px-1 text-[9px]', roleColors.badge)}
+                  >
                     {ROLE_ICONS[adversary.role] ?? '⚔️'} {adversary.role}
                   </Badge>
                   <Badge
-                    className={`text-xs ${TIER_COLORS[adversary.tier] ?? ''}`}
+                    className={cn(
+                      'h-4 px-1 text-[9px]',
+                      TIER_COLORS[adversary.tier] ?? ''
+                    )}
                   >
-                    Tier {adversary.tier}
+                    T{adversary.tier}
                   </Badge>
-                  <Badge variant="secondary" className="text-xs">
-                    {pointCost} pt{pointCost !== 1 ? 's' : ''}
-                  </Badge>
+                  {showPointCost ? (
+                    <Badge variant="secondary" className="h-4 px-1 text-[9px]">
+                      {pointCost}pt
+                    </Badge>
+                  ) : null}
                 </div>
               </div>
               <QuantityControls

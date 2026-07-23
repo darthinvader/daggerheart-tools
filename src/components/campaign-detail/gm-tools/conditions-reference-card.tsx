@@ -48,8 +48,9 @@ export function ConditionsReferenceCard() {
       hint="Common conditions and their effects"
       icon={AlertTriangle}
       iconClassName="text-red-500"
+      defaultOpen={false}
     >
-      <div className="space-y-1.5">
+      <div className="grid gap-1 sm:grid-cols-2">
         {conditions.map(c => (
           <div key={c.name} className="bg-muted/50 rounded-md px-2 py-1.5">
             <p className={`text-xs font-bold ${c.color}`}>{c.name}</p>

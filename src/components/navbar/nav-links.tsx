@@ -200,8 +200,8 @@ export const defaultNavLinks: NavLink[] = [
         icon: <FolderOpen className="size-4" />,
       },
       {
-        to: '/gm/saved-encounters',
-        label: 'Combat Encounters',
+        to: '/gm/battles',
+        label: 'Battles',
         icon: <Swords className="size-4" />,
       },
       {

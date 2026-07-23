@@ -9,6 +9,7 @@ import {
   Sparkles,
   Swords,
   Wand2,
+  X,
 } from 'lucide-react';
 
 import {
@@ -25,6 +26,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -38,32 +46,106 @@ import {
   getSelectedCount,
   type SelectedAdversary,
 } from './fight-builder-wizard-helpers';
+import type { EncounterPickerMode } from './use-fight-builder-wizard-state';
+
+const TIER_OPTIONS = ['All', '1', '2', '3', '4'] as const;
+const ROLE_OPTIONS = [
+  'All',
+  'Solo',
+  'Leader',
+  'Bruiser',
+  'Standard',
+  'Support',
+  'Ranged',
+  'Skulk',
+  'Social',
+  'Horde',
+  'Minion',
+] as const;
 
 export function AdversarySearchBar({
   search,
   onSearchChange,
   partyTier,
   availableCount,
+  mode = 'builder',
+  tierFilter,
+  roleFilter,
+  onTierFilterChange,
+  onRoleFilterChange,
+  activeFilters,
+  onClearFilters,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
   partyTier: Adversary['tier'];
   availableCount: number;
+  mode?: EncounterPickerMode;
+  tierFilter?: string;
+  roleFilter?: string;
+  onTierFilterChange?: (value: string) => void;
+  onRoleFilterChange?: (value: string) => void;
+  activeFilters?: number;
+  onClearFilters?: () => void;
 }) {
+  const isQuick = mode === 'quick';
   return (
-    <div className="border-b p-4">
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <Swords className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+    <div className="encounter-picker-search shrink-0 border-b px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[12rem] flex-1">
+          <Swords className="text-muted-foreground absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
           <Input
             value={search}
             onChange={e => onSearchChange(e.target.value)}
-            placeholder={`Search Tier ${partyTier} adversaries...`}
-            className="pl-9"
+            placeholder={
+              isQuick
+                ? 'Search adversaries by name, role, or description...'
+                : `Search Tier ${partyTier} adversaries...`
+            }
+            className="h-8 pl-8 text-sm"
           />
         </div>
-        <Badge variant="secondary" className="shrink-0">
-          {availableCount} available
+        {isQuick && onTierFilterChange && onRoleFilterChange ? (
+          <>
+            <Select value={tierFilter} onValueChange={onTierFilterChange}>
+              <SelectTrigger className="h-8 w-[5.5rem] text-xs">
+                <SelectValue placeholder="Tier" />
+              </SelectTrigger>
+              <SelectContent>
+                {TIER_OPTIONS.map(t => (
+                  <SelectItem key={t} value={t} className="text-xs">
+                    {t === 'All' ? 'All tiers' : `Tier ${t}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={roleFilter} onValueChange={onRoleFilterChange}>
+              <SelectTrigger className="h-8 w-[6.5rem] text-xs">
+                <SelectValue placeholder="Role" />
+              </SelectTrigger>
+              <SelectContent>
+                {ROLE_OPTIONS.map(r => (
+                  <SelectItem key={r} value={r} className="text-xs">
+                    {r === 'All' ? 'All roles' : r}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {(activeFilters ?? 0) > 0 && onClearFilters ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 px-2 text-xs"
+                onClick={onClearFilters}
+              >
+                <X className="mr-1 size-3" />
+                Clear
+              </Button>
+            ) : null}
+          </>
+        ) : null}
+        <Badge variant="secondary" className="h-6 shrink-0 text-[10px]">
+          {availableCount} found
         </Badge>
       </div>
     </div>
@@ -132,44 +214,48 @@ export function SelectedAdversariesPanel({
   selectedAdversaries,
   onReset,
   onRemove,
+  showPointCosts = true,
 }: {
   selectedAdversaries: SelectedAdversary[];
   onReset: () => void;
   onRemove: (name: string) => void;
+  showPointCosts?: boolean;
 }) {
   if (selectedAdversaries.length === 0) return null;
   return (
-    <div className="bg-muted/30 shrink-0 border-b p-4">
-      <div className="mb-2 flex items-center justify-between text-sm font-semibold">
+    <div className="bg-muted/30 shrink-0 border-b px-3 py-2">
+      <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
         <span>Selected ({getSelectedCount(selectedAdversaries)})</span>
         <Button
           variant="ghost"
           size="sm"
           onClick={onReset}
-          className="h-6 text-xs"
+          className="h-6 text-[10px]"
         >
-          Clear All
+          Clear
         </Button>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {selectedAdversaries.map(({ adversary, count }) => (
           <Badge
             key={adversary.name}
             variant="secondary"
-            className="gap-2 pr-1"
+            className="h-6 gap-1 pr-0.5 text-[10px]"
           >
-            <span>{adversary.name}</span>
+            <span className="max-w-[8rem] truncate">{adversary.name}</span>
             <span className="text-amber-500">×{count}</span>
-            <span className="text-muted-foreground text-xs">
-              ({ROLE_POINT_COSTS[adversary.role] ?? 2}pt each)
-            </span>
+            {showPointCosts ? (
+              <span className="text-muted-foreground">
+                ({ROLE_POINT_COSTS[adversary.role] ?? 2}pt)
+              </span>
+            ) : null}
             <Button
               size="icon"
               variant="ghost"
-              className="hover:bg-destructive/20 size-5"
+              className="hover:bg-destructive/20 size-4"
               onClick={() => onRemove(adversary.name)}
             >
-              <Minus className="size-3" />
+              <Minus className="size-2.5" />
             </Button>
           </Badge>
         ))}
@@ -186,6 +272,7 @@ export function AdversaryListGrid({
   onAdd,
   onRemove,
   onView,
+  showPointCost = true,
 }: {
   filteredAdversaries: Adversary[];
   selectedAdversaries: SelectedAdversary[];
@@ -194,10 +281,11 @@ export function AdversaryListGrid({
   onAdd: (adversary: Adversary) => void;
   onRemove: (name: string) => void;
   onView: (adversary: Adversary) => void;
+  showPointCost?: boolean;
 }) {
   return (
     <ScrollArea className="min-h-0 flex-1">
-      <div className="grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="encounter-picker-grid grid gap-1.5 p-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         {filteredAdversaries.map(adv => {
           const selected = selectedAdversaries.find(
             s => s.adversary.name === adv.name
@@ -220,6 +308,7 @@ export function AdversaryListGrid({
                 selectedCount={selected?.count ?? 0}
                 canAfford={canAfford}
                 showExpandedDetails={false}
+                showPointCost={showPointCost}
                 onIncrement={() => onAdd(adv)}
                 onDecrement={() => onRemove(adv.name)}
               />
@@ -233,31 +322,42 @@ export function AdversaryListGrid({
 
 export function WizardHeader({
   onOpenCustomBuilder,
+  mode = 'builder',
 }: {
   onOpenCustomBuilder: () => void;
+  mode?: EncounterPickerMode;
 }) {
+  const isQuick = mode === 'quick';
   return (
-    <DialogHeader className="border-b bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-6 py-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-full bg-amber-500/20">
-            <Wand2 className="size-5 text-amber-500" />
+    <DialogHeader className="encounter-picker-header border-b bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-500/20">
+            {isQuick ? (
+              <Swords className="size-4 text-amber-500" />
+            ) : (
+              <Wand2 className="size-4 text-amber-500" />
+            )}
           </div>
-          <div>
-            <DialogTitle className="text-xl">Fight Builder Setup</DialogTitle>
-            <p className="text-muted-foreground text-sm">
-              Build balanced encounters using Battle Points
+          <div className="min-w-0">
+            <DialogTitle className="text-base">
+              {isQuick ? 'Add to Encounter' : 'Fight Builder'}
+            </DialogTitle>
+            <p className="text-muted-foreground truncate text-xs">
+              {isQuick
+                ? 'Pick adversaries from the SRD — same cards as Fight Builder'
+                : 'Balance foes with battle points for your party'}
             </p>
           </div>
         </div>
         <Button
           variant="outline"
           size="sm"
-          className="gap-2"
+          className="h-8 shrink-0 gap-1.5 text-xs"
           onClick={onOpenCustomBuilder}
         >
-          <PlusCircle className="size-4" />
-          Custom Adversary
+          <PlusCircle className="size-3.5" />
+          Custom
         </Button>
       </div>
     </DialogHeader>
@@ -273,6 +373,7 @@ export function WizardFooter({
   onCancel,
   onConfirm,
   disableConfirm,
+  mode = 'builder',
 }: {
   isBalanced: boolean;
   isOverBudget: boolean;
@@ -282,34 +383,47 @@ export function WizardFooter({
   onCancel: () => void;
   onConfirm: () => void;
   disableConfirm: boolean;
+  mode?: EncounterPickerMode;
 }) {
+  const isQuick = mode === 'quick';
   return (
-    <DialogFooter className="border-t px-6 py-4">
-      <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-2 text-sm">
-          <Scale
-            className={cn(
-              'size-5',
-              isBalanced && 'text-emerald-500',
-              isOverBudget && 'text-red-500',
-              !isBalanced && !isOverBudget && 'text-amber-500'
-            )}
-          />
-          <span>
-            {spentPoints} / {modifiedPoints} points used
+    <DialogFooter className="encounter-picker-footer border-t px-4 py-3">
+      <div className="flex w-full items-center justify-between gap-3">
+        {!isQuick ? (
+          <div className="flex items-center gap-2 text-xs sm:text-sm">
+            <Scale
+              className={cn(
+                'size-4',
+                isBalanced && 'text-emerald-500',
+                isOverBudget && 'text-red-500',
+                !isBalanced && !isOverBudget && 'text-amber-500'
+              )}
+            />
+            <span>
+              {spentPoints} / {modifiedPoints} battle points
+            </span>
+          </div>
+        ) : (
+          <span className="text-muted-foreground text-xs">
+            {selectedCount === 0
+              ? 'Select adversaries to add'
+              : `${selectedCount} selected`}
           </span>
-        </div>
+        )}
         <div className="flex gap-2">
-          <Button variant="outline" onClick={onCancel}>
+          <Button variant="outline" size="sm" onClick={onCancel}>
             Cancel
           </Button>
           <Button
+            size="sm"
             onClick={onConfirm}
             disabled={disableConfirm}
-            className="gap-2"
+            className="gap-1.5 whitespace-nowrap"
           >
-            <Swords className="size-4" />
-            Add {selectedCount} Adversaries
+            <Swords className="size-3.5" />
+            {selectedCount > 0
+              ? `Add ${selectedCount} Adversar${selectedCount === 1 ? 'y' : 'ies'}`
+              : 'Add Adversaries'}
           </Button>
         </div>
       </div>
