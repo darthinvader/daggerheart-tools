@@ -152,6 +152,14 @@ export type AdversaryTracker = {
   };
   countdown?: number;
   countdownEnabled?: boolean;
+  /** Starting value the countdown resets to (SRD loop countdowns). */
+  countdownStart?: number;
+  /** SRD "Loop" — resets to `countdownStart` after triggering. */
+  countdownLoop?: boolean;
+  /** Name of the feature/event the countdown belongs to. */
+  countdownLabel?: string;
+  /** Advancement clause from the stat block ("ticks down when a PC attacks"). */
+  countdownAdvancement?: string;
   hasActedThisRound?: boolean;
   /** In graveyard — removed from active roster but kept for revive */
   isDefeated?: boolean;
@@ -173,6 +181,14 @@ export type EnvironmentTracker = {
   features: EnvironmentFeatureEntry[];
   countdown?: number;
   countdownEnabled?: boolean;
+  /** Starting value the countdown resets to (SRD loop countdowns). */
+  countdownStart?: number;
+  /** SRD "Loop" — resets to `countdownStart` after triggering. */
+  countdownLoop?: boolean;
+  /** Name of the feature/event the countdown belongs to. */
+  countdownLabel?: string;
+  /** Advancement clause from the stat block ("ticks down when a PC attacks"). */
+  countdownAdvancement?: string;
 };
 
 export type TrackerItem =

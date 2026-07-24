@@ -207,7 +207,7 @@ export function CampaignCharacterCard({
     'Unknown Character';
 
   return (
-    <Card className="transition-shadow hover:shadow-md">
+    <Card className="border-l-4 border-l-blue-500 bg-blue-500/5 transition-shadow hover:shadow-md">
       <CampaignCharacterHeader
         characterName={characterName}
         className={character?.classDraft?.className}

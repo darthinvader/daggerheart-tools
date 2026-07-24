@@ -451,135 +451,6 @@ const INGREDIENT_PROPERTIES = [
 ] as const;
 
 // =====================================================================================
-// Example Ingredients from the Rulebook
-// =====================================================================================
-
-/**
- * Example ingredients with flavor profiles from the rulebook.
- */
-const EXAMPLE_INGREDIENTS: Array<{
-  name: string;
-  flavorProfiles: Array<{
-    name: z.infer<typeof FlavorTypeEnum>;
-    strength: number;
-  }>;
-  description: string;
-}> = [
-  {
-    name: 'Mushroom caps',
-    flavorProfiles: [
-      { name: 'Bitter', strength: 1 },
-      { name: 'Savory', strength: 2 },
-    ],
-    description: 'Earthy cave mushrooms with a rich umami flavor.',
-  },
-  {
-    name: 'Wyvern tongue',
-    flavorProfiles: [
-      { name: 'Sour', strength: 1 },
-      { name: 'Savory', strength: 1 },
-      { name: 'Weird', strength: 1 },
-    ],
-    description: 'A rare delicacy with an acquired taste.',
-  },
-  {
-    name: 'Ooze marrow',
-    flavorProfiles: [
-      { name: 'Sweet', strength: 1 },
-      { name: 'Bitter', strength: 2 },
-    ],
-    description: 'Gelatinous substance extracted from ooze creatures.',
-  },
-  {
-    name: 'Direbear meat',
-    flavorProfiles: [{ name: 'Savory', strength: 3 }],
-    description: 'Rich, hearty meat from the fearsome direbear.',
-  },
-  {
-    name: 'Acid dragon saliva',
-    flavorProfiles: [{ name: 'Sour', strength: 2 }],
-    description: 'Potent acidic secretion, requires careful handling.',
-  },
-  {
-    name: 'Cave boar milk',
-    flavorProfiles: [
-      { name: 'Salty', strength: 1 },
-      { name: 'Savory', strength: 1 },
-    ],
-    description: 'Creamy milk from the subterranean cave boar.',
-  },
-  {
-    name: 'Rileroot',
-    flavorProfiles: [{ name: 'Bitter', strength: 1 }],
-    description: 'A bitter root that adds depth to dishes.',
-  },
-  {
-    name: 'Ogre kidney stone',
-    flavorProfiles: [
-      { name: 'Sweet', strength: 1 },
-      { name: 'Weird', strength: 1 },
-    ],
-    description: 'An unusual ingredient with surprising sweetness.',
-  },
-];
-
-/**
- * Example special ingredients with features.
- */
-const EXAMPLE_SPECIAL_INGREDIENTS: Array<{
-  name: string;
-  flavorProfiles: Array<{
-    name: z.infer<typeof FlavorTypeEnum>;
-    strength: number;
-  }>;
-  feature: { name: string; description: string };
-}> = [
-  {
-    name: 'Diregazelle Skull Marrow',
-    flavorProfiles: [
-      { name: 'Sweet', strength: 1 },
-      { name: 'Salty', strength: 1 },
-      { name: 'Sour', strength: 1 },
-    ],
-    feature: {
-      name: 'Built for Speed',
-      description:
-        'You gain a +1 bonus to your Agility until your next short rest.',
-    },
-  },
-  {
-    name: "Holy Cow's Milk",
-    flavorProfiles: [{ name: 'Weird', strength: 1 }],
-    feature: {
-      name: 'Last Drop',
-      description:
-        'When you have only one die remaining while cooking, roll it and add the result to your Meal Rating.',
-    },
-  },
-  {
-    name: 'Ghost Scorpion Venom',
-    flavorProfiles: [
-      { name: 'Sour', strength: 1 },
-      { name: 'Savory', strength: 1 },
-    ],
-    feature: {
-      name: 'Spicy',
-      description:
-        "If your flavor dice match on results of 8 or higher, you can't clear Stress using this dish.",
-    },
-  },
-  {
-    name: 'Deathflower',
-    flavorProfiles: [{ name: 'Bitter', strength: 2 }],
-    feature: {
-      name: 'Risky',
-      description:
-        'If you roll no matches on your flavor dice, you clear all Hit Points and Stress and gain 3 Hope. If you roll any matches on your flavor dice, your Meal Rating is 0 and you must make a death move.',
-    },
-  },
-];
-
-// =====================================================================================
 // Beast Feast Starting Equipment - Weapons and Armor
 // =====================================================================================
 
@@ -871,40 +742,6 @@ type BerrysRestaurant = z.infer<typeof BerrysRestaurantSchema>;
 // =====================================================================================
 // Utility Functions
 // =====================================================================================
-
-/**
- * Calculate the total flavor dice pool from an array of ingredients.
- */
-function calculateFlavorDicePool(ingredients: Ingredient[]): Array<{
-  die: FlavorDie;
-  count: number;
-  sources: string[];
-}> {
-  const diceMap: Map<FlavorDie, { count: number; sources: string[] }> =
-    new Map();
-
-  for (const ingredient of ingredients) {
-    for (const profile of ingredient.flavorProfiles) {
-      const existing = diceMap.get(profile.die);
-      if (existing) {
-        existing.count += profile.strength;
-        existing.sources.push(ingredient.name);
-      } else {
-        diceMap.set(profile.die, {
-          count: profile.strength,
-          sources: [ingredient.name],
-        });
-      }
-    }
-  }
-
-  return Array.from(diceMap.entries()).map(([die, data]) => ({
-    die,
-    count: data.count,
-    sources: data.sources,
-  }));
-}
-
 /**
  * Calculate meal rating from matched dice sets.
  * Each matched set's value equals the matched number (not multiplied).
@@ -952,12 +789,9 @@ export {
   BEAST_INGREDIENT_TYPES,
   BLOOM_INGREDIENT_TYPES,
   BLOOM_ROLL_TABLE,
-  calculateFlavorDicePool,
   calculateMealRating,
   DIFFICULTY_FLAVOR_GUIDANCE,
   doesMealMatchRecipe,
-  EXAMPLE_INGREDIENTS,
-  EXAMPLE_SPECIAL_INGREDIENTS,
   getBloomFlavorFromRoll,
   getMealQualityFromRating,
   getTierTokensForRecipeMatch,

@@ -2,8 +2,17 @@
  * GM resources bar — counter / roller / toggle parts.
  *
  * `FearCounter`, `GmDieRoller`, `MassiveToggle`, and `DifficultyReference`.
+ * All parts render inside the shared `ToolsSegment` chrome.
  */
-import { Dices, Flame, Gauge, Minus, Plus, Skull } from 'lucide-react';
+import {
+  Dices,
+  Flame,
+  Gauge,
+  Minus,
+  Plus,
+  RotateCcw,
+  Skull,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -22,6 +31,10 @@ import {
 import { DIFFICULTY_LEVELS } from '@/lib/data/core/difficulty';
 import { cn } from '@/lib/utils';
 
+import { ToolsSegment, toolsSegmentLabelClass } from './gm-tools-segment';
+
+const MAX_FEAR_PIPS = 12;
+
 interface FearCounterProps {
   fearPool: number;
   maxFear: number;
@@ -38,56 +51,85 @@ export function FearCounter({
   const isFull = fearPool >= maxFear;
   const isEmpty = fearPool <= 0;
   const hasSubstantialFear = fearPool >= 3;
+  // Fixed pip row (12 = SRD Fear cap) so the segment never changes width and
+  // shoves the neighboring controls around as Fear rises and falls.
+  const pipCount = MAX_FEAR_PIPS;
+  const overflow = fearPool - pipCount;
+
+  const handlePipClick = (index: number) => {
+    // Clicking the top filled pip toggles it off, otherwise set to pip value.
+    const next = fearPool === index + 1 ? index : index + 1;
+    onFearChange(Math.min(maxFear, Math.max(0, next)));
+  };
 
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <div
+          <ToolsSegment
             className={cn(
-              'flex min-h-[3.25rem] items-center gap-3 rounded-xl border-2 px-3 py-2 shadow-sm transition-all',
-              hasSubstantialFear
-                ? 'animate-glow-fear border-purple-500/60 bg-gradient-to-r from-purple-600/20 via-violet-500/15 to-purple-600/20 shadow-purple-500/15'
-                : 'border-purple-500/30 bg-gradient-to-r from-purple-500/10 to-violet-500/10',
-              isFull && 'border-purple-400 shadow-md shadow-purple-500/20'
+              'gap-2 px-2.5 transition-colors',
+              hasSubstantialFear && 'border-purple-500/40 bg-purple-500/5'
             )}
           >
-            {/* Icon and Label */}
-            <div className="flex items-center gap-2">
-              <div
+            <div className="flex items-center gap-1">
+              <Skull
                 className={cn(
-                  'flex size-8 items-center justify-center rounded-lg',
-                  hasSubstantialFear ? 'bg-purple-500/25' : 'bg-purple-500/15'
+                  'size-4',
+                  hasSubstantialFear ? 'text-purple-400' : 'text-purple-500'
                 )}
-              >
-                <Skull
-                  className={cn(
-                    'size-5',
-                    hasSubstantialFear ? 'text-purple-400' : 'text-purple-500'
-                  )}
-                />
-              </div>
+              />
+              <span className={toolsSegmentLabelClass}>Fear</span>
               <span
                 className={cn(
-                  'hidden text-sm font-black tracking-wide md:inline',
+                  'min-w-[2ch] text-right text-xs font-bold tabular-nums',
                   hasSubstantialFear
                     ? 'text-purple-400'
                     : 'text-purple-600 dark:text-purple-400'
                 )}
               >
-                FEAR
+                {fearPool}
               </span>
             </div>
 
-            {/* Counter Controls */}
-            <div className="flex items-center gap-1.5">
+            {/* Pip tokens — click pip N to set fear to N */}
+            <div className="flex items-center gap-0.5">
+              {Array.from({ length: pipCount }, (_, i) => {
+                const filled = i < fearPool;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={e => {
+                      e.stopPropagation();
+                      handlePipClick(i);
+                    }}
+                    className="flex size-5 items-center justify-center rounded-sm transition-transform hover:scale-110"
+                    aria-label={`Set fear to ${fearPool === i + 1 ? i : i + 1}`}
+                  >
+                    <Skull
+                      className={cn(
+                        'size-3.5 transition-colors',
+                        filled
+                          ? 'fill-purple-500/25 text-purple-500'
+                          : 'text-muted-foreground/30 hover:text-purple-400/70'
+                      )}
+                    />
+                  </button>
+                );
+              })}
+              {/* Overflow slot — fixed width so it never shifts layout */}
+              <span className="w-6 shrink-0 pl-0.5 text-[10px] font-bold text-purple-500 tabular-nums">
+                {overflow > 0 ? `+${overflow}` : ''}
+              </span>
+            </div>
+
+            {/* Steppers (for values beyond the pip row) */}
+            <div className="flex items-center gap-0.5">
               <Button
                 size="icon"
-                variant="outline"
-                className={cn(
-                  'size-7 border-2 border-purple-400/40 hover:border-purple-400 hover:bg-purple-500/25',
-                  !isEmpty && 'bg-purple-500/10'
-                )}
+                variant="ghost"
+                className="size-5 hover:bg-purple-500/15 hover:text-purple-500"
                 onClick={e => {
                   e.stopPropagation();
                   onFearChange(Math.max(0, fearPool - 1));
@@ -95,30 +137,12 @@ export function FearCounter({
                 disabled={isEmpty}
                 aria-label="Decrease fear"
               >
-                <Minus className="size-3.5" />
+                <Minus className="size-3" />
               </Button>
-
-              <div className="flex min-w-[2.5rem] items-baseline justify-center gap-1">
-                <span
-                  className={cn(
-                    'text-2xl font-black tabular-nums',
-                    hasSubstantialFear
-                      ? 'text-purple-300'
-                      : 'text-purple-600 dark:text-purple-400',
-                    isFull && 'text-purple-300'
-                  )}
-                >
-                  {fearPool}
-                </span>
-              </div>
-
               <Button
                 size="icon"
-                variant="outline"
-                className={cn(
-                  'size-7 border-2 border-purple-400/40 hover:border-purple-400 hover:bg-purple-500/25',
-                  !isFull && 'bg-purple-500/10'
-                )}
+                variant="ghost"
+                className="size-5 hover:bg-purple-500/15 hover:text-purple-500"
                 onClick={e => {
                   e.stopPropagation();
                   onFearChange(Math.min(maxFear, fearPool + 1));
@@ -126,23 +150,23 @@ export function FearCounter({
                 disabled={isFull}
                 aria-label="Increase fear"
               >
-                <Plus className="size-3.5" />
+                <Plus className="size-3" />
               </Button>
             </div>
 
-            {/* Reset Button */}
             <Button
-              size="sm"
+              size="icon"
               variant="ghost"
-              className="hidden h-7 px-2 text-xs font-medium text-purple-500 hover:bg-purple-500/20 hover:text-purple-400 sm:inline-flex"
+              className="text-muted-foreground size-6 hover:bg-purple-500/15 hover:text-purple-500"
               onClick={e => {
                 e.stopPropagation();
                 onFearChange(characterCount);
               }}
+              aria-label={`Reset fear to PC count (${characterCount})`}
             >
-              Reset
+              <RotateCcw className="size-3" />
             </Button>
-          </div>
+          </ToolsSegment>
         </TooltipTrigger>
         <TooltipContent
           side="bottom"
@@ -155,7 +179,10 @@ export function FearCounter({
                 Fear Pool
               </span>
             </div>
-            <p className="text-sm">Spend Fear to empower adversaries:</p>
+            <p className="text-sm">
+              Click a pip to set Fear. Gain 1 Fear whenever a PC rolls with
+              Fear. Spend Fear to empower adversaries:
+            </p>
             <ul className="space-y-1 text-sm">
               <li className="flex items-start gap-1.5">
                 <span className="mt-0.5 text-purple-500">•</span>
@@ -166,24 +193,23 @@ export function FearCounter({
               <li className="flex items-start gap-1.5">
                 <span className="mt-0.5 text-purple-500">•</span>
                 <span>
-                  <strong>Activate Fear Features</strong> on adversaries
+                  <strong>Activate Fear Features</strong> on adversaries and
+                  environments
                 </span>
               </li>
               <li className="flex items-start gap-1.5">
                 <span className="mt-0.5 text-purple-500">•</span>
                 <span>
-                  <strong>Trigger reactions</strong> outside normal turns
-                </span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <span className="mt-0.5 text-purple-500">•</span>
-                <span>
-                  <strong>Escalate tension</strong> with dramatic GM moves
+                  <strong>Spotlight</strong> an extra adversary or make a GM
+                  move
                 </span>
               </li>
             </ul>
             <p className="border-t border-purple-500/20 pt-2 text-xs">
-              Starting Fear = PC count ({characterCount}). No hard cap in rules.
+              Starting Fear = PC count ({characterCount}). Max {maxFear} Fear
+              (SRD cap 12; some environments raise it). Short rests: +1d4. Long
+              rests: +1d4 + PC count. Shortcuts: <strong>F</strong> +1,{' '}
+              <strong>Shift+F</strong> −1.
             </p>
           </div>
         </TooltipContent>
@@ -204,21 +230,17 @@ export function GmDieRoller({
   onRoll,
 }: GmDieRollerProps) {
   return (
-    <div className="flex min-h-[3.25rem] items-center gap-2 rounded-xl border-2 border-blue-500/30 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 px-2.5 py-2">
-      <div className="flex items-center gap-1.5">
-        <Dices className="size-4 text-blue-500" />
-        <span className="hidden text-sm font-bold text-blue-600 md:inline dark:text-blue-400">
-          GM Die
-        </span>
-      </div>
+    <ToolsSegment>
+      <Dices className="size-4 text-blue-500" />
+      <span className={toolsSegmentLabelClass}>GM Die</span>
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
               size="sm"
-              variant="outline"
+              variant="ghost"
               className={cn(
-                'h-8 min-w-[3rem] border-blue-300 hover:bg-blue-500/20',
+                'h-6 min-w-[2.5rem] px-1.5 hover:bg-blue-500/15',
                 isRolling && 'animate-pulse'
               )}
               onClick={onRoll}
@@ -227,7 +249,7 @@ export function GmDieRoller({
               {gmDieResult !== null ? (
                 <span
                   className={cn(
-                    'text-base font-bold',
+                    'text-sm font-bold tabular-nums',
                     gmDieResult === 20
                       ? 'text-green-500'
                       : gmDieResult === 1
@@ -238,7 +260,7 @@ export function GmDieRoller({
                   {gmDieResult}
                 </span>
               ) : (
-                <span className="text-muted-foreground text-sm">d20</span>
+                <span className="text-muted-foreground text-xs">d20</span>
               )}
             </Button>
           </TooltipTrigger>
@@ -253,7 +275,7 @@ export function GmDieRoller({
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-    </div>
+    </ToolsSegment>
   );
 }
 
@@ -267,22 +289,20 @@ export function MassiveToggle({
   onUseMassiveThresholdChange,
 }: MassiveToggleProps) {
   return (
-    <div className="flex min-h-[3.25rem] items-center gap-2 rounded-xl border-2 border-red-500/30 bg-gradient-to-r from-red-500/10 to-orange-500/10 px-2.5 py-2">
-      <div className="flex items-center gap-2">
-        <Flame className="size-4 text-red-500" />
-        <Label
-          htmlFor="massive-toggle"
-          className="hidden cursor-pointer text-sm font-bold text-red-600 md:inline dark:text-red-400"
-        >
-          Massive
-        </Label>
-        <Switch
-          id="massive-toggle"
-          checked={useMassiveThreshold}
-          onCheckedChange={onUseMassiveThresholdChange}
-        />
-      </div>
-    </div>
+    <ToolsSegment>
+      <Flame className="size-4 text-red-500" />
+      <Label
+        htmlFor="massive-toggle"
+        className={cn(toolsSegmentLabelClass, 'cursor-pointer')}
+      >
+        Massive
+      </Label>
+      <Switch
+        id="massive-toggle"
+        checked={useMassiveThreshold}
+        onCheckedChange={onUseMassiveThresholdChange}
+      />
+    </ToolsSegment>
   );
 }
 
@@ -291,33 +311,34 @@ export function DifficultyReference() {
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          className="min-h-[3.25rem] gap-1.5 rounded-xl border-2 border-sky-500/30 bg-gradient-to-r from-sky-500/10 to-cyan-500/10 px-2.5 text-sky-600 hover:bg-sky-500/20 hover:text-sky-700 dark:text-sky-400"
+          className="bg-muted/40 hover:bg-muted h-9 gap-1.5 rounded-lg border px-2"
         >
-          <Gauge className="size-4" />
-          <span className="hidden text-sm font-bold md:inline">Difficulty</span>
+          <Gauge className="size-4 text-sky-500" />
+          <span className={toolsSegmentLabelClass}>Difficulty</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="start">
-        <div className="border-b bg-gradient-to-r from-sky-500/10 to-cyan-500/10 px-4 py-3">
-          <h4 className="flex items-center gap-2 font-semibold text-sky-700 dark:text-sky-300">
+      <PopoverContent className="w-72 p-0" align="start">
+        <div className="border-b px-3 py-2">
+          <h4 className="flex items-center gap-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">
             <Gauge className="size-4" />
             Difficulty Quick Reference
           </h4>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Target numbers for action rolls
+          <p className="text-muted-foreground text-[10px]">
+            SRD ladder for action rolls — values between steps work fine.
           </p>
         </div>
-        <div className="grid gap-1 p-2">
+        <div className="grid grid-cols-2 gap-1 p-2">
           {DIFFICULTY_LEVELS.map(level => (
             <div
               key={level.value}
-              className="hover:bg-muted/50 flex items-center gap-3 rounded-md px-3 py-2 transition-colors"
+              className="hover:bg-muted/50 flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors"
+              title={level.description}
             >
               <span
                 className={cn(
-                  'flex size-8 items-center justify-center rounded-lg font-bold',
+                  'flex size-7 shrink-0 items-center justify-center rounded-md text-xs font-bold tabular-nums',
                   level.value <= 10
                     ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                     : level.value <= 15
@@ -331,21 +352,21 @@ export function DifficultyReference() {
               >
                 {level.value}
               </span>
-              <div className="min-w-0 flex-1">
-                <p className={cn('text-sm font-medium', level.colorClass)}>
-                  {level.name}
-                </p>
-                <p className="text-muted-foreground truncate text-xs">
-                  {level.description}
-                </p>
-              </div>
+              <span
+                className={cn(
+                  'text-xs leading-tight font-medium',
+                  level.colorClass
+                )}
+              >
+                {level.name}
+              </span>
             </div>
           ))}
         </div>
-        <div className="border-t px-4 py-2">
+        <div className="border-t px-3 py-1.5">
           <p className="text-muted-foreground text-[10px] leading-tight">
-            Values between ladder steps work fine. Let Experiences lower
-            effective Difficulty when applicable.
+            Hover a row for examples. Let Experiences lower effective Difficulty
+            when applicable.
           </p>
         </div>
       </PopoverContent>

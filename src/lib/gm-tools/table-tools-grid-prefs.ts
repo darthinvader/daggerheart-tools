@@ -1,6 +1,10 @@
 import { useCallback, useState } from 'react';
 
-import { computeCombatGridContentRows } from '@/lib/character-sheet/combat-grid-prefs';
+import {
+  computeCombatGridContentRows,
+  computeCombatGridPixelHeight,
+  getCombatGridGapSpacingFromPx,
+} from '@/lib/character-sheet/combat-grid-prefs';
 import type { SheetGridLayout } from '@/lib/character-sheet/section-grid/layout';
 
 import type { GmToolDefinition } from './filter-tools';
@@ -11,7 +15,7 @@ import {
   normalizeGmToolSectionLayout,
 } from './table-tools-grid-registry';
 
-const STORAGE_KEY = 'gm-table-tools-grid:v3';
+const STORAGE_KEY = 'gm-table-tools-grid:v4';
 
 type GmGridPrefsStore = { layout?: SheetGridLayout };
 
@@ -41,12 +45,37 @@ function defaultLayoutFor(tools: readonly GmToolDefinition[]): SheetGridLayout {
     : buildGmToolSectionLayout(tools);
 }
 
-/** Min host height for react-grid-layout row measurement. */
+/**
+ * Fixed px per grid row for the table-tools canvas. CombatGrid otherwise
+ * derives row height from the container height, so the host must be sized
+ * with this exact row size (via estimateGmSectionGridHeight) or panels end
+ * up stretched far beyond their content.
+ */
+export const GM_TABLE_TOOLS_ROW_PX = 6;
+
+/**
+ * Grid gap for the table-tools canvas. Deliberately tighter than the sheet
+ * default (8px): react-grid-layout adds the margin between every row inside
+ * a panel, so at 8px the gap dominates panel height and leaves content
+ * floating in empty space.
+ */
+export const GM_TABLE_TOOLS_GAP_PX = 4;
+
+/** Host height so the whole layout canvas fits without an inner scroll. */
 export function estimateGmSectionGridHeight(layout: SheetGridLayout): number {
   const contentRows = computeCombatGridContentRows(layout);
-  const rowPx = 6;
-  const padding = 48;
-  return Math.max(420, contentRows * rowPx + padding);
+  const { margin } = getCombatGridGapSpacingFromPx(
+    GM_TABLE_TOOLS_GAP_PX,
+    GM_TABLE_TOOLS_GAP_PX
+  );
+  const canvas = computeCombatGridPixelHeight(
+    contentRows,
+    GM_TABLE_TOOLS_ROW_PX,
+    margin[1],
+    0
+  );
+  // +8 accounts for the host's own vertical padding (0.25rem rule).
+  return Math.max(420, canvas + 8);
 }
 
 export function useGmSectionGridLayout(

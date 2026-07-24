@@ -60,7 +60,7 @@ export function BattlesEmptyState({
       <GmEmptyState
         icon={FolderOpen}
         title="No campaign battles"
-        description="Create battles from a campaign's GM tools tab, or start a standalone fight and link it later."
+        description="Create battles from a campaign's GM tools tab, or start a standalone battle and link it later."
         action={
           <Button asChild variant="outline" size="sm">
             <Link to="/gm/campaigns">
@@ -78,7 +78,7 @@ export function BattlesEmptyState({
       <GmEmptyState
         icon={Swords}
         title="No standalone battles"
-        description="Name a fight below and open the tracker — add adversaries from the SRD or your homebrew."
+        description="Name a battle below and open the tracker — add adversaries from the SRD or your homebrew."
       />
     );
   }
@@ -87,7 +87,7 @@ export function BattlesEmptyState({
     <GmEmptyState
       icon={Swords}
       title="No battles yet"
-      description="Create your first fight — standalone for one-shots, or tied to a campaign for your chronicle."
+      description="Create your first battle — standalone for one-shots, or tied to a campaign for your chronicle."
     />
   );
 }

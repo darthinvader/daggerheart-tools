@@ -6,6 +6,8 @@ import { CombatPanel } from '@/components/character-sheet/sections/combat-panel-
 import type { GmToolDefinition } from '@/lib/gm-tools/filter-tools';
 import {
   estimateGmSectionGridHeight,
+  GM_TABLE_TOOLS_GAP_PX,
+  GM_TABLE_TOOLS_ROW_PX,
   useGmSectionGridLayout,
 } from '@/lib/gm-tools/table-tools-grid-prefs';
 import {
@@ -51,7 +53,7 @@ export function GmTableToolsSectionGrid({
     <GmToolSurfaceContext value="grid">
       <div
         className="gm-table-tools-unified-grid combat-grid-surface"
-        style={{ minHeight: gridHeight, height: gridHeight }}
+        style={{ minHeight: gridHeight }}
       >
         <CombatGrid
           gridVariant="section"
@@ -62,6 +64,9 @@ export function GmTableToolsSectionGrid({
           panelLabels={panelLabels}
           showLabels
           panelScroll
+          gapXPx={GM_TABLE_TOOLS_GAP_PX}
+          gapYPx={GM_TABLE_TOOLS_GAP_PX}
+          fixedRowHeightPx={GM_TABLE_TOOLS_ROW_PX}
           className="gm-table-tools-combat-grid"
         />
       </div>

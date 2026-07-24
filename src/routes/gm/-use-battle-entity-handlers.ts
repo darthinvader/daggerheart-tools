@@ -3,6 +3,7 @@
  * Extracted handlers for adding/updating characters, adversaries, and environments
  */
 import { useCallback } from 'react';
+import { toast } from 'sonner';
 
 import type {
   AdversaryTracker,
@@ -106,24 +107,56 @@ export function useBattleEntityHandlers({
     [editingEnvironment, rosterActions]
   );
 
-  // Reduce all countdowns handler
+  // Reduce all countdowns handler — alerts when any countdown triggers (SRD:
+  // standard countdowns tick on every PC action roll and trigger at 0).
   const handleReduceAllCountdowns = useCallback(() => {
+    const triggered: string[] = [];
+    const tickOne = (unit: {
+      countdown?: number;
+      countdownEnabled?: boolean;
+      countdownLabel?: string;
+      source: { name: string };
+    }): number | null => {
+      if (!unit.countdownEnabled || (unit.countdown ?? 0) <= 0) return null;
+      const next = (unit.countdown ?? 0) - 1;
+      if (next === 0) {
+        triggered.push(
+          unit.countdownLabel
+            ? `${unit.source.name} — ${unit.countdownLabel}`
+            : unit.source.name
+        );
+      }
+      return next;
+    };
     rosterState.environments.forEach(env => {
-      if (env.countdownEnabled && (env.countdown ?? 0) > 0) {
+      const next = tickOne(env);
+      if (next !== null) {
         rosterActions.updateEnvironment(env.id, e => ({
           ...e,
-          countdown: Math.max(0, (e.countdown ?? 0) - 1),
+          countdown: next,
         }));
       }
     });
     rosterState.adversaries.forEach(adv => {
-      if (adv.countdownEnabled && (adv.countdown ?? 0) > 0) {
+      const next = tickOne(adv);
+      if (next !== null) {
         rosterActions.updateAdversary(adv.id, a => ({
           ...a,
-          countdown: Math.max(0, (a.countdown ?? 0) - 1),
+          countdown: next,
         }));
       }
     });
+    if (triggered.length > 0) {
+      toast.warning(
+        triggered.length === 1
+          ? `Countdown triggered: ${triggered[0]}`
+          : `${triggered.length} countdowns triggered!`,
+        {
+          description: triggered.length > 1 ? triggered.join(' · ') : undefined,
+          duration: 8000,
+        }
+      );
+    }
   }, [rosterState.environments, rosterState.adversaries, rosterActions]);
 
   return {

@@ -3,37 +3,24 @@
  * the Add Adversary Dialog and Fight Builder Wizard
  */
 import {
-  ChevronDown,
-  ChevronUp,
   Crosshair,
   Heart,
   Minus,
   Plus,
   Shield,
-  Skull,
   Sparkles,
   Swords,
   Zap,
 } from 'lucide-react';
-import { useCallback } from 'react';
+import { memo, useCallback } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
-import { Separator } from '@/components/ui/separator';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import type { Adversary } from '@/lib/schemas/adversaries';
 import { cn } from '@/lib/utils';
 
+import { BattleUnitCardShell } from './battle-unit-card-shell';
+import { TIER_BG_COLORS } from './roster-cards-parts';
 import { parseFearCost } from './utils';
 
 // ============== Constants ==============
@@ -145,59 +132,6 @@ function getThresholdDisplay(thresholds: Adversary['thresholds']): string {
 }
 
 // ============== Helper Components ==============
-
-function AdversaryAttackPanel({ attack }: { attack: Adversary['attack'] }) {
-  return (
-    <div className="rounded-md border border-red-500/20 bg-red-500/10 p-2">
-      <p className="flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400">
-        <Swords className="size-3" /> Attack
-      </p>
-      <p className="text-foreground mt-1 text-sm font-medium">{attack.name}</p>
-      <p className="text-muted-foreground text-xs">
-        {attack.modifier} · {attack.range} · {attack.damage}
-      </p>
-    </div>
-  );
-}
-
-function AdversaryThresholdsPanel({
-  thresholds,
-}: {
-  thresholds: Adversary['thresholds'];
-}) {
-  return (
-    <div className="rounded-md border border-blue-500/20 bg-blue-500/10 p-2">
-      <p className="flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-400">
-        <Shield className="size-3" /> Damage Thresholds
-      </p>
-      <p className="text-foreground mt-1 text-sm font-medium">
-        {typeof thresholds === 'string' ? (
-          thresholds
-        ) : (
-          <>
-            Major:{' '}
-            <span className="text-yellow-600 dark:text-yellow-400">
-              {thresholds.major}
-            </span>
-            {' / '}Severe:{' '}
-            <span className="text-red-600 dark:text-red-400">
-              {thresholds.severe}
-            </span>
-            {thresholds.massive && (
-              <>
-                {' '}
-                / Massive:{' '}
-                <span className="text-purple-600 dark:text-purple-400">
-                  {thresholds.massive}
-                </span>
-              </>
-            )}
-          </>
-        )}
-      </p>
-    </div>
-  );
-}
 
 const FEATURE_TYPE_STYLES: Record<string, string> = {
   Passive: 'bg-gray-500/20 text-gray-600',
@@ -413,61 +347,51 @@ function QuantityControls({
 
 // ============== Quick Stats Row ==============
 
+/** Roster-attack-bar style stat strip; native titles keep picker tiles cheap. */
 function AdversaryQuickStats({
   adversary,
   thresholdDisplay,
-  showExpandedDetails,
-  isExpanded,
-  onToggleExpand,
 }: {
   adversary: Adversary;
   thresholdDisplay: string;
-  showExpandedDetails: boolean;
-  isExpanded: boolean;
-  onToggleExpand?: () => void;
 }) {
   return (
-    <div className="bg-background/60 flex items-center justify-between gap-1 rounded px-1.5 py-1 text-[10px]">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="flex items-center gap-0.5 font-medium text-red-600 dark:text-red-400">
-              <Heart className="size-2.5" />
-              {adversary.hp}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>HP</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="text-muted-foreground flex items-center gap-0.5">
-              <Crosshair className="size-2.5" />
-              {adversary.difficulty}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>Difficulty</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
-              <Shield className="size-2.5" />
-              {thresholdDisplay}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>Thresholds</TooltipContent>
-        </Tooltip>
-      </div>
-      {showExpandedDetails && onToggleExpand && (
-        <CollapsibleTrigger asChild>
-          <button className="text-muted-foreground hover:text-foreground rounded p-0.5 transition-colors">
-            {isExpanded ? (
-              <ChevronUp className="size-4" />
-            ) : (
-              <ChevronDown className="size-4" />
-            )}
-          </button>
-        </CollapsibleTrigger>
-      )}
+    <div className="bg-muted/20 flex h-7 items-center gap-1.5 overflow-hidden rounded border px-1.5 text-[10px]">
+      <span
+        title="HP"
+        className="flex items-center gap-0.5 font-medium text-red-600 dark:text-red-400"
+      >
+        <Heart className="size-2.5" />
+        {adversary.hp}
+      </span>
+      <span
+        title="Stress"
+        className="flex items-center gap-0.5 font-medium text-purple-600 dark:text-purple-400"
+      >
+        <Zap className="size-2.5" />
+        {adversary.stress}
+      </span>
+      <span
+        title="Difficulty to hit"
+        className="text-muted-foreground flex items-center gap-0.5"
+      >
+        <Crosshair className="size-2.5" />
+        {adversary.difficulty}
+      </span>
+      <span
+        title="Thresholds (Major/Severe)"
+        className="flex items-center gap-0.5 text-amber-600 dark:text-amber-400"
+      >
+        <Shield className="size-2.5" />
+        {thresholdDisplay}
+      </span>
+      <span
+        title={`${adversary.attack.name} (${adversary.attack.modifier}, ${adversary.attack.range})`}
+        className="ml-auto flex min-w-0 items-center gap-0.5 text-orange-600 dark:text-orange-400"
+      >
+        <Swords className="size-2.5 shrink-0" />
+        <span className="truncate">{adversary.attack.damage}</span>
+      </span>
     </div>
   );
 }
@@ -477,23 +401,18 @@ function AdversaryQuickStats({
 interface AdversarySelectCardProps {
   adversary: Adversary;
   selectedCount: number;
-  isExpanded?: boolean;
   canAfford?: boolean;
-  showExpandedDetails?: boolean;
   showPointCost?: boolean;
-  onToggleExpand?: () => void;
   onIncrement: () => void;
   onDecrement: () => void;
 }
 
-export function AdversarySelectCard({
+/** Picker tile — same chrome as the roster AdversaryCard (battle-unit shell). */
+export const AdversarySelectCard = memo(function AdversarySelectCard({
   adversary,
   selectedCount,
-  isExpanded = false,
   canAfford = true,
-  showExpandedDetails = true,
   showPointCost = true,
-  onToggleExpand,
   onIncrement,
   onDecrement,
 }: AdversarySelectCardProps) {
@@ -503,121 +422,51 @@ export function AdversarySelectCard({
   const thresholdDisplay = getThresholdDisplay(adversary.thresholds);
 
   return (
-    <Card
+    <BattleUnitCardShell
+      borderClass={roleColors.border}
+      bgClass={roleColors.bg}
+      isSelected={isSelected}
       className={cn(
-        'adversary-select-card overflow-hidden border-l-4 transition-all hover:shadow-sm',
-        roleColors.border,
-        isSelected && 'ring-primary shadow-sm ring-2',
+        'adversary-select-card h-full',
         !canAfford && !isSelected && 'opacity-50'
       )}
     >
-      <CardContent className={cn('p-0', roleColors.bg)}>
-        <Collapsible
-          open={isExpanded && showExpandedDetails}
-          onOpenChange={onToggleExpand}
-        >
-          <div className="p-2">
-            <div className="mb-1 flex items-start justify-between gap-1.5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs leading-tight font-semibold">
-                  {adversary.name}
-                </p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1">
-                  <Badge
-                    className={cn('h-4 px-1 text-[9px]', roleColors.badge)}
-                  >
-                    {ROLE_ICONS[adversary.role] ?? '⚔️'} {adversary.role}
-                  </Badge>
-                  <Badge
-                    className={cn(
-                      'h-4 px-1 text-[9px]',
-                      TIER_COLORS[adversary.tier] ?? ''
-                    )}
-                  >
-                    T{adversary.tier}
-                  </Badge>
-                  {showPointCost ? (
-                    <Badge variant="secondary" className="h-4 px-1 text-[9px]">
-                      {pointCost}pt
-                    </Badge>
-                  ) : null}
-                </div>
-              </div>
-              <QuantityControls
-                selectedCount={selectedCount}
-                canAfford={canAfford}
-                onIncrement={onIncrement}
-                onDecrement={onDecrement}
-              />
+      <div className="mb-1 flex items-start justify-between gap-1.5">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <div
+              className={cn(
+                'flex size-6 shrink-0 items-center justify-center rounded text-xs',
+                TIER_BG_COLORS[adversary.tier] ?? 'bg-muted'
+              )}
+              title={adversary.role}
+            >
+              {ROLE_ICONS[adversary.role] ?? '⚔️'}
             </div>
-
-            <AdversaryQuickStats
-              adversary={adversary}
-              thresholdDisplay={thresholdDisplay}
-              showExpandedDetails={showExpandedDetails}
-              isExpanded={isExpanded}
-              onToggleExpand={onToggleExpand}
-            />
+            <p className="truncate text-xs font-semibold">{adversary.name}</p>
           </div>
-
-          {/* Expanded Content */}
-          {showExpandedDetails && (
-            <CollapsibleContent>
-              <Separator />
-              <div className="bg-muted/30 space-y-3 p-3 pt-3">
-                <p className="text-muted-foreground text-sm">
-                  {adversary.description}
-                </p>
-
-                {adversary.motivesAndTactics && (
-                  <div className="rounded-md border border-amber-500/20 bg-amber-500/10 p-2">
-                    <p className="flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400">
-                      <Skull className="size-3" /> Motives & Tactics
-                    </p>
-                    <p className="text-muted-foreground mt-1 text-xs">
-                      {adversary.motivesAndTactics}
-                    </p>
-                  </div>
-                )}
-
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <AdversaryAttackPanel attack={adversary.attack} />
-                  <AdversaryThresholdsPanel thresholds={adversary.thresholds} />
-                </div>
-
-                {adversary.experiences && adversary.experiences.length > 0 && (
-                  <div>
-                    <p className="mb-1 text-xs font-medium">Experiences</p>
-                    <div className="flex flex-wrap gap-1">
-                      {adversary.experiences.map((exp, i) => (
-                        <Badge key={i} variant="secondary" className="text-xs">
-                          {typeof exp === 'string'
-                            ? exp
-                            : `${exp.name} +${exp.bonus}`}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {adversary.features.length > 0 && (
-                  <div>
-                    <p className="mb-2 flex items-center gap-1 text-xs font-medium">
-                      <Zap className="size-3" /> Features (
-                      {adversary.features.length})
-                    </p>
-                    <ul className="space-y-2">
-                      {adversary.features.map((f, i) => (
-                        <AdversaryFeatureItem key={i} feature={f} />
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </CollapsibleContent>
-          )}
-        </Collapsible>
-      </CardContent>
-    </Card>
+          <div className="mt-0.5 flex flex-wrap items-center gap-0.5">
+            <Badge variant="outline" className="h-4 gap-0.5 px-1 text-[9px]">
+              T{adversary.tier} {adversary.role}
+            </Badge>
+            {showPointCost ? (
+              <Badge variant="secondary" className="h-4 px-1 text-[9px]">
+                {pointCost}pt
+              </Badge>
+            ) : null}
+          </div>
+        </div>
+        <QuantityControls
+          selectedCount={selectedCount}
+          canAfford={canAfford}
+          onIncrement={onIncrement}
+          onDecrement={onDecrement}
+        />
+      </div>
+      <AdversaryQuickStats
+        adversary={adversary}
+        thresholdDisplay={thresholdDisplay}
+      />
+    </BattleUnitCardShell>
   );
-}
+});

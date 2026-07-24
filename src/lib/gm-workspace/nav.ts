@@ -29,7 +29,7 @@ export const GM_NAV_GROUP_LABELS: Record<GmNavGroupId, string> = {
   hub: 'Command center',
   campaigns: 'Campaigns',
   table: 'At the table',
-  combat: 'Combat',
+  combat: 'Battles',
   session: 'Session prep',
 };
 
@@ -87,8 +87,8 @@ const GM_NAV_ITEMS: GmNavItem[] = [
   },
   {
     id: 'battles',
-    label: 'Battles',
-    summary: 'Combat tracker, rosters, and saved fights',
+    label: 'All battles',
+    summary: 'Tracker, rosters, and saved battles',
     href: '/gm/battles',
     icon: Swords,
     tone: 'rose',

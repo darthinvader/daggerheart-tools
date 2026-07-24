@@ -17,6 +17,7 @@ import { fetchCharacter } from '@/lib/api/characters';
 import type { CampaignPlayer } from '@/lib/schemas/campaign';
 
 import { CampaignCharacterCard } from './campaign-character-card';
+import { CharacterDraftForm } from './character-draft-form';
 import type { CharacterTracker, NewCharacterDraft } from './types';
 import { characterRecordToTracker, DEFAULT_CHARACTER_DRAFT } from './utils';
 
@@ -78,7 +79,10 @@ export function CampaignCharacterDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Add Character to Battle</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <User className="size-5 text-blue-500" />
+            Add Character to Battle
+          </DialogTitle>
           <DialogDescription>
             Add a player character from the campaign or create a custom entry.
           </DialogDescription>
@@ -164,58 +168,22 @@ function ManualCharacterForm({
   onCancel,
 }: ManualCharacterFormProps) {
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <label className="text-sm font-medium">Name</label>
-        <input
-          className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-          value={draft.name}
-          onChange={event =>
-            onDraftChange({ ...draft, name: event.target.value })
-          }
-          placeholder="Character name"
-        />
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Evasion</label>
-          <input
-            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-            type="number"
-            value={draft.evasion}
-            onChange={event =>
-              onDraftChange({ ...draft, evasion: event.target.value })
-            }
-          />
-        </div>
-        <div className="space-y-2">
-          <label className="text-sm font-medium">HP Max</label>
-          <input
-            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-            type="number"
-            value={draft.hpMax}
-            onChange={event =>
-              onDraftChange({ ...draft, hpMax: event.target.value })
-            }
-          />
-        </div>
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Stress Max</label>
-          <input
-            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-            type="number"
-            value={draft.stressMax}
-            onChange={event =>
-              onDraftChange({ ...draft, stressMax: event.target.value })
-            }
-          />
-        </div>
-      </div>
-      <div className="flex justify-end gap-2 pt-4">
+    <div>
+      <CharacterDraftForm
+        draft={draft}
+        onDraftChange={onDraftChange}
+        idPrefix="manual-char"
+      />
+      <div className="flex justify-end gap-2 pt-2">
         <Button variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button onClick={onAdd} disabled={!draft.name.trim()}>
+        <Button
+          onClick={onAdd}
+          disabled={!draft.name.trim()}
+          className="gap-1.5"
+        >
+          <User className="size-4" />
           Add Character
         </Button>
       </div>

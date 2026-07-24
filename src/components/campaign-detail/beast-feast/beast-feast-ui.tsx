@@ -97,7 +97,7 @@ export function CaveLayerBadge({
   );
 }
 
-export function BeastFeastStat({
+function BeastFeastStat({
   label,
   value,
   icon: Icon,

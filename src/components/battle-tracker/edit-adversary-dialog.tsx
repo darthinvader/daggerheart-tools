@@ -97,6 +97,8 @@ export function EditAdversaryDialog({
       featuresOverride: state.features,
       notes: state.notes,
       countdown: state.countdown,
+      countdownStart: state.countdownStart,
+      countdownLoop: state.countdownLoop,
     });
     onOpenChange(false);
   };

@@ -72,7 +72,7 @@ export function GmDashboardStats({
       />
       <GmStatTile
         icon={Swords}
-        label="Saved fights"
+        label="Saved battles"
         value={snapshot.savedBattleCount}
         tone="amber"
       />
@@ -80,7 +80,7 @@ export function GmDashboardStats({
   );
 }
 
-export function GmDashboardContinue({ campaign }: { campaign: Campaign }) {
+function GmDashboardContinue({ campaign }: { campaign: Campaign }) {
   return (
     <section>
       <GmSectionTitle title="Resume" />
@@ -100,11 +100,7 @@ export function GmDashboardContinue({ campaign }: { campaign: Campaign }) {
   );
 }
 
-export function GmDashboardLiveBattles({
-  battles,
-}: {
-  battles: CampaignBattle[];
-}) {
+function GmDashboardLiveBattles({ battles }: { battles: CampaignBattle[] }) {
   if (battles.length === 0) return null;
 
   return (
@@ -152,11 +148,7 @@ export function GmDashboardLiveBattles({
   );
 }
 
-export function GmDashboardRecentCampaigns({
-  campaigns,
-}: {
-  campaigns: Campaign[];
-}) {
+function GmDashboardRecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
   if (campaigns.length === 0) return null;
 
   return (
@@ -184,7 +176,7 @@ export function GmDashboardRecentCampaigns({
   );
 }
 
-export function GmDashboardEmptyHint() {
+function GmDashboardEmptyHint() {
   return (
     <div className="gm-surface-card flex flex-wrap items-center justify-between gap-2 px-2.5 py-2">
       <p className="text-muted-foreground text-xs leading-snug">
@@ -200,7 +192,7 @@ export function GmDashboardEmptyHint() {
   );
 }
 
-export function GmDashboardSkeleton() {
+function GmDashboardSkeleton() {
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2">

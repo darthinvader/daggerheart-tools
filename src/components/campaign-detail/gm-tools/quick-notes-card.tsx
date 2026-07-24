@@ -3,12 +3,14 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { copyToClipboard } from '@/lib/utils';
+import { cn, copyToClipboard } from '@/lib/utils';
 
 import { GmToolCard } from './gm-tool-card';
+import { useGmToolSurface } from './gm-tool-surface-context';
 
 export function QuickNotesCard() {
   const [notes, setNotes] = useState('');
+  const fillPanel = useGmToolSurface() === 'grid';
 
   return (
     <GmToolCard
@@ -17,9 +19,10 @@ export function QuickNotesCard() {
       hint="Scratch pad for mid-session notes"
       icon={StickyNote}
       iconClassName="text-yellow-500"
+      className={cn(fillPanel && 'flex flex-col')}
     >
       {notes.length > 0 && (
-        <div className="mb-2 flex justify-end">
+        <div className="mb-2 flex shrink-0 justify-end">
           <Button
             size="sm"
             variant="ghost"
@@ -36,9 +39,12 @@ export function QuickNotesCard() {
         value={notes}
         onChange={e => setNotes(e.target.value)}
         placeholder="Jot down notes during your session..."
-        className="min-h-20 resize-y text-sm"
+        className={cn(
+          'min-h-20 text-sm',
+          fillPanel ? 'min-h-0 flex-1 resize-none' : 'resize-y'
+        )}
       />
-      <p className="text-muted-foreground mt-1 text-right text-[10px]">
+      <p className="text-muted-foreground mt-1 shrink-0 text-right text-[10px]">
         {notes.length} chars · Not saved
       </p>
     </GmToolCard>

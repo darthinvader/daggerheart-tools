@@ -36,7 +36,6 @@ import {
 import type { Campaign } from '@/lib/schemas/campaign';
 import { generateId } from '@/lib/utils';
 
-
 interface UseCalendarStateInput {
   campaign: Campaign;
   setCampaign: Dispatch<SetStateAction<Campaign | null>>;

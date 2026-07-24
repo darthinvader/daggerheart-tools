@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ChevronRight, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -129,49 +129,6 @@ export function GmPageHeader({
         </div>
       ) : null}
     </div>
-  );
-}
-
-export function GmQuickActionCard({
-  to,
-  icon: Icon,
-  tone,
-  title,
-  description,
-}: {
-  to: string;
-  icon: LucideIcon;
-  tone: GmPageTone;
-  title: string;
-  description: string;
-}) {
-  const toneClasses = TONE_CLASSES[tone];
-
-  return (
-    <Link to={to} className="group block">
-      <div
-        className={cn(
-          'gm-quick-action-card flex min-h-9 items-center gap-2 border-l-[3px] p-2 sm:p-2.5',
-          toneClasses.accent
-        )}
-      >
-        <div
-          className={cn(
-            'flex size-7 shrink-0 items-center justify-center rounded-md sm:size-8',
-            toneClasses.icon
-          )}
-        >
-          <Icon className="size-4" aria-hidden />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{title}</p>
-          <p className="text-muted-foreground line-clamp-1 text-[11px] leading-snug sm:text-xs">
-            {description}
-          </p>
-        </div>
-        <ChevronRight className="text-muted-foreground size-3.5 shrink-0 opacity-40 transition-opacity group-hover:opacity-80 sm:size-4" />
-      </div>
-    </Link>
   );
 }
 

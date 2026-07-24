@@ -13908,21 +13908,14 @@ main > div:first-child {
     background: oklch(from var(--muted) l c h / 0.1);
   }
 
-  .battle-unit-card {
-    border-color: oklch(from var(--border) l c h / 0.35);
-    background: oklch(from var(--card) l c h / 0.65);
-  }
-
-  .battle-unit-card:hover {
-    border-color: oklch(from var(--border) l c h / 0.55);
-  }
-
-  .encounter-picker-dialog [data-slot='scroll-area-viewport'] {
-    max-height: min(52vh, 28rem);
-  }
-
   .encounter-picker-grid .adversary-select-card {
     height: 100%;
+  }
+
+  /* Skip layout/paint for offscreen picker tiles (100+ cards in the modal). */
+  .encounter-picker-grid > div {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 6rem;
   }
 
   .battle-roster-section__items {
@@ -17947,4 +17940,34 @@ main > div:first-child {
   .character-sheet-content .sheet-section-combat-mobile-zones {
     padding-top: 0.75rem;
   }
+}
+
+/* ─── GM table tools section grid — layout shell ───
+   The grid host sizes from an explicit pixel canvas height
+   (estimateGmSectionGridHeight + fixedRowHeightPx) so panel heights are
+   viewport-independent; these rules make the section-grid container a flex
+   column so the canvas scrolls as one unit inside the workspace body. */
+.gm-tools-panel__grid--section-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.gm-tools-panel__grid--section-grid .gm-play-strip {
+  flex-shrink: 0;
+}
+
+.gm-tools-panel__grid--section-grid .gm-table-tools-unified-grid {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0.25rem;
+  box-sizing: border-box;
+}
+
+.gm-tools-panel__grid--section-grid .combat-grid-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
 }

@@ -98,6 +98,11 @@ function mapAdversaryToPayload(adversary: AdversaryTracker) {
     lastAttackRoll: adversary.lastAttackRoll,
     lastDamageRoll: adversary.lastDamageRoll,
     countdown: adversary.countdown,
+    countdownEnabled: adversary.countdownEnabled,
+    countdownStart: adversary.countdownStart,
+    countdownLoop: adversary.countdownLoop,
+    countdownLabel: adversary.countdownLabel,
+    countdownAdvancement: adversary.countdownAdvancement,
   };
 }
 
@@ -108,6 +113,11 @@ function mapEnvironmentToPayload(environment: EnvironmentTracker) {
     notes: environment.notes,
     features: environment.features,
     countdown: environment.countdown,
+    countdownEnabled: environment.countdownEnabled,
+    countdownStart: environment.countdownStart,
+    countdownLoop: environment.countdownLoop,
+    countdownLabel: environment.countdownLabel,
+    countdownAdvancement: environment.countdownAdvancement,
   };
 }
 

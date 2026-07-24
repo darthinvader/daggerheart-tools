@@ -18,6 +18,7 @@ const EnvironmentFeatureSchema = z.object({
   name: z.string(),
   type: z.string().optional(),
   description: z.string(),
+  questions: z.array(z.string()).optional(),
 });
 
 export const EnvironmentSchema = z.object({

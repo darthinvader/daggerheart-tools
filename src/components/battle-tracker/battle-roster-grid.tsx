@@ -74,7 +74,7 @@ function RosterSection({
       {count === 0 ? (
         <p className="text-muted-foreground px-2 py-3 text-xs">{emptyText}</p>
       ) : (
-        <div className="battle-roster-section__items grid gap-1.5 px-1 pb-1 sm:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
+        <div className="battle-roster-section__items grid gap-1 px-1 pb-1 sm:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
           {children}
         </div>
       )}
@@ -157,14 +157,14 @@ export function BattleRosterGrid({
     >
       <div className="battle-roster-master__list flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <ScrollArea className="min-h-0 flex-1">
-          <div className="space-y-3 py-1 pr-2">
+          <div className="space-y-2 py-1 pr-2">
             <RosterSection
               title="Party"
               count={activeCharacters.length}
               tone="blue"
               onAdd={onAddCharacterClick}
               addLabel="PC"
-              emptyText="No characters — add from the menu or Fight builder."
+              emptyText="No characters — add from the menu or Battle builder."
               graveyard={
                 <BattleGraveyardSection
                   title="Party graveyard"
@@ -205,7 +205,7 @@ export function BattleRosterGrid({
               tone="rose"
               onAdd={onAddAdversaryClick}
               addLabel="Foe"
-              emptyText="No adversaries — add from SRD or Fight builder."
+              emptyText="No adversaries — add from SRD or Battle builder."
               graveyard={
                 <BattleGraveyardSection
                   title="Foe graveyard"

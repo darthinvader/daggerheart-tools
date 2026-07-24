@@ -228,7 +228,7 @@ export function BattleWorkspaceToolbar(props: BattleWorkspaceToolbarProps) {
         value={battleName}
         onChange={e => onNameChange(e.target.value)}
         className="h-7 max-w-[14rem] min-w-[6rem] flex-1 border-0 bg-transparent px-1 text-sm font-semibold shadow-none focus-visible:ring-0"
-        placeholder="Encounter name"
+        placeholder="Battle name"
         aria-label="Battle name"
       />
 
@@ -304,7 +304,7 @@ export function BattleWorkspaceToolbar(props: BattleWorkspaceToolbarProps) {
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onOpenFightBuilder}>
               <Wand2 className="mr-2 size-4" />
-              Fight builder
+              Battle builder
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -334,7 +334,7 @@ export function BattleToolsToggle({
       />
       Table controls
       <span className="text-muted-foreground/70 font-normal">
-        Fear, dice, timer, environment
+        Fear, dice, moves, countdowns, environment
       </span>
     </button>
   );

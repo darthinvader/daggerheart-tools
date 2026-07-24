@@ -46,7 +46,7 @@ function BattlesPage() {
       icon={Swords}
       tone="rose"
       title="Battles"
-      description="Every fight in one place — open the tracker, reuse setups, or tie battles to a campaign."
+      description="Every battle in one place — open the tracker, reuse setups, or tie battles to a campaign."
       contentWidth="full"
     >
       <BattlesHub />

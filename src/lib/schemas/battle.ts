@@ -237,6 +237,14 @@ const BattleAdversarySchema = z.object({
     .optional(),
   /** Countdown tracker for adversary events */
   countdown: z.number().optional(),
+  countdownEnabled: z.boolean().optional(),
+  /** SRD loop countdowns reset to this starting value after triggering */
+  countdownStart: z.number().optional(),
+  countdownLoop: z.boolean().optional(),
+  /** Feature/event the countdown belongs to */
+  countdownLabel: z.string().optional(),
+  /** Advancement clause from the stat block */
+  countdownAdvancement: z.string().optional(),
   /** Sent to graveyard — kept for revive */
   isDefeated: z.boolean().optional(),
 });
@@ -261,6 +269,11 @@ const BattleEnvironmentSchema = z.object({
   notes: z.string().default(''),
   features: z.array(BattleEnvironmentFeatureSchema).default([]),
   countdown: z.number().optional(),
+  countdownEnabled: z.boolean().optional(),
+  countdownStart: z.number().optional(),
+  countdownLoop: z.boolean().optional(),
+  countdownLabel: z.string().optional(),
+  countdownAdvancement: z.string().optional(),
 });
 
 /**

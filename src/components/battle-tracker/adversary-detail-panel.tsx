@@ -120,7 +120,7 @@ function StatCard({
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="bg-card hover:bg-accent/50 cursor-help rounded-lg border p-3 text-center transition-colors">
+          <div className="bg-card hover:bg-accent/50 cursor-help rounded-lg border p-2 text-center transition-colors">
             <Icon className={`mx-auto mb-1 size-4 ${colorClass}`} />
             <p className={`text-lg font-bold ${colorClass}`}>{value}</p>
             <p className="text-muted-foreground text-xs">{label}</p>
@@ -150,7 +150,7 @@ const FEATURE_TYPE_COLORS: Record<string, string> = {
 
 function EmptyDetailPanel() {
   return (
-    <div className="bg-muted/30 flex min-h-0 w-96 shrink-0 flex-col overflow-hidden border-l">
+    <div className="bg-muted/30 flex min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l">
       <div className="flex items-center justify-between border-b px-4 py-3">
         <h3 className="font-semibold">Adversary Details</h3>
       </div>
@@ -194,7 +194,7 @@ function DetailPanelHeader({
 
   return (
     <div className={`shrink-0 border-b ${roleColors.bg}`}>
-      <div className="flex items-center justify-between px-4 py-3">
+      <div className="flex items-center justify-between px-3 py-2">
         <h3 className="truncate font-semibold">{adversary.name}</h3>
         <Button
           variant="ghost"
@@ -205,7 +205,7 @@ function DetailPanelHeader({
           <X className="size-4" />
         </Button>
       </div>
-      <div className="flex flex-wrap gap-1.5 px-4 pb-3">
+      <div className="flex flex-wrap gap-1 px-3 pb-2">
         <Badge className={`text-xs ${roleColors.badge}`}>
           {roleIcon} {adversary.role}
         </Badge>
@@ -393,14 +393,14 @@ function AddToEncounterFooter({
   if (!onAdd) return null;
 
   return (
-    <div className="shrink-0 border-t p-4">
+    <div className="shrink-0 border-t p-3">
       <Button
         className="w-full gap-2"
         onClick={() => onAdd(adversary)}
         disabled={!canAdd}
       >
         <Swords className="size-4" />
-        Add to Encounter
+        Add to Battle
       </Button>
     </div>
   );
@@ -439,11 +439,11 @@ export function AdversaryDetailPanel({
   };
 
   return (
-    <div className="flex min-h-0 w-96 shrink-0 flex-col overflow-hidden border-l">
+    <div className="flex min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l">
       <DetailPanelHeader adversary={adversary} onClose={onClose} />
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-4 p-4">
+        <div className="space-y-3 p-3">
           <p className="text-muted-foreground text-sm">
             {adversary.description}
           </p>

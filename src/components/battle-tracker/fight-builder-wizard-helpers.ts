@@ -89,7 +89,7 @@ export function getEncounterSuggestions({
     const std = standards[0];
     const min = minions[0];
     suggestions.push({
-      name: 'Standard Encounter',
+      name: 'Standard Battle',
       description: '2 Standards + Minions for dynamic combat',
       adversaries: [
         { adversary: std, count: 2 },
@@ -101,7 +101,7 @@ export function getEncounterSuggestions({
   if (minions.length > 0) {
     const min = minions[0];
     suggestions.push({
-      name: 'Swarm Encounter',
+      name: 'Swarm Battle',
       description: 'Many weak foes for action-economy fun',
       adversaries: [{ adversary: min, count: Math.max(4, pcCount * 2) }],
     });

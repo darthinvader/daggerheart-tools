@@ -10,6 +10,7 @@ import {
 } from './battle-workspace-toolbar';
 import { GMResourcesBar } from './gm-resources-bar';
 import type { AdversaryTracker, EnvironmentTracker } from './types';
+import { useBattleShortcuts } from './use-battle-shortcuts';
 import type { useBattleRosterState } from './use-battle-tracker-state';
 
 type RosterState = ReturnType<typeof useBattleRosterState>['rosterState'];
@@ -43,6 +44,12 @@ export function BattleWorkspaceShell({
   const [toolsOpen, setToolsOpen] = useState(
     toolbar.status === 'active' || toolbar.status === 'paused'
   );
+
+  useBattleShortcuts({
+    onFearDelta: delta =>
+      rosterActions.setFearPool(Math.max(0, rosterState.fearPool + delta)),
+    onTickCountdowns: onReduceAllCountdowns,
+  });
 
   return (
     <div className="battle-shell flex min-h-0 flex-1 flex-col overflow-hidden">

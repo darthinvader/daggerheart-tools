@@ -1,24 +1,24 @@
 /**
  * GM resources bar — environment + action-token controls.
  *
- * `EnvironmentCountdownControl`, `ActiveEnvironmentPanel`,
- * `EmptyEnvironmentPanel`, and `ActionTokenTracker`.
+ * `ActiveEnvironmentPanel`, `EmptyEnvironmentPanel`, and `ActionTokenTracker`.
+ * Countdowns use the shared `CountdownControl` from `stat-controls`.
  */
 import {
   CircleDot,
   Crosshair,
   Leaf,
-  Minus,
+  Lightbulb,
   Pencil,
   Plus,
   RotateCcw,
+  Skull,
   Sparkles,
   X,
   Zap,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Tooltip,
@@ -28,7 +28,17 @@ import {
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
-import type { EnvironmentTracker, TrackerSelection } from './types';
+import {
+  getRelativeStrengthDifficulty,
+  matchPotentialAdversaries,
+} from './environment-synergy';
+import { ToolsSegment, toolsSegmentLabelClass } from './gm-tools-segment';
+import { CountdownControl } from './stat-controls';
+import type {
+  AdversaryTracker,
+  EnvironmentTracker,
+  TrackerSelection,
+} from './types';
 
 type Selection = TrackerSelection | null;
 type Spotlight = { id: string; kind: string } | null;
@@ -40,104 +50,9 @@ const ENVIRONMENT_TYPE_ICONS: Record<string, string> = {
   Traversal: '🚶',
 };
 
-interface EnvironmentCountdownControlProps {
-  environment: EnvironmentTracker;
-  onEnvironmentChange: (
-    id: string,
-    fn: (e: EnvironmentTracker) => EnvironmentTracker
-  ) => void;
-}
-
-function EnvironmentCountdownControl({
-  environment,
-  onEnvironmentChange,
-}: EnvironmentCountdownControlProps) {
-  const countdown = environment.countdown ?? 0;
-  const countdownEnabled = environment.countdownEnabled ?? false;
-  const isZero = countdown === 0 && countdownEnabled;
-
-  return (
-    <div
-      className={cn(
-        'flex items-center gap-1 rounded-lg border px-1.5 py-0.5 transition-all',
-        countdownEnabled
-          ? 'border-emerald-300/50 bg-emerald-500/10'
-          : 'border-muted bg-muted/30 opacity-50',
-        isZero && 'animate-pulse border-amber-500 bg-amber-500/20'
-      )}
-    >
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              onClick={() =>
-                onEnvironmentChange(environment.id, e => ({
-                  ...e,
-                  countdownEnabled: !e.countdownEnabled,
-                }))
-              }
-              className={cn(
-                'flex size-4 items-center justify-center rounded-sm border transition-colors',
-                countdownEnabled
-                  ? 'border-emerald-500 bg-emerald-500 text-white'
-                  : 'border-muted-foreground'
-              )}
-            >
-              {countdownEnabled && <span className="text-[10px]">✓</span>}
-            </button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {countdownEnabled ? 'Disable countdown' : 'Enable countdown'}
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <Button
-        size="icon"
-        variant="ghost"
-        className="size-5 hover:bg-emerald-500/20"
-        disabled={!countdownEnabled}
-        onClick={() =>
-          onEnvironmentChange(environment.id, e => ({
-            ...e,
-            countdown: Math.max(0, (e.countdown ?? 0) - 1),
-          }))
-        }
-        aria-label="Decrease countdown"
-      >
-        <Minus className="size-3" />
-      </Button>
-      <span
-        className={cn(
-          'min-w-[1.5ch] text-center text-sm font-medium',
-          countdownEnabled
-            ? 'text-emerald-700 dark:text-emerald-400'
-            : 'text-muted-foreground',
-          isZero && 'text-amber-500'
-        )}
-      >
-        {countdown}
-      </span>
-      <Button
-        size="icon"
-        variant="ghost"
-        className="size-5 hover:bg-emerald-500/20"
-        disabled={!countdownEnabled}
-        onClick={() =>
-          onEnvironmentChange(environment.id, e => ({
-            ...e,
-            countdown: (e.countdown ?? 0) + 1,
-          }))
-        }
-        aria-label="Increase countdown"
-      >
-        <Plus className="size-3" />
-      </Button>
-    </div>
-  );
-}
-
 interface ActiveEnvironmentPanelProps {
   environment: EnvironmentTracker;
+  adversaries?: AdversaryTracker[];
   selection: Selection | null;
   spotlight: Spotlight | null;
   onSelectEnvironment: (env: EnvironmentTracker) => void;
@@ -152,6 +67,7 @@ interface ActiveEnvironmentPanelProps {
 
 export function ActiveEnvironmentPanel({
   environment,
+  adversaries = [],
   selection,
   spotlight,
   onSelectEnvironment,
@@ -160,10 +76,22 @@ export function ActiveEnvironmentPanel({
   onEditEnvironment,
   onEnvironmentChange,
 }: ActiveEnvironmentPanelProps) {
+  // SRD synergies: "Special" difficulties follow the strongest foe in play
+  // (Relative Strength), and potential adversaries light up when present.
+  const relativeDifficulty = getRelativeStrengthDifficulty(
+    environment.source,
+    adversaries.map(a => a.source.difficulty)
+  );
+  const potentialMatches = matchPotentialAdversaries(
+    environment.source,
+    adversaries.map(a => a.source.name)
+  );
+  const potentialInBattle = potentialMatches.filter(m => m.inBattle).length;
+
   return (
-    <div
+    <ToolsSegment
       className={cn(
-        'flex min-h-[3.25rem] items-center gap-2 rounded-xl border-2 border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 px-2.5 py-2',
+        'w-full gap-2 px-2.5',
         spotlight?.id === environment.id && spotlight.kind === 'environment'
           ? 'ring-2 ring-amber-400'
           : '',
@@ -174,36 +102,93 @@ export function ActiveEnvironmentPanel({
     >
       <button
         onClick={() => onSelectEnvironment(environment)}
-        className="flex items-center gap-1.5 text-left"
+        className="flex min-w-0 items-center gap-1.5 text-left"
       >
-        <span className="text-base">
+        <span className="text-sm">
           {ENVIRONMENT_TYPE_ICONS[environment.source.type] ?? '🌲'}
         </span>
-        <div className="min-w-0">
-          <p className="max-w-[7.5rem] truncate text-sm font-bold text-emerald-700 dark:text-emerald-400">
-            {environment.source.name}
-          </p>
-          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
-            <span>T{environment.source.tier}</span>
-            <span>·</span>
-            <Crosshair className="size-3" />
+        <span className="max-w-48 truncate text-xs font-bold text-emerald-700 dark:text-emerald-400">
+          {environment.source.name}
+        </span>
+        <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-[10px]">
+          <span>T{environment.source.tier}</span>
+          <span>·</span>
+          <Crosshair className="size-2.5" />
+          {relativeDifficulty !== null ? (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="cursor-help font-bold text-emerald-600 dark:text-emerald-400">
+                    {relativeDifficulty}*
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-xs text-xs">
+                  Relative Strength (SRD): this environment&apos;s Difficulty
+                  equals the highest-Difficulty adversary in play — currently{' '}
+                  {relativeDifficulty}.
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          ) : (
             <span>{environment.source.difficulty}</span>
-            <span>·</span>
-            <Zap className="size-3" />
-            <span>
-              {environment.features.filter(f => f.active).length}/
-              {environment.features.length}
-            </span>
-          </div>
-        </div>
+          )}
+          <span>·</span>
+          <Zap className="size-2.5" />
+          <span>
+            {environment.features.filter(f => f.active).length}/
+            {environment.features.length}
+          </span>
+        </span>
       </button>
+      {potentialMatches.length > 0 && (
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div
+                className={cn(
+                  'flex shrink-0 cursor-help items-center gap-0.5 text-[10px] font-bold tabular-nums',
+                  potentialInBattle > 0
+                    ? 'text-red-500'
+                    : 'text-muted-foreground'
+                )}
+              >
+                <Skull className="size-3" />
+                {potentialInBattle}/{potentialMatches.length}
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-xs">
+              <p className="mb-1 text-xs font-medium">
+                Potential adversaries (SRD) — {potentialInBattle} in play:
+              </p>
+              <ul className="space-y-0.5 text-xs">
+                {potentialMatches.map(m => (
+                  <li
+                    key={m.entry}
+                    className={cn(
+                      'flex items-center gap-1.5',
+                      m.inBattle
+                        ? 'font-bold text-red-500'
+                        : 'text-muted-foreground'
+                    )}
+                  >
+                    <Skull className="size-2.5 shrink-0" />
+                    {m.entry}
+                    {m.inBattle && <span>— in play</span>}
+                  </li>
+                ))}
+              </ul>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      )}
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="max-w-20 cursor-help text-[10px] text-emerald-600 dark:text-emerald-400">
-              <p className="truncate italic">
-                "{environment.source.impulses[0]}"
-              </p>
+            <div className="text-muted-foreground flex min-w-0 flex-1 cursor-help items-center gap-1 text-[10px] italic">
+              <Lightbulb className="size-3 shrink-0 text-emerald-500" />
+              <span className="truncate">
+                {environment.source.impulses.join(' · ')}
+              </span>
             </div>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="max-w-xs">
@@ -216,44 +201,74 @@ export function ActiveEnvironmentPanel({
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <div className="flex items-center gap-0.5">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="size-6 text-amber-500 hover:text-amber-600"
-                onClick={() => onSpotlightEnvironment(environment)}
-              >
-                <Sparkles className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Spotlight</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="text-muted-foreground hover:text-foreground size-6"
-          onClick={() => onEditEnvironment(environment)}
-        >
-          <Pencil className="size-3.5" />
-        </Button>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="text-muted-foreground hover:text-destructive size-6"
-          onClick={() => onRemoveEnvironment(environment)}
-        >
-          <X className="size-3.5" />
-        </Button>
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <CountdownControl
+          value={environment.countdown ?? 0}
+          enabled={environment.countdownEnabled ?? false}
+          start={environment.countdownStart}
+          loop={environment.countdownLoop}
+          label={environment.countdownLabel}
+          advancement={environment.countdownAdvancement}
+          compact
+          onChange={v =>
+            onEnvironmentChange(environment.id, e => ({
+              ...e,
+              countdown: v,
+              countdownStart:
+                v > (e.countdownStart ?? 0) ? v : e.countdownStart,
+            }))
+          }
+          onEnabledChange={enabled =>
+            onEnvironmentChange(environment.id, e => ({
+              ...e,
+              countdownEnabled: enabled,
+              countdownStart: enabled
+                ? (e.countdownStart ?? e.countdown ?? 0)
+                : e.countdownStart,
+            }))
+          }
+          onLoopChange={loop =>
+            onEnvironmentChange(environment.id, e => ({
+              ...e,
+              countdownLoop: loop,
+            }))
+          }
+        />
+        <div className="flex items-center gap-0.5">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="size-6 text-amber-500 hover:text-amber-600"
+                  onClick={() => onSpotlightEnvironment(environment)}
+                >
+                  <Sparkles className="size-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Spotlight</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground size-6"
+            onClick={() => onEditEnvironment(environment)}
+          >
+            <Pencil className="size-3.5" />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="text-muted-foreground hover:text-destructive size-6"
+            onClick={() => onRemoveEnvironment(environment)}
+          >
+            <X className="size-3.5" />
+          </Button>
+        </div>
       </div>
-      <EnvironmentCountdownControl
-        environment={environment}
-        onEnvironmentChange={onEnvironmentChange}
-      />
-    </div>
+    </ToolsSegment>
   );
 }
 
@@ -264,18 +279,12 @@ export function EmptyEnvironmentPanel({
 }) {
   return (
     <button
-      className="flex min-h-[3.25rem] cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 to-teal-500/5 px-2.5 py-2 transition-colors hover:bg-emerald-500/10"
+      className="border-muted-foreground/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-dashed px-2.5 transition-colors"
       onClick={onAddEnvironment}
     >
-      <div className="flex items-center gap-1">
-        <Leaf className="size-4 text-emerald-500" />
-        <span className="hidden text-sm font-bold text-emerald-600 md:inline dark:text-emerald-400">
-          Environment
-        </span>
-      </div>
-      <Badge variant="outline" className="border-emerald-300 text-emerald-600">
-        <Plus className="mr-0.5 size-3" /> Add
-      </Badge>
+      <Leaf className="size-4 text-emerald-500" />
+      <span className={toolsSegmentLabelClass}>Environment</span>
+      <Plus className="size-3.5" />
     </button>
   );
 }
@@ -319,43 +328,32 @@ export function ActionTokenTracker({
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <div
+          <ToolsSegment
             className={cn(
-              'flex min-h-[3.25rem] items-center gap-2 rounded-xl border-2 px-3 py-2 shadow-sm transition-all md:gap-3',
-              allSpent
-                ? 'animate-pulse border-amber-500/60 bg-gradient-to-r from-amber-600/20 via-yellow-500/15 to-amber-600/20 shadow-amber-500/15'
-                : 'border-cyan-500/30 bg-gradient-to-r from-cyan-500/10 to-sky-500/10'
+              'gap-2 px-2.5 transition-colors',
+              allSpent && 'border-amber-500/50 bg-amber-500/5'
             )}
           >
-            {/* Icon and Label */}
-            <div className="flex items-center gap-2">
-              <div
+            {/* Icon and Label — label flips to GM TURN when all spent */}
+            <div className="flex items-center gap-1">
+              <CircleDot
                 className={cn(
-                  'flex size-8 items-center justify-center rounded-lg',
-                  allSpent ? 'bg-amber-500/25' : 'bg-cyan-500/15'
+                  'size-4',
+                  allSpent ? 'text-amber-400' : 'text-cyan-500'
                 )}
-              >
-                <CircleDot
-                  className={cn(
-                    'size-5',
-                    allSpent ? 'text-amber-400' : 'text-cyan-500'
-                  )}
-                />
-              </div>
+              />
               <span
                 className={cn(
-                  'hidden text-xs font-black tracking-wide md:inline',
-                  allSpent
-                    ? 'text-amber-400'
-                    : 'text-cyan-600 dark:text-cyan-400'
+                  toolsSegmentLabelClass,
+                  allSpent && 'font-bold text-amber-500'
                 )}
               >
-                TOKENS
+                {allSpent ? 'GM Turn' : 'Tokens'}
               </span>
             </div>
 
             {/* Token Dots */}
-            <div className="flex items-center gap-1 md:gap-1.5">
+            <div className="flex items-center gap-1">
               {effectiveTokens.map((spent, i) => (
                 <button
                   key={i}
@@ -364,16 +362,14 @@ export function ActionTokenTracker({
                     toggleToken(i);
                   }}
                   className={cn(
-                    'flex size-6 items-center justify-center rounded-full border-2 transition-all hover:scale-110 md:size-7',
+                    'flex size-5 items-center justify-center rounded-full border transition-all hover:scale-110',
                     spent
-                      ? 'border-gray-500/40 bg-gray-500/15 text-gray-500'
-                      : 'border-cyan-400/50 bg-cyan-500/15 text-cyan-400 shadow-sm shadow-cyan-500/15'
+                      ? 'border-muted-foreground/20 bg-muted/60 text-muted-foreground/40'
+                      : 'border-cyan-500/50 bg-cyan-500/10 text-cyan-500'
                   )}
                   aria-label={`Action token ${i + 1}: ${spent ? 'spent' : 'available'}`}
                 >
-                  <CircleDot
-                    className={cn('size-3 md:size-4', spent && 'opacity-30')}
-                  />
+                  <CircleDot className={cn('size-3', spent && 'opacity-30')} />
                 </button>
               ))}
             </div>
@@ -381,43 +377,33 @@ export function ActionTokenTracker({
             {/* Count */}
             <span
               className={cn(
-                'hidden text-xs font-bold tabular-nums md:inline',
-                allSpent ? 'text-amber-400' : 'text-cyan-600 dark:text-cyan-400'
+                'text-[10px] font-bold tabular-nums',
+                allSpent ? 'text-amber-400' : 'text-muted-foreground'
               )}
             >
               {spentCount}/{characterCount}
             </span>
 
-            {/* GM Turn Indicator */}
-            {allSpent && (
-              <Badge
-                variant="outline"
-                className="animate-bounce border-amber-400 bg-amber-500/20 text-xs font-bold text-amber-300"
-              >
-                GM Turn
-              </Badge>
-            )}
-
             {/* Reset Button */}
             <Button
-              size="sm"
+              size="icon"
               variant="ghost"
               className={cn(
-                'hidden h-7 gap-1 px-2 text-xs font-medium sm:inline-flex',
+                'size-6',
                 allSpent
                   ? 'text-amber-400 hover:bg-amber-500/20 hover:text-amber-300'
-                  : 'text-cyan-500 hover:bg-cyan-500/20 hover:text-cyan-400'
+                  : 'text-muted-foreground hover:bg-cyan-500/15 hover:text-cyan-500'
               )}
               onClick={e => {
                 e.stopPropagation();
                 resetTokens();
               }}
               disabled={spentCount === 0}
+              aria-label="Reset action tokens"
             >
               <RotateCcw className="size-3" />
-              Reset
             </Button>
-          </div>
+          </ToolsSegment>
         </TooltipTrigger>
         <TooltipContent
           side="bottom"

@@ -644,49 +644,6 @@ function createRecipe(
   };
 }
 
-/**
- * Get ingredients for a beast by name.
- */
-function getIngredientsForBeast(beastName: string): string[] {
-  const beast = PLOVER_CAVE_BEASTS.find(
-    b => b.beastName.toLowerCase() === beastName.toLowerCase()
-  );
-  return beast?.possibleIngredients ?? [];
-}
-
-/**
- * Get ingredient count for a beast by HP.
- */
-function getIngredientCountForBeast(maxHP: number): number {
-  return getIngredientCountFromHP(maxHP);
-}
-
-/**
- * Get random bloom from a cave layer.
- */
-function getRandomBloom(
-  layer: 'Shallows' | 'Twilight' | 'Abyss' | 'Hadral'
-): Omit<Ingredient, 'id' | 'createdAt'> | null {
-  const blooms = PLOVER_CAVE_INGREDIENTS.filter(
-    i => i.sourceType === 'Bloom' && i.sourceCreature === layer
-  );
-  if (blooms.length === 0) return null;
-  return blooms[Math.floor(Math.random() * blooms.length)];
-}
-
-/**
- * Get a featured ingredient for a leader/solo adversary.
- */
-function getFeaturedIngredient(
-  creatureName: string
-): Omit<SpecialIngredient, 'id' | 'createdAt'> | null {
-  return (
-    FEATURED_INGREDIENTS.find(i =>
-      i.sourceCreature.toLowerCase().includes(creatureName.toLowerCase())
-    ) ?? null
-  );
-}
-
 /** All ingredient templates available for manual add / harvest tools. */
 export const ALL_INGREDIENT_TEMPLATES: Omit<Ingredient, 'id' | 'createdAt'>[] =
   [...PLOVER_CAVE_INGREDIENTS, ...FEATURED_INGREDIENTS];
@@ -700,10 +657,3 @@ export function createIngredientFromTemplate(
     createdAt: new Date().toISOString(),
   };
 }
-
-export {
-  getFeaturedIngredient,
-  getIngredientCountForBeast,
-  getIngredientsForBeast,
-  getRandomBloom,
-};

@@ -59,8 +59,8 @@ export function FightBuilderWizard({
       <DialogContent
         aria-describedby={undefined}
         className={cn(
-          'encounter-picker-dialog flex h-full w-full flex-col gap-0 p-0 sm:h-auto sm:max-h-[90vh]',
-          isQuick ? 'sm:max-w-[92vw]' : 'sm:max-w-[95vw]'
+          'encounter-picker-dialog flex h-full w-full flex-col gap-0 p-0 sm:h-[92vh] sm:max-h-[92vh]',
+          isQuick ? 'sm:max-w-[94vw]' : 'sm:max-w-[96vw]'
         )}
       >
         <WizardHeader

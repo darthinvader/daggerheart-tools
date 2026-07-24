@@ -8,7 +8,6 @@ import {
   MapPin,
   Pencil,
   RotateCcw,
-  Shield,
   Skull,
   Sparkles,
   Trash2,
@@ -26,55 +25,11 @@ import {
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
-import type { EffectiveThresholds } from './adversary-effective-values';
 import type { AttackRollResult, DamageRollResult } from './roster-cards-dice';
 import type { EnvironmentTracker } from './types';
 import { parseFearCost } from './utils';
 
 // ============== Style Constants ==============
-
-export const TIER_BORDER_COLORS: Record<string, string> = {
-  '1': 'border-l-emerald-500',
-  '2': 'border-l-yellow-500',
-  '3': 'border-l-orange-500',
-  '4': 'border-l-red-500',
-};
-
-export const TIER_STRIPE_COLORS: Record<string, string> = {
-  '1': 'bg-emerald-500',
-  '2': 'bg-yellow-500',
-  '3': 'bg-orange-500',
-  '4': 'bg-red-500',
-};
-
-export function battleRosterCardClass({
-  isSelected,
-  isSpotlight,
-  className,
-}: {
-  isSelected?: boolean;
-  isSpotlight?: boolean;
-  className?: string;
-}) {
-  return cn(
-    'battle-roster-card group relative flex gap-1.5 rounded-lg p-2 transition-colors',
-    isSelected && 'ring-primary/50 ring-1',
-    isSpotlight && 'ring-1 ring-amber-400/60',
-    className
-  );
-}
-
-export function BattleRosterStripe({ className }: { className: string }) {
-  return (
-    <div
-      className={cn(
-        'battle-roster-card__stripe w-0.5 shrink-0 self-stretch rounded-full',
-        className
-      )}
-      aria-hidden
-    />
-  );
-}
 
 export const TIER_BG_COLORS: Record<string, string> = {
   '1': 'bg-emerald-500/10',
@@ -253,62 +208,6 @@ export function StatBadge({
         </Badge>
       </TooltipTrigger>
       <TooltipContent>{tooltip}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-export function ThresholdsDisplay({
-  thresholds,
-  hasOverride,
-  useMassive,
-}: {
-  thresholds: string | EffectiveThresholds;
-  hasOverride: boolean;
-  useMassive?: boolean;
-}) {
-  const isString = typeof thresholds === 'string';
-  const formatValue = (value: number | null | undefined) => value ?? '—';
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <div
-          className={cn(
-            'text-muted-foreground flex items-center gap-1 text-xs',
-            hasOverride && 'text-blue-600 dark:text-blue-400'
-          )}
-        >
-          <Shield className="size-3 shrink-0 text-blue-500" />
-          <span className="hidden sm:inline">Thresholds:</span>
-          <span className="text-yellow-600 dark:text-yellow-400">
-            {isString ? thresholds : formatValue(thresholds.major)}
-          </span>
-          {!isString && (
-            <>
-              <span>/</span>
-              <span className="text-red-600 dark:text-red-400">
-                {formatValue(thresholds.severe)}
-              </span>
-              {useMassive && thresholds.massive != null && (
-                <>
-                  <span>/</span>
-                  <span className="text-purple-600 dark:text-purple-400">
-                    {formatValue(thresholds.massive)}
-                  </span>
-                </>
-              )}
-            </>
-          )}
-          {hasOverride && <span className="text-[10px]">*</span>}
-        </div>
-      </TooltipTrigger>
-      <TooltipContent>
-        Major / Severe
-        {useMassive && !isString && thresholds.massive ? ' / Massive' : ''}{' '}
-        damage thresholds
-        {hasOverride && (
-          <span className="block text-xs text-blue-400">Modified</span>
-        )}
-      </TooltipContent>
     </Tooltip>
   );
 }

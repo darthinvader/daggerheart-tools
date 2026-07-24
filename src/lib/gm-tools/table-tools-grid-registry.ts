@@ -48,17 +48,17 @@ const PRESET_LAYOUTS = new Map<string, SheetGridLayout>([
   [
     'countdown-clocks|player-spotlight|action-roll-resolver',
     [
-      { i: 'countdown-clocks', x: 0, y: 0, w: 34, h: 26, ...MIN_PANEL },
-      { i: 'player-spotlight', x: 34, y: 0, w: 33, h: 26, ...MIN_PANEL },
+      { i: 'countdown-clocks', x: 0, y: 0, w: 34, h: 16, ...MIN_PANEL },
+      { i: 'player-spotlight', x: 34, y: 0, w: 33, h: 16, ...MIN_PANEL },
       { i: 'action-roll-resolver', x: 67, y: 0, w: 33, h: 30, ...MIN_PANEL },
     ],
   ],
   [
     'random-generators|improv-helper|loot-generator',
     [
-      { i: 'random-generators', x: 0, y: 0, w: 100, h: 32, ...MIN_PANEL },
-      { i: 'improv-helper', x: 0, y: 32, w: 50, h: 22, ...MIN_PANEL },
-      { i: 'loot-generator', x: 50, y: 32, w: 50, h: 22, ...MIN_PANEL },
+      { i: 'random-generators', x: 0, y: 0, w: 100, h: 16, ...MIN_PANEL },
+      { i: 'improv-helper', x: 0, y: 16, w: 50, h: 12, ...MIN_PANEL },
+      { i: 'loot-generator', x: 50, y: 16, w: 50, h: 12, ...MIN_PANEL },
     ],
   ],
   [

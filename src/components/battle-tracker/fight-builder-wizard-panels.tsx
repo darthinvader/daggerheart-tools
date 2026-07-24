@@ -90,7 +90,7 @@ export function AdversarySearchBar({
 }) {
   const isQuick = mode === 'quick';
   return (
-    <div className="encounter-picker-search shrink-0 border-b px-3 py-2">
+    <div className="encounter-picker-search shrink-0 border-b px-3 py-1.5">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[12rem] flex-1">
           <Swords className="text-muted-foreground absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
@@ -165,46 +165,41 @@ export function SuggestionsPanel({
 }) {
   if (suggestions.length === 0) return null;
   return (
-    <div className="border-b bg-amber-500/5 p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-semibold text-amber-600 dark:text-amber-400">
-          <Sparkles className="size-4" />
-          Quick Suggestions
-        </div>
-        {!showSuggestions && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onShowSuggestions(true)}
-            className="h-6 text-xs text-amber-600 dark:text-amber-400"
-          >
-            <Sparkles className="mr-1 size-3" />
-            Show Suggestions
-          </Button>
-        )}
-      </div>
-      {showSuggestions && (
-        <div className="flex flex-wrap gap-2">
-          {suggestions.map((sug, i) => (
-            <TooltipProvider key={i}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onApplySuggestion(sug)}
-                    className="h-8"
-                  >
-                    {sug.name}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{sug.description}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          ))}
-        </div>
+    <div className="bg-muted/40 flex flex-wrap items-center gap-1.5 border-b px-3 py-1.5">
+      <span className="text-muted-foreground flex items-center gap-1.5 text-[10px] font-semibold tracking-wide uppercase">
+        <Sparkles className="size-3" />
+        Quick Suggestions
+      </span>
+      {showSuggestions ? (
+        suggestions.map((sug, i) => (
+          <TooltipProvider key={i}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onApplySuggestion(sug)}
+                  className="h-7 text-xs"
+                >
+                  {sug.name}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{sug.description}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        ))
+      ) : (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onShowSuggestions(true)}
+          className="h-7 text-xs"
+        >
+          <Sparkles className="mr-1 size-3" />
+          Show Suggestions
+        </Button>
       )}
     </div>
   );
@@ -223,7 +218,7 @@ export function SelectedAdversariesPanel({
 }) {
   if (selectedAdversaries.length === 0) return null;
   return (
-    <div className="bg-muted/30 shrink-0 border-b px-3 py-2">
+    <div className="bg-muted/30 shrink-0 border-b px-3 py-1.5">
       <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
         <span>Selected ({getSelectedCount(selectedAdversaries)})</span>
         <Button
@@ -285,7 +280,7 @@ export function AdversaryListGrid({
 }) {
   return (
     <ScrollArea className="min-h-0 flex-1">
-      <div className="encounter-picker-grid grid gap-1.5 p-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+      <div className="encounter-picker-grid grid gap-1 p-1.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         {filteredAdversaries.map(adv => {
           const selected = selectedAdversaries.find(
             s => s.adversary.name === adv.name
@@ -307,7 +302,6 @@ export function AdversaryListGrid({
                 adversary={adv}
                 selectedCount={selected?.count ?? 0}
                 canAfford={canAfford}
-                showExpandedDetails={false}
                 showPointCost={showPointCost}
                 onIncrement={() => onAdd(adv)}
                 onDecrement={() => onRemove(adv.name)}
@@ -329,23 +323,23 @@ export function WizardHeader({
 }) {
   const isQuick = mode === 'quick';
   return (
-    <DialogHeader className="encounter-picker-header border-b bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-4 py-3">
+    <DialogHeader className="encounter-picker-header border-b px-4 py-2">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-500/20">
+          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10">
             {isQuick ? (
-              <Swords className="size-4 text-amber-500" />
+              <Swords className="size-4 text-rose-500" />
             ) : (
-              <Wand2 className="size-4 text-amber-500" />
+              <Wand2 className="size-4 text-rose-500" />
             )}
           </div>
           <div className="min-w-0">
             <DialogTitle className="text-base">
-              {isQuick ? 'Add to Encounter' : 'Fight Builder'}
+              {isQuick ? 'Add Adversaries' : 'Battle Builder'}
             </DialogTitle>
             <p className="text-muted-foreground truncate text-xs">
               {isQuick
-                ? 'Pick adversaries from the SRD — same cards as Fight Builder'
+                ? 'Pick SRD adversaries — same cards as the Battle Builder'
                 : 'Balance foes with battle points for your party'}
             </p>
           </div>
@@ -387,7 +381,7 @@ export function WizardFooter({
 }) {
   const isQuick = mode === 'quick';
   return (
-    <DialogFooter className="encounter-picker-footer border-t px-4 py-3">
+    <DialogFooter className="encounter-picker-footer border-t px-4 py-2">
       <div className="flex w-full items-center justify-between gap-3">
         {!isQuick ? (
           <div className="flex items-center gap-2 text-xs sm:text-sm">

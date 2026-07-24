@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+
+import { ToolsSegment, toolsSegmentLabelClass } from './gm-tools-segment';
 
 const MIN_DC = 5;
 const MAX_DC = 30;
@@ -51,31 +52,22 @@ export default function GlobalSaveDC({
   }
 
   return (
-    <div
-      className={cn(
-        'flex min-h-13 items-center gap-2 rounded-lg border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-2.5 py-2',
-        className
-      )}
-    >
+    <ToolsSegment className={className}>
       {/* Icon + Label */}
-      <div className="flex items-center gap-1">
-        <Target className="size-4 text-amber-500" />
-        <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
-          DC
-        </span>
-      </div>
+      <Target className="size-4 text-amber-500" />
+      <span className={toolsSegmentLabelClass}>DC</span>
 
       {/* Controls */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-0.5">
         <Button
           size="icon"
           variant="ghost"
-          className="size-7 hover:bg-amber-500/20"
+          className="size-5 hover:bg-amber-500/15 hover:text-amber-500"
           onClick={() => onChange(clampDC(value - 1))}
           disabled={value <= MIN_DC}
           aria-label="Decrease DC"
         >
-          <Minus className="size-3.5" />
+          <Minus className="size-3" />
         </Button>
 
         {isEditing ? (
@@ -88,7 +80,7 @@ export default function GlobalSaveDC({
             onChange={e => setDraft(e.target.value)}
             onBlur={commitEdit}
             onKeyDown={handleKeyDown}
-            className="h-8 w-12 border-amber-400/50 bg-amber-500/10 text-center text-lg font-black tabular-nums focus-visible:ring-amber-500"
+            className="h-6 w-10 border-amber-400/50 bg-amber-500/10 text-center text-sm font-bold tabular-nums focus-visible:ring-amber-500"
           />
         ) : (
           <button
@@ -97,7 +89,7 @@ export default function GlobalSaveDC({
               setDraft(String(value));
               setIsEditing(true);
             }}
-            className="flex h-8 min-w-10 cursor-pointer items-center justify-center rounded-md text-2xl font-black text-amber-600 tabular-nums transition-colors hover:bg-amber-500/20 dark:text-amber-400"
+            className="flex h-6 min-w-8 cursor-pointer items-center justify-center rounded-md text-sm font-bold text-amber-600 tabular-nums transition-colors hover:bg-amber-500/15 dark:text-amber-400"
             aria-label={`DC ${value}, click to edit`}
           >
             {value}
@@ -107,14 +99,14 @@ export default function GlobalSaveDC({
         <Button
           size="icon"
           variant="ghost"
-          className="size-7 hover:bg-amber-500/20"
+          className="size-5 hover:bg-amber-500/15 hover:text-amber-500"
           onClick={() => onChange(clampDC(value + 1))}
           disabled={value >= MAX_DC}
           aria-label="Increase DC"
         >
-          <Plus className="size-3.5" />
+          <Plus className="size-3" />
         </Button>
       </div>
-    </div>
+    </ToolsSegment>
   );
 }

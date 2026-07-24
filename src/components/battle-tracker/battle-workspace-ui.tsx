@@ -1,4 +1,3 @@
-import type { LucideIcon } from 'lucide-react';
 import { Check, Loader2 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -98,81 +97,6 @@ export function BattleSaveIndicator({
   }
 
   return null;
-}
-
-export function BattleStatChip({
-  icon: Icon,
-  label,
-  value,
-  tone = 'neutral',
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string | number;
-  tone?: 'blue' | 'rose' | 'amber' | 'neutral';
-}) {
-  const toneClass = {
-    blue: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
-    rose: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
-    amber: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
-    neutral: 'bg-muted/40 text-foreground',
-  }[tone];
-
-  return (
-    <div
-      className={cn(
-        'flex min-w-[5.5rem] flex-col gap-0.5 rounded-lg px-3 py-2',
-        toneClass
-      )}
-    >
-      <span className="text-muted-foreground flex items-center gap-1 text-[10px] font-semibold tracking-wide uppercase">
-        <Icon className="size-3 opacity-80" />
-        {label}
-      </span>
-      <span className="text-lg leading-none font-bold tabular-nums">
-        {value}
-      </span>
-    </div>
-  );
-}
-
-export function BattleWorkspaceHero({
-  eyebrow,
-  title,
-  description,
-  badges,
-  stats,
-}: {
-  eyebrow: string;
-  title: React.ReactNode;
-  description?: string;
-  badges?: React.ReactNode;
-  stats?: React.ReactNode;
-}) {
-  return (
-    <div className="battle-workspace-hero">
-      <div className="battle-workspace-hero-glow" aria-hidden />
-      <div className="battle-workspace-hero-inner">
-        <div className="min-w-0 space-y-2">
-          <p className="battle-workspace-hero-eyebrow">{eyebrow}</p>
-          <div className="battle-workspace-hero-title">{title}</div>
-          {description ? (
-            <p className="battle-workspace-hero-lead">{description}</p>
-          ) : null}
-          {badges ? (
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {badges}
-            </div>
-          ) : null}
-        </div>
-        {stats ? (
-          <div className="battle-workspace-stats flex flex-wrap gap-2">
-            {stats}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
 }
 
 export function BattleSaveTooltip({

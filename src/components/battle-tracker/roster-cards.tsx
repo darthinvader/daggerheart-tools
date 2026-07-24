@@ -5,15 +5,7 @@
  * feeds adversary roll state from use-adversary-roll-state. Pure dice helpers
  * live in roster-cards-dice.
  */
-import {
-  Check,
-  Crosshair,
-  Heart,
-  Shield,
-  Sparkles,
-  Star,
-  Zap,
-} from 'lucide-react';
+import { Crosshair, Heart, Shield, Sparkles, Star, Zap } from 'lucide-react';
 import { memo, useCallback } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -180,6 +172,7 @@ export const CharacterCard = memo(function CharacterCard({
           colorClass="text-red-600 dark:text-red-400"
           icon={<Heart className="size-2.5" />}
           readOnly={isReadOnly}
+          variant="compact"
           onChange={handleHpChange}
         />
         <StatMini
@@ -189,6 +182,7 @@ export const CharacterCard = memo(function CharacterCard({
           colorClass="text-purple-600 dark:text-purple-400"
           icon={<Zap className="size-2.5" />}
           readOnly={isReadOnly}
+          variant="compact"
           onChange={handleStressChange}
         />
       </div>
@@ -261,13 +255,31 @@ export const AdversaryCard = memo(function AdversaryCard({
   );
 
   const handleCountdownChange = useCallback(
-    (v: number) => onChange(adversary.id, a => ({ ...a, countdown: v })),
+    (v: number) =>
+      onChange(adversary.id, a => ({
+        ...a,
+        countdown: v,
+        // Keep the reset target sensible when the GM raises it manually.
+        countdownStart: v > (a.countdownStart ?? 0) ? v : a.countdownStart,
+      })),
     [adversary.id, onChange]
   );
 
   const handleCountdownEnabledChange = useCallback(
     (enabled: boolean) =>
-      onChange(adversary.id, a => ({ ...a, countdownEnabled: enabled })),
+      onChange(adversary.id, a => ({
+        ...a,
+        countdownEnabled: enabled,
+        countdownStart: enabled
+          ? (a.countdownStart ?? a.countdown ?? 0)
+          : a.countdownStart,
+      })),
+    [adversary.id, onChange]
+  );
+
+  const handleCountdownLoopChange = useCallback(
+    (loop: boolean) =>
+      onChange(adversary.id, a => ({ ...a, countdownLoop: loop })),
     [adversary.id, onChange]
   );
 
@@ -290,14 +302,6 @@ export const AdversaryCard = memo(function AdversaryCard({
       isSpotlight={isSpotlight}
       isDimmed={adversary.hasActedThisRound}
     >
-      {adversary.hasActedThisRound ? (
-        <div className="pointer-events-none absolute top-1.5 right-1.5">
-          <div className="flex size-5 items-center justify-center rounded-full bg-green-500/20">
-            <Check className="size-3 text-green-500" />
-          </div>
-        </div>
-      ) : null}
-
       <div className="relative">
         <AdversaryHeader
           source={source}
@@ -316,9 +320,6 @@ export const AdversaryCard = memo(function AdversaryCard({
         <AdversaryAttackBar
           effectiveAttack={effectiveAttack}
           hasAttackOverride={hasAttackOverride}
-          hasThresholdsOverride={hasThresholdsOverride}
-          effectiveThresholds={effectiveThresholds}
-          useMassiveThreshold={useMassiveThreshold}
           attackRoll={rollState.attackRoll}
           damageRoll={rollState.damageRoll}
           isRolling={rollState.isRolling}
@@ -327,18 +328,25 @@ export const AdversaryCard = memo(function AdversaryCard({
           rollDamageAction={rollState.rollDamageAction}
           attackMod={rollState.attackMod}
         />
-        <AdversaryFeaturesTooltip
-          features={effectiveFeatures}
-          hasOverride={hasFeaturesOverride}
-        />
-        <AdversaryActionFooter
-          countdown={countdown}
-          countdownEnabled={adversary.countdownEnabled ?? false}
-          hasActedThisRound={adversary.hasActedThisRound ?? false}
-          onCountdownChange={handleCountdownChange}
-          onCountdownEnabledChange={handleCountdownEnabledChange}
-          onToggleActed={handleToggleActed}
-        />
+        <div className="flex items-center gap-1">
+          <AdversaryFeaturesTooltip
+            features={effectiveFeatures}
+            hasOverride={hasFeaturesOverride}
+          />
+          <AdversaryActionFooter
+            countdown={countdown}
+            countdownEnabled={adversary.countdownEnabled ?? false}
+            countdownStart={adversary.countdownStart}
+            countdownLoop={adversary.countdownLoop}
+            countdownLabel={adversary.countdownLabel}
+            countdownAdvancement={adversary.countdownAdvancement}
+            hasActedThisRound={adversary.hasActedThisRound ?? false}
+            onCountdownChange={handleCountdownChange}
+            onCountdownEnabledChange={handleCountdownEnabledChange}
+            onCountdownLoopChange={handleCountdownLoopChange}
+            onToggleActed={handleToggleActed}
+          />
+        </div>
       </div>
     </BattleUnitCardShell>
   );
@@ -369,13 +377,31 @@ export const EnvironmentCard = memo(function EnvironmentCard({
   const countdown = environment.countdown ?? 0;
 
   const handleCountdownChange = useCallback(
-    (v: number) => onChange(environment.id, e => ({ ...e, countdown: v })),
+    (v: number) =>
+      onChange(environment.id, e => ({
+        ...e,
+        countdown: v,
+        // Keep the reset target sensible when the GM raises it manually.
+        countdownStart: v > (e.countdownStart ?? 0) ? v : e.countdownStart,
+      })),
     [environment.id, onChange]
   );
 
   const handleCountdownEnabledChange = useCallback(
     (enabled: boolean) =>
-      onChange(environment.id, e => ({ ...e, countdownEnabled: enabled })),
+      onChange(environment.id, e => ({
+        ...e,
+        countdownEnabled: enabled,
+        countdownStart: enabled
+          ? (e.countdownStart ?? e.countdown ?? 0)
+          : e.countdownStart,
+      })),
+    [environment.id, onChange]
+  );
+
+  const handleCountdownLoopChange = useCallback(
+    (loop: boolean) =>
+      onChange(environment.id, e => ({ ...e, countdownLoop: loop })),
     [environment.id, onChange]
   );
 
@@ -406,8 +432,13 @@ export const EnvironmentCard = memo(function EnvironmentCard({
         <CountdownControl
           value={countdown}
           enabled={environment.countdownEnabled ?? false}
+          start={environment.countdownStart}
+          loop={environment.countdownLoop}
+          label={environment.countdownLabel}
+          advancement={environment.countdownAdvancement}
           onChange={handleCountdownChange}
           onEnabledChange={handleCountdownEnabledChange}
+          onLoopChange={handleCountdownLoopChange}
         />
       </div>
     </div>

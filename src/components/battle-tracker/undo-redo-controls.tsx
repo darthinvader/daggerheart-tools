@@ -17,6 +17,8 @@ import {
 import type { UndoEntryMeta } from '@/lib/undo';
 import { formatRelativeTimeFromMs } from '@/lib/utils/date';
 
+import { ToolsSegment } from './gm-tools-segment';
+
 interface UndoRedoControlsProps {
   canUndo: boolean;
   canRedo: boolean;
@@ -52,24 +54,8 @@ export function UndoRedoControls({
   const nextUndo = undoStack.at(0);
   const nextRedo = redoStack.at(0);
 
-  return (
-    <div
-      className={
-        compact
-          ? 'border-border/40 hidden items-center gap-0.5 border-l pl-2 md:flex'
-          : 'flex min-h-13 items-center gap-2 rounded-lg border-2 border-slate-500/30 bg-gradient-to-r from-slate-500/10 to-zinc-500/10 px-2.5 py-2'
-      }
-    >
-      {/* Icon + Label (hidden in compact mode) */}
-      {!compact && (
-        <div className="flex items-center gap-1">
-          <History className="size-4 text-slate-500" />
-          <span className="text-sm font-bold text-slate-600 dark:text-slate-400">
-            History
-          </span>
-        </div>
-      )}
-
+  const controls = (
+    <>
       {/* Undo / Redo buttons */}
       <TooltipProvider>
         <div className="flex items-center gap-0.5">
@@ -78,12 +64,12 @@ export function UndoRedoControls({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-7"
+                className="size-6"
                 disabled={!canUndo}
                 onClick={handleUndo}
                 aria-label="Undo"
               >
-                <Undo2 className="size-4" />
+                <Undo2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -98,12 +84,12 @@ export function UndoRedoControls({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-7"
+                className="size-6"
                 disabled={!canRedo}
                 onClick={handleRedo}
                 aria-label="Redo"
               >
-                <Redo2 className="size-4" />
+                <Redo2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -125,10 +111,7 @@ export function UndoRedoControls({
               className="h-6 gap-1 px-1.5"
               aria-label="Show undo history"
             >
-              <Badge
-                variant="secondary"
-                className="h-5 bg-slate-500/20 px-1.5 text-xs"
-              >
+              <Badge variant="secondary" className="h-4 px-1 text-[10px]">
                 {undoStack.length}
               </Badge>
               <ChevronDown className="size-3" />
@@ -188,6 +171,21 @@ export function UndoRedoControls({
           </PopoverContent>
         </Popover>
       )}
-    </div>
+    </>
+  );
+
+  if (compact) {
+    return (
+      <div className="border-border/40 hidden items-center gap-0.5 border-l pl-2 md:flex">
+        {controls}
+      </div>
+    );
+  }
+
+  return (
+    <ToolsSegment>
+      <History className="text-muted-foreground size-4" />
+      {controls}
+    </ToolsSegment>
   );
 }

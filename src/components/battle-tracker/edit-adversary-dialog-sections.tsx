@@ -151,10 +151,18 @@ export function AdversaryNotesEditor({
 
 export function AdversaryCountdownEditor({
   countdown,
+  countdownStart,
+  countdownLoop,
   onCountdownChange,
+  onCountdownStartChange,
+  onCountdownLoopChange,
 }: {
   countdown: number;
+  countdownStart: number;
+  countdownLoop: boolean;
   onCountdownChange: (value: number) => void;
+  onCountdownStartChange: (value: number) => void;
+  onCountdownLoopChange: (value: boolean) => void;
 }) {
   const label =
     countdown === 0
@@ -166,7 +174,7 @@ export function AdversaryCountdownEditor({
   return (
     <div className="space-y-2">
       <Label className="text-sm font-medium">Countdown Timer</Label>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           size="icon"
           variant="outline"
@@ -191,6 +199,43 @@ export function AdversaryCountdownEditor({
         </Button>
         <span className="text-muted-foreground text-sm">{label}</span>
       </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Label
+          htmlFor="countdown-start"
+          className="text-muted-foreground text-xs"
+        >
+          Start
+        </Label>
+        <Input
+          id="countdown-start"
+          type="number"
+          min={0}
+          value={countdownStart}
+          onChange={event =>
+            onCountdownStartChange(
+              Math.max(0, parseInt(event.target.value) || 0)
+            )
+          }
+          className="h-8 w-16 text-center"
+        />
+        <label
+          htmlFor="countdown-loop"
+          className="flex cursor-pointer items-center gap-1.5 text-sm"
+        >
+          <input
+            id="countdown-loop"
+            type="checkbox"
+            checked={countdownLoop}
+            onChange={event => onCountdownLoopChange(event.target.checked)}
+            className="accent-primary size-4"
+          />
+          Loop — resets to start after triggering (SRD)
+        </label>
+      </div>
+      <p className="text-muted-foreground text-xs">
+        Standard countdowns tick on every PC action roll and trigger at 0. Loops
+        reset to the start value after you apply the triggered effect.
+      </p>
     </div>
   );
 }

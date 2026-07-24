@@ -18,6 +18,8 @@ export type AdversaryEditorState = {
   difficulty: number;
   notes: string;
   countdown: number;
+  countdownStart: number;
+  countdownLoop: boolean;
   attackName: string;
   attackModifier: string;
   attackRange: string;
@@ -39,6 +41,8 @@ export type AdversaryEditorActions = {
   setDifficulty: (value: number) => void;
   setNotes: (value: string) => void;
   setCountdown: (value: number) => void;
+  setCountdownStart: (value: number) => void;
+  setCountdownLoop: (value: boolean) => void;
   setAttackName: (value: string) => void;
   setAttackModifier: (value: string) => void;
   setAttackRange: (value: string) => void;
@@ -70,6 +74,8 @@ function getInitialState(
       adversary?.difficultyOverride ?? adversary?.source.difficulty ?? 0,
     notes: adversary?.notes ?? '',
     countdown: adversary?.countdown ?? 0,
+    countdownStart: adversary?.countdownStart ?? adversary?.countdown ?? 0,
+    countdownLoop: adversary?.countdownLoop ?? false,
     attackName: initialAttack.name,
     attackModifier: initialAttack.modifier,
     attackRange: initialAttack.range,
@@ -154,6 +160,8 @@ export function useAdversaryEditorState(
       setDifficulty: value => setField('difficulty', value),
       setNotes: value => setField('notes', value),
       setCountdown: value => setField('countdown', value),
+      setCountdownStart: value => setField('countdownStart', value),
+      setCountdownLoop: value => setField('countdownLoop', value),
       setAttackName: value => setField('attackName', value),
       setAttackModifier: value => setField('attackModifier', value),
       setAttackRange: value => setField('attackRange', value),

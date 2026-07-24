@@ -150,14 +150,6 @@ export function findMatchedSets(
 }
 
 /**
- * Calculates the meal rating from matched sets.
- * Per the rulebook: sum of the matched values (not multiplied by count).
- */
-export function calculateMealRating(matchedSets: MatchedSet[]): number {
-  return matchedSets.reduce((sum, set) => sum + set.value, 0);
-}
-
-/**
  * Determines meal quality from the rating (rulebook thresholds).
  */
 export function getMealQuality(rating: number): CookingResult['quality'] {

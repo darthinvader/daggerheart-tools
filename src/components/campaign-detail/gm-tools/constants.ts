@@ -301,22 +301,3 @@ export const IMPROV_PROMPTS = [
   'What weather or environmental detail sets the mood?',
   'What contradiction exists in this situation?',
 ];
-
-export const GM_TIPS = [
-  "Ask your players: 'What does your character notice?' — it shifts narration to them.",
-  'When in doubt, use a Soft Move. Save Hard Moves for high-drama moments.',
-  'Fear is a resource, not a punishment. Spending it creates exciting moments.',
-  'Let silence sit. Players will fill it with character moments.',
-  'Name every NPC, even minor ones. It makes the world feel alive.',
-  'End sessions on a cliffhanger. It builds anticipation for next time.',
-  "If the table is laughing, don't interrupt. Joy is the goal.",
-  'Use countdown clocks visibly. Player urgency drives great stories.',
-  'Revisit player backstories regularly. It shows you care about their characters.',
-  "Telegraph danger: 'You notice the ground is trembling...' gives players agency.",
-  "Don't prep plots, prep situations. Let players determine the direction.",
-  'When players roll with Fear, make the consequence interesting, not just punishing.',
-  "Check in with quiet players: 'What is [character name] doing right now?'",
-  'Describe with senses beyond sight: sounds, smells, textures, temperature.',
-  "It's okay to say 'Let me think about that for a moment.' Take your time.",
-  'Celebrate critical successes loudly. They are the stories players remember.',
-];

@@ -114,7 +114,11 @@ export function AdversaryDialogBody({
 
         <AdversaryCountdownEditor
           countdown={state.countdown}
+          countdownStart={state.countdownStart}
+          countdownLoop={state.countdownLoop}
           onCountdownChange={actions.setCountdown}
+          onCountdownStartChange={actions.setCountdownStart}
+          onCountdownLoopChange={actions.setCountdownLoop}
         />
 
         <Separator />

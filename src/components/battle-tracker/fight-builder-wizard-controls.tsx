@@ -42,14 +42,14 @@ function DifficultySelector({
   onChange: (v: DifficultyKey) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-1.5">
+    <div className="grid grid-cols-1 gap-1">
       {Object.entries(DIFFICULTY_MODIFIERS).map(([key, val]) => (
         <Button
           key={key}
           size="sm"
           variant={value === key ? 'default' : 'ghost'}
           className={cn(
-            'h-8 justify-between',
+            'h-7 justify-between',
             value !== key && 'hover:bg-muted'
           )}
           onClick={() => onChange(key as DifficultyKey)}
@@ -79,7 +79,7 @@ function TierSelector({
           key={t}
           size="sm"
           variant={value === t ? 'default' : 'outline'}
-          className="h-8 flex-1"
+          className="h-7 flex-1"
           onClick={() => onChange(t)}
         >
           {t}
@@ -103,7 +103,7 @@ function CountControl({
       <Button
         size="icon"
         variant="outline"
-        className="size-8"
+        className="size-7"
         onClick={() => onChange(Math.max(min, value - 1))}
       >
         <Minus className="size-3" />
@@ -112,12 +112,12 @@ function CountControl({
         type="number"
         value={value}
         onChange={e => onChange(Math.max(min, parseInt(e.target.value) || min))}
-        className="h-8 w-12 text-center"
+        className="h-7 w-12 text-center"
       />
       <Button
         size="icon"
         variant="outline"
-        className="size-8"
+        className="size-7"
         onClick={() => onChange(value + 1)}
       >
         <Plus className="size-3" />
@@ -148,6 +148,10 @@ function BattlePointsCard({
   isOverBudget,
 }: BattlePointsDisplayProps) {
   const diffMod = DIFFICULTY_MODIFIERS[difficulty];
+  const spentPct =
+    modifiedPoints > 0
+      ? Math.min(100, Math.round((spentPoints / modifiedPoints) * 100))
+      : 0;
   return (
     <Card
       className={cn(
@@ -157,13 +161,47 @@ function BattlePointsCard({
         !isBalanced && !isOverBudget && 'border-amber-400 bg-amber-500/10'
       )}
     >
-      <CardContent className="space-y-2 p-3">
-        <div className="flex items-center justify-between text-sm">
+      <CardContent className="space-y-1.5 p-2.5">
+        <div className="flex items-end justify-between">
+          <div>
+            <p className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
+              Remaining
+            </p>
+            <p
+              className={cn(
+                'font-mono text-2xl leading-none font-bold tabular-nums',
+                remainingPoints > 0 && 'text-amber-500',
+                remainingPoints < 0 && 'text-red-500',
+                remainingPoints === 0 && 'text-emerald-500'
+              )}
+            >
+              {remainingPoints}
+            </p>
+          </div>
+          <p className="text-muted-foreground font-mono text-xs tabular-nums">
+            {spentPoints} / {modifiedPoints} BP
+          </p>
+        </div>
+        <div className="bg-background/60 h-1.5 w-full overflow-hidden rounded-full">
+          <div
+            className={cn(
+              'h-full rounded-full transition-all duration-300',
+              isOverBudget
+                ? 'bg-red-500'
+                : isBalanced
+                  ? 'bg-emerald-500'
+                  : 'bg-amber-500'
+            )}
+            style={{ width: `${spentPct}%` }}
+          />
+        </div>
+        <Separator />
+        <div className="flex items-center justify-between text-xs">
           <span className="text-muted-foreground">Base (3×{pcCount}+2)</span>
           <span className="font-mono">{baseBattlePoints}</span>
         </div>
         {diffMod.modifier !== 0 && (
-          <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">Difficulty</span>
             <span className={cn('font-mono', diffMod.color)}>
               {diffMod.modifier >= 0 ? '+' : ''}
@@ -171,33 +209,10 @@ function BattlePointsCard({
             </span>
           </div>
         )}
-        <Separator />
-        <div className="flex items-center justify-between font-medium">
-          <span>Budget</span>
-          <span className="font-mono text-lg">{modifiedPoints}</span>
-        </div>
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">Spent</span>
-          <span className="font-mono">{spentPoints}</span>
-        </div>
-        <Separator />
-        <div className="flex items-center justify-between font-semibold">
-          <span>Remaining</span>
-          <span
-            className={cn(
-              'font-mono text-lg',
-              remainingPoints > 0 && 'text-amber-500',
-              remainingPoints < 0 && 'text-red-500',
-              remainingPoints === 0 && 'text-emerald-500'
-            )}
-          >
-            {remainingPoints}
-          </span>
-        </div>
         {isBalanced && (
           <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
             <Check className="size-3" />
-            Balanced encounter!
+            Balanced battle!
           </div>
         )}
         {isOverBudget && (
@@ -241,10 +256,10 @@ export function WizardSidebar({
   isOverBudget,
 }: WizardSidebarProps) {
   return (
-    <div className="bg-muted/30 w-80 shrink-0 overflow-y-auto border-r p-4">
-      <div className="space-y-6">
+    <div className="bg-muted/30 w-72 shrink-0 overflow-y-auto border-r p-3">
+      <div className="space-y-4">
         <div className="space-y-3">
-          <Label className="flex items-center gap-2 text-sm font-semibold">
+          <Label className="text-muted-foreground flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
             <Users className="size-4 text-blue-500" />
             Party Setup
           </Label>
@@ -271,7 +286,7 @@ export function WizardSidebar({
         <Separator />
 
         <div className="space-y-3">
-          <Label className="flex items-center gap-2 text-sm font-semibold">
+          <Label className="text-muted-foreground flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
             <Target className="size-4 text-amber-500" />
             Difficulty
           </Label>
@@ -284,7 +299,7 @@ export function WizardSidebar({
         <Separator />
 
         <div className="space-y-3">
-          <Label className="flex items-center gap-2 text-sm font-semibold">
+          <Label className="text-muted-foreground flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
             <Calculator className="size-4 text-emerald-500" />
             Battle Points
           </Label>

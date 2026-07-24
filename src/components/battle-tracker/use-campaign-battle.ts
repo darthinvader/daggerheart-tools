@@ -155,6 +155,11 @@ export function useCampaignBattle(
         lastAttackRoll: a.lastAttackRoll,
         lastDamageRoll: a.lastDamageRoll,
         countdown: a.countdown,
+        countdownEnabled: a.countdownEnabled,
+        countdownStart: a.countdownStart,
+        countdownLoop: a.countdownLoop,
+        countdownLabel: a.countdownLabel,
+        countdownAdvancement: a.countdownAdvancement,
         isDefeated: a.isDefeated,
       })),
       environments: rosterState.environments.map(e => ({
@@ -163,6 +168,11 @@ export function useCampaignBattle(
         notes: e.notes,
         features: e.features,
         countdown: e.countdown,
+        countdownEnabled: e.countdownEnabled,
+        countdownStart: e.countdownStart,
+        countdownLoop: e.countdownLoop,
+        countdownLabel: e.countdownLabel,
+        countdownAdvancement: e.countdownAdvancement,
       })),
       spotlight: rosterState.spotlight,
       spotlightHistory: rosterState.spotlightHistory,
@@ -444,6 +454,11 @@ export function battleAdversariesToTrackers(
     lastAttackRoll: a.lastAttackRoll,
     lastDamageRoll: a.lastDamageRoll,
     countdown: a.countdown,
+    countdownEnabled: a.countdownEnabled,
+    countdownStart: a.countdownStart,
+    countdownLoop: a.countdownLoop,
+    countdownLabel: a.countdownLabel,
+    countdownAdvancement: a.countdownAdvancement,
     isDefeated: a.isDefeated,
   }));
 }
@@ -460,5 +475,10 @@ export function battleEnvironmentsToTrackers(
       e.features ??
       e.source.features.map((f, i) => normalizeEnvironmentFeature(f, i)),
     countdown: e.countdown,
+    countdownEnabled: e.countdownEnabled,
+    countdownStart: e.countdownStart,
+    countdownLoop: e.countdownLoop,
+    countdownLabel: e.countdownLabel,
+    countdownAdvancement: e.countdownAdvancement,
   }));
 }

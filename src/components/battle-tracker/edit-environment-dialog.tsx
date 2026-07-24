@@ -1,4 +1,3 @@
-import { Minus, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -10,12 +9,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
+import { AdversaryCountdownEditor } from './edit-adversary-dialog-sections';
 import type { EnvironmentTracker } from './types';
 
 interface EditEnvironmentDialogProps {
@@ -32,6 +31,12 @@ export function EditEnvironmentDialog({
   onSave,
 }: EditEnvironmentDialogProps) {
   const [countdown, setCountdown] = useState(() => environment?.countdown ?? 0);
+  const [countdownStart, setCountdownStart] = useState(
+    () => environment?.countdownStart ?? environment?.countdown ?? 0
+  );
+  const [countdownLoop, setCountdownLoop] = useState(
+    () => environment?.countdownLoop ?? false
+  );
   const [notes, setNotes] = useState(() => environment?.notes ?? '');
   const [features, setFeatures] = useState<EnvironmentTracker['features']>(
     () => environment?.features ?? []
@@ -41,6 +46,10 @@ export function EditEnvironmentDialog({
   useEffect(() => {
     if (environment && isOpen) {
       setCountdown(environment.countdown ?? 0);
+      setCountdownStart(
+        environment.countdownStart ?? environment.countdown ?? 0
+      );
+      setCountdownLoop(environment.countdownLoop ?? false);
       setNotes(environment.notes);
       setFeatures(environment.features);
     }
@@ -48,7 +57,7 @@ export function EditEnvironmentDialog({
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleSave = () => {
-    onSave({ countdown, notes, features });
+    onSave({ countdown, countdownStart, countdownLoop, notes, features });
     onOpenChange(false);
   };
 
@@ -81,9 +90,13 @@ export function EditEnvironmentDialog({
 
             <Separator />
 
-            <EnvironmentCountdownSection
+            <AdversaryCountdownEditor
               countdown={countdown}
+              countdownStart={countdownStart}
+              countdownLoop={countdownLoop}
               onCountdownChange={setCountdown}
+              onCountdownStartChange={setCountdownStart}
+              onCountdownLoopChange={setCountdownLoop}
             />
 
             <Separator />
@@ -142,52 +155,6 @@ function EnvironmentImpulseSection({ impulses }: { impulses: string[] }) {
             {impulse}
           </Badge>
         ))}
-      </div>
-    </div>
-  );
-}
-
-function EnvironmentCountdownSection({
-  countdown,
-  onCountdownChange,
-}: {
-  countdown: number;
-  onCountdownChange: (value: number) => void;
-}) {
-  const label =
-    countdown === 0
-      ? 'No countdown'
-      : countdown === 1
-        ? '1 tick remaining'
-        : `${countdown} ticks remaining`;
-
-  return (
-    <div className="space-y-2">
-      <Label className="text-sm font-medium">Countdown Timer</Label>
-      <div className="flex items-center gap-3">
-        <Button
-          size="icon"
-          variant="outline"
-          onClick={() => onCountdownChange(Math.max(0, countdown - 1))}
-        >
-          <Minus className="size-4" />
-        </Button>
-        <Input
-          type="number"
-          value={countdown}
-          onChange={event =>
-            onCountdownChange(Math.max(0, parseInt(event.target.value) || 0))
-          }
-          className="w-20 text-center"
-        />
-        <Button
-          size="icon"
-          variant="outline"
-          onClick={() => onCountdownChange(countdown + 1)}
-        >
-          <Plus className="size-4" />
-        </Button>
-        <span className="text-muted-foreground text-sm">{label}</span>
       </div>
     </div>
   );

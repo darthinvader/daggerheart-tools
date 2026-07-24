@@ -2,7 +2,9 @@ import {
   type Dispatch,
   type SetStateAction,
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -13,6 +15,10 @@ import type { Adversary } from '@/lib/schemas/adversaries';
 import type { Environment } from '@/lib/schemas/environments';
 import { generateId } from '@/lib/utils';
 
+import {
+  countdownSpecToTrackerFields,
+  getCountdownSpecFromFeatures,
+} from './countdown-utils';
 import type {
   AdversaryTracker,
   CharacterTracker,
@@ -51,6 +57,7 @@ function createCharacterEntry(
 }
 
 function createAdversaryEntry(adversary: Adversary): AdversaryTracker {
+  const countdownSpec = getCountdownSpecFromFeatures(adversary.features);
   return {
     id: generateId(),
     kind: 'adversary',
@@ -59,10 +66,12 @@ function createAdversaryEntry(adversary: Adversary): AdversaryTracker {
     stress: { current: adversary.stress, max: adversary.stress },
     conditions: EMPTY_CONDITIONS,
     notes: '',
+    ...(countdownSpec ? countdownSpecToTrackerFields(countdownSpec) : {}),
   };
 }
 
 function createEnvironmentEntry(environment: Environment): EnvironmentTracker {
+  const countdownSpec = getCountdownSpecFromFeatures(environment.features);
   return {
     id: generateId(),
     kind: 'environment',
@@ -71,6 +80,7 @@ function createEnvironmentEntry(environment: Environment): EnvironmentTracker {
     features: environment.features.map((feature, index) =>
       normalizeEnvironmentFeature(feature, index)
     ),
+    ...(countdownSpec ? countdownSpecToTrackerFields(countdownSpec) : {}),
   };
 }
 
@@ -273,6 +283,16 @@ export function useBattleRosterState() {
   const [currentRound, setCurrentRound] = useState(1);
   const [fearPool, setFearPool] = useState(0); // GM Fear pool
   /**
+   * Mirror of `fearPool` for synchronous reads. `spendFear` must validate
+   * against the ref instead of a side effect inside the state updater —
+   * React skips eager updater evaluation when updates are already queued,
+   * which used to make `spendFear` report "not enough Fear" incorrectly.
+   */
+  const fearPoolRef = useRef(fearPool);
+  useEffect(() => {
+    fearPoolRef.current = fearPool;
+  }, [fearPool]);
+  /**
    * Custom max fear value. If undefined, defaults to 2 * party size.
    * Per Daggerheart rules, fear caps are typically based on party size.
    */
@@ -457,18 +477,18 @@ export function useBattleRosterState() {
         bumpRosterVersion();
       },
       setFearPool: (value: number) => {
+        fearPoolRef.current = value;
         setFearPool(value);
         bumpRosterVersion();
       },
       spendFear: (amount: number): boolean => {
-        let succeeded = false;
-        setFearPool(prev => {
-          if (prev < amount) return prev;
-          succeeded = true;
-          return prev - amount;
-        });
-        if (succeeded) bumpRosterVersion();
-        return succeeded;
+        if (fearPoolRef.current < amount) return false;
+        const next = fearPoolRef.current - amount;
+        // Optimistic ref update so same-tick spends validate correctly.
+        fearPoolRef.current = next;
+        setFearPool(next);
+        bumpRosterVersion();
+        return true;
       },
       setMaxFear: (value: number | undefined) => {
         setMaxFear(value);

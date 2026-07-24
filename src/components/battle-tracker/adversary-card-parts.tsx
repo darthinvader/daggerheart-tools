@@ -33,7 +33,6 @@ import {
   DamageRollDisplay,
   FeatureItem,
   ROLE_ICONS,
-  ThresholdsDisplay,
   TIER_BG_COLORS,
 } from './roster-cards-parts';
 import { CountdownControl, StatMini } from './stat-controls';
@@ -166,6 +165,7 @@ export function AdversaryStatsRow({
         max={adversary.hp.max}
         colorClass="text-red-600 dark:text-red-400"
         icon={<Heart className="size-3" />}
+        variant="compact"
         onChange={v =>
           onChange(adversary.id, a => ({
             ...a,
@@ -179,6 +179,7 @@ export function AdversaryStatsRow({
         max={adversary.stress.max}
         colorClass="text-purple-600 dark:text-purple-400"
         icon={<Zap className="size-3" />}
+        variant="compact"
         onChange={v =>
           onChange(adversary.id, a => ({
             ...a,
@@ -193,9 +194,6 @@ export function AdversaryStatsRow({
 export function AdversaryAttackBar({
   effectiveAttack,
   hasAttackOverride,
-  hasThresholdsOverride,
-  effectiveThresholds,
-  useMassiveThreshold,
   attackRoll,
   damageRoll,
   isRolling,
@@ -206,9 +204,6 @@ export function AdversaryAttackBar({
 }: {
   effectiveAttack: AdversaryTracker['source']['attack'];
   hasAttackOverride: boolean;
-  hasThresholdsOverride: boolean;
-  effectiveThresholds: AdversaryTracker['source']['thresholds'];
-  useMassiveThreshold?: boolean;
   attackRoll: AttackRollResult | null;
   damageRoll: DamageRollResult | null;
   isRolling: boolean;
@@ -218,106 +213,86 @@ export function AdversaryAttackBar({
   attackMod: number;
 }) {
   return (
-    <div className="bg-muted/20 mb-1 space-y-1 rounded border p-1.5 text-[10px]">
-      <div className="flex items-center justify-between gap-2">
+    <div className="bg-muted/20 mb-1 flex h-7 items-center justify-between gap-2 rounded border px-1.5 text-[10px]">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div
+            className={cn(
+              'text-muted-foreground flex min-w-0 flex-1 items-center gap-1',
+              hasAttackOverride && 'text-blue-600 dark:text-blue-400'
+            )}
+          >
+            <Swords className="size-3 shrink-0 text-red-500" />
+            <span className="text-foreground truncate font-medium">
+              {effectiveAttack.name}
+            </span>
+            {hasAttackOverride && <span className="text-[10px]">*</span>}
+            <span className="hidden shrink-0 sm:inline">
+              {effectiveAttack.modifier} · {effectiveAttack.range}
+            </span>
+            <span className="shrink-0 font-medium text-red-600 dark:text-red-400">
+              {effectiveAttack.damage}
+            </span>
+          </div>
+        </TooltipTrigger>
+        <TooltipContent>
+          Attack: {effectiveAttack.name} ({effectiveAttack.modifier},{' '}
+          {effectiveAttack.range}, {effectiveAttack.damage})
+          {hasAttackOverride && (
+            <span className="block text-xs text-blue-400">Modified</span>
+          )}
+        </TooltipContent>
+      </Tooltip>
+
+      <div className="flex shrink-0 items-center gap-0.5">
+        {attackRoll && !isRolling && <AttackRollDisplay result={attackRoll} />}
         <Tooltip>
           <TooltipTrigger asChild>
-            <div
-              className={cn(
-                'text-muted-foreground flex min-w-0 flex-1 items-center gap-1',
-                hasAttackOverride && 'text-blue-600 dark:text-blue-400'
-              )}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="hover:bg-primary/10 h-6 w-6 p-0"
+              onClick={rollAttackAction}
+              disabled={isRolling}
             >
-              <Swords className="size-3 shrink-0 text-red-500" />
-              <span className="text-foreground truncate font-medium">
-                {effectiveAttack.name}
-              </span>
-              {hasAttackOverride && <span className="text-[10px]">*</span>}
-            </div>
+              <Dices
+                className={cn(
+                  'size-3.5 text-red-500',
+                  isRolling && 'animate-spin'
+                )}
+              />
+            </Button>
           </TooltipTrigger>
           <TooltipContent>
-            Attack: {effectiveAttack.name} ({effectiveAttack.modifier},{' '}
-            {effectiveAttack.range}, {effectiveAttack.damage})
-            {hasAttackOverride && (
-              <span className="block text-xs text-blue-400">Modified</span>
-            )}
+            Roll attack (d20{attackMod >= 0 ? '+' : ''}
+            {attackMod})
           </TooltipContent>
         </Tooltip>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <span className="text-muted-foreground hidden sm:inline">
-            {effectiveAttack.modifier}
-          </span>
-          <span className="text-muted-foreground hidden sm:inline">·</span>
-          <span className="text-muted-foreground hidden sm:inline">
-            {effectiveAttack.range}
-          </span>
-          <span className="text-muted-foreground hidden sm:inline">·</span>
-          <span className="shrink-0 font-medium text-red-600 dark:text-red-400">
-            {effectiveAttack.damage}
-          </span>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-2">
-        <ThresholdsDisplay
-          thresholds={effectiveThresholds}
-          hasOverride={hasThresholdsOverride}
-          useMassive={useMassiveThreshold}
-        />
-
-        <div className="flex shrink-0 items-center gap-1">
-          {attackRoll && !isRolling && (
-            <AttackRollDisplay result={attackRoll} />
-          )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="hover:bg-primary/10 h-7 w-7 p-0"
-                onClick={rollAttackAction}
-                disabled={isRolling}
-              >
-                <Dices
-                  className={cn(
-                    'size-4 text-red-500',
-                    isRolling && 'animate-spin'
-                  )}
-                />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              Roll attack (d20{attackMod >= 0 ? '+' : ''}
-              {attackMod})
-            </TooltipContent>
-          </Tooltip>
-
-          {damageRoll && !isDamageRolling && (
-            <DamageRollDisplay result={damageRoll} />
-          )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 w-7 p-0 hover:bg-orange-500/10"
-                onClick={rollDamageAction}
-                disabled={isDamageRolling}
-              >
-                <Dices
-                  className={cn(
-                    'size-4 text-orange-500',
-                    isDamageRolling && 'animate-spin'
-                  )}
-                />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              Roll damage ({effectiveAttack.damage})
-            </TooltipContent>
-          </Tooltip>
-        </div>
+        {damageRoll && !isDamageRolling && (
+          <DamageRollDisplay result={damageRoll} />
+        )}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 w-6 p-0 hover:bg-orange-500/10"
+              onClick={rollDamageAction}
+              disabled={isDamageRolling}
+            >
+              <Dices
+                className={cn(
+                  'size-3.5 text-orange-500',
+                  isDamageRolling && 'animate-spin'
+                )}
+              />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            Roll damage ({effectiveAttack.damage})
+          </TooltipContent>
+        </Tooltip>
       </div>
     </div>
   );
@@ -336,20 +311,15 @@ export function AdversaryFeaturesTooltip({
       <TooltipTrigger asChild>
         <div
           className={cn(
-            'mb-2 cursor-help rounded-lg border border-purple-500/15 bg-purple-500/5 p-2 text-xs',
+            'flex h-7 shrink-0 cursor-help items-center gap-1 rounded-md border border-purple-500/15 bg-purple-500/5 px-2 text-[11px]',
             hasOverride && 'border-blue-500/30'
           )}
         >
-          <div className="flex items-center gap-1 text-purple-700 dark:text-purple-400">
-            <Zap className="size-3" />
-            <span className="font-medium">{features.length} Features</span>
-            {hasOverride && (
-              <span className="text-[10px] text-blue-400">*</span>
-            )}
-            <span className="text-muted-foreground ml-1 text-[10px]">
-              hover for details
-            </span>
-          </div>
+          <Zap className="size-3 text-purple-600 dark:text-purple-400" />
+          <span className="font-medium text-purple-700 dark:text-purple-400">
+            {features.length}
+          </span>
+          {hasOverride && <span className="text-blue-400">*</span>}
         </div>
       </TooltipTrigger>
       <TooltipContent side="right" className="max-w-sm p-3">
@@ -366,41 +336,55 @@ export function AdversaryFeaturesTooltip({
 export function AdversaryActionFooter({
   countdown,
   countdownEnabled,
+  countdownStart,
+  countdownLoop,
+  countdownLabel,
+  countdownAdvancement,
   hasActedThisRound,
   onCountdownChange,
   onCountdownEnabledChange,
+  onCountdownLoopChange,
   onToggleActed,
 }: {
   countdown: number;
   countdownEnabled: boolean;
+  countdownStart?: number;
+  countdownLoop?: boolean;
+  countdownLabel?: string;
+  countdownAdvancement?: string;
   hasActedThisRound: boolean;
   onCountdownChange: (v: number) => void;
   onCountdownEnabledChange: (enabled: boolean) => void;
+  onCountdownLoopChange: (loop: boolean) => void;
   onToggleActed: () => void;
 }) {
   return (
-    <>
+    <div className="flex min-w-0 flex-1 items-center gap-1">
+      <Button
+        size="sm"
+        variant={hasActedThisRound ? 'default' : 'outline'}
+        className={cn(
+          'h-7 shrink-0 gap-1 px-2 text-[11px] transition-all',
+          hasActedThisRound &&
+            'border-green-500/50 bg-green-500/15 text-green-700 hover:bg-green-500/25 hover:text-green-800 dark:text-green-400'
+        )}
+        onClick={onToggleActed}
+      >
+        <Check className="size-3" />
+        {hasActedThisRound ? 'Acted' : 'Mark acted'}
+      </Button>
       <CountdownControl
         value={countdown}
         enabled={countdownEnabled}
+        start={countdownStart}
+        loop={countdownLoop}
+        label={countdownLabel}
+        advancement={countdownAdvancement}
         onChange={onCountdownChange}
         onEnabledChange={onCountdownEnabledChange}
+        onLoopChange={onCountdownLoopChange}
+        compact
       />
-      <div className="mt-2 flex items-center">
-        <Button
-          size="sm"
-          variant={hasActedThisRound ? 'default' : 'outline'}
-          className={cn(
-            'h-7 gap-1.5 text-xs transition-all',
-            hasActedThisRound &&
-              'border-green-500/50 bg-green-500/15 text-green-700 hover:bg-green-500/25 hover:text-green-800 dark:text-green-400'
-          )}
-          onClick={onToggleActed}
-        >
-          <Check className="size-3" />
-          {hasActedThisRound ? 'Acted' : 'Mark acted'}
-        </Button>
-      </div>
-    </>
+    </div>
   );
 }

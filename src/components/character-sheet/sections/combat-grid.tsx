@@ -133,6 +133,12 @@ interface CombatGridProps {
   className?: string;
   /** Combat merges layout to combat panel ids; section keeps arbitrary panel ids. */
   gridVariant?: 'combat' | 'section';
+  /**
+   * Fixed pixel height per grid row. Omit to derive row height from the
+   * container height (viewport-filling sheets). Set for scrollable canvases
+   * (e.g. GM table tools) so panel heights stay constant across viewports.
+   */
+  fixedRowHeightPx?: number;
 }
 
 export function CombatGrid({
@@ -164,6 +170,7 @@ export function CombatGrid({
   readOnly = false,
   className,
   gridVariant = 'combat',
+  fixedRowHeightPx,
 }: CombatGridProps) {
   const { width, height, containerRef, mounted } = useCombatGridContainerSize();
 
@@ -201,8 +208,11 @@ export function CombatGrid({
   const gridMarginY = gapSpacing.margin[1];
 
   const rowHeight = useMemo(
-    () => computeCombatRowHeight(height, insetTopPx),
-    [height, insetTopPx]
+    () =>
+      fixedRowHeightPx != null && fixedRowHeightPx > 0
+        ? Math.floor(fixedRowHeightPx)
+        : computeCombatRowHeight(height, insetTopPx),
+    [fixedRowHeightPx, height, insetTopPx]
   );
 
   const contentRows = useMemo(
