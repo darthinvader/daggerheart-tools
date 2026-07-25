@@ -242,6 +242,7 @@ function ToolkitColumn({
           <li key={link.to}>
             <Link
               to={link.to}
+              search={link.search}
               className="text-muted-foreground hover:text-foreground block truncate py-0.5 text-xs"
             >
               {link.label}

@@ -1,79 +1,185 @@
 /**
  * Configuration for HomebrewList category filters and grouping.
  * Extracted to reduce cyclomatic complexity of the main component.
+ *
+ * SINGLE SOURCE OF TRUTH for homebrew content-type presentation (icon, tone
+ * colors, labels). Import from here — do not duplicate per file.
  */
+import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
   Home,
-  Layers,
-  Map,
   Package,
   Shield,
   Skull,
+  Sparkles,
   Sword,
+  TreePine,
   Users,
 } from 'lucide-react';
 
 import type { HomebrewContentType } from '@/lib/schemas/homebrew';
 
-// Content type configuration for icons, colors, and labels
+/** Tailwind tone names used across homebrew surfaces. */
+export type HomebrewTone =
+  | 'red'
+  | 'emerald'
+  | 'violet'
+  | 'blue'
+  | 'indigo'
+  | 'amber'
+  | 'teal'
+  | 'orange'
+  | 'cyan'
+  | 'sky';
+
+/**
+ * Static icon-square tone classes (`bg-{tone}-500/10` + matching text color).
+ * Tailwind v4 needs full class names, so never interpolate `bg-${tone}/10` —
+ * index this map instead.
+ */
+export const HOMEBREW_TONE_ICON_CLASSES: Record<HomebrewTone, string> = {
+  red: 'bg-red-500/10 text-red-600 dark:text-red-400',
+  emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  violet: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
+  blue: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
+  indigo: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
+  amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+  teal: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
+  orange: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
+  cyan: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
+  sky: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+};
+
+/** Presentation config for one homebrew content type. All class strings are
+ * full static literals so Tailwind compiles them. */
+export interface ContentTypeConfig {
+  /** Lucide icon component for the type. */
+  icon: LucideIcon;
+  /** Legacy icon text color (`text-{tone}-500`). */
+  color: string;
+  /** Legacy icon-square background (`bg-{tone}-500/10`). */
+  bgColor: string;
+  /** Plural display label, e.g. 'Adversaries'. */
+  label: string;
+  /** Singular display label, e.g. 'Adversary'. */
+  singularLabel: string;
+  /** Tone key into HOMEBREW_TONE_ICON_CLASSES. */
+  tone: HomebrewTone;
+  /** 1px/w-1 tone stripe class (`bg-{tone}-500`). */
+  stripe: string;
+  /** Icon-square classes (`bg-{tone}-500/10 text-{tone}-600 dark:text-{tone}-400`). */
+  iconSquare: string;
+  /** Chip/badge tone classes — no border utility, safe on plain spans. */
+  chip: string;
+}
+
+/**
+ * Canonical content type configuration (icon, tone colors, labels) for all
+ * homebrew surfaces. Import from here — do not duplicate per file.
+ */
 export const CONTENT_TYPE_CONFIG: Record<
   HomebrewContentType,
-  { icon: typeof Skull; color: string; bgColor: string; label: string }
+  ContentTypeConfig
 > = {
   adversary: {
     icon: Skull,
     color: 'text-red-500',
     bgColor: 'bg-red-500/10',
     label: 'Adversaries',
+    singularLabel: 'Adversary',
+    tone: 'red',
+    stripe: 'bg-red-500',
+    iconSquare: HOMEBREW_TONE_ICON_CLASSES.red,
+    chip: HOMEBREW_TONE_ICON_CLASSES.red,
   },
   environment: {
-    icon: Map,
+    icon: TreePine,
     color: 'text-emerald-500',
     bgColor: 'bg-emerald-500/10',
     label: 'Environments',
+    singularLabel: 'Environment',
+    tone: 'emerald',
+    stripe: 'bg-emerald-500',
+    iconSquare: HOMEBREW_TONE_ICON_CLASSES.emerald,
+    chip: HOMEBREW_TONE_ICON_CLASSES.emerald,
   },
   domain_card: {
-    icon: Layers,
-    color: 'text-purple-500',
-    bgColor: 'bg-purple-500/10',
+    icon: Sparkles,
+    color: 'text-violet-500',
+    bgColor: 'bg-violet-500/10',
     label: 'Domain Cards',
+    singularLabel: 'Domain Card',
+    tone: 'violet',
+    stripe: 'bg-violet-500',
+    iconSquare: HOMEBREW_TONE_ICON_CLASSES.violet,
+    chip: HOMEBREW_TONE_ICON_CLASSES.violet,
   },
   class: {
     icon: Shield,
     color: 'text-blue-500',
     bgColor: 'bg-blue-500/10',
     label: 'Classes',
+    singularLabel: 'Class',
+    tone: 'blue',
+    stripe: 'bg-blue-500',
+    iconSquare: HOMEBREW_TONE_ICON_CLASSES.blue,
+    chip: HOMEBREW_TONE_ICON_CLASSES.blue,
   },
   subclass: {
     icon: BookOpen,
     color: 'text-indigo-500',
     bgColor: 'bg-indigo-500/10',
     label: 'Subclasses',
+    singularLabel: 'Subclass',
+    tone: 'indigo',
+    stripe: 'bg-indigo-500',
+    iconSquare: HOMEBREW_TONE_ICON_CLASSES.indigo,
+    chip: HOMEBREW_TONE_ICON_CLASSES.indigo,
   },
   ancestry: {
     icon: Users,
     color: 'text-amber-500',
     bgColor: 'bg-amber-500/10',
     label: 'Ancestries',
+    singularLabel: 'Ancestry',
+    tone: 'amber',
+    stripe: 'bg-amber-500',
+    iconSquare: HOMEBREW_TONE_ICON_CLASSES.amber,
+    chip: HOMEBREW_TONE_ICON_CLASSES.amber,
   },
   community: {
     icon: Home,
     color: 'text-teal-500',
     bgColor: 'bg-teal-500/10',
     label: 'Communities',
+    singularLabel: 'Community',
+    tone: 'teal',
+    stripe: 'bg-teal-500',
+    iconSquare: HOMEBREW_TONE_ICON_CLASSES.teal,
+    chip: HOMEBREW_TONE_ICON_CLASSES.teal,
   },
   equipment: {
     icon: Sword,
     color: 'text-orange-500',
     bgColor: 'bg-orange-500/10',
     label: 'Equipment',
+    singularLabel: 'Equipment',
+    tone: 'orange',
+    stripe: 'bg-orange-500',
+    iconSquare: HOMEBREW_TONE_ICON_CLASSES.orange,
+    chip: HOMEBREW_TONE_ICON_CLASSES.orange,
   },
   item: {
     icon: Package,
     color: 'text-cyan-500',
     bgColor: 'bg-cyan-500/10',
     label: 'Items',
+    singularLabel: 'Item',
+    tone: 'cyan',
+    stripe: 'bg-cyan-500',
+    iconSquare: HOMEBREW_TONE_ICON_CLASSES.cyan,
+    chip: HOMEBREW_TONE_ICON_CLASSES.cyan,
   },
 };
 
@@ -88,6 +194,15 @@ export const CONTENT_TYPES: HomebrewContentType[] = [
   'equipment',
   'item',
 ];
+
+/**
+ * Static left-stripe classes per content type. Derived from
+ * CONTENT_TYPE_CONFIG[type].stripe — do not maintain a separate literal map.
+ */
+export const CONTENT_TYPE_STRIPE: Record<HomebrewContentType, string> =
+  Object.fromEntries(
+    CONTENT_TYPES.map(type => [type, CONTENT_TYPE_CONFIG[type].stripe])
+  ) as Record<HomebrewContentType, string>;
 
 // Tier colors
 export const tierColors: Record<string, string> = {

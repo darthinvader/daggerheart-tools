@@ -13,11 +13,12 @@ description: >-
 
 ## Product maturity (read this first)
 
-| Tier                     | Domains                                                            | Agent rule                                                                                           |
-| ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| **Modern (desktop)**     | `/references/*`, `/rules/*`, `/character/*`                        | Copy these patterns. Polish desktop first.                                                           |
-| **Legacy**               | `/gm/*`, `/homebrew/*`, `/campaigns/*`, battle tracker, scheduling | **Do not** force reference-browser / hub / studio formula. Match local code; small fixes only.       |
-| **Mobile (all domains)** | `<768px` (`useIsMobile`)                                           | Keep working; drawers + touch targets. **Do not** redesign mobile layouts yet — separate pass later. |
+| Tier                     | Domains                                     | Agent rule                                                                                           |
+| ------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Modern (desktop)**     | `/references/*`, `/rules/*`, `/character/*` | Copy these patterns. Polish desktop first.                                                           |
+| **Modern (GM chrome)**   | `/gm/*`, `/homebrew/*`                      | Migrated to the GM workspace chrome (`GmWorkspacePage`, `gm-surface.tsx`). Match those patterns.     |
+| **Legacy**               | `/campaigns/*`, scheduling                  | **Do not** force reference-browser / hub / studio formula. Match local code; small fixes only.       |
+| **Mobile (all domains)** | `<768px` (`useIsMobile`)                    | Keep working; drawers + touch targets. **Do not** redesign mobile layouts yet — separate pass later. |
 
 Laptop and tablet (≥768px) use the **same desktop** skills below.
 
@@ -25,13 +26,14 @@ Laptop and tablet (≥768px) use the **same desktop** skills below.
 
 ## Step 1 — Pick domain skill
 
-| You are editing…          | Load skill                                                       | Canonical docs / entry                                              |
-| ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------- |
-| SRD reference routes      | **`daggerheart-ui-references`**                                  | `AGENTS.md` Reference Browser; `src/components/references/browser/` |
-| Rules guide               | **`daggerheart-ui-rules`**                                       | `rules-browser.tsx`, `rules-content.ts`, hub layout                 |
-| Character sheet           | **`daggerheart-ui-characters`** + **`character-sheet-sections`** | `docs/character-sheet-section-formula.md`                           |
-| GM / homebrew / campaigns | **`daggerheart-ui-legacy`**                                      | Existing route + component only                                     |
-| Mobile-only behavior      | **`daggerheart-ui-mobile`**                                      | After domain skill; maintenance mode                                |
+| You are editing…       | Load skill                                                       | Canonical docs / entry                                              |
+| ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------- |
+| SRD reference routes   | **`daggerheart-ui-references`**                                  | `AGENTS.md` Reference Browser; `src/components/references/browser/` |
+| Rules guide            | **`daggerheart-ui-rules`**                                       | `rules-browser.tsx`, `rules-content.ts`, hub layout                 |
+| Character sheet        | **`daggerheart-ui-characters`** + **`character-sheet-sections`** | `docs/character-sheet-section-formula.md`                           |
+| GM / homebrew          | GM workspace chrome (`gm-surface.tsx`, `gm-page-shell.tsx`)      | `gm-workspace-page.tsx`, `src/components/homebrew/`                 |
+| Campaigns / scheduling | **`daggerheart-ui-legacy`**                                      | Existing route + component only                                     |
+| Mobile-only behavior   | **`daggerheart-ui-mobile`**                                      | After domain skill; maintenance mode                                |
 
 If the task spans domains (e.g. shared hub component), use the **modern** domain that owns the component.
 
@@ -88,8 +90,8 @@ For **modern** domains: implement and QA **desktop first**, then smoke-test mobi
 
 ## Anti-patterns
 
-1. Applying reference-browser shell to GM campaign pages — legacy domain.
-2. Rebuilding homebrew browse UI to match references — not migrated yet.
+1. Applying reference-browser shell to campaign/scheduling pages — legacy domains.
+2. Rebuilding GM/homebrew pages in any idiom other than the GM workspace chrome.
 3. Mobile-first redesign of character grid → flow — mobile pass is later.
 4. New breakpoint CSS in one panel without matching sibling studios (characters only).
 5. Calling `ui-ux-pro-max` for a list row tweak — use `baseline-ui`.

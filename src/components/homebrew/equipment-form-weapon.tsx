@@ -60,23 +60,29 @@ export function WeaponSection({ data, onChange }: WeaponSectionProps) {
     update('statModifiers', mods);
 
   return (
-    <section className="space-y-4 rounded-lg border border-orange-500/30 bg-orange-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Sword className="size-4 text-orange-500" /> Weapon Details
-      </h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="flex items-center gap-1.5">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-orange-500/10 text-orange-600 dark:text-orange-400">
+          <Sword className="size-3.5" aria-hidden />
+        </span>
+        <h3 className="text-sm leading-tight font-medium">Weapon Details</h3>
+      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="weaponName">Name *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="weaponName" className="text-xs">
+          Name *
+        </Label>
         <Input
           id="weaponName"
           value={data.name}
           onChange={handleNameChange}
           placeholder="e.g., Flamebrand"
           required
+          className="h-8"
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <FormSelectField
           label="Weapon Type *"
           value={data.type}
@@ -111,15 +117,18 @@ export function WeaponSection({ data, onChange }: WeaponSectionProps) {
 
       <Separator />
 
-      <h4 className="font-medium">Damage</h4>
-      <div className="grid gap-4 sm:grid-cols-4">
-        <div className="space-y-2">
-          <Label>Dice Count</Label>
+      <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+        Damage
+      </h4>
+      <div className="grid gap-3 sm:grid-cols-4">
+        <div className="space-y-1.5">
+          <Label className="text-xs">Dice Count</Label>
           <Input
             type="number"
             min={1}
             value={data.damage.count}
             onChange={handleDiceCountChange}
+            className="h-8"
           />
         </div>
 
@@ -130,12 +139,13 @@ export function WeaponSection({ data, onChange }: WeaponSectionProps) {
           options={DICE_TYPE_OPTIONS}
         />
 
-        <div className="space-y-2">
-          <Label>Modifier</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Modifier</Label>
           <Input
             type="number"
             value={data.damage.modifier}
             onChange={handleModifierChange}
+            className="h-8"
           />
         </div>
 
@@ -149,8 +159,10 @@ export function WeaponSection({ data, onChange }: WeaponSectionProps) {
 
       <Separator />
 
-      <div className="space-y-2">
-        <Label htmlFor="weaponDescription">Description</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="weaponDescription" className="text-xs">
+          Description
+        </Label>
         <Textarea
           id="weaponDescription"
           value={data.description ?? ''}
@@ -160,15 +172,18 @@ export function WeaponSection({ data, onChange }: WeaponSectionProps) {
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="weaponDomainAffinity">Domain Affinity</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="weaponDomainAffinity" className="text-xs">
+          Domain Affinity
+        </Label>
         <Input
           id="weaponDomainAffinity"
           value={data.domainAffinity ?? ''}
           onChange={handleDomainAffinityChange}
           placeholder="e.g., Arcana, Blade, etc."
+          className="h-8"
         />
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground text-[11px]">
           Optional domain that this weapon has affinity with
         </p>
       </div>
@@ -183,8 +198,10 @@ export function WeaponSection({ data, onChange }: WeaponSectionProps) {
 
       <Separator />
 
-      <h4 className="font-medium">Stat Modifiers</h4>
-      <p className="text-muted-foreground text-sm">
+      <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+        Stat Modifiers
+      </h4>
+      <p className="text-muted-foreground text-xs">
         Define bonuses this weapon provides to character stats
       </p>
       <StatModifiersEditor

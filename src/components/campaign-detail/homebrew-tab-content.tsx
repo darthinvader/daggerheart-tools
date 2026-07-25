@@ -348,7 +348,7 @@ function HomebrewDialogs({
         initialData={editingItem}
         onSubmit={onFormSubmit}
         isSubmitting={isSubmitting}
-        defaultVisibility="campaign_only"
+        defaultVisibility="draft"
       />
     </>
   );

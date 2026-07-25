@@ -7,9 +7,10 @@
 import { useCallback } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
 
+import { GuidancePanel } from './guidance-panel';
 import {
   CATEGORY_COLORS,
   ItemBasicInfoSection,
@@ -78,10 +79,20 @@ export function ItemForm({
   const categoryStyle =
     CATEGORY_COLORS[formData.category] ?? CATEGORY_COLORS.Utility;
 
+  // Live SRD terminology lint over description + feature texts
+  const termIssues = lintKeyTermFields({
+    Description: formData.description,
+    ...Object.fromEntries(
+      features.map((f, i) => [`Feature ${i + 1}`, `${f.name} ${f.description}`])
+    ),
+  });
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <ScrollArea className="h-[60vh] pr-4">
-        <div className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="pr-1">
+        <div className="space-y-4">
+          <GuidancePanel contentType="item" termIssues={termIssues} />
+
           <ItemBasicInfoSection
             name={formData.name}
             description={formData.description ?? ''}
@@ -126,7 +137,7 @@ export function ItemForm({
             onChange={handleModifiersChange}
           />
         </div>
-      </ScrollArea>
+      </div>
 
       {showActions && (
         <>
@@ -134,11 +145,17 @@ export function ItemForm({
 
           {/* Actions */}
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onCancel}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onCancel}
+            >
               Cancel
             </Button>
             <Button
               type="submit"
+              size="sm"
               disabled={isSubmitting || !formData.name.trim()}
             >
               {isSubmitting ? 'Saving...' : 'Save Item'}

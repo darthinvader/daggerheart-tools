@@ -25,6 +25,7 @@
     "qa:downtime-projects": "node ./scripts/downtime-projects-qa.mjs",
     "qa:domain-cards:visual": "node ./scripts/domain-cards-visual-qa.mjs",
     "qa:gm:visual": "node ./scripts/qa/gm-visual-audit.mjs",
+    "qa:homebrew": "node ./scripts/qa/homebrew-qa.mjs",
     "dev:agent": "concurrently -n dev,cdpilot -c blue,magenta \"pnpm dev\" \"npx -y cdpilot launch\"",
     "build": "next build --webpack",
     "start": "next start -p 5173",

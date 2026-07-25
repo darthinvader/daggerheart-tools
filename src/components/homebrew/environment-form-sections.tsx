@@ -5,6 +5,7 @@
  */
 import {
   AlertTriangle,
+  type LucideIcon,
   Map,
   Plus,
   Skull,
@@ -12,6 +13,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,40 +28,58 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { TIERS } from '@/lib/constants';
 import type { HomebrewEnvironment } from '@/lib/schemas/homebrew';
-
-// Type color mapping for visual distinction
-export const TYPE_COLORS: Record<
-  string,
-  { bg: string; border: string; text: string }
-> = {
-  Exploration: {
-    bg: 'bg-emerald-500/10',
-    border: 'border-emerald-500/30',
-    text: 'text-emerald-500',
-  },
-  Event: {
-    bg: 'bg-orange-500/10',
-    border: 'border-orange-500/30',
-    text: 'text-orange-500',
-  },
-  Social: {
-    bg: 'bg-purple-500/10',
-    border: 'border-purple-500/30',
-    text: 'text-purple-500',
-  },
-  Traversal: {
-    bg: 'bg-blue-500/10',
-    border: 'border-blue-500/30',
-    text: 'text-blue-500',
-  },
-};
+import { cn } from '@/lib/utils';
 
 const TYPES = ['Exploration', 'Event', 'Social', 'Traversal'] as const;
+
 export interface FeatureState {
   id: string;
   name: string;
   type: string;
   description: string;
+  /** One plot-hook question per line (SRD italicized feature questions). */
+  questions: string;
+}
+
+const TONE_ICON: Record<string, string> = {
+  emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+  purple: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
+  red: 'bg-red-500/10 text-red-600 dark:text-red-400',
+};
+
+function SectionShell({
+  icon: Icon,
+  tone,
+  title,
+  action,
+  children,
+}: {
+  icon: LucideIcon;
+  tone: keyof typeof TONE_ICON;
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-muted-foreground flex items-center gap-2 text-xs font-medium tracking-wide uppercase">
+          <span
+            className={cn(
+              'flex size-6 shrink-0 items-center justify-center rounded-md',
+              TONE_ICON[tone]
+            )}
+          >
+            <Icon className="size-3.5" aria-hidden />
+          </span>
+          {title}
+        </h3>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -68,7 +88,6 @@ export interface FeatureState {
 
 interface BasicInfoSectionProps {
   formData: HomebrewEnvironment['content'];
-  typeStyle: { bg: string; border: string; text: string };
   onFormDataChange: (
     updater: (
       prev: HomebrewEnvironment['content']
@@ -78,22 +97,18 @@ interface BasicInfoSectionProps {
 
 export function EnvironmentBasicInfoSection({
   formData,
-  typeStyle,
   onFormDataChange,
 }: BasicInfoSectionProps) {
   return (
-    <section
-      className={`space-y-4 rounded-lg border p-4 ${typeStyle.border} ${typeStyle.bg}`}
-    >
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Map className={`size-4 ${typeStyle.text}`} /> Basic Information
-      </h3>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="name">Name *</Label>
+    <SectionShell icon={Map} tone="emerald" title="Basic Information">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="name" className="text-xs">
+            Name *
+          </Label>
           <Input
             id="name"
+            className="h-8"
             value={formData.name}
             onChange={e =>
               onFormDataChange(prev => ({ ...prev, name: e.target.value }))
@@ -104,8 +119,8 @@ export function EnvironmentBasicInfoSection({
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <div className="space-y-2">
-            <Label>Tier *</Label>
+          <div className="space-y-1.5">
+            <Label className="text-xs">Tier *</Label>
             <Select
               value={String(formData.tier)}
               onValueChange={v =>
@@ -115,7 +130,7 @@ export function EnvironmentBasicInfoSection({
                 }))
               }
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-8">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -128,8 +143,8 @@ export function EnvironmentBasicInfoSection({
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label>Type *</Label>
+          <div className="space-y-1.5">
+            <Label className="text-xs">Type *</Label>
             <Select
               value={String(formData.type)}
               onValueChange={v =>
@@ -139,7 +154,7 @@ export function EnvironmentBasicInfoSection({
                 }))
               }
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-8">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -154,8 +169,10 @@ export function EnvironmentBasicInfoSection({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Description *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="description" className="text-xs">
+          Description *
+        </Label>
         <Textarea
           id="description"
           value={formData.description}
@@ -171,12 +188,15 @@ export function EnvironmentBasicInfoSection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="difficulty">Difficulty</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="difficulty" className="text-xs">
+          Difficulty
+        </Label>
         <Input
           id="difficulty"
           type="number"
           min={1}
+          className="h-8 tabular-nums"
           value={
             typeof formData.difficulty === 'number' ? formData.difficulty : ''
           }
@@ -189,7 +209,7 @@ export function EnvironmentBasicInfoSection({
           placeholder="12"
         />
       </div>
-    </section>
+    </SectionShell>
   );
 }
 
@@ -211,23 +231,29 @@ export function EnvironmentImpulsesSection({
   onUpdate,
 }: ImpulsesSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
-      <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-semibold">
-          <AlertTriangle className="size-4 text-amber-500" /> Impulses
-        </h3>
-        <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-          <Plus className="mr-1 size-4" /> Add Impulse
+    <SectionShell
+      icon={AlertTriangle}
+      tone="amber"
+      title="Impulses"
+      action={
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-7 text-xs"
+          onClick={onAdd}
+        >
+          <Plus className="mr-1 size-3.5" /> Add Impulse
         </Button>
-      </div>
-
-      <p className="text-muted-foreground text-sm">
+      }
+    >
+      <p className="text-muted-foreground text-xs">
         What does this environment want to do? How does it threaten or challenge
         the players?
       </p>
 
       {impulses.length === 0 ? (
-        <p className="text-muted-foreground text-sm italic">
+        <p className="text-muted-foreground text-xs italic">
           No impulses added yet.
         </p>
       ) : (
@@ -235,6 +261,7 @@ export function EnvironmentImpulsesSection({
           {impulses.map((impulse, i) => (
             <div key={i} className="flex items-center gap-2">
               <Input
+                className="h-8"
                 value={impulse}
                 onChange={e => onUpdate(i, e.target.value)}
                 placeholder="e.g., To trap and confuse intruders"
@@ -244,15 +271,15 @@ export function EnvironmentImpulsesSection({
                 variant="ghost"
                 size="icon"
                 onClick={() => onRemove(i)}
-                className="text-destructive"
+                className="text-destructive size-7"
               >
-                <X className="size-4" />
+                <X className="size-3.5" />
               </Button>
             </div>
           ))}
         </div>
       )}
-    </section>
+    </SectionShell>
   );
 }
 
@@ -274,30 +301,37 @@ export function EnvironmentFeaturesSection({
   onUpdate,
 }: FeaturesSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-purple-500/30 bg-purple-500/10 p-4">
-      <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-semibold">
-          <Sparkles className="size-4 text-purple-500" /> Features
-        </h3>
-        <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-          <Plus className="mr-1 size-4" /> Add Feature
+    <SectionShell
+      icon={Sparkles}
+      tone="purple"
+      title="Features"
+      action={
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-7 text-xs"
+          onClick={onAdd}
+        >
+          <Plus className="mr-1 size-3.5" /> Add Feature
         </Button>
-      </div>
-
+      }
+    >
       {features.length === 0 ? (
-        <p className="text-muted-foreground text-sm italic">
+        <p className="text-muted-foreground text-xs italic">
           No features added yet.
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {features.map(feature => (
             <div
               key={feature.id}
-              className="bg-background/50 space-y-2 rounded-lg border border-purple-500/20 p-3"
+              className="border-border/60 space-y-2 rounded-md border p-2.5"
             >
               <div className="flex items-start gap-2">
                 <div className="flex-1 space-y-2">
                   <Input
+                    className="h-8"
                     value={feature.name}
                     onChange={e =>
                       onUpdate(feature.id, { name: e.target.value })
@@ -312,22 +346,35 @@ export function EnvironmentFeaturesSection({
                     placeholder="Feature description..."
                     rows={2}
                   />
+                  <div className="space-y-1">
+                    <span className="text-muted-foreground text-[11px] font-medium">
+                      Feature questions (one per line)
+                    </span>
+                    <Textarea
+                      value={feature.questions}
+                      onChange={e =>
+                        onUpdate(feature.id, { questions: e.target.value })
+                      }
+                      placeholder="What lurks in the flooded tunnels?"
+                      rows={2}
+                    />
+                  </div>
                 </div>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   onClick={() => onRemove(feature.id)}
-                  className="text-destructive"
+                  className="text-destructive size-7"
                 >
-                  <Trash2 className="size-4" />
+                  <Trash2 className="size-3.5" />
                 </Button>
               </div>
             </div>
           ))}
         </div>
       )}
-    </section>
+    </SectionShell>
   );
 }
 
@@ -349,18 +396,24 @@ export function EnvironmentAdversariesSection({
   onUpdate,
 }: AdversariesSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4">
-      <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-semibold">
-          <Skull className="size-4 text-red-500" /> Potential Adversaries
-        </h3>
-        <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-          <Plus className="mr-1 size-4" /> Add Adversary
+    <SectionShell
+      icon={Skull}
+      tone="red"
+      title="Potential Adversaries"
+      action={
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-7 text-xs"
+          onClick={onAdd}
+        >
+          <Plus className="mr-1 size-3.5" /> Add Adversary
         </Button>
-      </div>
-
+      }
+    >
       {adversaries.length === 0 ? (
-        <p className="text-muted-foreground text-sm italic">
+        <p className="text-muted-foreground text-xs italic">
           No adversaries added yet.
         </p>
       ) : (
@@ -371,21 +424,21 @@ export function EnvironmentAdversariesSection({
                 value={adv}
                 onChange={e => onUpdate(i, e.target.value)}
                 placeholder="Adversary name"
-                className="w-40"
+                className="h-8 w-40"
               />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 onClick={() => onRemove(i)}
-                className="text-destructive"
+                className="text-destructive size-7"
               >
-                <X className="size-4" />
+                <X className="size-3.5" />
               </Button>
             </div>
           ))}
         </div>
       )}
-    </section>
+    </SectionShell>
   );
 }

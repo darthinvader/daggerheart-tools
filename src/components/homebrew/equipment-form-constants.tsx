@@ -73,10 +73,10 @@ export function FormSelectField({
   options,
 }: FormSelectFieldProps) {
   return (
-    <div className="space-y-2">
-      <Label>{label}</Label>
+    <div className="space-y-1.5">
+      <Label className="text-xs">{label}</Label>
       <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger>
+        <SelectTrigger className="h-8">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -91,9 +91,28 @@ export function FormSelectField({
   );
 }
 
+/**
+ * Static tag-badge tone classes keyed by the Tailwind color stems callers
+ * pass as `colorClass` (e.g. 'orange-500'). Tailwind v4 needs full class
+ * names, so never interpolate `border-${colorClass}/30` — index this map
+ * instead. Mirrors COLOR_STEM_STYLES in form-sections.tsx (module-private
+ * there, so duplicated here rather than over-abstracted).
+ */
+const TAG_BADGE_STYLES: Record<string, string> = {
+  'emerald-500': 'border-emerald-500/30 bg-emerald-500/10',
+  'indigo-500': 'border-indigo-500/30 bg-indigo-500/10',
+  'cyan-500': 'border-cyan-500/30 bg-cyan-500/10',
+  'blue-500': 'border-blue-500/30 bg-blue-500/10',
+  'violet-500': 'border-violet-500/30 bg-violet-500/10',
+  'orange-500': 'border-orange-500/30 bg-orange-500/10',
+};
+
+const DEFAULT_TAG_BADGE_STYLE = 'border-border/60 bg-muted/20';
+
 interface TagsEditorProps {
   tags: string[];
   onChange: (tags: string[]) => void;
+  /** Tailwind color stem, e.g. 'orange-500' — must be a TAG_BADGE_STYLES key. */
   colorClass: string;
 }
 
@@ -109,16 +128,16 @@ export function TagsEditor({ tags, onChange, colorClass }: TagsEditorProps) {
   };
 
   return (
-    <div className="space-y-2">
-      <Label className="flex items-center gap-1">
+    <div className="space-y-1.5">
+      <Label className="flex items-center gap-1 text-xs">
         <Tag className="size-3" /> Tags
       </Label>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {tags.map((tag, index) => (
           <Badge
             key={index}
             variant="secondary"
-            className={`gap-1 border-${colorClass}/50 bg-${colorClass}/20`}
+            className={`gap-1 ${TAG_BADGE_STYLES[colorClass] ?? DEFAULT_TAG_BADGE_STYLE}`}
           >
             {tag}
             <button
@@ -131,9 +150,10 @@ export function TagsEditor({ tags, onChange, colorClass }: TagsEditorProps) {
           </Badge>
         ))}
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         <Input
           placeholder="Add a tag..."
+          className="h-8"
           onKeyDown={e => {
             if (e.key === 'Enter' && e.currentTarget.value.trim()) {
               e.preventDefault();
@@ -143,7 +163,9 @@ export function TagsEditor({ tags, onChange, colorClass }: TagsEditorProps) {
           }}
         />
       </div>
-      <p className="text-muted-foreground text-xs">Press Enter to add a tag</p>
+      <p className="text-muted-foreground text-[11px]">
+        Press Enter to add a tag
+      </p>
     </div>
   );
 }

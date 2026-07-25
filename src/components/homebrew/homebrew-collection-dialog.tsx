@@ -26,6 +26,8 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import type { HomebrewCollection } from '@/lib/schemas/homebrew';
 
+import { HOMEBREW_TONE_ICON_CLASSES } from './homebrew-list-config';
+
 interface HomebrewCollectionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -77,21 +79,28 @@ export function HomebrewCollectionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FolderPlus className="size-4" /> Add to Collection
+      <DialogContent className="gap-3 p-4 sm:max-w-md">
+        <DialogHeader className="gap-1">
+          <DialogTitle className="flex items-center gap-2 text-base">
+            <span
+              className={`flex size-6 shrink-0 items-center justify-center rounded-md ${HOMEBREW_TONE_ICON_CLASSES.blue}`}
+            >
+              <FolderPlus className="size-3.5" aria-hidden />
+            </span>
+            Add to Collection
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-xs">
             Save "{homebrewName}" to a collection for quick access.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
-          <div className="space-y-2">
-            <Label htmlFor="collection-select">Choose a collection</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="collection-select" className="text-xs">
+              Choose a collection
+            </Label>
             <Select value={selection} onValueChange={setSelection}>
-              <SelectTrigger id="collection-select">
+              <SelectTrigger id="collection-select" className="h-8 text-xs">
                 <SelectValue placeholder="Select a collection" />
               </SelectTrigger>
               <SelectContent>
@@ -108,18 +117,21 @@ export function HomebrewCollectionDialog({
           </div>
 
           {selection === NEW_COLLECTION_VALUE && (
-            <div className="space-y-2 rounded-md border border-dashed p-3">
-              <div className="space-y-2">
-                <Label htmlFor="collection-name">Collection Name</Label>
+            <div className="border-border/60 space-y-2 rounded-lg border border-dashed p-2.5">
+              <div className="space-y-1.5">
+                <Label htmlFor="collection-name" className="text-xs">
+                  Collection Name
+                </Label>
                 <Input
                   id="collection-name"
                   value={name}
                   onChange={e => setName(e.target.value)}
                   placeholder="e.g., GM Favorites"
+                  className="h-8 text-xs"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="collection-description">
+              <div className="space-y-1.5">
+                <Label htmlFor="collection-description" className="text-xs">
                   Description (optional)
                 </Label>
                 <Textarea
@@ -128,16 +140,24 @@ export function HomebrewCollectionDialog({
                   onChange={e => setDescription(e.target.value)}
                   placeholder="Short note about this collection"
                   rows={2}
+                  className="text-xs"
                 />
               </div>
             </div>
           )}
 
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button
+              size="sm"
+              className="h-7"
               onClick={handleSubmit}
               disabled={!canSubmit || isSubmitting}
             >

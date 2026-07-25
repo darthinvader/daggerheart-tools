@@ -131,6 +131,7 @@ function DesktopNavbar({ links }: NavbarInternalProps) {
                             <NavigationMenuLink asChild>
                               <Link
                                 to={child.to}
+                                search={child.search}
                                 className={cn(
                                   'hover:bg-accent hover:text-accent-foreground flex items-center gap-2 rounded-md p-2 text-sm transition-colors',
                                   location.pathname === child.to ||

@@ -22,6 +22,8 @@ interface FormProps<T = unknown> {
   onSubmit: (content: HomebrewContent['content']) => void;
   onCancel: () => void;
   isSubmitting: boolean;
+  /** False when the host renders its own footer actions (inline panel). */
+  showActions?: boolean;
 }
 
 // Form registry mapping content types to their form components

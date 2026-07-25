@@ -7,7 +7,6 @@ import {
   Crown,
   Dice5,
   FolderOpen,
-  Globe,
   Home,
   Map,
   Music,
@@ -30,6 +29,8 @@ export interface NavLink {
   label: string;
   icon?: ReactNode;
   children?: NavLink[];
+  /** Optional query string for the destination, e.g. { tab: 'community' } */
+  search?: Record<string, string>;
   /** If true, this link triggers character creation instead of navigation */
   isCreateCharacter?: boolean;
 }
@@ -231,9 +232,10 @@ export const defaultNavLinks: NavLink[] = [
         icon: <Beaker className="size-4" />,
       },
       {
-        to: '/homebrew/browse',
-        label: 'Browse Public',
-        icon: <Globe className="size-4" />,
+        to: '/homebrew',
+        label: 'Community',
+        icon: <Compass className="size-4" />,
+        search: { tab: 'community' },
       },
       {
         to: '/homebrew/new',

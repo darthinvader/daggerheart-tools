@@ -3,11 +3,12 @@
  *
  * Form for creating and editing homebrew environments.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
+import { lintEnvironmentBalance } from '@/lib/homebrew/balance-lint';
+import { parseTierNumber } from '@/lib/homebrew/guidance';
+import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
 import type { HomebrewEnvironment } from '@/lib/schemas/homebrew';
 import { createDefaultEnvironmentContent } from '@/lib/schemas/homebrew';
 
@@ -17,14 +18,17 @@ import {
   EnvironmentFeaturesSection,
   EnvironmentImpulsesSection,
   type FeatureState,
-  TYPE_COLORS,
 } from './environment-form-sections';
+import { GuidancePanel } from './guidance-panel';
+import { EnvironmentTierBaseline } from './tier-baseline-card';
 
 interface EnvironmentFormProps {
   initialData?: HomebrewEnvironment['content'];
   onSubmit: (data: HomebrewEnvironment['content']) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
+  /** False when the host renders its own footer actions (inline panel). */
+  showActions?: boolean;
 }
 
 /**
@@ -67,6 +71,14 @@ function parseStringFeature(str: string): {
   return { name: str.trim(), type: 'Feature', description: '' };
 }
 
+/** Split a newline-separated questions textarea into a clean string list. */
+function splitQuestions(text: string): string[] {
+  return text
+    .split('\n')
+    .map(q => q.trim())
+    .filter(Boolean);
+}
+
 /**
  * Creates add/remove/update handlers for a string[] state.
  */
@@ -87,6 +99,7 @@ export function EnvironmentForm({
   onSubmit,
   onCancel,
   isSubmitting = false,
+  showActions = true,
 }: EnvironmentFormProps) {
   const [formData, setFormData] = useState(
     initialData ?? createDefaultEnvironmentContent()
@@ -95,13 +108,14 @@ export function EnvironmentForm({
     (initialData?.features ?? []).map((f, i) => {
       if (typeof f === 'string') {
         const parsed = parseStringFeature(f);
-        return { id: `feature-${i}`, ...parsed };
+        return { id: `feature-${i}`, ...parsed, questions: '' };
       }
       return {
         id: `feature-${i}`,
         name: f.name,
         type: f.type ?? 'Feature',
         description: f.description,
+        questions: (f.questions ?? []).join('\n'),
       };
     })
   );
@@ -118,11 +132,15 @@ export function EnvironmentForm({
 
       const content: HomebrewEnvironment['content'] = {
         ...formData,
-        features: features.map(f => ({
-          name: f.name,
-          type: f.type,
-          description: f.description,
-        })),
+        features: features.map(f => {
+          const questions = splitQuestions(f.questions);
+          return {
+            name: f.name,
+            type: f.type,
+            description: f.description,
+            ...(questions.length > 0 ? { questions } : {}),
+          };
+        }),
         impulses: impulses.filter(i => i.trim()),
         potentialAdversaries: adversaries.filter(a => a.trim()),
       };
@@ -140,6 +158,7 @@ export function EnvironmentForm({
         name: '',
         type: 'Feature',
         description: '',
+        questions: '',
       },
     ]);
   }, []);
@@ -169,20 +188,60 @@ export function EnvironmentForm({
     update: updateAdversary,
   } = createStringListHandlers(setAdversaries);
 
-  // Get style based on current type
-  const typeStyle = TYPE_COLORS[formData.type] ?? TYPE_COLORS.Exploration;
+  const balanceIssues = useMemo(
+    () =>
+      lintEnvironmentBalance({
+        tier: formData.tier,
+        difficulty:
+          typeof formData.difficulty === 'number' ? formData.difficulty : null,
+        impulses,
+        features: features.map(f => ({
+          name: f.name,
+          text: f.description,
+          questions: splitQuestions(f.questions),
+        })),
+      }),
+    [formData.tier, formData.difficulty, impulses, features]
+  );
+
+  const termIssues = useMemo(
+    () =>
+      lintKeyTermFields({
+        name: formData.name,
+        description: formData.description,
+        impulses: impulses.join('\n'),
+        features: features
+          .map(f => `${f.name} ${f.description} ${f.questions}`)
+          .join('\n'),
+      }),
+    [formData.name, formData.description, impulses, features]
+  );
+
+  // Stamp the SRD tier baseline difficulty; everything else stays authored.
+  const applyBaseline = useCallback((stats: { difficulty: number }) => {
+    setFormData(prev => ({ ...prev, difficulty: stats.difficulty }));
+  }, []);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <ScrollArea className="h-[60vh] pr-4">
-        <div className="space-y-6">
-          <EnvironmentBasicInfoSection
-            formData={formData}
-            typeStyle={typeStyle}
-            onFormDataChange={setFormData}
+      <div className="pr-1">
+        <div className="space-y-4">
+          <GuidancePanel
+            contentType="environment"
+            issues={balanceIssues}
+            termIssues={termIssues}
+            baselineSlot={
+              <EnvironmentTierBaseline
+                tier={parseTierNumber(formData.tier)}
+                onApply={applyBaseline}
+              />
+            }
           />
 
-          <Separator />
+          <EnvironmentBasicInfoSection
+            formData={formData}
+            onFormDataChange={setFormData}
+          />
 
           <EnvironmentImpulsesSection
             impulses={impulses}
@@ -191,16 +250,12 @@ export function EnvironmentForm({
             onUpdate={updateImpulse}
           />
 
-          <Separator />
-
           <EnvironmentFeaturesSection
             features={features}
             onAdd={addFeature}
             onRemove={removeFeature}
             onUpdate={updateFeature}
           />
-
-          <Separator />
 
           <EnvironmentAdversariesSection
             adversaries={adversaries}
@@ -209,16 +264,18 @@ export function EnvironmentForm({
             onUpdate={updateAdversary}
           />
         </div>
-      </ScrollArea>
-
-      <div className="flex justify-end gap-2 pt-4">
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Saving...' : 'Save Environment'}
-        </Button>
       </div>
+
+      {showActions && (
+        <div className="flex justify-end gap-2 pt-4">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Saving...' : 'Save Environment'}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

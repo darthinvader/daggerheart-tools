@@ -8,9 +8,9 @@ import { Accessibility, Gem, Shield, Sword } from 'lucide-react';
 import { useCallback } from 'react';
 
 import { SLOT_PRESETS } from '@/components/equipment/constants';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
 import type { HomebrewEquipment } from '@/lib/schemas/homebrew';
 import { cn } from '@/lib/utils';
 
@@ -25,6 +25,7 @@ import {
   WeaponSection,
   WheelchairSection,
 } from './equipment-form-sections';
+import { GuidancePanel } from './guidance-panel';
 import { useEquipmentFormState } from './use-equipment-form-state';
 
 /** Export the equipment content type for external use */
@@ -43,7 +44,7 @@ interface EquipmentFormProps {
   showActions?: boolean;
   /** Lock to a specific equipment type (hides tabs) */
   lockedType?: EquipmentCategory;
-  /** Compact mode - removes ScrollArea wrapper for inline usage */
+  /** Kept for caller compatibility; no longer affects rendering */
   compact?: boolean;
   /** Kit studio — tighter spacing inside worn-gear accordion */
   studio?: boolean;
@@ -57,7 +58,6 @@ export function EquipmentForm({
   isSubmitting = false,
   showActions = true,
   lockedType,
-  compact = false,
   studio = false,
 }: EquipmentFormProps) {
   // Use consolidated hook for all state management
@@ -97,9 +97,22 @@ export function EquipmentForm({
     [onSubmit, currentData]
   );
 
-  // Form content that goes inside either ScrollArea or div based on compact mode
+  // Live SRD terminology lint over description + feature texts
+  const termIssues = lintKeyTermFields({
+    Description: currentDescription,
+    ...Object.fromEntries(
+      features.map((f, i) => [`Feature ${i + 1}`, `${f.name} ${f.description}`])
+    ),
+  });
+
+  // Form content rendered at natural height (host dialog/panel scrolls)
   const formContent = (
-    <div className={cn(studio ? 'space-y-3' : 'space-y-6')}>
+    <div className={cn(studio ? 'space-y-3' : 'space-y-4')}>
+      {/* Design guidance — hidden in the worn-gear studio accordion */}
+      {!studio && (
+        <GuidancePanel contentType="equipment" termIssues={termIssues} />
+      )}
+
       {/* Equipment Type Tabs - hidden when lockedType is set */}
       <Tabs value={equipmentType} onValueChange={handleTabChange}>
         {!lockedType && (
@@ -122,18 +135,18 @@ export function EquipmentForm({
         {/* Weapon Form */}
         <TabsContent
           value="weapon"
-          className={lockedType ? '' : 'mt-4 space-y-6'}
+          className={lockedType ? '' : 'mt-3 space-y-4'}
         >
           <WeaponSection data={weaponData} onChange={setWeaponData} />
         </TabsContent>
 
         {/* Armor Form */}
-        <TabsContent value="armor" className="mt-4 space-y-6">
+        <TabsContent value="armor" className="mt-3 space-y-4">
           <ArmorSection data={armorData} onChange={setArmorData} />
         </TabsContent>
 
         {/* Combat Wheelchair Form */}
-        <TabsContent value="wheelchair" className="mt-4 space-y-6">
+        <TabsContent value="wheelchair" className="mt-3 space-y-4">
           <WheelchairSection
             data={wheelchairData}
             onChange={setWheelchairData}
@@ -141,7 +154,7 @@ export function EquipmentForm({
         </TabsContent>
 
         {/* Custom Equipment Form */}
-        <TabsContent value="custom" className="mt-4 space-y-6">
+        <TabsContent value="custom" className="mt-3 space-y-4">
           <CustomEquipmentSection
             data={customData}
             onChange={setCustomData}
@@ -169,13 +182,9 @@ export function EquipmentForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className={cn(studio ? 'equipment-studio-form space-y-3' : 'space-y-6')}
+      className={cn(studio ? 'equipment-studio-form space-y-3' : 'space-y-4')}
     >
-      {compact ? (
-        formContent
-      ) : (
-        <ScrollArea className="h-[60vh] pr-4">{formContent}</ScrollArea>
-      )}
+      {formContent}
 
       {showActions && (
         <EquipmentFormActions

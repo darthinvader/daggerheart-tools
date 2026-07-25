@@ -5,11 +5,11 @@
  * Uses features array with SubclassFeatureSchema structure.
  */
 import { Plus, Sparkles, Trash2 } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
+import { GuidancePanel } from '@/components/homebrew/guidance-panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Select,
   SelectContent,
@@ -20,6 +20,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import { useMyHomebrewContent } from '@/features/homebrew/use-homebrew-query';
+import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
 import type { HomebrewSubclass } from '@/lib/schemas/homebrew';
 import { createDefaultSubclassContent } from '@/lib/schemas/homebrew';
 
@@ -40,6 +41,8 @@ interface SubclassFormProps {
   onSubmit: (data: HomebrewSubclass['content']) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
+  /** False when the host renders its own footer actions (inline panel). */
+  showActions?: boolean;
 }
 
 interface FeatureSectionProps {
@@ -66,36 +69,40 @@ function FeatureSection({
   const typeFeatures = features.filter(feature => feature.type === type);
 
   return (
-    <section className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 font-semibold">
-            <Sparkles className="size-4" /> {title}
-          </h3>
-          <p className="text-muted-foreground text-sm">
-            {description} {levelHint}
-          </p>
+    <section className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <Sparkles className="size-3.5" aria-hidden />
+          </span>
+          <div>
+            <h3 className="text-sm font-medium">{title}</h3>
+            <p className="text-muted-foreground text-xs">
+              {description} {levelHint}
+            </p>
+          </div>
         </div>
         <Button
           type="button"
           variant="outline"
           size="sm"
+          className="h-7"
           onClick={() => onAdd(type)}
         >
-          <Plus className="mr-1 size-4" /> Add
+          <Plus className="mr-1 size-3" /> Add
         </Button>
       </div>
 
       {typeFeatures.length === 0 ? (
-        <p className="text-muted-foreground text-sm italic">
+        <p className="text-muted-foreground text-xs italic">
           No {type} features added yet.
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {typeFeatures.map(feature => (
             <div
               key={feature.id}
-              className="bg-muted/50 space-y-2 rounded-lg border p-3"
+              className="bg-muted/50 border-border/60 space-y-2 rounded-lg border p-2.5"
             >
               <div className="flex items-start gap-2">
                 <div className="flex-1 space-y-2">
@@ -106,7 +113,7 @@ function FeatureSection({
                         onUpdate(feature.id, { name: e.target.value })
                       }
                       placeholder="Feature name"
-                      className="flex-1"
+                      className="h-8 flex-1"
                     />
                     <Select
                       value={String(feature.level ?? '')}
@@ -116,7 +123,7 @@ function FeatureSection({
                         })
                       }
                     >
-                      <SelectTrigger className="w-24">
+                      <SelectTrigger size="sm" className="w-24">
                         <SelectValue placeholder="Level" />
                       </SelectTrigger>
                       <SelectContent>
@@ -144,9 +151,9 @@ function FeatureSection({
                   variant="ghost"
                   size="icon"
                   onClick={() => onRemove(feature.id)}
-                  className="text-destructive"
+                  className="text-destructive size-7"
                 >
-                  <Trash2 className="size-4" />
+                  <Trash2 className="size-3.5" />
                 </Button>
               </div>
             </div>
@@ -162,6 +169,7 @@ export function SubclassForm({
   onSubmit,
   onCancel,
   isSubmitting = false,
+  showActions = true,
 }: SubclassFormProps) {
   const [formData, setFormData] = useState(
     initialData ?? createDefaultSubclassContent()
@@ -211,10 +219,26 @@ export function SubclassForm({
     [formData, buildFeaturesContent, buildCompanionContent, onSubmit]
   );
 
+  const termIssues = useMemo(
+    () =>
+      lintKeyTermFields({
+        description: formData.description,
+        ...Object.fromEntries(
+          features.map((f, i) => [
+            `${f.type} feature ${i + 1}`,
+            `${f.name} ${f.description}`,
+          ])
+        ),
+      }),
+    [formData.description, features]
+  );
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <ScrollArea className="h-[60vh] pr-4">
-        <div className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="pr-1">
+        <div className="space-y-4">
+          <GuidancePanel contentType="subclass" termIssues={termIssues} />
+
           {/* Basic Info */}
           <SubclassBasicInfoSection
             name={formData.name}
@@ -293,24 +317,36 @@ export function SubclassForm({
             onExperienceKeyDown={handleExperienceKeyDown}
           />
         </div>
-      </ScrollArea>
-
-      <Separator />
-
-      {/* Actions */}
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button
-          type="submit"
-          disabled={
-            isSubmitting || !formData.name.trim() || !formData.parentClassName
-          }
-        >
-          {isSubmitting ? 'Saving...' : 'Save Subclass'}
-        </Button>
       </div>
+
+      {showActions && (
+        <>
+          <Separator />
+
+          {/* Actions */}
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onCancel}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={
+                isSubmitting ||
+                !formData.name.trim() ||
+                !formData.parentClassName
+              }
+            >
+              {isSubmitting ? 'Saving...' : 'Save Subclass'}
+            </Button>
+          </div>
+        </>
+      )}
     </form>
   );
 }

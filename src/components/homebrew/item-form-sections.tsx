@@ -22,6 +22,7 @@ import { TIERS } from '@/lib/constants';
 import type { FeatureStatModifiers } from '@/lib/schemas/core';
 import type { Rarity } from '@/lib/schemas/equipment';
 import type { ItemCategory } from '@/lib/schemas/homebrew';
+import { cn } from '@/lib/utils';
 
 import type { FeatureState, ItemFormData } from './use-item-form-state';
 
@@ -85,6 +86,30 @@ const RARITIES: Array<{ value: Rarity; label: string; color: string }> = [
   { value: 'Legendary', label: 'Legendary', color: 'text-purple-500' },
 ];
 
+function SectionHeader({
+  icon: Icon,
+  tone,
+  title,
+}: {
+  icon: typeof Package;
+  tone: string;
+  title: string;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span
+        className={cn(
+          'flex size-6 shrink-0 items-center justify-center rounded-md',
+          tone
+        )}
+      >
+        <Icon className="size-3.5" aria-hidden />
+      </span>
+      <h3 className="text-sm leading-tight font-medium">{title}</h3>
+    </div>
+  );
+}
+
 // =====================================================================================
 // ItemBasicInfoSection
 // =====================================================================================
@@ -106,26 +131,31 @@ export function ItemBasicInfoSection({
   updateField,
 }: ItemBasicInfoSectionProps) {
   return (
-    <section
-      className={`space-y-4 rounded-lg border p-4 ${categoryStyle.border} ${categoryStyle.bg}`}
-    >
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Package className={`size-4 ${categoryStyle.text}`} /> Item Information
-      </h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <SectionHeader
+        icon={Package}
+        tone={cn(categoryStyle.bg, categoryStyle.text)}
+        title="Item Information"
+      />
 
-      <div className="space-y-2">
-        <Label htmlFor="name">Item Name *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="name" className="text-xs">
+          Item Name *
+        </Label>
         <Input
           id="name"
           value={name}
           onChange={e => updateField('name', e.target.value)}
           placeholder="e.g., Healing Potion"
           required
+          className="h-8"
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Description</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="description" className="text-xs">
+          Description
+        </Label>
         <Textarea
           id="description"
           value={description ?? ''}
@@ -168,19 +198,23 @@ export function ItemClassificationSection({
   updateOptionalString,
 }: ItemClassificationSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-teal-500/30 bg-teal-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Tag className="size-4 text-teal-500" /> Classification
-      </h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <SectionHeader
+        icon={Tag}
+        tone="bg-teal-500/10 text-teal-600 dark:text-teal-400"
+        title="Classification"
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="category">Category *</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="category" className="text-xs">
+            Category *
+          </Label>
           <Select
             value={category}
             onValueChange={v => updateField('category', v as ItemCategory)}
           >
-            <SelectTrigger id="category">
+            <SelectTrigger id="category" className="h-8">
               <SelectValue placeholder="Select category" />
             </SelectTrigger>
             <SelectContent>
@@ -195,13 +229,15 @@ export function ItemClassificationSection({
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="rarity">Rarity</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="rarity" className="text-xs">
+            Rarity
+          </Label>
           <Select
             value={rarity}
             onValueChange={v => updateField('rarity', v as Rarity)}
           >
-            <SelectTrigger id="rarity">
+            <SelectTrigger id="rarity" className="h-8">
               <SelectValue placeholder="Select rarity" />
             </SelectTrigger>
             <SelectContent>
@@ -214,13 +250,15 @@ export function ItemClassificationSection({
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="tier">Tier</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="tier" className="text-xs">
+            Tier
+          </Label>
           <Select
             value={tier ?? ''}
             onValueChange={v => updateOptionalString('tier', v)}
           >
-            <SelectTrigger id="tier">
+            <SelectTrigger id="tier" className="h-8">
               <SelectValue placeholder="Select tier (optional)" />
             </SelectTrigger>
             <SelectContent>
@@ -233,8 +271,8 @@ export function ItemClassificationSection({
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="value" className="flex items-center gap-1">
+        <div className="space-y-1.5">
+          <Label htmlFor="value" className="flex items-center gap-1 text-xs">
             <Coins className="size-3" /> Value
           </Label>
           <Input
@@ -242,16 +280,20 @@ export function ItemClassificationSection({
             value={value ?? ''}
             onChange={e => updateOptionalString('value', e.target.value)}
             placeholder="e.g., 50g, 2h"
+            className="h-8"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="weight">Weight</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="weight" className="text-xs">
+            Weight
+          </Label>
           <Input
             id="weight"
             value={weight ?? ''}
             onChange={e => updateOptionalString('weight', e.target.value)}
             placeholder="e.g., light, 1 lb"
+            className="h-8"
           />
         </div>
       </div>
@@ -277,33 +319,38 @@ export function ItemInventorySection({
   toggleConsumable,
 }: ItemInventorySectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-orange-500/30 bg-orange-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Package className="size-4 text-orange-500" /> Inventory Management
-      </h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <SectionHeader
+        icon={Package}
+        tone="bg-orange-500/10 text-orange-600 dark:text-orange-400"
+        title="Inventory Management"
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="maxQuantity">Max Stack Size</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="maxQuantity" className="text-xs">
+            Max Stack Size
+          </Label>
           <Input
             id="maxQuantity"
             type="number"
             min={1}
             value={maxQuantity}
             onChange={e => updateMaxQuantity(e.target.value)}
+            className="h-8"
           />
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground text-[11px]">
             How many can stack in one inventory slot
           </p>
         </div>
 
-        <div className="flex items-center gap-3 pt-6">
+        <div className="flex items-center gap-2 pt-5">
           <Checkbox
             id="isConsumable"
             checked={isConsumable}
             onCheckedChange={checked => toggleConsumable(checked === true)}
           />
-          <Label htmlFor="isConsumable" className="cursor-pointer">
+          <Label htmlFor="isConsumable" className="cursor-pointer text-xs">
             Consumable (uses are tracked)
           </Label>
         </div>
@@ -330,28 +377,36 @@ export function ItemFeaturesSection({
   updateFeature,
 }: ItemFeaturesSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-purple-500/30 bg-purple-500/10 p-4">
-      <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-semibold">
-          <Sparkles className="size-4 text-purple-500" /> Features
-        </h3>
-        <Button type="button" variant="outline" size="sm" onClick={addFeature}>
-          <Plus className="mr-1 size-4" /> Add Feature
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="flex items-center justify-between gap-2">
+        <SectionHeader
+          icon={Sparkles}
+          tone="bg-purple-500/10 text-purple-600 dark:text-purple-400"
+          title="Features"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={addFeature}
+          className="h-7 shrink-0 text-xs"
+        >
+          <Plus className="mr-1 size-3.5" /> Add Feature
         </Button>
       </div>
 
       {features.length === 0 ? (
-        <p className="text-muted-foreground text-sm italic">
+        <p className="text-muted-foreground text-xs italic">
           No features added yet.
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {features.map(feature => (
             <div
               key={feature.id}
-              className="bg-background/50 space-y-2 rounded-lg border border-purple-500/20 p-3"
+              className="border-border/60 bg-muted/20 space-y-2 rounded-md border p-2.5"
             >
-              <div className="flex items-start gap-2">
+              <div className="flex items-start gap-1.5">
                 <div className="flex-1 space-y-2">
                   <Input
                     value={feature.name}
@@ -359,6 +414,7 @@ export function ItemFeaturesSection({
                       updateFeature(feature.id, { name: e.target.value })
                     }
                     placeholder="Feature name"
+                    className="h-8"
                   />
                   <Textarea
                     value={feature.description}
@@ -374,9 +430,9 @@ export function ItemFeaturesSection({
                   variant="ghost"
                   size="icon"
                   onClick={() => removeFeature(feature.id)}
-                  className="text-destructive"
+                  className="text-destructive size-7"
                 >
-                  <Trash2 className="size-4" />
+                  <Trash2 className="size-3.5" />
                 </Button>
               </div>
             </div>
@@ -401,7 +457,7 @@ export function ItemModifiersSection({
   onChange,
 }: ItemModifiersSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
       <FeatureModifiersSection
         modifiers={modifiers}
         onChange={onChange}

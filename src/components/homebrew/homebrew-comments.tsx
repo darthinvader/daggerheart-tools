@@ -41,30 +41,34 @@ export function HomebrewComments({ homebrewId }: HomebrewCommentsProps) {
   };
 
   return (
-    <section className="space-y-3 rounded-lg border border-slate-500/20 bg-slate-500/5 p-4">
-      <div className="flex items-center gap-2">
-        <MessageSquare className="size-4 text-slate-500" />
-        <h3 className="text-sm font-semibold">Comments</h3>
-        <span className="text-muted-foreground text-xs">{comments.length}</span>
+    <section className="border-border/60 bg-muted/20 space-y-2.5 rounded-lg border p-3">
+      <div className="flex items-center gap-1.5">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-400">
+          <MessageSquare className="size-3.5" aria-hidden />
+        </span>
+        <h3 className="text-sm font-medium">Comments</h3>
+        <span className="text-muted-foreground text-[11px] tabular-nums">
+          {comments.length}
+        </span>
       </div>
 
       {isLoading ? (
-        <p className="text-muted-foreground text-sm">Loading comments...</p>
+        <p className="text-muted-foreground text-xs">Loading comments...</p>
       ) : comments.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-xs">
           No comments yet. Start the discussion.
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {comments.map(comment => {
             const isOwner = user?.id === comment.authorId;
             return (
               <div
                 key={comment.id}
-                className="bg-background/60 space-y-1 rounded-md border p-3"
+                className="bg-background/60 border-border/60 space-y-1 rounded-md border px-2.5 py-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-muted-foreground text-xs font-medium">
+                  <div className="text-muted-foreground text-[11px] font-medium">
                     {formatAuthorLabel(comment.authorId, user?.id)}
                   </div>
                   {isOwner && (
@@ -84,7 +88,7 @@ export function HomebrewComments({ homebrewId }: HomebrewCommentsProps) {
                   )}
                 </div>
                 <p className="text-sm leading-relaxed">{comment.body}</p>
-                <div className="text-muted-foreground text-xs">
+                <div className="text-muted-foreground text-[11px]">
                   {new Date(comment.createdAt).toLocaleString()}
                 </div>
               </div>
@@ -102,7 +106,7 @@ export function HomebrewComments({ homebrewId }: HomebrewCommentsProps) {
           }
           rows={2}
           disabled={!user}
-          className="resize-none"
+          className="resize-none text-sm"
         />
         <div className="flex justify-end">
           <Button
@@ -110,7 +114,7 @@ export function HomebrewComments({ homebrewId }: HomebrewCommentsProps) {
             size="sm"
             onClick={handleSubmit}
             disabled={!user || addComment.isPending || !canSubmit}
-            className={cn('gap-2')}
+            className={cn('h-7 gap-1.5')}
           >
             <Send className="size-3" />
             {addComment.isPending ? 'Posting...' : 'Post Comment'}

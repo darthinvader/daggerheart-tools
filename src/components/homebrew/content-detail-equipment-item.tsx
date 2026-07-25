@@ -1,9 +1,18 @@
 /**
  * Content Detail Views — equipment + item.
  */
-import { Sparkles, Swords } from 'lucide-react';
-
+import {
+  DetailBody,
+  DetailKv,
+  DetailProse,
+  DetailSection,
+  DetailStat,
+  DetailStatGrid,
+  MetaBadge,
+} from '@/components/references/browser/reference-detail-layout';
 import { formatLooseDamageDice } from '@/lib/utils/format-damage';
+
+import { DetailFeatureList } from './content-detail-shared';
 
 export function EquipmentDetail({ raw }: { raw: unknown }) {
   const equip = raw as {
@@ -26,90 +35,52 @@ export function EquipmentDetail({ raw }: { raw: unknown }) {
 
   const damageString = formatLooseDamageDice(equip.damage, 'full');
 
+  const stats: { label: string; value: string | number }[] = [];
+  if (equip.tier) stats.push({ label: 'Tier', value: equip.tier });
+  if (equip.type) stats.push({ label: 'Type', value: equip.type });
+  if (equip.trait) stats.push({ label: 'Trait', value: equip.trait });
+  if (equip.range) stats.push({ label: 'Range', value: equip.range });
+  if (equip.burden != null)
+    stats.push({ label: 'Burden', value: equip.burden });
+  if (equip.slots != null) stats.push({ label: 'Slots', value: equip.slots });
+  if (equip.baseScore != null)
+    stats.push({ label: 'Base Score', value: equip.baseScore });
+
   return (
-    <div className="space-y-4">
-      {/* Stats Grid */}
-      <div className="bg-muted/40 grid grid-cols-2 gap-3 rounded-lg border p-4 text-sm">
-        {equip.tier && (
-          <div className="rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">Tier</div>
-            <div className="font-semibold">{equip.tier}</div>
-          </div>
-        )}
-        {equip.type && (
-          <div className="rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">Type</div>
-            <div className="font-semibold">{equip.type}</div>
-          </div>
-        )}
-        {equip.trait && (
-          <div className="rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">Trait</div>
-            <div className="font-semibold">{equip.trait}</div>
-          </div>
-        )}
-        {equip.range && (
-          <div className="rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">Range</div>
-            <div className="font-semibold">{equip.range}</div>
-          </div>
-        )}
-        {equip.burden != null && (
-          <div className="rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">Burden</div>
-            <div className="font-semibold">{equip.burden}</div>
-          </div>
-        )}
-        {equip.slots != null && (
-          <div className="rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">Slots</div>
-            <div className="font-semibold">{equip.slots}</div>
-          </div>
-        )}
-        {equip.baseScore != null && (
-          <div className="rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">Base Score</div>
-            <div className="font-semibold">{equip.baseScore}</div>
-          </div>
-        )}
-      </div>
+    <DetailBody>
+      {/* Stats */}
+      {stats.length > 0 ? (
+        <DetailSection title="Stats">
+          <DetailStatGrid cols={stats.length > 2 ? 3 : 2}>
+            {stats.map(stat => (
+              <DetailStat
+                key={stat.label}
+                label={stat.label}
+                value={stat.value}
+              />
+            ))}
+          </DetailStatGrid>
+        </DetailSection>
+      ) : null}
 
       {/* Damage */}
-      {damageString && (
-        <div className="rounded-lg border border-red-500/30 bg-gradient-to-r from-red-500/10 to-rose-500/10 p-4">
-          <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-red-700 uppercase dark:text-red-300">
-            <Swords className="size-3" />
-            Damage
-          </div>
-          <div className="text-lg font-bold text-red-700 dark:text-red-400">
-            {damageString}
-          </div>
-        </div>
-      )}
+      {damageString ? (
+        <DetailSection title="Damage">
+          <DetailKv>
+            <span className="font-semibold text-red-600 tabular-nums dark:text-red-400">
+              {damageString}
+            </span>
+          </DetailKv>
+        </DetailSection>
+      ) : null}
 
       {/* Features */}
-      {equip.features && equip.features.length > 0 && (
-        <div className="bg-card rounded-lg border p-4">
-          <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
-            <Sparkles className="size-3" />
-            Features
-          </div>
-          <div className="space-y-2">
-            {equip.features.map((feat, i) => (
-              <div
-                key={i}
-                className="bg-muted/50 rounded border-l-4 border-l-amber-500/50 p-3"
-              >
-                <div className="font-medium">{feat.name}</div>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  {feat.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+      {equip.features && equip.features.length > 0 ? (
+        <DetailSection title="Features">
+          <DetailFeatureList features={equip.features} />
+        </DetailSection>
+      ) : null}
+    </DetailBody>
   );
 }
 
@@ -123,57 +94,34 @@ export function ItemDetail({ raw }: { raw: unknown }) {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Stats */}
-      {(item.tier || item.rarity) && (
-        <div className="bg-muted/40 flex flex-wrap gap-3 rounded-lg border p-4 text-sm">
-          {item.tier && (
-            <div className="rounded-lg border p-3">
-              <div className="text-muted-foreground text-xs">Tier</div>
-              <div className="font-semibold">{item.tier}</div>
-            </div>
-          )}
-          {item.rarity && (
-            <div className="rounded-lg border p-3">
-              <div className="text-muted-foreground text-xs">Rarity</div>
-              <div className="font-semibold capitalize">{item.rarity}</div>
-            </div>
-          )}
-        </div>
-      )}
+    <DetailBody>
+      {/* Meta */}
+      {item.tier || item.rarity ? (
+        <DetailSection title="Item">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {item.tier && <MetaBadge variant="outline">{item.tier}</MetaBadge>}
+            {item.rarity && (
+              <MetaBadge variant="outline" className="capitalize">
+                {item.rarity}
+              </MetaBadge>
+            )}
+          </div>
+        </DetailSection>
+      ) : null}
 
       {/* Effect */}
-      {item.effect && (
-        <div className="bg-card rounded-lg border p-4">
-          <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-cyan-700 uppercase dark:text-cyan-300">
-            Effect
-          </div>
-          <p className="text-sm">{item.effect}</p>
-        </div>
-      )}
+      {item.effect ? (
+        <DetailSection title="Effect">
+          <DetailProse>{item.effect}</DetailProse>
+        </DetailSection>
+      ) : null}
 
       {/* Features */}
-      {item.features && item.features.length > 0 && (
-        <div className="bg-card rounded-lg border p-4">
-          <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-300">
-            <Sparkles className="size-3" />
-            Features
-          </div>
-          <div className="space-y-2">
-            {item.features.map((feat, i) => (
-              <div
-                key={i}
-                className="bg-muted/50 rounded border-l-4 border-l-amber-500/50 p-3"
-              >
-                <div className="font-medium">{feat.name}</div>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  {feat.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+      {item.features && item.features.length > 0 ? (
+        <DetailSection title="Features">
+          <DetailFeatureList features={item.features} />
+        </DetailSection>
+      ) : null}
+    </DetailBody>
   );
 }

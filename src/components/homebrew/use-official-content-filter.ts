@@ -6,6 +6,8 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 
+import type { HomebrewContentType } from '@/lib/schemas/homebrew';
+
 import {
   CATEGORY_FILTER_CONFIG,
   getGroupConfigs,
@@ -13,17 +15,7 @@ import {
   type GroupConfig,
 } from './homebrew-list-config';
 
-export type OfficialContentType =
-  | 'all'
-  | 'adversary'
-  | 'environment'
-  | 'class'
-  | 'subclass'
-  | 'ancestry'
-  | 'community'
-  | 'domain_card'
-  | 'equipment'
-  | 'item';
+export type OfficialContentType = HomebrewContentType;
 
 export interface OfficialItem {
   id: string;
@@ -133,7 +125,6 @@ function groupItems(
   }
 
   if (
-    activeCategory === 'all' ||
     activeCategory === 'subclass' ||
     activeCategory === 'ancestry' ||
     activeCategory === 'community' ||
@@ -151,14 +142,7 @@ function groupItems(
     return { groups, orderedGroups };
   }
 
-  const configGroups = getGroupConfigs(
-    activeCategory as
-      | 'adversary'
-      | 'environment'
-      | 'domain_card'
-      | 'equipment'
-      | 'item'
-  );
+  const configGroups = getGroupConfigs(activeCategory);
   if (configGroups) {
     const orderedGroups = configGroups.filter(g => groups.has(g.key));
     return { groups, orderedGroups };
@@ -208,9 +192,7 @@ export function useOfficialContentFilter({
   }, [allItems, activeCategory]);
 
   const categoryFilters = useMemo(() => {
-    return activeCategory !== 'all'
-      ? (CATEGORY_FILTER_CONFIG[activeCategory] ?? {})
-      : {};
+    return CATEGORY_FILTER_CONFIG[activeCategory] ?? {};
   }, [activeCategory]);
 
   const filteredCategoryItems = useMemo(() => {

@@ -4,7 +4,9 @@
  * Tabbed grid display for homebrew content with category-specific filtering.
  */
 import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
+import { useUpdateHomebrewVisibility } from '@/features/homebrew/use-homebrew-query';
 import type {
   HomebrewContent,
   HomebrewContentType,
@@ -12,17 +14,15 @@ import type {
 
 import { CONTENT_TYPE_CONFIG, CONTENT_TYPES } from './homebrew-list-config';
 import {
+  HomebrewCategoryChipTabs,
   HomebrewContentDisplaySection,
   HomebrewDialogsSection,
   HomebrewEmptyStateSection,
+  HomebrewFilterBar,
   HomebrewLoadingState,
   HomebrewToolbarHeader,
 } from './homebrew-list-sections';
-import {
-  CategoryTabs,
-  FilterToolbar,
-  type ViewMode,
-} from './homebrew-list-toolbar';
+import type { ViewMode } from './homebrew-list-toolbar';
 import { useHomebrewCardRenderer } from './use-homebrew-card-renderer';
 import { useHomebrewContentFilter } from './use-homebrew-content-filter';
 import { useHomebrewDialogs } from './use-homebrew-dialogs';
@@ -33,6 +33,8 @@ interface HomebrewListProps {
   isLoading?: boolean;
   currentUserId?: string;
   linkedItemIds?: Set<string>;
+  /** IDs of items the user can co-author (editor collaborator access). */
+  editableItemIds?: Set<string>;
   onView?: (item: HomebrewContent) => void;
   onEdit?: (item: HomebrewContent) => void;
   onDelete?: (item: HomebrewContent) => void;
@@ -48,6 +50,7 @@ export function HomebrewList({
   isLoading = false,
   currentUserId,
   linkedItemIds,
+  editableItemIds,
   onView,
   onEdit,
   onDelete,
@@ -55,7 +58,7 @@ export function HomebrewList({
   onLinkToCampaign,
   onCreate,
   showCreateButton = true,
-  emptyMessage: _emptyMessage = 'No homebrew content found.',
+  emptyMessage,
 }: HomebrewListProps) {
   // Category tab state
   const [activeCategory, setActiveCategory] =
@@ -88,7 +91,29 @@ export function HomebrewList({
     characterDialog,
     openCharacterDialog,
     setCharacterDialogOpen,
+    shareDialog,
+    openShareDialog,
+    setShareDialogOpen,
   } = useHomebrewDialogs();
+
+  // Owner-only release/unpublish toggle
+  const updateVisibility = useUpdateHomebrewVisibility();
+  const handleToggleVisibility = useCallback(
+    (item: HomebrewContent) => {
+      const next = item.visibility === 'public' ? 'draft' : 'public';
+      updateVisibility.mutate(
+        { id: item.id, visibility: next },
+        {
+          onSuccess: () =>
+            toast.success(
+              `"${item.name}" is now ${next === 'public' ? 'public' : 'draft'}.`
+            ),
+          onError: () => toast.error('Could not update visibility.'),
+        }
+      );
+    },
+    [updateVisibility]
+  );
 
   // Data fetching and mutations (extracted to hook)
   const {
@@ -178,15 +203,18 @@ export function HomebrewList({
   const isCollectionSubmitting =
     createCollection.isPending || addToCollection.isPending;
 
-  // Card renderer (extracted to hook)
-  const renderCard = useHomebrewCardRenderer({
+  // Card/row renderers (extracted to hook)
+  const { renderCard, renderRow } = useHomebrewCardRenderer({
     currentUserId,
     starredSet,
     linkedItemIds,
+    editableItemIds,
     onView,
     onEdit,
     onDelete,
     onFork,
+    onShare: openShareDialog,
+    onToggleVisibility: handleToggleVisibility,
     onLinkToCampaign,
     openCampaignDialog,
     openCharacterDialog,
@@ -201,16 +229,17 @@ export function HomebrewList({
   return (
     <div className="space-y-4">
       {/* Category Tabs */}
-      <CategoryTabs
+      <HomebrewCategoryChipTabs
         activeCategory={activeCategory}
         itemCounts={itemCounts}
         onCategoryChange={handleCategoryChange}
       />
 
       {/* Toolbar */}
-      <FilterToolbar
+      <HomebrewFilterBar
         search={search}
         onSearchChange={setSearch}
+        searchPlaceholder={`Search ${currentConfig.label.toLowerCase()}...`}
         categoryFilters={categoryFilters}
         filterState={filterState}
         onFilterChange={handleFilterChange}
@@ -218,19 +247,17 @@ export function HomebrewList({
         onSortChange={setSortBy}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
-        searchPlaceholder={`Search ${currentConfig.label.toLowerCase()}...`}
       />
 
       {/* Create Button + Results Count */}
       <HomebrewToolbarHeader
         Icon={CurrentIcon}
-        iconColor={currentConfig.color}
+        iconClassName={currentConfig.iconSquare}
         filteredCount={filteredCategoryItems.length}
         categoryLabel={currentConfig.label}
         search={search}
         filterState={filterState}
         showCreateButton={showCreateButton && !!onCreate}
-        bgColor={currentConfig.bgColor}
         activeCategory={activeCategory}
         onCreateClick={handleCreateClick}
       />
@@ -242,6 +269,8 @@ export function HomebrewList({
           categoryLabel={currentConfig.label}
           activeCategory={activeCategory}
           showCreateButton={showCreateButton}
+          hasAnyItems={items.length > 0}
+          emptyMessage={emptyMessage}
           onCreate={onCreate}
         />
       ) : (
@@ -251,6 +280,7 @@ export function HomebrewList({
           groupedItems={groupedDisplayItems}
           orderedGroups={orderedGroups}
           renderCard={renderCard}
+          renderRow={renderRow}
         />
       )}
 
@@ -274,6 +304,9 @@ export function HomebrewList({
         characters={characters}
         onLinkToCharacter={handleLinkToCharacter}
         isCharacterSubmitting={linkToCharacter.isPending}
+        shareDialogOpen={shareDialog.open}
+        shareDialogTarget={shareDialog.target}
+        setShareDialogOpen={setShareDialogOpen}
       />
     </div>
   );

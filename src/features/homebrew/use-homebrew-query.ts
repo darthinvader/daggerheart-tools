@@ -10,12 +10,14 @@ import {
 } from '@tanstack/react-query';
 
 import type {
+  HomebrewCollaboratorRole,
   HomebrewContent,
   HomebrewContentType,
   HomebrewVisibility,
 } from '@/lib/schemas/homebrew';
 
 import {
+  addHomebrewCollaborator,
   addHomebrewComment,
   addHomebrewStar,
   addHomebrewToCollection,
@@ -26,7 +28,6 @@ import {
   deleteHomebrewComment,
   deleteHomebrewContent,
   emptyRecycleBin,
-  forkHomebrewContent,
   getHomebrewContent,
   getHomebrewContentBatch,
   getHomebrewForCharacter,
@@ -37,14 +38,17 @@ import {
   listCampaignHomebrewContent,
   listCollectionItems,
   listDeletedHomebrewContent,
+  listHomebrewCollaborators,
   listHomebrewComments,
   type ListHomebrewOptions,
   listMyHomebrewCollections,
   listMyHomebrewContent,
   listMyHomebrewStars,
   listPublicHomebrewContent,
+  listSharedWithMe,
   listStarredHomebrewContent,
   permanentlyDeleteHomebrewContent,
+  removeHomebrewCollaborator,
   removeHomebrewFromCollection,
   removeHomebrewStar,
   restoreHomebrewContent,
@@ -53,6 +57,7 @@ import {
   updateHomebrewContent,
   updateHomebrewVisibility,
 } from './homebrew-storage';
+import { listHomebrewRevisions } from './homebrew-storage-history';
 
 const STALE_5_MIN = 1000 * 60 * 5;
 const STALE_2_MIN = 1000 * 60 * 2;
@@ -85,6 +90,9 @@ export const homebrewKeys = {
   comments: () => [...homebrewKeys.all, 'comments'] as const,
   homebrewComments: (homebrewId: string) =>
     [...homebrewKeys.comments(), homebrewId] as const,
+  revisions: () => [...homebrewKeys.all, 'revisions'] as const,
+  homebrewRevisions: (homebrewId: string) =>
+    [...homebrewKeys.revisions(), homebrewId] as const,
 };
 
 type HomebrewListResult = Awaited<ReturnType<typeof listMyHomebrewContent>>;
@@ -312,6 +320,9 @@ export function useUpdateHomebrewContent() {
         queryClient.setQueryData(homebrewKeys.detail(id), updatedContent);
       }
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
+      queryClient.invalidateQueries({
+        queryKey: homebrewKeys.homebrewRevisions(id),
+      });
     },
   });
 }
@@ -544,23 +555,7 @@ export function useDeleteHomebrewComment() {
   });
 }
 
-function useForkHomebrewContent() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: forkHomebrewContent,
-    onSuccess: forkedContent => {
-      queryClient.setQueryData(
-        homebrewKeys.detail(forkedContent.id),
-        forkedContent
-      );
-      queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: homebrewKeys.stats() });
-    },
-  });
-}
-
-function useUpdateHomebrewVisibility() {
+export function useUpdateHomebrewVisibility() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -577,6 +572,9 @@ function useUpdateHomebrewVisibility() {
       }
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
       queryClient.invalidateQueries({ queryKey: homebrewKeys.stats() });
+      queryClient.invalidateQueries({
+        queryKey: homebrewKeys.homebrewRevisions(id),
+      });
     },
   });
 }
@@ -671,4 +669,81 @@ function usePrefetchHomebrewContent() {
       staleTime: STALE_5_MIN,
     });
   };
+}
+
+// =====================================================================================
+// Revision history (migration 026)
+// =====================================================================================
+
+export function useHomebrewRevisions(homebrewId: string | undefined) {
+  return useQuery({
+    queryKey: homebrewKeys.homebrewRevisions(homebrewId ?? ''),
+    queryFn: () => (homebrewId ? listHomebrewRevisions(homebrewId) : []),
+    enabled: !!homebrewId,
+    staleTime: STALE_1_MIN,
+  });
+}
+
+// =====================================================================================
+// Sharing & co-authoring (migration 025)
+// =====================================================================================
+
+export function useHomebrewCollaborators(homebrewId: string | undefined) {
+  return useQuery({
+    queryKey: [...homebrewKeys.all, 'collaborators', homebrewId ?? ''] as const,
+    queryFn: () =>
+      homebrewId ? listHomebrewCollaborators(homebrewId) : undefined,
+    enabled: !!homebrewId,
+    staleTime: STALE_1_MIN,
+  });
+}
+
+export function useSharedWithMe(enabled = true) {
+  return useQuery({
+    queryKey: [...homebrewKeys.lists(), 'sharedWithMe'] as const,
+    queryFn: listSharedWithMe,
+    enabled,
+    staleTime: STALE_1_MIN,
+  });
+}
+
+export function useAddHomebrewCollaborator() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      homebrewId,
+      email,
+      role,
+    }: {
+      homebrewId: string;
+      email: string;
+      role: HomebrewCollaboratorRole;
+    }) => addHomebrewCollaborator(homebrewId, email, role),
+    onSuccess: (_, { homebrewId }) => {
+      queryClient.invalidateQueries({
+        queryKey: [...homebrewKeys.all, 'collaborators', homebrewId],
+      });
+    },
+  });
+}
+
+export function useRemoveHomebrewCollaborator() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      homebrewId,
+      userId,
+    }: {
+      homebrewId: string;
+      userId: string;
+    }) => removeHomebrewCollaborator(homebrewId, userId),
+    onSuccess: (_, { homebrewId }) => {
+      queryClient.invalidateQueries({
+        queryKey: [...homebrewKeys.all, 'collaborators', homebrewId],
+      });
+      queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
+    },
+  });
 }

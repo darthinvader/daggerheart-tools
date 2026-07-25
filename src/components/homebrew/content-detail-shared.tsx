@@ -2,11 +2,17 @@
  * Content Detail Views — shared constants + helpers.
  *
  * `levelColors` and `formatThresholds` are part of the public API (consumed
- * by the official-content-browser cards/dialog). `formatFeature` and
+ * by the official-content-browser cards/dialog). `DetailFeatureList` and
  * `SafeDetail`/`GenericDetail` are internal building blocks reused by the
  * per-domain detail view modules.
  */
 import type { ReactNode } from 'react';
+
+import {
+  DetailProse,
+  DetailSection,
+  MetaBadge,
+} from '@/components/references/browser/reference-detail-layout';
 
 export const levelColors: Record<number, string> = {
   1: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',
@@ -36,12 +42,63 @@ export function formatThresholds(
   return parts.join('/') || '-';
 }
 
-export function formatFeature(
-  feature: string | { name: string; type?: string; description: string }
-): string {
-  if (typeof feature === 'string') return feature;
-  const type = feature.type ? `${feature.type}: ` : '';
-  return `${feature.name} — ${type}${feature.description}`;
+/** Feature shape shared by adversary/environment/equipment detail views. */
+export interface DetailFeatureLike {
+  name: string;
+  type?: string;
+  description: string;
+  questions?: string[];
+}
+
+/**
+ * Compact feature blocks — name + type chip with a text-xs body, matching
+ * the reference-detail idiom. String features render as a plain text block.
+ */
+export function DetailFeatureList({
+  features,
+}: {
+  features: (string | DetailFeatureLike)[];
+}) {
+  if (!features || features.length === 0) return null;
+  return (
+    <div className="space-y-1.5">
+      {features.map((feature, i) => {
+        if (typeof feature === 'string') {
+          return (
+            <div key={i} className="bg-muted/30 rounded-lg border px-3 py-2">
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                {feature}
+              </p>
+            </div>
+          );
+        }
+        return (
+          <div key={i} className="bg-muted/30 rounded-lg border px-3 py-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-sm font-medium">{feature.name}</span>
+              {feature.type ? (
+                <MetaBadge compact variant="outline">
+                  {feature.type}
+                </MetaBadge>
+              ) : null}
+            </div>
+            {feature.description ? (
+              <p className="text-muted-foreground mt-1 text-xs leading-relaxed whitespace-pre-line">
+                {feature.description}
+              </p>
+            ) : null}
+            {feature.questions && feature.questions.length > 0 ? (
+              <ul className="text-muted-foreground mt-1.5 list-disc space-y-0.5 pl-4 text-[11px] leading-snug italic">
+                {feature.questions.map((question, j) => (
+                  <li key={j}>{question}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 /** Defensive wrapper that renders a fallback when data is missing/empty. */
@@ -80,16 +137,11 @@ export function GenericDetail({ raw }: { raw: unknown }) {
   const description =
     typeof data.description === 'string' ? data.description : null;
 
+  if (!description) return null;
+
   return (
-    <div className="space-y-4">
-      {description && (
-        <div className="bg-card rounded-lg border p-4">
-          <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-slate-500/30 bg-slate-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-700 uppercase dark:text-slate-300">
-            Description
-          </div>
-          <p className="text-muted-foreground text-sm">{description}</p>
-        </div>
-      )}
-    </div>
+    <DetailSection title="Description">
+      <DetailProse>{description}</DetailProse>
+    </DetailSection>
   );
 }

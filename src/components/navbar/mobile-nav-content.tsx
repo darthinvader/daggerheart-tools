@@ -158,6 +158,7 @@ export function MobileNavContent({
                         <Link
                           key={child.to}
                           to={child.to}
+                          search={child.search}
                           onClick={onLinkClick}
                           className={cn(
                             'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors',

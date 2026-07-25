@@ -23,6 +23,8 @@ import {
 } from '@/components/ui/select';
 import type { Campaign } from '@/lib/schemas/campaign';
 
+import { HOMEBREW_TONE_ICON_CLASSES } from './homebrew-list-config';
+
 interface HomebrewCampaignDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -52,40 +54,50 @@ export function HomebrewCampaignDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Link2 className="size-4" /> Link to Campaign
+      <DialogContent className="gap-3 p-4 sm:max-w-md">
+        <DialogHeader className="gap-1">
+          <DialogTitle className="flex items-center gap-2 text-base">
+            <span
+              className={`flex size-6 shrink-0 items-center justify-center rounded-md ${HOMEBREW_TONE_ICON_CLASSES.violet}`}
+            >
+              <Link2 className="size-3.5" aria-hidden />
+            </span>
+            Link to Campaign
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-xs">
             Add "{homebrewName}" to a campaign you manage.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
-          <div className="space-y-2">
-            <Select value={selection} onValueChange={setSelection}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select campaign" />
-              </SelectTrigger>
-              <SelectContent>
-                {campaigns.map(campaign => (
-                  <SelectItem key={campaign.id} value={campaign.id}>
-                    <span className="flex items-center gap-2">
-                      <Map className="size-4 text-emerald-500" />
-                      {campaign.name}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <Select value={selection} onValueChange={setSelection}>
+            <SelectTrigger className="h-8 text-xs">
+              <SelectValue placeholder="Select campaign" />
+            </SelectTrigger>
+            <SelectContent>
+              {campaigns.map(campaign => (
+                <SelectItem key={campaign.id} value={campaign.id}>
+                  <span className="flex items-center gap-2">
+                    <Map className="size-3.5 text-violet-500" />
+                    {campaign.name}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button
+              size="sm"
+              className="h-7"
               onClick={handleSubmit}
               disabled={!canSubmit || isSubmitting}
             >

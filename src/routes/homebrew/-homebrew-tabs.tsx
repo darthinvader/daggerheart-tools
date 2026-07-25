@@ -5,18 +5,34 @@
  */
 import {
   BookOpen,
+  Compass,
+  FileEdit,
   Folder,
   Globe,
+  Link2,
   Lock,
   Package,
   Plus,
+  RotateCcw,
   Star,
   Trash2,
   Users,
 } from 'lucide-react';
 import { useState } from 'react';
 
-import { HomebrewList } from '@/components/homebrew';
+import {
+  GmEmptyState,
+  GmListRow,
+  GmListStack,
+  GmSurfaceCard,
+} from '@/components/gm/gm-surface';
+import { HomebrewChipTabs, HomebrewList } from '@/components/homebrew';
+import type { HomebrewChipTabItem } from '@/components/homebrew';
+import { HomebrewCard } from '@/components/homebrew/homebrew-card';
+import {
+  CONTENT_TYPE_CONFIG,
+  HOMEBREW_TONE_ICON_CLASSES,
+} from '@/components/homebrew/homebrew-list-config';
 import { OfficialContentBrowser } from '@/components/homebrew/official-content-browser';
 import {
   AlertDialog,
@@ -29,20 +45,14 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TabsContent } from '@/components/ui/tabs';
 import type {
+  HomebrewCollaboratorRole,
   HomebrewContent,
   HomebrewContentType,
+  SharedWithMeEntry,
 } from '@/lib/schemas/homebrew';
 import { cn } from '@/lib/utils';
-
-import { CONTENT_TYPE_CONFIG } from './index';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tabs List Component
@@ -52,114 +62,167 @@ interface TabCountsProps {
   all: number;
   public: number;
   private: number;
+  draft: number;
   linked: number;
+  shared: number;
   starred: number;
   collections: number;
   deleted: number;
 }
 
-export function HomebrewTabsList({ counts }: { counts: TabCountsProps }) {
-  type TabConfig = {
-    value: string;
-    icon: typeof Package;
-    label: string;
-    count: number | null;
-    color: string;
-    hideZero?: boolean;
-    danger?: boolean;
-  };
-
-  const tabs: TabConfig[] = [
-    { value: 'all', icon: Package, label: 'All', count: counts.all, color: '' },
+// sky is used for drafts; shared/recycle-bin map to the nearest canonical
+// tones (cyan/red).
+function buildHomebrewNavItems(counts: TabCountsProps): HomebrewChipTabItem[] {
+  const hideZero = (n: number) => (n > 0 ? n : undefined);
+  return [
+    { value: 'all', icon: Package, label: 'All', count: counts.all },
     {
       value: 'public',
       icon: Globe,
-      label: 'Public',
+      label: 'Released',
       count: counts.public,
-      color: 'text-green-500',
+      tone: 'emerald',
     },
     {
       value: 'private',
       icon: Lock,
       label: 'Private',
       count: counts.private,
-      color: 'text-amber-500',
+      tone: 'amber',
+    },
+    {
+      value: 'draft',
+      icon: FileEdit,
+      label: 'Drafts',
+      count: counts.draft,
+      tone: 'sky',
     },
     {
       value: 'quicklist',
       icon: Star,
       label: 'Quicklist',
-      count: counts.starred,
-      color: 'text-amber-500',
-      hideZero: true,
+      count: hideZero(counts.starred),
+      tone: 'orange',
     },
     {
       value: 'campaign',
-      icon: Users,
+      icon: Link2,
       label: 'Linked',
-      count: counts.linked,
-      color: 'text-purple-500',
-      hideZero: true,
+      count: hideZero(counts.linked),
+      tone: 'violet',
+    },
+    {
+      value: 'shared',
+      icon: Users,
+      label: 'Shared',
+      count: hideZero(counts.shared),
+      tone: 'cyan',
     },
     {
       value: 'collections',
       icon: Folder,
       label: 'Collections',
-      count: counts.collections,
-      color: 'text-blue-500',
-      hideZero: true,
+      count: hideZero(counts.collections),
+      tone: 'blue',
     },
+    { value: 'community', icon: Compass, label: 'Community', tone: 'teal' },
     {
       value: 'recycle-bin',
       icon: Trash2,
       label: 'Recycle Bin',
-      count: counts.deleted,
-      color: 'text-red-500',
-      hideZero: true,
-      danger: true,
+      count: hideZero(counts.deleted),
+      tone: 'red',
     },
-    {
-      value: 'official',
-      icon: BookOpen,
-      label: 'Official',
-      count: null,
-      color: 'text-indigo-500',
-    },
+    { value: 'official', icon: BookOpen, label: 'Official', tone: 'indigo' },
   ];
+}
+
+/** Mobile tab switcher — chip row (hidden on desktop, where the sidebar shows). */
+export function HomebrewTabsList({
+  counts,
+  value,
+  onValueChange,
+}: {
+  counts: TabCountsProps;
+  value: string;
+  onValueChange: (value: string) => void;
+}) {
+  return (
+    <HomebrewChipTabs
+      className="lg:hidden"
+      items={buildHomebrewNavItems(counts)}
+      value={value}
+      onValueChange={onValueChange}
+    />
+  );
+}
+
+/**
+ * Desktop primary navigation — left sidebar (GM workspace idiom), one entry
+ * per dashboard tab with tone icon square and count.
+ */
+export function HomebrewSidebarNav({
+  counts,
+  value,
+  onValueChange,
+}: {
+  counts: TabCountsProps;
+  value: string;
+  onValueChange: (value: string) => void;
+}) {
+  const items = buildHomebrewNavItems(counts);
+  const library = items.filter(i => i.value !== 'recycle-bin');
+  const recycleBin = items.find(i => i.value === 'recycle-bin');
+
+  const renderItem = (item: HomebrewChipTabItem) => {
+    const active = item.value === value;
+    const Icon = item.icon;
+    return (
+      <button
+        key={item.value}
+        type="button"
+        aria-pressed={active}
+        onClick={() => onValueChange(item.value)}
+        className={cn(
+          'flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium transition-colors',
+          active
+            ? 'bg-muted text-foreground ring-primary/20 ring-1'
+            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+        )}
+      >
+        <span
+          className={cn(
+            'flex size-6 shrink-0 items-center justify-center rounded-md',
+            item.tone
+              ? HOMEBREW_TONE_ICON_CLASSES[item.tone]
+              : 'bg-muted text-muted-foreground'
+          )}
+        >
+          {Icon ? <Icon className="size-3.5" aria-hidden /> : null}
+        </span>
+        <span className="truncate">{item.label}</span>
+        {item.count != null && (
+          <span className="bg-background/60 ml-auto rounded px-1 text-[10px] leading-4 font-medium tabular-nums">
+            {item.count}
+          </span>
+        )}
+      </button>
+    );
+  };
 
   return (
-    <TabsList className="h-auto flex-wrap gap-1 bg-transparent p-0">
-      {tabs.map(tab => {
-        const Icon = tab.icon;
-        const showCount =
-          tab.count !== null && (!tab.hideZero || tab.count > 0);
-        return (
-          <TabsTrigger
-            key={tab.value}
-            value={tab.value}
-            className={cn(
-              'data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-1.5 rounded-lg border px-3 py-2 text-sm data-[state=active]:border-transparent data-[state=active]:shadow-sm',
-              'border-border bg-background'
-            )}
-          >
-            <Icon className={cn('size-4', tab.color)} />
-            <span className="hidden sm:inline">{tab.label}</span>
-            {showCount && (
-              <span
-                className={cn(
-                  'ml-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
-                  tab.danger
-                    ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
-                    : 'bg-muted text-muted-foreground'
-                )}
-              >
-                {tab.count}
-              </span>
-            )}
-          </TabsTrigger>
-        );
-      })}
-    </TabsList>
+    <nav
+      aria-label="Homebrew sections"
+      className="border-border/60 bg-muted/15 sticky top-16 hidden w-52 shrink-0 flex-col gap-0.5 self-start rounded-lg border p-2 lg:flex xl:w-56"
+    >
+      {library.map(renderItem)}
+      {recycleBin && (
+        <>
+          <div className="border-border/60 mx-1 my-1.5 border-t" />
+          {renderItem(recycleBin)}
+        </>
+      )}
+    </nav>
   );
 }
 
@@ -246,6 +309,28 @@ export function PrivateContentTab(props: ContentTabProps) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Drafts Tab (work in progress — own state, not lumped with private)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export function DraftsContentTab(props: ContentTabProps) {
+  return (
+    <TabsContent value="draft">
+      <HomebrewList
+        items={props.items}
+        isLoading={props.isLoading}
+        currentUserId={props.currentUserId}
+        onView={props.onView}
+        onEdit={props.onEdit}
+        onDelete={props.onDelete}
+        onFork={props.onFork}
+        onCreate={props.onCreate}
+        emptyMessage={props.emptyMessage}
+      />
+    </TabsContent>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Quicklist Tab
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -285,6 +370,88 @@ export function CampaignLinkedTab(props: ContentTabProps) {
         onCreate={props.onCreate}
         emptyMessage={props.emptyMessage}
       />
+    </TabsContent>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Shared With Me Tab (collaborator access via migration 025)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function SharedRoleBadge({ role }: { role: HomebrewCollaboratorRole }) {
+  return (
+    <span
+      className={cn(
+        'shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium',
+        role === 'editor'
+          ? 'bg-violet-500/10 text-violet-600 dark:text-violet-400'
+          : 'bg-muted/60 text-muted-foreground'
+      )}
+    >
+      {role === 'editor' ? 'Editor' : 'Viewer'}
+    </span>
+  );
+}
+
+interface SharedTabProps {
+  entries: SharedWithMeEntry[];
+  isLoading: boolean;
+  currentUserId: string;
+  onView: (item: HomebrewContent) => void;
+  onEdit: (item: HomebrewContent) => void;
+  onFork: (item: HomebrewContent) => void;
+}
+
+export function SharedTab({
+  entries,
+  isLoading,
+  currentUserId,
+  onView,
+  onEdit,
+  onFork,
+}: SharedTabProps) {
+  if (isLoading) {
+    return (
+      <TabsContent value="shared">
+        <div className="text-muted-foreground flex h-40 items-center justify-center text-sm">
+          Loading shared content...
+        </div>
+      </TabsContent>
+    );
+  }
+
+  if (entries.length === 0) {
+    return (
+      <TabsContent value="shared">
+        <GmEmptyState
+          icon={Users}
+          title="Nothing shared with you yet"
+          description="When someone invites you to view or co-author their homebrew, it will appear here."
+        />
+      </TabsContent>
+    );
+  }
+
+  return (
+    <TabsContent value="shared">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        {entries.map(entry => {
+          const isEditor = entry.role === 'editor';
+          return (
+            <HomebrewCard
+              key={entry.content.id}
+              content={entry.content}
+              isOwner={entry.content.ownerId === currentUserId}
+              canEdit={isEditor}
+              headerAccessory={<SharedRoleBadge role={entry.role} />}
+              onView={() => onView(entry.content)}
+              onEdit={isEditor ? () => onEdit(entry.content) : undefined}
+              onFork={() => onFork(entry.content)}
+              canInteract={false}
+            />
+          );
+        })}
+      </div>
     </TabsContent>
   );
 }
@@ -345,144 +512,95 @@ export function CollectionsTab({
   contentTabProps,
 }: CollectionsTabProps) {
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
-  if (isLoading) {
-    return (
-      <TabsContent value="collections">
-        <div className="text-muted-foreground flex h-48 items-center justify-center">
-          Loading collections...
-        </div>
-      </TabsContent>
-    );
-  }
-
-  if (collections.length === 0) {
-    return (
-      <TabsContent value="collections">
-        <div className="flex h-48 flex-col items-center justify-center gap-3 text-center">
-          <div className="bg-muted flex size-16 items-center justify-center rounded-full">
-            <Folder className="text-muted-foreground size-8" />
-          </div>
-          <p className="text-muted-foreground">
-            You don&apos;t have any collections yet.
-          </p>
-          <Button onClick={onCreateClick}>
-            <Plus className="mr-2 size-4" /> Create Collection
-          </Button>
-        </div>
-      </TabsContent>
-    );
-  }
 
   return (
     <TabsContent value="collections">
-      <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Your Collections</CardTitle>
-              <Button variant="ghost" size="sm" onClick={onCreateClick}>
-                <Plus className="size-4" />
-              </Button>
-            </div>
-            <CardDescription>
-              Pick a collection to view its items.
-            </CardDescription>
-          </CardHeader>
-          <div className="space-y-2 p-4 pt-0">
-            {collections.map(collection => (
-              <div
-                key={collection.id}
-                className="group flex items-center gap-1"
+      {isLoading ? (
+        <div className="text-muted-foreground flex h-40 items-center justify-center text-sm">
+          Loading collections...
+        </div>
+      ) : collections.length === 0 ? (
+        <GmEmptyState
+          icon={Folder}
+          title="No collections yet"
+          description="Collections let you organize your homebrew content into curated sets."
+          action={
+            <Button
+              size="sm"
+              className="h-7 gap-1.5 text-xs"
+              onClick={onCreateClick}
+            >
+              <Plus className="size-3.5" /> Create Collection
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-[300px_1fr]">
+          <GmSurfaceCard
+            title="Your Collections"
+            description="Pick a collection to view its items."
+            icon={Folder}
+            tone="blue"
+            action={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                title="Create collection"
+                onClick={onCreateClick}
               >
-                <Button
-                  variant={
-                    collection.id === selectedCollectionId
-                      ? 'secondary'
-                      : 'ghost'
-                  }
-                  className="min-w-0 flex-1 justify-start"
-                  onClick={() => onSelectCollection(collection.id)}
-                >
-                  <div className="flex flex-col items-start text-left">
-                    <span className="text-sm font-medium">
-                      {collection.name}
-                    </span>
-                    {collection.description && (
-                      <span className="text-muted-foreground text-xs">
-                        {collection.description}
-                      </span>
-                    )}
-                  </div>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-destructive size-8 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-                  onClick={() => setDeleteTargetId(collection.id)}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
-            ))}
-          </div>
-
-          <AlertDialog
-            open={!!deleteTargetId}
-            onOpenChange={open => {
-              if (!open) setDeleteTargetId(null);
-            }}
+                <Plus className="size-3.5" />
+              </Button>
+            }
+            bodyClassName="px-1.5"
           >
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete Collection</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Are you sure you want to delete this collection? The homebrew
-                  items inside it will not be deleted.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  disabled={isDeletingCollection}
-                  onClick={async () => {
-                    if (deleteTargetId) {
-                      await onDeleteCollection(deleteTargetId);
-                      setDeleteTargetId(null);
-                    }
-                  }}
-                >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </Card>
+            <GmListStack>
+              {collections.map(collection => (
+                <GmListRow
+                  key={collection.id}
+                  icon={Folder}
+                  stripeTone="blue"
+                  title={collection.name}
+                  subtitle={collection.description}
+                  onClick={() => onSelectCollection(collection.id)}
+                  className={cn(
+                    collection.id === selectedCollectionId && 'bg-muted/50'
+                  )}
+                  trailing={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-muted-foreground hover:text-destructive size-7 opacity-0 transition-opacity group-hover:opacity-100"
+                      title="Delete collection"
+                      onClick={e => {
+                        e.stopPropagation();
+                        setDeleteTargetId(collection.id);
+                      }}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  }
+                />
+              ))}
+            </GmListStack>
+          </GmSurfaceCard>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">
-              {selectedCollection?.name ?? 'Collection'}
-            </CardTitle>
-            {selectedCollection?.description && (
-              <CardDescription>
-                {selectedCollection.description}
-              </CardDescription>
-            )}
-          </CardHeader>
-          <div className="p-4 pt-0">
+          <GmSurfaceCard
+            title={selectedCollection?.name ?? 'Collection'}
+            description={selectedCollection?.description ?? undefined}
+            icon={Package}
+            tone="violet"
+          >
             {isContentLoading ? (
-              <div className="text-muted-foreground flex h-48 items-center justify-center">
+              <div className="text-muted-foreground flex h-40 items-center justify-center text-sm">
                 Loading collection items...
               </div>
             ) : orderedContent.length === 0 ? (
-              <div className="flex h-48 flex-col items-center justify-center gap-3 text-center">
-                <div className="bg-muted flex size-16 items-center justify-center rounded-full">
-                  <Package className="text-muted-foreground size-8" />
-                </div>
-                <p className="text-muted-foreground">
-                  This collection doesn&apos;t have any items yet.
-                </p>
-              </div>
+              <GmEmptyState
+                icon={Package}
+                title="No items yet"
+                description="This collection doesn't have any items yet."
+              />
             ) : (
               <HomebrewList
                 items={orderedContent}
@@ -497,9 +615,40 @@ export function CollectionsTab({
                 emptyMessage="No items in this collection."
               />
             )}
-          </div>
-        </Card>
-      </div>
+          </GmSurfaceCard>
+        </div>
+      )}
+
+      <AlertDialog
+        open={!!deleteTargetId}
+        onOpenChange={open => {
+          if (!open) setDeleteTargetId(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Collection</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this collection? The homebrew
+              items inside it will not be deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeletingCollection}
+              onClick={async () => {
+                if (deleteTargetId) {
+                  await onDeleteCollection(deleteTargetId);
+                  setDeleteTargetId(null);
+                }
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </TabsContent>
   );
 }
@@ -536,7 +685,7 @@ export function RecycleBinTab({
   if (isLoading) {
     return (
       <TabsContent value="recycle-bin">
-        <div className="text-muted-foreground flex h-48 items-center justify-center">
+        <div className="text-muted-foreground flex h-40 items-center justify-center text-sm">
           Loading deleted items...
         </div>
       </TabsContent>
@@ -546,85 +695,77 @@ export function RecycleBinTab({
   if (items.length === 0) {
     return (
       <TabsContent value="recycle-bin">
-        <div className="flex h-48 flex-col items-center justify-center gap-3 text-center">
-          <div className="bg-muted flex size-16 items-center justify-center rounded-full">
-            <Trash2 className="text-muted-foreground size-8" />
-          </div>
-          <p className="text-muted-foreground">Your recycle bin is empty.</p>
-        </div>
+        <GmEmptyState
+          icon={Trash2}
+          title="Recycle bin is empty"
+          description="Deleted homebrew items will appear here and can be restored."
+        />
       </TabsContent>
     );
   }
 
   return (
     <TabsContent value="recycle-bin">
-      <div className="mb-4 flex items-center justify-between">
-        <p className="text-muted-foreground text-sm">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <p className="text-muted-foreground text-xs">
           {items.length} item(s) in recycle bin
         </p>
         <Button
-          variant="destructive"
+          variant="outline"
           size="sm"
+          className="text-destructive hover:text-destructive h-7 gap-1.5 text-xs"
           onClick={onEmptyBin}
           disabled={isEmptyBinPending}
         >
-          <Trash2 className="mr-2 size-4" />
+          <Trash2 className="size-3.5" />
           Empty Recycle Bin
         </Button>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <GmListStack>
         {items.map(item => {
           const config = CONTENT_TYPE_CONFIG[item.contentType];
           const TypeIcon = config.icon;
           return (
-            <Card
+            <GmListRow
               key={item.id}
-              className="opacity-60 transition-opacity hover:opacity-100"
-            >
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div
-                      className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${config.bgColor}`}
-                    >
-                      <TypeIcon className={`size-5 ${config.color}`} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <CardTitle className="truncate text-lg">
-                        {item.name}
-                      </CardTitle>
-                      <CardDescription className="text-xs">
-                        Deleted{' '}
-                        {item.deletedAt
-                          ? new Date(item.deletedAt).toLocaleDateString()
-                          : 'recently'}
-                      </CardDescription>
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onRestore(item)}
-                      disabled={isRestorePending}
-                    >
-                      Restore
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => onPermanentDelete(item)}
-                      disabled={isPermanentDeletePending}
-                    >
-                      Delete Forever
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-            </Card>
+              icon={TypeIcon}
+              iconClassName={cn(config.bgColor, config.color)}
+              stripeTone="rose"
+              title={item.name}
+              subtitle={`Deleted ${
+                item.deletedAt
+                  ? new Date(item.deletedAt).toLocaleDateString()
+                  : 'recently'
+              }`}
+              className="opacity-70 transition-opacity hover:opacity-100"
+              trailing={
+                <>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-7"
+                    title="Restore"
+                    onClick={() => onRestore(item)}
+                    disabled={isRestorePending}
+                  >
+                    <RotateCcw className="size-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground hover:text-destructive size-7"
+                    title="Delete forever"
+                    onClick={() => onPermanentDelete(item)}
+                    disabled={isPermanentDeletePending}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                </>
+              }
+            />
           );
         })}
-      </div>
+      </GmListStack>
     </TabsContent>
   );
 }

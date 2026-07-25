@@ -7,9 +7,13 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   useDeletedHomebrewContent,
   useMyHomebrewContentInfinite,
+  useSharedWithMe,
   useStarredHomebrewContent,
 } from '@/features/homebrew/use-homebrew-query';
-import type { HomebrewContent } from '@/lib/schemas/homebrew';
+import type {
+  HomebrewContent,
+  SharedWithMeEntry,
+} from '@/lib/schemas/homebrew';
 
 // =====================================================================================
 // Hook Return Type
@@ -27,6 +31,7 @@ interface UseHomebrewDashboardContentResult {
     all: number;
     public: number;
     private: number;
+    draft: number;
     linked: number;
   };
 
@@ -35,6 +40,10 @@ interface UseHomebrewDashboardContentResult {
   isStarredLoading: boolean;
   deletedItems: HomebrewContent[];
   isDeletedLoading: boolean;
+
+  // Shared with me (collaborator access)
+  sharedEntries: SharedWithMeEntry[];
+  isSharedLoading: boolean;
 
   // Infinite scroll
   loadMoreRef: React.RefObject<HTMLDivElement | null>;
@@ -62,6 +71,7 @@ export function useHomebrewDashboardContent(): UseHomebrewDashboardContentResult
     const privateCount = myContent.filter(
       c => c.visibility === 'private'
     ).length;
+    const draftCount = myContent.filter(c => c.visibility === 'draft').length;
     const linkedCount = myContent.filter(
       c => c.campaignLinks && c.campaignLinks.length > 0
     ).length;
@@ -69,6 +79,7 @@ export function useHomebrewDashboardContent(): UseHomebrewDashboardContentResult
       all: myContent.length,
       public: publicCount,
       private: privateCount,
+      draft: draftCount,
       linked: linkedCount,
     };
   }, [myContent]);
@@ -82,6 +93,10 @@ export function useHomebrewDashboardContent(): UseHomebrewDashboardContentResult
   const { data: deletedData, isLoading: isDeletedLoading } =
     useDeletedHomebrewContent();
   const deletedItems = deletedData?.items ?? [];
+
+  // Shared with me (viewer/editor collaborator access)
+  const { data: sharedData, isLoading: isSharedLoading } = useSharedWithMe();
+  const sharedEntries = sharedData ?? [];
 
   // Infinite scroll observer
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -116,6 +131,8 @@ export function useHomebrewDashboardContent(): UseHomebrewDashboardContentResult
     isStarredLoading,
     deletedItems,
     isDeletedLoading,
+    sharedEntries,
+    isSharedLoading,
     loadMoreRef,
   };
 }

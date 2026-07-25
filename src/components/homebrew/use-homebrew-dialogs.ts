@@ -31,6 +31,11 @@ interface UseHomebrewDialogsResult {
   openCharacterDialog: (item: HomebrewContent) => void;
   closeCharacterDialog: () => void;
   setCharacterDialogOpen: (open: boolean) => void;
+
+  // Share dialog
+  shareDialog: DialogState<HomebrewContent>;
+  openShareDialog: (item: HomebrewContent) => void;
+  setShareDialogOpen: (open: boolean) => void;
 }
 
 /**
@@ -102,6 +107,20 @@ export function useHomebrewDialogs(): UseHomebrewDialogsResult {
     if (!open) setCharacterTarget(null);
   }, []);
 
+  // Share dialog state
+  const [shareTarget, setShareTarget] = useState<HomebrewContent | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+
+  const openShareDialog = useCallback((item: HomebrewContent) => {
+    setShareTarget(item);
+    setShareOpen(true);
+  }, []);
+
+  const setShareDialogOpen = useCallback((open: boolean) => {
+    setShareOpen(open);
+    if (!open) setShareTarget(null);
+  }, []);
+
   return {
     collectionDialog: { target: collectionTarget, open: collectionOpen },
     openCollectionDialog,
@@ -117,5 +136,9 @@ export function useHomebrewDialogs(): UseHomebrewDialogsResult {
     openCharacterDialog,
     closeCharacterDialog,
     setCharacterDialogOpen,
+
+    shareDialog: { target: shareTarget, open: shareOpen },
+    openShareDialog,
+    setShareDialogOpen,
   };
 }

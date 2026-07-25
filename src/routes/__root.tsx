@@ -56,18 +56,21 @@ function RootComponent() {
     pathname
   );
   const isGmWorkspacePage = pathname.startsWith('/gm') && !isCampaignStudioPage;
+  const isHomebrewPage = pathname.startsWith('/homebrew');
   const isFullHeightRoute =
     isReferencesBrowserPage ||
     isRulesTopicPage ||
     isCharacterSheetPage ||
     isCampaignStudioPage ||
-    isGmWorkspacePage;
+    isGmWorkspacePage ||
+    isHomebrewPage;
   const hideFooter =
     isRulesTopicPage ||
     isReferencesBrowserPage ||
     isCharacterSheetPage ||
     isCampaignStudioPage ||
-    isGmWorkspacePage;
+    isGmWorkspacePage ||
+    isHomebrewPage;
 
   return (
     <AriaLiveAnnouncer>

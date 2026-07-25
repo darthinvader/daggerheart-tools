@@ -3,12 +3,15 @@
  *
  * Form for creating and editing homebrew domain cards.
  */
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
+import { GuidancePanel } from '@/components/homebrew/guidance-panel';
 import { FeatureModifiersSection } from '@/components/shared/feature-modifiers-section';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { lintDomainCardBalance } from '@/lib/homebrew/balance-lint';
+import { getHomebrewGuidance } from '@/lib/homebrew/guidance';
+import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
 import type { HomebrewDomainCard } from '@/lib/schemas/homebrew';
 import {
   BasicInfoSection,
@@ -28,6 +31,8 @@ interface DomainCardFormProps {
   onSubmit: (data: HomebrewDomainCard['content']) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
+  /** False when the host renders its own footer actions (inline panel). */
+  showActions?: boolean;
 }
 
 export function DomainCardForm({
@@ -35,6 +40,7 @@ export function DomainCardForm({
   onSubmit,
   onCancel,
   isSubmitting = false,
+  showActions = true,
 }: DomainCardFormProps) {
   const { formData, updateField, updateOptionalNumber } =
     useDomainCardFormData(initialData);
@@ -71,16 +77,53 @@ export function DomainCardForm({
   const isSubmitDisabled = isSubmitting || !formData.name.trim();
   const submitLabel = isSubmitting ? 'Saving...' : 'Save Domain Card';
 
+  const balanceIssues = useMemo(
+    () =>
+      lintDomainCardBalance({
+        level: formData.level,
+        recallCost: formData.recallCost,
+        type: String(formData.type).toLowerCase(),
+      }),
+    [formData.level, formData.recallCost, formData.type]
+  );
+
+  const termIssues = useMemo(
+    () =>
+      lintKeyTermFields({
+        name: formData.name,
+        description: formData.description,
+      }),
+    [formData.name, formData.description]
+  );
+
+  // Domain-structure copy condensed from the Homebrew Kit guidance data.
+  const structureHint = useMemo(() => {
+    const structure = getHomebrewGuidance('domain_card')?.sections.find(
+      s => s.title === 'Structure'
+    );
+    const base =
+      structure?.body.split('.')[0] ??
+      '21 cards per domain: 3 at level 1, 2 each at levels 2–10';
+    return `${base}; level 7 is the X-Touched card`;
+  }, []);
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <ScrollArea className="h-[60vh] pr-4">
-        <div className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="pr-1">
+        <div className="space-y-4">
+          <GuidancePanel
+            contentType="domain_card"
+            issues={balanceIssues}
+            termIssues={termIssues}
+          />
+
           <BasicInfoSection
             name={formData.name}
             domain={formData.domain}
             type={formData.type}
             level={formData.level}
             domainStyle={domainStyle}
+            levelHint={structureHint}
             updateField={updateField}
           />
 
@@ -120,19 +163,28 @@ export function DomainCardForm({
             showTraits
           />
         </div>
-      </ScrollArea>
-
-      <Separator />
-
-      {/* Actions */}
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={isSubmitDisabled}>
-          {submitLabel}
-        </Button>
       </div>
+
+      {showActions && (
+        <>
+          <Separator />
+
+          {/* Actions */}
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onCancel}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={isSubmitDisabled}>
+              {submitLabel}
+            </Button>
+          </div>
+        </>
+      )}
     </form>
   );
 }

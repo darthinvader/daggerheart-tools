@@ -83,33 +83,40 @@ export function WheelchairSection({ data, onChange }: WheelchairSectionProps) {
   };
 
   return (
-    <section className="space-y-4 rounded-lg border border-violet-500/30 bg-violet-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Accessibility className="size-4 text-violet-500" /> Combat Wheelchair
-        Details
-      </h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="flex items-center gap-1.5">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-violet-500/10 text-violet-600 dark:text-violet-400">
+          <Accessibility className="size-3.5" aria-hidden />
+        </span>
+        <h3 className="text-sm leading-tight font-medium">
+          Combat Wheelchair Details
+        </h3>
+      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="wheelchairName">Name *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="wheelchairName" className="text-xs">
+          Name *
+        </Label>
         <Input
           id="wheelchairName"
           value={data.name}
           onChange={e => update('name', e.target.value)}
           placeholder="e.g., Stormrider Chair"
           required
+          className="h-8"
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label>Frame Type *</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label className="text-xs">Frame Type *</Label>
           <Select
             value={data.frameType}
             onValueChange={v =>
               update('frameType', v as 'Light' | 'Heavy' | 'Arcane')
             }
           >
-            <SelectTrigger>
+            <SelectTrigger className="h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -122,10 +129,10 @@ export function WheelchairSection({ data, onChange }: WheelchairSectionProps) {
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label>Tier *</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Tier *</Label>
           <Select value={data.tier} onValueChange={v => update('tier', v)}>
-            <SelectTrigger>
+            <SelectTrigger className="h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -139,11 +146,11 @@ export function WheelchairSection({ data, onChange }: WheelchairSectionProps) {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label>Weapon Type *</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label className="text-xs">Weapon Type *</Label>
           <Select value={data.type} onValueChange={v => update('type', v)}>
-            <SelectTrigger>
+            <SelectTrigger className="h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -156,10 +163,10 @@ export function WheelchairSection({ data, onChange }: WheelchairSectionProps) {
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label>Burden *</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Burden *</Label>
           <Select value={data.burden} onValueChange={v => update('burden', v)}>
-            <SelectTrigger>
+            <SelectTrigger className="h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -173,11 +180,11 @@ export function WheelchairSection({ data, onChange }: WheelchairSectionProps) {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label>Trait *</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label className="text-xs">Trait *</Label>
           <Select value={data.trait} onValueChange={v => update('trait', v)}>
-            <SelectTrigger>
+            <SelectTrigger className="h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -190,10 +197,10 @@ export function WheelchairSection({ data, onChange }: WheelchairSectionProps) {
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label>Range *</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Range *</Label>
           <Select value={data.range} onValueChange={v => update('range', v)}>
-            <SelectTrigger>
+            <SelectTrigger className="h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -221,8 +228,10 @@ export function WheelchairSection({ data, onChange }: WheelchairSectionProps) {
 
       <Separator />
 
-      <div className="space-y-2">
-        <Label htmlFor="wheelchairDescription">Description</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="wheelchairDescription" className="text-xs">
+          Description
+        </Label>
         <Textarea
           id="wheelchairDescription"
           value={data.description ?? ''}
@@ -232,15 +241,18 @@ export function WheelchairSection({ data, onChange }: WheelchairSectionProps) {
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="wheelchairDomainAffinity">Domain Affinity</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="wheelchairDomainAffinity" className="text-xs">
+          Domain Affinity
+        </Label>
         <Input
           id="wheelchairDomainAffinity"
           value={data.domainAffinity ?? ''}
           onChange={e => update('domainAffinity', e.target.value)}
           placeholder="e.g., Arcana, Blade, etc."
+          className="h-8"
         />
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground text-[11px]">
           Optional domain that this wheelchair has affinity with
         </p>
       </div>
@@ -255,8 +267,10 @@ export function WheelchairSection({ data, onChange }: WheelchairSectionProps) {
 
       <Separator />
 
-      <h4 className="font-medium">Stat Modifiers</h4>
-      <p className="text-muted-foreground text-sm">
+      <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+        Stat Modifiers
+      </h4>
+      <p className="text-muted-foreground text-xs">
         Define bonuses this wheelchair provides to character stats
       </p>
       <StatModifiersEditor
@@ -283,25 +297,28 @@ function WheelchairDamageSection({
 }: WheelchairDamageSectionProps) {
   return (
     <>
-      <h4 className="font-medium">Damage</h4>
-      <div className="grid gap-4 sm:grid-cols-4">
-        <div className="space-y-2">
-          <Label>Dice Count</Label>
+      <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+        Damage
+      </h4>
+      <div className="grid gap-3 sm:grid-cols-4">
+        <div className="space-y-1.5">
+          <Label className="text-xs">Dice Count</Label>
           <Input
             type="number"
             min={1}
             value={damage.count}
             onChange={e => onUpdate('count', parseInt(e.target.value, 10) || 1)}
+            className="h-8"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label>Dice Type</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Dice Type</Label>
           <Select
             value={String(damage.diceType)}
             onValueChange={v => onUpdate('diceType', parseInt(v, 10))}
           >
-            <SelectTrigger>
+            <SelectTrigger className="h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -314,21 +331,22 @@ function WheelchairDamageSection({
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label>Modifier</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Modifier</Label>
           <Input
             type="number"
             value={damage.modifier}
             onChange={e =>
               onUpdate('modifier', parseInt(e.target.value, 10) || 0)
             }
+            className="h-8"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label>Type</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Type</Label>
           <Select value={damage.type} onValueChange={v => onUpdate('type', v)}>
-            <SelectTrigger>
+            <SelectTrigger className="h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -357,11 +375,17 @@ function WheelchairFeaturesSection({
   onRemove,
 }: WheelchairFeaturesSectionProps) {
   return (
-    <div className="space-y-3">
-      <h4 className="flex items-center gap-2 font-medium">
-        <Sparkles className="size-4 text-violet-500" /> Wheelchair Features
-      </h4>
-      <p className="text-muted-foreground text-sm">
+    <div className="space-y-2">
+      <div className="flex items-center gap-1.5">
+        <Sparkles
+          className="size-3.5 text-violet-600 dark:text-violet-400"
+          aria-hidden
+        />
+        <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+          Wheelchair Features
+        </h4>
+      </div>
+      <p className="text-muted-foreground text-xs">
         Special mobility and combat features unique to this wheelchair.
       </p>
 
@@ -375,7 +399,7 @@ function WheelchairFeaturesSection({
               type="button"
               variant="outline"
               size="sm"
-              className="h-7 border-violet-500/30 text-xs hover:bg-violet-500/20"
+              className="border-border/60 h-7 text-xs hover:bg-violet-500/10"
               onClick={() => onAdd(feature)}
             >
               <Plus className="mr-1 size-3" /> {feature}
@@ -384,12 +408,12 @@ function WheelchairFeaturesSection({
       </div>
 
       {/* Selected features */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {features.map((feature, index) => (
           <Badge
             key={index}
             variant="secondary"
-            className="gap-1 border-violet-500/50 bg-violet-500/20"
+            className="gap-1 border-violet-500/30 bg-violet-500/10"
           >
             {feature}
             <button

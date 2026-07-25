@@ -1,32 +1,32 @@
 /**
  * Homebrew Card Section Components
  *
- * Extracted section components for the homebrew card to reduce complexity.
+ * Compact section components for the homebrew card (actions menu, meta
+ * badges, stat preview, stats row) in the gm-surface idiom.
  */
 import {
   BookOpen,
-  Copy,
   Eye,
-  GitFork,
+  FileEdit,
   Globe,
-  Home,
-  Layers,
   Link2,
   Lock,
-  Map,
   MessageSquare,
   MoreVertical,
-  Package,
   Pencil,
-  Shield,
-  Skull,
+  Share2,
+  Split,
   Star,
-  Sword,
   Trash2,
   Users,
 } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
+import {
+  CONTENT_TYPE_CONFIG,
+  roleColors,
+  tierColors,
+} from '@/components/homebrew/homebrew-list-config';
+import { MetaBadge } from '@/components/references/browser/reference-detail-layout';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -40,84 +40,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type {
-  HomebrewContent,
-  HomebrewContentType,
-} from '@/lib/schemas/homebrew';
+import type { HomebrewContent } from '@/lib/schemas/homebrew';
 import {
   getContentTypeLabel,
   getVisibilityLabel,
 } from '@/lib/schemas/homebrew';
 import { cn } from '@/lib/utils';
-
-// =====================================================================================
-// Constants
-// =====================================================================================
-
-export const CONTENT_TYPE_CONFIG: Record<
-  HomebrewContentType,
-  {
-    icon: React.ElementType;
-    color: string;
-    bgColor: string;
-    borderColor: string;
-  }
-> = {
-  adversary: {
-    icon: Skull,
-    color: 'text-red-500',
-    bgColor: 'bg-red-500/10',
-    borderColor: 'border-l-red-500',
-  },
-  environment: {
-    icon: Map,
-    color: 'text-emerald-500',
-    bgColor: 'bg-emerald-500/10',
-    borderColor: 'border-l-emerald-500',
-  },
-  domain_card: {
-    icon: Layers,
-    color: 'text-purple-500',
-    bgColor: 'bg-purple-500/10',
-    borderColor: 'border-l-purple-500',
-  },
-  class: {
-    icon: Shield,
-    color: 'text-blue-500',
-    bgColor: 'bg-blue-500/10',
-    borderColor: 'border-l-blue-500',
-  },
-  subclass: {
-    icon: BookOpen,
-    color: 'text-indigo-500',
-    bgColor: 'bg-indigo-500/10',
-    borderColor: 'border-l-indigo-500',
-  },
-  ancestry: {
-    icon: Users,
-    color: 'text-amber-500',
-    bgColor: 'bg-amber-500/10',
-    borderColor: 'border-l-amber-500',
-  },
-  community: {
-    icon: Home,
-    color: 'text-teal-500',
-    bgColor: 'bg-teal-500/10',
-    borderColor: 'border-l-teal-500',
-  },
-  equipment: {
-    icon: Sword,
-    color: 'text-orange-500',
-    bgColor: 'bg-orange-500/10',
-    borderColor: 'border-l-orange-500',
-  },
-  item: {
-    icon: Package,
-    color: 'text-cyan-500',
-    bgColor: 'bg-cyan-500/10',
-    borderColor: 'border-l-cyan-500',
-  },
-};
 
 // =====================================================================================
 // VisibilityIcon
@@ -127,12 +55,12 @@ interface VisibilityIconProps {
   visibility: HomebrewContent['visibility'];
 }
 
-function VisibilityIcon({ visibility }: VisibilityIconProps) {
+export function VisibilityIcon({ visibility }: VisibilityIconProps) {
   switch (visibility) {
     case 'public':
       return <Globe className="size-3 text-green-500" />;
-    case 'campaign_only':
-      return <Users className="size-3 text-purple-500" />;
+    case 'draft':
+      return <FileEdit className="size-3 text-sky-500" />;
     default:
       return <Lock className="size-3 text-amber-500" />;
   }
@@ -144,11 +72,16 @@ function VisibilityIcon({ visibility }: VisibilityIconProps) {
 
 interface CardActionsMenuProps {
   isOwner: boolean;
+  /** Editor collaborator access — allows Edit but not owner-only actions. */
+  canEdit?: boolean;
   isLinkedToCampaign: boolean;
+  isPublic: boolean;
   onView?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
   onFork?: () => void;
+  onShare?: () => void;
+  onToggleVisibility?: () => void;
   onLinkToCampaign?: () => void;
   onAddToCollection?: () => void;
   onAddToCharacter?: () => void;
@@ -156,11 +89,15 @@ interface CardActionsMenuProps {
 
 export function CardActionsMenu({
   isOwner,
+  canEdit = false,
   isLinkedToCampaign,
+  isPublic,
   onView,
   onEdit,
   onDelete,
   onFork,
+  onShare,
+  onToggleVisibility,
   onLinkToCampaign,
   onAddToCollection,
   onAddToCharacter,
@@ -173,9 +110,11 @@ export function CardActionsMenu({
             <Button
               variant="ghost"
               size="icon"
-              className="hover:bg-muted size-8 opacity-100 transition-all sm:opacity-0 sm:group-hover:opacity-100"
+              aria-label="More actions"
+              onClick={e => e.stopPropagation()}
+              className="hover:bg-muted size-7 shrink-0 opacity-100 transition-all sm:opacity-0 sm:group-hover:opacity-100"
             >
-              <MoreVertical className="size-4" />
+              <MoreVertical className="size-3.5" />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
@@ -183,77 +122,69 @@ export function CardActionsMenu({
           <p>More actions for this homebrew</p>
         </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-56" sideOffset={4}>
+      <DropdownMenuContent align="end" className="w-48" sideOffset={4}>
         {onView && (
-          <DropdownMenuItem onClick={onView}>
-            <Eye className="mr-2 size-4" />
-            <div className="flex flex-col">
-              <span>View Details</span>
-              <span className="text-muted-foreground text-xs">
-                Open read-only preview
-              </span>
-            </div>
+          <DropdownMenuItem onClick={onView} className="gap-1.5 text-xs">
+            <Eye className="size-3.5" />
+            View
+          </DropdownMenuItem>
+        )}
+        {(isOwner || canEdit) && onEdit && (
+          <DropdownMenuItem onClick={onEdit} className="gap-1.5 text-xs">
+            <Pencil className="size-3.5" />
+            Edit
+          </DropdownMenuItem>
+        )}
+        {isOwner && onShare && (
+          <DropdownMenuItem onClick={onShare} className="gap-1.5 text-xs">
+            <Share2 className="size-3.5" />
+            Share…
+          </DropdownMenuItem>
+        )}
+        {isOwner && onToggleVisibility && (
+          <DropdownMenuItem
+            onClick={onToggleVisibility}
+            className="gap-1.5 text-xs"
+          >
+            {isPublic ? (
+              <FileEdit className="size-3.5" />
+            ) : (
+              <Globe className="size-3.5" />
+            )}
+            {isPublic ? 'Unpublish to draft' : 'Release to public'}
           </DropdownMenuItem>
         )}
         {onAddToCollection && (
-          <DropdownMenuItem onClick={onAddToCollection}>
-            <BookOpen className="mr-2 size-4" />
-            <div className="flex flex-col">
-              <span>Add to Collection</span>
-              <span className="text-muted-foreground text-xs">
-                Organize into a collection
-              </span>
-            </div>
-          </DropdownMenuItem>
-        )}
-        {onAddToCharacter && (
-          <DropdownMenuItem onClick={onAddToCharacter}>
-            <Users className="mr-2 size-4" />
-            <div className="flex flex-col">
-              <span>Add to Character</span>
-              <span className="text-muted-foreground text-xs">
-                Link to one of your characters
-              </span>
-            </div>
-          </DropdownMenuItem>
-        )}
-        {isOwner && onEdit && (
-          <DropdownMenuItem onClick={onEdit}>
-            <Pencil className="mr-2 size-4" />
-            <div className="flex flex-col">
-              <span>Edit</span>
-              <span className="text-muted-foreground text-xs">
-                Modify this homebrew content
-              </span>
-            </div>
-          </DropdownMenuItem>
-        )}
-        {onFork && (
-          <DropdownMenuItem onClick={onFork}>
-            <Copy className="mr-2 size-4" />
-            <div className="flex flex-col">
-              <span>Fork (Copy)</span>
-              <span className="text-muted-foreground text-xs">
-                Create your own editable copy
-              </span>
-            </div>
+          <DropdownMenuItem
+            onClick={onAddToCollection}
+            className="gap-1.5 text-xs"
+          >
+            <BookOpen className="size-3.5" />
+            Add to collection
           </DropdownMenuItem>
         )}
         {isOwner && onLinkToCampaign && (
-          <DropdownMenuItem onClick={onLinkToCampaign}>
-            <Link2 className="mr-2 size-4" />
-            <div className="flex flex-col">
-              <span>
-                {isLinkedToCampaign
-                  ? 'Unlink from Campaign'
-                  : 'Link to Campaign'}
-              </span>
-              <span className="text-muted-foreground text-xs">
-                {isLinkedToCampaign
-                  ? 'Remove from current campaign'
-                  : 'Make available in a campaign'}
-              </span>
-            </div>
+          <DropdownMenuItem
+            onClick={onLinkToCampaign}
+            className="gap-1.5 text-xs"
+          >
+            <Link2 className="size-3.5" />
+            {isLinkedToCampaign ? 'Unlink from campaign' : 'Link to campaign'}
+          </DropdownMenuItem>
+        )}
+        {onAddToCharacter && (
+          <DropdownMenuItem
+            onClick={onAddToCharacter}
+            className="gap-1.5 text-xs"
+          >
+            <Users className="size-3.5" />
+            Link to character
+          </DropdownMenuItem>
+        )}
+        {onFork && (
+          <DropdownMenuItem onClick={onFork} className="gap-1.5 text-xs">
+            <Split className="size-3.5" />
+            Split a copy
           </DropdownMenuItem>
         )}
         {isOwner && onDelete && (
@@ -261,13 +192,11 @@ export function CardActionsMenu({
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={onDelete}
-              className="text-destructive focus:text-destructive"
+              variant="destructive"
+              className="gap-1.5 text-xs"
             >
-              <Trash2 className="mr-2 size-4" />
-              <div className="flex flex-col">
-                <span>Delete</span>
-                <span className="text-xs opacity-70">Move to recycle bin</span>
-              </div>
+              <Trash2 className="size-3.5" />
+              Delete
             </DropdownMenuItem>
           </>
         )}
@@ -277,57 +206,176 @@ export function CardActionsMenu({
 }
 
 // =====================================================================================
-// CardBadges
+// CardBadges — type chip + compact meta chips (tier/level/domain/...) + tags
 // =====================================================================================
 
-interface CardBadgesProps {
-  contentType: HomebrewContentType;
-  visibility: HomebrewContent['visibility'];
-  tags?: string[];
-  config: {
-    bgColor: string;
-    color: string;
-    icon: React.ElementType;
+export interface MetaChip {
+  label: string;
+  colorClass?: string;
+}
+
+function tierChip(tier: unknown): MetaChip | null {
+  if (tier == null || tier === '') return null;
+  return {
+    label: `T${String(tier)}`,
+    colorClass: tierColors[String(tier)],
   };
 }
 
-export function CardBadges({
-  contentType,
-  visibility,
-  tags,
-  config,
-}: CardBadgesProps) {
-  const TypeIcon = config.icon as React.ComponentType<{ className?: string }>;
+export function getMetaChips(content: HomebrewContent): MetaChip[] {
+  const chips: (MetaChip | null)[] = [];
+
+  switch (content.contentType) {
+    case 'adversary': {
+      const { tier, role } = content.content;
+      chips.push(tierChip(tier));
+      if (role) {
+        chips.push({
+          label: String(role),
+          colorClass: roleColors[String(role)],
+        });
+      }
+      break;
+    }
+    case 'environment': {
+      const { tier, type } = content.content;
+      chips.push(tierChip(tier));
+      if (type) chips.push({ label: String(type) });
+      break;
+    }
+    case 'domain_card': {
+      const { level, domain } = content.content;
+      if (level != null) chips.push({ label: `Lv ${level}` });
+      if (domain) chips.push({ label: String(domain) });
+      break;
+    }
+    case 'class': {
+      const domains = content.content.domains;
+      if (domains.length > 0) {
+        chips.push({ label: domains.slice(0, 2).join(' / ') });
+      }
+      break;
+    }
+    case 'subclass': {
+      const parent = content.content.parentClassName;
+      if (parent) chips.push({ label: parent });
+      break;
+    }
+    case 'equipment': {
+      const raw = content.content as Record<string, unknown>;
+      const cat = raw.category as string | undefined;
+      const type = raw.type as string | undefined;
+      const label =
+        cat === 'Weapon' || !cat
+          ? type === 'Secondary'
+            ? 'Secondary'
+            : 'Primary'
+          : cat;
+      chips.push({ label });
+      chips.push(tierChip(raw.tier));
+      break;
+    }
+    case 'item': {
+      chips.push(tierChip(content.content.tier));
+      if (content.content.category) {
+        chips.push({ label: content.content.category });
+      }
+      break;
+    }
+    default:
+      break;
+  }
+
+  return chips.filter((chip): chip is MetaChip => chip !== null);
+}
+
+export function CardBadges({ content }: { content: HomebrewContent }) {
+  const config = CONTENT_TYPE_CONFIG[content.contentType];
+  const TypeIcon = config.icon;
+  const chips = getMetaChips(content);
+  const tags = content.tags ?? [];
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <Badge
-        variant="secondary"
-        className={`gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${config.bgColor} ${config.color}`}
+    <div className="mt-1.5 flex flex-wrap items-center gap-1">
+      <MetaBadge compact className={config.chip}>
+        <TypeIcon className="size-2.5" aria-hidden />
+        {getContentTypeLabel(content.contentType)}
+      </MetaBadge>
+      {chips.map(chip => (
+        <MetaBadge
+          key={chip.label}
+          compact
+          className={chip.colorClass ?? 'bg-muted/60 text-muted-foreground'}
+        >
+          {chip.label}
+        </MetaBadge>
+      ))}
+      <MetaBadge
+        compact
+        variant="outline"
+        title={getVisibilityLabel(content.visibility)}
+        className="text-muted-foreground"
       >
-        <TypeIcon className="size-3" />
-        {getContentTypeLabel(contentType)}
-      </Badge>
-      <Badge variant="outline" className="gap-1 rounded-md px-2 py-0.5 text-xs">
-        <VisibilityIcon visibility={visibility} />
-        {getVisibilityLabel(visibility)}
-      </Badge>
-
-      {tags?.slice(0, 3).map(tag => (
-        <Badge
+        <VisibilityIcon visibility={content.visibility} />
+        {getVisibilityLabel(content.visibility)}
+      </MetaBadge>
+      {tags.slice(0, 3).map(tag => (
+        <span
           key={tag}
-          variant="outline"
-          className="rounded-md px-2 py-0.5 text-[11px] font-normal"
+          className="border-border/60 text-muted-foreground inline-flex items-center rounded border px-1.5 py-0.5 text-[10px]"
         >
           {tag}
-        </Badge>
+        </span>
       ))}
-      {tags && tags.length > 3 && (
-        <span className="text-muted-foreground text-[11px]">
+      {tags.length > 3 && (
+        <span className="text-muted-foreground text-[10px]">
           +{tags.length - 3}
         </span>
       )}
     </div>
+  );
+}
+
+// =====================================================================================
+// CardStatPreview — one-line key-stat preview (adversary / domain card)
+// =====================================================================================
+
+function getStatPreviewParts(content: HomebrewContent): string[] {
+  if (content.contentType === 'adversary') {
+    const { tier, difficulty, thresholds, hp } = content.content;
+    const parts: string[] = [];
+    if (tier != null && tier !== '') parts.push(`T${String(tier)}`);
+    if (difficulty != null) parts.push(`Diff ${difficulty}`);
+    // Homebrew thresholds may be free-form text; only object form has major/severe
+    if (thresholds != null && typeof thresholds === 'object') {
+      const { major, severe } = thresholds;
+      if (major != null && severe != null) parts.push(`${major}/${severe}`);
+    }
+    if (hp != null) parts.push(`${hp} HP`);
+    return parts;
+  }
+
+  if (content.contentType === 'domain_card') {
+    const { level, recallCost, hopeCost, domain } = content.content;
+    const parts: string[] = [];
+    if (level != null) parts.push(`Lv ${level}`);
+    const recall = recallCost ?? hopeCost;
+    if (recall != null) parts.push(`Recall ${recall}`);
+    if (domain) parts.push(String(domain));
+    return parts;
+  }
+
+  return [];
+}
+
+export function CardStatPreview({ content }: { content: HomebrewContent }) {
+  const parts = getStatPreviewParts(content);
+  if (parts.length === 0) return null;
+
+  return (
+    <p className="text-muted-foreground mt-1 text-[11px] tabular-nums">
+      {parts.join(' · ')}
+    </p>
   );
 }
 
@@ -344,6 +392,17 @@ interface CardStatsProps {
   isStarred: boolean;
   canInteract: boolean;
   onToggleStar?: () => void;
+  updatedAt?: string;
+}
+
+export function formatShortDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 export function CardStats({
@@ -355,21 +414,27 @@ export function CardStats({
   isStarred,
   canInteract,
   onToggleStar,
+  updatedAt,
 }: CardStatsProps) {
+  const updatedLabel = updatedAt ? formatShortDate(updatedAt) : '';
+
   return (
-    <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-3 text-xs">
+    <div className="text-muted-foreground mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
       <Tooltip>
         <TooltipTrigger asChild>
           <button
             type="button"
-            onClick={onToggleStar}
+            onClick={e => {
+              e.stopPropagation();
+              onToggleStar?.();
+            }}
             disabled={!canInteract || !onToggleStar}
             aria-pressed={isStarred}
-            className="flex items-center gap-1 rounded-full bg-amber-500/5 px-2 py-1 transition-colors hover:bg-amber-500/10 disabled:opacity-50"
+            className="flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-amber-500/10 disabled:opacity-50"
           >
             <Star
               className={cn(
-                'size-3.5 transition-colors',
+                'size-3 transition-colors',
                 isStarred
                   ? 'fill-amber-500 text-amber-500'
                   : 'text-muted-foreground'
@@ -377,7 +442,7 @@ export function CardStats({
             />
             <span
               className={cn(
-                'text-xs font-medium',
+                'font-medium tabular-nums',
                 isStarred && 'text-amber-600'
               )}
             >
@@ -400,7 +465,7 @@ export function CardStats({
       {commentCount > 0 && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="bg-muted/50 flex items-center gap-1 rounded-full px-2 py-1">
+            <span className="flex items-center gap-1 px-0.5 tabular-nums">
               <MessageSquare className="size-3" /> {commentCount}
             </span>
           </TooltipTrigger>
@@ -412,7 +477,7 @@ export function CardStats({
       {viewCount !== undefined && viewCount > 0 && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="bg-muted/50 flex items-center gap-1 rounded-full px-2 py-1">
+            <span className="flex items-center gap-1 px-0.5 tabular-nums">
               <Eye className="size-3" /> {viewCount}
             </span>
           </TooltipTrigger>
@@ -424,19 +489,19 @@ export function CardStats({
       {forkCount !== undefined && forkCount > 0 && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="bg-muted/50 flex items-center gap-1 rounded-full px-2 py-1">
-              <GitFork className="size-3" /> {forkCount}
+            <span className="flex items-center gap-1 px-0.5 tabular-nums">
+              <Split className="size-3" /> {forkCount}
             </span>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            <p>Times this homebrew has been forked by others</p>
+            <p>Times this homebrew has been split by others</p>
           </TooltipContent>
         </Tooltip>
       )}
       {campaignLinksCount !== undefined && campaignLinksCount > 0 && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="bg-muted/50 flex items-center gap-1 rounded-full px-2 py-1">
+            <span className="flex items-center gap-1 px-0.5 tabular-nums">
               <Link2 className="size-3" /> {campaignLinksCount}
             </span>
           </TooltipTrigger>
@@ -444,6 +509,10 @@ export function CardStats({
             <p>Number of campaigns this homebrew is linked to</p>
           </TooltipContent>
         </Tooltip>
+      )}
+
+      {updatedLabel && (
+        <span className="ml-auto text-[10px]">Updated {updatedLabel}</span>
       )}
     </div>
   );

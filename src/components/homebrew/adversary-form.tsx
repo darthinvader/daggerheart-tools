@@ -6,7 +6,10 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { lintAdversaryBalance } from '@/lib/homebrew/balance-lint';
+import type { AdversaryTierStats } from '@/lib/homebrew/guidance';
+import { parseTierNumber } from '@/lib/homebrew/guidance';
+import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
 import type { HomebrewAdversary } from '@/lib/schemas/homebrew';
 import { createDefaultAdversaryContent } from '@/lib/schemas/homebrew';
 
@@ -18,13 +21,14 @@ import {
   AdversaryFeaturesSection,
   AdversaryTagsSection,
   ATTACK_NAMES,
-  ROLE_COLORS,
 } from './adversary-form-sections';
 import {
   validateDamageFormat,
   validateModifierFormat,
   validateThresholds,
 } from './adversary-validation';
+import { GuidancePanel } from './guidance-panel';
+import { AdversaryTierBaseline } from './tier-baseline-card';
 import { useAdversaryFormState } from './use-adversary-form-state';
 import { useThresholdHandlers } from './use-threshold-handlers';
 
@@ -62,6 +66,8 @@ interface AdversaryFormProps {
   onSubmit: (data: HomebrewAdversary['content']) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
+  /** False when the host renders its own footer actions (inline panel). */
+  showActions?: boolean;
 }
 
 export function AdversaryForm({
@@ -69,6 +75,7 @@ export function AdversaryForm({
   onSubmit,
   onCancel,
   isSubmitting = false,
+  showActions = true,
 }: AdversaryFormProps) {
   const [formData, setFormData] = useState(
     initialData ?? createDefaultAdversaryContent()
@@ -136,17 +143,99 @@ export function AdversaryForm({
       getThresholds: data => data.thresholds,
     });
 
-  const roleColor =
-    ROLE_COLORS[formData.role] ?? 'border-red-500/30 bg-red-500/5';
+  const balanceIssues = useMemo(() => {
+    const t = formData.thresholds;
+    const thresholdNumbers =
+      typeof t === 'object' && t !== null
+        ? { major: t.major ?? null, severe: t.severe ?? null }
+        : { major: null, severe: null };
+    const parsedModifier = parseInt(String(formData.attack.modifier), 10);
+    return lintAdversaryBalance({
+      tier: formData.tier,
+      role: formData.role,
+      difficulty: formData.difficulty,
+      majorThreshold: thresholdNumbers.major,
+      severeThreshold: thresholdNumbers.severe,
+      hitPoints: formData.hp,
+      stress: formData.stress,
+      attackModifier: Number.isNaN(parsedModifier) ? null : parsedModifier,
+      damageDice: formData.attack.damage,
+      features: featureState.features.map(f => ({
+        name: f.name,
+        type: f.type,
+        text: f.description,
+      })),
+    });
+  }, [
+    formData.tier,
+    formData.role,
+    formData.difficulty,
+    formData.thresholds,
+    formData.hp,
+    formData.stress,
+    formData.attack.modifier,
+    formData.attack.damage,
+    featureState.features,
+  ]);
+
+  const termIssues = useMemo(
+    () =>
+      lintKeyTermFields({
+        name: formData.name,
+        description: formData.description,
+        motives: formData.motivesAndTactics,
+        features: featureState.features
+          .map(f => `${f.name} ${f.description}`)
+          .join('\n'),
+      }),
+    [
+      formData.name,
+      formData.description,
+      formData.motivesAndTactics,
+      featureState.features,
+    ]
+  );
+
+  // Stamp the SRD tier baseline into the form; damage stays the author's.
+  const applyBaseline = useCallback((stats: AdversaryTierStats) => {
+    setFormData(prev => ({
+      ...prev,
+      difficulty: stats.difficulty,
+      thresholds:
+        typeof prev.thresholds === 'object' && prev.thresholds !== null
+          ? {
+              ...prev.thresholds,
+              major: stats.majorThreshold,
+              severe: stats.severeThreshold,
+            }
+          : {
+              major: stats.majorThreshold,
+              severe: stats.severeThreshold,
+              massive: null,
+            },
+      attack: { ...prev.attack, modifier: `+${stats.attackModifier}` },
+    }));
+  }, []);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <ScrollArea className="h-[60vh] pr-4">
+      <div className="pr-1">
         <div className="space-y-4">
+          <GuidancePanel
+            contentType="adversary"
+            issues={balanceIssues}
+            termIssues={termIssues}
+            baselineSlot={
+              <AdversaryTierBaseline
+                tier={parseTierNumber(formData.tier)}
+                onApply={applyBaseline}
+              />
+            }
+          />
+
           <AdversaryBasicInfoSection
             formData={formData}
             setFormData={setFormData}
-            roleColor={roleColor}
           />
 
           <AdversaryCombatStatsSection
@@ -173,13 +262,15 @@ export function AdversaryForm({
 
           <AdversaryTagsSection {...tagState} />
         </div>
-      </ScrollArea>
+      </div>
 
-      <FormActions
-        onCancel={onCancel}
-        isSubmitting={isSubmitting}
-        hasErrors={hasValidationErrors}
-      />
+      {showActions && (
+        <FormActions
+          onCancel={onCancel}
+          isSubmitting={isSubmitting}
+          hasErrors={hasValidationErrors}
+        />
+      )}
     </form>
   );
 }

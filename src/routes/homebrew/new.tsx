@@ -4,35 +4,25 @@
  * Page for creating new homebrew content with type selection.
  */
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import {
-  ArrowLeft,
-  Beaker,
-  BookOpen,
-  GitFork,
-  Home,
-  Layers,
-  Map,
-  Package,
-  Plus,
-  Shield,
-  Skull,
-  Sword,
-  Users,
-} from 'lucide-react';
+import { Beaker, Plus, Split } from 'lucide-react';
 
-import { HomebrewFormDialog } from '@/components/homebrew';
-import { useAuth } from '@/components/providers';
-import { Button } from '@/components/ui/button';
+import { GmBackLink, GmPageHeader } from '@/components/gm/gm-page-shell';
+import { GmEmptyState } from '@/components/gm/gm-surface';
+import { HomebrewEditorPanel } from '@/components/homebrew';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import type { HomebrewContentType } from '@/lib/schemas/homebrew';
+  CONTENT_TYPE_CONFIG,
+  CONTENT_TYPES,
+} from '@/components/homebrew/homebrew-list-config';
+import { useAuth } from '@/components/providers';
+import { MetaBadge } from '@/components/references/browser/reference-detail-layout';
+import { Button } from '@/components/ui/button';
+import type {
+  HomebrewContent,
+  HomebrewContentType,
+} from '@/lib/schemas/homebrew';
 import { cn } from '@/lib/utils';
 
+import { HOMEBREW_PAGE_SHELL } from './-page-shell';
 import { useCreateHomebrewState } from './-use-create-homebrew-state';
 
 export const Route = createFileRoute('/homebrew/new')({
@@ -45,87 +35,56 @@ export const Route = createFileRoute('/homebrew/new')({
   },
 });
 
-const CONTENT_TYPE_OPTIONS: {
-  type: HomebrewContentType;
-  label: string;
-  description: string;
-  icon: React.ElementType;
-  color: string;
-  bgColor: string;
-}[] = [
-  {
-    type: 'adversary',
-    label: 'Adversary',
-    description: 'Create custom monsters, enemies, and NPCs for encounters',
-    icon: Skull,
-    color: 'text-red-500',
-    bgColor: 'bg-red-500/10 hover:bg-red-500/20',
-  },
-  {
-    type: 'environment',
-    label: 'Environment',
-    description: 'Design locations and environmental challenges',
-    icon: Map,
-    color: 'text-emerald-500',
-    bgColor: 'bg-emerald-500/10 hover:bg-emerald-500/20',
-  },
-  {
-    type: 'domain_card',
-    label: 'Domain Card',
-    description: 'Create abilities, spells, and techniques',
-    icon: Layers,
-    color: 'text-purple-500',
-    bgColor: 'bg-purple-500/10 hover:bg-purple-500/20',
-  },
-  {
-    type: 'class',
-    label: 'Class',
-    description: 'Design a completely new character class',
-    icon: Shield,
-    color: 'text-blue-500',
-    bgColor: 'bg-blue-500/10 hover:bg-blue-500/20',
-  },
-  {
-    type: 'subclass',
-    label: 'Subclass',
-    description: 'Create a subclass for an existing class',
-    icon: BookOpen,
-    color: 'text-indigo-500',
-    bgColor: 'bg-indigo-500/10 hover:bg-indigo-500/20',
-  },
-  {
-    type: 'ancestry',
-    label: 'Ancestry',
-    description: 'Design a new ancestry with unique features',
-    icon: Users,
-    color: 'text-amber-500',
-    bgColor: 'bg-amber-500/10 hover:bg-amber-500/20',
-  },
-  {
-    type: 'community',
-    label: 'Community',
-    description: 'Create a community background option',
-    icon: Home,
-    color: 'text-teal-500',
-    bgColor: 'bg-teal-500/10 hover:bg-teal-500/20',
-  },
-  {
-    type: 'equipment',
-    label: 'Weapon/Armor',
-    description: 'Design custom weapons and armor',
-    icon: Sword,
-    color: 'text-orange-500',
-    bgColor: 'bg-orange-500/10 hover:bg-orange-500/20',
-  },
-  {
-    type: 'item',
-    label: 'Item',
-    description: 'Create general items, consumables, and magic items',
-    icon: Package,
-    color: 'text-cyan-500',
-    bgColor: 'bg-cyan-500/10 hover:bg-cyan-500/20',
-  },
-];
+/** One-line "what this type is for" blurb, distilled from the Homebrew Kit. */
+const TYPE_BLURB: Record<HomebrewContentType, string> = {
+  adversary: 'GM opposition with difficulty, thresholds, and features',
+  environment: 'Scene backdrops with impulses and GM-move features',
+  class: 'Two domains, a Hope feature, and signature class features',
+  subclass: 'Foundation, specialization, and mastery tiers for one class',
+  ancestry: 'Physical traits — what the ancestry is and what it does',
+  community: 'A passive cultural feature rooted in upbringing',
+  domain_card: 'A leveled ability, spell, or grimoire for a domain',
+  equipment: 'Tiered weapons and armor trading damage, traits, and burden',
+  item: 'Loot or a consumable with one clear moment of power',
+};
+
+function SplitSourceBanner({
+  source,
+  onStartFromScratch,
+}: {
+  source: HomebrewContent;
+  onStartFromScratch: () => void;
+}) {
+  const config = CONTENT_TYPE_CONFIG[source.contentType];
+  const Icon = config.icon;
+  return (
+    <div className="gm-surface-card mt-3 flex items-center gap-2 rounded-lg px-3 py-2">
+      <span
+        className={cn(
+          'flex size-6 shrink-0 items-center justify-center rounded-md',
+          config.iconSquare
+        )}
+      >
+        <Icon className="size-3.5" aria-hidden />
+      </span>
+      <p className="min-w-0 flex-1 truncate text-sm">
+        <span className="text-muted-foreground">Splitting from</span>{' '}
+        <span className="font-medium">{source.name}</span>
+      </p>
+      <MetaBadge compact className={config.chip}>
+        {config.singularLabel}
+      </MetaBadge>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="h-7 shrink-0 text-xs"
+        onClick={onStartFromScratch}
+      >
+        Start from scratch instead
+      </Button>
+    </div>
+  );
+}
 
 function CreateHomebrew() {
   const { user } = useAuth();
@@ -136,131 +95,136 @@ function CreateHomebrew() {
     forkSource,
     isForkSourceLoading,
     selectedType,
-    isFormOpen,
+    isEditorOpen,
     forkInitialData,
     isPending,
     handleTypeSelect,
     handleFormSubmit,
-    handleFormDialogChange,
+    handleEditorBack,
   } = useCreateHomebrewState({
     forkFrom,
     user,
     onNavigateAfterCreate: () => navigate({ to: '/homebrew' }),
-    onNavigateAfterForkClose: () => navigate({ to: '/homebrew/browse' }),
+    onNavigateAfterForkClose: () =>
+      navigate({ to: '/homebrew', search: { tab: 'community' } }),
   });
 
   if (!user) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <Card className="border-dashed">
-          <CardHeader className="text-center">
-            <div className="bg-primary/10 mx-auto mb-4 flex size-16 items-center justify-center rounded-full">
-              <Beaker className="text-primary size-8" />
-            </div>
-            <CardTitle className="text-2xl">Sign In Required</CardTitle>
-            <CardDescription className="text-base">
-              Please sign in to create homebrew content.
-            </CardDescription>
-          </CardHeader>
-          <div className="flex justify-center p-6 pt-0">
-            <Button size="lg" onClick={() => navigate({ to: '/login' })}>
-              Sign In
-            </Button>
-          </div>
-        </Card>
+      <div className={HOMEBREW_PAGE_SHELL}>
+        <div className="mx-auto mt-10 max-w-md">
+          <GmEmptyState
+            icon={Beaker}
+            title="Sign In Required"
+            description="Please sign in to create homebrew content."
+            action={
+              <Button
+                size="sm"
+                className="h-8"
+                onClick={() => navigate({ to: '/login' })}
+              >
+                Sign In
+              </Button>
+            }
+          />
+        </div>
       </div>
     );
   }
 
-  // Show loading state when fetching fork source
+  // Show loading state when fetching split source
   if (forkFrom && isForkSourceLoading) {
     return (
-      <div className="container mx-auto flex h-96 items-center justify-center px-4 py-8">
-        <div className="text-muted-foreground animate-pulse">
-          Loading content to fork...
+      <div
+        className={cn(
+          HOMEBREW_PAGE_SHELL,
+          'flex h-96 items-center justify-center'
+        )}
+      >
+        <div className="text-muted-foreground animate-pulse text-xs">
+          Loading content to split...
         </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <button
-          onClick={() => navigate({ to: '/homebrew' })}
-          className="text-muted-foreground hover:text-foreground mb-4 flex items-center gap-1 text-sm transition-colors"
-        >
-          <ArrowLeft className="size-4" />
-          Back to Homebrew
-        </button>
-        <span className="text-2xl font-bold">
-          {forkSource ? (
-            <GitFork className="mr-2 inline-block size-6 text-green-500" />
-          ) : (
-            <Plus className="text-primary mr-2 inline-block size-6" />
-          )}
-          {forkSource ? 'Fork Homebrew' : 'Create Homebrew'}
-        </span>
-        <p className="text-muted-foreground mt-2 text-lg">
-          {forkSource
+    <div className={HOMEBREW_PAGE_SHELL}>
+      <GmBackLink to="/homebrew" label="Back to Homebrew" />
+      <GmPageHeader
+        icon={forkSource ? Split : Plus}
+        tone={forkSource ? 'emerald' : 'violet'}
+        title={forkSource ? 'Split Homebrew' : 'Create Homebrew'}
+        description={
+          forkSource
             ? `Create your own version of "${forkSource.name}"`
-            : 'Choose a content type to start creating'}
-        </p>
-      </div>
+            : 'Choose a content type to start creating'
+        }
+      />
 
-      {/* Content Type Grid - Only show if not forking */}
-      {!forkSource && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CONTENT_TYPE_OPTIONS.map(
-            ({ type, label, description, icon: Icon, color, bgColor }) => (
-              <Card
-                key={type}
-                className={cn(
-                  'group cursor-pointer border-2 border-transparent transition-all duration-200',
-                  'hover:border-primary/20 hover:scale-[1.02] hover:shadow-lg',
-                  bgColor
-                )}
-                onClick={() => handleTypeSelect(type)}
-              >
-                <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-3 text-base">
-                    <div
-                      className={cn(
-                        'flex size-12 items-center justify-center rounded-xl',
-                        'bg-background/60 ring-1 ring-black/5',
-                        'transition-transform group-hover:scale-110'
-                      )}
-                    >
-                      <Icon className={cn('size-6', color)} />
-                    </div>
-                    <span className="font-semibold">{label}</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-sm leading-relaxed">
-                    {description}
-                  </CardDescription>
-                  <div className="mt-3 flex items-center gap-1 text-xs font-medium opacity-0 transition-opacity group-hover:opacity-100">
-                    <Plus className="size-3" />
-                    Click to create
-                  </div>
-                </CardContent>
-              </Card>
-            )
+      {isEditorOpen && selectedType ? (
+        <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3">
+          {forkSource && (
+            <SplitSourceBanner
+              source={forkSource}
+              onStartFromScratch={() =>
+                navigate({ to: '/homebrew/new', search: {} })
+              }
+            />
           )}
+          <HomebrewEditorPanel
+            contentType={selectedType}
+            initialData={forkInitialData}
+            onSubmit={handleFormSubmit}
+            isSubmitting={isPending}
+            onBack={handleEditorBack}
+          />
         </div>
-      )}
-
-      {/* Form Dialog */}
-      {selectedType && (
-        <HomebrewFormDialog
-          open={isFormOpen}
-          onOpenChange={handleFormDialogChange}
-          contentType={selectedType}
-          initialData={forkInitialData}
-          onSubmit={handleFormSubmit}
-          isSubmitting={isPending}
-        />
+      ) : (
+        <>
+          {/* Content Type Grid */}
+          <div className="mt-3 grid gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+            {CONTENT_TYPES.map(type => {
+              const config = CONTENT_TYPE_CONFIG[type];
+              const Icon = config.icon;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => handleTypeSelect(type)}
+                  className={cn(
+                    'group border-border/60 bg-card hover:bg-muted/40 relative flex items-stretch gap-2 overflow-hidden rounded-lg border p-2.5 text-left transition-colors',
+                    'focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'w-1 shrink-0 self-stretch rounded-full',
+                      config.stripe
+                    )}
+                    aria-hidden
+                  />
+                  <span
+                    className={cn(
+                      'flex size-8 shrink-0 items-center justify-center rounded-lg',
+                      config.iconSquare
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">
+                      {config.singularLabel}
+                    </span>
+                    <span className="text-muted-foreground mt-0.5 block text-xs leading-snug">
+                      {TYPE_BLURB[type]}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );

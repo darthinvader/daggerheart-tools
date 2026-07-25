@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { getHomebrewGuidance } from '@/lib/homebrew/guidance';
 import type { FeatureStatModifiers } from '@/lib/schemas/core';
 import { cn } from '@/lib/utils';
 
@@ -38,6 +39,30 @@ const PHYSICAL_CHARACTERISTIC_SUGGESTIONS = [
   'Retractable claws',
 ] as const;
 
+function SectionHeader({
+  icon: Icon,
+  tone,
+  title,
+}: {
+  icon: typeof Users;
+  tone: string;
+  title: string;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span
+        className={cn(
+          'flex size-6 shrink-0 items-center justify-center rounded-md',
+          tone
+        )}
+      >
+        <Icon className="size-3.5" aria-hidden />
+      </span>
+      <h3 className="text-sm leading-tight font-medium">{title}</h3>
+    </div>
+  );
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Basic Info Section
 // ─────────────────────────────────────────────────────────────────────────────
@@ -56,24 +81,31 @@ export function AncestryBasicInfoSection({
   onDescriptionChange,
 }: BasicInfoSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Users className="size-4 text-amber-500" /> Ancestry Information
-      </h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <SectionHeader
+        icon={Users}
+        tone="bg-amber-500/10 text-amber-600 dark:text-amber-400"
+        title="Ancestry Information"
+      />
 
-      <div className="space-y-2">
-        <Label htmlFor="name">Ancestry Name *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="name" className="text-xs">
+          Ancestry Name *
+        </Label>
         <Input
           id="name"
           value={name}
           onChange={e => onNameChange(e.target.value)}
           placeholder="e.g., Cloudkin"
           required
+          className="h-8"
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Description *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="description" className="text-xs">
+          Description *
+        </Label>
         <Textarea
           id="description"
           value={description}
@@ -117,35 +149,43 @@ export function AncestryPhysicalCharacteristicsSection({
   onAddCustomCharacteristic,
 }: PhysicalCharacteristicsSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Dna className="size-4 text-cyan-500" /> Physical Characteristics
-      </h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <SectionHeader
+        icon={Dna}
+        tone="bg-cyan-500/10 text-cyan-600 dark:text-cyan-400"
+        title="Physical Characteristics"
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="heightRange">Height Range</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="heightRange" className="text-xs">
+            Height Range
+          </Label>
           <Input
             id="heightRange"
             value={heightRange}
             onChange={e => onHeightRangeChange(e.target.value)}
             placeholder={'e.g., 5\'0" to 6\'4"'}
+            className="h-8"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="lifespan">Lifespan</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="lifespan" className="text-xs">
+            Lifespan
+          </Label>
           <Input
             id="lifespan"
             value={lifespan}
             onChange={e => onLifespanChange(e.target.value)}
             placeholder="e.g., 80-120 years"
+            className="h-8"
           />
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label>Physical Traits</Label>
+      <div className="space-y-1.5">
+        <Label className="text-xs">Physical Traits</Label>
 
         {/* Quick-add suggestions */}
         <div className="flex flex-wrap gap-1">
@@ -159,10 +199,7 @@ export function AncestryPhysicalCharacteristicsSection({
                 type="button"
                 variant="outline"
                 size="sm"
-                className={cn(
-                  'h-7 text-xs',
-                  'border-cyan-500/30 hover:bg-cyan-500/20'
-                )}
+                className="border-border/60 h-7 text-xs hover:bg-cyan-500/10"
                 onClick={() => onAddCharacteristic(trait)}
               >
                 <Plus className="mr-1 size-3" /> {trait}
@@ -171,12 +208,12 @@ export function AncestryPhysicalCharacteristicsSection({
         </div>
 
         {/* Selected characteristics */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {characteristics.map((char, index) => (
             <Badge
               key={index}
               variant="secondary"
-              className="gap-1 border-cyan-500/50 bg-cyan-500/20"
+              className="gap-1 border-cyan-500/30 bg-cyan-500/10"
             >
               {char}
               <button
@@ -191,11 +228,12 @@ export function AncestryPhysicalCharacteristicsSection({
         </div>
 
         {/* Custom input */}
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           <Input
             value={newCharacteristic}
             onChange={e => onNewCharacteristicChange(e.target.value)}
             placeholder="Add custom physical trait..."
+            className="h-8"
             onKeyDown={e => {
               if (e.key === 'Enter') {
                 e.preventDefault();
@@ -208,6 +246,7 @@ export function AncestryPhysicalCharacteristicsSection({
             variant="outline"
             size="icon"
             onClick={onAddCustomCharacteristic}
+            className="size-8 shrink-0"
           >
             <Plus className="size-4" />
           </Button>
@@ -218,7 +257,7 @@ export function AncestryPhysicalCharacteristicsSection({
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Feature Section (Primary/Secondary)
+// Feature Section (Top/Bottom)
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface FeatureData {
@@ -234,46 +273,74 @@ interface FeatureSectionProps {
   variant: 'primary' | 'secondary';
 }
 
+const FEATURE_VARIANT_STYLES = {
+  primary: {
+    tone: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
+    accentText: 'text-violet-500',
+  },
+  secondary: {
+    tone: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
+    accentText: 'text-indigo-500',
+  },
+} as const;
+
+const ANCESTRY_GUIDANCE = getHomebrewGuidance('ancestry');
+
 export function AncestryFeatureSection({
   feature,
   onChange,
   variant,
 }: FeatureSectionProps) {
   const isPrimary = variant === 'primary';
-  const colorClass = isPrimary ? 'purple' : 'indigo';
-  const title = isPrimary ? 'Primary Feature' : 'Secondary Feature';
-  const subtitle = isPrimary
-    ? 'The main ancestry feature that defines this heritage.'
-    : 'An additional feature that complements the primary one.';
+  const styles = FEATURE_VARIANT_STYLES[variant];
+  const title = isPrimary
+    ? 'Top feature — what the ancestry IS'
+    : 'Bottom feature — what it DOES';
   const namePlaceholder = isPrimary
     ? 'e.g., Cloud Form'
     : 'e.g., Wind Affinity';
 
-  return (
-    <section
-      className={`space-y-4 rounded-lg border border-${colorClass}-500/30 bg-${colorClass}-500/10 p-4`}
-    >
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Sparkles className={`size-4 text-${colorClass}-500`} /> {title}
-      </h3>
-      <p className="text-muted-foreground text-sm">{subtitle}</p>
+  // Mechanic-category hints from the Homebrew Kit guidance (see guidance.ts)
+  const mechanicHint = isPrimary
+    ? ANCESTRY_GUIDANCE?.sections[0]?.body
+    : ANCESTRY_GUIDANCE?.sections[1]?.body;
+  const guardrails = ANCESTRY_GUIDANCE?.sections[2];
 
-      <div
-        className={`bg-background/50 space-y-3 rounded-lg border border-${colorClass}-500/20 p-4`}
-      >
-        <div className="space-y-2">
-          <Label htmlFor={`${variant}FeatureName`}>Feature Name *</Label>
+  return (
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="space-y-1">
+        <SectionHeader icon={Sparkles} tone={styles.tone} title={title} />
+        {mechanicHint ? (
+          <p className="text-muted-foreground text-xs leading-snug">
+            {mechanicHint}
+          </p>
+        ) : null}
+        {guardrails ? (
+          <p className="text-muted-foreground text-[11px] leading-snug">
+            {guardrails.tips.join(' ')} {guardrails.body}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="border-border/60 bg-muted/20 space-y-2.5 rounded-md border p-2.5">
+        <div className="space-y-1.5">
+          <Label htmlFor={`${variant}FeatureName`} className="text-xs">
+            Feature Name *
+          </Label>
           <Input
             id={`${variant}FeatureName`}
             value={feature.name}
             onChange={e => onChange({ ...feature, name: e.target.value })}
             placeholder={namePlaceholder}
             required
+            className="h-8"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor={`${variant}FeatureDesc`}>Description *</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${variant}FeatureDesc`} className="text-xs">
+            Description *
+          </Label>
           <Textarea
             id={`${variant}FeatureDesc`}
             value={feature.description}
@@ -289,8 +356,10 @@ export function AncestryFeatureSection({
         <FeatureModifiersSection
           modifiers={feature.modifiers}
           onChange={modifiers => onChange({ ...feature, modifiers })}
-          title={`${title} Modifiers`}
-          colorClass={`text-${colorClass}-500`}
+          title={
+            isPrimary ? 'Top Feature Modifiers' : 'Bottom Feature Modifiers'
+          }
+          colorClass={styles.accentText}
           showTraits
         />
       </div>

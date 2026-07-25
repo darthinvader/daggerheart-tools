@@ -53,7 +53,7 @@ export type HomebrewContentType = z.infer<typeof HomebrewContentTypeEnum>;
 // Visibility Enum
 // =====================================================================================
 
-const HomebrewVisibilityEnum = z.enum(['private', 'public', 'campaign_only']);
+const HomebrewVisibilityEnum = z.enum(['private', 'draft', 'public']);
 
 export type HomebrewVisibility = z.infer<typeof HomebrewVisibilityEnum>;
 
@@ -65,11 +65,13 @@ const HomebrewMetadataSchema = z.object({
   id: z.string().uuid(),
   ownerId: z.string().uuid(),
   contentType: HomebrewContentTypeEnum,
-  visibility: HomebrewVisibilityEnum.default('private'),
+  visibility: HomebrewVisibilityEnum.default('draft'),
   name: z.string().min(1, 'Name is required'),
   description: z.string().default(''),
   tags: z.array(z.string()).default([]),
   forkedFrom: z.string().uuid().nullable().optional(),
+  /** Attribution snapshot of the source name (survives source deletion). */
+  forkedFromName: z.string().nullable().optional(),
   campaignLinks: z.array(z.string().uuid()).default([]),
   forkCount: z.number().int().default(0),
   viewCount: z.number().int().default(0),
@@ -407,6 +409,35 @@ const HomebrewCommentSchema = z.object({
 export type HomebrewComment = z.infer<typeof HomebrewCommentSchema>;
 
 // =====================================================================================
+// Homebrew Collaborator (sharing / co-authoring, migration 025)
+// =====================================================================================
+
+const HomebrewCollaboratorRoleEnum = z.enum(['viewer', 'editor']);
+
+export type HomebrewCollaboratorRole = z.infer<
+  typeof HomebrewCollaboratorRoleEnum
+>;
+
+const HomebrewCollaboratorSchema = z.object({
+  id: z.string().uuid(),
+  homebrewId: z.string().uuid(),
+  userId: z.string().uuid(),
+  role: HomebrewCollaboratorRoleEnum,
+  email: z.string(),
+  displayName: z.string().nullable().optional(),
+  invitedBy: z.string().uuid(),
+  createdAt: z.string().datetime(),
+});
+
+export type HomebrewCollaborator = z.infer<typeof HomebrewCollaboratorSchema>;
+
+/** A collaborator row joined with the shared content (for "Shared with me"). */
+export interface SharedWithMeEntry {
+  role: HomebrewCollaboratorRole;
+  content: HomebrewContent;
+}
+
+// =====================================================================================
 // Database Row Types (for storage layer)
 // =====================================================================================
 
@@ -420,6 +451,8 @@ export interface HomebrewContentRow {
   content: Record<string, unknown>;
   tags: string[];
   forked_from: string | null;
+  /** Late-migration (025) attribution snapshot — absent on older rows. */
+  forked_from_name?: string | null;
   campaign_links: string[];
   fork_count: number;
   view_count: number;
@@ -448,6 +481,7 @@ export function rowToHomebrewContent(row: HomebrewContentRow): HomebrewContent {
     description: row.description,
     tags: row.tags,
     forkedFrom: row.forked_from,
+    forkedFromName: row.forked_from_name ?? null,
     campaignLinks: row.campaign_links,
     forkCount: row.fork_count,
     viewCount: row.view_count,
@@ -545,8 +579,8 @@ function getContentTypePluralLabel(type: HomebrewContentType): string {
 export function getVisibilityLabel(visibility: HomebrewVisibility): string {
   const labels: Record<HomebrewVisibility, string> = {
     private: 'Private',
+    draft: 'Draft',
     public: 'Public',
-    campaign_only: 'Campaign Only',
   };
   return labels[visibility];
 }

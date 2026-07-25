@@ -1,43 +1,19 @@
 /**
  * Content Detail Section Components
  *
- * Extracted section components for content-detail-views to reduce complexity.
+ * Class/subclass sections for content-detail-views, styled with the
+ * reference-detail idiom (DetailSection / DetailStat / compact blocks).
  */
-import { Layers, Package, Sparkles, Target } from 'lucide-react';
+import {
+  DetailList,
+  DetailProse,
+  DetailSection,
+  DetailStat,
+  DetailStatGrid,
+  MetaBadge,
+} from '@/components/references/browser/reference-detail-layout';
 
-import { Badge } from '@/components/ui/badge';
-
-interface SectionPillProps {
-  children: React.ReactNode;
-  color: 'rose' | 'emerald' | 'yellow' | 'violet' | 'amber' | 'indigo' | 'sky';
-  icon?: React.ReactNode;
-}
-
-const PILL_COLORS = {
-  rose: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
-  emerald:
-    'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-  yellow:
-    'border-yellow-500/30 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300',
-  violet:
-    'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300',
-  amber:
-    'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
-  indigo:
-    'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
-  sky: 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300',
-};
-
-function SectionPill({ children, color, icon }: SectionPillProps) {
-  return (
-    <div
-      className={`mb-3 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${PILL_COLORS[color]}`}
-    >
-      {icon}
-      {children}
-    </div>
-  );
-}
+import { levelColors } from './content-detail-shared';
 
 interface ClassOverviewSectionProps {
   description: string;
@@ -49,21 +25,18 @@ export function ClassOverviewSection({
   domains,
 }: ClassOverviewSectionProps) {
   return (
-    <div className="bg-card rounded-lg border p-4">
-      <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300">
-        Overview
-      </div>
-      <p className="text-muted-foreground text-sm">{description}</p>
-      {domains && domains.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1">
+    <DetailSection title="Overview">
+      <DetailProse>{description}</DetailProse>
+      {domains && domains.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5">
           {domains.map(d => (
-            <Badge key={d} variant="outline">
+            <MetaBadge key={d} variant="outline">
               {d}
-            </Badge>
+            </MetaBadge>
           ))}
         </div>
-      )}
-    </div>
+      ) : null}
+    </DetailSection>
   );
 }
 
@@ -77,25 +50,12 @@ export function ClassBaseStatsSection({
   startingEvasion,
 }: ClassBaseStatsSectionProps) {
   return (
-    <div className="bg-card rounded-lg border p-4">
-      <SectionPill color="emerald" icon={<Target className="size-3" />}>
-        Base Stats
-      </SectionPill>
-      <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4">
-          <div className="text-muted-foreground text-sm">Hit Points</div>
-          <div className="text-2xl font-bold text-red-600 dark:text-red-400">
-            {startingHitPoints ?? '?'}
-          </div>
-        </div>
-        <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 p-4">
-          <div className="text-muted-foreground text-sm">Evasion</div>
-          <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-            {startingEvasion ?? '?'}
-          </div>
-        </div>
-      </div>
-    </div>
+    <DetailSection title="Base Stats">
+      <DetailStatGrid cols={2}>
+        <DetailStat label="Hit Points" value={startingHitPoints ?? '?'} />
+        <DetailStat label="Evasion" value={startingEvasion ?? '?'} />
+      </DetailStatGrid>
+    </DetailSection>
   );
 }
 
@@ -113,24 +73,23 @@ export function ClassHopeFeatureSection({
   hopeFeature,
 }: ClassHopeFeatureSectionProps) {
   return (
-    <div className="bg-card rounded-lg border p-4">
-      <SectionPill color="yellow" icon={<Sparkles className="size-3" />}>
-        Hope Feature
-      </SectionPill>
-      <div className="bg-muted/50 rounded-lg p-3">
-        <div className="mb-1 flex items-center justify-between gap-3">
-          <span className="font-semibold text-yellow-700 dark:text-yellow-300">
-            {hopeFeature.name}
-          </span>
-          <Badge className="border-yellow-500/30 bg-yellow-500/15 text-yellow-700 dark:text-yellow-300">
+    <DetailSection title="Hope Feature">
+      <div className="bg-muted/30 rounded-lg border px-3 py-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-sm font-medium">{hopeFeature.name}</span>
+          <MetaBadge
+            compact
+            variant="outline"
+            className="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+          >
             {hopeFeature.hopeCost} Hope
-          </Badge>
+          </MetaBadge>
         </div>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
           {hopeFeature.description}
         </p>
       </div>
-    </div>
+    </DetailSection>
   );
 }
 
@@ -148,26 +107,25 @@ export function ClassFeaturesSection({ features }: ClassFeaturesSectionProps) {
   if (!features || features.length === 0) return null;
 
   return (
-    <div className="bg-card rounded-lg border p-4">
-      <SectionPill color="violet" icon={<Sparkles className="size-3" />}>
-        Class Features
-      </SectionPill>
-      <div className="space-y-2">
+    <DetailSection title="Class Features">
+      <div className="space-y-1.5">
         {features.map((feat, i) => (
-          <div key={i} className="bg-muted/50 rounded-lg p-3">
-            <div className="mb-1 flex items-center gap-2">
-              <span className="font-medium">{feat.name}</span>
-              {feat.type && (
-                <Badge variant="outline" className="text-xs">
+          <div key={i} className="bg-muted/30 rounded-lg border px-3 py-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-sm font-medium">{feat.name}</span>
+              {feat.type ? (
+                <MetaBadge compact variant="outline">
                   {feat.type}
-                </Badge>
-              )}
+                </MetaBadge>
+              ) : null}
             </div>
-            <p className="text-muted-foreground text-sm">{feat.description}</p>
+            <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+              {feat.description}
+            </p>
           </div>
         ))}
       </div>
-    </div>
+    </DetailSection>
   );
 }
 
@@ -179,16 +137,9 @@ export function ClassItemsSection({ items }: ClassItemsSectionProps) {
   if (!items || items.length === 0) return null;
 
   return (
-    <div className="bg-card rounded-lg border p-4">
-      <SectionPill color="amber" icon={<Package className="size-3" />}>
-        Class Items
-      </SectionPill>
-      <ul className="text-muted-foreground list-inside list-disc text-sm">
-        {items.map((item, i) => (
-          <li key={i}>{item}</li>
-        ))}
-      </ul>
-    </div>
+    <DetailSection title="Class Items">
+      <DetailList items={items} />
+    </DetailSection>
   );
 }
 
@@ -219,70 +170,64 @@ export function SubclassesSection({ subclasses }: SubclassesSectionProps) {
   if (!subclasses || subclasses.length === 0) return null;
 
   return (
-    <div className="bg-card rounded-lg border p-4">
-      <div className="mb-3 flex items-center gap-2">
-        <SectionPill color="indigo" icon={<Layers className="size-3" />}>
-          Subclasses
-        </SectionPill>
-        <Badge variant="outline">{subclasses.length}</Badge>
-      </div>
-      <div className="space-y-4">
+    <DetailSection title="Subclasses">
+      <div className="space-y-2">
         {subclasses.map((sub, i) => (
           <SubclassCard key={i} subclass={sub} />
         ))}
       </div>
-    </div>
+    </DetailSection>
   );
 }
 
 function SubclassCard({ subclass }: { subclass: Subclass }) {
   return (
-    <div className="bg-muted/30 rounded-lg border p-3">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="font-semibold">{subclass.name}</span>
-        {subclass.spellcastTrait && (
-          <Badge variant="outline" className="text-xs">
+    <div className="bg-muted/30 rounded-lg border px-3 py-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-sm font-medium">{subclass.name}</span>
+        {subclass.spellcastTrait ? (
+          <MetaBadge compact variant="outline">
             Spellcast: {subclass.spellcastTrait}
-          </Badge>
-        )}
+          </MetaBadge>
+        ) : null}
       </div>
-      <p className="text-muted-foreground mb-3 text-sm">
+      <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
         {subclass.description}
       </p>
-      {subclass.features && subclass.features.length > 0 && (
-        <div className="space-y-2">
+      {subclass.features && subclass.features.length > 0 ? (
+        <div className="mt-2 space-y-1.5">
           {subclass.features.map((feat, j) => (
             <SubclassFeatureItem key={j} feature={feat} />
           ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
 
 function SubclassFeatureItem({ feature }: { feature: SubclassFeature }) {
   return (
-    <div className="bg-background/50 rounded border-l-2 border-l-indigo-500/50 p-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium">{feature.name}</span>
+    <div className="bg-background/50 rounded-md border-l-2 border-l-indigo-500/50 px-2.5 py-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs font-medium">{feature.name}</span>
         {feature.level != null && (
-          <Badge variant="outline" className="py-0 text-[10px]">
+          <MetaBadge compact className={levelColors[feature.level] ?? ''}>
             Lvl {feature.level}
-          </Badge>
+          </MetaBadge>
         )}
         {feature.type && (
-          <Badge variant="outline" className="py-0 text-[10px]">
+          <MetaBadge compact variant="outline">
             {feature.type}
-          </Badge>
+          </MetaBadge>
         )}
         {feature.availability && (
-          <Badge variant="secondary" className="py-0 text-[10px]">
+          <MetaBadge compact variant="secondary">
             {feature.availability.unlockCondition ??
               `Tier ${feature.availability.tier}`}
-          </Badge>
+          </MetaBadge>
         )}
       </div>
-      <p className="text-muted-foreground mt-1 text-xs">
+      <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
         {feature.description}
       </p>
     </div>
@@ -299,14 +244,13 @@ export function BackgroundQuestionsSection({
   if (!questions || questions.length === 0) return null;
 
   return (
-    <div className="bg-card rounded-lg border p-4">
-      <SectionPill color="sky">Background Questions</SectionPill>
-      <ul className="text-muted-foreground list-inside list-decimal space-y-1 text-sm">
+    <DetailSection title="Background Questions">
+      <ol className="text-muted-foreground list-inside list-decimal space-y-1 text-xs leading-relaxed">
         {questions.map((q, i) => (
           <li key={i}>{q}</li>
         ))}
-      </ul>
-    </div>
+      </ol>
+    </DetailSection>
   );
 }
 
@@ -318,13 +262,8 @@ export function ConnectionsSection({ connections }: ConnectionsSectionProps) {
   if (!connections || connections.length === 0) return null;
 
   return (
-    <div className="bg-card rounded-lg border p-4">
-      <SectionPill color="rose">Connections</SectionPill>
-      <ul className="text-muted-foreground list-inside list-disc space-y-1 text-sm">
-        {connections.map((c, i) => (
-          <li key={i}>{c}</li>
-        ))}
-      </ul>
-    </div>
+    <DetailSection title="Connections">
+      <DetailList items={connections} className="text-xs" />
+    </DetailSection>
   );
 }

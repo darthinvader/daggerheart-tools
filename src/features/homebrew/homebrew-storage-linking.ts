@@ -1,9 +1,10 @@
 /**
- * Homebrew storage — fork, campaign/character linking, and visibility.
+ * Homebrew storage — campaign/character linking and visibility.
  *
- * Forking delegates to the `fork_homebrew_content` RPC then fetches the new
- * row via CRUD. Linking uses the `link_*` / `unlink_*` RPCs. Visibility is a
- * thin wrapper over `updateHomebrewContent`.
+ * Forking happens through the `?forkFrom=` create flow (pre-filled form), not
+ * a storage call; the DB keeps fork lineage + counts consistent via triggers.
+ * Linking uses the `link_*` / `unlink_*` RPCs. Visibility is a thin wrapper
+ * over `updateHomebrewContent`.
  */
 import type {
   HomebrewContent,
@@ -11,34 +12,7 @@ import type {
 } from '@/lib/schemas/homebrew';
 import { supabase } from '@/lib/supabase';
 
-import {
-  getHomebrewContent,
-  updateHomebrewContent,
-} from './homebrew-storage-crud';
-
-/**
- * Fork homebrew content (create a copy for the current user)
- */
-export async function forkHomebrewContent(
-  sourceId: string
-): Promise<HomebrewContent> {
-  const { data, error } = await supabase.rpc('fork_homebrew_content', {
-    source_id: sourceId,
-  });
-
-  if (error) {
-    console.error('Error forking homebrew content:', error.message ?? error);
-    throw error;
-  }
-
-  // Fetch the new content
-  const forked = await getHomebrewContent(data as string);
-  if (!forked) {
-    throw new Error('Failed to fetch forked content');
-  }
-
-  return forked;
-}
+import { updateHomebrewContent } from './homebrew-storage-crud';
 
 /**
  * Link homebrew content to a campaign

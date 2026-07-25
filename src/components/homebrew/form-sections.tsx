@@ -6,6 +6,48 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
+
+/**
+ * Static tone classes keyed by the Tailwind color stems callers pass as
+ * `colorClass` (e.g. 'emerald-500'). Tailwind v4 needs full class names, so
+ * never interpolate `bg-${colorClass}/10` — index this map instead.
+ */
+const COLOR_STEM_STYLES: Record<string, { iconBg: string; badge: string }> = {
+  'emerald-500': {
+    iconBg: 'bg-emerald-500/10',
+    badge: 'border-emerald-500/30 bg-emerald-500/10',
+  },
+  'indigo-500': {
+    iconBg: 'bg-indigo-500/10',
+    badge: 'border-indigo-500/30 bg-indigo-500/10',
+  },
+  'cyan-500': {
+    iconBg: 'bg-cyan-500/10',
+    badge: 'border-cyan-500/30 bg-cyan-500/10',
+  },
+  'blue-500': {
+    iconBg: 'bg-blue-500/10',
+    badge: 'border-blue-500/30 bg-blue-500/10',
+  },
+  'violet-500': {
+    iconBg: 'bg-violet-500/10',
+    badge: 'border-violet-500/30 bg-violet-500/10',
+  },
+  'orange-500': {
+    iconBg: 'bg-orange-500/10',
+    badge: 'border-orange-500/30 bg-orange-500/10',
+  },
+};
+
+const DEFAULT_COLOR_STEM_STYLES = {
+  iconBg: 'bg-muted',
+  badge: 'border-border/60 bg-muted/20',
+};
+
+function colorStemStyles(colorClass: string) {
+  return COLOR_STEM_STYLES[colorClass] ?? DEFAULT_COLOR_STEM_STYLES;
+}
 
 interface StringListSectionProps {
   title: string;
@@ -15,7 +57,7 @@ interface StringListSectionProps {
   items: string[];
   onChange: (items: string[]) => void;
   placeholder: string;
-  /** Tailwind color stem, e.g. 'orange-500' (used as border-${colorClass}/30). */
+  /** Tailwind color stem, e.g. 'orange-500' — must be a COLOR_STEM_STYLES key. */
   colorClass: string;
   /** 'badges' = inline badges; 'list' = stacked rows. */
   displayMode?: 'badges' | 'list';
@@ -33,6 +75,7 @@ export function StringListSection({
   displayMode = 'badges',
 }: StringListSectionProps) {
   const [inputValue, setInputValue] = useState('');
+  const styles = colorStemStyles(colorClass);
 
   const addItem = () => {
     const trimmed = inputValue.trim();
@@ -53,23 +96,32 @@ export function StringListSection({
   };
 
   return (
-    <section
-      className={`space-y-4 rounded-lg border border-${colorClass}/30 bg-${colorClass}/10 p-4`}
-    >
-      <h3 className="flex items-center gap-2 font-semibold">
-        <span className={iconColor}>{icon}</span> {title}
-      </h3>
+    <section className="border-border/60 space-y-2.5 rounded-lg border p-3">
+      <div className="flex items-center gap-1.5">
+        <span
+          className={cn(
+            'flex size-6 shrink-0 items-center justify-center rounded-md',
+            styles.iconBg,
+            iconColor
+          )}
+        >
+          {icon}
+        </span>
+        <h3 className="text-sm leading-tight font-medium">{title}</h3>
+      </div>
       {description && (
-        <p className="text-muted-foreground text-sm">{description}</p>
+        <p className="text-muted-foreground text-xs leading-snug">
+          {description}
+        </p>
       )}
 
       {displayMode === 'badges' ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {items.map((item, index) => (
             <Badge
               key={`${item}-${index}`}
               variant="secondary"
-              className={`gap-1 border-${colorClass}/50 bg-${colorClass}/20`}
+              className={cn('gap-1', styles.badge)}
             >
               {item}
               <button
@@ -83,12 +135,10 @@ export function StringListSection({
           ))}
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {items.map((item, index) => (
-            <div key={`${item}-${index}`} className="flex items-center gap-2">
-              <div
-                className={`bg-background/50 flex-1 rounded border border-${colorClass}/20 p-2 text-sm`}
-              >
+            <div key={`${item}-${index}`} className="flex items-center gap-1.5">
+              <div className="border-border/60 bg-muted/20 flex-1 rounded-md border px-2 py-1.5 text-xs">
                 {item}
               </div>
               <Button
@@ -96,23 +146,30 @@ export function StringListSection({
                 variant="ghost"
                 size="icon"
                 onClick={() => removeItem(index)}
-                className="text-destructive"
+                className="text-destructive size-7"
               >
-                <Trash2 className="size-4" />
+                <Trash2 className="size-3.5" />
               </Button>
             </div>
           ))}
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         <Input
           value={inputValue}
           onChange={e => setInputValue(e.target.value)}
           placeholder={placeholder}
           onKeyDown={handleKeyDown}
+          className="h-8"
         />
-        <Button type="button" variant="outline" size="icon" onClick={addItem}>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={addItem}
+          className="size-8 shrink-0"
+        >
           <Plus className="size-4" />
         </Button>
       </div>
@@ -179,34 +236,51 @@ export function NameDescriptionListSection<T extends NameDescriptionItem>({
     onChange(items.filter(item => item.id !== id));
   };
 
+  const styles = colorStemStyles(colorClass);
+
   return (
-    <section
-      className={`space-y-4 rounded-lg border border-${colorClass}/30 bg-${colorClass}/10 p-4`}
-    >
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 font-semibold">
-            <span className={iconColor}>{icon}</span> {title}
-          </h3>
-          {description && (
-            <p className="text-muted-foreground text-sm">{description}</p>
-          )}
+    <section className="border-border/60 space-y-2.5 rounded-lg border p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span
+            className={cn(
+              'flex size-6 shrink-0 items-center justify-center rounded-md',
+              styles.iconBg,
+              iconColor
+            )}
+          >
+            {icon}
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-sm leading-tight font-medium">{title}</h3>
+            {description && (
+              <p className="text-muted-foreground mt-px text-xs leading-snug">
+                {description}
+              </p>
+            )}
+          </div>
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={addItem}>
-          <Plus className="mr-1 size-4" /> {addButtonLabel}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={addItem}
+          className="h-7 shrink-0 text-xs"
+        >
+          <Plus className="mr-1 size-3.5" /> {addButtonLabel}
         </Button>
       </div>
 
       {items.length === 0 ? (
-        <p className="text-muted-foreground text-sm italic">{emptyMessage}</p>
+        <p className="text-muted-foreground text-xs italic">{emptyMessage}</p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {items.map(item => (
             <div
               key={item.id}
-              className={`bg-background/50 space-y-2 rounded-lg border border-${colorClass}/20 p-3`}
+              className="border-border/60 bg-muted/20 space-y-2 rounded-md border p-2.5"
             >
-              <div className="flex items-start gap-2">
+              <div className="flex items-start gap-1.5">
                 <div className="flex-1 space-y-2">
                   <Input
                     value={item.name}
@@ -216,6 +290,7 @@ export function NameDescriptionListSection<T extends NameDescriptionItem>({
                       } as Partial<T>)
                     }
                     placeholder={namePlaceholder}
+                    className="h-8"
                   />
                   <Textarea
                     value={item.description}
@@ -234,9 +309,9 @@ export function NameDescriptionListSection<T extends NameDescriptionItem>({
                   variant="ghost"
                   size="icon"
                   onClick={() => removeItem(item.id)}
-                  className="text-destructive"
+                  className="text-destructive size-7"
                 >
-                  <Trash2 className="size-4" />
+                  <Trash2 className="size-3.5" />
                 </Button>
               </div>
             </div>

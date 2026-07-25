@@ -1,40 +1,41 @@
 /**
- * Official content browser — list cards (minified, reference-styled).
+ * Official content browser — list cards.
+ *
+ * Homebrew card idiom: left tone stripe + tone icon square from the canonical
+ * CONTENT_TYPE_CONFIG, MetaBadge compact badges, and a compact stat preview
+ * box. Click opens the view dialog; the split action opens the editor.
  */
 import {
   AlertTriangle,
-  GitFork,
   Heart,
   Layers,
-  Shield,
-  Skull,
   Sparkles,
+  Split,
   Target,
-  TreePine,
   Zap,
 } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import { MetaBadge } from '@/components/references/browser/reference-detail-layout';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import type { Adversary } from '@/lib/schemas/adversaries';
 import type { DomainCard } from '@/lib/schemas/domains';
 import type { Environment } from '@/lib/schemas/environments';
+import { cn } from '@/lib/utils';
 import { getCardCosts } from '@/lib/utils/card-costs';
 
 import { formatThresholds, levelColors } from './content-detail-views';
-import { roleColors, tierColors } from './homebrew-list-config';
-import { TYPE_CONFIG, TYPE_GRADIENTS } from './official-content-browser-config';
-import type {
-  OfficialContentType,
-  OfficialItem,
-} from './use-official-content-filter';
+import {
+  CONTENT_TYPE_CONFIG,
+  roleColors,
+  tierColors,
+} from './homebrew-list-config';
+import type { OfficialItem } from './use-official-content-filter';
+
+const CARD_SHELL_CLASS =
+  'group border-border/60 bg-card relative flex cursor-pointer overflow-hidden rounded-lg border transition-colors hover:bg-muted/20';
+const STAT_BOX_CLASS =
+  'bg-muted/40 text-muted-foreground mt-1.5 grid grid-cols-2 gap-1 rounded border p-1.5 text-[11px]';
 
 function ForkButton({ onFork }: { onFork: () => void }) {
   return (
@@ -46,9 +47,10 @@ function ForkButton({ onFork }: { onFork: () => void }) {
         e.stopPropagation();
         onFork();
       }}
-      title="Fork"
+      title="Split"
+      aria-label="Split"
     >
-      <GitFork className="size-3" />
+      <Split className="size-3.5" aria-hidden />
     </Button>
   );
 }
@@ -59,190 +61,226 @@ interface CardProps {
   onFork: () => void;
 }
 
-function AdversaryCard({ item, onView, onFork }: CardProps) {
-  const adv = item.rawData as Adversary;
-  const tierBadge = tierColors[adv.tier] ?? '';
-  const roleBadge = roleColors[adv.role] ?? '';
+interface OfficialCardShellProps extends CardProps {
+  badges?: ReactNode;
+  children?: ReactNode;
+}
+
+function OfficialCardShell({
+  item,
+  onView,
+  onFork,
+  badges,
+  children,
+}: OfficialCardShellProps) {
+  const config = CONTENT_TYPE_CONFIG[item.type];
+  const TypeIcon = config.icon;
 
   return (
-    <Card
-      className="hover:border-primary/50 group h-full cursor-pointer overflow-hidden transition-all hover:shadow-lg"
-      onClick={onView}
-    >
-      <div className={`h-1 bg-gradient-to-r ${TYPE_GRADIENTS.adversary}`} />
-      <CardHeader className="pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Skull className="text-muted-foreground size-4" />
-            {item.name}
-          </CardTitle>
+    <div className={CARD_SHELL_CLASS} onClick={onView}>
+      <div className={cn('w-1 shrink-0', config.stripe)} aria-hidden />
+      <div className="min-w-0 flex-1 p-2.5">
+        <div className="flex items-start gap-2">
+          <div
+            className={cn(
+              'flex size-7 shrink-0 items-center justify-center rounded-md',
+              config.iconSquare
+            )}
+          >
+            <TypeIcon className="size-3.5" aria-hidden />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm leading-tight font-medium">
+              {item.name}
+            </p>
+            {badges ? (
+              <div className="mt-1 flex flex-wrap gap-1">{badges}</div>
+            ) : null}
+          </div>
           <ForkButton onFork={onFork} />
         </div>
-        <div className="mt-1 flex flex-wrap gap-1">
-          <Badge variant="outline" className={`py-0 text-xs ${tierBadge}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function AdversaryCard({ item, onView, onFork }: CardProps) {
+  const adv = item.rawData as Adversary;
+
+  return (
+    <OfficialCardShell
+      item={item}
+      onView={onView}
+      onFork={onFork}
+      badges={
+        <>
+          <MetaBadge
+            compact
+            variant="outline"
+            className={cn('tabular-nums', tierColors[String(adv.tier)] ?? '')}
+          >
             T{adv.tier}
-          </Badge>
-          <Badge variant="outline" className={`py-0 text-xs ${roleBadge}`}>
+          </MetaBadge>
+          <MetaBadge
+            compact
+            variant="outline"
+            className={roleColors[adv.role] ?? ''}
+          >
             {adv.role}
-          </Badge>
+          </MetaBadge>
+        </>
+      }
+    >
+      <div className={STAT_BOX_CLASS}>
+        <div>
+          <Target className="mr-1 inline size-3" aria-hidden />
+          <span className="tabular-nums">{adv.difficulty}</span>
         </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <div className="bg-muted/40 text-muted-foreground grid grid-cols-2 gap-1 rounded border p-2 text-xs">
-          <div>
-            <Target className="mr-1 inline size-3" />
-            {adv.difficulty}
-          </div>
-          <div>
-            <Layers className="mr-1 inline size-3" />
+        <div>
+          <Layers className="mr-1 inline size-3" aria-hidden />
+          <span className="tabular-nums">
             {formatThresholds(adv.thresholds)}
-          </div>
-          <div>
-            <Heart className="mr-1 inline size-3" />
-            {adv.hp} HP
-          </div>
-          <div>
-            <AlertTriangle className="mr-1 inline size-3" />
-            {adv.stress} Stress
-          </div>
+          </span>
         </div>
-      </CardContent>
-    </Card>
+        <div>
+          <Heart className="mr-1 inline size-3" aria-hidden />
+          <span className="tabular-nums">{adv.hp}</span> HP
+        </div>
+        <div>
+          <AlertTriangle className="mr-1 inline size-3" aria-hidden />
+          <span className="tabular-nums">{adv.stress}</span> Stress
+        </div>
+      </div>
+    </OfficialCardShell>
   );
 }
 
 function EnvironmentCard({ item, onView, onFork }: CardProps) {
   const env = item.rawData as Environment;
-  const tierBadge = tierColors[env.tier] ?? '';
 
   return (
-    <Card
-      className="hover:border-primary/50 group h-full cursor-pointer overflow-hidden transition-all hover:shadow-lg"
-      onClick={onView}
-    >
-      <div className={`h-1 bg-gradient-to-r ${TYPE_GRADIENTS.environment}`} />
-      <CardHeader className="pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <TreePine className="text-muted-foreground size-4" />
-            {item.name}
-          </CardTitle>
-          <ForkButton onFork={onFork} />
-        </div>
-        <div className="mt-1 flex flex-wrap gap-1">
-          <Badge variant="outline" className={`py-0 text-xs ${tierBadge}`}>
+    <OfficialCardShell
+      item={item}
+      onView={onView}
+      onFork={onFork}
+      badges={
+        <>
+          <MetaBadge
+            compact
+            variant="outline"
+            className={cn('tabular-nums', tierColors[String(env.tier)] ?? '')}
+          >
             T{env.tier}
-          </Badge>
-          <Badge variant="outline" className="py-0 text-xs">
+          </MetaBadge>
+          <MetaBadge compact variant="outline">
             {env.type}
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <CardDescription className="line-clamp-2 text-xs">
-          {env.description}
-        </CardDescription>
-        <div className="text-muted-foreground mt-2 flex gap-3 text-xs">
-          <span>
-            <Target className="mr-1 inline size-3" />
-            {env.difficulty}
-          </span>
-          <span>
-            <Sparkles className="mr-1 inline size-3" />
-            {env.features.length} features
-          </span>
-        </div>
-      </CardContent>
-    </Card>
+          </MetaBadge>
+        </>
+      }
+    >
+      <p className="text-muted-foreground mt-1.5 line-clamp-2 text-xs">
+        {env.description}
+      </p>
+      <div className="text-muted-foreground mt-1.5 flex gap-3 text-[11px]">
+        <span>
+          <Target className="mr-1 inline size-3" aria-hidden />
+          <span className="tabular-nums">{env.difficulty}</span>
+        </span>
+        <span>
+          <Sparkles className="mr-1 inline size-3" aria-hidden />
+          <span className="tabular-nums">{env.features.length}</span> features
+        </span>
+      </div>
+    </OfficialCardShell>
   );
 }
 
 function DomainCardCard({ item, onView, onFork }: CardProps) {
   const card = item.rawData as DomainCard;
-  const lvlColor = levelColors[card.level] ?? '';
   const costs = getCardCosts(card);
   const hopeCosts = costs.activationCosts.filter(c => c.type === 'Hope');
   const stressCosts = costs.activationCosts.filter(c => c.type === 'Stress');
 
   return (
-    <Card
-      className="hover:border-primary/50 group h-full cursor-pointer overflow-hidden transition-all hover:shadow-lg"
-      onClick={onView}
-    >
-      <div className={`h-1 bg-gradient-to-r ${TYPE_GRADIENTS.domain_card}`} />
-      <CardHeader className="pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base leading-tight">
-            <Sparkles className="text-muted-foreground size-4" />
-            <span className="line-clamp-1">{item.name}</span>
-          </CardTitle>
-          <ForkButton onFork={onFork} />
-        </div>
-        <div className="mt-1 flex flex-wrap gap-1">
-          <Badge className={`py-0 text-xs ${lvlColor}`}>Lvl {card.level}</Badge>
-          <Badge
+    <OfficialCardShell
+      item={item}
+      onView={onView}
+      onFork={onFork}
+      badges={
+        <>
+          <MetaBadge
+            compact
+            className={cn('tabular-nums', levelColors[card.level] ?? '')}
+          >
+            Lvl {card.level}
+          </MetaBadge>
+          <MetaBadge
+            compact
             variant="outline"
-            className="border-purple-500/30 bg-purple-500/10 py-0 text-xs text-purple-700 dark:text-purple-300"
+            className="border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300"
           >
             {card.domain}
-          </Badge>
-          <Badge
+          </MetaBadge>
+          <MetaBadge
+            compact
             variant="outline"
-            className="border-cyan-500/30 bg-cyan-500/10 py-0 text-xs text-cyan-700 dark:text-cyan-300"
+            className="border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300"
           >
             {card.type}
-          </Badge>
+          </MetaBadge>
+        </>
+      }
+    >
+      <p className="text-muted-foreground mt-1.5 line-clamp-3 text-xs">
+        {card.description}
+      </p>
+      <div className="bg-muted/40 mt-1.5 flex flex-wrap items-center gap-2 rounded border p-1.5 text-[11px]">
+        <div className="flex items-center gap-1">
+          <Zap className="size-3 text-sky-600" aria-hidden />
+          <span className="font-medium tabular-nums">
+            {costs.recallCost} Recall
+          </span>
         </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <CardDescription className="line-clamp-3 text-xs">
-          {card.description}
-        </CardDescription>
-        <div className="bg-muted/40 mt-2 flex flex-wrap items-center gap-2 rounded border p-2 text-xs">
+        {hopeCosts.length > 0 && (
           <div className="flex items-center gap-1">
-            <Zap className="size-3 text-sky-600" />
-            <span className="font-medium">{costs.recallCost} Recall</span>
-          </div>
-          {hopeCosts.length > 0 && (
-            <div className="flex items-center gap-1">
-              <Heart className="size-3 text-amber-600" />
-              <span className="font-medium">
-                {hopeCosts
-                  .map(c => (c.amount === 'any' ? 'X' : c.amount))
-                  .join('+')}{' '}
-                Hope
-              </span>
-            </div>
-          )}
-          {stressCosts.length > 0 && (
-            <div className="flex items-center gap-1">
-              <AlertTriangle className="size-3 text-red-600" />
-              <span className="font-medium">
-                {stressCosts.reduce(
-                  (sum, c) => sum + (c.amount === 'any' ? 0 : c.amount),
-                  0
-                )}{' '}
-                Stress
-              </span>
-            </div>
-          )}
-        </div>
-        {card.tags && card.tags.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {card.tags.slice(0, 3).map((tag, i) => (
-              <Badge key={i} variant="secondary" className="py-0 text-[10px]">
-                {tag}
-              </Badge>
-            ))}
-            {card.tags.length > 3 && (
-              <Badge variant="secondary" className="py-0 text-[10px]">
-                +{card.tags.length - 3}
-              </Badge>
-            )}
+            <Heart className="size-3 text-amber-600" aria-hidden />
+            <span className="font-medium tabular-nums">
+              {hopeCosts
+                .map(c => (c.amount === 'any' ? 'X' : c.amount))
+                .join('+')}{' '}
+              Hope
+            </span>
           </div>
         )}
-      </CardContent>
-    </Card>
+        {stressCosts.length > 0 && (
+          <div className="flex items-center gap-1">
+            <AlertTriangle className="size-3 text-red-600" aria-hidden />
+            <span className="font-medium tabular-nums">
+              {stressCosts.reduce(
+                (sum, c) => sum + (c.amount === 'any' ? 0 : c.amount),
+                0
+              )}{' '}
+              Stress
+            </span>
+          </div>
+        )}
+      </div>
+      {card.tags && card.tags.length > 0 && (
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {card.tags.slice(0, 3).map((tag, i) => (
+            <MetaBadge key={i} compact variant="secondary">
+              {tag}
+            </MetaBadge>
+          ))}
+          {card.tags.length > 3 && (
+            <MetaBadge compact variant="secondary" className="tabular-nums">
+              +{card.tags.length - 3}
+            </MetaBadge>
+          )}
+        </div>
+      )}
+    </OfficialCardShell>
   );
 }
 
@@ -257,122 +295,100 @@ function ClassCard({ item, onView, onFork }: CardProps) {
   };
 
   return (
-    <Card
-      className="hover:border-primary/50 group h-full cursor-pointer overflow-hidden transition-all hover:shadow-lg"
-      onClick={onView}
-    >
-      <div className={`h-1 bg-gradient-to-r ${TYPE_GRADIENTS.class}`} />
-      <CardHeader className="pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Shield className="text-muted-foreground size-4" />
-            {item.name}
-          </CardTitle>
-          <ForkButton onFork={onFork} />
-        </div>
-        {cls.domains && (
-          <div className="mt-1 flex flex-wrap gap-1">
+    <OfficialCardShell
+      item={item}
+      onView={onView}
+      onFork={onFork}
+      badges={
+        cls.domains ? (
+          <>
             {cls.domains.slice(0, 2).map(d => (
-              <Badge key={d} variant="outline" className="py-0 text-xs">
+              <MetaBadge key={d} compact variant="outline">
                 {d}
-              </Badge>
+              </MetaBadge>
             ))}
-          </div>
-        )}
-      </CardHeader>
-      <CardContent className="pt-0">
-        <CardDescription className="line-clamp-2 text-xs">
-          {cls.description}
-        </CardDescription>
-        <div className="bg-muted/40 text-muted-foreground mt-2 grid grid-cols-3 gap-1 rounded border p-2 text-xs">
-          <div>
-            <span className="font-semibold">
-              {cls.startingHitPoints ?? '?'}
-            </span>{' '}
-            HP
-          </div>
-          <div>
-            <span className="font-semibold">{cls.startingEvasion ?? '?'}</span>{' '}
-            Eva
-          </div>
-          <div>
-            <span className="font-semibold">{cls.subclasses?.length ?? 0}</span>{' '}
-            Sub
-          </div>
+          </>
+        ) : undefined
+      }
+    >
+      <p className="text-muted-foreground mt-1.5 line-clamp-2 text-xs">
+        {cls.description}
+      </p>
+      <div className="bg-muted/40 text-muted-foreground mt-1.5 grid grid-cols-3 gap-1 rounded border p-1.5 text-[11px]">
+        <div>
+          <span className="font-semibold tabular-nums">
+            {cls.startingHitPoints ?? '?'}
+          </span>{' '}
+          HP
         </div>
-      </CardContent>
-    </Card>
+        <div>
+          <span className="font-semibold tabular-nums">
+            {cls.startingEvasion ?? '?'}
+          </span>{' '}
+          Eva
+        </div>
+        <div>
+          <span className="font-semibold tabular-nums">
+            {cls.subclasses?.length ?? 0}
+          </span>{' '}
+          Sub
+        </div>
+      </div>
+    </OfficialCardShell>
   );
 }
 
-interface GenericCardProps extends CardProps {
-  config: (typeof TYPE_CONFIG)[OfficialContentType];
-}
-
-function GenericCard({ item, config, onView, onFork }: GenericCardProps) {
-  const Icon = config.icon;
-
+function GenericCard({ item, onView, onFork }: CardProps) {
   return (
-    <Card
-      className="hover:border-primary/50 group h-full cursor-pointer overflow-hidden transition-all hover:shadow-lg"
-      onClick={onView}
-    >
-      <div className={`h-1 bg-gradient-to-r ${TYPE_GRADIENTS[item.type]}`} />
-      <CardHeader className="pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Icon className="text-muted-foreground size-4" />
-            <span className="line-clamp-1">{item.name}</span>
-          </CardTitle>
-          <ForkButton onFork={onFork} />
-        </div>
-        <div className="mt-1 flex flex-wrap gap-1">
+    <OfficialCardShell
+      item={item}
+      onView={onView}
+      onFork={onFork}
+      badges={
+        <>
           {item.tier && (
-            <Badge
+            <MetaBadge
+              compact
               variant="outline"
-              className={`py-0 text-xs ${tierColors[item.tier] ?? ''}`}
+              className={cn(
+                'tabular-nums',
+                tierColors[String(item.tier)] ?? ''
+              )}
             >
               T{item.tier}
-            </Badge>
+            </MetaBadge>
           )}
           {item.level != null && (
-            <Badge className={`py-0 text-xs ${levelColors[item.level] ?? ''}`}>
+            <MetaBadge
+              compact
+              className={cn('tabular-nums', levelColors[item.level] ?? '')}
+            >
               Lvl {item.level}
-            </Badge>
+            </MetaBadge>
           )}
           {item.domain && (
-            <Badge variant="outline" className="py-0 text-xs">
+            <MetaBadge compact variant="outline">
               {item.domain}
-            </Badge>
+            </MetaBadge>
           )}
           {item.category && (
-            <Badge variant="outline" className="py-0 text-xs">
+            <MetaBadge compact variant="outline">
               {item.category}
-            </Badge>
+            </MetaBadge>
           )}
-        </div>
-      </CardHeader>
+        </>
+      }
+    >
       {item.description && (
-        <CardContent className="pt-0">
-          <CardDescription className="line-clamp-2 text-xs">
-            {item.description}
-          </CardDescription>
-        </CardContent>
+        <p className="text-muted-foreground mt-1.5 line-clamp-2 text-xs">
+          {item.description}
+        </p>
       )}
-    </Card>
+    </OfficialCardShell>
   );
 }
 
-interface OfficialItemCardProps extends CardProps {
-  config: (typeof TYPE_CONFIG)[OfficialContentType];
-}
-
-export function OfficialItemCard({
-  item,
-  config,
-  onView,
-  onFork,
-}: OfficialItemCardProps) {
+export function OfficialItemCard({ item, onView, onFork }: CardProps) {
   switch (item.type) {
     case 'adversary':
       return <AdversaryCard item={item} onView={onView} onFork={onFork} />;
@@ -383,13 +399,6 @@ export function OfficialItemCard({
     case 'class':
       return <ClassCard item={item} onView={onView} onFork={onFork} />;
     default:
-      return (
-        <GenericCard
-          item={item}
-          config={config}
-          onView={onView}
-          onFork={onFork}
-        />
-      );
+      return <GenericCard item={item} onView={onView} onFork={onFork} />;
   }
 }

@@ -89,8 +89,11 @@ describe('global search user hits', () => {
         },
       },
     ]);
-    expect(publicHits[0]?.to).toBe('/homebrew/browse');
-    expect(publicHits[0]?.search).toEqual({ q: 'Clockwork Sentinel' });
+    expect(publicHits[0]?.to).toBe('/homebrew/');
+    expect(publicHits[0]?.search).toEqual({
+      tab: 'community',
+      q: 'Clockwork Sentinel',
+    });
 
     const campaignBattles = collectCampaignBattleRefs([
       {

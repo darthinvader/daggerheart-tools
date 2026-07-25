@@ -25,7 +25,7 @@ export function useHomebrewDashboardState() {
   // Collection state (extracted to hook)
   const collectionState = useHomebrewCollectionState();
 
-  // Dialog and form state from extracted hook
+  // Inline panel state from extracted hook
   const dialogState = useHomebrewDashboardDialogs({
     createMutation: mutations.createMutation,
     updateMutation: mutations.updateMutation,
@@ -54,6 +54,8 @@ export function useHomebrewDashboardState() {
     isStarredLoading: contentState.isStarredLoading,
     deletedItems: contentState.deletedItems,
     isDeletedLoading: contentState.isDeletedLoading,
+    sharedEntries: contentState.sharedEntries,
+    isSharedLoading: contentState.isSharedLoading,
     loadMoreRef: contentState.loadMoreRef,
     // Mutations
     createMutation: mutations.createMutation,
@@ -79,18 +81,14 @@ export function useHomebrewDashboardState() {
     isCreatingCollection: collectionState.isCreatingCollection,
     handleDeleteCollection: collectionState.handleDeleteCollection,
     isDeletingCollection: collectionState.isDeletingCollection,
-    // Dialog state
-    isFormOpen: dialogState.isFormOpen,
-    isViewOpen: dialogState.isViewOpen,
-    viewingItem: dialogState.viewingItem,
-    selectedType: dialogState.selectedType,
-    editingItem: dialogState.editingItem,
+    // Inline panel state (view/edit/create panels, no modals)
+    panel: dialogState.panel,
     handleCreate: dialogState.handleCreate,
     handleView: dialogState.handleView,
     handleEdit: dialogState.handleEdit,
     handleFormSubmit: dialogState.handleFormSubmit,
-    handleFormOpenChange: dialogState.handleFormOpenChange,
-    handleViewOpenChange: dialogState.handleViewOpenChange,
+    handleBackFromEdit: dialogState.handleBackFromEdit,
+    closePanel: dialogState.closePanel,
     // Content handlers
     handleDelete: contentHandlers.handleDelete,
     handleRestore: contentHandlers.handleRestore,

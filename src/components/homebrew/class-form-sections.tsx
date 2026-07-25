@@ -17,13 +17,6 @@ import type { ReactNode } from 'react';
 import { FeatureModifiersSection } from '@/components/shared/feature-modifiers-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -71,24 +64,32 @@ export function ClassBasicInfoSection({
   onDescriptionChange,
 }: BasicInfoSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <User className="size-4 text-amber-500" /> Class Information
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <h3 className="flex items-center gap-2 text-sm font-medium">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <User className="size-3.5" aria-hidden />
+        </span>
+        Class Information
       </h3>
 
-      <div className="space-y-2">
-        <Label htmlFor="name">Class Name *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="name" className="text-xs">
+          Class Name *
+        </Label>
         <Input
           id="name"
           value={name}
           onChange={e => onNameChange(e.target.value)}
           placeholder="e.g., Mystic Guardian"
+          className="h-8"
           required
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Description *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="description" className="text-xs">
+          Description *
+        </Label>
         <Textarea
           id="description"
           value={description ?? ''}
@@ -116,15 +117,18 @@ export function ClassDomainsSection({
   onToggleDomain,
 }: DomainsSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-purple-500/30 bg-purple-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <BookOpen className="size-4 text-purple-500" /> Domains (Select 2)
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <h3 className="flex items-center gap-2 text-sm font-medium">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400">
+          <BookOpen className="size-3.5" aria-hidden />
+        </span>
+        Domains (Select 2)
       </h3>
-      <p className="text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-xs">
         Choose the two domains that define this class.
       </p>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {ALL_KNOWN_DOMAINS.map(domain => (
           <Badge
             key={domain}
@@ -143,7 +147,7 @@ export function ClassDomainsSection({
       </div>
 
       {selectedDomains.length !== 2 && (
-        <p className="text-destructive text-sm">
+        <p className="text-destructive text-xs">
           Please select exactly 2 domains.
         </p>
       )}
@@ -169,14 +173,19 @@ export function ClassBaseStatsSection({
   onEvasionChange,
 }: BaseStatsSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-blue-500/30 bg-blue-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Shield className="size-4 text-blue-500" /> Base Statistics
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <h3 className="flex items-center gap-2 text-sm font-medium">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
+          <Shield className="size-3.5" aria-hidden />
+        </span>
+        Base Statistics
       </h3>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="startingHitPoints">Starting Hit Points *</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="startingHitPoints" className="text-xs">
+            Starting Hit Points *
+          </Label>
           <Input
             id="startingHitPoints"
             type="number"
@@ -184,12 +193,15 @@ export function ClassBaseStatsSection({
             value={startingHitPoints ?? ''}
             onChange={e => onHitPointsChange(parseInt(e.target.value, 10) || 6)}
             placeholder="e.g., 6"
+            className="h-8"
             required
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="startingEvasion">Starting Evasion *</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="startingEvasion" className="text-xs">
+            Starting Evasion *
+          </Label>
           <Input
             id="startingEvasion"
             type="number"
@@ -197,10 +209,15 @@ export function ClassBaseStatsSection({
             value={startingEvasion ?? ''}
             onChange={e => onEvasionChange(parseInt(e.target.value, 10) || 10)}
             placeholder="e.g., 10"
+            className="h-8"
             required
           />
         </div>
       </div>
+
+      <p className="text-muted-foreground text-[11px] leading-snug">
+        Official classes: Evasion 9–12, HP 5–7 — higher Evasion means fewer HP.
+      </p>
     </section>
   );
 }
@@ -219,28 +236,36 @@ export function ClassHopeFeatureSection({
   onHopeFeatureChange,
 }: HopeFeatureSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Sparkles className="size-4 text-yellow-500" /> Hope Feature
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <h3 className="flex items-center gap-2 text-sm font-medium">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-yellow-500/10 text-yellow-600 dark:text-yellow-400">
+          <Sparkles className="size-3.5" aria-hidden />
+        </span>
+        Hope Feature
       </h3>
-      <p className="text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-xs">
         The special ability gained when spending Hope.
       </p>
 
-      <div className="bg-background/50 space-y-3 rounded-lg border border-yellow-500/20 p-4">
-        <div className="space-y-2">
-          <Label htmlFor="hopeFeatureName">Feature Name *</Label>
+      <div className="border-border/60 space-y-3 rounded-lg border p-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="hopeFeatureName" className="text-xs">
+            Feature Name *
+          </Label>
           <Input
             id="hopeFeatureName"
             value={hopeFeature?.name ?? ''}
             onChange={e => onHopeFeatureChange({ name: e.target.value })}
             placeholder="e.g., Mystic Strike"
+            className="h-8"
             required
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="hopeFeatureCost">Hope Cost *</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="hopeFeatureCost" className="text-xs">
+            Hope Cost *
+          </Label>
           <Input
             id="hopeFeatureCost"
             type="number"
@@ -251,12 +276,15 @@ export function ClassHopeFeatureSection({
                 hopeCost: parseInt(e.target.value, 10) || 3,
               })
             }
+            className="h-8"
             required
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="hopeFeatureDesc">Description *</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="hopeFeatureDesc" className="text-xs">
+            Description *
+          </Label>
           <Textarea
             id="hopeFeatureDesc"
             value={hopeFeature?.description ?? ''}
@@ -336,24 +364,29 @@ export function SubclassesSection({
   onRemoveFeature,
 }: SubclassesSectionProps) {
   return (
-    <Card className="border-primary/50 border-dashed">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="inline-flex items-center">
-              <Theater className="size-3" />
-            </Badge>
-            <CardTitle className="text-base">Subclasses</CardTitle>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-violet-500/10 text-violet-600 dark:text-violet-400">
+            <Theater className="size-3.5" aria-hidden />
+          </span>
+          <div>
+            <h3 className="text-sm font-medium">Subclasses</h3>
+            <p className="text-muted-foreground text-xs">
+              Create at least one subclass for your homebrew class.
+            </p>
           </div>
-          <Button variant="outline" size="sm" onClick={onAddSubclass}>
-            <Plus className="mr-1 size-3" /> Add Subclass
-          </Button>
         </div>
-        <CardDescription>
-          Create at least one subclass for your homebrew class.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-7"
+          onClick={onAddSubclass}
+        >
+          <Plus className="mr-1 size-3" /> Add Subclass
+        </Button>
+      </div>
+      <div className="space-y-3">
         {subclasses.map((subclass, index) => (
           <SubclassCard
             key={subclass.id}
@@ -371,8 +404,8 @@ export function SubclassesSection({
             }
           />
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -405,40 +438,43 @@ function SubclassCard({
   onRemoveFeature,
 }: SubclassCardProps) {
   return (
-    <div className="bg-muted/30 space-y-4 rounded-lg border p-4">
+    <div className="bg-muted/30 border-border/60 space-y-3 rounded-lg border p-3">
       <div className="flex items-center justify-between">
-        <Badge variant="secondary">Subclass {index + 1}</Badge>
+        <Badge variant="secondary" className="text-xs">
+          Subclass {index + 1}
+        </Badge>
         {showRemove && (
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={onRemove}
-            className="text-destructive"
+            className="text-destructive h-7 w-7 p-0"
           >
             <Trash2 className="size-4" />
           </Button>
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label>Subclass Name</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label className="text-xs">Subclass Name</Label>
           <Input
             value={subclass.name}
             onChange={e => onUpdate({ name: e.target.value })}
             placeholder="e.g., Battle Mage"
+            className="h-8"
           />
         </div>
-        <div className="space-y-2">
-          <Label>Spellcast Trait (optional)</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Spellcast Trait (optional)</Label>
           <Select
             value={subclass.spellcastTrait ?? '__none__'}
             onValueChange={v =>
               onUpdate({ spellcastTrait: v === '__none__' ? undefined : v })
             }
           >
-            <SelectTrigger>
+            <SelectTrigger size="sm">
               <SelectValue placeholder="Select trait..." />
             </SelectTrigger>
             <SelectContent>
@@ -451,8 +487,8 @@ function SubclassCard({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label>Description</Label>
+      <div className="space-y-1.5">
+        <Label className="text-xs">Description</Label>
         <Textarea
           value={subclass.description}
           onChange={e => onUpdate({ description: e.target.value })}
@@ -462,13 +498,14 @@ function SubclassCard({
       </div>
 
       {/* Subclass Features */}
-      <div className="space-y-3 border-t pt-3">
+      <div className="border-border/60 space-y-2 border-t pt-2">
         <div className="flex items-center justify-between">
-          <Label className="text-sm font-medium">Subclass Features</Label>
+          <Label className="text-xs font-medium">Subclass Features</Label>
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="h-7"
             onClick={onAddFeature}
           >
             <Plus className="mr-1 size-3" /> Add Feature
@@ -476,11 +513,11 @@ function SubclassCard({
         </div>
 
         {subclass.features.length === 0 ? (
-          <p className="text-muted-foreground text-sm italic">
+          <p className="text-muted-foreground text-xs italic">
             No features yet.
           </p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {subclass.features.map(feature => (
               <SubclassFeatureCard
                 key={feature.id}
@@ -512,13 +549,14 @@ function SubclassFeatureCard({
   onRemove,
 }: SubclassFeatureCardProps) {
   return (
-    <div className="bg-background space-y-3 rounded border p-3">
+    <div className="bg-background border-border/60 space-y-2 rounded border p-2.5">
       <div className="flex items-center justify-between gap-2">
         <Badge
           variant="outline"
-          className={
+          className={cn(
+            'text-[11px]',
             FEATURE_TYPE_COLORS[feature.type] ?? FEATURE_TYPE_COLORS.foundation
-          }
+          )}
         >
           {feature.type}
         </Badge>
@@ -533,13 +571,14 @@ function SubclassFeatureCard({
         </Button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-3">
         <div className="space-y-1">
           <Label className="text-xs">Name</Label>
           <Input
             value={feature.name}
             onChange={e => onUpdate({ name: e.target.value })}
             placeholder="Feature name..."
+            className="h-8"
           />
         </div>
         <div className="space-y-1">
@@ -548,7 +587,7 @@ function SubclassFeatureCard({
             value={feature.type}
             onValueChange={v => onUpdate({ type: v })}
           >
-            <SelectTrigger>
+            <SelectTrigger size="sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -573,6 +612,7 @@ function SubclassFeatureCard({
               })
             }
             placeholder="1-10"
+            className="h-8"
           />
         </div>
       </div>
@@ -619,11 +659,12 @@ export function ClassFormActions({
     <>
       <div className="bg-border h-px w-full" />
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onCancel}>
+        <Button type="button" variant="outline" size="sm" onClick={onCancel}>
           Cancel
         </Button>
         <Button
           type="submit"
+          size="sm"
           disabled={isSubmitting || isNameEmpty || hasInvalidDomains}
         >
           {isSubmitting ? 'Saving...' : 'Save Class'}

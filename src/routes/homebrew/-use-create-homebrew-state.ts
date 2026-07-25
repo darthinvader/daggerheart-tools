@@ -38,7 +38,7 @@ function deriveSelectedType(
   return userSelectedType ?? forkSource?.contentType ?? null;
 }
 
-function deriveIsFormOpen(
+function deriveIsEditorOpen(
   hasInteracted: boolean,
   forkSource: HomebrewContent | undefined | null,
   selectedType: HomebrewContentType | null
@@ -89,7 +89,7 @@ export function useCreateHomebrewState({
     formState.userSelectedType,
     forkSource
   );
-  const isFormOpen = deriveIsFormOpen(
+  const isEditorOpen = deriveIsEditorOpen(
     formState.hasInteracted,
     forkSource,
     selectedType
@@ -99,7 +99,7 @@ export function useCreateHomebrewState({
     setFormState({ userSelectedType: type, hasInteracted: true });
   }, []);
 
-  const handleFormClose = useCallback(() => {
+  const handleEditorClose = useCallback(() => {
     setFormState(INITIAL_FORM_STATE);
   }, []);
 
@@ -109,8 +109,9 @@ export function useCreateHomebrewState({
     return {
       ...forkSource,
       id: '', // Clear ID so it creates a new one
-      name: `${forkSource.name} (Fork)`,
+      name: `${forkSource.name} (Split)`,
       forkedFrom: forkSource.forkedFrom ?? forkSource.id,
+      forkedFromName: forkSource.name,
     } as HomebrewContent;
   }, [forkSource]);
 
@@ -129,30 +130,25 @@ export function useCreateHomebrewState({
     [selectedType, user, createMutation, forkSource, onNavigateAfterCreate]
   );
 
-  const handleFormDialogChange = useCallback(
-    (open: boolean) => {
-      if (open) {
-        setFormState(prev => ({ ...prev, hasInteracted: true }));
-      } else {
-        handleFormClose();
-        if (forkSource) onNavigateAfterForkClose();
-      }
-    },
-    [handleFormClose, forkSource, onNavigateAfterForkClose]
-  );
+  // Back from the inline editor: create mode returns to the type picker;
+  // split mode leaves /homebrew/new like the old dialog-close did.
+  const handleEditorBack = useCallback(() => {
+    handleEditorClose();
+    if (forkSource) onNavigateAfterForkClose();
+  }, [handleEditorClose, forkSource, onNavigateAfterForkClose]);
 
   return {
     // State
     forkSource,
     isForkSourceLoading,
     selectedType,
-    isFormOpen,
+    isEditorOpen,
     forkInitialData,
     isPending: createMutation.isPending,
     // Handlers
     handleTypeSelect,
-    handleFormClose,
+    handleEditorClose,
     handleFormSubmit,
-    handleFormDialogChange,
+    handleEditorBack,
   };
 }

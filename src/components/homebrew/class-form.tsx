@@ -6,11 +6,13 @@
  */
 import { Sparkles, Sword, Users } from 'lucide-react';
 import { BookOpen } from 'lucide-react';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
+import { GuidancePanel } from '@/components/homebrew/guidance-panel';
 import { FeatureModifiersSection } from '@/components/shared/feature-modifiers-section';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { lintClassBalance } from '@/lib/homebrew/balance-lint';
+import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
 import { type FeatureStatModifiers } from '@/lib/schemas/core';
 
 import {
@@ -122,10 +124,49 @@ export function ClassForm({
     [onSubmit, currentData]
   );
 
+  const balanceIssues = useMemo(
+    () =>
+      lintClassBalance({
+        startingEvasion: formData.startingEvasion,
+        startingHitPoints: formData.startingHitPoints,
+        domains: selectedDomains,
+        hopeFeature: formData.hopeFeature,
+        classFeatures,
+      }),
+    [
+      formData.startingEvasion,
+      formData.startingHitPoints,
+      selectedDomains,
+      formData.hopeFeature,
+      classFeatures,
+    ]
+  );
+
+  const termIssues = useMemo(
+    () =>
+      lintKeyTermFields({
+        description: formData.description,
+        'hope feature': `${formData.hopeFeature.name} ${formData.hopeFeature.description}`,
+        ...Object.fromEntries(
+          classFeatures.map((f, i) => [
+            `class feature ${i + 1}`,
+            `${f.name} ${f.description}`,
+          ])
+        ),
+      }),
+    [formData.description, formData.hopeFeature, classFeatures]
+  );
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <ScrollArea className="h-[60vh] pr-4">
-        <div className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="pr-1">
+        <div className="space-y-4">
+          <GuidancePanel
+            contentType="class"
+            issues={balanceIssues}
+            termIssues={termIssues}
+          />
+
           {/* Basic Info */}
           <ClassBasicInfoSection
             name={formData.name}
@@ -251,7 +292,7 @@ export function ClassForm({
             addButtonLabel="Add Item"
           />
         </div>
-      </ScrollArea>
+      </div>
 
       {showActions && (
         <ClassFormActions

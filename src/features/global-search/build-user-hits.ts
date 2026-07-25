@@ -104,8 +104,8 @@ export function buildPublicHomebrewHits(
     title: item.name,
     subtitle: `${getContentTypeLabel(item.contentType)} · Public homebrew`,
     searchText: homebrewSearchText(item),
-    to: '/homebrew/browse',
-    search: { q: item.name },
+    to: '/homebrew/',
+    search: { tab: 'community', q: item.name },
   }));
 }
 

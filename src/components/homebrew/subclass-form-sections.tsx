@@ -94,31 +94,34 @@ export function SubclassBasicInfoSection({
   onSpellcastTraitChange,
 }: SubclassBasicInfoSectionProps) {
   return (
-    <section className="space-y-4">
-      <h3 className="font-semibold">Subclass Information</h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <h3 className="text-sm font-medium">Subclass Information</h3>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="name">Subclass Name *</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="name" className="text-xs">
+            Subclass Name *
+          </Label>
           <Input
             id="name"
             value={name}
             onChange={e => onNameChange(e.target.value)}
             placeholder="e.g., Way of the Storm"
+            className="h-8"
             required
           />
         </div>
 
-        <div className="space-y-2">
-          <Label className="flex items-center gap-2">
-            <Shield className="size-4 text-blue-500" />
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5 text-xs">
+            <Shield className="size-3.5 text-blue-500" aria-hidden />
             Parent Class *
           </Label>
           <Select
             value={parentClassName ?? ''}
             onValueChange={onParentClassChange}
           >
-            <SelectTrigger>
+            <SelectTrigger size="sm">
               <SelectValue placeholder="Select class" />
             </SelectTrigger>
             <SelectContent>
@@ -147,8 +150,10 @@ export function SubclassBasicInfoSection({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Description *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="description" className="text-xs">
+          Description *
+        </Label>
         <Textarea
           id="description"
           value={description ?? ''}
@@ -159,9 +164,12 @@ export function SubclassBasicInfoSection({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="spellcastTrait" className="flex items-center gap-2">
-          <Wand2 className="size-4 text-purple-500" />
+      <div className="space-y-1.5">
+        <Label
+          htmlFor="spellcastTrait"
+          className="flex items-center gap-1.5 text-xs"
+        >
+          <Wand2 className="size-3.5 text-purple-500" aria-hidden />
           Spellcast Trait
         </Label>
         <Select
@@ -170,7 +178,7 @@ export function SubclassBasicInfoSection({
             onSpellcastTraitChange(v === '__none__' ? undefined : v)
           }
         >
-          <SelectTrigger id="spellcastTrait">
+          <SelectTrigger id="spellcastTrait" size="sm">
             <SelectValue placeholder="Select trait (optional)" />
           </SelectTrigger>
           <SelectContent>
@@ -182,7 +190,7 @@ export function SubclassBasicInfoSection({
             ))}
           </SelectContent>
         </Select>
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground text-[11px]">
           The trait used for spellcasting, if applicable.
         </p>
       </div>
@@ -218,18 +226,21 @@ export function SubclassCompanionSection({
   onExperienceKeyDown,
 }: SubclassCompanionSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-green-500/30 bg-green-500/10 p-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 font-semibold">
-            <Dog className="size-4 text-green-500" /> Companion
-          </h3>
-          <p className="text-muted-foreground text-sm">
-            For Ranger-style subclasses that include an animal companion.
-          </p>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-green-500/10 text-green-600 dark:text-green-400">
+            <Dog className="size-3.5" aria-hidden />
+          </span>
+          <div>
+            <h3 className="text-sm font-medium">Companion</h3>
+            <p className="text-muted-foreground text-xs">
+              For Ranger-style subclasses that include an animal companion.
+            </p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
-          <Label htmlFor="hasCompanion" className="text-sm">
+          <Label htmlFor="hasCompanion" className="text-xs">
             Include Companion
           </Label>
           <Switch
@@ -241,24 +252,25 @@ export function SubclassCompanionSection({
       </div>
 
       {hasCompanion && (
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Companion Name *</Label>
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Companion Name *</Label>
               <Input
                 value={companion.name ?? ''}
                 onChange={e => onCompanionFieldChange('name', e.target.value)}
                 placeholder="e.g., Shadow"
+                className="h-8"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label>Companion Type *</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Companion Type *</Label>
               <Select
                 value={companion.type ?? 'Wolf'}
                 onValueChange={v => onCompanionFieldChange('type', v)}
               >
-                <SelectTrigger>
+                <SelectTrigger size="sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -272,9 +284,9 @@ export function SubclassCompanionSection({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-2">
-              <Label>Evasion</Label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Evasion</Label>
               <Input
                 type="number"
                 min={0}
@@ -285,16 +297,17 @@ export function SubclassCompanionSection({
                     parseInt(e.target.value, 10) || 10
                   )
                 }
+                className="h-8"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label>Damage Die</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Damage Die</Label>
               <Select
                 value={companion.damageDie ?? 'd6'}
                 onValueChange={v => onCompanionFieldChange('damageDie', v)}
               >
-                <SelectTrigger>
+                <SelectTrigger size="sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -307,13 +320,13 @@ export function SubclassCompanionSection({
               </Select>
             </div>
 
-            <div className="space-y-2">
-              <Label>Range</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Range</Label>
               <Select
                 value={companion.range ?? 'Melee'}
                 onValueChange={v => onCompanionFieldChange('range', v)}
               >
-                <SelectTrigger>
+                <SelectTrigger size="sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -327,20 +340,21 @@ export function SubclassCompanionSection({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Standard Attack</Label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Standard Attack</Label>
               <Input
                 value={companion.standardAttack ?? ''}
                 onChange={e =>
                   onCompanionFieldChange('standardAttack', e.target.value)
                 }
                 placeholder="e.g., Bite, Claw"
+                className="h-8"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label>Stress Slots</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Stress Slots</Label>
               <Input
                 type="number"
                 min={2}
@@ -352,14 +366,15 @@ export function SubclassCompanionSection({
                     Math.max(2, parseInt(e.target.value, 10)) || 2
                   )
                 }
+                className="h-8"
               />
             </div>
           </div>
 
           {/* Companion Experiences */}
-          <div className="space-y-2">
-            <Label>Experiences (+2 each)</Label>
-            <div className="flex flex-wrap gap-2">
+          <div className="space-y-1.5">
+            <Label className="text-xs">Experiences (+2 each)</Label>
+            <div className="flex flex-wrap gap-1.5">
               {(companion.experiences ?? []).map((exp, index) => (
                 <Badge
                   key={index}
@@ -383,11 +398,13 @@ export function SubclassCompanionSection({
                 onChange={e => onNewExperienceChange(e.target.value)}
                 placeholder="e.g., Tracking, Hunting"
                 onKeyDown={onExperienceKeyDown}
+                className="h-8"
               />
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
+                className="size-8"
                 onClick={onAddExperience}
               >
                 <Plus className="size-4" />

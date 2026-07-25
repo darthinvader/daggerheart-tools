@@ -38,7 +38,6 @@ export {
 } from './homebrew-storage-listing';
 
 export {
-  forkHomebrewContent,
   linkHomebrewToCampaign,
   linkHomebrewToCharacter,
   unlinkHomebrewFromCampaign,
@@ -61,3 +60,10 @@ export {
   removeHomebrewFromCollection,
   removeHomebrewStar,
 } from './homebrew-storage-engagement';
+
+export {
+  addHomebrewCollaborator,
+  listHomebrewCollaborators,
+  listSharedWithMe,
+  removeHomebrewCollaborator,
+} from './homebrew-storage-sharing';

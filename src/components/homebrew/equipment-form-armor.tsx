@@ -42,25 +42,31 @@ export function ArmorSection({ data, onChange }: ArmorSectionProps) {
   };
 
   return (
-    <section className="space-y-4 rounded-lg border border-blue-500/30 bg-blue-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Shield className="size-4 text-blue-500" /> Armor Details
-      </h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="flex items-center gap-1.5">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
+          <Shield className="size-3.5" aria-hidden />
+        </span>
+        <h3 className="text-sm leading-tight font-medium">Armor Details</h3>
+      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="armorName">Name *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="armorName" className="text-xs">
+          Name *
+        </Label>
         <Input
           id="armorName"
           value={data.name}
           onChange={e => update('name', e.target.value)}
           placeholder="e.g., Chainmail"
           required
+          className="h-8"
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="space-y-2">
-          <Label>Base Score *</Label>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="space-y-1.5">
+          <Label className="text-xs">Base Score *</Label>
           <Input
             type="number"
             min={0}
@@ -68,14 +74,15 @@ export function ArmorSection({ data, onChange }: ArmorSectionProps) {
             onChange={e =>
               update('baseScore', parseInt(e.target.value, 10) || 0)
             }
+            className="h-8"
           />
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground text-[11px]">
             Added to Evasion score
           </p>
         </div>
 
-        <div className="space-y-2">
-          <Label>Major Threshold *</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Major Threshold *</Label>
           <Input
             type="number"
             min={0}
@@ -83,14 +90,15 @@ export function ArmorSection({ data, onChange }: ArmorSectionProps) {
             onChange={e =>
               updateThreshold('major', parseInt(e.target.value, 10) || 0)
             }
+            className="h-8"
           />
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground text-[11px]">
             Major damage threshold
           </p>
         </div>
 
-        <div className="space-y-2">
-          <Label>Severe Threshold *</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Severe Threshold *</Label>
           <Input
             type="number"
             min={0}
@@ -98,16 +106,17 @@ export function ArmorSection({ data, onChange }: ArmorSectionProps) {
             onChange={e =>
               updateThreshold('severe', parseInt(e.target.value, 10) || 0)
             }
+            className="h-8"
           />
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground text-[11px]">
             Severe damage threshold
           </p>
         </div>
 
-        <div className="space-y-2">
-          <Label>Tier *</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Tier *</Label>
           <Select value={data.tier} onValueChange={v => update('tier', v)}>
-            <SelectTrigger>
+            <SelectTrigger className="h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -123,8 +132,10 @@ export function ArmorSection({ data, onChange }: ArmorSectionProps) {
 
       <Separator />
 
-      <div className="space-y-2">
-        <Label htmlFor="armorDescription">Description</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="armorDescription" className="text-xs">
+          Description
+        </Label>
         <Textarea
           id="armorDescription"
           value={data.description ?? ''}
@@ -144,8 +155,10 @@ export function ArmorSection({ data, onChange }: ArmorSectionProps) {
 
       <Separator />
 
-      <h4 className="font-medium">Stat Modifiers</h4>
-      <p className="text-muted-foreground text-sm">
+      <h4 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+        Stat Modifiers
+      </h4>
+      <p className="text-muted-foreground text-xs">
         Define bonuses this armor provides to character stats
       </p>
       <StatModifiersEditor

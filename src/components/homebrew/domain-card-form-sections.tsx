@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ALL_KNOWN_DOMAINS } from '@/lib/schemas/core';
+import { cn } from '@/lib/utils';
 
 // =====================================================================================
 // Constants
@@ -134,6 +135,7 @@ interface BasicInfoSectionProps {
   type: string;
   level: number;
   domainStyle: DomainStyle;
+  levelHint?: string;
   updateField: (key: string, value: unknown) => void;
 }
 
@@ -143,35 +145,45 @@ export function BasicInfoSection({
   type,
   level,
   domainStyle,
+  levelHint,
   updateField,
 }: BasicInfoSectionProps) {
   return (
-    <section
-      className={`space-y-4 rounded-lg border p-4 ${domainStyle.border} ${domainStyle.bg}`}
-    >
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Layers className={`size-4 ${domainStyle.text}`} />
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <h3 className="flex items-center gap-2 text-sm font-medium">
+        <span
+          className={cn(
+            'flex size-6 shrink-0 items-center justify-center rounded-md',
+            domainStyle.bg,
+            domainStyle.text
+          )}
+        >
+          <Layers className="size-3.5" aria-hidden />
+        </span>
         Basic Information
       </h3>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="name">Card Name *</Label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="name" className="text-xs">
+            Card Name *
+          </Label>
           <Input
             id="name"
             value={name}
             onChange={e => updateField('name', e.target.value)}
             placeholder="e.g., Arcane Bolt"
+            className="h-8"
             required
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="domain" className="flex items-center gap-1">
+        <div className="space-y-1.5">
+          <Label htmlFor="domain" className="flex items-center gap-1 text-xs">
             <BookOpen className="size-3" /> Domain *
           </Label>
           <Select value={domain} onValueChange={v => updateField('domain', v)}>
-            <SelectTrigger id="domain">
+            <SelectTrigger id="domain" size="sm">
               <SelectValue placeholder="Select domain" />
             </SelectTrigger>
             <SelectContent>
@@ -188,12 +200,12 @@ export function BasicInfoSection({
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="type" className="flex items-center gap-1">
+        <div className="space-y-1.5">
+          <Label htmlFor="type" className="flex items-center gap-1 text-xs">
             <Wand2 className="size-3" /> Card Type *
           </Label>
           <Select value={type} onValueChange={v => updateField('type', v)}>
-            <SelectTrigger id="type">
+            <SelectTrigger id="type" size="sm">
               <SelectValue placeholder="Select type" />
             </SelectTrigger>
             <SelectContent>
@@ -208,15 +220,15 @@ export function BasicInfoSection({
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="level" className="flex items-center gap-1">
+        <div className="space-y-1.5">
+          <Label htmlFor="level" className="flex items-center gap-1 text-xs">
             <Zap className="size-3" /> Level *
           </Label>
           <Select
             value={String(level)}
             onValueChange={v => updateField('level', parseInt(v, 10))}
           >
-            <SelectTrigger id="level">
+            <SelectTrigger id="level" size="sm">
               <SelectValue placeholder="Select level" />
             </SelectTrigger>
             <SelectContent>
@@ -227,6 +239,11 @@ export function BasicInfoSection({
               ))}
             </SelectContent>
           </Select>
+          {levelHint ? (
+            <p className="text-muted-foreground text-[11px] leading-snug">
+              {levelHint}
+            </p>
+          ) : null}
         </div>
       </div>
     </section>
@@ -251,15 +268,17 @@ export function CostsSection({
   updateOptionalNumber,
 }: CostsSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Coins className="size-4 text-amber-500" />
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <h3 className="flex items-center gap-2 text-sm font-medium">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <Coins className="size-3.5" aria-hidden />
+        </span>
         Costs
       </h3>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="space-y-2">
-          <Label htmlFor="hopeCost" className="flex items-center gap-1">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="hopeCost" className="flex items-center gap-1 text-xs">
             <span className="text-cyan-400">✦</span> Hope Cost
           </Label>
           <Input
@@ -269,14 +288,18 @@ export function CostsSection({
             value={hopeCost ?? ''}
             onChange={e => updateOptionalNumber('hopeCost', e.target.value)}
             placeholder="0"
+            className="h-8"
           />
-          <p className="text-muted-foreground mt-1 text-xs">
+          <p className="text-muted-foreground text-[11px]">
             Hope spent to use this card
           </p>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="stressCost" className="flex items-center gap-1">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="stressCost"
+            className="flex items-center gap-1 text-xs"
+          >
             <span className="text-red-400">⚡</span> Stress Cost
           </Label>
           <Input
@@ -286,14 +309,18 @@ export function CostsSection({
             value={stressCost ?? ''}
             onChange={e => updateOptionalNumber('stressCost', e.target.value)}
             placeholder="0"
+            className="h-8"
           />
-          <p className="text-muted-foreground mt-1 text-xs">
+          <p className="text-muted-foreground text-[11px]">
             Stress taken to use this card
           </p>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="recallCost" className="flex items-center gap-1">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="recallCost"
+            className="flex items-center gap-1 text-xs"
+          >
             <span className="text-blue-400">↺</span> Recall Cost
           </Label>
           <Input
@@ -303,8 +330,9 @@ export function CostsSection({
             value={recallCost ?? ''}
             onChange={e => updateOptionalNumber('recallCost', e.target.value)}
             placeholder="0"
+            className="h-8"
           />
-          <p className="text-muted-foreground mt-1 text-xs">
+          <p className="text-muted-foreground text-[11px]">
             Hope to recall from discard
           </p>
         </div>
@@ -327,14 +355,18 @@ export function DescriptionSection({
   updateField,
 }: DescriptionSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Sparkles className="size-4 text-emerald-500" />
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <h3 className="flex items-center gap-2 text-sm font-medium">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <Sparkles className="size-3.5" aria-hidden />
+        </span>
         Description
       </h3>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Card Effect *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="description" className="text-xs">
+          Card Effect *
+        </Label>
         <Textarea
           id="description"
           value={description}
@@ -374,13 +406,15 @@ export function TagsSection({
   domainStyle,
 }: TagsSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-slate-500/30 bg-slate-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Tag className="size-4 text-slate-400" />
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <h3 className="flex items-center gap-2 text-sm font-medium">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-400">
+          <Tag className="size-3.5" aria-hidden />
+        </span>
         Tags
       </h3>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {tags.map(tag => (
           <Badge
             key={tag}
@@ -400,7 +434,7 @@ export function TagsSection({
       </div>
 
       {/* Quick Add Tags */}
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label className="text-muted-foreground text-xs">Quick Add</Label>
         <div className="flex flex-wrap gap-1">
           {TAG_SUGGESTIONS.filter(t => !tags.includes(t)).map(tag => (
@@ -425,8 +459,15 @@ export function TagsSection({
           onChange={e => setNewTag(e.target.value)}
           placeholder="Add a custom tag..."
           onKeyDown={handleKeyDown}
+          className="h-8"
         />
-        <Button type="button" variant="outline" size="icon" onClick={addTag}>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="size-8"
+          onClick={addTag}
+        >
           <Plus className="size-4" />
         </Button>
       </div>

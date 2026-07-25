@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { FeatureStatModifiers } from '@/lib/schemas/core';
+import { cn } from '@/lib/utils';
 
 // =====================================================================================
 // Constants
@@ -70,6 +71,30 @@ const COMMON_TRAIT_SUGGESTIONS = [
   'witty',
 ] as const;
 
+function SectionHeader({
+  icon: Icon,
+  tone,
+  title,
+}: {
+  icon: typeof Home;
+  tone: string;
+  title: string;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span
+        className={cn(
+          'flex size-6 shrink-0 items-center justify-center rounded-md',
+          tone
+        )}
+      >
+        <Icon className="size-3.5" aria-hidden />
+      </span>
+      <h3 className="text-sm leading-tight font-medium">{title}</h3>
+    </div>
+  );
+}
+
 // =====================================================================================
 // CommunityInfoSection
 // =====================================================================================
@@ -88,24 +113,31 @@ export function CommunityInfoSection({
   onDescriptionChange,
 }: CommunityInfoSectionProps) {
   return (
-    <section className="space-y-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Home className="size-4" /> Community Information
-      </h3>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <SectionHeader
+        icon={Home}
+        tone="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+        title="Community Information"
+      />
 
-      <div className="space-y-2">
-        <Label htmlFor="name">Community Name *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="name" className="text-xs">
+          Community Name *
+        </Label>
         <Input
           id="name"
           value={name}
           onChange={e => onNameChange(e.target.value)}
           placeholder="e.g., Stormwatchers"
           required
+          className="h-8"
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Description *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="description" className="text-xs">
+          Description *
+        </Label>
         <Textarea
           id="description"
           value={description ?? ''}
@@ -141,18 +173,25 @@ export function CommonTraitsSection({
   removeTrait,
 }: CommonTraitsSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-teal-500/30 bg-teal-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Users className="size-4 text-teal-500" />
-        Common Traits
-      </h3>
-      <p className="text-muted-foreground text-sm">
-        Characteristics commonly found among members of this community.
-      </p>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="space-y-1">
+        <SectionHeader
+          icon={Users}
+          tone="bg-teal-500/10 text-teal-600 dark:text-teal-400"
+          title="Common Traits"
+        />
+        <p className="text-muted-foreground text-xs leading-snug">
+          Characteristics commonly found among members of this community.
+        </p>
+      </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {commonTraits.map(trait => (
-          <Badge key={trait} variant="secondary" className="gap-1 capitalize">
+          <Badge
+            key={trait}
+            variant="secondary"
+            className="gap-1 border-teal-500/30 bg-teal-500/10 capitalize"
+          >
             {trait}
             <button
               type="button"
@@ -165,7 +204,7 @@ export function CommonTraitsSection({
         ))}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label className="text-muted-foreground text-xs">Quick Add</Label>
         <div className="flex flex-wrap gap-1">
           {COMMON_TRAIT_SUGGESTIONS.filter(t => !commonTraits.includes(t))
@@ -176,7 +215,7 @@ export function CommonTraitsSection({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-7 text-xs capitalize"
+                className="border-border/60 h-7 text-xs capitalize hover:bg-teal-500/10"
                 onClick={() => addTrait(trait)}
               >
                 <Plus className="mr-1 size-3" /> {trait}
@@ -185,11 +224,12 @@ export function CommonTraitsSection({
         </div>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         <Input
           value={newTrait}
           onChange={e => setNewTrait(e.target.value)}
           placeholder="Custom trait (e.g., Resourceful)"
+          className="h-8"
           onKeyDown={e => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -202,6 +242,7 @@ export function CommonTraitsSection({
           variant="outline"
           size="icon"
           onClick={addCustomTrait}
+          className="size-8 shrink-0"
         >
           <Plus className="size-4" />
         </Button>
@@ -232,29 +273,37 @@ export function CommunityFeatureSection({
   onModifiersChange,
 }: CommunityFeatureSectionProps) {
   return (
-    <section className="space-y-4 rounded-lg border border-purple-500/30 bg-purple-500/10 p-4">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Sparkles className="size-4 text-purple-500" />
-        Community Feature
-      </h3>
-      <p className="text-muted-foreground text-sm">
-        The special ability granted to characters from this community.
-      </p>
+    <section className="border-border/60 space-y-3 rounded-lg border p-3">
+      <div className="space-y-1">
+        <SectionHeader
+          icon={Sparkles}
+          tone="bg-purple-500/10 text-purple-600 dark:text-purple-400"
+          title="Community Feature"
+        />
+        <p className="text-muted-foreground text-xs leading-snug">
+          The special ability granted to characters from this community.
+        </p>
+      </div>
 
-      <div className="bg-muted/50 space-y-3 rounded-lg border p-4">
-        <div className="space-y-2">
-          <Label htmlFor="featureName">Feature Name *</Label>
+      <div className="border-border/60 bg-muted/20 space-y-2.5 rounded-md border p-2.5">
+        <div className="space-y-1.5">
+          <Label htmlFor="featureName" className="text-xs">
+            Feature Name *
+          </Label>
           <Input
             id="featureName"
             value={featureName}
             onChange={e => onFeatureNameChange(e.target.value)}
             placeholder="e.g., Storm Reader"
             required
+            className="h-8"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="featureDesc">Description *</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="featureDesc" className="text-xs">
+            Description *
+          </Label>
           <Textarea
             id="featureDesc"
             value={featureDescription}
@@ -263,6 +312,9 @@ export function CommunityFeatureSection({
             rows={4}
             required
           />
+          <p className="text-muted-foreground text-[11px] leading-snug">
+            Frame it as: “I’m &lt;community&gt;, so of course I know how to…”
+          </p>
         </div>
 
         <FeatureModifiersSection

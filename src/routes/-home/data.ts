@@ -52,7 +52,7 @@ export interface ToolkitLane {
     to: string;
     icon: LucideIcon;
   };
-  links: { label: string; to: string }[];
+  links: { label: string; to: string; search?: Record<string, string> }[];
   accent: string;
   ring: string;
 }
@@ -318,7 +318,11 @@ export const toolkitLanes: ToolkitLane[] = [
       icon: Beaker,
     },
     links: [
-      { label: 'Browse community', to: '/homebrew/browse' },
+      {
+        label: 'Browse community',
+        to: '/homebrew',
+        search: { tab: 'community' },
+      },
       { label: 'Create content', to: '/homebrew/new' },
     ],
   },

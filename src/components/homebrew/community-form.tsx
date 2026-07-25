@@ -13,8 +13,9 @@ import {
 } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { lintCommunityStructure } from '@/lib/homebrew/balance-lint';
+import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
 import type { FeatureStatModifiers } from '@/lib/schemas/core';
 
 import {
@@ -22,6 +23,7 @@ import {
   CommunityFeatureSection,
   CommunityInfoSection,
 } from './community-form-sections';
+import { GuidancePanel } from './guidance-panel';
 
 /**
  * Data shape that the CommunityForm works with.
@@ -163,10 +165,25 @@ export function CommunityForm({
     [updateFeatureField]
   );
 
+  // Live design linting: structure (single passive feature) + SRD terminology
+  const featureCount =
+    formData.feature.name.trim() || formData.feature.description.trim() ? 1 : 0;
+  const structureIssues = lintCommunityStructure(featureCount);
+  const termIssues = lintKeyTermFields({
+    Description: formData.description,
+    Feature: `${formData.feature.name} ${formData.feature.description}`,
+  });
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <ScrollArea className="h-[60vh] pr-4">
-        <div className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="pr-1">
+        <div className="space-y-4">
+          <GuidancePanel
+            contentType="community"
+            issues={structureIssues}
+            termIssues={termIssues}
+          />
+
           <CommunityInfoSection
             name={formData.name}
             description={formData.description ?? ''}
@@ -196,7 +213,7 @@ export function CommunityForm({
             onModifiersChange={handleModifiersChange}
           />
         </div>
-      </ScrollArea>
+      </div>
 
       {showActions && (
         <>
@@ -204,11 +221,17 @@ export function CommunityForm({
 
           {/* Actions */}
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onCancel}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onCancel}
+            >
               Cancel
             </Button>
             <Button
               type="submit"
+              size="sm"
               disabled={isSubmitting || !formData.name.trim()}
             >
               {isSubmitting ? 'Saving...' : 'Save Community'}
