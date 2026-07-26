@@ -4,8 +4,8 @@
  */
 import { useMemo } from 'react';
 
-import type { EquipmentFormData } from './equipment-form';
 import type { EquipmentFeatureState } from './equipment-form-sections';
+import type { EquipmentFormData } from './equipment-form-types';
 
 interface EquipmentFormDataBuilderInput {
   equipmentType: 'weapon' | 'armor' | 'wheelchair' | 'custom';

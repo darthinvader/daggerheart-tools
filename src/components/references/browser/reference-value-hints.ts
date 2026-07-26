@@ -1,4 +1,4 @@
-import { REFERENCE_GLOSSARY } from './reference-glossary';
+import { REFERENCE_GLOSSARY } from './reference-glossary-data';
 
 const TIER_HINT_TEMPLATES: Record<string, string> = {
   '1': 'starting gear and early adversaries; suited to new characters',

@@ -5,7 +5,7 @@ export type { ClassFormData } from './class-form';
 export { CommunityForm } from './community-form';
 export type { CommunityFormData } from './community-form';
 export { EquipmentForm } from './equipment-form';
-export type { EquipmentFormData } from './equipment-form';
+export type { EquipmentFormData } from './equipment-form-types';
 export { ItemForm } from './item-form';
 export type { ItemFormData } from './item-form';
 export { HomebrewFormDialog } from './homebrew-form-dialog';

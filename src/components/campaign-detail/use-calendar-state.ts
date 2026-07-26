@@ -179,52 +179,7 @@ export function useCalendarState({
     [updateActive]
   );
 
-  const eventActions = useMemo(
-    () => ({
-      addEvent: (event: Omit<CalendarEvent, 'id'>) => {
-        updateEnvelope(env => {
-          const totalEvents = env.calendars.reduce(
-            (sum, cal) => sum + cal.events.length,
-            0
-          );
-          const active = getActiveCalendar(env);
-          if (
-            !active ||
-            active.events.length >= MAX_EVENTS_PER_CALENDAR ||
-            totalEvents >= MAX_TOTAL_EVENTS
-          ) {
-            if (active && active.events.length >= MAX_EVENTS_PER_CALENDAR) {
-              toast.error(
-                `This calendar is at the ${MAX_EVENTS_PER_CALENDAR}-event limit.`
-              );
-            } else if (totalEvents >= MAX_TOTAL_EVENTS) {
-              toast.error(
-                `Campaign is at the ${MAX_TOTAL_EVENTS}-event limit across all calendars.`
-              );
-            }
-            return env;
-          }
-          return updateCalendarInEnvelope(env, env.activeCalendarId, cal => ({
-            ...cal,
-            events: [...cal.events, { ...event, id: generateId() }],
-          }));
-        });
-      },
-      updateEvent: (event: CalendarEvent) => {
-        updateActive(cal => ({
-          ...cal,
-          events: cal.events.map(e => (e.id === event.id ? event : e)),
-        }));
-      },
-      deleteEvent: (eventId: string) => {
-        updateActive(cal => ({
-          ...cal,
-          events: cal.events.filter(e => e.id !== eventId),
-        }));
-      },
-    }),
-    [updateEnvelope, updateActive]
-  );
+  const eventActions = useEventActions(updateEnvelope, updateActive);
 
   const setCalendar = useCallback(
     (state: CalendarState) => {
@@ -241,66 +196,9 @@ export function useCalendarState({
   // New multi-calendar mutations
   // ---------------------------------------------------------------------------
 
-  const multiCalendarActions = useMemo(
-    () => ({
-      createCalendar: (calendar: Calendar) => {
-        updateEnvelope(env => addCalendarToEnvelope(env, calendar));
-      },
-      removeCalendar: (calendarId: string) => {
-        updateEnvelope(env => deleteCalendarFromEnvelope(env, calendarId));
-      },
-      switchCalendar: (calendarId: string) => {
-        updateEnvelope(env => setActiveCalendarInEnvelope(env, calendarId));
-      },
-      renameCalendar: (calendarId: string, newName: string) => {
-        updateEnvelope(env =>
-          updateCalendarInEnvelope(env, calendarId, cal => ({
-            ...cal,
-            name: newName,
-          }))
-        );
-      },
-      setCalendarColor: (calendarId: string, color: string) => {
-        updateEnvelope(env =>
-          updateCalendarInEnvelope(env, calendarId, cal => ({ ...cal, color }))
-        );
-      },
-    }),
-    [updateEnvelope]
-  );
+  const multiCalendarActions = useMultiCalendarActions(updateEnvelope);
 
-  const categoryActions = useMemo(
-    () => ({
-      addCustomCategory: (category: CustomCategory) => {
-        updateActive(cal => ({
-          ...cal,
-          customCategories: [...cal.customCategories, category],
-        }));
-      },
-      updateCustomCategory: (category: CustomCategory) => {
-        updateActive(cal => ({
-          ...cal,
-          customCategories: cal.customCategories.map(c =>
-            c.id === category.id ? category : c
-          ),
-        }));
-      },
-      deleteCustomCategory: (categoryId: string) => {
-        updateActive(cal => ({
-          ...cal,
-          customCategories: cal.customCategories.filter(
-            c => c.id !== categoryId
-          ),
-          events: cal.events.map(event =>
-            event.category === categoryId
-              ? { ...event, category: 'custom' }
-              : event
-          ),
-        }));
-      },
-    }),
-    [updateActive]
-  );
+  const categoryActions = useCategoryActions(updateActive);
 
   return {
     envelope,
@@ -368,4 +266,131 @@ export function buildDayViewModels(
   }
 
   return days;
+}
+
+type EnvelopeUpdater = (
+  updater: (env: MultiCalendarEnvelope) => MultiCalendarEnvelope
+) => void;
+
+type ActiveCalendarUpdater = (updater: (cal: Calendar) => Calendar) => void;
+
+function useEventActions(
+  updateEnvelope: EnvelopeUpdater,
+  updateActive: ActiveCalendarUpdater
+) {
+  return useMemo(
+    () => ({
+      addEvent: (event: Omit<CalendarEvent, 'id'>) => {
+        updateEnvelope(env => addEventToEnvelope(env, event));
+      },
+      updateEvent: (event: CalendarEvent) => {
+        updateActive(cal => ({
+          ...cal,
+          events: cal.events.map(e => (e.id === event.id ? event : e)),
+        }));
+      },
+      deleteEvent: (eventId: string) => {
+        updateActive(cal => ({
+          ...cal,
+          events: cal.events.filter(e => e.id !== eventId),
+        }));
+      },
+    }),
+    [updateEnvelope, updateActive]
+  );
+}
+
+function addEventToEnvelope(
+  env: MultiCalendarEnvelope,
+  event: Omit<CalendarEvent, 'id'>
+): MultiCalendarEnvelope {
+  const totalEvents = env.calendars.reduce(
+    (sum, cal) => sum + cal.events.length,
+    0
+  );
+  const active = getActiveCalendar(env);
+
+  if (active && active.events.length >= MAX_EVENTS_PER_CALENDAR) {
+    toast.error(
+      `This calendar is at the ${MAX_EVENTS_PER_CALENDAR}-event limit.`
+    );
+    return env;
+  }
+  if (!active || totalEvents >= MAX_TOTAL_EVENTS) {
+    if (totalEvents >= MAX_TOTAL_EVENTS) {
+      toast.error(
+        `Campaign is at the ${MAX_TOTAL_EVENTS}-event limit across all calendars.`
+      );
+    }
+    return env;
+  }
+  return updateCalendarInEnvelope(env, env.activeCalendarId, cal => ({
+    ...cal,
+    events: [...cal.events, { ...event, id: generateId() }],
+  }));
+}
+
+function useMultiCalendarActions(updateEnvelope: EnvelopeUpdater) {
+  return useMemo(
+    () => ({
+      createCalendar: (calendar: Calendar) => {
+        updateEnvelope(env => addCalendarToEnvelope(env, calendar));
+      },
+      removeCalendar: (calendarId: string) => {
+        updateEnvelope(env => deleteCalendarFromEnvelope(env, calendarId));
+      },
+      switchCalendar: (calendarId: string) => {
+        updateEnvelope(env => setActiveCalendarInEnvelope(env, calendarId));
+      },
+      renameCalendar: (calendarId: string, newName: string) => {
+        updateEnvelope(env =>
+          updateCalendarInEnvelope(env, calendarId, cal => ({
+            ...cal,
+            name: newName,
+          }))
+        );
+      },
+      setCalendarColor: (calendarId: string, color: string) => {
+        updateEnvelope(env =>
+          updateCalendarInEnvelope(env, calendarId, cal => ({ ...cal, color }))
+        );
+      },
+    }),
+    [updateEnvelope]
+  );
+}
+
+function useCategoryActions(updateActive: ActiveCalendarUpdater) {
+  return useMemo(
+    () => ({
+      addCustomCategory: (category: CustomCategory) => {
+        updateActive(cal => ({
+          ...cal,
+          customCategories: [...cal.customCategories, category],
+        }));
+      },
+      updateCustomCategory: (category: CustomCategory) => {
+        updateActive(cal => ({
+          ...cal,
+          customCategories: cal.customCategories.map(c =>
+            c.id === category.id ? category : c
+          ),
+        }));
+      },
+      deleteCustomCategory: (categoryId: string) => {
+        updateActive(cal => ({
+          ...cal,
+          customCategories: cal.customCategories.filter(
+            c => c.id !== categoryId
+          ),
+          events: cal.events.map(event =>
+            event.category === categoryId
+              ? { ...event, category: 'custom' }
+              : event
+          ),
+        }));
+      },
+    }),
+    [updateActive]
+  );
 }

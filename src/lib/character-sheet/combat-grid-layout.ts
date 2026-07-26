@@ -2,11 +2,18 @@ import type { LayoutItem } from 'react-grid-layout';
 import { z } from 'zod';
 
 import {
+  type CombatGridLayout,
+  CombatGridLayoutSchema,
+} from './combat-grid-layout-schema';
+import {
   clampCombatLayoutItem,
   COMBAT_GRID_STORAGE_COLS,
   type CombatGridDensity,
   normalizeLayoutToCanonicalStorage,
 } from './combat-grid-prefs';
+
+export { CombatGridLayoutSchema } from './combat-grid-layout-schema';
+export type { CombatGridLayout } from './combat-grid-layout-schema';
 
 /** Combat subsection ids — desktop fight grid panels */
 export const COMBAT_PANEL_IDS = [
@@ -34,21 +41,6 @@ const LEGACY_PANEL_ID_MAP: Record<string, CombatPanelId> = {
   features: 'class-features',
   inventory: 'items',
 };
-
-const CombatGridLayoutItemSchema = z.object({
-  i: z.string(),
-  x: z.number().int().min(0).max(99),
-  y: z.number().int().min(0),
-  w: z.number().int().min(1).max(100),
-  h: z.number().int().min(1).max(256),
-  minW: z.number().int().min(1).optional(),
-  minH: z.number().int().min(1).optional(),
-});
-
-/** Persisted layout — react-grid-layout-compatible items */
-export const CombatGridLayoutSchema = z.array(CombatGridLayoutItemSchema);
-
-export type CombatGridLayout = z.infer<typeof CombatGridLayoutSchema>;
 
 type LegacyCombatGridLayout = {
   panels?: Array<Record<string, unknown>>;
@@ -279,6 +271,40 @@ function normalizePanelId(id: string): CombatPanelId | null {
   return LEGACY_PANEL_ID_MAP[id] ?? null;
 }
 
+function itemsFromStoredLayout(layout: unknown): LayoutItem[] {
+  if (!Array.isArray(layout)) return [];
+  const parsed = CombatGridLayoutSchema.safeParse(layout);
+  if (!parsed.success) return [];
+  return parsed.data.map(item => ({
+    ...item,
+    i: normalizePanelId(item.i) ?? item.i,
+  }));
+}
+
+function itemsFromLegacyPanels(
+  panels: Record<string, unknown>[],
+  clampItem: (item: LayoutItem) => LayoutItem
+): LayoutItem[] {
+  return panels
+    .map((raw: Record<string, unknown>) => {
+      const id = normalizePanelId(String(raw.id ?? ''));
+      if (!id) return null;
+      if ('col' in raw && 'colSpan' in raw) {
+        return clampItem({
+          i: id,
+          x: (Number(raw.col) || 0) * 4,
+          y: (Number(raw.row) || 0) * 4,
+          w: (Number(raw.colSpan) || 3) * 4,
+          h: (Number(raw.rowSpan) || 4) * 4,
+          minW: 1,
+          minH: 1,
+        });
+      }
+      return null;
+    })
+    .filter((item: LayoutItem | null): item is LayoutItem => item !== null);
+}
+
 /** Merge stored layout with defaults; migrates legacy `features` and col/row format. */
 export function normalizeCombatGridLayout(
   layout?: CombatGridLayout | LegacyCombatGridLayout | null,
@@ -290,36 +316,11 @@ export function normalizeCombatGridLayout(
     return structuredClone(DEFAULT_COMBAT_GRID_LAYOUT);
   }
 
-  let items: LayoutItem[] = [];
-
-  if (Array.isArray(layout)) {
-    const parsed = CombatGridLayoutSchema.safeParse(layout);
-    if (parsed.success) {
-      items = parsed.data.map(item => ({
-        ...item,
-        i: normalizePanelId(item.i) ?? item.i,
-      }));
-    }
-  } else if ('panels' in layout && layout.panels?.length) {
-    items = layout.panels
-      .map((raw: Record<string, unknown>) => {
-        const id = normalizePanelId(String(raw.id ?? ''));
-        if (!id) return null;
-        if ('col' in raw && 'colSpan' in raw) {
-          return clampItem({
-            i: id,
-            x: (Number(raw.col) || 0) * 4,
-            y: (Number(raw.row) || 0) * 4,
-            w: (Number(raw.colSpan) || 3) * 4,
-            h: (Number(raw.rowSpan) || 4) * 4,
-            minW: 1,
-            minH: 1,
-          });
-        }
-        return null;
-      })
-      .filter((item: LayoutItem | null): item is LayoutItem => item !== null);
-  }
+  const items = Array.isArray(layout)
+    ? itemsFromStoredLayout(layout)
+    : 'panels' in layout && layout.panels?.length
+      ? itemsFromLegacyPanels(layout.panels, clampItem)
+      : [];
 
   if (!items.length) {
     return structuredClone(DEFAULT_COMBAT_GRID_LAYOUT);

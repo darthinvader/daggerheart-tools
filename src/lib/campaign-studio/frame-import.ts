@@ -113,62 +113,183 @@ function mergeArray<T>(
   return [...target, ...source];
 }
 
+const FRAME_SECTION_EXTRACTORS: Record<
+  FrameImportSection,
+  (frame: CampaignFrame) => Partial<CampaignFrame>
+> = {
+  pitch: frame => ({ pitch: frame.pitch }),
+  tone: frame => ({
+    toneAndFeel: [...frame.toneAndFeel],
+    themes: [...frame.themes],
+    touchstones: [...frame.touchstones],
+  }),
+  overview: frame => ({ overview: frame.overview }),
+  worldNotes: frame => ({ worldNotes: frame.worldNotes }),
+  guidance: frame => ({
+    communityGuidance: remapIds(frame.communityGuidance),
+    ancestryGuidance: remapIds(frame.ancestryGuidance),
+    classGuidance: remapIds(frame.classGuidance),
+  }),
+  principles: frame => ({
+    playerPrinciples: remapIds(frame.playerPrinciples),
+    gmPrinciples: remapIds(frame.gmPrinciples),
+  }),
+  distinctions: frame => ({ distinctions: remapIds(frame.distinctions) }),
+  incitingIncident: frame => ({
+    incitingIncident: frame.incitingIncident
+      ? {
+          ...frame.incitingIncident,
+          hooks: [...(frame.incitingIncident.hooks ?? [])],
+        }
+      : undefined,
+  }),
+  mechanics: frame => ({
+    mechanics: frame.mechanics.map(m => ({
+      ...remapId(m),
+      rules: [...m.rules],
+    })),
+  }),
+  sessionZeroQuestions: frame => ({
+    sessionZeroQuestions: remapIds(frame.sessionZeroQuestions),
+  }),
+};
+
 function extractFrameSections(
   frame: CampaignFrame,
   sections: FrameImportSection[]
 ): Partial<CampaignFrame> {
   const out: Partial<CampaignFrame> = {};
   for (const section of sections) {
-    switch (section) {
-      case 'pitch':
-        out.pitch = frame.pitch;
-        break;
-      case 'tone':
-        out.toneAndFeel = [...frame.toneAndFeel];
-        out.themes = [...frame.themes];
-        out.touchstones = [...frame.touchstones];
-        break;
-      case 'overview':
-        out.overview = frame.overview;
-        break;
-      case 'worldNotes':
-        out.worldNotes = frame.worldNotes;
-        break;
-      case 'guidance':
-        out.communityGuidance = remapIds(frame.communityGuidance);
-        out.ancestryGuidance = remapIds(frame.ancestryGuidance);
-        out.classGuidance = remapIds(frame.classGuidance);
-        break;
-      case 'principles':
-        out.playerPrinciples = remapIds(frame.playerPrinciples);
-        out.gmPrinciples = remapIds(frame.gmPrinciples);
-        break;
-      case 'distinctions':
-        out.distinctions = remapIds(frame.distinctions);
-        break;
-      case 'incitingIncident':
-        out.incitingIncident = frame.incitingIncident
-          ? {
-              ...frame.incitingIncident,
-              hooks: [...(frame.incitingIncident.hooks ?? [])],
-            }
-          : undefined;
-        break;
-      case 'mechanics':
-        out.mechanics = frame.mechanics.map(m => ({
-          ...remapId(m),
-          rules: [...m.rules],
-        }));
-        break;
-      case 'sessionZeroQuestions':
-        out.sessionZeroQuestions = remapIds(frame.sessionZeroQuestions);
-        break;
-      default:
-        break;
-    }
+    Object.assign(out, FRAME_SECTION_EXTRACTORS[section]?.(frame));
   }
   return out;
 }
+
+type FrameMerger = (
+  next: CampaignFrame,
+  target: CampaignFrame,
+  source: Partial<CampaignFrame>,
+  mode: CampaignImportMode
+) => void;
+
+const FRAME_SECTION_MERGERS: Record<FrameImportSection, FrameMerger> = {
+  pitch: (next, target, source, mode) => {
+    if (source.pitch !== undefined) {
+      next.pitch = mergeText(target.pitch, source.pitch, mode);
+    }
+  },
+  tone: (next, target, source, mode) => {
+    if (source.toneAndFeel) {
+      next.toneAndFeel = mergeArray(
+        target.toneAndFeel,
+        source.toneAndFeel,
+        mode
+      );
+    }
+    if (source.themes) {
+      next.themes = mergeArray(target.themes, source.themes, mode);
+    }
+    if (source.touchstones) {
+      next.touchstones = mergeArray(
+        target.touchstones,
+        source.touchstones,
+        mode
+      );
+    }
+  },
+  overview: (next, target, source, mode) => {
+    if (source.overview !== undefined) {
+      next.overview = mergeText(target.overview, source.overview, mode);
+    }
+  },
+  worldNotes: (next, target, source, mode) => {
+    if (source.worldNotes !== undefined) {
+      next.worldNotes = mergeText(target.worldNotes, source.worldNotes, mode);
+    }
+  },
+  guidance: (next, target, source, mode) => {
+    if (source.communityGuidance) {
+      next.communityGuidance = mergeArray(
+        target.communityGuidance,
+        source.communityGuidance,
+        mode
+      );
+    }
+    if (source.ancestryGuidance) {
+      next.ancestryGuidance = mergeArray(
+        target.ancestryGuidance,
+        source.ancestryGuidance,
+        mode
+      );
+    }
+    if (source.classGuidance) {
+      next.classGuidance = mergeArray(
+        target.classGuidance,
+        source.classGuidance,
+        mode
+      );
+    }
+  },
+  principles: (next, target, source, mode) => {
+    if (source.playerPrinciples) {
+      next.playerPrinciples = mergeArray(
+        target.playerPrinciples,
+        source.playerPrinciples,
+        mode
+      );
+    }
+    if (source.gmPrinciples) {
+      next.gmPrinciples = mergeArray(
+        target.gmPrinciples,
+        source.gmPrinciples,
+        mode
+      );
+    }
+  },
+  distinctions: (next, target, source, mode) => {
+    if (source.distinctions) {
+      next.distinctions = mergeArray(
+        target.distinctions,
+        source.distinctions,
+        mode
+      );
+    }
+  },
+  incitingIncident: (next, target, source, mode) => {
+    if (!source.incitingIncident) return;
+    next.incitingIncident =
+      mode === 'replace' || !target.incitingIncident
+        ? source.incitingIncident
+        : {
+            title:
+              target.incitingIncident.title || source.incitingIncident.title,
+            description: mergeText(
+              target.incitingIncident.description,
+              source.incitingIncident.description,
+              'merge'
+            ),
+            hooks: mergeArray(
+              target.incitingIncident.hooks ?? [],
+              source.incitingIncident.hooks ?? [],
+              'merge'
+            ),
+          };
+  },
+  mechanics: (next, target, source, mode) => {
+    if (source.mechanics) {
+      next.mechanics = mergeArray(target.mechanics, source.mechanics, mode);
+    }
+  },
+  sessionZeroQuestions: (next, target, source, mode) => {
+    if (source.sessionZeroQuestions) {
+      next.sessionZeroQuestions = mergeArray(
+        target.sessionZeroQuestions,
+        source.sessionZeroQuestions,
+        mode
+      );
+    }
+  },
+};
 
 function applyFrameImport(
   target: CampaignFrame,
@@ -177,136 +298,9 @@ function applyFrameImport(
   mode: CampaignImportMode
 ): CampaignFrame {
   const next = { ...target };
-
   for (const section of sections) {
-    switch (section) {
-      case 'pitch':
-        if (source.pitch !== undefined) {
-          next.pitch = mergeText(target.pitch, source.pitch, mode);
-        }
-        break;
-      case 'tone':
-        if (source.toneAndFeel) {
-          next.toneAndFeel = mergeArray(
-            target.toneAndFeel,
-            source.toneAndFeel,
-            mode
-          );
-        }
-        if (source.themes) {
-          next.themes = mergeArray(target.themes, source.themes, mode);
-        }
-        if (source.touchstones) {
-          next.touchstones = mergeArray(
-            target.touchstones,
-            source.touchstones,
-            mode
-          );
-        }
-        break;
-      case 'overview':
-        if (source.overview !== undefined) {
-          next.overview = mergeText(target.overview, source.overview, mode);
-        }
-        break;
-      case 'worldNotes':
-        if (source.worldNotes !== undefined) {
-          next.worldNotes = mergeText(
-            target.worldNotes,
-            source.worldNotes,
-            mode
-          );
-        }
-        break;
-      case 'guidance':
-        if (source.communityGuidance) {
-          next.communityGuidance = mergeArray(
-            target.communityGuidance,
-            source.communityGuidance,
-            mode
-          );
-        }
-        if (source.ancestryGuidance) {
-          next.ancestryGuidance = mergeArray(
-            target.ancestryGuidance,
-            source.ancestryGuidance,
-            mode
-          );
-        }
-        if (source.classGuidance) {
-          next.classGuidance = mergeArray(
-            target.classGuidance,
-            source.classGuidance,
-            mode
-          );
-        }
-        break;
-      case 'principles':
-        if (source.playerPrinciples) {
-          next.playerPrinciples = mergeArray(
-            target.playerPrinciples,
-            source.playerPrinciples,
-            mode
-          );
-        }
-        if (source.gmPrinciples) {
-          next.gmPrinciples = mergeArray(
-            target.gmPrinciples,
-            source.gmPrinciples,
-            mode
-          );
-        }
-        break;
-      case 'distinctions':
-        if (source.distinctions) {
-          next.distinctions = mergeArray(
-            target.distinctions,
-            source.distinctions,
-            mode
-          );
-        }
-        break;
-      case 'incitingIncident':
-        if (source.incitingIncident) {
-          next.incitingIncident =
-            mode === 'replace' || !target.incitingIncident
-              ? source.incitingIncident
-              : {
-                  title:
-                    target.incitingIncident.title ||
-                    source.incitingIncident.title,
-                  description: mergeText(
-                    target.incitingIncident.description,
-                    source.incitingIncident.description,
-                    'merge'
-                  ),
-                  hooks: mergeArray(
-                    target.incitingIncident.hooks ?? [],
-                    source.incitingIncident.hooks ?? [],
-                    'merge'
-                  ),
-                };
-        }
-        break;
-      case 'mechanics':
-        if (source.mechanics) {
-          next.mechanics = mergeArray(target.mechanics, source.mechanics, mode);
-        }
-        break;
-      case 'sessionZeroQuestions':
-        if (source.sessionZeroQuestions) {
-          next.sessionZeroQuestions = mergeArray(
-            target.sessionZeroQuestions,
-            source.sessionZeroQuestions,
-            mode
-          );
-        }
-        break;
-      default:
-        break;
-    }
+    FRAME_SECTION_MERGERS[section](next, target, source, mode);
   }
-
   return next;
 }
 
@@ -407,11 +401,96 @@ function stripSessionLinks<T extends { sessionAppearances?: unknown[] }>(
   return { ...entity, sessionAppearances: [] };
 }
 
+type IdMap = Map<string, string>;
+
+function cloneNpcs(source: Campaign, idMap: IdMap, now: string) {
+  return (source.npcs ?? []).map(npc => ({
+    ...stripSessionLinks(npc),
+    id: idMap.get(npc.id)!,
+    locationIds: remapIdList(npc.locationIds ?? [], idMap),
+    organizationIds: remapIdList(npc.organizationIds ?? [], idMap),
+    allyNpcIds: remapIdList(npc.allyNpcIds ?? [], idMap),
+    enemyNpcIds: remapIdList(npc.enemyNpcIds ?? [], idMap),
+    allyOrganizationIds: remapIdList(npc.allyOrganizationIds ?? [], idMap),
+    enemyOrganizationIds: remapIdList(npc.enemyOrganizationIds ?? [], idMap),
+    questAppearances: [],
+    connections: (npc.connections ?? []).map(c => ({
+      ...c,
+      npcId: c.npcId ? idMap.get(c.npcId) : undefined,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  }));
+}
+
+function cloneLocations(source: Campaign, idMap: IdMap, now: string) {
+  return (source.locations ?? []).map(loc => ({
+    ...stripSessionLinks(loc),
+    id: idMap.get(loc.id)!,
+    connectedLocations: remapIdList(loc.connectedLocations ?? [], idMap),
+    npcIds: remapIdList(loc.npcIds ?? [], idMap),
+    organizationIds: remapIdList(loc.organizationIds ?? [], idMap),
+    questIds: remapIdList(loc.questIds ?? [], idMap),
+    pointsOfInterest: (loc.pointsOfInterest ?? []).map(poi => remapId(poi)),
+    createdAt: now,
+    updatedAt: now,
+  }));
+}
+
+function cloneQuests(source: Campaign, idMap: IdMap, now: string) {
+  return (source.quests ?? []).map(quest => ({
+    ...quest,
+    id: idMap.get(quest.id)!,
+    locationIds: remapIdList(quest.locationIds ?? [], idMap),
+    organizationIds: remapIdList(quest.organizationIds ?? [], idMap),
+    npcsInvolved: (quest.npcsInvolved ?? []).map(inv => ({
+      ...remapId(inv),
+      npcId: idMap.get(inv.npcId) ?? inv.npcId,
+      locationIds: remapIdList(inv.locationIds ?? [], idMap),
+      sessionIds: [],
+    })),
+    sessionAppearances: [],
+    createdAt: now,
+    updatedAt: now,
+  }));
+}
+
+function cloneOrganizations(source: Campaign, idMap: IdMap, now: string) {
+  return (source.organizations ?? []).map(org => ({
+    ...org,
+    id: idMap.get(org.id)!,
+    keyMemberIds: remapIdList(org.keyMemberIds ?? [], idMap),
+    allyNpcIds: remapIdList(org.allyNpcIds ?? [], idMap),
+    enemyNpcIds: remapIdList(org.enemyNpcIds ?? [], idMap),
+    allyOrganizationIds: remapIdList(org.allyOrganizationIds ?? [], idMap),
+    enemyOrganizationIds: remapIdList(org.enemyOrganizationIds ?? [], idMap),
+    headquartersId: org.headquartersId
+      ? idMap.get(org.headquartersId)
+      : undefined,
+    questIds: remapIdList(org.questIds ?? [], idMap),
+    locationIds: remapIdList(org.locationIds ?? [], idMap),
+    sessionIds: [],
+    createdAt: now,
+    updatedAt: now,
+  }));
+}
+
+function cloneStoryThreads(source: Campaign, idMap: IdMap, now: string) {
+  return (source.storyThreads ?? []).map(thread => ({
+    ...thread,
+    id: idMap.get(thread.id)!,
+    relatedNpcs: remapIdList(thread.relatedNpcs ?? [], idMap),
+    relatedQuests: remapIdList(thread.relatedQuests ?? [], idMap),
+    createdAt: now,
+    updatedAt: now,
+  }));
+}
+
 export function cloneEntitiesForImport(
   source: Campaign,
   sections: EntityImportSection[]
 ): Partial<Campaign> {
-  const idMap = new Map<string, string>();
+  const idMap: IdMap = new Map<string, string>();
   const now = new Date().toISOString();
   const out: Partial<Campaign> = {};
 
@@ -432,93 +511,20 @@ export function cloneEntitiesForImport(
     registerIds(source.storyThreads ?? [], 'thread');
   }
 
-  if (sections.includes('npcs')) {
-    out.npcs = (source.npcs ?? []).map(npc => ({
-      ...stripSessionLinks(npc),
-      id: idMap.get(npc.id)!,
-      locationIds: remapIdList(npc.locationIds ?? [], idMap),
-      organizationIds: remapIdList(npc.organizationIds ?? [], idMap),
-      allyNpcIds: remapIdList(npc.allyNpcIds ?? [], idMap),
-      enemyNpcIds: remapIdList(npc.enemyNpcIds ?? [], idMap),
-      allyOrganizationIds: remapIdList(npc.allyOrganizationIds ?? [], idMap),
-      enemyOrganizationIds: remapIdList(npc.enemyOrganizationIds ?? [], idMap),
-      questAppearances: [],
-      connections: (npc.connections ?? []).map(c => ({
-        ...c,
-        npcId: c.npcId ? idMap.get(c.npcId) : undefined,
-      })),
-      createdAt: now,
-      updatedAt: now,
-    }));
-  }
-
+  if (sections.includes('npcs')) out.npcs = cloneNpcs(source, idMap, now);
   if (sections.includes('locations')) {
-    out.locations = (source.locations ?? []).map(loc => ({
-      ...stripSessionLinks(loc),
-      id: idMap.get(loc.id)!,
-      connectedLocations: remapIdList(loc.connectedLocations ?? [], idMap),
-      npcIds: remapIdList(loc.npcIds ?? [], idMap),
-      organizationIds: remapIdList(loc.organizationIds ?? [], idMap),
-      questIds: remapIdList(loc.questIds ?? [], idMap),
-      pointsOfInterest: (loc.pointsOfInterest ?? []).map(poi => remapId(poi)),
-      createdAt: now,
-      updatedAt: now,
-    }));
+    out.locations = cloneLocations(source, idMap, now);
   }
-
-  if (sections.includes('quests')) {
-    out.quests = (source.quests ?? []).map(quest => ({
-      ...quest,
-      id: idMap.get(quest.id)!,
-      locationIds: remapIdList(quest.locationIds ?? [], idMap),
-      organizationIds: remapIdList(quest.organizationIds ?? [], idMap),
-      npcsInvolved: (quest.npcsInvolved ?? []).map(inv => ({
-        ...remapId(inv),
-        npcId: idMap.get(inv.npcId) ?? inv.npcId,
-        locationIds: remapIdList(inv.locationIds ?? [], idMap),
-        sessionIds: [],
-      })),
-      sessionAppearances: [],
-      createdAt: now,
-      updatedAt: now,
-    }));
-  }
-
+  if (sections.includes('quests')) out.quests = cloneQuests(source, idMap, now);
   if (sections.includes('organizations')) {
-    out.organizations = (source.organizations ?? []).map(org => ({
-      ...org,
-      id: idMap.get(org.id)!,
-      keyMemberIds: remapIdList(org.keyMemberIds ?? [], idMap),
-      allyNpcIds: remapIdList(org.allyNpcIds ?? [], idMap),
-      enemyNpcIds: remapIdList(org.enemyNpcIds ?? [], idMap),
-      allyOrganizationIds: remapIdList(org.allyOrganizationIds ?? [], idMap),
-      enemyOrganizationIds: remapIdList(org.enemyOrganizationIds ?? [], idMap),
-      headquartersId: org.headquartersId
-        ? idMap.get(org.headquartersId)
-        : undefined,
-      questIds: remapIdList(org.questIds ?? [], idMap),
-      locationIds: remapIdList(org.locationIds ?? [], idMap),
-      sessionIds: [],
-      createdAt: now,
-      updatedAt: now,
-    }));
+    out.organizations = cloneOrganizations(source, idMap, now);
   }
-
   if (sections.includes('storyThreads')) {
-    out.storyThreads = (source.storyThreads ?? []).map(thread => ({
-      ...thread,
-      id: idMap.get(thread.id)!,
-      relatedNpcs: remapIdList(thread.relatedNpcs ?? [], idMap),
-      relatedQuests: remapIdList(thread.relatedQuests ?? [], idMap),
-      createdAt: now,
-      updatedAt: now,
-    }));
+    out.storyThreads = cloneStoryThreads(source, idMap, now);
   }
-
   if (sections.includes('sessionZero') && source.sessionZero) {
     out.sessionZero = structuredClone(source.sessionZero);
   }
-
   if (
     sections.includes('sessionPrepChecklist') &&
     source.sessionPrepChecklist
@@ -532,6 +538,15 @@ export function cloneEntitiesForImport(
   return out;
 }
 
+const LIST_IMPORT_SECTIONS = [
+  'npcs',
+  'locations',
+  'quests',
+  'organizations',
+  'storyThreads',
+  'sessionPrepChecklist',
+] as const;
+
 export function mergeImportedEntities(
   target: Campaign,
   imported: Partial<Campaign>,
@@ -544,42 +559,22 @@ export function mergeImportedEntities(
   };
 
   const updates: Partial<Campaign> = {};
+  const updateMap = updates as Record<string, unknown>;
 
-  if (sections.includes('npcs') && imported.npcs) {
-    updates.npcs = mergeList(target.npcs ?? [], imported.npcs);
+  for (const key of LIST_IMPORT_SECTIONS) {
+    if (sections.includes(key) && imported[key]) {
+      updateMap[key] = mergeList(
+        (target[key] ?? []) as unknown[],
+        imported[key] as unknown[]
+      );
+    }
   }
-  if (sections.includes('locations') && imported.locations) {
-    updates.locations = mergeList(target.locations ?? [], imported.locations);
-  }
-  if (sections.includes('quests') && imported.quests) {
-    updates.quests = mergeList(target.quests ?? [], imported.quests);
-  }
-  if (sections.includes('organizations') && imported.organizations) {
-    updates.organizations = mergeList(
-      target.organizations ?? [],
-      imported.organizations
-    );
-  }
-  if (sections.includes('storyThreads') && imported.storyThreads) {
-    updates.storyThreads = mergeList(
-      target.storyThreads ?? [],
-      imported.storyThreads
-    );
-  }
+
   if (sections.includes('sessionZero') && imported.sessionZero) {
     updates.sessionZero =
       mode === 'replace' || !target.sessionZero
         ? imported.sessionZero
         : target.sessionZero;
-  }
-  if (
-    sections.includes('sessionPrepChecklist') &&
-    imported.sessionPrepChecklist
-  ) {
-    updates.sessionPrepChecklist = mergeList(
-      target.sessionPrepChecklist ?? [],
-      imported.sessionPrepChecklist
-    );
   }
 
   return updates;

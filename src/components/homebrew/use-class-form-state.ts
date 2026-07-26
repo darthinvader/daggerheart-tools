@@ -10,7 +10,7 @@ import {
   useState,
 } from 'react';
 
-import type { ClassFormData } from './class-form';
+import type { ClassFormData } from './class-form-types';
 import {
   useEquipmentArrayState,
   useFeatureArrayState,

@@ -39,30 +39,19 @@ export interface UseShopCartCoreInput {
   onPurchaseSuccess?: () => void;
 }
 
-export function useShopCartCore({
+function useShopPricing({
   gold,
-  setGold,
-  inventory,
-  setInventory,
-  pushUndo,
   shopSettings,
   browseItems,
-  resetWhen = false,
-  onReset,
-  onPurchaseSuccess,
-}: UseShopCartCoreInput) {
-  const [purchaseError, setPurchaseError] = useState<string>();
-
-  const pricingConfig = shopSettings ?? {};
-
-  const {
-    tempSelected,
-    toggleItem,
-    handleQuantityChange,
-    totalQuantity,
-    reset,
-  } = useItemSelection(Infinity);
-
+  tempSelected,
+  pricingConfig,
+}: {
+  gold: Gold;
+  shopSettings?: ShopSettings;
+  browseItems: AnyItem[];
+  tempSelected: Map<string, { item: AnyItem; quantity: number }>;
+  pricingConfig: Partial<ShopSettings>;
+}) {
   const pricedItems = useMemo(
     () => collectShopItemsForPricing(browseItems, tempSelected),
     [browseItems, tempSelected]
@@ -107,31 +96,41 @@ export function useShopCartCore({
     return map;
   }, [prices, formatPrice]);
 
-  usePickerReset(resetWhen, () => {
-    reset();
-    setPurchaseError(undefined);
-    onReset?.();
-  });
-
-  const { purchase } = usePurchaseHandler({
-    gold,
-    inventory,
-    setGold,
-    setInventory,
-    pushUndo,
-    onSuccess: () => {
-      reset();
-      setPurchaseError(undefined);
-      onPurchaseSuccess?.();
-    },
-  });
-
   const getReservedHandfuls = useCallback(
     (excludeItemName?: string) =>
       sumCartHandfuls(tempSelected, unitPriceByName, excludeItemName),
     [tempSelected, unitPriceByName]
   );
 
+  return {
+    pricedItems,
+    prices,
+    priceMap,
+    formatPrice,
+    goldDisplay,
+    getReservedHandfuls,
+  };
+}
+
+function useCartPurchase({
+  gold,
+  inventory,
+  prices,
+  tempSelected,
+  pricingConfig,
+  getReservedHandfuls,
+  purchase,
+  setPurchaseError,
+}: {
+  gold: Gold;
+  inventory: InventoryState;
+  prices: Map<string, ResolvedPrice>;
+  tempSelected: Map<string, { item: AnyItem; quantity: number }>;
+  pricingConfig: Partial<ShopSettings>;
+  getReservedHandfuls: (excludeItemName?: string) => number;
+  purchase: ReturnType<typeof usePurchaseHandler>['purchase'];
+  setPurchaseError: (error: string | undefined) => void;
+}) {
   const getMaxPurchaseQuantity = useCallback(
     (item: AnyItem) => {
       const unitPrice = prices.get(item.name)?.handfuls;
@@ -162,7 +161,7 @@ export function useShopCartCore({
     if (!result.success) {
       setPurchaseError(result.error);
     }
-  }, [purchase, cartEntries]);
+  }, [purchase, cartEntries, setPurchaseError]);
 
   const canQuickPurchase = useCallback(
     (item: AnyItem) => {
@@ -207,9 +206,38 @@ export function useShopCartCore({
 
       setPurchaseError(undefined);
     },
-    [prices, purchase, tempSelected, getReservedHandfuls, inventory, gold]
+    [
+      prices,
+      purchase,
+      tempSelected,
+      getReservedHandfuls,
+      inventory,
+      gold,
+      setPurchaseError,
+    ]
   );
 
+  return {
+    cartEntries,
+    totalPrice,
+    handlePurchase,
+    canQuickPurchase,
+    handleQuickPurchase,
+    getMaxPurchaseQuantity,
+  };
+}
+
+function useCartMutations({
+  tempSelected,
+  toggleItem,
+  handleQuantityChange,
+  getMaxPurchaseQuantity,
+}: {
+  tempSelected: Map<string, { item: AnyItem; quantity: number }>;
+  toggleItem: (item: AnyItem) => void;
+  handleQuantityChange: (item: AnyItem, delta: number, max: number) => void;
+  getMaxPurchaseQuantity: (item: AnyItem) => number;
+}) {
   const handleUpdateQuantity = useCallback(
     (itemName: string, quantity: number) => {
       const entry = tempSelected.get(itemName);
@@ -261,6 +289,93 @@ export function useShopCartCore({
       handleUpdateQuantity,
     ]
   );
+
+  return { handleUpdateQuantity, handleRemoveFromCart, addToCartWithQuantity };
+}
+
+export function useShopCartCore({
+  gold,
+  setGold,
+  inventory,
+  setInventory,
+  pushUndo,
+  shopSettings,
+  browseItems,
+  resetWhen = false,
+  onReset,
+  onPurchaseSuccess,
+}: UseShopCartCoreInput) {
+  const [purchaseError, setPurchaseError] = useState<string>();
+
+  const pricingConfig = shopSettings ?? {};
+
+  const {
+    tempSelected,
+    toggleItem,
+    handleQuantityChange,
+    totalQuantity,
+    reset,
+  } = useItemSelection(Infinity);
+
+  const {
+    pricedItems,
+    prices,
+    priceMap,
+    formatPrice,
+    goldDisplay,
+    getReservedHandfuls,
+  } = useShopPricing({
+    gold,
+    shopSettings,
+    browseItems,
+    tempSelected,
+    pricingConfig,
+  });
+
+  usePickerReset(resetWhen, () => {
+    reset();
+    setPurchaseError(undefined);
+    onReset?.();
+  });
+
+  const { purchase } = usePurchaseHandler({
+    gold,
+    inventory,
+    setGold,
+    setInventory,
+    pushUndo,
+    onSuccess: () => {
+      reset();
+      setPurchaseError(undefined);
+      onPurchaseSuccess?.();
+    },
+  });
+
+  const {
+    cartEntries,
+    totalPrice,
+    handlePurchase,
+    canQuickPurchase,
+    handleQuickPurchase,
+    getMaxPurchaseQuantity,
+  } = useCartPurchase({
+    gold,
+    inventory,
+    prices,
+    tempSelected,
+    pricingConfig,
+    getReservedHandfuls,
+    purchase,
+    setPurchaseError,
+  });
+
+  const { handleUpdateQuantity, handleRemoveFromCart, addToCartWithQuantity } =
+    useCartMutations({
+      tempSelected,
+      toggleItem,
+      handleQuantityChange,
+      getMaxPurchaseQuantity,
+    });
 
   return {
     tempSelected,

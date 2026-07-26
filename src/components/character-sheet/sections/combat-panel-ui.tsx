@@ -4,6 +4,11 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 import {
+  CombatFlowRowActions,
+  combatFlowRowClassName,
+  CombatFlowRowMain,
+} from './combat-flow-row-parts';
+import {
   useCombatItemShelve,
   useCombatPanelListLayout,
 } from './combat-item-collapse-context';
@@ -488,14 +493,11 @@ export function CombatFlowRow({
   dragItemKey,
 }: CombatFlowRowProps) {
   const { shelved, shelf, enabled } = useCombatItemShelve(itemKey, name);
-  const hasDescription = Boolean(description?.trim());
   const closable = enabled && Boolean(itemKey);
   const interactive = Boolean(onClick) && active && !locked;
-  const showUses = Boolean(usesLabel);
-  const showTap = Boolean(onTap);
-  const showToggle = Boolean(onToggle) && !locked;
-  const showLock = locked;
-  const showActions = showUses || showTap || showToggle || showLock;
+  const showActions = Boolean(
+    usesLabel || onTap || (onToggle && !locked) || locked
+  );
   const attrLine = joinFlowAttrs(badge, meta, badgeAsPill);
   const rowDrag = useCombatItemRowDrag(
     reorderable,
@@ -509,19 +511,18 @@ export function CombatFlowRow({
 
   return (
     <article
-      className={cn(
-        'combat-flow-row',
-        `combat-flow-row-${tone}`,
-        !active && 'combat-flow-row-inactive',
-        locked && 'combat-flow-row-locked',
-        tapped && 'combat-flow-row-tapped',
-        interactive && 'combat-flow-row-clickable',
-        !showActions && 'combat-flow-row-no-actions',
-        reorderable && 'combat-flow-row-has-rail',
-        closable && 'combat-flow-row-closable',
-        rowDrag.rowClassName,
-        className
-      )}
+      className={combatFlowRowClassName({
+        tone,
+        active,
+        locked,
+        tapped,
+        interactive,
+        showActions,
+        reorderable,
+        closable,
+        rowDragClassName: rowDrag.rowClassName,
+        className,
+      })}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
       onClick={
@@ -566,69 +567,23 @@ export function CombatFlowRow({
           className="combat-flow-row-close-btn"
         />
       ) : null}
-      <div className="combat-flow-row-main">
-        {badgeAsPill && badge ? (
-          <span className="combat-flow-row-badge" title={badge}>
-            {badge}
-          </span>
-        ) : null}
-        <div className="combat-flow-row-body">
-          <div className="combat-flow-row-head">
-            <span className="combat-flow-row-name" title={name}>
-              {name}
-            </span>
-          </div>
-          {attrLine ? (
-            <span className="combat-flow-row-attrs">{attrLine}</span>
-          ) : null}
-          {hasDescription ? (
-            <p className="combat-flow-row-desc">{description}</p>
-          ) : null}
-        </div>
-      </div>
-      {showActions ? (
-        <div className="combat-flow-row-actions">
-          {usesLabel ? (
-            <button
-              type="button"
-              className="combat-flow-row-uses"
-              onClick={event => {
-                event.stopPropagation();
-                onUsesClick?.();
-              }}
-              disabled={!onUsesClick}
-            >
-              {usesLabel}
-            </button>
-          ) : null}
-          {onTap ? (
-            <button
-              type="button"
-              className="combat-flow-row-tap"
-              aria-pressed={tapped}
-              title={tapped ? 'Ready card' : 'Exhaust card'}
-              onClick={event => {
-                event.stopPropagation();
-                onTap();
-              }}
-            />
-          ) : null}
-          {onToggle && !locked ? (
-            <button
-              type="button"
-              className="combat-flow-row-toggle"
-              aria-pressed={active}
-              title={active ? 'Deactivate' : 'Activate'}
-              onClick={event => {
-                event.stopPropagation();
-                onToggle();
-              }}
-            />
-          ) : locked ? (
-            <span className="combat-flow-row-lock" aria-label="Locked" />
-          ) : null}
-        </div>
-      ) : null}
+      <CombatFlowRowMain
+        badge={badge}
+        badgeAsPill={badgeAsPill}
+        name={name}
+        attrLine={attrLine}
+        hasDescription={Boolean(description?.trim())}
+        description={description}
+      />
+      <CombatFlowRowActions
+        usesLabel={usesLabel}
+        onUsesClick={onUsesClick}
+        onTap={onTap}
+        tapped={tapped}
+        onToggle={onToggle}
+        active={active}
+        locked={locked}
+      />
     </article>
   );
 }

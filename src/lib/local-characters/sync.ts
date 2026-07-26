@@ -49,21 +49,105 @@ export interface SyncBatchResult {
   results: SyncResult[];
 }
 
+function missingEntryError(characterId: string): SyncResult {
+  const foreignEntry = listAllLocalEntriesRaw().find(
+    e => e.record.id === characterId
+  );
+  const foreignError = foreignEntry
+    ? foreignEntrySyncError(characterId, foreignEntry, getActiveLocalUserId())
+    : null;
+  return (
+    foreignError ??
+    syncError(characterId, 'Nothing to sync or already in conflict')
+  );
+}
+
+/** Fetch remote copy; network/not-found failures map to a SyncResult or null server. */
+async function fetchServerForSync(
+  characterId: string
+): Promise<{ server: CharacterRecord | null } | SyncResult> {
+  try {
+    return { server: await fetchCharacterRemote(characterId) };
+  } catch (error) {
+    if (isNetworkFailure(error)) {
+      return { characterId, outcome: 'error', message: 'Still offline' };
+    }
+    if (isSupabaseNotFoundError(error)) {
+      return { server: null };
+    }
+    return {
+      characterId,
+      outcome: 'error',
+      message: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+/** Push with same-device revision retry; conflicts become results, other errors rethrow. */
+async function pushWithSameDeviceFallback(
+  characterId: string,
+  record: CharacterRecord,
+  revision: number
+): Promise<SyncResult> {
+  try {
+    const payload = characterPayloadForPush(record);
+    const updated = await pushWithSameDeviceRevisionRetry(
+      characterId,
+      payload,
+      revision,
+      () => fetchCharacterRemote(characterId),
+      updateCharacterWithRevision
+    );
+    markLocalSynced(characterId, updated);
+    return { characterId, outcome: 'synced' };
+  } catch (error) {
+    if (error instanceof CharacterSyncConflictError) {
+      markLocalConflict(characterId, error.serverRevision);
+      return {
+        characterId,
+        outcome: 'conflict',
+        serverRevision: error.serverRevision,
+      };
+    }
+    throw error;
+  }
+}
+
+/** A push threw a conflict: retry once if the server copy is same-device, else mark conflict. */
+async function resolveThrownSyncConflict(
+  characterId: string,
+  record: CharacterRecord,
+  error: CharacterSyncConflictError
+): Promise<SyncResult> {
+  let server: CharacterRecord | null = null;
+  try {
+    server = await fetchCharacterRemote(characterId);
+  } catch {
+    server = null;
+  }
+
+  if (server && isSameDeviceSync(server)) {
+    return pushWithSameDeviceFallback(
+      characterId,
+      record,
+      server.clientRevision ?? error.serverRevision
+    );
+  }
+
+  markLocalConflict(characterId, error.serverRevision);
+  return {
+    characterId,
+    outcome: 'conflict',
+    serverRevision: error.serverRevision,
+  };
+}
+
 /** Push one pending local character to Supabase with revision check. */
 export async function syncLocalCharacter(
   characterId: string
 ): Promise<SyncResult> {
   const entry = getLocalEntry(characterId);
-  if (!entry) {
-    const foreignEntry = listAllLocalEntriesRaw().find(
-      e => e.record.id === characterId
-    );
-    const foreignError = foreignEntry
-      ? foreignEntrySyncError(characterId, foreignEntry, getActiveLocalUserId())
-      : null;
-    if (foreignError) return foreignError;
-    return syncError(characterId, 'Nothing to sync or already in conflict');
-  }
+  if (!entry) return missingEntryError(characterId);
 
   const blocked = pendingEntrySyncError(characterId, entry);
   if (blocked) return blocked;
@@ -76,27 +160,9 @@ export async function syncLocalCharacter(
   if (ownerError) return ownerError;
 
   try {
-    let server: CharacterRecord | null = null;
-    try {
-      server = await fetchCharacterRemote(characterId);
-    } catch (error) {
-      if (isNetworkFailure(error)) {
-        return {
-          characterId,
-          outcome: 'error',
-          message: 'Still offline',
-        };
-      }
-      if (isSupabaseNotFoundError(error)) {
-        server = null;
-      } else {
-        return {
-          characterId,
-          outcome: 'error',
-          message: error instanceof Error ? error.message : String(error),
-        };
-      }
-    }
+    const fetched = await fetchServerForSync(characterId);
+    if (!('server' in fetched)) return fetched;
+    const server = fetched.server;
 
     if (!server) {
       const created = await createCharacter(entry.record);
@@ -114,29 +180,11 @@ export async function syncLocalCharacter(
           serverRevision,
         };
       }
-
-      try {
-        const payload = characterPayloadForPush(entry.record);
-        const updated = await pushWithSameDeviceRevisionRetry(
-          characterId,
-          payload,
-          serverRevision,
-          () => fetchCharacterRemote(characterId),
-          updateCharacterWithRevision
-        );
-        markLocalSynced(characterId, updated);
-        return { characterId, outcome: 'synced' };
-      } catch (error) {
-        if (error instanceof CharacterSyncConflictError) {
-          markLocalConflict(characterId, error.serverRevision);
-          return {
-            characterId,
-            outcome: 'conflict',
-            serverRevision: error.serverRevision,
-          };
-        }
-        throw error;
-      }
+      return await pushWithSameDeviceFallback(
+        characterId,
+        entry.record,
+        serverRevision
+      );
     }
 
     const payload = characterPayloadForPush(entry.record);
@@ -151,51 +199,10 @@ export async function syncLocalCharacter(
     return { characterId, outcome: 'synced' };
   } catch (error) {
     if (error instanceof CharacterSyncConflictError) {
-      let server: CharacterRecord | null = null;
-      try {
-        server = await fetchCharacterRemote(characterId);
-      } catch {
-        server = null;
-      }
-
-      if (server && isSameDeviceSync(server)) {
-        try {
-          const payload = characterPayloadForPush(entry.record);
-          const updated = await pushWithSameDeviceRevisionRetry(
-            characterId,
-            payload,
-            server.clientRevision ?? error.serverRevision,
-            () => fetchCharacterRemote(characterId),
-            updateCharacterWithRevision
-          );
-          markLocalSynced(characterId, updated);
-          return { characterId, outcome: 'synced' };
-        } catch (retryError) {
-          if (retryError instanceof CharacterSyncConflictError) {
-            markLocalConflict(characterId, retryError.serverRevision);
-            return {
-              characterId,
-              outcome: 'conflict',
-              serverRevision: retryError.serverRevision,
-            };
-          }
-          throw retryError;
-        }
-      }
-
-      markLocalConflict(characterId, error.serverRevision);
-      return {
-        characterId,
-        outcome: 'conflict',
-        serverRevision: error.serverRevision,
-      };
+      return resolveThrownSyncConflict(characterId, entry.record, error);
     }
     if (isNetworkFailure(error)) {
-      return {
-        characterId,
-        outcome: 'error',
-        message: 'Still offline',
-      };
+      return { characterId, outcome: 'error', message: 'Still offline' };
     }
     return {
       characterId,

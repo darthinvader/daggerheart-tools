@@ -1,17 +1,21 @@
-import { Minus, Plus, Repeat, RotateCcw, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Tooltip,
-  TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
-import { toNumber } from './utils';
+import {
+  CountdownSteppers,
+  CountdownTooltipContent,
+  resolveBarColor,
+  StatMiniCompact,
+  StatMiniDefault,
+  StatMiniReadOnly,
+} from './stat-controls-parts';
 
 interface StatMiniProps {
   label: string;
@@ -39,193 +43,30 @@ export function StatMini({
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   const isLow = pct <= 25 && max > 0;
   const isCritical = pct <= 10 && max > 0;
+  const barColor = resolveBarColor(isCritical, isLow, label);
 
-  // Bar color logic
-  const barColor = isCritical
-    ? 'bg-red-500'
-    : isLow
-      ? 'bg-orange-500'
-      : label.toLowerCase().includes('hp')
-        ? 'bg-red-500'
-        : label.toLowerCase().includes('stress')
-          ? 'bg-purple-500'
-          : 'bg-blue-500';
+  const viewProps = {
+    label,
+    value,
+    max,
+    onChange,
+    colorClass,
+    icon,
+    pct,
+    isLow,
+    isCritical,
+    barColor,
+  };
 
   if (readOnly) {
-    return (
-      <div
-        className={cn(
-          'bg-muted/20 relative overflow-hidden rounded-lg border px-3 py-2',
-          variant === 'compact' && 'px-2 py-1.5'
-        )}
-      >
-        {/* Background bar */}
-        <div
-          className={cn('absolute inset-y-0 left-0 opacity-10', barColor)}
-          style={{ width: `${pct}%` }}
-        />
-        <div className="relative flex items-center justify-between gap-2">
-          <span
-            className={cn(
-              'flex items-center gap-1 text-xs font-medium',
-              colorClass ?? 'text-muted-foreground'
-            )}
-          >
-            {icon}
-            {label}
-          </span>
-          <div className="flex items-center gap-0.5">
-            <span className={cn('text-sm font-bold', colorClass)}>{value}</span>
-            <span className="text-muted-foreground text-xs">/{max}</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <StatMiniReadOnly {...viewProps} compact={variant === 'compact'} />;
   }
 
-  // Single-row layout: label · stepper · value, with the fill bar as backdrop.
   if (variant === 'compact') {
-    return (
-      <div
-        className={cn(
-          'bg-muted/20 relative flex h-7 items-center gap-1 overflow-hidden rounded-md border pr-1 pl-2 transition-colors',
-          isCritical && 'border-red-500/40 bg-red-500/5',
-          isLow && !isCritical && 'border-orange-500/40 bg-orange-500/5'
-        )}
-      >
-        <div
-          className={cn(
-            'absolute inset-y-0 left-0 opacity-[0.08] transition-all duration-300',
-            barColor
-          )}
-          style={{ width: `${pct}%` }}
-        />
-        <span
-          className={cn(
-            'relative flex items-center gap-1 text-[11px] font-medium',
-            colorClass ?? 'text-muted-foreground',
-            isCritical && 'text-red-500'
-          )}
-        >
-          {icon}
-          {label}
-        </span>
-        <div className="relative ml-auto flex items-center gap-0.5">
-          <Button
-            size="icon"
-            variant="ghost"
-            className="hover:bg-muted size-5"
-            aria-label={`Decrease ${label}`}
-            onClick={() => onChange?.(Math.max(0, value - 1))}
-          >
-            <Minus className="size-3" />
-          </Button>
-          <Input
-            type="number"
-            value={value}
-            onChange={e => onChange?.(toNumber(e.target.value, value, { max }))}
-            className={cn(
-              'h-5 w-9 border-0 bg-transparent p-0 text-center text-xs font-bold',
-              isCritical && 'text-red-500'
-            )}
-          />
-          <span className="text-muted-foreground text-[10px]">/{max}</span>
-          <Button
-            size="icon"
-            variant="ghost"
-            className="hover:bg-muted size-5"
-            aria-label={`Increase ${label}`}
-            onClick={() => onChange?.(Math.min(max, value + 1))}
-          >
-            <Plus className="size-3" />
-          </Button>
-        </div>
-      </div>
-    );
+    return <StatMiniCompact {...viewProps} />;
   }
 
-  return (
-    <div
-      className={cn(
-        'bg-muted/20 relative overflow-hidden rounded-lg border transition-colors',
-        isCritical && 'border-red-500/40 bg-red-500/5',
-        isLow && !isCritical && 'border-orange-500/40 bg-orange-500/5'
-      )}
-    >
-      {/* Background fill bar */}
-      <div
-        className={cn(
-          'absolute inset-y-0 left-0 opacity-[0.08] transition-all duration-300',
-          barColor
-        )}
-        style={{ width: `${pct}%` }}
-      />
-
-      <div className="relative space-y-1 px-3 py-2">
-        {/* Top row: label + value */}
-        <div className="flex items-center justify-between gap-2">
-          <span
-            className={cn(
-              'flex items-center gap-1 text-xs font-medium',
-              colorClass ?? 'text-muted-foreground',
-              isCritical && 'text-red-500'
-            )}
-          >
-            {icon}
-            {label}
-          </span>
-          <div className="flex items-center gap-0.5">
-            <Input
-              type="number"
-              value={value}
-              onChange={e =>
-                onChange?.(toNumber(e.target.value, value, { max }))
-              }
-              className={cn(
-                'h-6 w-12 border-0 bg-transparent p-0 text-center text-sm font-bold',
-                isCritical && 'text-red-500'
-              )}
-            />
-            <span className="text-muted-foreground text-xs">/{max}</span>
-          </div>
-        </div>
-
-        {/* Progress bar */}
-        <div className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
-          <div
-            className={cn(
-              'h-full rounded-full transition-all duration-300',
-              barColor,
-              isCritical && 'animate-pulse'
-            )}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-
-        {/* +/- buttons */}
-        <div className="flex items-center justify-center gap-1">
-          <Button
-            size="icon"
-            variant="ghost"
-            className="hover:bg-muted size-6"
-            aria-label={`Decrease ${label}`}
-            onClick={() => onChange?.(Math.max(0, value - 1))}
-          >
-            <Minus className="size-3" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            className="hover:bg-muted size-6"
-            aria-label={`Increase ${label}`}
-            onClick={() => onChange?.(Math.min(max, value + 1))}
-          >
-            <Plus className="size-3" />
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
+  return <StatMiniDefault {...viewProps} />;
 }
 
 interface CountdownControlProps {
@@ -300,89 +141,25 @@ export function CountdownControl({
                 Triggered
               </span>
             )}
-            <div className="ml-auto flex items-center gap-0.5">
-              <Button
-                size="icon"
-                variant="ghost"
-                className={cn('hover:bg-muted', compact ? 'size-5' : 'size-6')}
-                aria-label="Decrease countdown"
-                onClick={() => onChange(Math.max(0, value - 1))}
-                disabled={!enabled}
-              >
-                <Minus className="size-3" />
-              </Button>
-              <span
-                className={cn(
-                  'text-center font-bold tabular-nums',
-                  compact ? 'text-xs' : 'text-sm',
-                  isZero && 'text-amber-500'
-                )}
-              >
-                {value}
-                {start !== undefined && (
-                  <span className="text-muted-foreground font-medium">
-                    /{start}
-                  </span>
-                )}
-              </span>
-              <Button
-                size="icon"
-                variant="ghost"
-                className={cn('hover:bg-muted', compact ? 'size-5' : 'size-6')}
-                aria-label="Increase countdown"
-                onClick={() => onChange(value + 1)}
-                disabled={!enabled}
-              >
-                <Plus className="size-3" />
-              </Button>
-              {onLoopChange && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className={cn(
-                    'hover:bg-muted',
-                    compact ? 'size-5' : 'size-6',
-                    loop && 'bg-primary/15 text-primary'
-                  )}
-                  aria-label={
-                    loop ? 'Disable loop countdown' : 'Enable loop countdown'
-                  }
-                  title="Loop — resets to start after triggering (SRD)"
-                  onClick={() => onLoopChange(!loop)}
-                >
-                  <Repeat className="size-3" />
-                </Button>
-              )}
-              {canReset && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className={cn(
-                    'hover:bg-muted',
-                    compact ? 'size-5' : 'size-6'
-                  )}
-                  aria-label={`Reset countdown to ${start}`}
-                  title={`Reset to ${start}`}
-                  onClick={() => onChange(start)}
-                >
-                  <RotateCcw className="size-3" />
-                </Button>
-              )}
-            </div>
+            <CountdownSteppers
+              value={value}
+              enabled={enabled}
+              onChange={onChange}
+              start={start}
+              loop={loop}
+              onLoopChange={onLoopChange}
+              isZero={isZero}
+              canReset={canReset}
+              compact={compact}
+            />
           </div>
         </TooltipTrigger>
-        <TooltipContent side="top" className="max-w-xs">
-          <p className="font-medium">{label ?? 'Countdown'}</p>
-          <p className="text-muted-foreground text-xs">
-            {advancement ??
-              'Standard countdown — ticks down on every PC action roll.'}
-          </p>
-          <p className="text-muted-foreground text-xs">
-            {loop
-              ? `Loop: after it triggers, reset to ${start ?? 'start'} (SRD).`
-              : 'Triggers when it reaches 0.'}
-          </p>
-        </TooltipContent>
+        <CountdownTooltipContent
+          label={label}
+          advancement={advancement}
+          loop={loop}
+          start={start}
+        />
       </Tooltip>
     </TooltipProvider>
   );

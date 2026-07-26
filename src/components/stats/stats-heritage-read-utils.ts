@@ -99,6 +99,51 @@ export function isSubclassFeatureBelowLevel(
   return currentLevel < subclassFeatureRequiredLevel(type, featureLevel);
 }
 
+function subclassLevelAdvisoryForFeature(
+  pair: { className: string; subclassName: string },
+  feature: { name: string; type?: string; level?: number },
+  unlockState: Record<string, boolean>,
+  disabledFeatures: readonly string[],
+  currentLevel: number
+): HeritageLevelAdvisory | null {
+  const featureType = feature.type;
+  if (disabledFeatures.includes(feature.name)) return null;
+
+  const belowLevel = isSubclassFeatureBelowLevel(
+    currentLevel,
+    featureType,
+    feature.level
+  );
+  const officiallyUnlocked = isSubclassFeatureUnlocked(
+    pair.className,
+    feature.name,
+    featureType,
+    unlockState
+  );
+  const earlyUnlock =
+    !officiallyUnlocked &&
+    (featureType === 'specialization' || featureType === 'mastery');
+  if (!belowLevel && !earlyUnlock) return null;
+
+  const requiredLevel = subclassFeatureRequiredLevel(
+    featureType,
+    feature.level
+  );
+  const id = `${pair.className}:${pair.subclassName}:${feature.name}`;
+  const typeLabel = subclassFeatureTypeLabel(featureType, feature.level);
+
+  if (belowLevel) {
+    return {
+      id,
+      message: `${feature.name} (${typeLabel} L${requiredLevel}) is active at level ${currentLevel} — it normally unlocks at level ${requiredLevel}.`,
+    };
+  }
+  return {
+    id,
+    message: `${feature.name} (${typeLabel} L${requiredLevel}) is active without a level-up unlock — fine for homebrew, but not standard progression.`,
+  };
+}
+
 export function collectSubclassLevelAdvisories(
   selection: {
     className?: string;
@@ -120,6 +165,7 @@ export function collectSubclassLevelAdvisories(
         subclassName: selection.subclassName,
       },
     ] as const);
+  const disabledFeatures = selection.disabledFeatures ?? [];
 
   const advisories: HeritageLevelAdvisory[] = [];
   const seen = new Set<string>();
@@ -130,50 +176,16 @@ export function collectSubclassLevelAdvisories(
     if (!subclass?.features?.length) continue;
 
     for (const feature of subclass.features) {
-      const featureType = feature.type;
-      const requiredLevel = subclassFeatureRequiredLevel(
-        featureType,
-        feature.level
+      const advisory = subclassLevelAdvisoryForFeature(
+        { className: pair.className, subclassName: pair.subclassName },
+        feature,
+        unlockState,
+        disabledFeatures,
+        currentLevel
       );
-      const officiallyUnlocked = isSubclassFeatureUnlocked(
-        pair.className,
-        feature.name,
-        featureType,
-        unlockState
-      );
-      const enabled = !(selection.disabledFeatures ?? []).includes(
-        feature.name
-      );
-      if (!enabled) continue;
-
-      const belowLevel = isSubclassFeatureBelowLevel(
-        currentLevel,
-        featureType,
-        feature.level
-      );
-      const earlyUnlock =
-        !officiallyUnlocked &&
-        (featureType === 'specialization' || featureType === 'mastery');
-
-      if (!belowLevel && !earlyUnlock) continue;
-
-      const id = `${pair.className}:${pair.subclassName}:${feature.name}`;
-      if (seen.has(id)) continue;
-      seen.add(id);
-
-      const typeLabel = subclassFeatureTypeLabel(featureType, feature.level);
-
-      if (belowLevel) {
-        advisories.push({
-          id,
-          message: `${feature.name} (${typeLabel} L${requiredLevel}) is active at level ${currentLevel} — it normally unlocks at level ${requiredLevel}.`,
-        });
-      } else if (earlyUnlock) {
-        advisories.push({
-          id,
-          message: `${feature.name} (${typeLabel} L${requiredLevel}) is active without a level-up unlock — fine for homebrew, but not standard progression.`,
-        });
-      }
+      if (!advisory || seen.has(advisory.id)) continue;
+      seen.add(advisory.id);
+      advisories.push(advisory);
     }
   }
 

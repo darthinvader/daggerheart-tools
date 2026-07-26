@@ -75,64 +75,33 @@ interface ReferencePageProps<T> {
   initialSelectedId?: string;
 }
 
-/**
- * Unified reference page component.
- *
- * Encapsulates ALL common logic: state management, URL sync, filtering,
- * sorting, grouping, compare support, and responsive list/detail layout.
- */
-export function ReferencePage<T>({
-  config,
-  initialSearchQuery = '',
-  initialSortBy,
-  initialSortDir,
-  initialFilters,
-  initialSelectedId,
-}: ReferencePageProps<T>) {
-  const {
-    routePath,
-    routeName,
-    title,
-    items,
-    getId,
-    getName,
-    getSearchText,
-    sortOptions,
-    defaultSortKey,
-    filterConfig,
-    groupBy,
-    renderListItem,
-    renderDetail,
-    detailTitle,
-    detailSubtitle,
-    detailMeta,
-    getCopyText,
-    getCompareItem,
-    renderComparison,
-    compareTitle,
-  } = config;
+interface UseReferenceFilteringInput<T> {
+  items: T[];
+  deferredQuery: string;
+  activeFilters: Set<string>;
+  filterConfig?: FilterConfig<T>;
+  sortOptions: SortOption<T>[];
+  sortBy: string;
+  sortDir: 'asc' | 'desc';
+  getId: (item: T) => string;
+  getName: (item: T) => string;
+  getSearchText?: (item: T) => string;
+  groupBy: (items: T[]) => ListGroup<T>[];
+}
 
-  const [searchQuery, setSearchQuery] = React.useState(
-    initialSearchQuery ?? ''
-  );
-  const deferredQuery = React.useDeferredValue(searchQuery);
-
-  const [sortBy, setSortBy] = React.useState(
-    initialSortBy && sortOptions.some(o => o.key === initialSortBy)
-      ? initialSortBy
-      : defaultSortKey
-  );
-  const [sortDir, setSortDir] = React.useState<'asc' | 'desc'>(
-    initialSortDir ?? 'asc'
-  );
-
-  const [activeFilters, setActiveFilters] = React.useState<Set<string>>(() =>
-    parseUrlFilters(initialFilters)
-  );
-  const [selectedId, setSelectedId] = React.useState<string | null>(
-    initialSelectedId ?? null
-  );
-
+function useReferenceFiltering<T>({
+  items,
+  deferredQuery,
+  activeFilters,
+  filterConfig,
+  sortOptions,
+  sortBy,
+  sortDir,
+  getId,
+  getName,
+  getSearchText,
+  groupBy,
+}: UseReferenceFilteringInput<T>) {
   const sorter = React.useMemo(
     () => sortOptions.find(o => o.key === sortBy)?.sort,
     [sortOptions, sortBy]
@@ -213,6 +182,118 @@ export function ReferencePage<T>({
     [filterConfig, items, activeFilters]
   );
 
+  return { searchMeta, filteredItems, listGroups, flatItems, filterChips };
+}
+
+interface SortHeaderProps<T> {
+  sortOptions: SortOption<T>[];
+  sortBy: string;
+  sortDir: 'asc' | 'desc';
+  onSort: (key: string) => void;
+}
+
+function SortHeader<T>({
+  sortOptions,
+  sortBy,
+  sortDir,
+  onSort,
+}: SortHeaderProps<T>) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-muted-foreground text-xs">Sort:</span>
+      {sortOptions.map(opt => (
+        <button
+          key={opt.key}
+          type="button"
+          title={sortTooltipForKey(opt.key)}
+          onClick={() => onSort(opt.key)}
+          className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
+            sortBy === opt.key
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted-foreground hover:bg-muted'
+          }`}
+        >
+          {opt.label}
+          {sortBy === opt.key && (sortDir === 'asc' ? ' ↑' : ' ↓')}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Unified reference page component.
+ *
+ * Encapsulates ALL common logic: state management, URL sync, filtering,
+ * sorting, grouping, compare support, and responsive list/detail layout.
+ */
+export function ReferencePage<T>({
+  config,
+  initialSearchQuery = '',
+  initialSortBy,
+  initialSortDir,
+  initialFilters,
+  initialSelectedId,
+}: ReferencePageProps<T>) {
+  const {
+    routePath,
+    routeName,
+    title,
+    items,
+    getId,
+    getName,
+    getSearchText,
+    sortOptions,
+    defaultSortKey,
+    filterConfig,
+    groupBy,
+    renderListItem,
+    renderDetail,
+    detailTitle,
+    detailSubtitle,
+    detailMeta,
+    getCopyText,
+    getCompareItem,
+    renderComparison,
+    compareTitle,
+  } = config;
+
+  const [searchQuery, setSearchQuery] = React.useState(
+    initialSearchQuery ?? ''
+  );
+  const deferredQuery = React.useDeferredValue(searchQuery);
+
+  const [sortBy, setSortBy] = React.useState(
+    initialSortBy && sortOptions.some(o => o.key === initialSortBy)
+      ? initialSortBy
+      : defaultSortKey
+  );
+  const [sortDir, setSortDir] = React.useState<'asc' | 'desc'>(
+    initialSortDir ?? 'asc'
+  );
+
+  const [activeFilters, setActiveFilters] = React.useState<Set<string>>(() =>
+    parseUrlFilters(initialFilters)
+  );
+  const [selectedId, setSelectedId] = React.useState<string | null>(
+    initialSelectedId ?? null
+  );
+
+  const { searchMeta, filteredItems, listGroups, flatItems, filterChips } =
+    useReferenceFiltering({
+      items,
+      deferredQuery,
+      activeFilters,
+      filterConfig,
+      sortOptions,
+      sortBy,
+      sortDir,
+      getId,
+      getName,
+      getSearchText,
+      groupBy,
+    });
+
   useReferenceUrlSync({
     routePath,
     searchQuery,
@@ -250,25 +331,12 @@ export function ReferencePage<T>({
 
   const sortHeader = React.useMemo(
     () => (
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-muted-foreground text-xs">Sort:</span>
-        {sortOptions.map(opt => (
-          <button
-            key={opt.key}
-            type="button"
-            title={sortTooltipForKey(opt.key)}
-            onClick={() => handleSort(opt.key)}
-            className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
-              sortBy === opt.key
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-muted'
-            }`}
-          >
-            {opt.label}
-            {sortBy === opt.key && (sortDir === 'asc' ? ' ↑' : ' ↓')}
-          </button>
-        ))}
-      </div>
+      <SortHeader
+        sortOptions={sortOptions}
+        sortBy={sortBy}
+        sortDir={sortDir}
+        onSort={handleSort}
+      />
     ),
     [sortOptions, sortBy, sortDir, handleSort]
   );

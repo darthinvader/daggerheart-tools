@@ -1,5 +1,12 @@
 import { HelpCircle, Shuffle, Swords } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { EditableSection } from '@/components/shared/editable-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -179,33 +186,29 @@ function ClassContent({
   );
 }
 
-export function ClassDisplay({
-  selection,
-  onChange,
-  className,
-  readOnly = false,
-  abilitiesOnly: abilitiesOnlyProp = false,
-  featuresOnly = false,
-  hideHeader = false,
-  toggleOnly = false,
-  playMode = false,
-  buildMode = false,
-  unlockedSubclassFeatures = {},
-}: ClassDisplayProps) {
-  const abilitiesOnly = abilitiesOnlyProp || featuresOnly;
-  const [isEditing, setIsEditing] = useState(false);
-  const [draftSelection, setDraftSelection] = useState<ClassDraft>({
+function draftFromSelection(selection: ClassSelection | null): ClassDraft {
+  return {
     mode: selection?.mode ?? 'standard',
     className: selection?.className,
     subclassName: selection?.subclassName,
     homebrewClass: selection?.homebrewClass,
-  });
+  };
+}
+
+function useClassEditing({
+  selection,
+  onChange,
+}: {
+  selection: ClassSelection | null;
+  onChange?: (selection: ClassSelection) => void;
+}) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [draftSelection, setDraftSelection] = useState<ClassDraft>(() =>
+    draftFromSelection(selection)
+  );
   const [pendingSelection, setPendingSelection] =
     useState<ClassSelection | null>(null);
   const [canSave, setCanSave] = useState(false);
-  const [localUnlockState, setLocalUnlockState] = useState<FeatureUnlockState>(
-    {}
-  );
   const completeRef = useRef<{
     complete: () => ClassSelection | null;
   } | null>(null);
@@ -219,25 +222,9 @@ export function ClassDisplay({
     };
   }, []);
 
-  const unlockState = useMemo<FeatureUnlockState>(() => {
-    const state: FeatureUnlockState = { ...localUnlockState };
-    for (const [key, features] of Object.entries(unlockedSubclassFeatures)) {
-      const [clsName] = key.split(':');
-      for (const featureName of features) {
-        state[`${clsName}:${featureName}`] = true;
-      }
-    }
-    return state;
-  }, [localUnlockState, unlockedSubclassFeatures]);
-
   const handleEditToggle = useCallback(() => {
     if (!isEditing) {
-      setDraftSelection({
-        mode: selection?.mode ?? 'standard',
-        className: selection?.className,
-        subclassName: selection?.subclassName,
-        homebrewClass: selection?.homebrewClass,
-      });
+      setDraftSelection(draftFromSelection(selection));
       setPendingSelection(null);
     }
     setIsEditing(prev => !prev);
@@ -255,12 +242,7 @@ export function ClassDisplay({
   const handleCancel = useCallback(() => {
     setPendingSelection(null);
     setCanSave(false);
-    setDraftSelection({
-      mode: selection?.mode ?? 'standard',
-      className: selection?.className,
-      subclassName: selection?.subclassName,
-      homebrewClass: selection?.homebrewClass,
-    });
+    setDraftSelection(draftFromSelection(selection));
   }, [selection]);
 
   const handleComplete = useCallback((newSelection: ClassSelection) => {
@@ -282,6 +264,43 @@ export function ClassDisplay({
     },
     [pendingSelection]
   );
+
+  return {
+    isEditing,
+    draftSelection,
+    canSave,
+    completeRef,
+    handleEditToggle,
+    handleSave,
+    handleCancel,
+    handleComplete,
+    handleDraftChange,
+  };
+}
+
+function useClassFeatureToggles({
+  selection,
+  onChange,
+  unlockedSubclassFeatures,
+}: {
+  selection: ClassSelection | null;
+  onChange?: (selection: ClassSelection) => void;
+  unlockedSubclassFeatures: Record<string, string[]>;
+}) {
+  const [localUnlockState, setLocalUnlockState] = useState<FeatureUnlockState>(
+    {}
+  );
+
+  const unlockState = useMemo<FeatureUnlockState>(() => {
+    const state: FeatureUnlockState = { ...localUnlockState };
+    for (const [key, features] of Object.entries(unlockedSubclassFeatures)) {
+      const [clsName] = key.split(':');
+      for (const featureName of features) {
+        state[`${clsName}:${featureName}`] = true;
+      }
+    }
+    return state;
+  }, [localUnlockState, unlockedSubclassFeatures]);
 
   const handleToggleUnlock = useCallback((featureName: string) => {
     setLocalUnlockState(prev => ({
@@ -312,12 +331,97 @@ export function ClassDisplay({
     [selection, onChange]
   );
 
+  return {
+    unlockState,
+    handleToggleUnlock,
+    disabledFeatures,
+    handleToggleFeatureActivation,
+  };
+}
+
+function ClassEditableSection({
+  className,
+  hideHeader,
+  playMode,
+  buildMode,
+  readOnly,
+  canChange,
+  editing,
+  children,
+}: {
+  className?: string;
+  hideHeader: boolean;
+  playMode: boolean;
+  buildMode: boolean;
+  readOnly: boolean;
+  canChange: boolean;
+  editing: ReturnType<typeof useClassEditing>;
+  children: ReactNode;
+}) {
+  const editCtx = { playMode, buildMode, readOnly, hideHeader, canChange };
+
+  return (
+    <EditableSection
+      title="Class"
+      icon={Swords}
+      isEditing={editing.isEditing}
+      onEditToggle={editing.handleEditToggle}
+      onSave={editing.handleSave}
+      onCancel={editing.handleCancel}
+      showEditButton={showsHeaderEditButton(editCtx)}
+      showInlineEdit={showsInlineEditButton(editCtx)}
+      editButtonLabel="Edit class"
+      hideHeader={hideHeader}
+      modalSize="xl"
+      className={cn(className)}
+      editTitle="Choose Your Class"
+      editDescription="Select your class and subclass, then click Save."
+      canSave={editing.canSave}
+      editContent={
+        <ClassSelector
+          value={editing.draftSelection}
+          onChange={editing.handleDraftChange}
+          onComplete={editing.handleComplete}
+          hideCompleteButton
+          completeRef={editing.completeRef}
+        />
+      }
+    >
+      {children}
+    </EditableSection>
+  );
+}
+
+export function ClassDisplay({
+  selection,
+  onChange,
+  className,
+  readOnly = false,
+  abilitiesOnly: abilitiesOnlyProp = false,
+  featuresOnly = false,
+  hideHeader = false,
+  toggleOnly = false,
+  playMode = false,
+  buildMode = false,
+  unlockedSubclassFeatures = {},
+}: ClassDisplayProps) {
+  const abilitiesOnly = abilitiesOnlyProp || featuresOnly;
+  const editing = useClassEditing({ selection, onChange });
+  const {
+    unlockState,
+    handleToggleUnlock,
+    disabledFeatures,
+    handleToggleFeatureActivation,
+  } = useClassFeatureToggles({ selection, onChange, unlockedSubclassFeatures });
+
   const classContent = (
     <ClassContent
       selection={selection}
       unlockState={unlockState}
       onToggleUnlock={handleToggleUnlock}
-      onEdit={!readOnly && !abilitiesOnly ? handleEditToggle : undefined}
+      onEdit={
+        !readOnly && !abilitiesOnly ? editing.handleEditToggle : undefined
+      }
       disabledFeatures={disabledFeatures}
       onToggleFeatureActivation={handleToggleFeatureActivation}
       toggleOnly={toggleOnly}
@@ -337,42 +441,17 @@ export function ClassDisplay({
     );
   }
 
-  const editCtx = {
-    playMode,
-    buildMode,
-    readOnly,
-    hideHeader,
-    canChange: Boolean(onChange),
-  };
-
   return (
-    <EditableSection
-      title="Class"
-      icon={Swords}
-      isEditing={isEditing}
-      onEditToggle={handleEditToggle}
-      onSave={handleSave}
-      onCancel={handleCancel}
-      showEditButton={showsHeaderEditButton(editCtx)}
-      showInlineEdit={showsInlineEditButton(editCtx)}
-      editButtonLabel="Edit class"
+    <ClassEditableSection
+      className={className}
       hideHeader={hideHeader}
-      modalSize="xl"
-      className={cn(className)}
-      editTitle="Choose Your Class"
-      editDescription="Select your class and subclass, then click Save."
-      canSave={canSave}
-      editContent={
-        <ClassSelector
-          value={draftSelection}
-          onChange={handleDraftChange}
-          onComplete={handleComplete}
-          hideCompleteButton
-          completeRef={completeRef}
-        />
-      }
+      playMode={playMode}
+      buildMode={buildMode}
+      readOnly={readOnly}
+      canChange={Boolean(onChange)}
+      editing={editing}
     >
       {classContent}
-    </EditableSection>
+    </ClassEditableSection>
   );
 }

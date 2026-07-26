@@ -69,6 +69,42 @@ export function hydrateIdentity(
   });
 }
 
+type MixedAncestryDetails = NonNullable<
+  NonNullable<CharacterRecord['identity']['ancestryDetails']>['mixed']
+>;
+
+function buildMixedAncestryPayload(
+  ancestryName: string,
+  mixed: MixedAncestryDetails
+) {
+  const primaryFrom = mixed.primaryFrom || '';
+  const secondaryFrom = mixed.secondaryFrom || '';
+  const primaryAncestry = primaryFrom
+    ? getAncestryByName(primaryFrom)
+    : undefined;
+  const secondaryAncestry = secondaryFrom
+    ? getAncestryByName(secondaryFrom)
+    : undefined;
+
+  return {
+    mode: 'mixed' as const,
+    mixedAncestry: {
+      name: mixed.name || ancestryName,
+      parentAncestries: [primaryFrom, secondaryFrom].filter(Boolean),
+      primaryFeature: primaryAncestry?.primaryFeature ?? {
+        name: '',
+        description: '',
+        type: 'primary' as const,
+      },
+      secondaryFeature: secondaryAncestry?.secondaryFeature ?? {
+        name: '',
+        description: '',
+        type: 'secondary' as const,
+      },
+    },
+  };
+}
+
 function hydrateAncestry(
   serverData: CharacterRecord,
   setAncestry: CharacterStateHook['setAncestry']
@@ -76,64 +112,30 @@ function hydrateAncestry(
   const ancestryName = serverData.identity.ancestry;
   const ancestryDetails = serverData.identity.ancestryDetails;
 
-  if (
-    ancestryName &&
-    ancestryDetails?.type === 'mixed' &&
-    ancestryDetails.mixed
-  ) {
-    const primaryFrom = ancestryDetails.mixed.primaryFrom || '';
-    const secondaryFrom = ancestryDetails.mixed.secondaryFrom || '';
-    const primaryAncestry = primaryFrom
-      ? getAncestryByName(primaryFrom)
-      : undefined;
-    const secondaryAncestry = secondaryFrom
-      ? getAncestryByName(secondaryFrom)
-      : undefined;
-
-    const mixedPayload = {
-      mode: 'mixed' as const,
-      mixedAncestry: {
-        name: ancestryDetails.mixed?.name || ancestryName,
-        parentAncestries: [primaryFrom, secondaryFrom].filter(Boolean),
-        primaryFeature: primaryAncestry?.primaryFeature ?? {
-          name: '',
-          description: '',
-          type: 'primary' as const,
-        },
-        secondaryFeature: secondaryAncestry?.secondaryFeature ?? {
-          name: '',
-          description: '',
-          type: 'secondary' as const,
-        },
-      },
-    };
-    if (mixedPayload.mode !== 'mixed') {
-      throw new Error('Invalid ancestry payload mode');
-    }
-    setAncestry(mixedPayload as never);
-  } else if (
-    ancestryName &&
-    ancestryDetails?.type === 'homebrew' &&
-    ancestryDetails.homebrew
-  ) {
-    const homebrewAncestryPayload = {
-      mode: 'homebrew' as const,
-      homebrew: ancestryDetails.homebrew,
-    };
-    if (homebrewAncestryPayload.mode !== 'homebrew') {
-      throw new Error('Invalid ancestry payload mode');
-    }
-    setAncestry(homebrewAncestryPayload as never);
-  } else if (ancestryName) {
-    const fullAncestry = getAncestryByName(ancestryName);
-    if (fullAncestry) {
-      setAncestry({ mode: 'standard', ancestry: fullAncestry });
-    } else {
-      setAncestry(null);
-    }
-  } else {
+  if (!ancestryName) {
     setAncestry(null);
+    return;
   }
+
+  if (ancestryDetails?.type === 'mixed' && ancestryDetails.mixed) {
+    setAncestry(
+      buildMixedAncestryPayload(ancestryName, ancestryDetails.mixed) as never
+    );
+    return;
+  }
+
+  if (ancestryDetails?.type === 'homebrew' && ancestryDetails.homebrew) {
+    setAncestry({
+      mode: 'homebrew',
+      homebrew: ancestryDetails.homebrew,
+    } as never);
+    return;
+  }
+
+  const fullAncestry = getAncestryByName(ancestryName);
+  setAncestry(
+    fullAncestry ? { mode: 'standard', ancestry: fullAncestry } : null
+  );
 }
 
 function hydrateCommunity(

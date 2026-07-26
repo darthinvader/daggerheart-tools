@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { toast } from 'sonner';
 import {
   createSoundboardPreset,
@@ -19,35 +26,38 @@ import { useSoundboardPlayer } from './use-soundboard-player';
 
 export type EmbedTrackInfo = { url: string; name: string; loop: boolean };
 
-export function useSoundboardPanelCore() {
-  const [tracks, setTracks] = useState<SoundboardTrack[]>([]);
-  const [presets, setPresets] = useState<SoundboardPreset[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<TrackCategory | 'all'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+function useEmbedTracks() {
   const [embedTracks, setEmbedTracks] = useState<Map<string, EmbedTrackInfo>>(
     new Map()
   );
 
-  const player = useSoundboardPlayer();
+  const addEmbed = useCallback(
+    (id: string, info: EmbedTrackInfo) =>
+      setEmbedTracks(prev => {
+        const next = new Map(prev);
+        next.set(id, info);
+        return next;
+      }),
+    []
+  );
 
-  const addEmbed = (id: string, info: EmbedTrackInfo) =>
-    setEmbedTracks(prev => {
-      const next = new Map(prev);
-      next.set(id, info);
-      return next;
-    });
+  const removeEmbed = useCallback(
+    (id: string) =>
+      setEmbedTracks(prev => {
+        const next = new Map(prev);
+        next.delete(id);
+        return next;
+      }),
+    []
+  );
 
-  const removeEmbed = (id: string) =>
-    setEmbedTracks(prev => {
-      const next = new Map(prev);
-      next.delete(id);
-      return next;
-    });
+  return { embedTracks, setEmbedTracks, addEmbed, removeEmbed };
+}
 
-  // ---------------------------------------------------------------------------
-  // Data loading
-  // ---------------------------------------------------------------------------
+function useSoundboardData() {
+  const [tracks, setTracks] = useState<SoundboardTrack[]>([]);
+  const [presets, setPresets] = useState<SoundboardPreset[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
     try {
@@ -69,9 +79,12 @@ export function useSoundboardPanelCore() {
     loadData();
   }, [loadData]);
 
-  // ---------------------------------------------------------------------------
-  // Filtered tracks
-  // ---------------------------------------------------------------------------
+  return { tracks, setTracks, presets, setPresets, loading };
+}
+
+function useTrackFilter(tracks: SoundboardTrack[]) {
+  const [filter, setFilter] = useState<TrackCategory | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const filteredTracks = useMemo(() => {
     let result = tracks;
@@ -94,10 +107,27 @@ export function useSoundboardPanelCore() {
     setFilter('all');
   }, []);
 
-  // ---------------------------------------------------------------------------
-  // Track CRUD
-  // ---------------------------------------------------------------------------
+  return {
+    filter,
+    setFilter,
+    searchQuery,
+    setSearchQuery,
+    filteredTracks,
+    clearFilters,
+  };
+}
 
+type Player = ReturnType<typeof useSoundboardPlayer>;
+
+function useTrackCrud({
+  player,
+  setTracks,
+  removeEmbed,
+}: {
+  player: Player;
+  setTracks: Dispatch<SetStateAction<SoundboardTrack[]>>;
+  removeEmbed: (id: string) => void;
+}) {
   const handleAddTrack = useCallback(
     async (input: Omit<CreateTrackInput, 'volume'>) => {
       try {
@@ -108,7 +138,7 @@ export function useSoundboardPanelCore() {
         toast.error('Failed to add track');
       }
     },
-    []
+    [setTracks]
   );
 
   const handleDeleteTrack = useCallback(
@@ -123,13 +153,27 @@ export function useSoundboardPanelCore() {
         toast.error('Failed to delete track');
       }
     },
-    [player]
+    [player, setTracks, removeEmbed]
   );
 
-  // ---------------------------------------------------------------------------
-  // Playback
-  // ---------------------------------------------------------------------------
+  return { handleAddTrack, handleDeleteTrack };
+}
 
+function usePlaybackControls({
+  player,
+  tracks,
+  setTracks,
+  addEmbed,
+  removeEmbed,
+  setEmbedTracks,
+}: {
+  player: Player;
+  tracks: SoundboardTrack[];
+  setTracks: Dispatch<SetStateAction<SoundboardTrack[]>>;
+  addEmbed: (id: string, info: EmbedTrackInfo) => void;
+  removeEmbed: (id: string) => void;
+  setEmbedTracks: Dispatch<SetStateAction<Map<string, EmbedTrackInfo>>>;
+}) {
   const handlePlay = useCallback(
     (track: SoundboardTrack) => {
       if (track.source === 'direct') {
@@ -143,7 +187,7 @@ export function useSoundboardPanelCore() {
         });
       }
     },
-    [player]
+    [player, addEmbed]
   );
 
   const handlePause = useCallback(
@@ -165,7 +209,7 @@ export function useSoundboardPanelCore() {
       player.stop(trackId);
       removeEmbed(trackId);
     },
-    [player]
+    [player, removeEmbed]
   );
 
   const handleVolumeChange = useCallback(
@@ -185,7 +229,7 @@ export function useSoundboardPanelCore() {
         );
       }
     },
-    [player, tracks]
+    [player, tracks, setTracks]
   );
 
   const handleVolumePreview = useCallback(
@@ -195,7 +239,7 @@ export function useSoundboardPanelCore() {
         prev.map(t => (t.id === trackId ? { ...t, volume } : t))
       );
     },
-    [player]
+    [player, setTracks]
   );
 
   const handleLoopChange = useCallback(
@@ -213,7 +257,7 @@ export function useSoundboardPanelCore() {
         );
       }
     },
-    [player, tracks]
+    [player, tracks, setTracks]
   );
 
   const handleSeek = useCallback(
@@ -226,12 +270,36 @@ export function useSoundboardPanelCore() {
   const handleStopAll = useCallback(() => {
     player.stopAll();
     setEmbedTracks(new Map());
-  }, [player]);
+  }, [player, setEmbedTracks]);
 
-  // ---------------------------------------------------------------------------
-  // Presets
-  // ---------------------------------------------------------------------------
+  return {
+    handlePlay,
+    handlePause,
+    handleResume,
+    handleStop,
+    handleVolumeChange,
+    handleVolumePreview,
+    handleLoopChange,
+    handleSeek,
+    handleStopAll,
+  };
+}
 
+function usePresetHandlers({
+  tracks,
+  setPresets,
+  player,
+  embedTracks,
+  addEmbed,
+  handleStopAll,
+}: {
+  tracks: SoundboardTrack[];
+  setPresets: Dispatch<SetStateAction<SoundboardPreset[]>>;
+  player: Player;
+  embedTracks: Map<string, EmbedTrackInfo>;
+  addEmbed: (id: string, info: EmbedTrackInfo) => void;
+  handleStopAll: () => void;
+}) {
   const handleSavePreset = useCallback(
     async (name: string, description: string) => {
       const trackEntries = tracks
@@ -260,7 +328,7 @@ export function useSoundboardPanelCore() {
         toast.error('Failed to save scene');
       }
     },
-    [tracks, player, embedTracks]
+    [tracks, player, embedTracks, setPresets]
   );
 
   const handleLoadPreset = useCallback(
@@ -286,18 +354,74 @@ export function useSoundboardPanelCore() {
 
       toast.success(`Loaded scene "${preset.name}"`);
     },
-    [tracks, player, handleStopAll]
+    [tracks, player, handleStopAll, addEmbed]
   );
 
-  const handleDeletePreset = useCallback(async (presetId: string) => {
-    try {
-      await deleteSoundboardPreset(presetId);
-      setPresets(prev => prev.filter(p => p.id !== presetId));
-      toast.success('Scene deleted');
-    } catch {
-      toast.error('Failed to delete scene');
-    }
-  }, []);
+  const handleDeletePreset = useCallback(
+    async (presetId: string) => {
+      try {
+        await deleteSoundboardPreset(presetId);
+        setPresets(prev => prev.filter(p => p.id !== presetId));
+        toast.success('Scene deleted');
+      } catch {
+        toast.error('Failed to delete scene');
+      }
+    },
+    [setPresets]
+  );
+
+  return { handleSavePreset, handleLoadPreset, handleDeletePreset };
+}
+
+export function useSoundboardPanelCore() {
+  const player = useSoundboardPlayer();
+  const { embedTracks, setEmbedTracks, addEmbed, removeEmbed } =
+    useEmbedTracks();
+  const { tracks, setTracks, presets, setPresets, loading } =
+    useSoundboardData();
+  const {
+    filter,
+    setFilter,
+    searchQuery,
+    setSearchQuery,
+    filteredTracks,
+    clearFilters,
+  } = useTrackFilter(tracks);
+
+  const { handleAddTrack, handleDeleteTrack } = useTrackCrud({
+    player,
+    setTracks,
+    removeEmbed,
+  });
+
+  const {
+    handlePlay,
+    handlePause,
+    handleResume,
+    handleStop,
+    handleVolumeChange,
+    handleVolumePreview,
+    handleLoopChange,
+    handleSeek,
+    handleStopAll,
+  } = usePlaybackControls({
+    player,
+    tracks,
+    setTracks,
+    addEmbed,
+    removeEmbed,
+    setEmbedTracks,
+  });
+
+  const { handleSavePreset, handleLoadPreset, handleDeletePreset } =
+    usePresetHandlers({
+      tracks,
+      setPresets,
+      player,
+      embedTracks,
+      addEmbed,
+      handleStopAll,
+    });
 
   return {
     tracks,

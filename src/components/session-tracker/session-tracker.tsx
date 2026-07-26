@@ -61,16 +61,21 @@ function SessionStatsRow({
   );
 }
 
-export function SessionTracker({
+function useSessionTrackerState({
   sessions,
   currentSessionId,
   onChange,
-  embedded = false,
-  hideToolbar = false,
+  useInlineEdit,
+  hideToolbar,
   onNewReady,
-}: SessionTrackerProps) {
-  const useInlineEdit = embedded;
-  const shell = useSheetShellClasses('max-h-[28rem] overflow-hidden');
+}: {
+  sessions: SessionEntry[];
+  currentSessionId: string | null;
+  onChange: (sessions: SessionEntry[], currentId: string | null) => void;
+  useInlineEdit: boolean;
+  hideToolbar: boolean;
+  onNewReady?: (handleNew: SessionTrackerNewHandler) => void;
+}) {
   const safeSessions = useMemo(() => sessions ?? [], [sessions]);
   const [editingSession, setEditingSession] = useState<SessionEntry | null>(
     null
@@ -152,16 +157,56 @@ export function SessionTracker({
   const activeSession =
     safeSessions.find(s => s.id === (activeId ?? currentSessionId)) ?? null;
 
-  const listBody = (
+  return {
+    safeSessions,
+    stats,
+    filteredSessions,
+    searchQuery,
+    setSearchQuery,
+    editingSession,
+    setEditingSession,
+    activeId,
+    setActiveId,
+    activeSession,
+    handleNew,
+    handleSelect,
+    handleDelete,
+    handleSave,
+    handleInlineUpdate,
+  };
+}
+
+interface SessionListBodyProps {
+  stats: ReturnType<typeof getSessionStats>;
+  hasSessions: boolean;
+  searchQuery: string;
+  onSearchQueryChange: (query: string) => void;
+  filteredSessions: SessionEntry[];
+  currentId: string | null;
+  onSelect: (session: SessionEntry) => void;
+  onDelete: (id: string) => void;
+}
+
+function SessionListBody({
+  stats,
+  hasSessions,
+  searchQuery,
+  onSearchQueryChange,
+  filteredSessions,
+  currentId,
+  onSelect,
+  onDelete,
+}: SessionListBodyProps) {
+  return (
     <div className="space-y-4">
       <SessionStatsRow stats={stats} />
-      {safeSessions.length > 0 ? (
+      {hasSessions ? (
         <div className="relative">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
           <Input
             placeholder="Search sessions..."
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
+            onChange={e => onSearchQueryChange(e.target.value)}
             className="pl-8"
           />
         </div>
@@ -178,93 +223,217 @@ export function SessionTracker({
             <SessionCard
               key={session.id}
               session={session}
-              isCurrent={
-                session.id ===
-                (useInlineEdit
-                  ? (activeId ?? currentSessionId)
-                  : currentSessionId)
-              }
-              onSelect={() => handleSelect(session)}
-              onDelete={() => handleDelete(session.id)}
+              isCurrent={session.id === currentId}
+              onSelect={() => onSelect(session)}
+              onDelete={() => onDelete(session.id)}
             />
           ))}
         </div>
       )}
     </div>
   );
+}
+
+interface EmbeddedSessionTrackerProps {
+  stats: ReturnType<typeof getSessionStats>;
+  hideToolbar: boolean;
+  onNew: () => void;
+  hasSessions: boolean;
+  searchQuery: string;
+  onSearchQueryChange: (query: string) => void;
+  filteredSessions: SessionEntry[];
+  currentId: string | null;
+  onSelect: (session: SessionEntry) => void;
+  onDelete: (id: string) => void;
+  activeSession: SessionEntry | null;
+  onInlineUpdate: (updated: SessionEntry) => void;
+  onBack: () => void;
+}
+
+function EmbeddedSessionTracker({
+  stats,
+  hideToolbar,
+  onNew,
+  hasSessions,
+  searchQuery,
+  onSearchQueryChange,
+  filteredSessions,
+  currentId,
+  onSelect,
+  onDelete,
+  activeSession,
+  onInlineUpdate,
+  onBack,
+}: EmbeddedSessionTrackerProps) {
+  const list = (
+    <>
+      {hasSessions ? (
+        <div className="relative shrink-0">
+          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 size-3 -translate-y-1/2" />
+          <Input
+            placeholder="Search…"
+            value={searchQuery}
+            onChange={e => onSearchQueryChange(e.target.value)}
+            className="h-7 pl-7 text-xs"
+          />
+        </div>
+      ) : null}
+      {filteredSessions.length === 0 ? (
+        <div className="notes-studio-empty text-muted-foreground rounded-md border border-dashed p-3 text-center text-xs">
+          {searchQuery.trim()
+            ? 'No sessions match your search'
+            : 'No sessions yet.'}
+        </div>
+      ) : (
+        <div className="space-y-0.5">
+          {filteredSessions.map(session => (
+            <SessionCard
+              key={session.id}
+              session={session}
+              isCurrent={session.id === currentId}
+              onSelect={() => onSelect(session)}
+              onDelete={() => onDelete(session.id)}
+              compact={hideToolbar}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
+
+  const editor = activeSession ? (
+    <NotesStudioEditorPane
+      onBack={onBack}
+      onDelete={() => onDelete(activeSession.id)}
+    >
+      <SessionEditor
+        session={activeSession}
+        onChange={onInlineUpdate}
+        compact={hideToolbar}
+      />
+    </NotesStudioEditorPane>
+  ) : (
+    <NotesStudioEmptyHint>
+      Select a session or create a new one.
+    </NotesStudioEmptyHint>
+  );
+
+  return (
+    <div className="sheet-session-tracker-embedded flex min-h-0 flex-1 flex-col overflow-hidden">
+      {!hideToolbar ? (
+        <div className="flex items-center justify-between gap-2">
+          <SessionStatsRow stats={stats} />
+          <Button type="button" size="sm" onClick={onNew}>
+            <Plus className="mr-1 h-4 w-4" />
+            New
+          </Button>
+        </div>
+      ) : null}
+      <NotesStudioSplit
+        list={list}
+        editor={editor}
+        listHidden={!!activeSession}
+        editorHidden={!activeSession}
+      />
+    </div>
+  );
+}
+
+interface SessionEditDialogProps {
+  editingSession: SessionEntry | null;
+  onClose: () => void;
+  onSave: () => void;
+  onSessionChange: (session: SessionEntry) => void;
+}
+
+function SessionEditDialog({
+  editingSession,
+  onClose,
+  onSave,
+  onSessionChange,
+}: SessionEditDialogProps) {
+  return (
+    <Dialog open={editingSession !== null} onOpenChange={onClose}>
+      <DialogContent
+        aria-describedby={undefined}
+        className="flex h-full w-full flex-col overflow-hidden sm:h-auto sm:max-h-[90vh] sm:w-[98vw] sm:max-w-4xl"
+      >
+        <DialogHeader>
+          <DialogTitle>
+            {editingSession && `Session ${editingSession.number}`}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="min-h-0 flex-1 overflow-y-auto px-1">
+          {editingSession ? (
+            <SessionEditor
+              session={editingSession}
+              onChange={onSessionChange}
+            />
+          ) : null}
+        </div>
+        <DialogFooter className="shrink-0 border-t pt-4">
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={onSave}>Save</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function SessionTracker({
+  sessions,
+  currentSessionId,
+  onChange,
+  embedded = false,
+  hideToolbar = false,
+  onNewReady,
+}: SessionTrackerProps) {
+  const useInlineEdit = embedded;
+  const shell = useSheetShellClasses('max-h-[28rem] overflow-hidden');
+  const {
+    safeSessions,
+    stats,
+    filteredSessions,
+    searchQuery,
+    setSearchQuery,
+    editingSession,
+    setEditingSession,
+    activeId,
+    setActiveId,
+    activeSession,
+    handleNew,
+    handleSelect,
+    handleDelete,
+    handleSave,
+    handleInlineUpdate,
+  } = useSessionTrackerState({
+    sessions,
+    currentSessionId,
+    onChange,
+    useInlineEdit,
+    hideToolbar,
+    onNewReady,
+  });
 
   if (useInlineEdit) {
-    const list = (
-      <>
-        {safeSessions.length > 0 ? (
-          <div className="relative shrink-0">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 size-3 -translate-y-1/2" />
-            <Input
-              placeholder="Search…"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="h-7 pl-7 text-xs"
-            />
-          </div>
-        ) : null}
-        {filteredSessions.length === 0 ? (
-          <div className="notes-studio-empty text-muted-foreground rounded-md border border-dashed p-3 text-center text-xs">
-            {searchQuery.trim()
-              ? 'No sessions match your search'
-              : 'No sessions yet.'}
-          </div>
-        ) : (
-          <div className="space-y-0.5">
-            {filteredSessions.map(session => (
-              <SessionCard
-                key={session.id}
-                session={session}
-                isCurrent={session.id === (activeId ?? currentSessionId)}
-                onSelect={() => handleSelect(session)}
-                onDelete={() => handleDelete(session.id)}
-                compact={hideToolbar}
-              />
-            ))}
-          </div>
-        )}
-      </>
-    );
-
-    const editor = activeSession ? (
-      <NotesStudioEditorPane
-        onBack={() => setActiveId(null)}
-        onDelete={() => handleDelete(activeSession.id)}
-      >
-        <SessionEditor
-          session={activeSession}
-          onChange={handleInlineUpdate}
-          compact={hideToolbar}
-        />
-      </NotesStudioEditorPane>
-    ) : (
-      <NotesStudioEmptyHint>
-        Select a session or create a new one.
-      </NotesStudioEmptyHint>
-    );
-
     return (
-      <div className="sheet-session-tracker-embedded flex min-h-0 flex-1 flex-col overflow-hidden">
-        {!hideToolbar ? (
-          <div className="flex items-center justify-between gap-2">
-            <SessionStatsRow stats={stats} />
-            <Button type="button" size="sm" onClick={handleNew}>
-              <Plus className="mr-1 h-4 w-4" />
-              New
-            </Button>
-          </div>
-        ) : null}
-        <NotesStudioSplit
-          list={list}
-          editor={editor}
-          listHidden={!!activeSession}
-          editorHidden={!activeSession}
-        />
-      </div>
+      <EmbeddedSessionTracker
+        stats={stats}
+        hideToolbar={hideToolbar}
+        onNew={handleNew}
+        hasSessions={safeSessions.length > 0}
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        filteredSessions={filteredSessions}
+        currentId={activeId ?? currentSessionId}
+        onSelect={handleSelect}
+        onDelete={handleDelete}
+        activeSession={activeSession}
+        onInlineUpdate={handleInlineUpdate}
+        onBack={() => setActiveId(null)}
+      />
     );
   }
 
@@ -298,39 +467,25 @@ export function SessionTracker({
             'space-y-4 overflow-y-auto'
           )}
         >
-          {listBody}
+          <SessionListBody
+            stats={stats}
+            hasSessions={safeSessions.length > 0}
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
+            filteredSessions={filteredSessions}
+            currentId={currentSessionId}
+            onSelect={handleSelect}
+            onDelete={handleDelete}
+          />
         </div>
       </section>
 
-      <Dialog
-        open={editingSession !== null}
-        onOpenChange={() => setEditingSession(null)}
-      >
-        <DialogContent
-          aria-describedby={undefined}
-          className="flex h-full w-full flex-col overflow-hidden sm:h-auto sm:max-h-[90vh] sm:w-[98vw] sm:max-w-4xl"
-        >
-          <DialogHeader>
-            <DialogTitle>
-              {editingSession && `Session ${editingSession.number}`}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-1">
-            {editingSession ? (
-              <SessionEditor
-                session={editingSession}
-                onChange={setEditingSession}
-              />
-            ) : null}
-          </div>
-          <DialogFooter className="shrink-0 border-t pt-4">
-            <Button variant="outline" onClick={() => setEditingSession(null)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSave}>Save</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SessionEditDialog
+        editingSession={editingSession}
+        onClose={() => setEditingSession(null)}
+        onSave={handleSave}
+        onSessionChange={setEditingSession}
+      />
     </>
   );
 }

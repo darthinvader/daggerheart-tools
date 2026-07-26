@@ -10,7 +10,7 @@ import {
 import { DEFAULT_CLASS_DRAFT } from '@/lib/schemas/class-selection';
 import { DEFAULT_QUICK_VIEW_PREFERENCES } from '@/lib/schemas/quick-view';
 
-import type { CharacterRecord } from './characters';
+import type { CharacterRecord } from './character-record';
 
 // Empty defaults for new characters
 const EMPTY_IDENTITY: CharacterRecord['identity'] = {

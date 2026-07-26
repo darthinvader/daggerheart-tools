@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Cloud, Laptop } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -8,11 +8,9 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useLocalSync } from '@/hooks/use-local-sync';
 import {
   type CharacterRecord,
@@ -30,7 +28,11 @@ import {
   resolveConflictUseCloud,
   resolveConflictWithSectionPicks,
 } from '@/lib/local-characters/sync';
-import { cn } from '@/lib/utils';
+import {
+  ConflictChooseView,
+  ConflictDialogFooter,
+  ConflictReviewView,
+} from './character-sync-conflict-dialog-parts';
 
 interface CharacterSyncConflictBannerProps {
   characterId: string;
@@ -39,6 +41,24 @@ interface CharacterSyncConflictBannerProps {
 
 type ConflictMode = 'choose' | 'review';
 type ConflictAction = 'keepLocal' | 'useCloud' | 'merge';
+
+const ACTION_MESSAGES: Record<
+  ConflictAction,
+  { success: string; error: string }
+> = {
+  keepLocal: {
+    success: 'Your copy was saved to the cloud',
+    error: 'Could not save your copy',
+  },
+  useCloud: {
+    success: 'Cloud copy loaded',
+    error: 'Could not load cloud copy',
+  },
+  merge: {
+    success: 'Merged copy saved to the cloud',
+    error: 'Could not save merged copy',
+  },
+};
 
 function CharacterSyncConflictDialog({
   characterId,
@@ -95,25 +115,15 @@ function CharacterSyncConflictDialog({
       return resolveConflictWithSectionPicks(characterId, resolvedSectionPicks);
     },
     onSuccess: (_, action) => {
-      if (action === 'keepLocal') {
-        toast.success('Your copy was saved to the cloud');
-      } else if (action === 'useCloud') {
-        toast.success('Cloud copy loaded');
-      } else {
-        toast.success('Merged copy saved to the cloud');
-      }
+      toast.success(ACTION_MESSAGES[action].success);
       invalidate();
       onOpenChange(false);
       setMode('choose');
     },
     onError: (error: Error, action) => {
-      const message =
-        action === 'keepLocal'
-          ? 'Could not save your copy'
-          : action === 'useCloud'
-            ? 'Could not load cloud copy'
-            : 'Could not save merged copy';
-      toast.error(message, { description: error.message });
+      toast.error(ACTION_MESSAGES[action].error, {
+        description: error.message,
+      });
     },
   });
 
@@ -157,148 +167,37 @@ function CharacterSyncConflictDialog({
         </DialogHeader>
 
         {mode === 'choose' ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              disabled={busy}
-              className={cn(
-                'border-border/60 hover:bg-muted/40 rounded-lg border p-3 text-left transition-colors',
-                'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
-              )}
-              onClick={() => resolveMutation.mutate('keepLocal')}
-            >
-              <div className="mb-1 flex items-center gap-1.5 font-medium">
-                <Laptop className="size-4" />
-                Keep this device
-              </div>
-              <p className="text-muted-foreground text-xs">{localLabel}</p>
-              {localEdited ? (
-                <p className="text-muted-foreground mt-1 text-[10px]">
-                  Edited {localEdited}
-                </p>
-              ) : null}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              className={cn(
-                'border-border/60 hover:bg-muted/40 rounded-lg border p-3 text-left transition-colors',
-                'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
-              )}
-              onClick={() => resolveMutation.mutate('useCloud')}
-            >
-              <div className="mb-1 flex items-center gap-1.5 font-medium">
-                <Cloud className="size-4" />
-                Use cloud
-              </div>
-              <p className="text-muted-foreground text-xs">{cloudLabel}</p>
-              {cloudEdited ? (
-                <p className="text-muted-foreground mt-1 text-[10px]">
-                  Edited {cloudEdited}
-                </p>
-              ) : null}
-            </button>
-          </div>
+          <ConflictChooseView
+            busy={busy}
+            localLabel={localLabel}
+            cloudLabel={cloudLabel}
+            localEdited={localEdited}
+            cloudEdited={cloudEdited}
+            onKeepLocal={() => resolveMutation.mutate('keepLocal')}
+            onUseCloud={() => resolveMutation.mutate('useCloud')}
+          />
         ) : (
-          <div className="space-y-3">
-            {sections.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                {cloudQuery.isLoading
-                  ? 'Loading cloud copy…'
-                  : 'No section differences detected — copies may differ only in metadata.'}
-              </p>
-            ) : (
-              sections.map(section => (
-                <div
-                  key={section.id}
-                  className="border-border/60 rounded-lg border p-3"
-                >
-                  <p className="mb-2 text-sm font-medium">{section.label}</p>
-                  <ToggleGroup
-                    type="single"
-                    value={resolvedSectionPicks[section.id]}
-                    onValueChange={value => {
-                      if (value !== 'local' && value !== 'cloud') return;
-                      setSectionPicks(current => ({
-                        ...current,
-                        [section.id]: value,
-                      }));
-                    }}
-                    className="flex w-full flex-col gap-2"
-                  >
-                    <ToggleGroupItem
-                      value="local"
-                      className="h-auto min-h-10 w-full justify-start px-3 py-2 text-left whitespace-normal"
-                    >
-                      <div>
-                        <span className="text-xs font-medium">
-                          {localLabel}
-                        </span>
-                        <span className="text-muted-foreground mt-0.5 block text-[10px] font-normal break-all">
-                          {section.localSummary}
-                        </span>
-                      </div>
-                    </ToggleGroupItem>
-                    <ToggleGroupItem
-                      value="cloud"
-                      className="h-auto min-h-10 w-full justify-start px-3 py-2 text-left whitespace-normal"
-                    >
-                      <div>
-                        <span className="text-xs font-medium">
-                          {cloudLabel}
-                        </span>
-                        <span className="text-muted-foreground mt-0.5 block text-[10px] font-normal break-all">
-                          {section.cloudSummary}
-                        </span>
-                      </div>
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-                </div>
-              ))
-            )}
-          </div>
+          <ConflictReviewView
+            sections={sections}
+            isCloudLoading={cloudQuery.isLoading}
+            resolvedSectionPicks={resolvedSectionPicks}
+            localLabel={localLabel}
+            cloudLabel={cloudLabel}
+            onPick={(sectionId, value) =>
+              setSectionPicks(current => ({ ...current, [sectionId]: value }))
+            }
+          />
         )}
 
-        <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
-          {mode === 'choose' ? (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy || sections.length === 0}
-                onClick={() => setMode('review')}
-              >
-                Review differences
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={busy}
-                onClick={() => onOpenChange(false)}
-              >
-                Decide later
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => setMode('choose')}
-              >
-                Back
-              </Button>
-              <Button
-                type="button"
-                disabled={busy || sections.length === 0}
-                onClick={() => resolveMutation.mutate('merge')}
-              >
-                Save merged copy
-              </Button>
-            </>
-          )}
-        </DialogFooter>
+        <ConflictDialogFooter
+          mode={mode}
+          busy={busy}
+          hasSections={sections.length > 0}
+          onReview={() => setMode('review')}
+          onDecideLater={() => onOpenChange(false)}
+          onBack={() => setMode('choose')}
+          onMerge={() => resolveMutation.mutate('merge')}
+        />
       </DialogContent>
     </Dialog>
   );

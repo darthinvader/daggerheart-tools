@@ -35,75 +35,82 @@ export function exportCampaignAsJson(campaign: Campaign): void {
   downloadBlob(blob, `${slugify(campaign.name)}-export.json`);
 }
 
+function npcSectionLines(npcs: NonNullable<Campaign['npcs']>): string[] {
+  const lines: string[] = [];
+  for (const npc of npcs) {
+    const disposition = npc.disposition ?? 'neutral';
+    lines.push(`### ${npc.name} (${disposition})`);
+    if (npc.motivation) lines.push(`**Motive:** ${npc.motivation}`);
+    if (npc.description) lines.push(`**Description:** ${npc.description}`);
+    if (npc.personality) lines.push(`**Personality:** ${npc.personality}`);
+    lines.push('');
+  }
+  return lines;
+}
+
+function locationSectionLines(
+  locations: NonNullable<Campaign['locations']>
+): string[] {
+  const lines: string[] = [];
+  for (const loc of locations) {
+    lines.push(`### ${loc.name}`);
+    if (loc.atmosphere) lines.push(`**Atmosphere:** ${loc.atmosphere}`);
+    if (loc.description) lines.push(`**Description:** ${loc.description}`);
+    lines.push('');
+  }
+  return lines;
+}
+
+function questSectionLines(quests: NonNullable<Campaign['quests']>): string[] {
+  const lines: string[] = [];
+  for (const quest of quests) {
+    const status = quest.status ?? 'available';
+    lines.push(`### ${quest.title} (${status})`);
+    if (quest.description) lines.push(`**Description:** ${quest.description}`);
+    lines.push('');
+  }
+  return lines;
+}
+
+function sessionSectionLines(
+  sessions: NonNullable<Campaign['sessions']>
+): string[] {
+  const lines: string[] = [];
+  for (const session of sessions) {
+    const dateStr = session.date ?? 'no date';
+    const status = session.status ?? 'planned';
+    lines.push(`### Session ${session.sessionNumber} - ${dateStr} (${status})`);
+    if (session.agenda) lines.push(`**Agenda:** ${session.agenda}`);
+    if (session.summary) lines.push(`**Summary:** ${session.summary}`);
+    lines.push('');
+  }
+  return lines;
+}
+
 /**
  * Export a campaign as a human-readable Markdown file download.
  */
 export function exportCampaignAsMarkdown(campaign: Campaign): void {
   const lines: string[] = [];
 
-  // Header
-  lines.push(`# Campaign: ${campaign.name}`);
   const phase = campaign.phase ?? 'act-1';
   const playerCount = campaign.players?.length ?? 0;
   const sessionCount = campaign.sessions?.length ?? 0;
+  lines.push(`# Campaign: ${campaign.name}`);
   lines.push(
     `**Phase:** ${phase} | **Players:** ${playerCount} | **Sessions:** ${sessionCount}`
   );
   lines.push('');
 
-  // NPCs
-  const npcs = campaign.npcs ?? [];
-  if (npcs.length > 0) {
-    lines.push('## NPCs');
-    for (const npc of npcs) {
-      const disposition = npc.disposition ?? 'neutral';
-      lines.push(`### ${npc.name} (${disposition})`);
-      if (npc.motivation) lines.push(`**Motive:** ${npc.motivation}`);
-      if (npc.description) lines.push(`**Description:** ${npc.description}`);
-      if (npc.personality) lines.push(`**Personality:** ${npc.personality}`);
-      lines.push('');
-    }
-  }
-
-  // Locations
-  const locations = campaign.locations ?? [];
-  if (locations.length > 0) {
-    lines.push('## Locations');
-    for (const loc of locations) {
-      lines.push(`### ${loc.name}`);
-      if (loc.atmosphere) lines.push(`**Atmosphere:** ${loc.atmosphere}`);
-      if (loc.description) lines.push(`**Description:** ${loc.description}`);
-      lines.push('');
-    }
-  }
-
-  // Quests
-  const quests = campaign.quests ?? [];
-  if (quests.length > 0) {
-    lines.push('## Quests');
-    for (const quest of quests) {
-      const status = quest.status ?? 'available';
-      lines.push(`### ${quest.title} (${status})`);
-      if (quest.description)
-        lines.push(`**Description:** ${quest.description}`);
-      lines.push('');
-    }
-  }
-
-  // Sessions
-  const sessions = campaign.sessions ?? [];
-  if (sessions.length > 0) {
-    lines.push('## Sessions');
-    for (const session of sessions) {
-      const dateStr = session.date ?? 'no date';
-      const status = session.status ?? 'planned';
-      lines.push(
-        `### Session ${session.sessionNumber} - ${dateStr} (${status})`
-      );
-      if (session.agenda) lines.push(`**Agenda:** ${session.agenda}`);
-      if (session.summary) lines.push(`**Summary:** ${session.summary}`);
-      lines.push('');
-    }
+  const sections: Array<[string, string[]]> = [
+    ['## NPCs', npcSectionLines(campaign.npcs ?? [])],
+    ['## Locations', locationSectionLines(campaign.locations ?? [])],
+    ['## Quests', questSectionLines(campaign.quests ?? [])],
+    ['## Sessions', sessionSectionLines(campaign.sessions ?? [])],
+  ];
+  for (const [heading, sectionLines] of sections) {
+    if (sectionLines.length === 0) continue;
+    lines.push(heading, ...sectionLines);
   }
 
   const markdown = lines.join('\n');

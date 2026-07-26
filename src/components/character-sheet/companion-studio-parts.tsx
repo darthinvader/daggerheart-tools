@@ -1,7 +1,7 @@
 import { Heart, PawPrint, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import type { CompanionDisplayVariant } from '@/components/companion/companion-display';
+import type { CompanionDisplayVariant } from '@/components/companion/types';
 import type { RestStudioSurface } from '@/components/rest/rest-studio-context';
 import {
   BuildStudioBody,

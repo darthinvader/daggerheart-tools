@@ -494,25 +494,16 @@ function VotingInterface({
 // Main page component
 // =====================================================================================
 
-function ScheduleVotePage() {
-  const { shareCode } = Route.useParams();
-  const { user } = useAuth();
-
+function useSchedulingPoll(shareCode: string, currentUserId: string) {
   const [poll, setPoll] = useState<SchedulingPoll | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [playerName, setPlayerName] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-
   // Local staged votes: slotId -> value
   const [stagedVotes, setStagedVotes] = useState<Map<string, PollVoteValue>>(
     new Map()
   );
   const [hasLocalChanges, setHasLocalChanges] = useState(false);
 
-  const currentUserId = user?.id ?? '';
-
-  // Load poll
   useEffect(() => {
     let cancelled = false;
     getSchedulingPollByShareCode(shareCode)
@@ -522,8 +513,7 @@ function ScheduleVotePage() {
           setPoll(data);
           // Pre-populate staged votes from existing votes
           if (currentUserId) {
-            const existing = buildVoteMap(data, currentUserId);
-            setStagedVotes(existing);
+            setStagedVotes(buildVoteMap(data, currentUserId));
           }
         } else {
           setNotFound(true);
@@ -540,18 +530,6 @@ function ScheduleVotePage() {
     };
   }, [shareCode, currentUserId]);
 
-  const slotSummaries = useMemo(
-    () => (poll ? computeSlotSummaries(poll) : []),
-    [poll]
-  );
-
-  const bestSlots = useMemo(() => (poll ? computeBestSlots(poll) : []), [poll]);
-
-  const bestSlotIds = useMemo(
-    () => new Set(bestSlots.map(s => s.id)),
-    [bestSlots]
-  );
-
   const setVote = useCallback((slotId: string, value: PollVoteValue) => {
     setStagedVotes(prev => {
       const next = new Map(prev);
@@ -560,6 +538,37 @@ function ScheduleVotePage() {
     });
     setHasLocalChanges(true);
   }, []);
+
+  return {
+    poll,
+    setPoll,
+    loading,
+    notFound,
+    stagedVotes,
+    setVote,
+    hasLocalChanges,
+    setHasLocalChanges,
+  };
+}
+
+function useVoteSubmit({
+  shareCode,
+  poll,
+  currentUserId,
+  playerName,
+  stagedVotes,
+  setPoll,
+  setHasLocalChanges,
+}: {
+  shareCode: string;
+  poll: SchedulingPoll | null;
+  currentUserId: string;
+  playerName: string;
+  stagedVotes: Map<string, PollVoteValue>;
+  setPoll: (poll: SchedulingPoll) => void;
+  setHasLocalChanges: (value: boolean) => void;
+}) {
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = useCallback(async () => {
     if (!poll || !currentUserId) return;
@@ -604,7 +613,57 @@ function ScheduleVotePage() {
         toast.error('Vote saved, but failed to refresh results');
       }
     }
-  }, [poll, currentUserId, playerName, stagedVotes, shareCode]);
+  }, [
+    poll,
+    currentUserId,
+    playerName,
+    stagedVotes,
+    shareCode,
+    setPoll,
+    setHasLocalChanges,
+  ]);
+
+  return { submitting, handleSubmit };
+}
+
+function ScheduleVotePage() {
+  const { shareCode } = Route.useParams();
+  const { user } = useAuth();
+  const [playerName, setPlayerName] = useState('');
+
+  const currentUserId = user?.id ?? '';
+
+  const {
+    poll,
+    setPoll,
+    loading,
+    notFound,
+    stagedVotes,
+    setVote,
+    hasLocalChanges,
+    setHasLocalChanges,
+  } = useSchedulingPoll(shareCode, currentUserId);
+  const { submitting, handleSubmit } = useVoteSubmit({
+    shareCode,
+    poll,
+    currentUserId,
+    playerName,
+    stagedVotes,
+    setPoll,
+    setHasLocalChanges,
+  });
+
+  const slotSummaries = useMemo(
+    () => (poll ? computeSlotSummaries(poll) : []),
+    [poll]
+  );
+
+  const bestSlots = useMemo(() => (poll ? computeBestSlots(poll) : []), [poll]);
+
+  const bestSlotIds = useMemo(
+    () => new Set(bestSlots.map(s => s.id)),
+    [bestSlots]
+  );
 
   if (loading) return <LoadingState />;
   if (notFound || !poll) return <NotFoundState />;

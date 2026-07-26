@@ -125,7 +125,85 @@ export interface StandardGearSlotSectionProps {
   onHomebrewArmorChange?: (value: Partial<StandardArmor>) => void;
 }
 
-export function StandardGearSlotSection({
+export function StandardGearSlotSection(props: StandardGearSlotSectionProps) {
+  if (props.slot === 'armor') return <ArmorSlotSection {...props} />;
+  return <WeaponSlotSection {...props} />;
+}
+
+function ArmorSlotSection({
+  mode,
+  onModeChange,
+  allowedTiers,
+  campaignId,
+  studio,
+  commitPatch,
+  goldDisplay,
+  armor,
+  onArmorChange,
+  homebrewArmor,
+  onHomebrewArmorChange,
+}: StandardGearSlotSectionProps) {
+  const pickStandard = (item: StandardArmor | null) => {
+    if (studio && commitPatch) {
+      commitPatch(patchEquipStandardArmor(item), item !== null);
+      return;
+    }
+    onArmorChange?.(item);
+  };
+
+  if (studio) {
+    return (
+      <SlotShell studio>
+        <EquipmentSection
+          title="Armor"
+          items={ALL_STANDARD_ARMOR}
+          selectedItem={armor ?? null}
+          onSelect={pickStandard}
+          allowedTiers={allowedTiers}
+          studio
+          pickerKind="armor"
+          goldDisplay={goldDisplay}
+        />
+      </SlotShell>
+    );
+  }
+
+  return (
+    <SlotShell studio={false}>
+      <ModeTabs
+        modes={EQUIPMENT_MODES}
+        activeMode={mode}
+        onModeChange={onModeChange}
+      />
+      {mode === 'custom' ? (
+        <HomebrewArmorForm
+          value={homebrewArmor ?? {}}
+          onChange={value => onHomebrewArmorChange?.(value)}
+        />
+      ) : mode === 'homebrew' ? (
+        <HomebrewEquipmentBrowser<StandardArmor>
+          equipmentType="armor"
+          campaignId={campaignId}
+          selectedItem={armor ?? null}
+          onSelect={(item, _contentId) => onArmorChange?.(item)}
+          emptyMessage="No homebrew armor found."
+        />
+      ) : (
+        <EquipmentSection
+          title="Armor"
+          items={ALL_STANDARD_ARMOR}
+          selectedItem={armor ?? null}
+          onSelect={pickStandard}
+          allowedTiers={allowedTiers}
+          pickerKind="armor"
+          goldDisplay={goldDisplay}
+        />
+      )}
+    </SlotShell>
+  );
+}
+
+function WeaponSlotSection({
   slot,
   mode,
   onModeChange,
@@ -138,73 +216,8 @@ export function StandardGearSlotSection({
   onWeaponChange,
   homebrewWeapon,
   onHomebrewWeaponChange,
-  armor,
-  onArmorChange,
-  homebrewArmor,
-  onHomebrewArmorChange,
 }: StandardGearSlotSectionProps) {
-  if (slot === 'armor') {
-    const pickStandard = (item: StandardArmor | null) => {
-      if (studio && commitPatch) {
-        commitPatch(patchEquipStandardArmor(item), item !== null);
-        return;
-      }
-      onArmorChange?.(item);
-    };
-
-    if (studio) {
-      return (
-        <SlotShell studio>
-          <EquipmentSection
-            title="Armor"
-            items={ALL_STANDARD_ARMOR}
-            selectedItem={armor ?? null}
-            onSelect={pickStandard}
-            allowedTiers={allowedTiers}
-            studio
-            pickerKind="armor"
-            goldDisplay={goldDisplay}
-          />
-        </SlotShell>
-      );
-    }
-
-    return (
-      <SlotShell studio={false}>
-        <ModeTabs
-          modes={EQUIPMENT_MODES}
-          activeMode={mode}
-          onModeChange={onModeChange}
-        />
-        {mode === 'custom' ? (
-          <HomebrewArmorForm
-            value={homebrewArmor ?? {}}
-            onChange={value => onHomebrewArmorChange?.(value)}
-          />
-        ) : mode === 'homebrew' ? (
-          <HomebrewEquipmentBrowser<StandardArmor>
-            equipmentType="armor"
-            campaignId={campaignId}
-            selectedItem={armor ?? null}
-            onSelect={(item, _contentId) => onArmorChange?.(item)}
-            emptyMessage="No homebrew armor found."
-          />
-        ) : (
-          <EquipmentSection
-            title="Armor"
-            items={ALL_STANDARD_ARMOR}
-            selectedItem={armor ?? null}
-            onSelect={pickStandard}
-            allowedTiers={allowedTiers}
-            pickerKind="armor"
-            goldDisplay={goldDisplay}
-          />
-        )}
-      </SlotShell>
-    );
-  }
-
-  const config = WEAPON_SLOT_CONFIG[slot];
+  const config = WEAPON_SLOT_CONFIG[slot as WeaponSlot];
   const pickStandard = (item: PrimaryWeapon | SecondaryWeapon | null) => {
     if (studio && commitPatch) {
       commitPatch(config.patch(item), item !== null);

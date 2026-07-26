@@ -2,14 +2,13 @@ import { useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { StatsHeritageFeatureBlock } from './stats-heritage-inline';
+import { StatsHeritageFeatureBlock } from './stats-heritage-feature-block';
 import type {
   HeritageFeatureTone,
-  HeritageReadFeature,
   HeritageReadPanelProps,
 } from './stats-heritage-types';
 
-export type { HeritageFeatureTone, HeritageReadFeature };
+export type { HeritageFeatureTone };
 
 const HERITAGE_BADGE_COLLAPSE_THRESHOLD = 4;
 
@@ -63,25 +62,6 @@ function HeritageReadBadges({
         </button>
       ) : null}
     </div>
-  );
-}
-
-export function HeritageFeatureChip({
-  label,
-  name,
-  description,
-  tone,
-}: HeritageReadFeature) {
-  return (
-    <span
-      className={cn('heritage-feature-chip', `heritage-feature-chip-${tone}`)}
-      title={
-        description ? `${label}: ${name} — ${description}` : `${label}: ${name}`
-      }
-    >
-      <span className="heritage-feature-chip-label">{label}</span>
-      <span className="heritage-feature-chip-name">{name}</span>
-    </span>
   );
 }
 

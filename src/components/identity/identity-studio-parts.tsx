@@ -26,15 +26,18 @@ import {
   normalizeIdentityFormValues,
 } from '@/lib/utils/identity-background';
 import type { IdentityTraitVisualKind } from '@/lib/utils/identity-trait-visuals';
+import type {
+  IdentityStudioSubsection,
+  IdentityStudioSurfaceCore,
+} from './identity-studio-shared';
 import {
   APPEARANCE_TRAIT_META,
   APPEARANCE_TRAIT_ORDER,
   type AppearanceTraitKey,
 } from './identity-trait-fields';
 import { IdentityTraitTile } from './identity-trait-tile';
-import type { IdentityStudioCore } from './use-identity-studio-core';
 
-export type IdentityStudioSubsection = 'profile' | 'background' | 'connections';
+export type { IdentityStudioSubsection } from './identity-studio-shared';
 
 const IDENTITY_STUDIO_META: Record<
   IdentityStudioSubsection,
@@ -54,27 +57,6 @@ const IDENTITY_STUDIO_META: Record<
     title: 'Connections',
     blurb: 'Party bonds and relationships',
     Icon: Link2,
-  },
-};
-
-export const IDENTITY_PANEL_EDIT_META: Record<
-  IdentityStudioSubsection,
-  { editTitle: string; editAriaLabel: string; editLabel: string }
-> = {
-  profile: {
-    editTitle: 'Edit profile',
-    editAriaLabel: 'Edit profile',
-    editLabel: 'Edit profile',
-  },
-  background: {
-    editTitle: 'Edit background',
-    editAriaLabel: 'Edit background',
-    editLabel: 'Edit background',
-  },
-  connections: {
-    editTitle: 'Edit connections',
-    editAriaLabel: 'Edit connections',
-    editLabel: 'Edit connections',
   },
 };
 
@@ -151,7 +133,7 @@ export function IdentityStudioBody({
 export function IdentityReadEditSurface({
   core,
 }: {
-  core: IdentityStudioCore;
+  core: IdentityStudioSurfaceCore;
 }) {
   if (core.editing) {
     return (

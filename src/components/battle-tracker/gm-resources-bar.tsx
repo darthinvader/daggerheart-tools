@@ -6,17 +6,8 @@
  * rest, and the active/empty environment panel. Parts live in the
  * `gm-resources-bar-*` siblings.
  */
-import { Moon, Timer } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import type { UndoActions } from '@/lib/undo';
 import { cn } from '@/lib/utils';
 import type { FearGainResult } from '../rest';
@@ -32,12 +23,15 @@ import {
   EmptyEnvironmentPanel,
 } from './gm-resources-bar-controls';
 import {
+  type CountdownEntry,
+  CountdownTickButton,
   DifficultyReference,
   FearCounter,
   GmDieRoller,
   MassiveToggle,
+  PartyRestButton,
 } from './gm-resources-bar-parts';
-import { ToolsDivider, toolsSegmentLabelClass } from './gm-tools-segment';
+import { ToolsDivider } from './gm-tools-segment';
 import { PartyRestDialog } from './party-rest-dialog';
 import type {
   AdversaryTracker,
@@ -50,28 +44,31 @@ import { useGmDieRoll } from './use-gm-die-roll';
 type Selection = TrackerSelection | null;
 type Spotlight = { id: string; kind: string } | null;
 
-export function GMResourcesBar({
-  characterCount,
-  environments,
-  adversaries,
-  fearPool,
-  maxFear: maxFearProp,
-  selection,
-  spotlight,
-  useMassiveThreshold,
-  undoActions,
-  onFearChange,
-  onUseMassiveThresholdChange,
-  onAddEnvironment,
-  onSelectEnvironment,
-  onRemoveEnvironment,
-  onSpotlightEnvironment,
-  onEditEnvironment,
-  onEnvironmentChange,
-  onAdversaryChange: _onAdversaryChange,
-  onReduceAllCountdowns,
-  className,
-}: {
+function collectActiveCountdowns(
+  environments: EnvironmentTracker[],
+  adversaries: AdversaryTracker[]
+): CountdownEntry[] {
+  const fromEnvironment = (e: EnvironmentTracker): CountdownEntry => ({
+    name: e.source.name,
+    label: e.countdownLabel,
+    value: e.countdown ?? 0,
+    start: e.countdownStart,
+    loop: e.countdownLoop ?? false,
+  });
+  const fromAdversary = (a: AdversaryTracker): CountdownEntry => ({
+    name: a.source.name,
+    label: a.countdownLabel,
+    value: a.countdown ?? 0,
+    start: a.countdownStart,
+    loop: a.countdownLoop ?? false,
+  });
+  return [
+    ...environments.filter(e => e.countdownEnabled).map(fromEnvironment),
+    ...adversaries.filter(a => a.countdownEnabled).map(fromAdversary),
+  ];
+}
+
+interface GMResourcesBarProps {
   characterCount: number;
   environments: EnvironmentTracker[];
   adversaries: AdversaryTracker[];
@@ -102,7 +99,30 @@ export function GMResourcesBar({
   ) => void;
   onReduceAllCountdowns: () => void;
   className?: string;
-}) {
+}
+
+export function GMResourcesBar({
+  characterCount,
+  environments,
+  adversaries,
+  fearPool,
+  maxFear: maxFearProp,
+  selection,
+  spotlight,
+  useMassiveThreshold,
+  undoActions,
+  onFearChange,
+  onUseMassiveThresholdChange,
+  onAddEnvironment,
+  onSelectEnvironment,
+  onRemoveEnvironment,
+  onSpotlightEnvironment,
+  onEditEnvironment,
+  onEnvironmentChange,
+  onAdversaryChange: _onAdversaryChange,
+  onReduceAllCountdowns,
+  className,
+}: GMResourcesBarProps) {
   // SRD caps Fear at 12; an active environment feature can raise the cap.
   const activeEnvironment = environments[0] ?? null;
   const maxFear =
@@ -122,28 +142,7 @@ export function GMResourcesBar({
     [fearPool, maxFear, onFearChange]
   );
 
-  const activeCountdowns = [
-    ...environments
-      .filter(e => e.countdownEnabled)
-      .map(e => ({
-        name: e.source.name,
-        label: e.countdownLabel,
-        value: e.countdown ?? 0,
-        start: e.countdownStart,
-        loop: e.countdownLoop ?? false,
-      })),
-    ...adversaries
-      .filter(a => a.countdownEnabled)
-      .map(a => ({
-        name: a.source.name,
-        label: a.countdownLabel,
-        value: a.countdown ?? 0,
-        start: a.countdownStart,
-        loop: a.countdownLoop ?? false,
-      })),
-  ];
-  const enabledCountdowns = activeCountdowns.length;
-  const triggeredCountdowns = activeCountdowns.filter(c => c.value === 0);
+  const activeCountdowns = collectActiveCountdowns(environments, adversaries);
 
   return (
     <div className={cn('battle-command-bar', className)}>
@@ -186,104 +185,15 @@ export function GMResourcesBar({
           />
         )}
         {/* Reduce All Counters Button — flashes while any countdown sits at 0 */}
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className={cn(
-                  'bg-muted/40 hover:bg-muted h-9 min-h-0 gap-1.5 rounded-lg border px-2',
-                  triggeredCountdowns.length > 0 &&
-                    'animate-pulse border-amber-500/60 bg-amber-500/15 hover:bg-amber-500/25'
-                )}
-                onClick={onReduceAllCountdowns}
-                disabled={enabledCountdowns === 0}
-              >
-                <Timer className="size-4 text-amber-500" />
-                <span className={toolsSegmentLabelClass}>Tick</span>
-                <Badge
-                  variant="secondary"
-                  className={cn(
-                    'h-4 px-1 text-[10px]',
-                    triggeredCountdowns.length > 0 &&
-                      'bg-amber-500/25 text-amber-600 dark:text-amber-400'
-                  )}
-                >
-                  {triggeredCountdowns.length > 0
-                    ? `${triggeredCountdowns.length}!`
-                    : enabledCountdowns}
-                </Badge>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="max-w-xs p-3">
-              {enabledCountdowns > 0 ? (
-                <div className="space-y-1.5">
-                  <p className="font-medium">
-                    Tick all countdowns −1 (SRD: standard countdowns tick on
-                    every PC action roll). Shortcut: <strong>T</strong>
-                  </p>
-                  <ul className="space-y-0.5 text-xs">
-                    {activeCountdowns.map((c, i) => (
-                      <li key={i} className="flex items-center gap-1.5">
-                        <span
-                          className={cn(
-                            'font-bold tabular-nums',
-                            c.value === 0
-                              ? 'text-amber-500'
-                              : 'text-muted-foreground'
-                          )}
-                        >
-                          {c.value}
-                          {c.start !== undefined ? `/${c.start}` : ''}
-                        </span>
-                        <span className="truncate">
-                          {c.name}
-                          {c.label ? ` — ${c.label}` : ''}
-                          {c.loop ? ' (loop)' : ''}
-                        </span>
-                        {c.value === 0 && (
-                          <span className="font-bold text-amber-500">⚡</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                  {triggeredCountdowns.length > 0 && (
-                    <p className="border-t pt-1.5 text-xs font-medium text-amber-500">
-                      {triggeredCountdowns.length} triggered — apply effects,
-                      then reset loops on the cards.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                'No active countdowns'
-              )}
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <CountdownTickButton
+          activeCountdowns={activeCountdowns}
+          onReduceAllCountdowns={onReduceAllCountdowns}
+        />
         {/* Party Rest Button - triggers Fear gain per Chapter 3 */}
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="bg-muted/40 hover:bg-muted h-9 min-h-0 gap-1.5 rounded-lg border px-2"
-                onClick={() => setIsPartyRestOpen(true)}
-                disabled={characterCount === 0}
-              >
-                <Moon className="size-4 text-indigo-500" />
-                <span className={toolsSegmentLabelClass}>Rest</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Party takes a rest - GM gains Fear</p>
-              <p className="text-muted-foreground text-xs">
-                Short: 1d4, Long: {characterCount} PCs + 1d4
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <PartyRestButton
+          characterCount={characterCount}
+          onOpen={() => setIsPartyRestOpen(true)}
+        />
         {/* Environment — empty state stays inline; active env gets its own row */}
         {!activeEnvironment && (
           <>

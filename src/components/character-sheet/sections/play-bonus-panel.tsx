@@ -238,6 +238,94 @@ function getExperienceBonusSources(
   return sources;
 }
 
+const EQUIPMENT_ACTIVATED_KEYS = {
+  armor: 'armorActivated',
+  'primary weapon': 'primaryWeaponActivated',
+  'secondary weapon': 'secondaryWeaponActivated',
+  'combat wheelchair': 'wheelchairActivated',
+} as const;
+
+function toggleEquipmentSource(
+  state: TabProps['state'],
+  handlers: TabProps['handlers'],
+  sourceName: string,
+  detail: string | undefined
+) {
+  const slotLabel = (detail ?? sourceName).split('::')[0].toLowerCase();
+  const activatedKey =
+    EQUIPMENT_ACTIVATED_KEYS[
+      slotLabel as keyof typeof EQUIPMENT_ACTIVATED_KEYS
+    ];
+
+  if (activatedKey) {
+    handlers.setEquipment({
+      ...state.equipment,
+      [activatedKey]: state.equipment[activatedKey] === false,
+    });
+    return;
+  }
+
+  handlers.setEquipment({
+    ...state.equipment,
+    customSlots: (state.equipment.customSlots ?? []).map(slot =>
+      (slot.name || 'Custom Equipment').toLowerCase() === slotLabel
+        ? { ...slot, activated: slot.activated === false }
+        : slot
+    ),
+  });
+}
+
+function toggleInArray(arr: string[] | undefined, detail: string): string[] {
+  const set = new Set(arr ?? []);
+  if (set.has(detail)) {
+    set.delete(detail);
+  } else {
+    set.add(detail);
+  }
+  return [...set];
+}
+
+function toggleDisabledFeature<
+  Selection extends { disabledFeatures?: string[] },
+>(
+  selection: Selection | null | undefined,
+  setSelection: (v: Selection) => void,
+  detail: string
+) {
+  if (!selection) return;
+  setSelection({
+    ...selection,
+    disabledFeatures: toggleInArray(selection.disabledFeatures, detail),
+  });
+}
+
+function applyToggleSource(
+  state: TabProps['state'],
+  handlers: TabProps['handlers'],
+  sourceType: string,
+  sourceName: string,
+  detail: string | undefined
+) {
+  if (sourceType === 'equipment-item' || sourceType === 'equipment-feature') {
+    toggleEquipmentSource(state, handlers, sourceName, detail);
+    return;
+  }
+
+  if (!detail) return;
+
+  if (sourceType === 'class-feature' || sourceType === 'subclass-feature') {
+    toggleDisabledFeature(
+      state.classSelection,
+      handlers.setClassSelection,
+      detail
+    );
+  } else if (sourceType === 'ancestry-feature') {
+    toggleDisabledFeature(state.ancestry, handlers.setAncestry, detail);
+  } else if (sourceType === 'community-feature') {
+    toggleDisabledFeature(state.community, handlers.setCommunity, detail);
+  }
+}
+
 /** Active bonus sources — toggle equipment and features at the table. */
 export function PlayBonusPanel({ state, handlers }: TabProps) {
   const bonusBreakdown = useMemo(
@@ -279,88 +367,9 @@ export function PlayBonusPanel({ state, handlers }: TabProps) {
   );
 
   const handleToggleSource: ToggleBonusSourceCallback = useCallback(
-    (sourceType, sourceName, detail) => {
-      if (
-        sourceType === 'equipment-item' ||
-        sourceType === 'equipment-feature'
-      ) {
-        const slotLabel = (detail ?? sourceName).split('::')[0].toLowerCase();
-        if (slotLabel === 'armor') {
-          handlers.setEquipment({
-            ...state.equipment,
-            armorActivated: state.equipment.armorActivated === false,
-          });
-        } else if (slotLabel === 'primary weapon') {
-          handlers.setEquipment({
-            ...state.equipment,
-            primaryWeaponActivated:
-              state.equipment.primaryWeaponActivated === false,
-          });
-        } else if (slotLabel === 'secondary weapon') {
-          handlers.setEquipment({
-            ...state.equipment,
-            secondaryWeaponActivated:
-              state.equipment.secondaryWeaponActivated === false,
-          });
-        } else if (slotLabel === 'combat wheelchair') {
-          handlers.setEquipment({
-            ...state.equipment,
-            wheelchairActivated: state.equipment.wheelchairActivated === false,
-          });
-        } else {
-          handlers.setEquipment({
-            ...state.equipment,
-            customSlots: (state.equipment.customSlots ?? []).map(slot =>
-              (slot.name || 'Custom Equipment').toLowerCase() === slotLabel
-                ? { ...slot, activated: slot.activated === false }
-                : slot
-            ),
-          });
-        }
-        return;
-      }
-
-      if (!detail) return;
-
-      const toggleInArray = (arr: string[] | undefined): string[] => {
-        const set = new Set(arr ?? []);
-        if (set.has(detail)) {
-          set.delete(detail);
-        } else {
-          set.add(detail);
-        }
-        return [...set];
-      };
-
-      if (sourceType === 'class-feature' || sourceType === 'subclass-feature') {
-        if (!state.classSelection) return;
-        handlers.setClassSelection({
-          ...state.classSelection,
-          disabledFeatures: toggleInArray(
-            state.classSelection.disabledFeatures
-          ),
-        });
-      } else if (sourceType === 'ancestry-feature') {
-        if (!state.ancestry) return;
-        handlers.setAncestry({
-          ...state.ancestry,
-          disabledFeatures: toggleInArray(state.ancestry.disabledFeatures),
-        });
-      } else if (sourceType === 'community-feature') {
-        if (!state.community) return;
-        handlers.setCommunity({
-          ...state.community,
-          disabledFeatures: toggleInArray(state.community.disabledFeatures),
-        });
-      }
-    },
-    [
-      state.classSelection,
-      state.ancestry,
-      state.community,
-      state.equipment,
-      handlers,
-    ]
+    (sourceType, sourceName, detail) =>
+      applyToggleSource(state, handlers, sourceType, sourceName, detail),
+    [state, handlers]
   );
 
   return (

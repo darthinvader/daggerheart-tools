@@ -11,7 +11,6 @@ import { SLOT_PRESETS } from '@/components/equipment/constants';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
-import type { HomebrewEquipment } from '@/lib/schemas/homebrew';
 import { cn } from '@/lib/utils';
 
 type EquipmentCategory = 'weapon' | 'armor' | 'wheelchair' | 'custom';
@@ -25,11 +24,9 @@ import {
   WeaponSection,
   WheelchairSection,
 } from './equipment-form-sections';
+import type { EquipmentFormData } from './equipment-form-types';
 import { GuidancePanel } from './guidance-panel';
 import { useEquipmentFormState } from './use-equipment-form-state';
-
-/** Export the equipment content type for external use */
-export type EquipmentFormData = HomebrewEquipment['content'];
 
 interface EquipmentFormProps {
   initialData?: EquipmentFormData;

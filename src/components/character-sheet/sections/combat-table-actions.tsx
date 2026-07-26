@@ -35,6 +35,165 @@ function formatDelta(value: number, resource: 'Hope' | 'Stress'): string {
   return `${verb} ${Math.abs(value)} ${resource}`;
 }
 
+function applyStressDelta(
+  action: TableAction,
+  state: TabProps['state'],
+  handlers: TabProps['handlers']
+) {
+  if (action.stressDelta == null || action.stressDelta === 0) return;
+  const targetStress = state.resources.stress.current + action.stressDelta;
+  const result = applyStressWithOverflow(
+    state.resources.stress.current,
+    state.resources.stress.max,
+    state.resources.hp.current,
+    targetStress
+  );
+
+  handlers.setResources({
+    ...state.resources,
+    stress: { ...state.resources.stress, current: result.newStress },
+    hp: { ...state.resources.hp, current: result.newHp },
+  });
+
+  if (
+    result.shouldBecomeVulnerable &&
+    shouldAddVulnerableFromStress(
+      result.newStress,
+      state.resources.stress.max,
+      state.conditions.items
+    )
+  ) {
+    handlers.setConditions({
+      ...state.conditions,
+      items: [...state.conditions.items, 'Vulnerable'],
+    });
+  }
+}
+
+function applyHopeDelta(
+  action: TableAction,
+  maxHope: number,
+  state: TabProps['state'],
+  handlers: TabProps['handlers']
+) {
+  if (action.hopeDelta == null || action.hopeDelta === 0) return;
+  const nextHope = Math.max(
+    0,
+    Math.min(maxHope, state.hopeWithScars.current + action.hopeDelta)
+  );
+  handlers.setHopeWithScars({
+    ...state.hopeWithScars,
+    current: nextHope,
+  });
+}
+
+interface ActionListProps {
+  variant: 'default' | 'combat';
+  actions: TableAction[];
+  sortedItems: TableAction[];
+  getReorderProps: (itemKey: string, index: number) => Record<string, unknown>;
+  onTap: (action: TableAction) => void;
+}
+
+function ActionList({
+  variant,
+  actions,
+  sortedItems,
+  getReorderProps,
+  onTap,
+}: ActionListProps) {
+  if (variant === 'combat') {
+    return (
+      <CombatFlowList variant="grid" itemCount={sortedItems.length}>
+        {sortedItems.map((action, index) => (
+          <CombatFlowRow
+            key={action.id}
+            itemKey={action.id}
+            name={action.label}
+            meta={action.costHint}
+            description={action.description}
+            tone="action"
+            active
+            onClick={() => onTap(action)}
+            {...getReorderProps(action.id, index)}
+          />
+        ))}
+      </CombatFlowList>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {actions.map(action => (
+        <Button
+          key={action.id}
+          type="button"
+          variant="outline"
+          size="sm"
+          title={action.description}
+          onClick={() => onTap(action)}
+        >
+          {action.label}
+          {action.costHint ? (
+            <span className="text-muted-foreground ml-1 text-xs">
+              {action.costHint}
+            </span>
+          ) : null}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+interface ConfirmActionDialogProps {
+  action: TableAction | null;
+  onApply: (action: TableAction) => void;
+  onClose: () => void;
+}
+
+function ConfirmActionDialog({
+  action,
+  onApply,
+  onClose,
+}: ConfirmActionDialogProps) {
+  return (
+    <AlertDialog
+      open={action != null}
+      onOpenChange={open => {
+        if (!open) onClose();
+      }}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            Apply {action?.label ?? 'shortcut'}?
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {action ? (
+              <>
+                This shortcut changes both Hope and Stress:{' '}
+                {formatDelta(action.hopeDelta ?? 0, 'Hope')} and{' '}
+                {formatDelta(action.stressDelta ?? 0, 'Stress')}.
+              </>
+            ) : null}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => {
+              if (action) onApply(action);
+              onClose();
+            }}
+          >
+            Apply
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 /** One-tap custom shortcuts — applies hope/stress deltas; confirms when both are set. */
 export function CombatTableActions({
   actions,
@@ -51,47 +210,8 @@ export function CombatTableActions({
 
   const applyAction = useCallback(
     (action: TableAction) => {
-      if (action.stressDelta != null && action.stressDelta !== 0) {
-        const targetStress =
-          state.resources.stress.current + action.stressDelta;
-        const result = applyStressWithOverflow(
-          state.resources.stress.current,
-          state.resources.stress.max,
-          state.resources.hp.current,
-          targetStress
-        );
-
-        handlers.setResources({
-          ...state.resources,
-          stress: { ...state.resources.stress, current: result.newStress },
-          hp: { ...state.resources.hp, current: result.newHp },
-        });
-
-        if (
-          result.shouldBecomeVulnerable &&
-          shouldAddVulnerableFromStress(
-            result.newStress,
-            state.resources.stress.max,
-            state.conditions.items
-          )
-        ) {
-          handlers.setConditions({
-            ...state.conditions,
-            items: [...state.conditions.items, 'Vulnerable'],
-          });
-        }
-      }
-
-      if (action.hopeDelta != null && action.hopeDelta !== 0) {
-        const nextHope = Math.max(
-          0,
-          Math.min(maxHope, state.hopeWithScars.current + action.hopeDelta)
-        );
-        handlers.setHopeWithScars({
-          ...state.hopeWithScars,
-          current: nextHope,
-        });
-      }
+      applyStressDelta(action, state, handlers);
+      applyHopeDelta(action, maxHope, state, handlers);
     },
     [handlers, maxHope, state]
   );
@@ -119,85 +239,23 @@ export function CombatTableActions({
 
   if (sortedItems.length === 0) return null;
 
-  const actionList =
-    variant === 'combat' ? (
-      <CombatFlowList variant="grid" itemCount={sortedItems.length}>
-        {sortedItems.map((action, index) => (
-          <CombatFlowRow
-            key={action.id}
-            itemKey={action.id}
-            name={action.label}
-            meta={action.costHint}
-            description={action.description}
-            tone="action"
-            active
-            onClick={() => handleTap(action)}
-            {...getReorderProps(action.id, index)}
-          />
-        ))}
-      </CombatFlowList>
-    ) : (
-      <div className="flex flex-wrap gap-2">
-        {actions.map(action => (
-          <Button
-            key={action.id}
-            type="button"
-            variant="outline"
-            size="sm"
-            title={action.description}
-            onClick={() => handleTap(action)}
-          >
-            {action.label}
-            {action.costHint ? (
-              <span className="text-muted-foreground ml-1 text-xs">
-                {action.costHint}
-              </span>
-            ) : null}
-          </Button>
-        ))}
-      </div>
-    );
-
   return (
     <>
       <div className={cn(variant === 'combat' && 'combat-table-actions-track')}>
-        {actionList}
+        <ActionList
+          variant={variant}
+          actions={actions}
+          sortedItems={sortedItems}
+          getReorderProps={getReorderProps}
+          onTap={handleTap}
+        />
       </div>
 
-      <AlertDialog
-        open={pendingAction != null}
-        onOpenChange={open => {
-          if (!open) setPendingAction(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Apply {pendingAction?.label ?? 'shortcut'}?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingAction ? (
-                <>
-                  This shortcut changes both Hope and Stress:{' '}
-                  {formatDelta(pendingAction.hopeDelta ?? 0, 'Hope')} and{' '}
-                  {formatDelta(pendingAction.stressDelta ?? 0, 'Stress')}.
-                </>
-              ) : null}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (pendingAction) applyAction(pendingAction);
-                setPendingAction(null);
-              }}
-            >
-              Apply
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmActionDialog
+        action={pendingAction}
+        onApply={applyAction}
+        onClose={() => setPendingAction(null)}
+      />
     </>
   );
 }

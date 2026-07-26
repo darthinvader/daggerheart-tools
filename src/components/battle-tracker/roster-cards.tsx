@@ -5,10 +5,8 @@
  * feeds adversary roll state from use-adversary-roll-state. Pure dice helpers
  * live in roster-cards-dice.
  */
-import { Crosshair, Heart, Shield, Sparkles, Star, Zap } from 'lucide-react';
 import { memo, useCallback } from 'react';
 
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 import {
@@ -21,12 +19,12 @@ import {
 import { ROLE_CARD_COLORS } from './adversary-card-shared';
 import { BattleUnitCardShell } from './battle-unit-card-shell';
 import {
-  CardActions,
+  CharacterHeader,
+  CharacterStatsGrid,
   EnvironmentFeaturesSummary,
   EnvironmentHeader,
-  StatBadge,
 } from './roster-cards-parts';
-import { CountdownControl, StatMini } from './stat-controls';
+import { CountdownControl } from './stat-controls';
 import type {
   AdversaryTracker,
   CharacterTracker,
@@ -37,6 +35,52 @@ import {
   useAdversaryRollState,
   useEffectiveAdversaryValues,
 } from './use-adversary-roll-state';
+
+type CountdownFields = {
+  countdown?: number;
+  countdownEnabled?: boolean;
+  countdownStart?: number;
+  countdownLoop?: boolean;
+};
+
+function useCountdownHandlers<T extends CountdownFields>(
+  id: string,
+  onChange: (id: string, fn: (u: T) => T) => void
+) {
+  const handleCountdownChange = useCallback(
+    (v: number) =>
+      onChange(id, u => ({
+        ...u,
+        countdown: v,
+        // Keep the reset target sensible when the GM raises it manually.
+        countdownStart: v > (u.countdownStart ?? 0) ? v : u.countdownStart,
+      })),
+    [id, onChange]
+  );
+
+  const handleCountdownEnabledChange = useCallback(
+    (enabled: boolean) =>
+      onChange(id, u => ({
+        ...u,
+        countdownEnabled: enabled,
+        countdownStart: enabled
+          ? (u.countdownStart ?? u.countdown ?? 0)
+          : u.countdownStart,
+      })),
+    [id, onChange]
+  );
+
+  const handleCountdownLoopChange = useCallback(
+    (loop: boolean) => onChange(id, u => ({ ...u, countdownLoop: loop })),
+    [id, onChange]
+  );
+
+  return {
+    handleCountdownChange,
+    handleCountdownEnabledChange,
+    handleCountdownLoopChange,
+  };
+}
 
 export const CharacterCard = memo(function CharacterCard({
   character,
@@ -94,98 +138,21 @@ export const CharacterCard = memo(function CharacterCard({
       isSelected={isSelected}
       isSpotlight={isSpotlight}
     >
-      <div className="mb-1 flex items-start justify-between gap-1">
-        <button
-          onClick={handleSelectClick}
-          className="min-w-0 flex-1 text-left"
-        >
-          <div className="flex items-center gap-1">
-            <div className="flex size-5 shrink-0 items-center justify-center rounded bg-blue-500/15 text-[10px]">
-              {isReadOnly ? '👤' : '🧙'}
-            </div>
-            <p className="truncate text-xs font-semibold">{character.name}</p>
-            {isReadOnly ? (
-              <Badge variant="secondary" className="h-4 px-1 text-[9px]">
-                Live
-              </Badge>
-            ) : null}
-            {isSpotlight ? (
-              <Badge className="h-4 border-amber-400/50 bg-amber-500/15 px-1 text-[9px] text-amber-600 dark:text-amber-400">
-                <Sparkles className="mr-0.5 size-2.5" />
-              </Badge>
-            ) : null}
-          </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-0.5">
-            <StatBadge
-              icon={<Shield className="size-2.5" />}
-              value={character.evasion ?? '—'}
-              tooltip="Evasion"
-            />
-            {character.armorScore !== undefined && character.armorScore > 0 ? (
-              <StatBadge
-                icon={<Shield className="size-2.5" />}
-                value={
-                  character.armorSlots
-                    ? `${character.armorSlots.current}/${character.armorSlots.max}`
-                    : character.armorScore
-                }
-                tooltip="Armor"
-                className="border-yellow-500/40 text-yellow-600 dark:text-yellow-400"
-              />
-            ) : null}
-            {character.thresholds ? (
-              <StatBadge
-                icon={<Crosshair className="size-2.5" />}
-                value={
-                  <>
-                    {character.thresholds.major}/{character.thresholds.severe}
-                    {useMassiveThreshold && character.thresholds.massive
-                      ? `/${character.thresholds.massive}`
-                      : ''}
-                  </>
-                }
-                tooltip="Thresholds"
-                className="border-orange-500/40 text-orange-600 dark:text-orange-400"
-              />
-            ) : null}
-            {character.hope ? (
-              <StatBadge
-                icon={<Star className="size-2.5" />}
-                value={`${character.hope.current}/${character.hope.max}`}
-                tooltip="Hope"
-                className="border-amber-500/40 text-amber-600 dark:text-amber-400"
-              />
-            ) : null}
-          </div>
-        </button>
-        <CardActions
-          isSpotlight={isSpotlight}
-          onSpotlight={handleSpotlightClick}
-          onDefeat={handleDefeatClick}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-1">
-        <StatMini
-          label="HP"
-          value={character.hp.current}
-          max={character.hp.max}
-          colorClass="text-red-600 dark:text-red-400"
-          icon={<Heart className="size-2.5" />}
-          readOnly={isReadOnly}
-          variant="compact"
-          onChange={handleHpChange}
-        />
-        <StatMini
-          label="Stress"
-          value={character.stress.current}
-          max={character.stress.max}
-          colorClass="text-purple-600 dark:text-purple-400"
-          icon={<Zap className="size-2.5" />}
-          readOnly={isReadOnly}
-          variant="compact"
-          onChange={handleStressChange}
-        />
-      </div>
+      <CharacterHeader
+        character={character}
+        isSpotlight={isSpotlight}
+        isReadOnly={isReadOnly}
+        useMassiveThreshold={useMassiveThreshold}
+        onSelect={handleSelectClick}
+        onSpotlight={handleSpotlightClick}
+        onDefeat={handleDefeatClick}
+      />
+      <CharacterStatsGrid
+        character={character}
+        isReadOnly={isReadOnly}
+        onHpChange={handleHpChange}
+        onStressChange={handleStressChange}
+      />
     </BattleUnitCardShell>
   );
 });
@@ -254,34 +221,11 @@ export const AdversaryCard = memo(function AdversaryCard({
     [onEdit, adversary]
   );
 
-  const handleCountdownChange = useCallback(
-    (v: number) =>
-      onChange(adversary.id, a => ({
-        ...a,
-        countdown: v,
-        // Keep the reset target sensible when the GM raises it manually.
-        countdownStart: v > (a.countdownStart ?? 0) ? v : a.countdownStart,
-      })),
-    [adversary.id, onChange]
-  );
-
-  const handleCountdownEnabledChange = useCallback(
-    (enabled: boolean) =>
-      onChange(adversary.id, a => ({
-        ...a,
-        countdownEnabled: enabled,
-        countdownStart: enabled
-          ? (a.countdownStart ?? a.countdown ?? 0)
-          : a.countdownStart,
-      })),
-    [adversary.id, onChange]
-  );
-
-  const handleCountdownLoopChange = useCallback(
-    (loop: boolean) =>
-      onChange(adversary.id, a => ({ ...a, countdownLoop: loop })),
-    [adversary.id, onChange]
-  );
+  const {
+    handleCountdownChange,
+    handleCountdownEnabledChange,
+    handleCountdownLoopChange,
+  } = useCountdownHandlers(adversary.id, onChange);
 
   const handleToggleActed = useCallback(
     () =>
@@ -376,34 +320,11 @@ export const EnvironmentCard = memo(function EnvironmentCard({
 }) {
   const countdown = environment.countdown ?? 0;
 
-  const handleCountdownChange = useCallback(
-    (v: number) =>
-      onChange(environment.id, e => ({
-        ...e,
-        countdown: v,
-        // Keep the reset target sensible when the GM raises it manually.
-        countdownStart: v > (e.countdownStart ?? 0) ? v : e.countdownStart,
-      })),
-    [environment.id, onChange]
-  );
-
-  const handleCountdownEnabledChange = useCallback(
-    (enabled: boolean) =>
-      onChange(environment.id, e => ({
-        ...e,
-        countdownEnabled: enabled,
-        countdownStart: enabled
-          ? (e.countdownStart ?? e.countdown ?? 0)
-          : e.countdownStart,
-      })),
-    [environment.id, onChange]
-  );
-
-  const handleCountdownLoopChange = useCallback(
-    (loop: boolean) =>
-      onChange(environment.id, e => ({ ...e, countdownLoop: loop })),
-    [environment.id, onChange]
-  );
+  const {
+    handleCountdownChange,
+    handleCountdownEnabledChange,
+    handleCountdownLoopChange,
+  } = useCountdownHandlers(environment.id, onChange);
 
   return (
     <div

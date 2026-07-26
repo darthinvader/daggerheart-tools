@@ -183,35 +183,28 @@ function splitPanelWidths(totalW: number, count: number): number[] {
   );
 }
 
-function migrateLegacySectionPrefs(
-  sectionId: GridSectionId,
-  stored?: SectionGridPrefs | null
-): SectionGridPrefs | null | undefined {
-  if (!stored) return stored;
-
-  const splits = SECTION_LEGACY_PANEL_SPLITS[sectionId];
-  if (!splits) return stored;
-
-  const legacyIds = Object.keys(splits);
+function prefsTouchLegacyIds(
+  stored: SectionGridPrefs,
+  legacyIds: string[]
+): boolean {
   const touchesLegacy = (ids: readonly string[] | undefined) =>
     ids?.some(id => legacyIds.includes(id)) ?? false;
 
-  if (
-    !touchesLegacy(stored.shelved) &&
-    !stored.layout?.some(item => legacyIds.includes(item.i)) &&
-    !legacyIds.some(
+  return (
+    touchesLegacy(stored.shelved) ||
+    (stored.layout?.some(item => legacyIds.includes(item.i)) ?? false) ||
+    legacyIds.some(
       id => stored.panelChrome?.[id] || stored.panelAccents?.[id]
-    ) &&
-    !legacyIds.some(id => stored.itemOrder?.[id] || stored.itemShelved?.[id])
-  ) {
-    return stored;
-  }
-
-  const shelved = (stored.shelved ?? []).flatMap(id =>
-    splitLegacyPanelId(sectionId, id)
+    ) ||
+    legacyIds.some(id => stored.itemOrder?.[id] || stored.itemShelved?.[id])
   );
+}
 
-  const layout = stored.layout?.flatMap(item => {
+function splitLegacyLayout(
+  sectionId: GridSectionId,
+  layout: SectionGridPrefs['layout']
+): SectionGridPrefs['layout'] {
+  return layout?.flatMap(item => {
     const nextIds = splitLegacyPanelId(sectionId, item.i);
     if (nextIds.length === 1 && nextIds[0] === item.i) return [item];
     const widths = splitPanelWidths(item.w, nextIds.length);
@@ -228,13 +221,22 @@ function migrateLegacySectionPrefs(
       return next;
     });
   });
+}
 
+/** Copy legacy-keyed chrome/accent/order/shelved entries onto their split ids. */
+function remapLegacyKeyedRecords(
+  splits: Record<string, readonly string[]>,
+  stored: SectionGridPrefs
+): Pick<
+  SectionGridPrefs,
+  'panelChrome' | 'panelAccents' | 'itemOrder' | 'itemShelved'
+> {
   const panelChrome = { ...stored.panelChrome };
   const panelAccents = { ...stored.panelAccents };
   const itemOrder = { ...stored.itemOrder };
   const itemShelved = { ...stored.itemShelved };
 
-  for (const legacyId of legacyIds) {
+  for (const legacyId of Object.keys(splits)) {
     const nextIds = splits[legacyId] ?? [legacyId];
     const chromeEntry = panelChrome[legacyId];
     const accent = panelAccents[legacyId];
@@ -262,14 +264,31 @@ function migrateLegacySectionPrefs(
     delete itemShelved[legacyId];
   }
 
+  return { panelChrome, panelAccents, itemOrder, itemShelved };
+}
+
+function migrateLegacySectionPrefs(
+  sectionId: GridSectionId,
+  stored?: SectionGridPrefs | null
+): SectionGridPrefs | null | undefined {
+  if (!stored) return stored;
+
+  const splits = SECTION_LEGACY_PANEL_SPLITS[sectionId];
+  if (!splits) return stored;
+
+  if (!prefsTouchLegacyIds(stored, Object.keys(splits))) {
+    return stored;
+  }
+
+  const shelved = (stored.shelved ?? []).flatMap(id =>
+    splitLegacyPanelId(sectionId, id)
+  );
+
   return {
     ...stored,
     shelved,
-    layout,
-    panelChrome,
-    panelAccents,
-    itemOrder,
-    itemShelved,
+    layout: splitLegacyLayout(sectionId, stored.layout),
+    ...remapLegacyKeyedRecords(splits, stored),
   };
 }
 

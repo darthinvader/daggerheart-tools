@@ -29,7 +29,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ALL_KNOWN_DOMAINS } from '@/lib/schemas/core';
 import { cn } from '@/lib/utils';
 
-import type { ClassFormData } from './class-form';
+import type { ClassFormData } from './class-form-types';
 import type { SubclassState } from './use-class-form-arrays';
 
 // Domain color mapping for visual distinction

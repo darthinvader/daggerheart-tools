@@ -5,7 +5,7 @@
  */
 import { useCallback } from 'react';
 
-import type { ClassFormData } from './class-form';
+import type { ClassFormData } from './class-form-types';
 
 type SetFormData = React.Dispatch<React.SetStateAction<ClassFormData>>;
 

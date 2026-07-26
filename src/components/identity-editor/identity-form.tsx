@@ -54,6 +54,104 @@ interface IdentityFormProps {
   classSelectionName?: string;
 }
 
+type IdentitySectionForm = React.ComponentProps<
+  typeof BasicIdentitySection
+>['form'];
+
+type ShowSection = (section: IdentityFormSection) => boolean;
+
+function LegacyProfileSections({
+  form,
+  embedded,
+  show,
+}: {
+  form: IdentitySectionForm;
+  embedded: boolean;
+  show: ShowSection;
+}) {
+  return (
+    <>
+      {show('basic') ? (
+        <>
+          <BasicIdentitySection form={form} embedded={embedded} />
+          {!embedded && !show('appearance') ? <Separator /> : null}
+        </>
+      ) : null}
+      {show('appearance') ? (
+        <>
+          <AppearanceSection form={form} embedded={embedded} />
+          {!embedded &&
+          (show('background') ||
+            show('classBackground') ||
+            show('startingItem') ||
+            show('connections')) ? (
+            <Separator />
+          ) : null}
+        </>
+      ) : null}
+    </>
+  );
+}
+
+function LegacyBackgroundSections({
+  form,
+  embedded,
+  show,
+  backgroundAnswers,
+  onBackgroundAnswersChange,
+  classStartingItem,
+  onStartingItemChange,
+  classSelectionName,
+}: {
+  form: IdentitySectionForm;
+  embedded: boolean;
+  show: ShowSection;
+  backgroundAnswers: BackgroundQAPair[];
+  onBackgroundAnswersChange: (answers: BackgroundQAPair[]) => void;
+  classStartingItem: string;
+  onStartingItemChange: (value: string) => void;
+  classSelectionName?: string;
+}) {
+  return (
+    <>
+      {show('background') ? (
+        <>
+          <BackgroundSection form={form} embedded={embedded} />
+          {!embedded &&
+          (show('classBackground') ||
+            show('startingItem') ||
+            show('connections')) ? (
+            <Separator />
+          ) : null}
+        </>
+      ) : null}
+      {show('classBackground') ? (
+        <>
+          <ClassBackgroundSection
+            answers={backgroundAnswers}
+            onChange={onBackgroundAnswersChange}
+            embedded={embedded}
+          />
+          {!embedded && (show('startingItem') || show('connections')) ? (
+            <Separator />
+          ) : null}
+        </>
+      ) : null}
+      {show('startingItem') ? (
+        <>
+          <ClassStartingItemSection
+            className={classSelectionName}
+            value={classStartingItem}
+            onChange={onStartingItemChange}
+            embedded={embedded}
+          />
+          {!embedded && show('connections') ? <Separator /> : null}
+        </>
+      ) : null}
+    </>
+  );
+}
+
 export function IdentityForm({
   defaultValues,
   onSubmit,
@@ -100,7 +198,6 @@ export function IdentityForm({
   }, [formRef, form]);
 
   const show = (section: IdentityFormSection) => sections.includes(section);
-  const legacyProps = { embedded };
 
   const studioProfile = combat && show('basic') && show('appearance');
   const studioBackground =
@@ -122,6 +219,16 @@ export function IdentityForm({
     form.setFieldValue('connections', newConnections);
   };
 
+  const handleBackgroundAnswersChange = (answers: BackgroundQAPair[]) => {
+    setBackgroundAnswers(answers);
+    form.setFieldValue('backgroundAnswers', answers);
+  };
+
+  const handleStartingItemChange = (value: string) => {
+    setClassStartingItem(value);
+    form.setFieldValue('classStartingItem', value);
+  };
+
   return (
     <form
       onSubmit={e => {
@@ -137,86 +244,29 @@ export function IdentityForm({
       {studioProfile ? (
         <ProfileIdentitySection form={form} />
       ) : (
-        <>
-          {show('basic') ? (
-            <>
-              <BasicIdentitySection form={form} {...legacyProps} />
-              {!embedded && !show('appearance') ? <Separator /> : null}
-            </>
-          ) : null}
-          {show('appearance') ? (
-            <>
-              <AppearanceSection form={form} {...legacyProps} />
-              {!embedded &&
-              (show('background') ||
-                show('classBackground') ||
-                show('startingItem') ||
-                show('connections')) ? (
-                <Separator />
-              ) : null}
-            </>
-          ) : null}
-        </>
+        <LegacyProfileSections form={form} embedded={embedded} show={show} />
       )}
 
       {studioBackground ? (
         <BackgroundIdentitySection
           form={form}
           backgroundAnswers={backgroundAnswers}
-          onBackgroundAnswersChange={answers => {
-            setBackgroundAnswers(answers);
-            form.setFieldValue('backgroundAnswers', answers);
-          }}
+          onBackgroundAnswersChange={handleBackgroundAnswersChange}
           classStartingItem={classStartingItem}
-          onStartingItemChange={value => {
-            setClassStartingItem(value);
-            form.setFieldValue('classStartingItem', value);
-          }}
+          onStartingItemChange={handleStartingItemChange}
           classSelectionName={classSelectionName}
         />
       ) : (
-        <>
-          {show('background') ? (
-            <>
-              <BackgroundSection form={form} {...legacyProps} />
-              {!embedded &&
-              (show('classBackground') ||
-                show('startingItem') ||
-                show('connections')) ? (
-                <Separator />
-              ) : null}
-            </>
-          ) : null}
-          {show('classBackground') ? (
-            <>
-              <ClassBackgroundSection
-                answers={backgroundAnswers}
-                onChange={answers => {
-                  setBackgroundAnswers(answers);
-                  form.setFieldValue('backgroundAnswers', answers);
-                }}
-                {...legacyProps}
-              />
-              {!embedded && (show('startingItem') || show('connections')) ? (
-                <Separator />
-              ) : null}
-            </>
-          ) : null}
-          {show('startingItem') ? (
-            <>
-              <ClassStartingItemSection
-                className={classSelectionName}
-                value={classStartingItem}
-                onChange={value => {
-                  setClassStartingItem(value);
-                  form.setFieldValue('classStartingItem', value);
-                }}
-                {...legacyProps}
-              />
-              {!embedded && show('connections') ? <Separator /> : null}
-            </>
-          ) : null}
-        </>
+        <LegacyBackgroundSections
+          form={form}
+          embedded={embedded}
+          show={show}
+          backgroundAnswers={backgroundAnswers}
+          onBackgroundAnswersChange={handleBackgroundAnswersChange}
+          classStartingItem={classStartingItem}
+          onStartingItemChange={handleStartingItemChange}
+          classSelectionName={classSelectionName}
+        />
       )}
 
       {liveSave ? (
@@ -245,7 +295,7 @@ export function IdentityForm({
           form={form}
           onAdd={handleAddConnection}
           onRemove={handleRemoveConnection}
-          {...legacyProps}
+          embedded={embedded}
         />
       ) : null}
 

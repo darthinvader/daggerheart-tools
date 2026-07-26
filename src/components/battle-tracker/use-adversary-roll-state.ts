@@ -86,84 +86,242 @@ export function useAdversaryRollState({
   } = parseDamage(effectiveAttack.damage);
   const diceFormula = effectiveAttack.damage;
 
+  const { isRolling, attackRoll, rollAttackAction } = useAttackRollAction({
+    adversary,
+    sourceAttackModifier,
+    attackModDice,
+    attackMod,
+    attackModStr,
+    onChange,
+    entityName,
+    currentRound,
+    onRecordRoll,
+  });
+
+  const { isDamageRolling, damageRoll, rollDamageAction } = useDamageRollAction(
+    {
+      adversary,
+      diceCount,
+      diceSides,
+      damageBonus,
+      diceFormula,
+      onChange,
+      entityName,
+      currentRound,
+      onRecordRoll,
+    }
+  );
+
+  return {
+    attackMod,
+    isRolling,
+    isDamageRolling,
+    attackRoll,
+    damageRoll,
+    rollAttackAction,
+    rollDamageAction,
+  };
+}
+
+/** Ref that mirrors a value on every render — avoids stale closures in setInterval. */
+function useSyncedRef<T>(value: T) {
+  const ref = useRef(value);
+  useEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+
+interface AnimatedRollOptions<T> {
+  intervalRef: { current: ReturnType<typeof setInterval> | null };
+  isMountedRef: { current: boolean };
+  setIsRolling: (rolling: boolean) => void;
+  setRoll: (roll: T | null) => void;
+  buildResult: () => T;
+  onComplete: (result: T) => void;
+}
+
+/** Animates a roll by rebuilding the result 6 times at 60ms, then commits. */
+function startAnimatedRoll<T>({
+  intervalRef,
+  isMountedRef,
+  setIsRolling,
+  setRoll,
+  buildResult,
+  onComplete,
+}: AnimatedRollOptions<T>): void {
+  if (intervalRef.current) clearInterval(intervalRef.current);
+
+  setIsRolling(true);
+  setRoll(null);
+
+  let count = 0;
+  intervalRef.current = setInterval(() => {
+    if (!isMountedRef.current) {
+      clearInterval(intervalRef.current!);
+      intervalRef.current = null;
+      return;
+    }
+    setRoll(buildResult());
+    count++;
+    if (count >= 6) {
+      clearInterval(intervalRef.current!);
+      intervalRef.current = null;
+      const result = buildResult();
+      setRoll(result);
+      setIsRolling(false);
+      onComplete(result);
+    }
+  }, 60);
+}
+
+interface RollActionContext {
+  adversary: AdversaryTracker;
+  onChange: (id: string, fn: (a: AdversaryTracker) => AdversaryTracker) => void;
+  entityName?: string;
+  currentRound?: number;
+  onRecordRoll?: (entry: Omit<RollHistoryEntry, 'id'>) => void;
+}
+
+function useAttackRollAction({
+  adversary,
+  sourceAttackModifier,
+  attackModDice,
+  attackMod,
+  attackModStr,
+  onChange,
+  entityName,
+  currentRound,
+  onRecordRoll,
+}: RollActionContext & {
+  sourceAttackModifier: AdversaryTracker['source']['attack']['modifier'];
+  attackModDice: DiceExpression | null;
+  attackMod: number;
+  attackModStr: string;
+}) {
   const [isRolling, setIsRolling] = useState(false);
   const [attackRoll, setAttackRoll] = useState<AttackRollResult | null>(
     initAttackRoll(adversary, sourceAttackModifier)
   );
 
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isMountedRef = useRef(true);
+
+  // Refs for roll parameters to prevent stale closures in setInterval
+  const attackModDiceRef = useSyncedRef(attackModDice);
+  const attackModRef = useSyncedRef(attackMod);
+  const attackModStrRef = useSyncedRef(attackModStr);
+
+  // Cleanup interval on unmount
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, []);
+
+  const rollAttackAction = useCallback(() => {
+    startAnimatedRoll<AttackRollResult>({
+      intervalRef,
+      isMountedRef,
+      setIsRolling,
+      setRoll: setAttackRoll,
+      buildResult: () =>
+        buildAttackRollResult(
+          attackModDiceRef.current,
+          attackModRef.current,
+          attackModStrRef.current
+        ),
+      onComplete: result => {
+        onChange(adversary.id, a => ({
+          ...a,
+          lastAttackRoll: { ...result, timestamp: Date.now() },
+        }));
+        onRecordRoll?.({
+          type: 'attack',
+          entityId: adversary.id,
+          entityName: entityName ?? adversary.source.name,
+          entityKind: 'adversary',
+          roll: result.roll,
+          total: result.total,
+          dice: 'd20',
+          modifier: attackModStrRef.current,
+          isCritical: result.roll === 20,
+          isFumble: result.roll === 1,
+          timestamp: Date.now(),
+          round: currentRound,
+        });
+      },
+    });
+  }, [
+    adversary.id,
+    adversary.source.name,
+    currentRound,
+    entityName,
+    onChange,
+    onRecordRoll,
+    attackModDiceRef,
+    attackModRef,
+    attackModStrRef,
+  ]);
+
+  return { isRolling, attackRoll, rollAttackAction };
+}
+
+function useDamageRollAction({
+  adversary,
+  diceCount,
+  diceSides,
+  damageBonus,
+  diceFormula,
+  onChange,
+  entityName,
+  currentRound,
+  onRecordRoll,
+}: RollActionContext & {
+  diceCount: number;
+  diceSides: number;
+  damageBonus: number;
+  diceFormula: string;
+}) {
   const [isDamageRolling, setIsDamageRolling] = useState(false);
   const [damageRoll, setDamageRoll] = useState<DamageRollResult | null>(
     initDamageRoll(adversary)
   );
 
-  // Refs to store interval IDs for cleanup
-  const attackIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const damageIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isMountedRef = useRef(true);
 
   // Refs for roll parameters to prevent stale closures in setInterval
-  const diceCountRef = useRef(diceCount);
-  const diceSidesRef = useRef(diceSides);
-  const damageBonusRef = useRef(damageBonus);
-  const diceFormulaRef = useRef(diceFormula);
-  const attackModDiceRef = useRef(attackModDice);
-  const attackModRef = useRef(attackMod);
-  const attackModStrRef = useRef(attackModStr);
+  const diceCountRef = useSyncedRef(diceCount);
+  const diceSidesRef = useSyncedRef(diceSides);
+  const damageBonusRef = useSyncedRef(damageBonus);
+  const diceFormulaRef = useSyncedRef(diceFormula);
 
-  // Keep refs in sync on every render (intentional, no deps needed)
-  useEffect(() => {
-    diceCountRef.current = diceCount;
-    diceSidesRef.current = diceSides;
-    damageBonusRef.current = damageBonus;
-    diceFormulaRef.current = diceFormula;
-    attackModDiceRef.current = attackModDice;
-    attackModRef.current = attackMod;
-    attackModStrRef.current = attackModStr;
-  });
-
-  // Cleanup intervals on unmount
+  // Cleanup interval on unmount
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      if (attackIntervalRef.current) clearInterval(attackIntervalRef.current);
-      if (damageIntervalRef.current) clearInterval(damageIntervalRef.current);
+      if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, []);
 
   const rollDamageAction = useCallback(() => {
-    if (damageIntervalRef.current) clearInterval(damageIntervalRef.current);
-
-    setIsDamageRolling(true);
-    setDamageRoll(null);
-
-    let count = 0;
-    damageIntervalRef.current = setInterval(() => {
-      if (!isMountedRef.current) {
-        clearInterval(damageIntervalRef.current!);
-        damageIntervalRef.current = null;
-        return;
-      }
-      setDamageRoll(
+    startAnimatedRoll<DamageRollResult>({
+      intervalRef,
+      isMountedRef,
+      setIsRolling: setIsDamageRolling,
+      setRoll: setDamageRoll,
+      buildResult: () =>
         buildDamageRollResult(
           diceCountRef.current,
           diceSidesRef.current,
           damageBonusRef.current,
           diceFormulaRef.current
-        )
-      );
-      count++;
-      if (count >= 6) {
-        clearInterval(damageIntervalRef.current!);
-        damageIntervalRef.current = null;
-        const finalResult = buildDamageRollResult(
-          diceCountRef.current,
-          diceSidesRef.current,
-          damageBonusRef.current,
-          diceFormulaRef.current
-        );
-        setDamageRoll(finalResult);
-        setIsDamageRolling(false);
+        ),
+      onComplete: finalResult => {
         onChange(adversary.id, a => ({
           ...a,
           lastDamageRoll: {
@@ -185,8 +343,8 @@ export function useAdversaryRollState({
           timestamp: Date.now(),
           round: currentRound,
         });
-      }
-    }, 60);
+      },
+    });
   }, [
     adversary.id,
     adversary.source.name,
@@ -194,75 +352,11 @@ export function useAdversaryRollState({
     entityName,
     onChange,
     onRecordRoll,
+    diceCountRef,
+    diceSidesRef,
+    damageBonusRef,
+    diceFormulaRef,
   ]);
 
-  const rollAttackAction = useCallback(() => {
-    if (attackIntervalRef.current) clearInterval(attackIntervalRef.current);
-
-    setIsRolling(true);
-    setAttackRoll(null);
-
-    let count = 0;
-    attackIntervalRef.current = setInterval(() => {
-      if (!isMountedRef.current) {
-        clearInterval(attackIntervalRef.current!);
-        attackIntervalRef.current = null;
-        return;
-      }
-      setAttackRoll(
-        buildAttackRollResult(
-          attackModDiceRef.current,
-          attackModRef.current,
-          attackModStrRef.current
-        )
-      );
-      count++;
-      if (count >= 6) {
-        clearInterval(attackIntervalRef.current!);
-        attackIntervalRef.current = null;
-        const result = buildAttackRollResult(
-          attackModDiceRef.current,
-          attackModRef.current,
-          attackModStrRef.current
-        );
-        setAttackRoll(result);
-        setIsRolling(false);
-        onChange(adversary.id, a => ({
-          ...a,
-          lastAttackRoll: { ...result, timestamp: Date.now() },
-        }));
-        onRecordRoll?.({
-          type: 'attack',
-          entityId: adversary.id,
-          entityName: entityName ?? adversary.source.name,
-          entityKind: 'adversary',
-          roll: result.roll,
-          total: result.total,
-          dice: 'd20',
-          modifier: attackModStrRef.current,
-          isCritical: result.roll === 20,
-          isFumble: result.roll === 1,
-          timestamp: Date.now(),
-          round: currentRound,
-        });
-      }
-    }, 60);
-  }, [
-    adversary.id,
-    adversary.source.name,
-    currentRound,
-    entityName,
-    onChange,
-    onRecordRoll,
-  ]);
-
-  return {
-    attackMod,
-    isRolling,
-    isDamageRolling,
-    attackRoll,
-    damageRoll,
-    rollAttackAction,
-    rollDamageAction,
-  };
+  return { isDamageRolling, damageRoll, rollDamageAction };
 }

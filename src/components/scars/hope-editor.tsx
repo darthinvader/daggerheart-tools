@@ -12,7 +12,7 @@ import {
   CompanionHopeToggle,
   ExtraSlotsEditor,
 } from './hope-editor-components';
-import type { HopeWithScarsState } from './hope-with-scars-display';
+import type { HopeWithScarsState } from './hope-types';
 
 interface HopeEditorProps {
   state: HopeWithScarsState;

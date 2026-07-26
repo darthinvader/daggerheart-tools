@@ -4,7 +4,7 @@
  */
 import { useMemo } from 'react';
 
-import type { ClassFormData } from './class-form';
+import type { ClassFormData } from './class-form-types';
 import type {
   EquipmentState,
   FeatureState,

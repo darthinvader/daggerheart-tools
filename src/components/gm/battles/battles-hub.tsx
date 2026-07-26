@@ -1,18 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Flame, FolderOpen, Plus, Swords } from 'lucide-react';
 import { type KeyboardEvent, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import {
-  BattleListSkeleton,
-  BattlesEmptyState,
-  CampaignBattleRow,
-  StandaloneBattleRow,
-} from '@/components/gm/battles/battle-list-rows';
-import { GmListStack, GmStatTile } from '@/components/gm/gm-surface';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   createStandaloneBattle,
   deleteStandaloneBattle,
@@ -20,9 +10,19 @@ import {
   listStandaloneBattles,
 } from '@/features/campaigns/campaign-storage';
 import { campaignKeys } from '@/features/campaigns/use-campaign-query';
-import { cn } from '@/lib/utils';
 
-type BattleFilter = 'all' | 'standalone' | 'campaign' | 'live';
+import {
+  BattleEntries,
+  BattleFilterChips,
+  BattleStatsTiles,
+  CreateBattleBar,
+} from './battles-hub-parts';
+import type {
+  BattleFilter,
+  CampaignBattle,
+  SortedEntry,
+  StandaloneBattle,
+} from './battles-hub-types';
 
 const FILTER_OPTIONS: Array<{ id: BattleFilter; label: string }> = [
   { id: 'all', label: 'All' },
@@ -30,6 +30,46 @@ const FILTER_OPTIONS: Array<{ id: BattleFilter; label: string }> = [
   { id: 'campaign', label: 'Campaign' },
   { id: 'live', label: 'Live' },
 ];
+
+function buildSortedEntries(
+  standaloneBattles: StandaloneBattle[],
+  campaignBattles: CampaignBattle[],
+  filter: BattleFilter
+): SortedEntry[] {
+  const standalone: SortedEntry[] = standaloneBattles.map(battle => ({
+    kind: 'standalone',
+    id: `s-${battle.id}`,
+    updatedAt: battle.updatedAt,
+    battle,
+  }));
+
+  const campaign: SortedEntry[] = campaignBattles.map(battle => ({
+    kind: 'campaign',
+    id: `c-${battle.campaignId}-${battle.id}`,
+    updatedAt: battle.updatedAt ?? '',
+    battle,
+  }));
+
+  let entries = [...standalone, ...campaign];
+
+  if (filter === 'standalone') {
+    entries = entries.filter(entry => entry.kind === 'standalone');
+  } else if (filter === 'campaign') {
+    entries = entries.filter(entry => entry.kind === 'campaign');
+  } else if (filter === 'live') {
+    entries = entries.filter(
+      entry =>
+        entry.kind === 'campaign' &&
+        (entry.battle.status === 'active' || entry.battle.status === 'paused')
+    );
+  }
+
+  return [...entries].sort(
+    (a, b) =>
+      new Date(b.updatedAt || 0).getTime() -
+      new Date(a.updatedAt || 0).getTime()
+  );
+}
 
 export function BattlesHub() {
   const queryClient = useQueryClient();
@@ -48,7 +88,7 @@ export function BattlesHub() {
     queryFn: listCampaigns,
   });
 
-  const campaignBattles = useMemo(
+  const campaignBattles = useMemo<CampaignBattle[]>(
     () =>
       campaigns.flatMap(campaign =>
         (campaign.battles ?? []).map(battle => ({
@@ -68,55 +108,10 @@ export function BattlesHub() {
     [campaignBattles]
   );
 
-  const sortedEntries = useMemo(() => {
-    type Entry =
-      | {
-          kind: 'standalone';
-          id: string;
-          updatedAt: string;
-          battle: (typeof standaloneBattles)[number];
-        }
-      | {
-          kind: 'campaign';
-          id: string;
-          updatedAt: string;
-          battle: (typeof campaignBattles)[number];
-        };
-
-    const standalone: Entry[] = standaloneBattles.map(battle => ({
-      kind: 'standalone',
-      id: `s-${battle.id}`,
-      updatedAt: battle.updatedAt,
-      battle,
-    }));
-
-    const campaign: Entry[] = campaignBattles.map(battle => ({
-      kind: 'campaign',
-      id: `c-${battle.campaignId}-${battle.id}`,
-      updatedAt: battle.updatedAt ?? '',
-      battle,
-    }));
-
-    let entries = [...standalone, ...campaign];
-
-    if (filter === 'standalone') {
-      entries = entries.filter(entry => entry.kind === 'standalone');
-    } else if (filter === 'campaign') {
-      entries = entries.filter(entry => entry.kind === 'campaign');
-    } else if (filter === 'live') {
-      entries = entries.filter(
-        entry =>
-          entry.kind === 'campaign' &&
-          (entry.battle.status === 'active' || entry.battle.status === 'paused')
-      );
-    }
-
-    return [...entries].sort(
-      (a, b) =>
-        new Date(b.updatedAt || 0).getTime() -
-        new Date(a.updatedAt || 0).getTime()
-    );
-  }, [standaloneBattles, campaignBattles, filter]);
+  const sortedEntries = useMemo(
+    () => buildSortedEntries(standaloneBattles, campaignBattles, filter),
+    [standaloneBattles, campaignBattles, filter]
+  );
 
   const createBattleMutation = useMutation({
     mutationFn: async (name: string) =>
@@ -169,88 +164,33 @@ export function BattlesHub() {
 
   return (
     <div className="gm-battles-hub w-full space-y-2.5">
-      <div className="grid grid-cols-3 gap-2">
-        <GmStatTile
-          icon={Swords}
-          label="Total battles"
-          value={totalCount}
-          tone="rose"
-        />
-        <GmStatTile
-          icon={FolderOpen}
-          label="Campaign"
-          value={campaignBattles.length}
-          tone="blue"
-        />
-        <GmStatTile
-          icon={Flame}
-          label="Live now"
-          value={liveCount}
-          tone="orange"
-        />
-      </div>
+      <BattleStatsTiles
+        totalCount={totalCount}
+        campaignCount={campaignBattles.length}
+        liveCount={liveCount}
+      />
 
-      <div className="gm-surface-card flex flex-wrap items-center gap-2 px-2.5 py-1.5">
-        <Swords className="size-3.5 shrink-0 text-rose-500" aria-hidden />
-        <Input
-          placeholder="New battle name…"
-          value={newBattleName}
-          onChange={e => setNewBattleName(e.target.value)}
-          onKeyDown={handleKeyDown}
-          aria-label="New battle name"
-          className="h-8 min-w-[10rem] flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0"
-        />
-        <Button
-          size="sm"
-          onClick={handleCreateBattle}
-          disabled={createBattleMutation.isPending}
-          className="h-8 shrink-0 gap-1 px-2.5"
-        >
-          <Plus className="size-3.5" />
-          {createBattleMutation.isPending ? 'Creating…' : 'Create'}
-        </Button>
-      </div>
+      <CreateBattleBar
+        name={newBattleName}
+        onNameChange={setNewBattleName}
+        onKeyDown={handleKeyDown}
+        onCreate={handleCreateBattle}
+        isCreating={createBattleMutation.isPending}
+      />
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {FILTER_OPTIONS.map(option => (
-          <Button
-            key={option.id}
-            type="button"
-            size="sm"
-            variant={filter === option.id ? 'secondary' : 'ghost'}
-            className={cn(
-              'h-7 rounded-full px-2.5 text-xs',
-              filter === option.id && 'ring-primary/20 ring-1'
-            )}
-            onClick={() => setFilter(option.id)}
-          >
-            {option.label}
-          </Button>
-        ))}
-        <span className="text-muted-foreground ml-auto text-[10px] tabular-nums">
-          {sortedEntries.length} shown
-        </span>
-      </div>
+      <BattleFilterChips
+        options={FILTER_OPTIONS}
+        filter={filter}
+        onFilterChange={setFilter}
+        shownCount={sortedEntries.length}
+      />
 
-      {isLoading ? (
-        <BattleListSkeleton />
-      ) : sortedEntries.length === 0 ? (
-        <BattlesEmptyState filter={filter} />
-      ) : (
-        <GmListStack>
-          {sortedEntries.map(entry =>
-            entry.kind === 'standalone' ? (
-              <StandaloneBattleRow
-                key={entry.id}
-                battle={entry.battle}
-                onDelete={id => deleteBattleMutation.mutate(id)}
-              />
-            ) : (
-              <CampaignBattleRow key={entry.id} battle={entry.battle} />
-            )
-          )}
-        </GmListStack>
-      )}
+      <BattleEntries
+        isLoading={isLoading}
+        filter={filter}
+        entries={sortedEntries}
+        onDelete={id => deleteBattleMutation.mutate(id)}
+      />
     </div>
   );
 }

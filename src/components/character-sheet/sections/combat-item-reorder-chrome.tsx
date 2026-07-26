@@ -212,32 +212,70 @@ export function CombatItemMinimizeButton({
   );
 }
 
-export function useCombatItemRowDrag(
-  reorderable: boolean | undefined,
-  itemKey: string | undefined,
-  onDragReorderFrom?: (fromKey: string) => void
-) {
-  const dragCtx = useContext(DragContext);
-  const { panelId } = useCombatPanelShelveState();
+interface RowDragFlags {
+  dragInThisPanel: boolean;
+  isDragging: boolean;
+  isDropTarget: boolean;
+}
 
+function resolveRowDragFlags(
+  dragCtx: DragContextValue | null,
+  panelId: CombatPanelId | undefined,
+  reorderable: boolean | undefined,
+  itemKey: string | undefined
+): RowDragFlags {
   const dragInThisPanel =
     Boolean(panelId) &&
     dragCtx?.draggingPanelId === panelId &&
     Boolean(dragCtx?.draggingKey);
 
   const isDragging =
-    Boolean(itemKey) && dragCtx?.draggingKey === itemKey && reorderable;
-  const isDropTarget =
     Boolean(itemKey) &&
+    dragCtx?.draggingKey === itemKey &&
+    Boolean(reorderable);
+  const isDropTarget = Boolean(
+    itemKey &&
     reorderable &&
     dragInThisPanel &&
     dragCtx?.dropTargetKey === itemKey &&
-    dragCtx?.draggingKey !== itemKey;
+    dragCtx?.draggingKey !== itemKey
+  );
+
+  return { dragInThisPanel, isDragging, isDropTarget };
+}
+
+function isActivePanelDrag(
+  dragCtx: DragContextValue | null,
+  panelId: CombatPanelId | undefined,
+  reorderable: boolean | undefined
+): dragCtx is DragContextValue {
+  return Boolean(
+    reorderable &&
+    panelId &&
+    dragCtx?.draggingKey &&
+    dragCtx.draggingPanelId === panelId
+  );
+}
+
+export function useCombatItemRowDrag(
+  reorderable: boolean | undefined,
+  itemKey: string | undefined,
+  onDragReorderFrom?: (fromKey: string) => void
+) {
+  const dragCtx = useContext(DragContext);
+  const { panelId: rawPanelId } = useCombatPanelShelveState();
+  const panelId = rawPanelId ?? undefined;
+
+  const { dragInThisPanel, isDragging, isDropTarget } = resolveRowDragFlags(
+    dragCtx,
+    panelId,
+    reorderable,
+    itemKey
+  );
 
   const onDragOver = useCallback(
     (event: DragEvent) => {
-      if (!reorderable || !itemKey || !panelId || !dragCtx?.draggingKey) return;
-      if (dragCtx.draggingPanelId !== panelId) return;
+      if (!itemKey || !isActivePanelDrag(dragCtx, panelId, reorderable)) return;
       if (dragCtx.draggingKey === itemKey) return;
       event.preventDefault();
       event.stopPropagation();
@@ -263,15 +301,8 @@ export function useCombatItemRowDrag(
 
   const onDrop = useCallback(
     (event: DragEvent) => {
-      if (
-        !reorderable ||
-        !onDragReorderFrom ||
-        !panelId ||
-        !dragCtx?.draggingKey
-      ) {
-        return;
-      }
-      if (dragCtx.draggingPanelId !== panelId) return;
+      if (!onDragReorderFrom) return;
+      if (!isActivePanelDrag(dragCtx, panelId, reorderable)) return;
       event.preventDefault();
       event.stopPropagation();
       const fromKey = readCombatItemDragKey(event.dataTransfer, panelId);

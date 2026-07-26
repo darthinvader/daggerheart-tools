@@ -1,19 +1,5 @@
-// NPC components - Enhanced with organization links and ally/enemy relationships
-
-import { Plus, User } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import type {
   CampaignLocation,
   CampaignNPC,
@@ -21,7 +7,6 @@ import type {
   CampaignQuest,
   SessionNote,
 } from '@/lib/schemas/campaign';
-import { cn } from '@/lib/utils';
 import {
   EntityListToolbar,
   type EntityListViewMode,
@@ -31,6 +16,11 @@ import { useEntityListExpansion } from './campaign-studio/use-entity-list-expans
 import { EntityFilterBanner } from './entity-filter-banner';
 import { entityCardDomId, useEntityAddFocus } from './entity-list-utils';
 import { NPCCard } from './npc-card';
+import {
+  NpcEmptyState,
+  NpcSplitListItem,
+  NpcToolbarControls,
+} from './npc-list-parts';
 import { QuickAddDialog } from './quick-add-dialog';
 import { useNPCEntityHandlers } from './use-npc-entity-handlers';
 
@@ -205,46 +195,14 @@ export function EditableNPCs({
         onViewModeChange={handleViewModeChange}
         showSplitToggle
       >
-        <Button onClick={() => setAddDialogOpen(true)} size="sm">
-          <Plus className="mr-2 h-4 w-4" />
-          Add Character
-        </Button>
-        <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
-          <Input
-            value={searchQuery}
-            onChange={event => setSearchQuery(event.target.value)}
-            placeholder="Search characters..."
-            className="pr-8 pl-9"
-          />
-          <User className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 h-4 w-4 -translate-y-1/2"
-            >
-              ×
-            </button>
-          )}
-        </div>
-        {allTags.length > 0 && (
-          <Select
-            value={tagFilter ?? 'all'}
-            onValueChange={v => setTagFilter(v === 'all' ? null : v)}
-          >
-            <SelectTrigger className="w-full sm:w-40">
-              <SelectValue placeholder="Filter by tag" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Tags</SelectItem>
-              {allTags.map(tag => (
-                <SelectItem key={tag} value={tag}>
-                  {tag}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        <NpcToolbarControls
+          searchQuery={searchQuery}
+          onSearchQueryChange={setSearchQuery}
+          tagFilter={tagFilter}
+          onTagFilterChange={setTagFilter}
+          allTags={allTags}
+          onOpenAddDialog={() => setAddDialogOpen(true)}
+        />
       </EntityListToolbar>
 
       <EntityFilterBanner
@@ -253,63 +211,29 @@ export function EditableNPCs({
       />
 
       {npcs.length === 0 ? (
-        <Card className="border-dashed">
-          <CardContent className="py-12">
-            <EmptyState
-              icon={User}
-              title="No characters created yet"
-              description="Add the NPCs your players will encounter — allies, villains, shopkeepers, quest givers, and more. Each character needs a name, description, and motive to bring them to life."
-              action={{
-                label: 'Add First Character',
-                onClick: () => setAddDialogOpen(true),
-                variant: 'outline',
-              }}
-            />
-          </CardContent>
-        </Card>
+        <NpcEmptyState
+          kind="no-characters"
+          onAdd={() => setAddDialogOpen(true)}
+          onClearFilters={clearFilters}
+        />
       ) : sortedNPCs.length === 0 ? (
-        <Card className="border-dashed">
-          <CardContent className="py-12">
-            <EmptyState
-              icon={User}
-              title="No characters found"
-              description="Try adjusting your search or filters to find what you're looking for."
-              action={{
-                label: 'Clear Filters',
-                onClick: () => {
-                  setSearchQuery('');
-                  setTagFilter(null);
-                },
-                variant: 'outline',
-              }}
-            />
-          </CardContent>
-        </Card>
+        <NpcEmptyState
+          kind="no-matches"
+          onAdd={() => setAddDialogOpen(true)}
+          onClearFilters={clearFilters}
+        />
       ) : (
         <EntitySplitLayout
           viewMode={viewMode}
           list={
             viewMode === 'split'
               ? sortedNPCs.map(npc => (
-                  <button
+                  <NpcSplitListItem
                     key={npc.id}
-                    type="button"
-                    onClick={() => expandOnly(npc.id)}
-                    className={cn(
-                      'hover:bg-muted/60 flex w-full flex-col rounded-lg px-2.5 py-2 text-left transition-colors',
-                      selectedSplitId === npc.id &&
-                        'bg-primary/10 ring-primary/30 ring-1'
-                    )}
-                  >
-                    <span className="truncate text-sm font-medium">
-                      {npc.name}
-                    </span>
-                    {npc.titleRole ? (
-                      <span className="text-muted-foreground truncate text-[11px]">
-                        {npc.titleRole}
-                      </span>
-                    ) : null}
-                  </button>
+                    npc={npc}
+                    selected={selectedSplitId === npc.id}
+                    onSelect={() => expandOnly(npc.id)}
+                  />
                 ))
               : sortedNPCs.map(npc => renderNpcCard(npc))
           }

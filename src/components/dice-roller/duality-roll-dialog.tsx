@@ -10,7 +10,7 @@ import {
   Swords,
   Target,
 } from 'lucide-react';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useMemo } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,16 +24,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { resolveDualityRoll, rollDuality } from '@/lib/mechanics/dice-engine';
 import type { DualityOutcome, ResolvedDualityRoll } from '@/lib/schemas/dice';
 import { cn } from '@/lib/utils';
 
-/** Minimal experience info for pre-roll resource spending. */
-export interface RollExperience {
-  id: string;
-  name: string;
-  value: number;
-}
+import type { RollExperience } from './roll-experience';
+import { MULTI_DICE_REGEX, useDualityRoll } from './use-duality-roll';
+
+export type { RollExperience } from './roll-experience';
 
 interface DualityRollDialogProps {
   open: boolean;
@@ -84,9 +81,6 @@ const OUTCOME_CONFIG: Record<
     icon: Swords,
   },
 };
-
-/** Regex for validating multi-dice notation like "2d6+1d4+3" or "3d8 + 2d6 + 2". */
-const MULTI_DICE_REGEX = /^(\d+d\d+|\d+)(\s*\+\s*(\d+d\d+|\d+))*$/;
 
 const DieFace = memo(function DieFace({
   label,
@@ -491,141 +485,42 @@ export const DualityRollDialog = memo(function DualityRollDialog({
   experiences,
   onSpendHope,
 }: DualityRollDialogProps) {
-  const [modifier, setModifier] = useState(defaultModifier);
-  const [advantage, setAdvantage] = useState(false);
-  const [disadvantage, setDisadvantage] = useState(false);
-  const [effectDieEnabled, setEffectDieEnabled] = useState(false);
-  const [effectDieNotation, setEffectDieNotation] = useState(defaultEffectDie);
-  const [result, setResult] = useState<ResolvedDualityRoll | null>(null);
-  const [isRolling, setIsRolling] = useState(false);
-  const rollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const [hopeSpent, setHopeSpent] = useState(0);
-  const [burnedExperienceIds, setBurnedExperienceIds] = useState<Set<string>>(
-    () => new Set()
-  );
-
-  useEffect(() => {
-    if (open) {
-      // Defer state updates to avoid synchronous setState-in-effect warning.
-      const timer = setTimeout(() => {
-        setModifier(defaultModifier);
-        setEffectDieNotation(defaultEffectDie);
-        setResult(null);
-        setIsRolling(false);
-        setHopeSpent(0);
-        setBurnedExperienceIds(new Set());
-      }, 0);
-      return () => clearTimeout(timer);
-    }
-  }, [open, defaultModifier, defaultEffectDie]);
-
-  useEffect(() => {
-    return () => {
-      if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
-    };
-  }, []);
-
-  const hasResources =
-    currentHope !== undefined ||
-    (experiences !== undefined && experiences.length > 0);
-  const burnedExperienceBonus = useMemo(
-    () =>
-      experiences
-        ?.filter(e => burnedExperienceIds.has(e.id))
-        .reduce((sum, e) => sum + e.value, 0) ?? 0,
-    [experiences, burnedExperienceIds]
-  );
-  const experienceHopeCost = burnedExperienceIds.size;
-  const totalHopeSpent = hopeSpent + experienceHopeCost;
-  const availableHope = (currentHope ?? 0) - totalHopeSpent;
-  const resourceBonus = hopeSpent + burnedExperienceBonus;
-  const effectiveModifier = modifier + resourceBonus;
-
-  const hasAdvantage = advantage && !disadvantage;
-  const hasDisadvantage = disadvantage && !advantage;
-
-  const resetResult = useCallback(() => {
-    setResult(null);
-  }, []);
-
-  const handleRoll = useCallback(() => {
-    setIsRolling(true);
-
-    if (totalHopeSpent > 0) {
-      onSpendHope?.(totalHopeSpent);
-    }
-
-    // Brief delay for animation feel.
-    if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
-    rollTimerRef.current = setTimeout(() => {
-      const rawRoll = rollDuality(effectiveModifier, {
-        advantage: hasAdvantage,
-        disadvantage: hasDisadvantage,
-        effectDie:
-          effectDieEnabled && MULTI_DICE_REGEX.test(effectDieNotation)
-            ? effectDieNotation
-            : undefined,
-      });
-      const resolved = resolveDualityRoll(rawRoll);
-
-      setResult(resolved);
-      setIsRolling(false);
-
-      if (resolved.hopeGenerated > 0) {
-        onHopeChange?.(resolved.hopeGenerated);
-      }
-      if (resolved.fearGenerated > 0) {
-        onFearChange?.(resolved.fearGenerated);
-      }
-      if (resolved.clearsStress) {
-        onStressClear?.();
-      }
-    }, 150);
-  }, [
-    effectiveModifier,
-    totalHopeSpent,
+  const {
+    modifier,
     hasAdvantage,
     hasDisadvantage,
     effectDieEnabled,
     effectDieNotation,
+    result,
+    isRolling,
+    hopeSpent,
+    setHopeSpent,
+    burnedExperienceIds,
+    hasResources,
+    availableHope,
+    resourceBonus,
+    resetResult,
+    handleRoll,
+    handleRollAgain,
+    toggleAdvantage,
+    toggleDisadvantage,
+    handleOpenChange,
+    handleModifierChange,
+    handleEffectDieEnabledChange,
+    handleEffectDieNotationChange,
+    toggleExperience,
+  } = useDualityRoll({
+    open,
+    defaultModifier,
+    defaultEffectDie,
+    onOpenChange,
     onHopeChange,
     onFearChange,
     onStressClear,
+    currentHope,
+    experiences,
     onSpendHope,
-  ]);
-
-  const handleRollAgain = useCallback(() => {
-    resetResult();
-    // Small delay so the UI resets visually before re-rolling.
-    if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
-    rollTimerRef.current = setTimeout(handleRoll, 50);
-  }, [resetResult, handleRoll]);
-
-  const toggleAdvantage = useCallback(() => {
-    setAdvantage(prev => !prev);
-    if (disadvantage) setDisadvantage(false);
-    resetResult();
-  }, [disadvantage, resetResult]);
-
-  const toggleDisadvantage = useCallback(() => {
-    setDisadvantage(prev => !prev);
-    if (advantage) setAdvantage(false);
-    resetResult();
-  }, [advantage, resetResult]);
-
-  const handleOpenChange = useCallback(
-    (nextOpen: boolean) => {
-      if (!nextOpen) {
-        setResult(null);
-        setIsRolling(false);
-        setHopeSpent(0);
-        setBurnedExperienceIds(new Set());
-      }
-      onOpenChange(nextOpen);
-    },
-    [onOpenChange]
-  );
+  });
 
   const title = rollLabel ?? 'Duality Roll';
 
@@ -645,10 +540,7 @@ export const DualityRollDialog = memo(function DualityRollDialog({
         <div className="flex flex-col gap-4">
           <RollConfigInputs
             modifier={modifier}
-            onModifierChange={value => {
-              setModifier(value);
-              resetResult();
-            }}
+            onModifierChange={handleModifierChange}
             hasAdvantage={hasAdvantage}
             hasDisadvantage={hasDisadvantage}
             onToggleAdvantage={toggleAdvantage}
@@ -663,21 +555,7 @@ export const DualityRollDialog = memo(function DualityRollDialog({
               onHopeSpentChange={setHopeSpent}
               experiences={experiences}
               burnedExperienceIds={burnedExperienceIds}
-              onToggleExperience={(id: string) => {
-                setBurnedExperienceIds(prev => {
-                  const next = new Set(prev);
-                  if (next.has(id)) {
-                    next.delete(id);
-                    // Auto-unspend 1 Hope when deselecting (via set-size cost).
-                    setHopeSpent(h => Math.max(0, h));
-                  } else {
-                    next.add(id);
-                    // Auto-spend 1 Hope when selecting (via set-size cost).
-                  }
-                  return next;
-                });
-                resetResult();
-              }}
+              onToggleExperience={toggleExperience}
               resourceBonus={resourceBonus}
               resetResult={resetResult}
             />
@@ -685,15 +563,9 @@ export const DualityRollDialog = memo(function DualityRollDialog({
 
           <EffectDieToggle
             effectDieEnabled={effectDieEnabled}
-            onEffectDieEnabledChange={checked => {
-              setEffectDieEnabled(checked);
-              resetResult();
-            }}
+            onEffectDieEnabledChange={handleEffectDieEnabledChange}
             effectDieNotation={effectDieNotation}
-            onEffectDieNotationChange={value => {
-              setEffectDieNotation(value);
-              resetResult();
-            }}
+            onEffectDieNotationChange={handleEffectDieNotationChange}
           />
 
           {result ? (

@@ -22,7 +22,7 @@ import {
   updateResourceValue,
 } from '@/components/resources/resources-utils';
 import type { AutoCalculateContext } from '@/components/resources/types';
-import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
+import type { HopeWithScarsState } from '@/components/scars/hope-types';
 import type { Scar } from '@/lib/schemas/session-state';
 import { cn, generateId } from '@/lib/utils';
 
@@ -63,21 +63,102 @@ interface BuildVitalCardProps {
   className?: string;
 }
 
-function BuildVitalCard({
+type VitalDisplay = ReturnType<typeof getVitalDisplayState>;
+
+interface VitalCardHeaderProps {
+  icon: LucideIcon;
+  label: string;
+  tone: VitalTone;
+  current: number;
+  max: number;
+  display: VitalDisplay;
+  autoId?: string;
+  autoChecked?: boolean;
+  onAutoToggle?: () => void;
+  autoTooltip?: string;
+}
+
+function VitalCardHeader({
   icon: Icon,
   label,
   tone,
   current,
   max,
-  onCurrentChange,
-  onMaxChange,
-  maxLocked,
+  display,
   autoId,
   autoChecked,
   onAutoToggle,
   autoTooltip,
-  className,
-}: BuildVitalCardProps) {
+}: VitalCardHeaderProps) {
+  const {
+    isCriticalHp,
+    isStressMaxed,
+    isHopeMaxed,
+    isArmorEmpty,
+    isArmorBroken,
+    isLow,
+  } = display;
+  const hpIconClass = tone === 'hp' ? getHpIconClass(current, max) : undefined;
+  const ActiveIcon = tone === 'armor' && isArmorBroken ? ShieldOff : Icon;
+
+  return (
+    <header className="build-vital-card-head">
+      <ActiveIcon
+        className={cn(
+          'build-vital-card-icon',
+          hpIconClass,
+          isCriticalHp && 'combat-vital-row-icon-hp-critical',
+          isStressMaxed && 'combat-vital-row-icon-stress-maxed',
+          isHopeMaxed && 'combat-vital-row-icon-hope-maxed',
+          isArmorBroken && 'combat-vital-row-icon-armor-broken',
+          isArmorEmpty && 'build-vital-card-icon-armor-empty',
+          isLow && 'animate-pulse'
+        )}
+        aria-hidden
+      />
+      <div className="build-vital-card-title">
+        <span className="build-vital-card-label">{label}</span>
+        <span
+          className={cn(
+            'build-vital-card-reading',
+            isCriticalHp && 'combat-vital-row-reading-hp-critical',
+            isHopeMaxed && 'combat-vital-row-reading-hope-maxed',
+            isArmorBroken && 'combat-vital-row-reading-armor-broken',
+            isArmorEmpty && 'build-vital-card-reading-armor-empty'
+          )}
+        >
+          {current}
+          <span className="build-vital-card-max">/{max}</span>
+        </span>
+      </div>
+      {autoId && onAutoToggle ? (
+        <StatsAutoChip
+          id={autoId}
+          checked={autoChecked ?? false}
+          onToggle={onAutoToggle}
+          label="Auto"
+          tooltip={autoTooltip ?? 'Use calculated value'}
+        />
+      ) : null}
+    </header>
+  );
+}
+
+interface VitalCardBarProps {
+  label: string;
+  tone: VitalTone;
+  current: number;
+  max: number;
+  display: VitalDisplay;
+}
+
+function VitalCardBar({
+  label,
+  tone,
+  current,
+  max,
+  display,
+}: VitalCardBarProps) {
   const {
     percent,
     isCriticalHp,
@@ -86,122 +167,126 @@ function BuildVitalCard({
     isArmorEmpty,
     isArmorBroken,
     isLow,
-  } = getVitalDisplayState(tone, current, max);
-
+  } = display;
   const hpFillClass =
     tone === 'hp'
       ? getHpFillClass(current, max)
       : `build-vital-card-fill-${tone}`;
-  const hpIconClass = tone === 'hp' ? getHpIconClass(current, max) : undefined;
-  const ActiveIcon = tone === 'armor' && isArmorBroken ? ShieldOff : Icon;
+
+  return (
+    <div
+      className={cn(
+        'build-vital-card-bar',
+        isCriticalHp && 'combat-vital-row-bar-hp-critical',
+        isStressMaxed && 'combat-vital-row-bar-stress-maxed',
+        isHopeMaxed && 'combat-vital-row-bar-hope-maxed',
+        isArmorBroken && 'combat-vital-row-bar-armor-broken',
+        isArmorEmpty && 'build-vital-card-bar-armor-empty'
+      )}
+      role="meter"
+      aria-label={label}
+      aria-valuenow={current}
+      aria-valuemin={0}
+      aria-valuemax={max}
+    >
+      <div
+        className={cn(
+          'build-vital-card-fill combat-vital-row-fill',
+          hpFillClass,
+          tone === 'stress' && 'combat-vital-row-fill-stress',
+          tone === 'armor' &&
+            !isArmorEmpty &&
+            !isArmorBroken &&
+            'combat-vital-row-fill-armor',
+          tone === 'hope' && 'combat-vital-row-fill-hope',
+          isHopeMaxed && 'combat-vital-row-fill-hope-maxed',
+          isArmorBroken && 'combat-vital-row-fill-armor-broken',
+          isArmorEmpty && 'build-vital-card-fill-armor-empty',
+          isCriticalHp && 'combat-vital-row-fill-hp-critical',
+          isLow && !isCriticalHp && tone === 'hp' && 'animate-pulse'
+        )}
+        style={{ width: `${percent}%` }}
+      />
+    </div>
+  );
+}
+
+function VitalCardControls({
+  current,
+  max,
+  onCurrentChange,
+  onMaxChange,
+  maxLocked,
+}: Pick<
+  BuildVitalCardProps,
+  'current' | 'max' | 'onCurrentChange' | 'onMaxChange' | 'maxLocked'
+>) {
+  return (
+    <div className="build-vital-card-controls">
+      <div className="build-vital-card-field">
+        <span className="build-vital-card-field-label">Cur</span>
+        <CombatInlineStepper
+          value={current}
+          onChange={onCurrentChange}
+          min={0}
+          max={max}
+          compact
+        />
+      </div>
+      {!maxLocked && onMaxChange ? (
+        <div className="build-vital-card-field">
+          <span className="build-vital-card-field-label">Max</span>
+          <CombatInlineStepper
+            value={max}
+            onChange={onMaxChange}
+            min={1}
+            compact
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function BuildVitalCard(props: BuildVitalCardProps) {
+  const { icon, label, tone, current, max, className } = props;
+  const display = getVitalDisplayState(tone, current, max);
 
   return (
     <article
       className={cn(
         'build-vital-card',
         `build-vital-card-${tone}`,
-        isArmorBroken && 'build-vital-card-armor-broken',
+        display.isArmorBroken && 'build-vital-card-armor-broken',
         className
       )}
     >
-      <header className="build-vital-card-head">
-        <ActiveIcon
-          className={cn(
-            'build-vital-card-icon',
-            hpIconClass,
-            isCriticalHp && 'combat-vital-row-icon-hp-critical',
-            isStressMaxed && 'combat-vital-row-icon-stress-maxed',
-            isHopeMaxed && 'combat-vital-row-icon-hope-maxed',
-            isArmorBroken && 'combat-vital-row-icon-armor-broken',
-            isArmorEmpty && 'build-vital-card-icon-armor-empty',
-            isLow && 'animate-pulse'
-          )}
-          aria-hidden
-        />
-        <div className="build-vital-card-title">
-          <span className="build-vital-card-label">{label}</span>
-          <span
-            className={cn(
-              'build-vital-card-reading',
-              isCriticalHp && 'combat-vital-row-reading-hp-critical',
-              isHopeMaxed && 'combat-vital-row-reading-hope-maxed',
-              isArmorBroken && 'combat-vital-row-reading-armor-broken',
-              isArmorEmpty && 'build-vital-card-reading-armor-empty'
-            )}
-          >
-            {current}
-            <span className="build-vital-card-max">/{max}</span>
-          </span>
-        </div>
-        {autoId && onAutoToggle ? (
-          <StatsAutoChip
-            id={autoId}
-            checked={autoChecked ?? false}
-            onToggle={onAutoToggle}
-            label="Auto"
-            tooltip={autoTooltip ?? 'Use calculated value'}
-          />
-        ) : null}
-      </header>
-
-      <div
-        className={cn(
-          'build-vital-card-bar',
-          isCriticalHp && 'combat-vital-row-bar-hp-critical',
-          isStressMaxed && 'combat-vital-row-bar-stress-maxed',
-          isHopeMaxed && 'combat-vital-row-bar-hope-maxed',
-          isArmorBroken && 'combat-vital-row-bar-armor-broken',
-          isArmorEmpty && 'build-vital-card-bar-armor-empty'
-        )}
-        role="meter"
-        aria-label={label}
-        aria-valuenow={current}
-        aria-valuemin={0}
-        aria-valuemax={max}
-      >
-        <div
-          className={cn(
-            'build-vital-card-fill combat-vital-row-fill',
-            hpFillClass,
-            tone === 'stress' && 'combat-vital-row-fill-stress',
-            tone === 'armor' &&
-              !isArmorEmpty &&
-              !isArmorBroken &&
-              'combat-vital-row-fill-armor',
-            tone === 'hope' && 'combat-vital-row-fill-hope',
-            isHopeMaxed && 'combat-vital-row-fill-hope-maxed',
-            isArmorBroken && 'combat-vital-row-fill-armor-broken',
-            isArmorEmpty && 'build-vital-card-fill-armor-empty',
-            isCriticalHp && 'combat-vital-row-fill-hp-critical',
-            isLow && !isCriticalHp && tone === 'hp' && 'animate-pulse'
-          )}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-
-      <div className="build-vital-card-controls">
-        <div className="build-vital-card-field">
-          <span className="build-vital-card-field-label">Cur</span>
-          <CombatInlineStepper
-            value={current}
-            onChange={onCurrentChange}
-            min={0}
-            max={max}
-            compact
-          />
-        </div>
-        {!maxLocked && onMaxChange ? (
-          <div className="build-vital-card-field">
-            <span className="build-vital-card-field-label">Max</span>
-            <CombatInlineStepper
-              value={max}
-              onChange={onMaxChange}
-              min={1}
-              compact
-            />
-          </div>
-        ) : null}
-      </div>
+      <VitalCardHeader
+        icon={icon}
+        label={label}
+        tone={tone}
+        current={current}
+        max={max}
+        display={display}
+        autoId={props.autoId}
+        autoChecked={props.autoChecked}
+        onAutoToggle={props.onAutoToggle}
+        autoTooltip={props.autoTooltip}
+      />
+      <VitalCardBar
+        label={label}
+        tone={tone}
+        current={current}
+        max={max}
+        display={display}
+      />
+      <VitalCardControls
+        current={current}
+        max={max}
+        onCurrentChange={props.onCurrentChange}
+        onMaxChange={props.onMaxChange}
+        maxLocked={props.maxLocked}
+      />
     </article>
   );
 }

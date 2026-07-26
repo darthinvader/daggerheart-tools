@@ -157,6 +157,132 @@ function GmToolsMasonry({
   );
 }
 
+interface GmToolsMastheadProps {
+  toolFilter: string;
+  onToolFilterChange: (value: string) => void;
+  activeSection: GmToolSectionId | 'all';
+  onSectionChange: (section: GmToolSectionId | 'all') => void;
+  isWorkspace: boolean;
+}
+
+function GmToolsMasthead({
+  toolFilter,
+  onToolFilterChange,
+  activeSection,
+  onSectionChange,
+  isWorkspace,
+}: GmToolsMastheadProps) {
+  return (
+    <div
+      className={cn(
+        'gm-tools-panel__masthead shrink-0 space-y-2',
+        isWorkspace && 'px-3 py-2 sm:px-4 lg:px-5'
+      )}
+    >
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
+          <Input
+            value={toolFilter}
+            onChange={e => onToolFilterChange(e.target.value)}
+            placeholder="Filter tools…"
+            className="bg-muted/30 h-8 border-0 pl-8 text-sm shadow-none"
+            aria-label="Filter GM tools"
+          />
+        </div>
+        <div className="flex flex-wrap gap-1">
+          {GM_TOOL_SECTIONS.map(section => (
+            <button
+              key={section.id}
+              type="button"
+              onClick={() => onSectionChange(section.id)}
+              className={cn(
+                'rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors',
+                activeSection === section.id
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+              )}
+            >
+              {section.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface GmToolsGridBodyProps {
+  filtered: typeof GM_TOOL_DEFINITIONS;
+  grouped: ReturnType<typeof groupGmToolsBySection>;
+  showGrouped: boolean;
+  useSectionGrid: boolean;
+  renderTool: (name: string) => ReactNode;
+}
+
+function GmToolsGridBody({
+  filtered,
+  grouped,
+  showGrouped,
+  useSectionGrid,
+  renderTool,
+}: GmToolsGridBodyProps) {
+  if (filtered.length === 0) {
+    return (
+      <p className="text-muted-foreground py-10 text-center text-sm">
+        No tools match your filter.
+      </p>
+    );
+  }
+  if (useSectionGrid) {
+    return <GmTableToolsSectionGrid tools={filtered} renderTool={renderTool} />;
+  }
+  if (showGrouped) {
+    return (
+      <div className="space-y-4">
+        {grouped.map(({ section, tools }) => (
+          <section key={section}>
+            <GmToolsSectionHeader label={GM_TOOL_SECTION_LABELS[section]} />
+            <GmToolsMasonry tools={tools} renderTool={renderTool} />
+          </section>
+        ))}
+      </div>
+    );
+  }
+  return <GmToolsMasonry tools={filtered} renderTool={renderTool} />;
+}
+
+interface RandomResultHandlers {
+  onAddNPC: GMToolsPanelProps['onAddNPC'];
+  onAddLocation: GMToolsPanelProps['onAddLocation'];
+  onAddQuest: GMToolsPanelProps['onAddQuest'];
+}
+
+async function commitRandomResult(
+  { type, value }: RandomResult,
+  { onAddNPC, onAddLocation, onAddQuest }: RandomResultHandlers
+) {
+  if (type === 'location' || type === 'setting' || type === 'tavern') {
+    await onAddLocation(value);
+    return;
+  }
+  if (type === 'quest' || type === 'questHook') {
+    await onAddQuest(value);
+    return;
+  }
+  if (type === 'npc') {
+    await onAddNPC(value);
+    return;
+  }
+  if (type === 'trait' || type === 'motivation') {
+    const randomName =
+      RANDOM_NPC_NAMES[Math.floor(Math.random() * RANDOM_NPC_NAMES.length)];
+    const extra =
+      type === 'trait' ? { personality: value } : { motivation: value };
+    await onAddNPC(randomName, extra);
+  }
+}
+
 export function GMToolsPanel({
   campaignId,
   battles,
@@ -188,22 +314,11 @@ export function GMToolsPanel({
     if (!randomResult || adding) return;
     setAdding(true);
     try {
-      const { type, value } = randomResult;
-
-      if (type === 'location' || type === 'setting' || type === 'tavern') {
-        await onAddLocation(value);
-      } else if (type === 'quest' || type === 'questHook') {
-        await onAddQuest(value);
-      } else if (type === 'npc') {
-        await onAddNPC(value);
-      } else if (type === 'trait' || type === 'motivation') {
-        const randomName =
-          RANDOM_NPC_NAMES[Math.floor(Math.random() * RANDOM_NPC_NAMES.length)];
-        const extra =
-          type === 'trait' ? { personality: value } : { motivation: value };
-        await onAddNPC(randomName, extra);
-      }
-
+      await commitRandomResult(randomResult, {
+        onAddNPC,
+        onAddLocation,
+        onAddQuest,
+      });
       setRandomResult(null);
     } finally {
       setAdding(false);
@@ -272,42 +387,13 @@ export function GMToolsPanel({
         useSectionGrid && 'gm-tools-panel--section-grid'
       )}
     >
-      <div
-        className={cn(
-          'gm-tools-panel__masthead shrink-0 space-y-2',
-          isWorkspace && 'px-3 py-2 sm:px-4 lg:px-5'
-        )}
-      >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative min-w-0 flex-1">
-            <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
-            <Input
-              value={toolFilter}
-              onChange={e => setToolFilter(e.target.value)}
-              placeholder="Filter tools…"
-              className="bg-muted/30 h-8 border-0 pl-8 text-sm shadow-none"
-              aria-label="Filter GM tools"
-            />
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {GM_TOOL_SECTIONS.map(section => (
-              <button
-                key={section.id}
-                type="button"
-                onClick={() => setActiveSection(section.id)}
-                className={cn(
-                  'rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors',
-                  activeSection === section.id
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
-                )}
-              >
-                {section.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <GmToolsMasthead
+        toolFilter={toolFilter}
+        onToolFilterChange={setToolFilter}
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+        isWorkspace={isWorkspace}
+      />
 
       <div
         className={cn(
@@ -318,27 +404,13 @@ export function GMToolsPanel({
       >
         {isWorkspace ? <GmPlayStrip /> : null}
 
-        {filtered.length === 0 ? (
-          <p className="text-muted-foreground py-10 text-center text-sm">
-            No tools match your filter.
-          </p>
-        ) : useSectionGrid ? (
-          <GmTableToolsSectionGrid
-            tools={filtered}
-            renderTool={renderToolNode}
-          />
-        ) : showGrouped ? (
-          <div className="space-y-4">
-            {grouped.map(({ section, tools }) => (
-              <section key={section}>
-                <GmToolsSectionHeader label={GM_TOOL_SECTION_LABELS[section]} />
-                <GmToolsMasonry tools={tools} renderTool={renderToolNode} />
-              </section>
-            ))}
-          </div>
-        ) : (
-          <GmToolsMasonry tools={filtered} renderTool={renderToolNode} />
-        )}
+        <GmToolsGridBody
+          filtered={filtered}
+          grouped={grouped}
+          showGrouped={showGrouped}
+          useSectionGrid={useSectionGrid}
+          renderTool={renderToolNode}
+        />
       </div>
     </div>
   );

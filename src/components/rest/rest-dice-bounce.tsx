@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Button } from '@/components/ui/button';
@@ -40,78 +41,81 @@ function isDismissKey(event: KeyboardEvent): boolean {
   );
 }
 
-/**
- * Physics roll → hold until dismissed. UI mounts inside the dice stage (below WebGL).
- */
-export function RestDiceBounceLayer({
-  request,
-  dicePrefs,
-}: {
-  request: RestDiceBounceRequest | null;
-  dicePrefs?: Partial<RestDicePreferences> | null;
-}) {
-  const prefs = normalizeRestDicePreferences(dicePrefs);
-  const requestRef = useRef<RestDiceBounceRequest | null>(null);
-  const activeIdRef = useRef<string | null>(null);
-  const rollGenRef = useRef(0);
-  const appliedRef = useRef(false);
-  const [settledRollId, setSettledRollId] = useState<string | null>(null);
-  const [presentation, setPresentation] =
-    useState<RestDiceRollPresentation | null>(null);
-  const [showResultUi, setShowResultUi] = useState(false);
-  const lastRequestIdRef = useRef<string | null>(null);
+interface BounceRollState {
+  activeIdRef: RefObject<string | null>;
+  appliedRef: RefObject<boolean>;
+  requestRef: RefObject<RestDiceBounceRequest | null>;
+  rollGenRef: RefObject<number>;
+  setPresentation: (value: RestDiceRollPresentation | null) => void;
+  setSettledRollId: (value: string | null) => void;
+  setShowResultUi: (value: boolean) => void;
+}
 
+function useRequestIdReset(
+  request: RestDiceBounceRequest | null,
+  state: BounceRollState
+) {
+  const lastRequestIdRef = useRef<string | null>(null);
   useEffect(() => {
     const nextId = request?.id ?? null;
     if (nextId === lastRequestIdRef.current) return;
     lastRequestIdRef.current = nextId;
-    setSettledRollId(null);
-    setPresentation(null);
-    setShowResultUi(false);
-  }, [request?.id]);
+    state.setSettledRollId(null);
+    state.setPresentation(null);
+    state.setShowResultUi(false);
+  }, [request?.id, state]);
 
   useEffect(() => {
+    const { requestRef } = state;
     requestRef.current = request;
-  }, [request]);
+  }, [request, state]);
+}
 
-  const phase = !request
-    ? null
-    : settledRollId === request.id
-      ? 'settled'
-      : 'rolling';
-
+function useBounceRollLifecycle(
+  request: RestDiceBounceRequest | null,
+  prefs: RestDicePreferences,
+  state: BounceRollState
+) {
   const dismiss = useCallback(() => {
+    const { activeIdRef, appliedRef, requestRef } = state;
     const active = requestRef.current;
     if (!active || activeIdRef.current !== active.id) return;
     activeIdRef.current = null;
     appliedRef.current = false;
-    setSettledRollId(null);
-    setPresentation(null);
-    setShowResultUi(false);
+    state.setSettledRollId(null);
+    state.setPresentation(null);
+    state.setShowResultUi(false);
     restDiceEngine.hide();
     active.onDismiss();
-  }, []);
+  }, [state]);
 
-  const finalizeSettled = useCallback((active: RestDiceBounceRequest) => {
-    if (activeIdRef.current !== active.id) return;
-    if (!appliedRef.current) {
-      appliedRef.current = true;
-      active.onApply();
-    }
-    setPresentation(active.presentation);
-    setSettledRollId(active.id);
-    requestAnimationFrame(() => {
+  const finalizeSettled = useCallback(
+    (active: RestDiceBounceRequest) => {
+      const { activeIdRef, appliedRef } = state;
+      if (activeIdRef.current !== active.id) return;
+      if (!appliedRef.current) {
+        // eslint-disable-next-line react-hooks/immutability -- refs are the mutable channel here
+        appliedRef.current = true;
+        active.onApply();
+      }
+      state.setPresentation(active.presentation);
+      state.setSettledRollId(active.id);
       requestAnimationFrame(() => {
-        setShowResultUi(true);
+        requestAnimationFrame(() => {
+          state.setShowResultUi(true);
+        });
       });
-    });
-  }, []);
+    },
+    [state]
+  );
 
   useEffect(() => {
     if (!request) return;
 
     const active = request;
+    const { rollGenRef, activeIdRef, appliedRef } = state;
     const rollGen = ++rollGenRef.current;
+    // eslint-disable-next-line react-hooks/immutability -- refs are the mutable channel here
     activeIdRef.current = active.id;
     appliedRef.current = false;
 
@@ -122,12 +126,12 @@ export function RestDiceBounceLayer({
       try {
         await restDiceEngine.roll(notation, prefs, {
           onPresentationComplete: () => {
-            if (cancelled || rollGenRef.current !== rollGen) return;
+            if (cancelled || state.rollGenRef.current !== rollGen) return;
             finalizeSettled(active);
           },
         });
       } catch (error) {
-        if (cancelled || rollGenRef.current !== rollGen) return;
+        if (cancelled || state.rollGenRef.current !== rollGen) return;
         const message = error instanceof Error ? error.message : String(error);
         if (message.includes('superseded')) return;
         console.error('Rest dice bounce failed:', error);
@@ -144,8 +148,15 @@ export function RestDiceBounceLayer({
     return () => {
       cancelled = true;
     };
-  }, [request?.id, prefs, dismiss, finalizeSettled]);
+  }, [request?.id, prefs, dismiss, finalizeSettled, state]);
 
+  return dismiss;
+}
+
+function useSettledDismissListeners(
+  phase: 'rolling' | 'settled' | null,
+  dismiss: () => void
+) {
   useEffect(() => {
     if (phase !== 'settled') return;
 
@@ -169,14 +180,55 @@ export function RestDiceBounceLayer({
       document.removeEventListener('pointerdown', onPointerDown, true);
     };
   }, [phase, dismiss]);
+}
 
-  const uiMount =
-    request && typeof document !== 'undefined'
-      ? restDiceEngine.getUiMount()
-      : null;
+function BounceRollHud({ label }: { label?: string }) {
+  return (
+    <div className="rest-dice-bounce-hud">
+      {label ? <p className="rest-dice-bounce-label">{label}</p> : null}
+      <p className="rest-dice-bounce-status">Rolling…</p>
+    </div>
+  );
+}
 
-  if (!request || !uiMount) return null;
+function BounceDismissControls({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <>
+      <Button
+        type="button"
+        size="icon"
+        variant="secondary"
+        className="rest-dice-bounce-dismiss-btn"
+        aria-label="Dismiss roll"
+        onClick={event => {
+          event.stopPropagation();
+          onDismiss();
+        }}
+      >
+        <X className="size-4" aria-hidden />
+      </Button>
+      <p className="rest-dice-bounce-dismiss-hint">
+        Click anywhere · Enter · Space · Esc
+      </p>
+    </>
+  );
+}
 
+function BounceLayerContent({
+  request,
+  prefs,
+  phase,
+  presentation,
+  showResultUi,
+  dismiss,
+}: {
+  request: RestDiceBounceRequest;
+  prefs: RestDicePreferences;
+  phase: 'rolling' | 'settled' | null;
+  presentation: RestDiceRollPresentation | null;
+  showResultUi: boolean;
+  dismiss: () => void;
+}) {
   const showHud = prefs.showRollHud && phase === 'rolling';
   const canDismiss = phase === 'settled';
   const showPresentation =
@@ -185,7 +237,7 @@ export function RestDiceBounceLayer({
     presentation !== null &&
     (prefs.cinematicReveal ? prefs.showResultBelow : true);
 
-  return createPortal(
+  return (
     <div
       className={cn(
         'rest-dice-bounce-layer',
@@ -202,41 +254,75 @@ export function RestDiceBounceLayer({
           onClick={dismiss}
         />
       ) : null}
-      {showHud ? (
-        <div className="rest-dice-bounce-hud">
-          {request.label ? (
-            <p className="rest-dice-bounce-label">{request.label}</p>
-          ) : null}
-          <p className="rest-dice-bounce-status">Rolling…</p>
-        </div>
-      ) : null}
+      {showHud ? <BounceRollHud label={request.label} /> : null}
       {showPresentation && presentation ? (
         <>
           <RestDiceRevealGlow visible />
           <RestDiceRevealOverlay presentation={presentation} visible />
         </>
       ) : null}
-      {canDismiss ? (
-        <>
-          <Button
-            type="button"
-            size="icon"
-            variant="secondary"
-            className="rest-dice-bounce-dismiss-btn"
-            aria-label="Dismiss roll"
-            onClick={event => {
-              event.stopPropagation();
-              dismiss();
-            }}
-          >
-            <X className="size-4" aria-hidden />
-          </Button>
-          <p className="rest-dice-bounce-dismiss-hint">
-            Click anywhere · Enter · Space · Esc
-          </p>
-        </>
-      ) : null}
-    </div>,
+      {canDismiss ? <BounceDismissControls onDismiss={dismiss} /> : null}
+    </div>
+  );
+}
+
+/**
+ * Physics roll → hold until dismissed. UI mounts inside the dice stage (below WebGL).
+ */
+export function RestDiceBounceLayer({
+  request,
+  dicePrefs,
+}: {
+  request: RestDiceBounceRequest | null;
+  dicePrefs?: Partial<RestDicePreferences> | null;
+}) {
+  const prefs = normalizeRestDicePreferences(dicePrefs);
+  const [settledRollId, setSettledRollId] = useState<string | null>(null);
+  const [presentation, setPresentation] =
+    useState<RestDiceRollPresentation | null>(null);
+  const [showResultUi, setShowResultUi] = useState(false);
+
+  const state = useMemo<BounceRollState>(
+    () => ({
+      activeIdRef: { current: null },
+      appliedRef: { current: false },
+      requestRef: { current: null },
+      rollGenRef: { current: 0 },
+      setPresentation,
+      setSettledRollId,
+      setShowResultUi,
+    }),
+    []
+  );
+
+  useRequestIdReset(request, state);
+
+  const phase = !request
+    ? null
+    : settledRollId === request.id
+      ? 'settled'
+      : 'rolling';
+
+  const dismiss = useBounceRollLifecycle(request, prefs, state);
+
+  useSettledDismissListeners(phase, dismiss);
+
+  const uiMount =
+    request && typeof document !== 'undefined'
+      ? restDiceEngine.getUiMount()
+      : null;
+
+  if (!request || !uiMount) return null;
+
+  return createPortal(
+    <BounceLayerContent
+      request={request}
+      prefs={prefs}
+      phase={phase}
+      presentation={presentation}
+      showResultUi={showResultUi}
+      dismiss={dismiss}
+    />,
     uiMount
   );
 }

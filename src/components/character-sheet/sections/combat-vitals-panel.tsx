@@ -2,8 +2,6 @@ import {
   Heart,
   HeartCrack,
   type LucideIcon,
-  Minus,
-  Plus,
   Shield,
   ShieldOff,
   Sparkles,
@@ -17,7 +15,7 @@ import {
   syncDeathStateForHpChange,
 } from '@/components/death-move';
 import type { ResourcesState } from '@/components/resources';
-import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
+import type { HopeWithScarsState } from '@/components/scars/hope-types';
 import {
   applyStressWithOverflow,
   shouldAddVulnerableFromStress,
@@ -25,6 +23,12 @@ import {
 import { cn } from '@/lib/utils';
 
 import { CombatChip, CombatPanel, CombatTrack } from './combat-panel-ui';
+import {
+  CombatVitalIdentity,
+  CombatVitalMeter,
+  resolveVitalFlags,
+  type VitalTone,
+} from './combat-vitals-parts';
 
 interface CombatVitalsPanelProps extends Pick<TabProps, 'state' | 'handlers'> {
   resources: ResourcesState;
@@ -36,8 +40,6 @@ interface CombatVitalsPanelProps extends Pick<TabProps, 'state' | 'handlers'> {
   onConditionsChange?: (conditions: ConditionsState) => void;
   className?: string;
 }
-
-type VitalTone = 'hp' | 'armor' | 'stress' | 'hope';
 
 interface CombatVitalRowProps {
   icon: LucideIcon;
@@ -66,33 +68,8 @@ export function getHpIconClass(current: number, max: number) {
   return 'text-emerald-500';
 }
 
-function CombatVitalStep({
-  direction,
-  label,
-  disabled,
-  onClick,
-}: {
-  direction: 'up' | 'down';
-  label: string;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  const StepIcon = direction === 'up' ? Plus : Minus;
-  return (
-    <button
-      type="button"
-      className="combat-vital-row-step"
-      disabled={disabled}
-      aria-label={label}
-      onClick={onClick}
-    >
-      <StepIcon className="combat-vital-row-step-icon" aria-hidden />
-    </button>
-  );
-}
-
 function CombatVitalRow({
-  icon: Icon,
+  icon,
   label,
   current,
   max,
@@ -101,121 +78,56 @@ function CombatVitalRow({
   iconClassName,
   onChange,
 }: CombatVitalRowProps) {
-  const percent = max > 0 ? Math.min((current / max) * 100, 100) : 0;
-  const isCriticalHp = tone === 'hp' && current === 1 && max > 0;
-  const isStressMaxed = tone === 'stress' && max > 0 && current >= max;
-  const isHopeMaxed = tone === 'hope' && max > 0 && current >= max;
-  const isArmorBroken = tone === 'armor' && max > 0 && current === 0;
-  const isLow =
-    max > 0 && current <= Math.ceil(max * 0.25) && current > 0 && !isCriticalHp;
+  const flags = resolveVitalFlags(tone, current, max);
 
   return (
     <div className="combat-vital-row">
       <span className="combat-vital-row-label">{label}</span>
       <div className="combat-vital-row-body">
-        <div
-          className={cn(
-            'combat-vital-row-identity',
-            isArmorBroken && 'combat-vital-row-identity-armor-broken'
-          )}
-        >
-          <Icon
-            className={cn(
-              'combat-vital-row-icon',
-              iconClassName,
-              isStressMaxed && 'combat-vital-row-icon-stress-maxed',
-              isHopeMaxed && 'combat-vital-row-icon-hope-maxed',
-              isArmorBroken && 'combat-vital-row-icon-armor-broken',
-              isLow && 'animate-pulse'
-            )}
-            aria-hidden
-          />
-          <span
-            className={cn(
-              'combat-vital-row-reading',
-              isCriticalHp && 'combat-vital-row-reading-hp-critical',
-              isHopeMaxed && 'combat-vital-row-reading-hope-maxed',
-              isArmorBroken && 'combat-vital-row-reading-armor-broken'
-            )}
-          >
-            {current}
-            <span className="combat-vital-row-max">/{max}</span>
-          </span>
-        </div>
-        <div
-          className={cn(
-            'combat-vital-row-meter',
-            !onChange && 'combat-vital-row-meter-readonly'
-          )}
-        >
-          <div className="combat-vital-row-bar-track">
-            <div
-              className={cn(
-                'combat-vital-row-bar',
-                isCriticalHp && 'combat-vital-row-bar-hp-critical',
-                isStressMaxed && 'combat-vital-row-bar-stress-maxed',
-                isHopeMaxed && 'combat-vital-row-bar-hope-maxed',
-                isArmorBroken && 'combat-vital-row-bar-armor-broken'
-              )}
-              role="meter"
-              aria-label={label}
-              aria-valuenow={current}
-              aria-valuemin={0}
-              aria-valuemax={max}
-            >
-              <div
-                className={cn(
-                  'combat-vital-row-fill',
-                  `combat-vital-row-fill-${tone}`,
-                  fillClassName,
-                  isHopeMaxed && 'combat-vital-row-fill-hope-maxed',
-                  isArmorBroken && 'combat-vital-row-fill-armor-broken',
-                  isLow && 'animate-pulse'
-                )}
-                style={{ height: `${percent}%` }}
-              />
-            </div>
-          </div>
-          {onChange ? (
-            <div className="combat-vital-row-steps">
-              <CombatVitalStep
-                direction="up"
-                label={`Increase ${label}`}
-                disabled={current >= max}
-                onClick={() => onChange(Math.min(max, current + 1))}
-              />
-              <CombatVitalStep
-                direction="down"
-                label={`Decrease ${label}`}
-                disabled={current <= 0}
-                onClick={() => onChange(Math.max(0, current - 1))}
-              />
-            </div>
-          ) : null}
-        </div>
+        <CombatVitalIdentity
+          icon={icon}
+          iconClassName={iconClassName}
+          current={current}
+          max={max}
+          flags={flags}
+        />
+        <CombatVitalMeter
+          label={label}
+          current={current}
+          max={max}
+          tone={tone}
+          fillClassName={fillClassName}
+          flags={flags}
+          onChange={onChange}
+        />
       </div>
     </div>
   );
 }
 
-/** Fight vitals — compact vertical-bar rows. */
-export function CombatVitalsPanel({
+function useCombatVitalsHandlers({
   state,
   handlers,
   resources,
   hopeState,
   onResourcesChange,
   onHopeChange,
-  bonusHopeSlots = 0,
+  bonusHopeSlots,
   conditions,
   onConditionsChange,
-  className,
-}: CombatVitalsPanelProps) {
-  const extraSlots = hopeState.extraSlots ?? 0;
-  const effectiveMax = hopeState.max + extraSlots;
-  const scars = hopeState.scars ?? [];
-  const companionHopeFilled = hopeState.companionHopeFilled ?? false;
-
+  companionHopeFilled,
+}: Pick<
+  CombatVitalsPanelProps,
+  | 'state'
+  | 'handlers'
+  | 'resources'
+  | 'hopeState'
+  | 'onResourcesChange'
+  | 'onHopeChange'
+  | 'bonusHopeSlots'
+  | 'conditions'
+  | 'onConditionsChange'
+> & { companionHopeFilled: boolean }) {
   const handleHpChange = useCallback(
     (value: number) => {
       const prevHp = resources.hp.current;
@@ -298,6 +210,52 @@ export function CombatVitalsPanel({
     });
   }, [hopeState, onHopeChange, bonusHopeSlots, companionHopeFilled]);
 
+  return {
+    handleHpChange,
+    handleArmorChange,
+    handleStressChange,
+    handleHopeChange,
+    handleCompanionHopeToggle,
+  };
+}
+
+/** Fight vitals — compact vertical-bar rows. */
+export function CombatVitalsPanel({
+  state,
+  handlers,
+  resources,
+  hopeState,
+  onResourcesChange,
+  onHopeChange,
+  bonusHopeSlots = 0,
+  conditions,
+  onConditionsChange,
+  className,
+}: CombatVitalsPanelProps) {
+  const extraSlots = hopeState.extraSlots ?? 0;
+  const effectiveMax = hopeState.max + extraSlots;
+  const scars = hopeState.scars ?? [];
+  const companionHopeFilled = hopeState.companionHopeFilled ?? false;
+
+  const {
+    handleHpChange,
+    handleArmorChange,
+    handleStressChange,
+    handleHopeChange,
+    handleCompanionHopeToggle,
+  } = useCombatVitalsHandlers({
+    state,
+    handlers,
+    resources,
+    hopeState,
+    onResourcesChange,
+    onHopeChange,
+    bonusHopeSlots,
+    conditions,
+    onConditionsChange,
+    companionHopeFilled,
+  });
+
   const hpFillClass = getHpFillClass(resources.hp.current, resources.hp.max);
   const hpIconClass = getHpIconClass(resources.hp.current, resources.hp.max);
 
@@ -321,6 +279,62 @@ export function CombatVitalsPanel({
 
   return (
     <CombatPanel className={cn('combat-vitals-panel', className)}>
+      <CombatVitalsBody
+        resources={resources}
+        hopeState={hopeState}
+        effectiveMax={effectiveMax}
+        scars={scars}
+        companionHopeFilled={companionHopeFilled}
+        bonusHopeSlots={bonusHopeSlots}
+        hpFillClass={hpFillClass}
+        hpIconClass={hpIconClass}
+        onHpChange={onResourcesChange ? handleHpChange : undefined}
+        onArmorChange={onResourcesChange ? handleArmorChange : undefined}
+        onStressChange={onResourcesChange ? handleStressChange : undefined}
+        onHopeChange={onHopeChange ? handleHopeChange : undefined}
+        onCompanionHopeToggle={handleCompanionHopeToggle}
+      />
+    </CombatPanel>
+  );
+}
+
+interface CombatVitalsBodyProps {
+  resources: ResourcesState;
+  hopeState: HopeWithScarsState;
+  effectiveMax: number;
+  scars: NonNullable<HopeWithScarsState['scars']>;
+  companionHopeFilled: boolean;
+  bonusHopeSlots: number;
+  hpFillClass: string;
+  hpIconClass: string;
+  onHpChange?: (value: number) => void;
+  onArmorChange?: (value: number) => void;
+  onStressChange?: (value: number) => void;
+  onHopeChange?: (value: number) => void;
+  onCompanionHopeToggle: () => void;
+}
+
+function CombatVitalsBody({
+  resources,
+  hopeState,
+  effectiveMax,
+  scars,
+  companionHopeFilled,
+  bonusHopeSlots,
+  hpFillClass,
+  hpIconClass,
+  onHpChange,
+  onArmorChange,
+  onStressChange,
+  onHopeChange,
+  onCompanionHopeToggle,
+}: CombatVitalsBodyProps) {
+  const armorBroken =
+    resources.armorScore.max > 0 && resources.armorScore.current === 0;
+  const hopeMaxed = effectiveMax > 0 && hopeState.current >= effectiveMax;
+
+  return (
+    <>
       <div className="combat-vitals-grid">
         <CombatVitalRow
           icon={Heart}
@@ -330,24 +344,16 @@ export function CombatVitalsPanel({
           tone="hp"
           fillClassName={hpFillClass}
           iconClassName={hpIconClass}
-          onChange={onResourcesChange ? handleHpChange : undefined}
+          onChange={onHpChange}
         />
         <CombatVitalRow
-          icon={
-            resources.armorScore.max > 0 && resources.armorScore.current === 0
-              ? ShieldOff
-              : Shield
-          }
+          icon={armorBroken ? ShieldOff : Shield}
           label="Armor"
           current={resources.armorScore.current}
           max={resources.armorScore.max}
           tone="armor"
-          iconClassName={
-            resources.armorScore.max > 0 && resources.armorScore.current === 0
-              ? undefined
-              : 'text-primary'
-          }
-          onChange={onResourcesChange ? handleArmorChange : undefined}
+          iconClassName={armorBroken ? undefined : 'text-primary'}
+          onChange={onArmorChange}
         />
         <CombatVitalRow
           icon={HeartCrack}
@@ -356,7 +362,7 @@ export function CombatVitalsPanel({
           max={resources.stress.max}
           tone="stress"
           iconClassName="text-amber-500"
-          onChange={onResourcesChange ? handleStressChange : undefined}
+          onChange={onStressChange}
         />
         <CombatVitalRow
           icon={Sparkles}
@@ -364,12 +370,8 @@ export function CombatVitalsPanel({
           current={hopeState.current}
           max={effectiveMax}
           tone="hope"
-          iconClassName={
-            effectiveMax > 0 && hopeState.current >= effectiveMax
-              ? undefined
-              : 'text-violet-500'
-          }
-          onChange={onHopeChange ? handleHopeChange : undefined}
+          iconClassName={hopeMaxed ? undefined : 'text-violet-500'}
+          onChange={onHopeChange}
         />
       </div>
 
@@ -380,7 +382,7 @@ export function CombatVitalsPanel({
             detail={companionHopeFilled ? 'filled' : 'empty'}
             tone="hope"
             active={companionHopeFilled}
-            onClick={handleCompanionHopeToggle}
+            onClick={onCompanionHopeToggle}
           />
         </CombatTrack>
       ) : null}
@@ -397,6 +399,6 @@ export function CombatVitalsPanel({
           ))}
         </CombatTrack>
       ) : null}
-    </CombatPanel>
+    </>
   );
 }

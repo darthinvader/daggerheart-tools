@@ -13,7 +13,6 @@ import { FeatureModifiersSection } from '@/components/shared/feature-modifiers-s
 import { Separator } from '@/components/ui/separator';
 import { lintClassBalance } from '@/lib/homebrew/balance-lint';
 import { lintKeyTermFields } from '@/lib/homebrew/key-terms-lint';
-import { type FeatureStatModifiers } from '@/lib/schemas/core';
 
 import {
   ClassBaseStatsSection,
@@ -23,44 +22,11 @@ import {
   ClassHopeFeatureSection,
   SubclassesSection,
 } from './class-form-sections';
+import type { ClassFormData } from './class-form-types';
 import { NameDescriptionListSection, StringListSection } from './form-sections';
 import { useClassFormState } from './use-class-form-state';
 
-/**
- * Data shape that the ClassForm works with.
- * Compatible with both HomebrewClass['content'] (homebrew page)
- * and the character page inline class type.
- */
-export interface ClassFormData {
-  name: string;
-  description: string;
-  domains: string[];
-  startingHitPoints: number;
-  startingEvasion: number;
-  classItems: string[];
-  hopeFeature: { name: string; description: string; hopeCost: number };
-  classFeatures: Array<{
-    name: string;
-    description: string;
-    modifiers?: FeatureStatModifiers;
-  }>;
-  backgroundQuestions: string[];
-  connections: string[];
-  startingEquipment: Array<{ name: string; description?: string }>;
-  subclasses?: Array<{
-    name: string;
-    description: string;
-    spellcastTrait?: string;
-    features: Array<{
-      name: string;
-      description: string;
-      type: string;
-      level?: number;
-      modifiers?: FeatureStatModifiers;
-    }>;
-  }>;
-  isHomebrew: true;
-}
+export type { ClassFormData } from './class-form-types';
 
 interface ClassFormProps {
   initialData?: ClassFormData;

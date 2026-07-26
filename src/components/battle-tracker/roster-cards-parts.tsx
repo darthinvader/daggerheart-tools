@@ -1,15 +1,18 @@
 /**
- * Shared presentational primitives + environment parts for roster cards.
- *
- * Adversary-specific sections live in adversary-card-parts.tsx; the character
- * card body is inlined into the roster-cards.tsx shell.
+ * Shared presentational primitives + character/environment card sections
+ * for roster cards. Adversary-specific sections live in
+ * adversary-card-parts.tsx.
  */
 import {
+  Crosshair,
+  Heart,
   MapPin,
   Pencil,
   RotateCcw,
+  Shield,
   Skull,
   Sparkles,
+  Star,
   Trash2,
   TreePine,
   Zap,
@@ -26,7 +29,8 @@ import {
 import { cn } from '@/lib/utils';
 
 import type { AttackRollResult, DamageRollResult } from './roster-cards-dice';
-import type { EnvironmentTracker } from './types';
+import { StatMini } from './stat-controls';
+import type { CharacterTracker, EnvironmentTracker } from './types';
 import { parseFearCost } from './utils';
 
 // ============== Style Constants ==============
@@ -185,7 +189,7 @@ export function FeatureItem({
 
 // ============== Shared Sub-Components ==============
 
-export function StatBadge({
+function StatBadge({
   icon,
   value,
   tooltip,
@@ -387,6 +391,133 @@ export function EnvironmentFeaturesSummary({
           </TooltipContent>
         </Tooltip>
       )}
+    </div>
+  );
+}
+
+// ============== Character Card Body ==============
+
+export function CharacterHeader({
+  character,
+  isSpotlight,
+  isReadOnly,
+  useMassiveThreshold,
+  onSelect,
+  onSpotlight,
+  onDefeat,
+}: {
+  character: CharacterTracker;
+  isSpotlight: boolean;
+  isReadOnly: boolean;
+  useMassiveThreshold?: boolean;
+  onSelect: () => void;
+  onSpotlight: () => void;
+  onDefeat: () => void;
+}) {
+  return (
+    <div className="mb-1 flex items-start justify-between gap-1">
+      <button onClick={onSelect} className="min-w-0 flex-1 text-left">
+        <div className="flex items-center gap-1">
+          <div className="flex size-5 shrink-0 items-center justify-center rounded bg-blue-500/15 text-[10px]">
+            {isReadOnly ? '👤' : '🧙'}
+          </div>
+          <p className="truncate text-xs font-semibold">{character.name}</p>
+          {isReadOnly ? (
+            <Badge variant="secondary" className="h-4 px-1 text-[9px]">
+              Live
+            </Badge>
+          ) : null}
+          {isSpotlight ? (
+            <Badge className="h-4 border-amber-400/50 bg-amber-500/15 px-1 text-[9px] text-amber-600 dark:text-amber-400">
+              <Sparkles className="mr-0.5 size-2.5" />
+            </Badge>
+          ) : null}
+        </div>
+        <div className="mt-0.5 flex flex-wrap items-center gap-0.5">
+          <StatBadge
+            icon={<Shield className="size-2.5" />}
+            value={character.evasion ?? '—'}
+            tooltip="Evasion"
+          />
+          {character.armorScore !== undefined && character.armorScore > 0 ? (
+            <StatBadge
+              icon={<Shield className="size-2.5" />}
+              value={
+                character.armorSlots
+                  ? `${character.armorSlots.current}/${character.armorSlots.max}`
+                  : character.armorScore
+              }
+              tooltip="Armor"
+              className="border-yellow-500/40 text-yellow-600 dark:text-yellow-400"
+            />
+          ) : null}
+          {character.thresholds ? (
+            <StatBadge
+              icon={<Crosshair className="size-2.5" />}
+              value={
+                <>
+                  {character.thresholds.major}/{character.thresholds.severe}
+                  {useMassiveThreshold && character.thresholds.massive
+                    ? `/${character.thresholds.massive}`
+                    : ''}
+                </>
+              }
+              tooltip="Thresholds"
+              className="border-orange-500/40 text-orange-600 dark:text-orange-400"
+            />
+          ) : null}
+          {character.hope ? (
+            <StatBadge
+              icon={<Star className="size-2.5" />}
+              value={`${character.hope.current}/${character.hope.max}`}
+              tooltip="Hope"
+              className="border-amber-500/40 text-amber-600 dark:text-amber-400"
+            />
+          ) : null}
+        </div>
+      </button>
+      <CardActions
+        isSpotlight={isSpotlight}
+        onSpotlight={onSpotlight}
+        onDefeat={onDefeat}
+      />
+    </div>
+  );
+}
+
+export function CharacterStatsGrid({
+  character,
+  isReadOnly,
+  onHpChange,
+  onStressChange,
+}: {
+  character: CharacterTracker;
+  isReadOnly: boolean;
+  onHpChange: (value: number) => void;
+  onStressChange: (value: number) => void;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-1">
+      <StatMini
+        label="HP"
+        value={character.hp.current}
+        max={character.hp.max}
+        colorClass="text-red-600 dark:text-red-400"
+        icon={<Heart className="size-2.5" />}
+        readOnly={isReadOnly}
+        variant="compact"
+        onChange={onHpChange}
+      />
+      <StatMini
+        label="Stress"
+        value={character.stress.current}
+        max={character.stress.max}
+        colorClass="text-purple-600 dark:text-purple-400"
+        icon={<Zap className="size-2.5" />}
+        readOnly={isReadOnly}
+        variant="compact"
+        onChange={onStressChange}
+      />
     </div>
   );
 }

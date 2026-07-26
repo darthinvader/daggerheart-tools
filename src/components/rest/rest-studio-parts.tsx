@@ -1,5 +1,6 @@
 import { Dices, Flame, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -266,6 +267,240 @@ function needsRecoveryRoll(move: RestMove, restType: RestType): boolean {
   return !move.isFullClear;
 }
 
+interface RecoverySlot {
+  slot: 1 | 2;
+  move: RestMove;
+}
+
+function RestRecoverySlotRow({
+  slot,
+  move,
+  roll,
+  rolling,
+  rollingKey,
+  onRoll,
+}: {
+  slot: 1 | 2;
+  move: RestMove;
+  roll: RestManualRolls['move1'];
+  rolling: boolean;
+  rollingKey: string | null;
+  onRoll: (slot: 1 | 2) => void;
+}) {
+  return (
+    <div className="rest-studio-dice-slot">
+      <span className="rest-studio-dice-slot-label">
+        #{slot} {move.name}
+      </span>
+      <div className="rest-studio-dice-slot-body">
+        {roll && !rolling ? (
+          <div className="rest-studio-dice-equation">
+            <RestDieBadge value={roll.diceRoll} />
+            <span>+{roll.tierBonus}=</span>
+            <strong>{roll.total}</strong>
+          </div>
+        ) : (
+          <span className="rest-studio-dice-prompt">
+            {rolling ? 'Rolling…' : 'Tap Roll'}
+          </span>
+        )}
+        <Button
+          type="button"
+          size="sm"
+          variant={roll ? 'outline' : 'default'}
+          className="rest-studio-dice-btn"
+          disabled={rollingKey !== null}
+          onClick={() => onRoll(slot)}
+        >
+          <Dices className="size-3.5" aria-hidden />
+          {roll ? 'Re-roll' : 'Roll'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function RestRecoveryDiceSection({
+  recoverySlots,
+  rolls,
+  rollingKey,
+  tier,
+  layout,
+  onRollAll,
+  onRollSlot,
+}: {
+  recoverySlots: RecoverySlot[];
+  rolls: RestManualRolls;
+  rollingKey: string | null;
+  tier: number;
+  layout: 'dock' | 'stage' | 'inline';
+  onRollAll: () => void;
+  onRollSlot: (slot: 1 | 2) => void;
+}) {
+  return (
+    <div className="rest-studio-dice-recovery">
+      {layout !== 'inline' ? (
+        <div className="rest-studio-dice-head">
+          <span className="rest-studio-dice-title">Recovery dice</span>
+          <span className="rest-studio-dice-formula">1d4 + {tier}</span>
+        </div>
+      ) : null}
+      {recoverySlots.length > 1 && layout !== 'inline' ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          className="rest-studio-dice-all"
+          disabled={rollingKey !== null}
+          onClick={onRollAll}
+        >
+          <Dices className="size-3.5" aria-hidden />
+          Roll both
+        </Button>
+      ) : null}
+      <div className="rest-studio-dice-slots">
+        {recoverySlots.map(({ slot, move }) => {
+          const key = slot === 1 ? 'move1' : 'move2';
+          return (
+            <RestRecoverySlotRow
+              key={key}
+              slot={slot}
+              move={move}
+              roll={rolls[key]}
+              rolling={rollingKey === key || rollingKey === 'all'}
+              rollingKey={rollingKey}
+              onRoll={onRollSlot}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function RestFearDiceSection({
+  fear,
+  rollingKey,
+  onRollFear,
+}: {
+  fear: RestManualRolls['fear'];
+  rollingKey: string | null;
+  onRollFear: () => void;
+}) {
+  return (
+    <div className="rest-studio-dice-fear">
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="rest-studio-dice-btn"
+        disabled={rollingKey !== null}
+        onClick={onRollFear}
+      >
+        <Flame className="size-3 text-purple-500" aria-hidden />
+        GM Fear
+      </Button>
+      {fear && rollingKey !== 'fear' ? (
+        <span className="rest-studio-dice-fear-result">
+          <RestDieBadge value={fear.diceRoll} />
+          <strong>{fear.total}</strong>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+type StartBounce = (
+  key: string,
+  label: string,
+  dice: RestDiceBounceRequest['dice'],
+  presentation: RestDiceRollPresentation,
+  apply: () => void
+) => void;
+
+function useRestTheaterRollers({
+  restType,
+  tier,
+  move1,
+  move2,
+  recoverySlots,
+  rollsRef,
+  onRollsChange,
+  startBounce,
+}: {
+  restType: RestType;
+  tier: number;
+  move1: RestMove | null;
+  move2: RestMove | null;
+  recoverySlots: RecoverySlot[];
+  rollsRef: RefObject<RestManualRolls>;
+  onRollsChange: (rolls: RestManualRolls) => void;
+  startBounce: StartBounce;
+}) {
+  const rollSlot = (slot: 1 | 2) => {
+    const key = slot === 1 ? 'move1' : 'move2';
+    const result = rollRestRecovery(tier);
+    const move = slot === 1 ? move1 : move2;
+    startBounce(
+      key,
+      'Recovery roll',
+      [{ rolled: result.diceRoll }],
+      {
+        lines: [
+          recoveryLine(
+            result,
+            move ? move.name : slot === 1 ? 'Move 1' : 'Move 2'
+          ),
+        ],
+      },
+      () => onRollsChange({ ...rollsRef.current, [key]: result })
+    );
+  };
+
+  const rollAll = () => {
+    const batch = recoverySlots.map(({ slot, move }) => {
+      const key: 'move1' | 'move2' = slot === 1 ? 'move1' : 'move2';
+      return { key, move, result: rollRestRecovery(tier) };
+    });
+    startBounce(
+      'all',
+      'Recovery rolls',
+      batch.map(entry => ({ rolled: entry.result.diceRoll })),
+      {
+        lines: batch.map(entry => recoveryLine(entry.result, entry.move.name)),
+      },
+      () => {
+        const next = { ...rollsRef.current };
+        for (const entry of batch) {
+          next[entry.key] = entry.result;
+        }
+        onRollsChange(next);
+      }
+    );
+  };
+
+  const rollFear = () => {
+    const fear = calculateFearGain(restType);
+    startBounce(
+      'fear',
+      'GM Fear',
+      [{ rolled: fear.diceRoll }],
+      { lines: [fearLine(fear, restType)] },
+      () =>
+        onRollsChange({
+          ...rollsRef.current,
+          fear: {
+            diceRoll: fear.diceRoll,
+            total: fear.total,
+            partyBonus: fear.partyBonus,
+          },
+        })
+    );
+  };
+
+  return { rollSlot, rollAll, rollFear };
+}
+
 function RestDiceTheater({
   restType,
   tier,
@@ -335,66 +570,16 @@ function RestDiceTheater({
     [bounceRequest, resolvedDicePrefs.enabled]
   );
 
-  const rollSlot = (slot: 1 | 2) => {
-    const key = slot === 1 ? 'move1' : 'move2';
-    const result = rollRestRecovery(tier);
-    const move = slot === 1 ? move1 : move2;
-    startBounce(
-      key,
-      'Recovery roll',
-      [{ rolled: result.diceRoll }],
-      {
-        lines: [
-          recoveryLine(
-            result,
-            move ? move.name : slot === 1 ? 'Move 1' : 'Move 2'
-          ),
-        ],
-      },
-      () => onRollsChange({ ...rollsRef.current, [key]: result })
-    );
-  };
-
-  const rollAll = () => {
-    const batch = recoverySlots.map(({ slot, move }) => {
-      const key: 'move1' | 'move2' = slot === 1 ? 'move1' : 'move2';
-      return { key, move, result: rollRestRecovery(tier) };
-    });
-    startBounce(
-      'all',
-      'Recovery rolls',
-      batch.map(entry => ({ rolled: entry.result.diceRoll })),
-      {
-        lines: batch.map(entry => recoveryLine(entry.result, entry.move.name)),
-      },
-      () => {
-        const next = { ...rollsRef.current };
-        for (const entry of batch) {
-          next[entry.key] = entry.result;
-        }
-        onRollsChange(next);
-      }
-    );
-  };
-
-  const rollFear = () => {
-    const fear = calculateFearGain(restType);
-    startBounce(
-      'fear',
-      'GM Fear',
-      [{ rolled: fear.diceRoll }],
-      { lines: [fearLine(fear, restType)] },
-      () =>
-        onRollsChange({
-          ...rollsRef.current,
-          fear: {
-            diceRoll: fear.diceRoll,
-            total: fear.total,
-            partyBonus: fear.partyBonus,
-          },
-        })
-    );
-  };
+  const { rollSlot, rollAll, rollFear } = useRestTheaterRollers({
+    restType,
+    tier,
+    move1,
+    move2,
+    recoverySlots,
+    rollsRef,
+    onRollsChange,
+    startBounce,
+  });
 
   const showFear = move1 && move2;
   if (recoverySlots.length === 0 && !showFear) return null;
@@ -406,87 +591,22 @@ function RestDiceTheater({
         dicePrefs={resolvedDicePrefs}
       />
       {recoverySlots.length > 0 ? (
-        <div className="rest-studio-dice-recovery">
-          {layout !== 'inline' ? (
-            <div className="rest-studio-dice-head">
-              <span className="rest-studio-dice-title">Recovery dice</span>
-              <span className="rest-studio-dice-formula">1d4 + {tier}</span>
-            </div>
-          ) : null}
-          {recoverySlots.length > 1 && layout !== 'inline' ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              className="rest-studio-dice-all"
-              disabled={rollingKey !== null}
-              onClick={rollAll}
-            >
-              <Dices className="size-3.5" aria-hidden />
-              Roll both
-            </Button>
-          ) : null}
-          <div className="rest-studio-dice-slots">
-            {recoverySlots.map(({ slot, move }) => {
-              const key = slot === 1 ? 'move1' : 'move2';
-              const roll = rolls[key];
-              const rolling = rollingKey === key || rollingKey === 'all';
-              return (
-                <div key={key} className="rest-studio-dice-slot">
-                  <span className="rest-studio-dice-slot-label">
-                    #{slot} {move.name}
-                  </span>
-                  <div className="rest-studio-dice-slot-body">
-                    {roll && !rolling ? (
-                      <div className="rest-studio-dice-equation">
-                        <RestDieBadge value={roll.diceRoll} />
-                        <span>+{roll.tierBonus}=</span>
-                        <strong>{roll.total}</strong>
-                      </div>
-                    ) : (
-                      <span className="rest-studio-dice-prompt">
-                        {rolling ? 'Rolling…' : 'Tap Roll'}
-                      </span>
-                    )}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={roll ? 'outline' : 'default'}
-                      className="rest-studio-dice-btn"
-                      disabled={rollingKey !== null}
-                      onClick={() => rollSlot(slot)}
-                    >
-                      <Dices className="size-3.5" aria-hidden />
-                      {roll ? 'Re-roll' : 'Roll'}
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <RestRecoveryDiceSection
+          recoverySlots={recoverySlots}
+          rolls={rolls}
+          rollingKey={rollingKey}
+          tier={tier}
+          layout={layout}
+          onRollAll={rollAll}
+          onRollSlot={rollSlot}
+        />
       ) : null}
-
       {showFear ? (
-        <div className="rest-studio-dice-fear">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="rest-studio-dice-btn"
-            disabled={rollingKey !== null}
-            onClick={rollFear}
-          >
-            <Flame className="size-3 text-purple-500" aria-hidden />
-            GM Fear
-          </Button>
-          {rolls.fear && rollingKey !== 'fear' ? (
-            <span className="rest-studio-dice-fear-result">
-              <RestDieBadge value={rolls.fear.diceRoll} />
-              <strong>{rolls.fear.total}</strong>
-            </span>
-          ) : null}
-        </div>
+        <RestFearDiceSection
+          fear={rolls.fear}
+          rollingKey={rollingKey}
+          onRollFear={rollFear}
+        />
       ) : null}
     </div>
   );

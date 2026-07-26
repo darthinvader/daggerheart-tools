@@ -27,17 +27,102 @@ import { HeritageReadPanel } from './stats-heritage-read-panel';
 
 export { ancestryPickerResetKey };
 
-export function StatsCompactAncestryPicker({
+type AncestryEntry = (typeof ANCESTRIES)[number];
+
+function AncestryModeChips({
+  pickMode,
+  onStandard,
+  onMixed,
+}: {
+  pickMode: 'standard' | 'mixed';
+  onStandard: () => void;
+  onMixed: () => void;
+}) {
+  return (
+    <>
+      <HeritageModeChip
+        label="Standard"
+        active={pickMode === 'standard'}
+        onClick={onStandard}
+      />
+      <HeritageModeChip
+        label="Mixed"
+        active={pickMode === 'mixed'}
+        onClick={onMixed}
+      />
+    </>
+  );
+}
+
+function AncestryDetailView({ ancestry }: { ancestry: AncestryEntry }) {
+  return (
+    <div className="heritage-pick-studio">
+      <div className="heritage-pick-detail-body">
+        <div className="heritage-pick-detail-scroll">
+          <HeritageReadPanel
+            {...ancestryToReadProps({ mode: 'standard', ancestry })}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AncestryTileGrid({
+  filtered,
+  isMixed,
+  primaryParent,
+  secondaryParent,
+  selectedName,
+  onTileOpen,
+}: {
+  filtered: AncestryEntry[];
+  isMixed: boolean;
+  primaryParent: string | null;
+  secondaryParent: string | null;
+  selectedName: string | undefined;
+  onTileOpen: (ancestryName: string) => void;
+}) {
+  return (
+    <div className="heritage-pick-list-scroll">
+      <div className="heritage-pick-grid heritage-pick-grid-catalog heritage-pick-grid-fill">
+        {filtered.map(ancestry => (
+          <HeritagePickTile
+            key={ancestry.name}
+            title={ancestry.name}
+            titleOnly
+            selected={
+              isMixed
+                ? ancestry.name === primaryParent ||
+                  ancestry.name === secondaryParent
+                : selectedName === ancestry.name
+            }
+            slotRole={
+              isMixed
+                ? getMixedTileSlotRole(
+                    ancestry.name,
+                    primaryParent,
+                    secondaryParent
+                  )
+                : undefined
+            }
+            onClick={() => onTileOpen(ancestry.name)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function useMixedAncestryDraft({
   value,
   onPick,
+  openDetail,
 }: {
   value: AncestrySelection | null;
   onPick: (selection: AncestrySelection) => void;
+  openDetail: (ancestryName: string) => void;
 }) {
-  const [search, setSearch] = useState('');
-  const [pickMode, setPickMode] = useState<'standard' | 'mixed'>(
-    value?.mode === 'mixed' ? 'mixed' : 'standard'
-  );
   const [mixedSlot, setMixedSlot] = useState<'primary' | 'secondary'>(
     'primary'
   );
@@ -50,22 +135,6 @@ export function StatsCompactAncestryPicker({
     value?.mode === 'mixed'
       ? (value.mixedAncestry.parentAncestries[1] ?? null)
       : null
-  );
-
-  const { detailId, openDetail, closeDetail } = useHeritagePickDetail();
-
-  const selectedName =
-    value?.mode === 'standard' ? value.ancestry?.name : undefined;
-
-  const filtered = useMemo(
-    () =>
-      filterBySearch(
-        ANCESTRIES,
-        search,
-        a =>
-          `${a.name} ${a.primaryFeature.name} ${a.secondaryFeature.name} ${a.description}`
-      ),
-    [search]
   );
 
   const mixedPreview = useMemo(() => {
@@ -140,6 +209,68 @@ export function StatsCompactAncestryPicker({
     openDetail(ancestryName);
   };
 
+  const seedFromStandard = () => {
+    if (value?.mode !== 'standard') return;
+    setPrimaryParent(value.ancestry.name);
+    setSecondaryParent(null);
+    setMixedSlot('secondary');
+  };
+
+  return {
+    mixedSlot,
+    setMixedSlot,
+    primaryParent,
+    secondaryParent,
+    mixedPreview,
+    assignMixedSlot,
+    confirmMixedMix,
+    handleClearMixedSlot,
+    handleMixedTileOpen,
+    seedFromStandard,
+  };
+}
+
+export function StatsCompactAncestryPicker({
+  value,
+  onPick,
+}: {
+  value: AncestrySelection | null;
+  onPick: (selection: AncestrySelection) => void;
+}) {
+  const [search, setSearch] = useState('');
+  const [pickMode, setPickMode] = useState<'standard' | 'mixed'>(
+    value?.mode === 'mixed' ? 'mixed' : 'standard'
+  );
+
+  const { detailId, openDetail, closeDetail } = useHeritagePickDetail();
+
+  const {
+    mixedSlot,
+    setMixedSlot,
+    primaryParent,
+    secondaryParent,
+    mixedPreview,
+    assignMixedSlot,
+    confirmMixedMix,
+    handleClearMixedSlot,
+    handleMixedTileOpen,
+    seedFromStandard,
+  } = useMixedAncestryDraft({ value, onPick, openDetail });
+
+  const selectedName =
+    value?.mode === 'standard' ? value.ancestry?.name : undefined;
+
+  const filtered = useMemo(
+    () =>
+      filterBySearch(
+        ANCESTRIES,
+        search,
+        a =>
+          `${a.name} ${a.primaryFeature.name} ${a.secondaryFeature.name} ${a.description}`
+      ),
+    [search]
+  );
+
   const detailAncestry = detailId
     ? ANCESTRIES.find(a => a.name === detailId)
     : undefined;
@@ -173,48 +304,27 @@ export function StatsCompactAncestryPicker({
     isDetail: inDetail,
   });
 
-  const modeChips = (
-    <>
-      <HeritageModeChip
-        label="Standard"
-        active={pickMode === 'standard'}
-        onClick={() => setPickMode('standard')}
-      />
-      <HeritageModeChip
-        label="Mixed"
-        active={pickMode === 'mixed'}
-        onClick={() => {
-          if (pickMode !== 'mixed') {
-            if (value?.mode === 'standard') {
-              setPrimaryParent(value.ancestry.name);
-              setSecondaryParent(null);
-              setMixedSlot('secondary');
-            }
-            setPickMode('mixed');
-          }
-        }}
-      />
-    </>
-  );
+  const handleStandardMode = () => setPickMode('standard');
 
-  if (inDetail && detailAncestry) {
-    return (
-      <div className="heritage-pick-studio">
-        <div className="heritage-pick-detail-body">
-          <div className="heritage-pick-detail-scroll">
-            <HeritageReadPanel
-              {...ancestryToReadProps({
-                mode: 'standard',
-                ancestry: detailAncestry,
-              })}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const handleMixedMode = () => {
+    if (pickMode === 'mixed') return;
+    seedFromStandard();
+    setPickMode('mixed');
+  };
 
   const isMixed = pickMode === 'mixed';
+
+  const handleTileOpen = (ancestryName: string) => {
+    if (isMixed) {
+      handleMixedTileOpen(ancestryName);
+      return;
+    }
+    openDetail(ancestryName);
+  };
+
+  if (inDetail && detailAncestry) {
+    return <AncestryDetailView ancestry={detailAncestry} />;
+  }
 
   return (
     <div className="heritage-pick-studio">
@@ -222,7 +332,13 @@ export function StatsCompactAncestryPicker({
         search={search}
         onSearchChange={setSearch}
         placeholder="Search ancestries…"
-        trailing={modeChips}
+        trailing={
+          <AncestryModeChips
+            pickMode={pickMode}
+            onStandard={handleStandardMode}
+            onMixed={handleMixedMode}
+          />
+        }
       />
       {isMixed ? (
         <HeritageMixedSlotBar
@@ -233,37 +349,14 @@ export function StatsCompactAncestryPicker({
           onClearSlot={handleClearMixedSlot}
         />
       ) : null}
-      <div className="heritage-pick-list-scroll">
-        <div className="heritage-pick-grid heritage-pick-grid-catalog heritage-pick-grid-fill">
-          {filtered.map(ancestry => (
-            <HeritagePickTile
-              key={ancestry.name}
-              title={ancestry.name}
-              titleOnly
-              selected={
-                isMixed
-                  ? ancestry.name === primaryParent ||
-                    ancestry.name === secondaryParent
-                  : selectedName === ancestry.name
-              }
-              slotRole={
-                isMixed
-                  ? getMixedTileSlotRole(
-                      ancestry.name,
-                      primaryParent,
-                      secondaryParent
-                    )
-                  : undefined
-              }
-              onClick={() =>
-                isMixed
-                  ? handleMixedTileOpen(ancestry.name)
-                  : openDetail(ancestry.name)
-              }
-            />
-          ))}
-        </div>
-      </div>
+      <AncestryTileGrid
+        filtered={filtered}
+        isMixed={isMixed}
+        primaryParent={primaryParent}
+        secondaryParent={secondaryParent}
+        selectedName={selectedName}
+        onTileOpen={handleTileOpen}
+      />
       {isMixed && mixedPreview ? (
         <footer className="heritage-pick-list-footer">
           <HeritagePickChooseBar

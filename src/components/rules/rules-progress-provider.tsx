@@ -47,33 +47,91 @@ function countReadForTrack(data: RulesProgressData, track: RulesProgressTrack) {
   }).length;
 }
 
-export function RulesProgressProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { user, isAuthenticated, isLoading } = useAuth();
-  const [data, setData] = React.useState<RulesProgressData>(
-    loadLocalRulesProgress
-  );
-  const [isSyncing, setIsSyncing] = React.useState(false);
-  const syncedUserIdRef = React.useRef<string | null>(null);
-  const pendingUpsertsRef = React.useRef<
-    Map<
-      string,
+interface PendingUpsert {
+  track: RulesProgressTrack;
+  pageId: string;
+  sectionId: string;
+  readAt: number;
+}
+
+function applyMarkRead(
+  prev: RulesProgressData,
+  tracks: RulesProgressTrack[],
+  key: string,
+  pageId: string,
+  sectionId: string,
+  readAt: number,
+  pendingUpserts: Map<string, PendingUpsert> | null
+): RulesProgressData {
+  const recentlyMarked = tracks.every(track => {
+    const existing = prev.store[track][key];
+    return existing && readAt - existing.readAt < 400;
+  });
+  if (recentlyMarked) return prev;
+
+  const nextStore = {
+    player: { ...prev.store.player },
+    gm: { ...prev.store.gm },
+  };
+  let history = prev.history;
+
+  for (const track of tracks) {
+    nextStore[track][key] = { readAt };
+    history = pushHistoryEntry(
+      history,
       {
-        track: RulesProgressTrack;
-        pageId: string;
-        sectionId: string;
-        readAt: number;
-      }
-    >
-  >(new Map());
+        track,
+        pageId,
+        sectionId,
+        readAt,
+      },
+      HISTORY_LIMIT
+    );
 
-  React.useEffect(() => {
-    saveLocalRulesProgress(data);
-  }, [data]);
+    pendingUpserts?.set(`${track}|${key}`, {
+      track,
+      pageId,
+      sectionId,
+      readAt,
+    });
+  }
 
+  return {
+    store: nextStore,
+    history,
+  };
+}
+
+async function deleteRemoteProgress(
+  userId: string,
+  track?: RulesProgressTrack
+) {
+  try {
+    if (track) {
+      await deleteRulesProgressTrack(userId, track);
+    } else {
+      await deleteAllRemoteRulesProgress(userId);
+    }
+  } catch (error) {
+    console.error('Failed to reset remote rules progress:', error);
+  }
+}
+
+function useRemoteProgressSync({
+  isAuthenticated,
+  isLoading,
+  user,
+  syncedUserIdRef,
+  setData,
+  setIsSyncing,
+}: {
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  user: { id: string } | null;
+  syncedUserIdRef: React.RefObject<string | null>;
+  setData: React.Dispatch<React.SetStateAction<RulesProgressData>>;
+  setIsSyncing: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
   React.useEffect(() => {
     if (isLoading) return;
     if (!isAuthenticated || !user) {
@@ -103,7 +161,41 @@ export function RulesProgressProvider({
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, isLoading, user]);
+  }, [
+    isAuthenticated,
+    isLoading,
+    user,
+    syncedUserIdRef,
+    setData,
+    setIsSyncing,
+  ]);
+}
+
+export function RulesProgressProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const [data, setData] = React.useState<RulesProgressData>(
+    loadLocalRulesProgress
+  );
+  const [isSyncing, setIsSyncing] = React.useState(false);
+  const syncedUserIdRef = React.useRef<string | null>(null);
+  const pendingUpsertsRef = React.useRef<Map<string, PendingUpsert>>(new Map());
+
+  React.useEffect(() => {
+    saveLocalRulesProgress(data);
+  }, [data]);
+
+  useRemoteProgressSync({
+    isAuthenticated,
+    isLoading,
+    user,
+    syncedUserIdRef,
+    setData,
+    setIsSyncing,
+  });
 
   const flushPendingUpserts = React.useCallback(async (userId: string) => {
     const pending = [...pendingUpsertsRef.current.values()];
@@ -128,47 +220,17 @@ export function RulesProgressProvider({
       const readAt = Date.now();
 
       React.startTransition(() => {
-        setData(prev => {
-          const recentlyMarked = tracks.every(track => {
-            const existing = prev.store[track][key];
-            return existing && readAt - existing.readAt < 400;
-          });
-          if (recentlyMarked) return prev;
-
-          const nextStore = {
-            player: { ...prev.store.player },
-            gm: { ...prev.store.gm },
-          };
-          let history = prev.history;
-
-          for (const track of tracks) {
-            nextStore[track][key] = { readAt };
-            history = pushHistoryEntry(
-              history,
-              {
-                track,
-                pageId,
-                sectionId,
-                readAt,
-              },
-              HISTORY_LIMIT
-            );
-
-            if (user) {
-              pendingUpsertsRef.current.set(`${track}|${key}`, {
-                track,
-                pageId,
-                sectionId,
-                readAt,
-              });
-            }
-          }
-
-          return {
-            store: nextStore,
-            history,
-          };
-        });
+        setData(prev =>
+          applyMarkRead(
+            prev,
+            tracks,
+            key,
+            pageId,
+            sectionId,
+            readAt,
+            user ? pendingUpsertsRef.current : null
+          )
+        );
       });
 
       if (user) {
@@ -270,17 +332,7 @@ export function RulesProgressProvider({
       });
 
       if (user) {
-        void (async () => {
-          try {
-            if (track) {
-              await deleteRulesProgressTrack(user.id, track);
-            } else {
-              await deleteAllRemoteRulesProgress(user.id);
-            }
-          } catch (error) {
-            console.error('Failed to reset remote rules progress:', error);
-          }
-        })();
+        void deleteRemoteProgress(user.id, track);
       }
     },
     [user]

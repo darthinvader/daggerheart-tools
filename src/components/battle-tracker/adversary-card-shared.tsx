@@ -143,6 +143,104 @@ export type AdversaryFeature =
   | string
   | { name: string; type?: string; description?: string; isCustom?: boolean };
 
+function parseFeature(feature: AdversaryFeature): {
+  name: string;
+  type: string | undefined;
+  description: string | undefined;
+  isCustom: boolean;
+} {
+  if (typeof feature === 'string') {
+    return {
+      name: feature.split(':')[0].trim(),
+      type: undefined,
+      description: feature.includes(':')
+        ? feature.split(':').slice(1).join(':').trim()
+        : '',
+      isCustom: false,
+    };
+  }
+  return {
+    name: feature.name,
+    type: feature.type,
+    description: feature.description,
+    isCustom: 'isCustom' in feature && Boolean(feature.isCustom),
+  };
+}
+
+function FeatureBadges({
+  type,
+  fearCost,
+  isCustom,
+}: {
+  type?: string;
+  fearCost: number;
+  isCustom: boolean;
+}) {
+  return (
+    <>
+      {type && (
+        <Badge
+          variant="outline"
+          className={cn('text-[10px]', FEATURE_TYPE_STYLES[type])}
+        >
+          {type}
+        </Badge>
+      )}
+      {fearCost > 0 && (
+        <Badge
+          variant="outline"
+          className="border-purple-500/40 bg-purple-500/20 text-[10px] text-purple-600 dark:text-purple-400"
+        >
+          💀 {fearCost}
+        </Badge>
+      )}
+      {isCustom && (
+        <Badge
+          variant="outline"
+          className="bg-blue-500/20 text-[10px] text-blue-600"
+        >
+          Custom
+        </Badge>
+      )}
+    </>
+  );
+}
+
+function getInteractiveLiProps({
+  isClickable,
+  canAfford,
+  fearCost,
+  name,
+  onClick,
+  onKeyDown,
+}: {
+  isClickable: boolean;
+  canAfford: boolean;
+  fearCost: number;
+  name: string;
+  onClick: () => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
+}) {
+  const active = isClickable && canAfford;
+  return {
+    className: cn(
+      'bg-background/50 rounded p-2 text-sm',
+      isClickable &&
+        (canAfford
+          ? 'cursor-pointer transition-colors hover:bg-purple-500/10'
+          : 'cursor-not-allowed opacity-50')
+    ),
+    role: isClickable ? 'button' : undefined,
+    tabIndex: isClickable ? 0 : undefined,
+    'aria-disabled': isClickable && !canAfford ? true : undefined,
+    'aria-label': isClickable
+      ? `Spend ${fearCost} fear to activate ${name}`
+      : undefined,
+    onClick: active ? onClick : undefined,
+    onKeyDown: active ? onKeyDown : undefined,
+  };
+}
+
 function AdversaryFeatureItem({
   feature,
   fearPool,
@@ -152,16 +250,7 @@ function AdversaryFeatureItem({
   fearPool?: number;
   onSpendFear?: (cost: number, featureName: string) => void;
 }) {
-  const isString = typeof feature === 'string';
-  const name = isString ? feature.split(':')[0].trim() : feature.name;
-  const type = isString ? null : feature.type;
-  const description = isString
-    ? feature.includes(':')
-      ? feature.split(':').slice(1).join(':').trim()
-      : ''
-    : feature.description;
-  const isCustom =
-    !isString && 'isCustom' in feature && Boolean(feature.isCustom);
+  const { name, type, description, isCustom } = parseFeature(feature);
   const fearCost = description ? parseFearCost(description) : 0;
   const canAfford =
     fearCost > 0 && fearPool !== undefined && fearPool >= fearCost;
@@ -185,48 +274,18 @@ function AdversaryFeatureItem({
 
   return (
     <li
-      className={cn(
-        'bg-background/50 rounded p-2 text-sm',
-        isClickable &&
-          (canAfford
-            ? 'cursor-pointer transition-colors hover:bg-purple-500/10'
-            : 'cursor-not-allowed opacity-50')
-      )}
-      role={isClickable ? 'button' : undefined}
-      tabIndex={isClickable ? 0 : undefined}
-      aria-disabled={isClickable && !canAfford ? true : undefined}
-      aria-label={
-        isClickable ? `Spend ${fearCost} fear to activate ${name}` : undefined
-      }
-      onClick={isClickable && canAfford ? handleClick : undefined}
-      onKeyDown={isClickable && canAfford ? handleKeyDown : undefined}
+      {...getInteractiveLiProps({
+        isClickable: Boolean(isClickable),
+        canAfford,
+        fearCost,
+        name,
+        onClick: handleClick,
+        onKeyDown: handleKeyDown,
+      })}
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{name}</span>
-        {type && (
-          <Badge
-            variant="outline"
-            className={cn('text-[10px]', FEATURE_TYPE_STYLES[type])}
-          >
-            {type}
-          </Badge>
-        )}
-        {fearCost > 0 && (
-          <Badge
-            variant="outline"
-            className="border-purple-500/40 bg-purple-500/20 text-[10px] text-purple-600 dark:text-purple-400"
-          >
-            💀 {fearCost}
-          </Badge>
-        )}
-        {isCustom && (
-          <Badge
-            variant="outline"
-            className="bg-blue-500/20 text-[10px] text-blue-600"
-          >
-            Custom
-          </Badge>
-        )}
+        <FeatureBadges type={type} fearCost={fearCost} isCustom={isCustom} />
       </div>
       {description && (
         <p className="text-muted-foreground mt-1 text-xs">{description}</p>

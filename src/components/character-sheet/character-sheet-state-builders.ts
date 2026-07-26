@@ -3,7 +3,7 @@ import type {
   useSessionState,
 } from '@/components/character-sheet/character-state-hooks';
 import type { ExperiencesState } from '@/components/experiences';
-import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
+import type { HopeWithScarsState } from '@/components/scars/hope-types';
 import type { SessionEntry } from '@/components/session-tracker/types';
 import type { TraitsState } from '@/components/traits';
 

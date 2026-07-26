@@ -1,19 +1,23 @@
 /**
  * GM resources bar — counter / roller / toggle parts.
  *
- * `FearCounter`, `GmDieRoller`, `MassiveToggle`, and `DifficultyReference`.
- * All parts render inside the shared `ToolsSegment` chrome.
+ * `FearCounter`, `GmDieRoller`, `MassiveToggle`, `DifficultyReference`,
+ * `CountdownTickButton`, and `PartyRestButton`. All parts render inside the
+ * shared `ToolsSegment` chrome.
  */
 import {
   Dices,
   Flame,
   Gauge,
   Minus,
+  Moon,
   Plus,
   RotateCcw,
   Skull,
+  Timer,
 } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -42,19 +46,176 @@ interface FearCounterProps {
   onFearChange: (value: number) => void;
 }
 
+interface FearPipsProps {
+  fearPool: number;
+  onPipClick: (index: number) => void;
+}
+
+function FearPips({ fearPool, onPipClick }: FearPipsProps) {
+  // Fixed pip row (12 = SRD Fear cap) so the segment never changes width and
+  // shoves the neighboring controls around as Fear rises and falls.
+  const overflow = fearPool - MAX_FEAR_PIPS;
+  return (
+    <div className="flex items-center gap-0.5">
+      {Array.from({ length: MAX_FEAR_PIPS }, (_, i) => {
+        const filled = i < fearPool;
+        return (
+          <button
+            key={i}
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              onPipClick(i);
+            }}
+            className="flex size-5 items-center justify-center rounded-sm transition-transform hover:scale-110"
+            aria-label={`Set fear to ${fearPool === i + 1 ? i : i + 1}`}
+          >
+            <Skull
+              className={cn(
+                'size-3.5 transition-colors',
+                filled
+                  ? 'fill-purple-500/25 text-purple-500'
+                  : 'text-muted-foreground/30 hover:text-purple-400/70'
+              )}
+            />
+          </button>
+        );
+      })}
+      {/* Overflow slot — fixed width so it never shifts layout */}
+      <span className="w-6 shrink-0 pl-0.5 text-[10px] font-bold text-purple-500 tabular-nums">
+        {overflow > 0 ? `+${overflow}` : ''}
+      </span>
+    </div>
+  );
+}
+
+function FearTooltipContent({
+  characterCount,
+  maxFear,
+}: {
+  characterCount: number;
+  maxFear: number;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 border-b border-purple-500/20 pb-2">
+        <Skull className="size-4 text-purple-500" />
+        <span className="font-bold text-purple-600 dark:text-purple-400">
+          Fear Pool
+        </span>
+      </div>
+      <p className="text-sm">
+        Click a pip to set Fear. Gain 1 Fear whenever a PC rolls with Fear.
+        Spend Fear to empower adversaries:
+      </p>
+      <ul className="space-y-1 text-sm">
+        <li className="flex items-start gap-1.5">
+          <span className="mt-0.5 text-purple-500">•</span>
+          <span>
+            <strong>+1 Experience</strong> to an adversary roll per Fear
+          </span>
+        </li>
+        <li className="flex items-start gap-1.5">
+          <span className="mt-0.5 text-purple-500">•</span>
+          <span>
+            <strong>Activate Fear Features</strong> on adversaries and
+            environments
+          </span>
+        </li>
+        <li className="flex items-start gap-1.5">
+          <span className="mt-0.5 text-purple-500">•</span>
+          <span>
+            <strong>Spotlight</strong> an extra adversary or make a GM move
+          </span>
+        </li>
+      </ul>
+      <p className="border-t border-purple-500/20 pt-2 text-xs">
+        Starting Fear = PC count ({characterCount}). Max {maxFear} Fear (SRD cap
+        12; some environments raise it). Short rests: +1d4. Long rests: +1d4 +
+        PC count. Shortcuts: <strong>F</strong> +1, <strong>Shift+F</strong> −1.
+      </p>
+    </div>
+  );
+}
+
+function FearSteppers({
+  fearPool,
+  maxFear,
+  onFearChange,
+}: {
+  fearPool: number;
+  maxFear: number;
+  onFearChange: (value: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-0.5">
+      <Button
+        size="icon"
+        variant="ghost"
+        className="size-5 hover:bg-purple-500/15 hover:text-purple-500"
+        onClick={e => {
+          e.stopPropagation();
+          onFearChange(Math.max(0, fearPool - 1));
+        }}
+        disabled={fearPool <= 0}
+        aria-label="Decrease fear"
+      >
+        <Minus className="size-3" />
+      </Button>
+      <Button
+        size="icon"
+        variant="ghost"
+        className="size-5 hover:bg-purple-500/15 hover:text-purple-500"
+        onClick={e => {
+          e.stopPropagation();
+          onFearChange(Math.min(maxFear, fearPool + 1));
+        }}
+        disabled={fearPool >= maxFear}
+        aria-label="Increase fear"
+      >
+        <Plus className="size-3" />
+      </Button>
+    </div>
+  );
+}
+
+function FearHeader({
+  fearPool,
+  hasSubstantialFear,
+}: {
+  fearPool: number;
+  hasSubstantialFear: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-1">
+      <Skull
+        className={cn(
+          'size-4',
+          hasSubstantialFear ? 'text-purple-400' : 'text-purple-500'
+        )}
+      />
+      <span className={toolsSegmentLabelClass}>Fear</span>
+      <span
+        className={cn(
+          'min-w-[2ch] text-right text-xs font-bold tabular-nums',
+          hasSubstantialFear
+            ? 'text-purple-400'
+            : 'text-purple-600 dark:text-purple-400'
+        )}
+      >
+        {fearPool}
+      </span>
+    </div>
+  );
+}
+
 export function FearCounter({
   fearPool,
   maxFear,
   characterCount,
   onFearChange,
 }: FearCounterProps) {
-  const isFull = fearPool >= maxFear;
-  const isEmpty = fearPool <= 0;
   const hasSubstantialFear = fearPool >= 3;
-  // Fixed pip row (12 = SRD Fear cap) so the segment never changes width and
-  // shoves the neighboring controls around as Fear rises and falls.
-  const pipCount = MAX_FEAR_PIPS;
-  const overflow = fearPool - pipCount;
 
   const handlePipClick = (index: number) => {
     // Clicking the top filled pip toggles it off, otherwise set to pip value.
@@ -72,87 +233,20 @@ export function FearCounter({
               hasSubstantialFear && 'border-purple-500/40 bg-purple-500/5'
             )}
           >
-            <div className="flex items-center gap-1">
-              <Skull
-                className={cn(
-                  'size-4',
-                  hasSubstantialFear ? 'text-purple-400' : 'text-purple-500'
-                )}
-              />
-              <span className={toolsSegmentLabelClass}>Fear</span>
-              <span
-                className={cn(
-                  'min-w-[2ch] text-right text-xs font-bold tabular-nums',
-                  hasSubstantialFear
-                    ? 'text-purple-400'
-                    : 'text-purple-600 dark:text-purple-400'
-                )}
-              >
-                {fearPool}
-              </span>
-            </div>
+            <FearHeader
+              fearPool={fearPool}
+              hasSubstantialFear={hasSubstantialFear}
+            />
 
             {/* Pip tokens — click pip N to set fear to N */}
-            <div className="flex items-center gap-0.5">
-              {Array.from({ length: pipCount }, (_, i) => {
-                const filled = i < fearPool;
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={e => {
-                      e.stopPropagation();
-                      handlePipClick(i);
-                    }}
-                    className="flex size-5 items-center justify-center rounded-sm transition-transform hover:scale-110"
-                    aria-label={`Set fear to ${fearPool === i + 1 ? i : i + 1}`}
-                  >
-                    <Skull
-                      className={cn(
-                        'size-3.5 transition-colors',
-                        filled
-                          ? 'fill-purple-500/25 text-purple-500'
-                          : 'text-muted-foreground/30 hover:text-purple-400/70'
-                      )}
-                    />
-                  </button>
-                );
-              })}
-              {/* Overflow slot — fixed width so it never shifts layout */}
-              <span className="w-6 shrink-0 pl-0.5 text-[10px] font-bold text-purple-500 tabular-nums">
-                {overflow > 0 ? `+${overflow}` : ''}
-              </span>
-            </div>
+            <FearPips fearPool={fearPool} onPipClick={handlePipClick} />
 
             {/* Steppers (for values beyond the pip row) */}
-            <div className="flex items-center gap-0.5">
-              <Button
-                size="icon"
-                variant="ghost"
-                className="size-5 hover:bg-purple-500/15 hover:text-purple-500"
-                onClick={e => {
-                  e.stopPropagation();
-                  onFearChange(Math.max(0, fearPool - 1));
-                }}
-                disabled={isEmpty}
-                aria-label="Decrease fear"
-              >
-                <Minus className="size-3" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="size-5 hover:bg-purple-500/15 hover:text-purple-500"
-                onClick={e => {
-                  e.stopPropagation();
-                  onFearChange(Math.min(maxFear, fearPool + 1));
-                }}
-                disabled={isFull}
-                aria-label="Increase fear"
-              >
-                <Plus className="size-3" />
-              </Button>
-            </div>
+            <FearSteppers
+              fearPool={fearPool}
+              maxFear={maxFear}
+              onFearChange={onFearChange}
+            />
 
             <Button
               size="icon"
@@ -172,46 +266,10 @@ export function FearCounter({
           side="bottom"
           className="bg-popover text-popover-foreground max-w-xs border-purple-500/30 p-3"
         >
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 border-b border-purple-500/20 pb-2">
-              <Skull className="size-4 text-purple-500" />
-              <span className="font-bold text-purple-600 dark:text-purple-400">
-                Fear Pool
-              </span>
-            </div>
-            <p className="text-sm">
-              Click a pip to set Fear. Gain 1 Fear whenever a PC rolls with
-              Fear. Spend Fear to empower adversaries:
-            </p>
-            <ul className="space-y-1 text-sm">
-              <li className="flex items-start gap-1.5">
-                <span className="mt-0.5 text-purple-500">•</span>
-                <span>
-                  <strong>+1 Experience</strong> to an adversary roll per Fear
-                </span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <span className="mt-0.5 text-purple-500">•</span>
-                <span>
-                  <strong>Activate Fear Features</strong> on adversaries and
-                  environments
-                </span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <span className="mt-0.5 text-purple-500">•</span>
-                <span>
-                  <strong>Spotlight</strong> an extra adversary or make a GM
-                  move
-                </span>
-              </li>
-            </ul>
-            <p className="border-t border-purple-500/20 pt-2 text-xs">
-              Starting Fear = PC count ({characterCount}). Max {maxFear} Fear
-              (SRD cap 12; some environments raise it). Short rests: +1d4. Long
-              rests: +1d4 + PC count. Shortcuts: <strong>F</strong> +1,{' '}
-              <strong>Shift+F</strong> −1.
-            </p>
-          </div>
+          <FearTooltipContent
+            characterCount={characterCount}
+            maxFear={maxFear}
+          />
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
@@ -371,5 +429,148 @@ export function DifficultyReference() {
         </div>
       </PopoverContent>
     </Popover>
+  );
+}
+
+export interface CountdownEntry {
+  name: string;
+  label?: string;
+  value: number;
+  start?: number;
+  loop: boolean;
+}
+
+function CountdownTickTooltipContent({
+  activeCountdowns,
+  triggeredCount,
+}: {
+  activeCountdowns: CountdownEntry[];
+  triggeredCount: number;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <p className="font-medium">
+        Tick all countdowns −1 (SRD: standard countdowns tick on every PC action
+        roll). Shortcut: <strong>T</strong>
+      </p>
+      <ul className="space-y-0.5 text-xs">
+        {activeCountdowns.map((c, i) => (
+          <li key={i} className="flex items-center gap-1.5">
+            <span
+              className={cn(
+                'font-bold tabular-nums',
+                c.value === 0 ? 'text-amber-500' : 'text-muted-foreground'
+              )}
+            >
+              {c.value}
+              {c.start !== undefined ? `/${c.start}` : ''}
+            </span>
+            <span className="truncate">
+              {c.name}
+              {c.label ? ` — ${c.label}` : ''}
+              {c.loop ? ' (loop)' : ''}
+            </span>
+            {c.value === 0 && (
+              <span className="font-bold text-amber-500">⚡</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {triggeredCount > 0 && (
+        <p className="border-t pt-1.5 text-xs font-medium text-amber-500">
+          {triggeredCount} triggered — apply effects, then reset loops on the
+          cards.
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface CountdownTickButtonProps {
+  activeCountdowns: CountdownEntry[];
+  onReduceAllCountdowns: () => void;
+}
+
+export function CountdownTickButton({
+  activeCountdowns,
+  onReduceAllCountdowns,
+}: CountdownTickButtonProps) {
+  const enabledCountdowns = activeCountdowns.length;
+  const triggeredCount = activeCountdowns.filter(c => c.value === 0).length;
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(
+              'bg-muted/40 hover:bg-muted h-9 min-h-0 gap-1.5 rounded-lg border px-2',
+              triggeredCount > 0 &&
+                'animate-pulse border-amber-500/60 bg-amber-500/15 hover:bg-amber-500/25'
+            )}
+            onClick={onReduceAllCountdowns}
+            disabled={enabledCountdowns === 0}
+          >
+            <Timer className="size-4 text-amber-500" />
+            <span className={toolsSegmentLabelClass}>Tick</span>
+            <Badge
+              variant="secondary"
+              className={cn(
+                'h-4 px-1 text-[10px]',
+                triggeredCount > 0 &&
+                  'bg-amber-500/25 text-amber-600 dark:text-amber-400'
+              )}
+            >
+              {triggeredCount > 0 ? `${triggeredCount}!` : enabledCountdowns}
+            </Badge>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" className="max-w-xs p-3">
+          {enabledCountdowns > 0 ? (
+            <CountdownTickTooltipContent
+              activeCountdowns={activeCountdowns}
+              triggeredCount={triggeredCount}
+            />
+          ) : (
+            'No active countdowns'
+          )}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
+export function PartyRestButton({
+  characterCount,
+  onOpen,
+}: {
+  characterCount: number;
+  onOpen: () => void;
+}) {
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="bg-muted/40 hover:bg-muted h-9 min-h-0 gap-1.5 rounded-lg border px-2"
+            onClick={onOpen}
+            disabled={characterCount === 0}
+          >
+            <Moon className="size-4 text-indigo-500" />
+            <span className={toolsSegmentLabelClass}>Rest</span>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>Party takes a rest - GM gains Fear</p>
+          <p className="text-muted-foreground text-xs">
+            Short: 1d4, Long: {characterCount} PCs + 1d4
+          </p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }

@@ -26,6 +26,94 @@ function formatHope(current: number, max: number): string {
   return `${current} of ${max} Hope`;
 }
 
+interface ClearMoveConfig {
+  icon: string;
+  verb: 'Clears' | 'Repairs';
+  unit: string;
+  emptyNote: string;
+  fullNote: (marked: number) => string;
+  getMarked: (resources: RestCharacterResources) => number;
+  getMax: (resources: RestCharacterResources) => number;
+  format: (marked: number, max: number) => string;
+}
+
+const CLEAR_MOVE_CONFIG: Partial<
+  Record<RestMove['category'], ClearMoveConfig>
+> = {
+  healing: {
+    icon: '❤️',
+    verb: 'Clears',
+    unit: 'HP',
+    emptyNote: 'No HP marked to clear',
+    fullNote: marked => `Clears all ${marked} marked HP`,
+    getMarked: resources => resources.hpMarked,
+    getMax: resources => resources.hpMax,
+    format: formatHp,
+  },
+  stress: {
+    icon: '🧠',
+    verb: 'Clears',
+    unit: 'Stress',
+    emptyNote: 'No Stress to clear',
+    fullNote: marked => `Clears all ${marked} Stress`,
+    getMarked: resources => resources.stressCurrent,
+    getMax: resources => resources.stressMax,
+    format: formatStress,
+  },
+  armor: {
+    icon: '🛡️',
+    verb: 'Repairs',
+    unit: 'slots',
+    emptyNote: 'No armor slots marked',
+    fullNote: marked => `Repairs all ${marked} armor slots`,
+    getMarked: resources => resources.armorMarked,
+    getMax: resources => resources.armorTotal,
+    format: formatArmor,
+  },
+};
+
+function previewClearMove(
+  config: ClearMoveConfig,
+  move: RestMove,
+  restType: RestType,
+  tier: number,
+  resources: RestCharacterResources,
+  id: string
+): RestPreviewLine {
+  const marked = config.getMarked(resources);
+  const max = config.getMax(resources);
+  const before = config.format(marked, max);
+
+  if (move.isFullClear || restType === 'long') {
+    return {
+      id,
+      icon: config.icon,
+      title: move.name,
+      before,
+      after: config.format(0, max),
+      note: marked > 0 ? config.fullNote(marked) : config.emptyNote,
+    };
+  }
+
+  const minRoll = tier + 1;
+  const maxRoll = tier + 4;
+  const minClear = Math.min(marked, minRoll);
+  const maxClear = Math.min(marked, maxRoll);
+  const range =
+    minClear === maxClear ? `${minClear}` : `${minClear}–${maxClear}`;
+  return {
+    id,
+    icon: config.icon,
+    title: move.name,
+    before,
+    after:
+      marked === 0
+        ? config.format(0, max)
+        : `${config.verb} ${range} ${config.unit}`,
+    note: `Rolls 1d4+${tier} (${minRoll}–${maxRoll}) when you apply`,
+  };
+}
+
 function previewSingleMove(
   move: RestMove,
   restType: RestType,
@@ -62,101 +150,9 @@ function previewSingleMove(
     };
   }
 
-  if (move.category === 'healing') {
-    if (move.isFullClear || restType === 'long') {
-      const cleared = resources.hpMarked;
-      return {
-        id,
-        icon: '❤️',
-        title: move.name,
-        before: formatHp(resources.hpMarked, resources.hpMax),
-        after: formatHp(0, resources.hpMax),
-        note:
-          cleared > 0
-            ? `Clears all ${cleared} marked HP`
-            : 'No HP marked to clear',
-      };
-    }
-    const minRoll = tier + 1;
-    const maxRoll = tier + 4;
-    const minClear = Math.min(resources.hpMarked, minRoll);
-    const maxClear = Math.min(resources.hpMarked, maxRoll);
-    return {
-      id,
-      icon: '❤️',
-      title: move.name,
-      before: formatHp(resources.hpMarked, resources.hpMax),
-      after:
-        resources.hpMarked === 0
-          ? formatHp(0, resources.hpMax)
-          : `Clears ${minClear === maxClear ? `${minClear}` : `${minClear}–${maxClear}`} HP`,
-      note: `Rolls 1d4+${tier} (${minRoll}–${maxRoll}) when you apply`,
-    };
-  }
-
-  if (move.category === 'stress') {
-    if (move.isFullClear || restType === 'long') {
-      return {
-        id,
-        icon: '🧠',
-        title: move.name,
-        before: formatStress(resources.stressCurrent, resources.stressMax),
-        after: formatStress(0, resources.stressMax),
-        note:
-          resources.stressCurrent > 0
-            ? `Clears all ${resources.stressCurrent} Stress`
-            : 'No Stress to clear',
-      };
-    }
-    const minRoll = tier + 1;
-    const maxRoll = tier + 4;
-    const minClear = Math.min(resources.stressCurrent, minRoll);
-    const maxClear = Math.min(resources.stressCurrent, maxRoll);
-    return {
-      id,
-      icon: '🧠',
-      title: move.name,
-      before: formatStress(resources.stressCurrent, resources.stressMax),
-      after:
-        resources.stressCurrent === 0
-          ? formatStress(0, resources.stressMax)
-          : `Clears ${minClear === maxClear ? `${minClear}` : `${minClear}–${maxClear}`} Stress`,
-      note: `Rolls 1d4+${tier} (${minRoll}–${maxRoll}) when you apply`,
-    };
-  }
-
-  if (move.category === 'armor') {
-    if (move.isFullClear || restType === 'long') {
-      return {
-        id,
-        icon: '🛡️',
-        title: move.name,
-        before: formatArmor(resources.armorMarked, resources.armorTotal),
-        after: formatArmor(0, resources.armorTotal),
-        note:
-          resources.armorMarked > 0
-            ? `Repairs all ${resources.armorMarked} armor slots`
-            : 'No armor slots marked',
-      };
-    }
-    const minRoll = tier + 1;
-    const maxRoll = tier + 4;
-    const minClear = Math.min(resources.armorMarked, minRoll);
-    const maxClear = Math.min(resources.armorMarked, maxRoll);
-    return {
-      id,
-      icon: '🛡️',
-      title: move.name,
-      before: formatArmor(resources.armorMarked, resources.armorTotal),
-      after:
-        resources.armorMarked === 0
-          ? formatArmor(0, resources.armorTotal)
-          : `Repairs ${minClear === maxClear ? `${minClear}` : `${minClear}–${maxClear}`} slots`,
-      note: `Rolls 1d4+${tier} (${minRoll}–${maxRoll}) when you apply`,
-    };
-  }
-
-  return null;
+  const config = CLEAR_MOVE_CONFIG[move.category];
+  if (!config) return null;
+  return previewClearMove(config, move, restType, tier, resources, id);
 }
 
 export function previewRestSelection(

@@ -7,6 +7,8 @@
  * and `useGeneratorHandler` hooks defined here.
  */
 import {
+  type Dispatch,
+  type SetStateAction,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -209,19 +211,23 @@ function useGeneratorHandler<TValue>(
   );
 }
 
-export function useCampaignDetailState(
-  id: string,
-  tab: TabValue,
-  hasChildRoute: boolean
-) {
-  const { campaign, setCampaign, loading, reloadCampaignData } =
-    useCampaignLoader(id);
-  const [saving, setSaving] = useState(false);
-  const [directSaving, setDirectSaving] = useState(false);
-  const [subformPendingChanges, setSubformPendingChanges] = useState(false);
+type SetCampaign = Dispatch<SetStateAction<Campaign | null>>;
+
+function useCampaignEditor(setCampaign: SetCampaign) {
   const [changeVersion, setChangeVersion] = useState(0);
-  const hasChanges = changeVersion > 0;
-  useGmToolsTabReload(tab, loading, hasChildRoute, reloadCampaignData);
+
+  const applyUpdate = useCallback(
+    (updates: Partial<Campaign>) => {
+      setCampaign(current => {
+        if (!current) {
+          return current;
+        }
+        setChangeVersion(v => v + 1);
+        return { ...current, ...updates };
+      });
+    },
+    [setCampaign]
+  );
 
   const updateFrame = useCallback(
     (updates: Partial<CampaignFrame>) => {
@@ -235,6 +241,107 @@ export function useCampaignDetailState(
     },
     [setCampaign]
   );
+
+  const handleNameChange = useCallback(
+    (value: string) => applyUpdate({ name: value }),
+    [applyUpdate]
+  );
+
+  const handleChecklistChange = useCallback(
+    (items: Campaign['sessionPrepChecklist']) =>
+      applyUpdate({ sessionPrepChecklist: items }),
+    [applyUpdate]
+  );
+
+  const handlePhaseChange = useCallback(
+    (phase: CampaignPhase) => {
+      applyUpdate({ phase });
+      const cfg = CAMPAIGN_PHASE_CONFIG[phase];
+      toast.success(`Story phase: ${cfg.label}`, {
+        description: cfg.description,
+      });
+    },
+    [applyUpdate]
+  );
+
+  const handleStatusChange = useCallback(
+    (status: Campaign['status']) => {
+      applyUpdate({ status });
+      const cfg = CAMPAIGN_STATUS_CONFIG[status];
+      toast.success(`Campaign status: ${cfg.label}`, {
+        description: cfg.description,
+      });
+    },
+    [applyUpdate]
+  );
+
+  const handleNotesChange = useCallback(
+    (notes: string) => applyUpdate({ notes }),
+    [applyUpdate]
+  );
+
+  const handleBeastFeastToggle = useCallback(
+    (enabled: boolean) => applyUpdate({ beastFeastEnabled: enabled }),
+    [applyUpdate]
+  );
+
+  const handleCalendarToggle = useCallback(
+    (enabled: boolean) => applyUpdate({ calendarEnabled: enabled }),
+    [applyUpdate]
+  );
+
+  const handleShopToggle = useCallback(
+    (enabled: boolean) => applyUpdate({ shopEnabled: enabled }),
+    [applyUpdate]
+  );
+
+  const handleSessionZeroChange = useCallback(
+    (sessionZero: NonNullable<Campaign['sessionZero']>) =>
+      applyUpdate({ sessionZero }),
+    [applyUpdate]
+  );
+
+  const handlePartyInventoryChange = useCallback(
+    (partyInventory: Campaign['partyInventory']) =>
+      applyUpdate({ partyInventory }),
+    [applyUpdate]
+  );
+
+  const handlePlayersChange = useCallback(
+    (players: Campaign['players']) => applyUpdate({ players }),
+    [applyUpdate]
+  );
+
+  const markChanged = useCallback(() => {
+    setChangeVersion(v => v + 1);
+  }, []);
+
+  return {
+    changeVersion,
+    setChangeVersion,
+    updateFrame,
+    markChanged,
+    handleNameChange,
+    handleChecklistChange,
+    handlePhaseChange,
+    handleStatusChange,
+    handleNotesChange,
+    handleBeastFeastToggle,
+    handleCalendarToggle,
+    handleShopToggle,
+    handleSessionZeroChange,
+    handlePartyInventoryChange,
+    handlePlayersChange,
+  };
+}
+
+function useCampaignPerformSave(
+  id: string,
+  campaign: Campaign | null,
+  changeVersion: number,
+  setChangeVersion: Dispatch<SetStateAction<number>>
+) {
+  const [saving, setSaving] = useState(false);
 
   // Keep a ref to the latest campaign state so the save function
   // always reads fresh data even when called from a stale closure.
@@ -272,7 +379,79 @@ export function useCampaignDetailState(
     } finally {
       setSaving(false);
     }
-  }, [id, saving, changeVersion]);
+  }, [id, saving, changeVersion, setChangeVersion]);
+
+  return { saving, performSave };
+}
+
+function useDirectSaveState() {
+  const [directSaving, setDirectSaving] = useState(false);
+  const [subformPendingChanges, setSubformPendingChanges] = useState(false);
+
+  const markSaving = useCallback(() => {
+    setDirectSaving(true);
+  }, []);
+
+  const markPendingChange = useCallback(() => {
+    setSubformPendingChanges(true);
+  }, []);
+
+  const markSaveEnd = useCallback(() => {
+    setDirectSaving(false);
+    setSubformPendingChanges(false);
+  }, []);
+
+  return {
+    directSaving,
+    subformPendingChanges,
+    setDirectSaving,
+    markSaving,
+    markPendingChange,
+    markSaveEnd,
+  };
+}
+
+export function useCampaignDetailState(
+  id: string,
+  tab: TabValue,
+  hasChildRoute: boolean
+) {
+  const { campaign, setCampaign, loading, reloadCampaignData } =
+    useCampaignLoader(id);
+  const {
+    changeVersion,
+    setChangeVersion,
+    updateFrame,
+    markChanged,
+    handleNameChange,
+    handleChecklistChange,
+    handlePhaseChange,
+    handleStatusChange,
+    handleNotesChange,
+    handleBeastFeastToggle,
+    handleCalendarToggle,
+    handleShopToggle,
+    handleSessionZeroChange,
+    handlePartyInventoryChange,
+    handlePlayersChange,
+  } = useCampaignEditor(setCampaign);
+  const {
+    directSaving,
+    subformPendingChanges,
+    setDirectSaving,
+    markSaving,
+    markPendingChange,
+    markSaveEnd,
+  } = useDirectSaveState();
+  const hasChanges = changeVersion > 0;
+  useGmToolsTabReload(tab, loading, hasChildRoute, reloadCampaignData);
+
+  const { saving, performSave } = useCampaignPerformSave(
+    id,
+    campaign,
+    changeVersion,
+    setChangeVersion
+  );
 
   const { handleSave } = useCampaignAutoSave(
     performSave,
@@ -309,155 +488,6 @@ export function useCampaignDetailState(
     'Quest'
   );
 
-  const handleNameChange = useCallback(
-    (value: string) => {
-      setCampaign(current => {
-        if (!current) {
-          return current;
-        }
-        setChangeVersion(v => v + 1);
-        return { ...current, name: value };
-      });
-    },
-    [setCampaign]
-  );
-
-  const handleChecklistChange = useCallback(
-    (items: Campaign['sessionPrepChecklist']) => {
-      setCampaign(current => {
-        if (!current) {
-          return current;
-        }
-        setChangeVersion(v => v + 1);
-        return { ...current, sessionPrepChecklist: items };
-      });
-    },
-    [setCampaign]
-  );
-
-  const handlePhaseChange = useCallback(
-    (phase: CampaignPhase) => {
-      setCampaign(current => {
-        if (!current) {
-          return current;
-        }
-        setChangeVersion(v => v + 1);
-        return { ...current, phase };
-      });
-      const cfg = CAMPAIGN_PHASE_CONFIG[phase];
-      toast.success(`Story phase: ${cfg.label}`, {
-        description: cfg.description,
-      });
-    },
-    [setCampaign]
-  );
-
-  const handleStatusChange = useCallback(
-    (status: Campaign['status']) => {
-      setCampaign(current => {
-        if (!current) {
-          return current;
-        }
-        setChangeVersion(v => v + 1);
-        return { ...current, status };
-      });
-      const cfg = CAMPAIGN_STATUS_CONFIG[status];
-      toast.success(`Campaign status: ${cfg.label}`, {
-        description: cfg.description,
-      });
-    },
-    [setCampaign]
-  );
-
-  const handleNotesChange = useCallback(
-    (notes: string) => {
-      setCampaign(current => {
-        if (!current) {
-          return current;
-        }
-        setChangeVersion(v => v + 1);
-        return { ...current, notes };
-      });
-    },
-    [setCampaign]
-  );
-
-  const handleBeastFeastToggle = useCallback(
-    (enabled: boolean) => {
-      setCampaign(current => {
-        if (!current) return current;
-        setChangeVersion(v => v + 1);
-        return { ...current, beastFeastEnabled: enabled };
-      });
-    },
-    [setCampaign]
-  );
-
-  const handleCalendarToggle = useCallback(
-    (enabled: boolean) => {
-      setCampaign(current => {
-        if (!current) return current;
-        setChangeVersion(v => v + 1);
-        return { ...current, calendarEnabled: enabled };
-      });
-    },
-    [setCampaign]
-  );
-
-  const handleShopToggle = useCallback(
-    (enabled: boolean) => {
-      setCampaign(current => {
-        if (!current) return current;
-        setChangeVersion(v => v + 1);
-        return { ...current, shopEnabled: enabled };
-      });
-    },
-    [setCampaign]
-  );
-
-  const markChanged = useCallback(() => {
-    setChangeVersion(v => v + 1);
-  }, []);
-
-  const handleSessionZeroChange = useCallback(
-    (sessionZero: NonNullable<Campaign['sessionZero']>) => {
-      setCampaign(current => {
-        if (!current) {
-          return current;
-        }
-        setChangeVersion(v => v + 1);
-        return { ...current, sessionZero };
-      });
-    },
-    [setCampaign]
-  );
-
-  const handlePartyInventoryChange = useCallback(
-    (partyInventory: Campaign['partyInventory']) => {
-      setCampaign(current => {
-        if (!current) {
-          return current;
-        }
-        setChangeVersion(v => v + 1);
-        return { ...current, partyInventory };
-      });
-    },
-    [setCampaign]
-  );
-
-  const handlePlayersChange = useCallback(
-    (players: Campaign['players']) => {
-      setCampaign(current => {
-        if (!current) {
-          return current;
-        }
-        setChangeVersion(v => v + 1);
-        return { ...current, players };
-      });
-    },
-    [setCampaign]
-  );
-
   const handleDeleteBattle = useCallback(
     async (battleId: string) => {
       if (!campaign) return;
@@ -470,21 +500,8 @@ export function useCampaignDetailState(
         setDirectSaving(false);
       }
     },
-    [campaign, reloadCampaignData]
+    [campaign, reloadCampaignData, setDirectSaving]
   );
-
-  const markSaving = useCallback(() => {
-    setDirectSaving(true);
-  }, []);
-
-  const markPendingChange = useCallback(() => {
-    setSubformPendingChanges(true);
-  }, []);
-
-  const markSaveEnd = useCallback(() => {
-    setDirectSaving(false);
-    setSubformPendingChanges(false);
-  }, []);
 
   const handleDirectSaveChange = useCallback(async () => {
     try {

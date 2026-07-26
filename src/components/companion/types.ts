@@ -56,3 +56,9 @@ export const EXAMPLE_EXPERIENCES = [
 ];
 
 export type { CompanionDamageDie, CompanionRange };
+
+export type CompanionDisplayVariant =
+  | 'full'
+  | 'profile'
+  | 'stress'
+  | 'training';

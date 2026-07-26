@@ -12,7 +12,7 @@ import {
 } from '@/components/death-move';
 import type { ResourcesState } from '@/components/resources';
 import type { RestResult, RestState } from '@/components/rest';
-import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
+import type { HopeWithScarsState } from '@/components/scars/hope-types';
 import { getSubclassByName } from '@/lib/data/classes/lookup';
 
 function createRestHandler(params: {
@@ -37,28 +37,8 @@ function createRestHandler(params: {
   } = params;
 
   return (result: RestResult) => {
-    let hpRecovered = 0;
-    let stressCleared = 0;
-    let armorRepaired = 0;
-    let hopeGained = 0;
-
-    for (const moveResult of result.moveResults) {
-      if (
-        moveResult.moveId.includes('wounds') ||
-        moveResult.moveId.includes('hp')
-      ) {
-        hpRecovered += moveResult.amount;
-      } else if (moveResult.moveId.includes('stress')) {
-        stressCleared += moveResult.amount;
-      } else if (moveResult.moveId.includes('armor')) {
-        armorRepaired += moveResult.amount;
-      } else if (
-        moveResult.moveId.includes('prepare') ||
-        moveResult.moveId.includes('hope')
-      ) {
-        hopeGained += moveResult.amount;
-      }
-    }
+    const { hpRecovered, stressCleared, armorRepaired, hopeGained } =
+      tallyRestMoves(result);
 
     setResources({
       ...resources,
@@ -94,17 +74,44 @@ function createRestHandler(params: {
       });
     }
 
-    setRestState({
-      ...restState,
-      lastShortRest:
-        result.restType === 'short'
-          ? result.timestamp
-          : restState.lastShortRest,
-      lastLongRest:
-        result.restType === 'long' ? result.timestamp : restState.lastLongRest,
-      shortRestsToday:
-        result.restType === 'short' ? restState.shortRestsToday + 1 : 0,
-    });
+    setRestState(buildNextRestState(restState, result));
+  };
+}
+
+function classifyRestMove(moveId: string) {
+  if (moveId.includes('wounds') || moveId.includes('hp')) return 'hpRecovered';
+  if (moveId.includes('stress')) return 'stressCleared';
+  if (moveId.includes('armor')) return 'armorRepaired';
+  if (moveId.includes('prepare') || moveId.includes('hope'))
+    return 'hopeGained';
+  return null;
+}
+
+function tallyRestMoves(result: RestResult) {
+  const tally = {
+    hpRecovered: 0,
+    stressCleared: 0,
+    armorRepaired: 0,
+    hopeGained: 0,
+  };
+
+  for (const moveResult of result.moveResults) {
+    const key = classifyRestMove(moveResult.moveId);
+    if (key) tally[key] += moveResult.amount;
+  }
+
+  return tally;
+}
+
+function buildNextRestState(restState: RestState, result: RestResult) {
+  return {
+    ...restState,
+    lastShortRest:
+      result.restType === 'short' ? result.timestamp : restState.lastShortRest,
+    lastLongRest:
+      result.restType === 'long' ? result.timestamp : restState.lastLongRest,
+    shortRestsToday:
+      result.restType === 'short' ? restState.shortRestsToday + 1 : 0,
   };
 }
 

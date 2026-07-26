@@ -8,13 +8,13 @@ import {
   IdentityConnectionsEditor,
   IdentityProfileEditor,
 } from './identity-build-editors';
-import type { IdentityStudioSubsection } from './identity-studio-parts';
 import {
   backgroundIdentityRead,
   connectionsIdentityRead,
-  IDENTITY_PANEL_EDIT_META,
   profileIdentityRead,
 } from './identity-studio-parts';
+import type { IdentityStudioSubsection } from './identity-studio-shared';
+import { IDENTITY_PANEL_EDIT_META } from './identity-studio-shared';
 
 export type IdentityStudioCoreInput = Pick<TabProps, 'state' | 'handlers'>;
 
@@ -67,4 +67,4 @@ export function useIdentityStudioCore(
   };
 }
 
-export type IdentityStudioCore = ReturnType<typeof useIdentityStudioCore>;
+type IdentityStudioCore = ReturnType<typeof useIdentityStudioCore>;

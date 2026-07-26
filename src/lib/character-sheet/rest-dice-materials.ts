@@ -219,44 +219,55 @@ function isPhysicalMaterial(mat: Record<string, unknown>): boolean {
   return typeof mat.metalness === 'number' && typeof mat.roughness === 'number';
 }
 
+const PHYSICAL_TUNE_KEYS = [
+  'roughness',
+  'metalness',
+  'envMapIntensity',
+  'ior',
+  'thickness',
+  'clearcoat',
+  'clearcoatRoughness',
+] as const;
+
+function applyPhysicalTune(
+  mat: Record<string, unknown>,
+  tune: MaterialTune,
+  material: RestDiceMaterial
+) {
+  for (const key of PHYSICAL_TUNE_KEYS) {
+    if (tune[key] != null) mat[key] = tune[key];
+  }
+  if (tune.emissiveIntensity != null && mat.emissiveIntensity != null) {
+    mat.emissiveIntensity = tune.emissiveIntensity;
+  }
+  if (material === 'plastic') {
+    mat.metalness = 0.02;
+    mat.roughness = 0.55;
+    mat.clearcoat = 0.08;
+  }
+}
+
+function applySpecularTune(mat: Record<string, unknown>, tune: MaterialTune) {
+  if (typeof mat.shininess === 'number' && tune.shininess != null) {
+    mat.shininess = tune.shininess;
+  }
+  const specular = mat.specular as
+    | { setHex?: (hex: number) => void }
+    | undefined;
+  if (tune.specular != null && typeof specular?.setHex === 'function') {
+    specular.setHex(tune.specular);
+  }
+}
+
 function applyMaterialTune(
   mat: Record<string, unknown>,
   tune: MaterialTune,
   material: RestDiceMaterial
 ) {
-  const physical = isPhysicalMaterial(mat);
-
-  if (physical) {
-    if (tune.roughness != null) mat.roughness = tune.roughness;
-    if (tune.metalness != null) mat.metalness = tune.metalness;
-    if (tune.envMapIntensity != null)
-      mat.envMapIntensity = tune.envMapIntensity;
-    if (tune.ior != null) mat.ior = tune.ior;
-    if (tune.thickness != null) mat.thickness = tune.thickness;
-    if (tune.clearcoat != null) mat.clearcoat = tune.clearcoat;
-    if (tune.clearcoatRoughness != null) {
-      mat.clearcoatRoughness = tune.clearcoatRoughness;
-    }
-    if (tune.emissiveIntensity != null && mat.emissiveIntensity != null) {
-      mat.emissiveIntensity = tune.emissiveIntensity;
-    }
-    if (material === 'plastic') {
-      mat.metalness = 0.02;
-      mat.roughness = 0.55;
-      mat.clearcoat = 0.08;
-    }
+  if (isPhysicalMaterial(mat)) {
+    applyPhysicalTune(mat, tune, material);
   } else {
-    if (typeof mat.shininess === 'number' && tune.shininess != null) {
-      mat.shininess = tune.shininess;
-    }
-    if (
-      tune.specular != null &&
-      mat.specular &&
-      typeof (mat.specular as { setHex?: (hex: number) => void }).setHex ===
-        'function'
-    ) {
-      (mat.specular as { setHex: (hex: number) => void }).setHex(tune.specular);
-    }
+    applySpecularTune(mat, tune);
   }
 
   const map = mat.map as { needsUpdate?: boolean } | null | undefined;

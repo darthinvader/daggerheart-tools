@@ -17,7 +17,7 @@ import {
   createDefaultWheelchairContent,
 } from '@/lib/schemas/homebrew';
 
-import type { EquipmentFormData } from './equipment-form';
+import type { EquipmentFormData } from './equipment-form-types';
 import { useEquipmentFeatureHandlers } from './use-equipment-feature-handlers';
 import { useEquipmentFormDataBuilder } from './use-equipment-form-data-builder';
 

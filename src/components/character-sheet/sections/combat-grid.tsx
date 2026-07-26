@@ -31,14 +31,6 @@ import {
   computeCombatRowHeight,
   getCombatGridGapSpacingFromPx,
   getCombatGridPanelRadiusValue,
-  getPanelChromeColors,
-  resolveEffectiveItemStripeColor,
-  resolvePanelContentGapPx,
-  resolvePanelFontSizePx,
-  resolvePanelFusionMode,
-  resolvePanelHeaderFontSizePx,
-  resolvePanelLayerZ,
-  resolvePanelPaddingPx,
 } from '@/lib/character-sheet/combat-grid-prefs';
 import {
   applySectionPanelLayoutChange,
@@ -46,8 +38,7 @@ import {
 } from '@/lib/character-sheet/section-grid/layout';
 import { cn } from '@/lib/utils';
 
-import { CombatCellShell } from './combat-cell-shell';
-import { CombatGridPanel } from './combat-grid-panel';
+import { CombatGridCell } from './combat-grid-parts';
 
 import 'react-grid-layout/css/styles.css';
 
@@ -333,134 +324,31 @@ export function CombatGrid({
           onDragStop={handleDragStop}
           onResizeStop={handleResizeStop}
         >
-          {visibleLayout.map(item => {
-            const panelId = item.i;
-            const colors = getPanelChromeColors(
-              panelChrome,
-              panelAccents,
-              panelId,
-              chromeDefaults
-            );
-            const chromeEntry = panelChrome?.[panelId];
-            const paddingPx = resolvePanelPaddingPx(panelChrome, panelId);
-            const contentGapPx = resolvePanelContentGapPx(panelChrome, panelId);
-            const panelFontPx = resolvePanelFontSizePx(
-              panelChrome,
-              panelId,
-              fontSizePx
-            );
-            const panelHeaderFontPx = resolvePanelHeaderFontSizePx(
-              panelChrome,
-              panelId,
-              headerFontSizePx
-            );
-            const hasCustomFont =
-              typeof chromeEntry?.fontSizePx === 'number' &&
-              Number.isFinite(chromeEntry.fontSizePx);
-            const hasCustomHeaderFont =
-              typeof chromeEntry?.headerFontSizePx === 'number' &&
-              Number.isFinite(chromeEntry.headerFontSizePx);
-            const stackRank = stackRankById.get(item.i) ?? 0;
-            const autoLayerZ = 2 + (visibleLayout.length - 1 - stackRank);
-            const panelZIndex = resolvePanelLayerZ(
-              panelChrome,
-              panelId,
-              autoLayerZ
-            );
-            const hasCustomLayer =
-              typeof chromeEntry?.layerZ === 'number' &&
-              Number.isFinite(chromeEntry.layerZ);
-            const itemStripeColor = resolveEffectiveItemStripeColor(
-              panelChrome,
-              panelAccents,
-              panelId,
-              chromeDefaults
-            );
-            const panelFusion = resolvePanelFusionMode(
-              globalPanelFusion,
-              sectionPanelFusion,
-              chromeEntry?.fusion
-            );
-            const panelStyle = {
-              ...(colors.accent
-                ? { '--combat-panel-accent': colors.accent }
-                : {}),
-              ...(itemStripeColor
-                ? { '--combat-panel-item-accent': itemStripeColor }
-                : {}),
-              ...(colors.border
-                ? { '--combat-panel-border': colors.border }
-                : {}),
-              ...(colors.titleBg
-                ? {
-                    '--combat-panel-title-bg': `color-mix(in oklab, ${colors.titleBg}, transparent 88%)`,
-                  }
-                : {}),
-              ...(colors.contentBg
-                ? {
-                    '--combat-panel-content-bg': `color-mix(in oklab, ${colors.contentBg}, transparent 90%)`,
-                  }
-                : {}),
-              ...(colors.itemBg
-                ? {
-                    '--combat-panel-item-bg': `color-mix(in oklab, ${colors.itemBg}, transparent 82%)`,
-                  }
-                : {}),
-              '--combat-panel-padding': `${paddingPx}px`,
-              '--combat-panel-font-base': `${panelFontPx}px`,
-              '--combat-panel-header-font-base': `${panelHeaderFontPx}px`,
-            } as CSSProperties;
-            return (
-              <div
-                key={item.i}
-                className={cn(
-                  'combat-grid-panel',
-                  panelFusion && 'combat-grid-panel-fusion'
-                )}
-                data-panel-id={panelId}
-                data-panel-fusion={panelFusion ? '' : undefined}
-                data-custom-font={hasCustomFont ? '' : undefined}
-                data-custom-header-font={hasCustomHeaderFont ? '' : undefined}
-                style={{
-                  ...panelStyle,
-                  zIndex: panelZIndex,
-                }}
-              >
-                <CombatGridPanel
-                  panelId={panelId}
-                  panelLabel={panelLabels?.[panelId] ?? panelId}
-                  panelHint={panelHints?.[panelId] ?? ''}
-                  panelZIndex={panelZIndex}
-                  hasCustomLayer={hasCustomLayer}
-                  autoLayerZ={autoLayerZ}
-                  layoutEditable={layoutEditable}
-                  readOnly={readOnly}
-                  chromeEntry={chromeEntry}
-                  chromeDefaults={chromeDefaults}
-                  visibleLayout={visibleLayout}
-                  autoLayerById={autoLayerById}
-                  panelChrome={panelChrome}
-                  onPanelChromeChange={onPanelChromeChange}
-                  onPanelChromeBatchChange={onPanelChromeBatchChange}
-                  onShelfPanel={onShelfPanel}
-                  fontSizePx={panelFontPx}
-                  headerFontSizePx={panelHeaderFontPx}
-                  globalPanelFusion={globalPanelFusion}
-                  sectionPanelFusion={sectionPanelFusion}
-                  body={
-                    <CombatCellShell
-                      gridW={storedById.get(panelId)?.w ?? item.w}
-                      gridH={storedById.get(panelId)?.h ?? item.h}
-                      contentGapPx={contentGapPx}
-                      fontSizePx={panelFontPx}
-                    >
-                      {panels[panelId]}
-                    </CombatCellShell>
-                  }
-                />
-              </div>
-            );
-          })}
+          {visibleLayout.map(item => (
+            <CombatGridCell
+              key={item.i}
+              item={item}
+              panels={panels}
+              panelLabels={panelLabels}
+              panelHints={panelHints}
+              panelAccents={panelAccents}
+              panelChrome={panelChrome}
+              chromeDefaults={chromeDefaults}
+              fontSizePx={fontSizePx}
+              headerFontSizePx={headerFontSizePx}
+              globalPanelFusion={globalPanelFusion}
+              sectionPanelFusion={sectionPanelFusion}
+              layoutEditable={layoutEditable}
+              readOnly={readOnly}
+              stackRankById={stackRankById}
+              autoLayerById={autoLayerById}
+              visibleLayout={visibleLayout}
+              storedById={storedById}
+              onPanelChromeChange={onPanelChromeChange}
+              onPanelChromeBatchChange={onPanelChromeBatchChange}
+              onShelfPanel={onShelfPanel}
+            />
+          ))}
         </GridLayout>
       ) : null}
     </div>

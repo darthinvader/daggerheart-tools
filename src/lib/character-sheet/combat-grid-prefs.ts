@@ -1,7 +1,7 @@
 import type { LayoutItem } from 'react-grid-layout';
 import { z } from 'zod';
 
-import type { CombatGridLayout } from './combat-grid-layout';
+import type { CombatGridLayout } from './combat-grid-layout-schema';
 
 export const CombatGridDensitySchema = z.literal('ultra');
 export type CombatGridDensity = z.infer<typeof CombatGridDensitySchema>;

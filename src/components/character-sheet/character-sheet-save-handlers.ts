@@ -16,7 +16,7 @@ import type { CoreScoresState } from '@/components/core-scores';
 import type { ExperiencesState } from '@/components/experiences';
 import type { LevelUpResult, LevelUpSelection } from '@/components/level-up';
 import type { ResourcesState } from '@/components/resources';
-import type { HopeWithScarsState } from '@/components/scars/hope-with-scars-display';
+import type { HopeWithScarsState } from '@/components/scars/hope-types';
 import type { SessionEntry } from '@/components/session-tracker/types';
 import type { TraitsState } from '@/components/traits';
 import type { CharacterRecord } from '@/lib/api/characters';

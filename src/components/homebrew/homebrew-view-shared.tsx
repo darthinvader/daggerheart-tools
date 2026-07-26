@@ -136,113 +136,124 @@ function featureText(
     : `${feature.name ?? ''} ${feature.description ?? ''}`;
 }
 
+function parseNumeric(value: unknown): number | null {
+  const parsed =
+    typeof value === 'number'
+      ? value
+      : parseInt(String(value ?? '').replace(/\+/g, ''), 10);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+function adversaryBalanceReport(content: HomebrewContent): BalanceReport {
+  const adv = content.content as Adversary;
+  const thresholds =
+    typeof adv.thresholds === 'object' && adv.thresholds !== null
+      ? adv.thresholds
+      : null;
+  const features = (adv.features ?? []).map(f =>
+    typeof f === 'string'
+      ? { text: f }
+      : { name: f.name, type: f.type, text: f.description }
+  );
+  return {
+    issues: lintAdversaryBalance({
+      tier: adv.tier,
+      role: adv.role,
+      difficulty: adv.difficulty ?? null,
+      majorThreshold: thresholds?.major ?? null,
+      severeThreshold: thresholds?.severe ?? null,
+      hitPoints: adv.hp ?? null,
+      stress: adv.stress ?? null,
+      attackModifier: parseNumeric(adv.attack?.modifier),
+      damageDice: adv.attack?.damage ?? null,
+      features,
+    }),
+    termIssues: lintKeyTermFields({
+      description: adv.description,
+      'motives & tactics': adv.motivesAndTactics,
+      features: (adv.features ?? []).map(featureText).join('\n'),
+    }),
+  };
+}
+
+function environmentBalanceReport(content: HomebrewContent): BalanceReport {
+  const env = content.content as Environment;
+  const features = (env.features ?? []).map(f =>
+    typeof f === 'string'
+      ? { text: f }
+      : { name: f.name, text: f.description, questions: f.questions }
+  );
+  return {
+    issues: lintEnvironmentBalance({
+      tier: env.tier,
+      difficulty: parseNumeric(env.difficulty),
+      impulses: env.impulses,
+      features,
+    }),
+    termIssues: lintKeyTermFields({
+      description: env.description,
+      impulses: (env.impulses ?? []).join('\n'),
+      features: (env.features ?? []).map(featureText).join('\n'),
+    }),
+  };
+}
+
+function domainCardBalanceReport(content: HomebrewContent): BalanceReport {
+  const card = content.content as DomainCard;
+  return {
+    issues: lintDomainCardBalance({
+      level: card.level ?? null,
+      recallCost: getCardCosts(card).recallCost,
+      type: String(card.type ?? '').toLowerCase(),
+    }),
+    termIssues: lintKeyTermFields({ description: card.description }),
+  };
+}
+
+function classBalanceReport(content: HomebrewContent): BalanceReport {
+  const cls = content.content as {
+    description?: string;
+    domains?: string[];
+    startingEvasion?: number;
+    startingHitPoints?: number;
+    hopeFeature?: {
+      name?: string;
+      description?: string;
+      hopeCost?: number;
+    };
+    classFeatures?: { name?: string; description?: string }[];
+  };
+  return {
+    issues: lintClassBalance({
+      startingEvasion: cls.startingEvasion ?? null,
+      startingHitPoints: cls.startingHitPoints ?? null,
+      domains: cls.domains,
+      hopeFeature: cls.hopeFeature ?? null,
+      classFeatures: cls.classFeatures,
+    }),
+    termIssues: lintKeyTermFields({
+      description: cls.description,
+      'hope feature': cls.hopeFeature?.description,
+      'class features': (cls.classFeatures ?? []).map(featureText).join('\n'),
+    }),
+  };
+}
+
+const BALANCE_REPORTERS: Partial<
+  Record<
+    HomebrewContent['contentType'],
+    (content: HomebrewContent) => BalanceReport
+  >
+> = {
+  adversary: adversaryBalanceReport,
+  environment: environmentBalanceReport,
+  domain_card: domainCardBalanceReport,
+  class: classBalanceReport,
+};
+
 function computeBalanceReport(content: HomebrewContent): BalanceReport | null {
-  switch (content.contentType) {
-    case 'adversary': {
-      const adv = content.content as Adversary;
-      const thresholds =
-        typeof adv.thresholds === 'object' && adv.thresholds !== null
-          ? adv.thresholds
-          : null;
-      const rawModifier = adv.attack?.modifier;
-      const parsedModifier =
-        typeof rawModifier === 'number'
-          ? rawModifier
-          : parseInt(String(rawModifier ?? '').replace(/\+/g, ''), 10);
-      const features = (adv.features ?? []).map(f =>
-        typeof f === 'string'
-          ? { text: f }
-          : { name: f.name, type: f.type, text: f.description }
-      );
-      return {
-        issues: lintAdversaryBalance({
-          tier: adv.tier,
-          role: adv.role,
-          difficulty: adv.difficulty ?? null,
-          majorThreshold: thresholds?.major ?? null,
-          severeThreshold: thresholds?.severe ?? null,
-          hitPoints: adv.hp ?? null,
-          stress: adv.stress ?? null,
-          attackModifier: Number.isNaN(parsedModifier) ? null : parsedModifier,
-          damageDice: adv.attack?.damage ?? null,
-          features,
-        }),
-        termIssues: lintKeyTermFields({
-          description: adv.description,
-          'motives & tactics': adv.motivesAndTactics,
-          features: (adv.features ?? []).map(featureText).join('\n'),
-        }),
-      };
-    }
-    case 'environment': {
-      const env = content.content as Environment;
-      const parsedDifficulty =
-        typeof env.difficulty === 'number'
-          ? env.difficulty
-          : parseInt(String(env.difficulty), 10);
-      const features = (env.features ?? []).map(f =>
-        typeof f === 'string'
-          ? { text: f }
-          : { name: f.name, text: f.description, questions: f.questions }
-      );
-      return {
-        issues: lintEnvironmentBalance({
-          tier: env.tier,
-          difficulty: Number.isNaN(parsedDifficulty) ? null : parsedDifficulty,
-          impulses: env.impulses,
-          features,
-        }),
-        termIssues: lintKeyTermFields({
-          description: env.description,
-          impulses: (env.impulses ?? []).join('\n'),
-          features: (env.features ?? []).map(featureText).join('\n'),
-        }),
-      };
-    }
-    case 'domain_card': {
-      const card = content.content as DomainCard;
-      return {
-        issues: lintDomainCardBalance({
-          level: card.level ?? null,
-          recallCost: getCardCosts(card).recallCost,
-          type: String(card.type ?? '').toLowerCase(),
-        }),
-        termIssues: lintKeyTermFields({ description: card.description }),
-      };
-    }
-    case 'class': {
-      const cls = content.content as {
-        description?: string;
-        domains?: string[];
-        startingEvasion?: number;
-        startingHitPoints?: number;
-        hopeFeature?: {
-          name?: string;
-          description?: string;
-          hopeCost?: number;
-        };
-        classFeatures?: { name?: string; description?: string }[];
-      };
-      return {
-        issues: lintClassBalance({
-          startingEvasion: cls.startingEvasion ?? null,
-          startingHitPoints: cls.startingHitPoints ?? null,
-          domains: cls.domains,
-          hopeFeature: cls.hopeFeature ?? null,
-          classFeatures: cls.classFeatures,
-        }),
-        termIssues: lintKeyTermFields({
-          description: cls.description,
-          'hope feature': cls.hopeFeature?.description,
-          'class features': (cls.classFeatures ?? [])
-            .map(featureText)
-            .join('\n'),
-        }),
-      };
-    }
-    default:
-      return null;
-  }
+  const reporter = BALANCE_REPORTERS[content.contentType];
+  return reporter ? reporter(content) : null;
 }
 
 function BalanceIssueRow({

@@ -87,29 +87,80 @@ function matchesSearch(adv: Adversary, search: string): boolean {
   );
 }
 
-export function useFightBuilderWizardState({
-  mode = 'builder',
-  adversariesPool,
-  currentCharacterCount,
-  onAddAdversaries,
-  onOpenChange,
-}: UseFightBuilderWizardArgs): UseFightBuilderWizardResult {
-  const isQuick = mode === 'quick';
-  const [pcCount, setPcCount] = useState(currentCharacterCount || 4);
-  const [partyTier, setPartyTier] = useState<'1' | '2' | '3' | '4'>('1');
-  const [difficulty, setDifficulty] = useState<DifficultyKey>('standard');
+/** Search/tier/role filter state + the filtered adversary list. */
+function useWizardFilters(
+  isQuick: boolean,
+  partyTier: '1' | '2' | '3' | '4',
+  sourceAdversaries: Adversary[]
+) {
+  const [search, setSearch] = useState('');
   const [tierFilter, setTierFilter] = useState('All');
   const [roleFilter, setRoleFilter] = useState('All');
+
+  const filteredAdversaries = useMemo(() => {
+    return sourceAdversaries.filter(adv => {
+      const tierMatch = isQuick
+        ? tierFilter === 'All' || adv.tier === tierFilter
+        : adv.tier === partyTier;
+      const roleMatch = isQuick
+        ? roleFilter === 'All' || adv.role === roleFilter
+        : true;
+      return tierMatch && roleMatch && matchesSearch(adv, search);
+    });
+  }, [isQuick, partyTier, roleFilter, search, sourceAdversaries, tierFilter]);
+
+  const activeFilters =
+    (isQuick && tierFilter !== 'All' ? 1 : 0) +
+    (isQuick && roleFilter !== 'All' ? 1 : 0);
+
+  const clearFilters = useCallback(() => {
+    setTierFilter('All');
+    setRoleFilter('All');
+    setSearch('');
+  }, []);
+
+  return {
+    search,
+    setSearch,
+    tierFilter,
+    setTierFilter,
+    roleFilter,
+    setRoleFilter,
+    filteredAdversaries,
+    activeFilters,
+    clearFilters,
+  };
+}
+
+/** Selected-tray state + add/remove callbacks. */
+function useWizardSelection() {
   const [selectedAdversaries, setSelectedAdversaries] = useState<
     SelectedAdversary[]
   >([]);
-  const [search, setSearch] = useState('');
-  const [showSuggestions, setShowSuggestions] = useState(true);
-  const [viewingAdversary, setViewingAdversary] = useState<Adversary | null>(
-    null
-  );
-  const [showCustomBuilder, setShowCustomBuilder] = useState(false);
 
+  const addAdversary = useCallback((adversary: Adversary) => {
+    setSelectedAdversaries(prev => addAdversarySelection(prev, adversary));
+  }, []);
+
+  const removeAdversary = useCallback((name: string) => {
+    setSelectedAdversaries(prev => removeAdversarySelection(prev, name));
+  }, []);
+
+  return {
+    selectedAdversaries,
+    setSelectedAdversaries,
+    addAdversary,
+    removeAdversary,
+  };
+}
+
+/** Battle-point budget math for the current party/difficulty/selection. */
+function useBattlePoints(
+  isQuick: boolean,
+  pcCount: number,
+  difficulty: DifficultyKey,
+  selectedAdversaries: SelectedAdversary[]
+) {
   const baseBattlePoints = 3 * pcCount + 2;
   const modifiedPoints =
     baseBattlePoints + DIFFICULTY_MODIFIERS[difficulty].modifier;
@@ -129,59 +180,92 @@ export function useFightBuilderWizardState({
   const isBalanced = isQuick || Math.abs(modifiedPoints - spentPoints) <= 1;
   const isOverBudget = !isQuick && modifiedPoints - spentPoints < -1;
 
+  return {
+    baseBattlePoints,
+    modifiedPoints,
+    spentPoints,
+    remainingPoints,
+    isBalanced,
+    isOverBudget,
+  };
+}
+
+export function useFightBuilderWizardState({
+  mode = 'builder',
+  adversariesPool,
+  currentCharacterCount,
+  onAddAdversaries,
+  onOpenChange,
+}: UseFightBuilderWizardArgs): UseFightBuilderWizardResult {
+  const isQuick = mode === 'quick';
+  const [pcCount, setPcCount] = useState(currentCharacterCount || 4);
+  const [partyTier, setPartyTier] = useState<'1' | '2' | '3' | '4'>('1');
+  const [difficulty, setDifficulty] = useState<DifficultyKey>('standard');
+  const [showSuggestions, setShowSuggestions] = useState(true);
+  const [viewingAdversary, setViewingAdversary] = useState<Adversary | null>(
+    null
+  );
+  const [showCustomBuilder, setShowCustomBuilder] = useState(false);
+
   const sourceAdversaries = adversariesPool ?? ADVERSARIES;
 
-  const filteredAdversaries = useMemo(() => {
-    return sourceAdversaries.filter(adv => {
-      const tierMatch = isQuick
-        ? tierFilter === 'All' || adv.tier === tierFilter
-        : adv.tier === partyTier;
-      const roleMatch = isQuick
-        ? roleFilter === 'All' || adv.role === roleFilter
-        : true;
-      return tierMatch && roleMatch && matchesSearch(adv, search);
-    });
-  }, [isQuick, partyTier, roleFilter, search, sourceAdversaries, tierFilter]);
+  const {
+    search,
+    setSearch,
+    tierFilter,
+    setTierFilter,
+    roleFilter,
+    setRoleFilter,
+    filteredAdversaries,
+    activeFilters,
+    clearFilters,
+  } = useWizardFilters(isQuick, partyTier, sourceAdversaries);
+
+  const {
+    selectedAdversaries,
+    setSelectedAdversaries,
+    addAdversary,
+    removeAdversary,
+  } = useWizardSelection();
+
+  const {
+    baseBattlePoints,
+    modifiedPoints,
+    spentPoints,
+    remainingPoints,
+    isBalanced,
+    isOverBudget,
+  } = useBattlePoints(isQuick, pcCount, difficulty, selectedAdversaries);
 
   const suggestions = useMemo(
     () => (isQuick ? [] : getEncounterSuggestions({ partyTier, pcCount })),
     [isQuick, partyTier, pcCount]
   );
 
-  const activeFilters =
-    (isQuick && tierFilter !== 'All' ? 1 : 0) +
-    (isQuick && roleFilter !== 'All' ? 1 : 0);
-
-  const clearFilters = useCallback(() => {
-    setTierFilter('All');
-    setRoleFilter('All');
-    setSearch('');
-  }, []);
-
-  const addAdversary = useCallback((adversary: Adversary) => {
-    setSelectedAdversaries(prev => addAdversarySelection(prev, adversary));
-  }, []);
-
-  const removeAdversary = useCallback((name: string) => {
-    setSelectedAdversaries(prev => removeAdversarySelection(prev, name));
-  }, []);
-
-  const applySuggestion = useCallback((suggestion: EncounterSuggestion) => {
-    setSelectedAdversaries(suggestion.adversaries);
-    setShowSuggestions(false);
-  }, []);
+  const applySuggestion = useCallback(
+    (suggestion: EncounterSuggestion) => {
+      setSelectedAdversaries(suggestion.adversaries);
+      setShowSuggestions(false);
+    },
+    [setSelectedAdversaries]
+  );
 
   const reset = useCallback(() => {
     setSelectedAdversaries([]);
     setSearch('');
     setShowSuggestions(true);
-  }, []);
+  }, [setSelectedAdversaries, setSearch]);
 
   const handleConfirm = useCallback(() => {
     onAddAdversaries(selectedAdversaries);
     setSelectedAdversaries([]);
     onOpenChange(false);
-  }, [onAddAdversaries, onOpenChange, selectedAdversaries]);
+  }, [
+    onAddAdversaries,
+    onOpenChange,
+    selectedAdversaries,
+    setSelectedAdversaries,
+  ]);
 
   const handleAddCustomAdversary = useCallback(
     (adversary: Adversary) => {

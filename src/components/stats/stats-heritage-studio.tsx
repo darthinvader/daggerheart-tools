@@ -7,10 +7,7 @@ export {
   StatsCompactSubclassPicker,
 } from './stats-heritage-pickers';
 
-export {
-  HeritageFeatureChip,
-  HeritageReadPanel,
-} from './stats-heritage-read-panel';
+export { HeritageReadPanel } from './stats-heritage-read-panel';
 export {
   ancestryToReadProps,
   classSelectionHasSubclass,

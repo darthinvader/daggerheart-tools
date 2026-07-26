@@ -35,30 +35,147 @@ import {
 import { HeritagePickTile } from './stats-heritage-pickers-tile';
 import { HeritageReadPanel } from './stats-heritage-read-panel';
 
-export function StatsCompactClassPicker({
+function SubclassDetailPanel({
+  gameClass,
+  subclass,
+  currentLevel,
+  unlockedSubclassFeatures,
+}: {
+  gameClass: GameClass;
+  subclass: GameSubclass;
+  currentLevel: number;
+  unlockedSubclassFeatures?: Record<string, string[]>;
+}) {
+  return (
+    <div className="heritage-pick-studio">
+      <div className="heritage-pick-detail-body">
+        <div className="heritage-pick-detail-scroll">
+          <HeritageReadPanel
+            {...subclassToReadProps(
+              gameClass,
+              subclass,
+              currentLevel,
+              unlockedSubclassFeatures
+            )}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SubclassPickList({
+  search,
+  onSearchChange,
+  filteredSubclasses,
+  activeClass,
+  selectedSubclass,
+  onOpen,
+}: {
+  search: string;
+  onSearchChange: (value: string) => void;
+  filteredSubclasses: GameSubclass[];
+  activeClass: GameClass;
+  selectedSubclass: string | undefined;
+  onOpen: (name: string) => void;
+}) {
+  return (
+    <div className="heritage-pick-studio">
+      <HeritagePickToolbar
+        search={search}
+        onSearchChange={onSearchChange}
+        placeholder="Search subclasses…"
+      />
+      <div className="heritage-pick-list-scroll">
+        <div className="heritage-pick-grid heritage-pick-grid-catalog heritage-pick-grid-fill">
+          {filteredSubclasses.map(subclass => (
+            <HeritagePickTile
+              key={subclass.name}
+              title={subclass.name}
+              titleOnly
+              selected={selectedSubclass === subclass.name}
+              toneClass={CLASS_COLORS[activeClass.name]}
+              onClick={() => onOpen(subclass.name)}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ClassDetailPanel({ gameClass }: { gameClass: GameClass }) {
+  return (
+    <div className="heritage-pick-studio">
+      <div className="heritage-pick-detail-body">
+        <div className="heritage-pick-detail-scroll">
+          <HeritageReadPanel {...gameClassToReadProps(gameClass)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ClassPickList({
+  search,
+  onSearchChange,
+  filteredClasses,
+  selectedClassName,
+  onOpen,
+}: {
+  search: string;
+  onSearchChange: (value: string) => void;
+  filteredClasses: GameClass[];
+  selectedClassName: string | undefined;
+  onOpen: (name: string) => void;
+}) {
+  return (
+    <div className="heritage-pick-studio">
+      <HeritagePickToolbar
+        search={search}
+        onSearchChange={onSearchChange}
+        placeholder="Search classes…"
+      />
+      <div className="heritage-pick-list-scroll">
+        <div className="heritage-pick-grid heritage-pick-grid-class heritage-pick-grid-fill">
+          {filteredClasses.map(gameClass => {
+            const Icon = ClassIcons[gameClass.name] ?? HelpCircle;
+            return (
+              <HeritagePickTile
+                key={gameClass.name}
+                title={gameClass.name}
+                hook={gameClass.domains?.slice(0, 2).join(' · ')}
+                meta={[
+                  `HP ${gameClass.startingHitPoints}`,
+                  `Evasion ${gameClass.startingEvasion}`,
+                  ...(gameClass.classFeatures?.slice(0, 1).map(f => f.name) ??
+                    []),
+                ]}
+                selected={selectedClassName === gameClass.name}
+                onClick={() => onOpen(gameClass.name)}
+                icon={Icon}
+                toneClass={CLASS_COLORS[gameClass.name]}
+              />
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function useCommitClass({
   selection,
   onPick,
-  requireSubclass = false,
-  currentLevel = 1,
+  currentLevel,
   unlockedSubclassFeatures,
 }: {
   selection: ClassSelection | null;
   onPick: (selection: ClassSelection) => void;
-  requireSubclass?: boolean;
-  currentLevel?: number;
+  currentLevel: number;
   unlockedSubclassFeatures?: Record<string, string[]>;
 }) {
-  const [search, setSearch] = useState('');
-  const [pickStep, setPickStep] = useState<'class' | 'subclass'>('class');
-  const [pendingClass, setPendingClass] = useState<GameClass | null>(null);
-  const { detailId, openDetail, closeDetail } = useHeritagePickDetail();
-
-  const selectedClassName = selection?.className?.split(' / ')[0];
-  const selectedSubclass =
-    selection?.classes?.[0]?.subclassName ??
-    selection?.subclassName?.split(' / ')[0];
-
-  const commitClass = useCallback(
+  return useCallback(
     (gameClass: GameClass, subclass?: GameSubclass) => {
       const prevSub = selection?.classes?.find(
         p => p.className === gameClass.name
@@ -85,29 +202,74 @@ export function StatsCompactClassPicker({
     },
     [currentLevel, onPick, selection, unlockedSubclassFeatures]
   );
+}
+
+function buildClassFrameOverride({
+  detailTitle,
+  subclassListClass,
+  closeDetail,
+  detailChooseLabel,
+  handleDetailChoose,
+  onBackFromSubclassList,
+}: {
+  detailTitle: string | undefined;
+  subclassListClass: GameClass | null;
+  closeDetail: () => void;
+  detailChooseLabel: string;
+  handleDetailChoose: () => void;
+  onBackFromSubclassList: () => void;
+}) {
+  if (detailTitle) {
+    return {
+      title: detailTitle,
+      onBack: closeDetail,
+      footer: (
+        <HeritagePickChooseBar
+          label={detailChooseLabel}
+          onClick={handleDetailChoose}
+        />
+      ),
+    };
+  }
+  if (subclassListClass) {
+    return {
+      title: `Subclass · ${subclassListClass.name}`,
+      onBack: onBackFromSubclassList,
+    };
+  }
+  return null;
+}
+
+function useClassPickFlow({
+  selection,
+  onPick,
+  requireSubclass,
+  currentLevel,
+  unlockedSubclassFeatures,
+  detailId,
+  closeDetail,
+  onResetSearch,
+}: {
+  selection: ClassSelection | null;
+  onPick: (selection: ClassSelection) => void;
+  requireSubclass: boolean;
+  currentLevel: number;
+  unlockedSubclassFeatures?: Record<string, string[]>;
+  detailId: string | null;
+  closeDetail: () => void;
+  onResetSearch: () => void;
+}) {
+  const [pickStep, setPickStep] = useState<'class' | 'subclass'>('class');
+  const [pendingClass, setPendingClass] = useState<GameClass | null>(null);
 
   const activeClass = pickStep === 'subclass' ? pendingClass : null;
 
-  const filteredClasses = useMemo(
-    () =>
-      filterBySearch(
-        ALL_CLASSES,
-        search,
-        c =>
-          `${c.name} ${c.description} ${c.domains?.join(' ') ?? ''} ${c.classFeatures?.map(f => f.name).join(' ') ?? ''}`
-      ),
-    [search]
-  );
-
-  const filteredSubclasses = useMemo(() => {
-    if (!activeClass) return [];
-    return filterBySearch(
-      [...activeClass.subclasses],
-      search,
-      s =>
-        `${s.name} ${s.description} ${s.features?.map(f => f.name).join(' ') ?? ''}`
-    );
-  }, [activeClass, search]);
+  const commitClass = useCommitClass({
+    selection,
+    onPick,
+    currentLevel,
+    unlockedSubclassFeatures,
+  });
 
   const detailSubclass =
     pickStep === 'subclass' && activeClass && detailId
@@ -132,7 +294,7 @@ export function StatsCompactClassPicker({
     if (requireSubclass) {
       setPendingClass(detailClass);
       setPickStep('subclass');
-      setSearch('');
+      onResetSearch();
       closeDetail();
       return;
     }
@@ -145,6 +307,7 @@ export function StatsCompactClassPicker({
     detailClass,
     detailSubclass,
     inSubclassDetail,
+    onResetSearch,
     requireSubclass,
   ]);
 
@@ -154,140 +317,154 @@ export function StatsCompactClassPicker({
       ? 'Choose class'
       : 'Choose';
 
-  const classPickerFrameOverride = useMemo(() => {
-    const detailTitle = inSubclassDetail
-      ? detailSubclass?.name
-      : inClassDetail
-        ? detailClass?.name
-        : undefined;
+  const handleBackFromSubclassList = useCallback(() => {
+    setPickStep('class');
+    setPendingClass(null);
+    onResetSearch();
+  }, [onResetSearch]);
 
-    if (detailTitle) {
-      return {
-        title: detailTitle,
-        onBack: closeDetail,
-        footer: (
-          <HeritagePickChooseBar
-            label={detailChooseLabel}
-            onClick={handleDetailChoose}
-          />
-        ),
-      };
-    }
-    if (pickStep === 'subclass' && activeClass && !detailId) {
-      return {
-        title: `Subclass · ${activeClass.name}`,
-        onBack: () => {
-          setPickStep('class');
-          setPendingClass(null);
-          setSearch('');
-        },
-      };
-    }
-    return null;
-  }, [
-    activeClass,
-    closeDetail,
-    detailChooseLabel,
-    detailClass?.name,
-    detailId,
-    detailSubclass?.name,
-    handleDetailChoose,
-    inClassDetail,
-    inSubclassDetail,
+  const detailTitle = inSubclassDetail
+    ? detailSubclass?.name
+    : inClassDetail
+      ? detailClass?.name
+      : undefined;
+  const subclassListClass =
+    !detailTitle && pickStep === 'subclass' && activeClass && !detailId
+      ? activeClass
+      : null;
+
+  const frameOverride = useMemo(
+    () =>
+      buildClassFrameOverride({
+        detailTitle,
+        subclassListClass,
+        closeDetail,
+        detailChooseLabel,
+        handleDetailChoose,
+        onBackFromSubclassList: handleBackFromSubclassList,
+      }),
+    [
+      closeDetail,
+      detailChooseLabel,
+      detailTitle,
+      handleBackFromSubclassList,
+      handleDetailChoose,
+      subclassListClass,
+    ]
+  );
+
+  return {
     pickStep,
-  ]);
+    activeClass,
+    detailSubclass,
+    detailClass,
+    inSubclassDetail,
+    inClassDetail,
+    frameOverride,
+  };
+}
 
-  useHeritagePickFrameOverride(classPickerFrameOverride);
+export function StatsCompactClassPicker({
+  selection,
+  onPick,
+  requireSubclass = false,
+  currentLevel = 1,
+  unlockedSubclassFeatures,
+}: {
+  selection: ClassSelection | null;
+  onPick: (selection: ClassSelection) => void;
+  requireSubclass?: boolean;
+  currentLevel?: number;
+  unlockedSubclassFeatures?: Record<string, string[]>;
+}) {
+  const [search, setSearch] = useState('');
+  const { detailId, openDetail, closeDetail } = useHeritagePickDetail();
+
+  const selectedClassName = selection?.className?.split(' / ')[0];
+  const selectedSubclass =
+    selection?.classes?.[0]?.subclassName ??
+    selection?.subclassName?.split(' / ')[0];
+
+  const resetSearch = useCallback(() => setSearch(''), []);
+
+  const {
+    pickStep,
+    activeClass,
+    detailSubclass,
+    detailClass,
+    inSubclassDetail,
+    inClassDetail,
+    frameOverride,
+  } = useClassPickFlow({
+    selection,
+    onPick,
+    requireSubclass,
+    currentLevel,
+    unlockedSubclassFeatures,
+    detailId,
+    closeDetail,
+    onResetSearch: resetSearch,
+  });
+
+  const filteredClasses = useMemo(
+    () =>
+      filterBySearch(
+        ALL_CLASSES,
+        search,
+        c =>
+          `${c.name} ${c.description} ${c.domains?.join(' ') ?? ''} ${c.classFeatures?.map(f => f.name).join(' ') ?? ''}`
+      ),
+    [search]
+  );
+
+  const filteredSubclasses = useMemo(() => {
+    if (!activeClass) return [];
+    return filterBySearch(
+      [...activeClass.subclasses],
+      search,
+      s =>
+        `${s.name} ${s.description} ${s.features?.map(f => f.name).join(' ') ?? ''}`
+    );
+  }, [activeClass, search]);
+
+  useHeritagePickFrameOverride(frameOverride);
 
   if (inSubclassDetail && detailSubclass && activeClass) {
     return (
-      <div className="heritage-pick-studio">
-        <div className="heritage-pick-detail-body">
-          <div className="heritage-pick-detail-scroll">
-            <HeritageReadPanel
-              {...subclassToReadProps(
-                activeClass,
-                detailSubclass,
-                currentLevel,
-                unlockedSubclassFeatures
-              )}
-            />
-          </div>
-        </div>
-      </div>
+      <SubclassDetailPanel
+        gameClass={activeClass}
+        subclass={detailSubclass}
+        currentLevel={currentLevel}
+        unlockedSubclassFeatures={unlockedSubclassFeatures}
+      />
     );
   }
 
   if (pickStep === 'subclass' && activeClass) {
     return (
-      <div className="heritage-pick-studio">
-        <HeritagePickToolbar
-          search={search}
-          onSearchChange={setSearch}
-          placeholder="Search subclasses…"
-        />
-        <div className="heritage-pick-list-scroll">
-          <div className="heritage-pick-grid heritage-pick-grid-catalog heritage-pick-grid-fill">
-            {filteredSubclasses.map(subclass => (
-              <HeritagePickTile
-                key={subclass.name}
-                title={subclass.name}
-                titleOnly
-                selected={selectedSubclass === subclass.name}
-                toneClass={CLASS_COLORS[activeClass.name]}
-                onClick={() => openDetail(subclass.name)}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
+      <SubclassPickList
+        search={search}
+        onSearchChange={setSearch}
+        filteredSubclasses={filteredSubclasses}
+        activeClass={activeClass}
+        selectedSubclass={selectedSubclass}
+        onOpen={openDetail}
+      />
     );
   }
 
   if (inClassDetail && detailClass) {
-    return (
-      <div className="heritage-pick-studio">
-        <div className="heritage-pick-detail-body">
-          <div className="heritage-pick-detail-scroll">
-            <HeritageReadPanel {...gameClassToReadProps(detailClass)} />
-          </div>
-        </div>
-      </div>
-    );
+    return <ClassDetailPanel gameClass={detailClass} />;
   }
 
   return (
-    <div className="heritage-pick-studio">
-      <HeritagePickToolbar
-        search={search}
-        onSearchChange={setSearch}
-        placeholder="Search classes…"
-      />
-      <div className="heritage-pick-list-scroll">
-        <div className="heritage-pick-grid heritage-pick-grid-class heritage-pick-grid-fill">
-          {filteredClasses.map(gameClass => {
-            const Icon = ClassIcons[gameClass.name] ?? HelpCircle;
-            return (
-              <HeritagePickTile
-                key={gameClass.name}
-                title={gameClass.name}
-                hook={gameClass.domains?.slice(0, 2).join(' · ')}
-                meta={[
-                  `HP ${gameClass.startingHitPoints}`,
-                  `Evasion ${gameClass.startingEvasion}`,
-                  ...(gameClass.classFeatures?.slice(0, 1).map(f => f.name) ??
-                    []),
-                ]}
-                selected={selectedClassName === gameClass.name}
-                onClick={() => openDetail(gameClass.name)}
-                icon={Icon}
-                toneClass={CLASS_COLORS[gameClass.name]}
-              />
-            );
-          })}
-        </div>
-      </div>
-    </div>
+    <ClassPickList
+      search={search}
+      onSearchChange={setSearch}
+      filteredClasses={filteredClasses}
+      selectedClassName={selectedClassName}
+      onOpen={openDetail}
+    />
   );
 }
 

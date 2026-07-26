@@ -32,63 +32,209 @@ interface RulesBrowserProps {
   searchParams: RulesTopicSearch;
 }
 
-export function RulesBrowser({ page, searchParams }: RulesBrowserProps) {
+interface RulesViewProps {
+  page: RulesPage;
+  progressTrack: ReturnType<typeof primaryProgressTrack>;
+  filterQuery: string;
+  isRead: ReturnType<typeof useRulesProgress>['isRead'];
+  isReadOnPage: ReturnType<typeof useRulesProgress>['isReadOnPage'];
+  isRecentlyRead: ReturnType<typeof useRulesProgress>['isRecentlyRead'];
+  isRecentlyReadOnPage: ReturnType<
+    typeof useRulesProgress
+  >['isRecentlyReadOnPage'];
+  markRead: ReturnType<typeof useRulesProgress>['markRead'];
+  onSelectSection: (sectionId: string) => void;
+}
+
+function RulesReadPane({
+  page,
+  searchParams,
+  expandedSections,
+  filterQuery,
+  isReadOnPage,
+  isRecentlyReadOnPage,
+  markRead,
+  onToggleSection,
+}: Pick<
+  RulesViewProps,
+  'page' | 'filterQuery' | 'isReadOnPage' | 'isRecentlyReadOnPage' | 'markRead'
+> & {
+  searchParams: RulesTopicSearch;
+  expandedSections: Set<string>;
+  onToggleSection: (sectionId: string, open: boolean) => void;
+}) {
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 lg:px-6">
+      <RulesReadView
+        page={page}
+        activeSectionId={searchParams.section ?? null}
+        expandedSections={expandedSections}
+        isRead={isReadOnPage}
+        isRecentlyRead={isRecentlyReadOnPage}
+        onToggleSection={onToggleSection}
+        onMarkRead={sectionId => markRead(page.id, sectionId)}
+        filterQuery={filterQuery}
+      />
+    </div>
+  );
+}
+
+function RulesMobileDetailPane({
+  page,
+  progressTrack,
+  section,
+  isRead,
+  isRecentlyRead,
+  onSelectSection,
+  onBack,
+}: Pick<
+  RulesViewProps,
+  'page' | 'progressTrack' | 'isRead' | 'isRecentlyRead' | 'onSelectSection'
+> & {
+  section: RulesPage['sections'][number];
+  onBack: () => void;
+}) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="shrink-0 border-b px-3 py-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="gap-1.5 px-2"
+          onClick={onBack}
+        >
+          <ArrowLeft className="size-4" />
+          Sections
+        </Button>
+      </div>
+      <RulesDetailPane
+        page={page}
+        section={section}
+        isRead={isRead(progressTrack, page.id, section.id)}
+        isRecentlyRead={isRecentlyRead(progressTrack, page.id, section.id)}
+        onSelectSection={onSelectSection}
+        className="border-0"
+      />
+    </div>
+  );
+}
+
+function RulesBrowsePane({
+  page,
+  progressTrack,
+  filterQuery,
+  filteredSections,
+  isMobile,
+  selectedId,
+  activeSection,
+  isRead,
+  isReadOnPage,
+  isRecentlyRead,
+  isRecentlyReadOnPage,
+  onSelectSection,
+  onFocusSection,
+}: RulesViewProps & {
+  filteredSections: RulesPage['sections'];
+  isMobile: boolean;
+  selectedId: string | null;
+  activeSection: RulesPage['sections'][number] | null;
+  onFocusSection: (sectionId: string) => void;
+}) {
+  return (
+    <div className="flex min-h-0 flex-1">
+      <div
+        className={cn(
+          'flex min-h-0 flex-col overflow-hidden',
+          isMobile ? 'w-full' : 'w-[360px] shrink-0 border-r xl:w-[400px]'
+        )}
+      >
+        <div
+          role="listbox"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        >
+          {filteredSections.length === 0 ? (
+            <p className="text-muted-foreground px-4 py-12 text-center text-sm">
+              No sections match &quot;{filterQuery}&quot;.
+            </p>
+          ) : (
+            filteredSections.map((section, index) => {
+              const read = isReadOnPage(page.id, section.id);
+              const recent = isRecentlyReadOnPage(page.id, section.id);
+              return (
+                <RulesSectionListItem
+                  key={section.id}
+                  section={section}
+                  index={index}
+                  isSelected={selectedId === section.id}
+                  readState={getSectionReadState(read, recent)}
+                  onClick={() => onFocusSection(section.id)}
+                />
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {!isMobile && (
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          {activeSection ? (
+            <RulesDetailPane
+              page={page}
+              section={activeSection}
+              isRead={isRead(progressTrack, page.id, activeSection.id)}
+              isRecentlyRead={isRecentlyRead(
+                progressTrack,
+                page.id,
+                activeSection.id
+              )}
+              onSelectSection={onSelectSection}
+            />
+          ) : (
+            <RulesEmptyDetailState pageTitle={page.title} />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function useRulesUpdateSearch(pageId: string) {
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
-  const {
-    isRead,
-    isReadOnPage,
-    isRecentlyRead,
-    isRecentlyReadOnPage,
-    markRead,
-    getPageProgress,
-    getSuggestedNextSectionId,
-    getTotalProgress,
-    isSyncing,
-  } = useRulesProgress();
-  const meta = RULES_PAGE_META[page.id];
-  const progressTrack = primaryProgressTrack(page.id);
-  const viewMode = searchParams.view ?? 'browse';
-  const filterQuery = searchParams.q ?? '';
-  const [mobileDetailOpen, setMobileDetailOpen] = React.useState(false);
-  const [mobileSectionId, setMobileSectionId] = React.useState<string | null>(
-    null
+  return React.useCallback(
+    (patch: Partial<RulesTopicSearch>) => {
+      void navigate({
+        to: `/rules/${pageId}`,
+        search: (prev: RulesTopicSearch): RulesTopicSearch => ({
+          ...prev,
+          ...patch,
+        }),
+        replace: true,
+      });
+    },
+    [navigate, pageId]
   );
-  const [expandedSections, setExpandedSections] = React.useState<Set<string>>(
-    () => new Set()
-  );
+}
+
+function useRulesTopicHint(pageId: string) {
   const [showTopicHint, setShowTopicHint] = React.useState(() => {
     if (typeof window === 'undefined') return false;
-    return localStorage.getItem(`${TOPIC_HINT_KEY}:${page.id}`) !== '1';
+    return localStorage.getItem(`${TOPIC_HINT_KEY}:${pageId}`) !== '1';
   });
 
-  const pageProgress = getPageProgress(
-    progressTrack,
-    page.id,
-    page.sections.length
-  );
-  const totalProgress = getTotalProgress(progressTrack);
-  const progressPercent =
-    pageProgress.total > 0
-      ? Math.round((pageProgress.read / pageProgress.total) * 100)
-      : 0;
+  const dismissTopicHint = React.useCallback(() => {
+    setShowTopicHint(false);
+    try {
+      localStorage.setItem(`${TOPIC_HINT_KEY}:${pageId}`, '1');
+    } catch {
+      // ignore
+    }
+  }, [pageId, setShowTopicHint]);
 
-  const suggestedSectionId = getSuggestedNextSectionId(page.id, progressTrack);
-  const suggestedSection = suggestedSectionId
-    ? page.sections.find(s => s.id === suggestedSectionId)
-    : null;
+  return { showTopicHint, dismissTopicHint };
+}
 
-  const currentIndex = RULES_INDEX_CARDS.findIndex(
-    c => c.to === `/rules/${page.id}`
-  );
-  const prevCard =
-    currentIndex > 0 ? RULES_INDEX_CARDS[currentIndex - 1] : null;
-  const nextCard =
-    currentIndex < RULES_INDEX_CARDS.length - 1
-      ? RULES_INDEX_CARDS[currentIndex + 1]
-      : null;
-
-  const filteredSections = React.useMemo(() => {
+function useFilteredSections(page: RulesPage, filterQuery: string) {
+  return React.useMemo(() => {
     const query = filterQuery.trim().toLowerCase();
     if (!query) return page.sections;
     return page.sections.filter(section => {
@@ -98,19 +244,32 @@ export function RulesBrowser({ page, searchParams }: RulesBrowserProps) {
       return blob.includes(query);
     });
   }, [filterQuery, page.sections]);
+}
 
-  const updateSearch = React.useCallback(
-    (patch: Partial<RulesTopicSearch>) => {
-      void navigate({
-        to: `/rules/${page.id}`,
-        search: (prev: RulesTopicSearch): RulesTopicSearch => ({
-          ...prev,
-          ...patch,
-        }),
-        replace: true,
-      });
-    },
-    [navigate, page.id]
+type UpdateSearch = (patch: Partial<RulesTopicSearch>) => void;
+type MarkRead = (pageId: string, sectionId: string) => void;
+
+function useRulesSectionNavigation({
+  page,
+  searchParams,
+  isMobile,
+  viewMode,
+  filteredSections,
+  markRead,
+  updateSearch,
+}: {
+  page: RulesPage;
+  searchParams: RulesTopicSearch;
+  isMobile: boolean;
+  viewMode: 'browse' | 'read';
+  filteredSections: RulesPage['sections'];
+  markRead: MarkRead;
+  updateSearch: UpdateSearch;
+}) {
+  const navigate = useNavigate();
+  const [mobileDetailOpen, setMobileDetailOpen] = React.useState(false);
+  const [mobileSectionId, setMobileSectionId] = React.useState<string | null>(
+    null
   );
 
   const openSection = React.useCallback(
@@ -167,7 +326,53 @@ export function RulesBrowser({ page, searchParams }: RulesBrowserProps) {
     [focusSection, navigate, page.id]
   );
 
-  const handleSelectSection = focusSection;
+  const activeSection =
+    selectedItem ??
+    (searchParams.section
+      ? (page.sections.find(s => s.id === searchParams.section) ?? null)
+      : null);
+
+  const mobileDrawerSection = React.useMemo(() => {
+    const id = mobileSectionId ?? searchParams.section ?? selectedId;
+    if (!id) return null;
+    return page.sections.find(s => s.id === id) ?? null;
+  }, [mobileSectionId, page.sections, searchParams.section, selectedId]);
+
+  const closeMobileDetail = React.useCallback(() => {
+    setMobileDetailOpen(false);
+    setMobileSectionId(null);
+  }, []);
+
+  return {
+    mobileDetailOpen,
+    openSection,
+    selectedId,
+    focusSection,
+    jumpToSection,
+    activeSection,
+    mobileDrawerSection,
+    closeMobileDetail,
+  };
+}
+
+function useRulesExpandedSections({
+  page,
+  searchParams,
+  suggestedSectionId,
+  markRead,
+  updateSearch,
+  closeMobileDetail,
+}: {
+  page: RulesPage;
+  searchParams: RulesTopicSearch;
+  suggestedSectionId: string | null;
+  markRead: MarkRead;
+  updateSearch: UpdateSearch;
+  closeMobileDetail: () => void;
+}) {
+  const [expandedSections, setExpandedSections] = React.useState<Set<string>>(
+    () => new Set()
+  );
 
   const effectiveExpandedSections = React.useMemo(() => {
     const next = new Set(expandedSections);
@@ -183,36 +388,225 @@ export function RulesBrowser({ page, searchParams }: RulesBrowserProps) {
         setExpandedSections(new Set([initial]));
         markRead(page.id, initial);
         updateSearch({ view: 'read', section: initial });
-        setMobileDetailOpen(false);
-        setMobileSectionId(null);
+        closeMobileDetail();
         return;
       }
     }
     updateSearch({ view: view === 'browse' ? undefined : view });
-    setMobileDetailOpen(false);
-    setMobileSectionId(null);
+    closeMobileDetail();
   };
 
-  const dismissTopicHint = React.useCallback(() => {
-    setShowTopicHint(false);
-    try {
-      localStorage.setItem(`${TOPIC_HINT_KEY}:${page.id}`, '1');
-    } catch {
-      // ignore
+  const handleToggleSection = (sectionId: string, open: boolean) => {
+    setExpandedSections(prev => {
+      const next = new Set(prev);
+      if (open) next.add(sectionId);
+      else next.delete(sectionId);
+      return next;
+    });
+    if (open) {
+      markRead(page.id, sectionId);
+      updateSearch({ section: sectionId });
     }
-  }, [page.id, setShowTopicHint]);
+  };
 
-  const activeSection =
-    selectedItem ??
-    (searchParams.section
-      ? (page.sections.find(s => s.id === searchParams.section) ?? null)
-      : null);
+  return { effectiveExpandedSections, handleViewChange, handleToggleSection };
+}
 
-  const mobileDrawerSection = React.useMemo(() => {
-    const id = mobileSectionId ?? searchParams.section ?? selectedId;
-    if (!id) return null;
-    return page.sections.find(s => s.id === id) ?? null;
-  }, [mobileSectionId, page.sections, searchParams.section, selectedId]);
+function useRulesBrowserController({ page, searchParams }: RulesBrowserProps) {
+  const isMobile = useIsMobile();
+  const {
+    isRead,
+    isReadOnPage,
+    isRecentlyRead,
+    isRecentlyReadOnPage,
+    markRead,
+    getPageProgress,
+    getSuggestedNextSectionId,
+    getTotalProgress,
+    isSyncing,
+  } = useRulesProgress();
+  const meta = RULES_PAGE_META[page.id];
+  const progressTrack = primaryProgressTrack(page.id);
+  const viewMode = searchParams.view ?? 'browse';
+  const filterQuery = searchParams.q ?? '';
+
+  const pageProgress = getPageProgress(
+    progressTrack,
+    page.id,
+    page.sections.length
+  );
+  const totalProgress = getTotalProgress(progressTrack);
+  const progressPercent =
+    pageProgress.total > 0
+      ? Math.round((pageProgress.read / pageProgress.total) * 100)
+      : 0;
+
+  const suggestedSectionId = getSuggestedNextSectionId(page.id, progressTrack);
+  const suggestedSection = suggestedSectionId
+    ? page.sections.find(s => s.id === suggestedSectionId)
+    : null;
+
+  const currentIndex = RULES_INDEX_CARDS.findIndex(
+    c => c.to === `/rules/${page.id}`
+  );
+  const prevCard =
+    currentIndex > 0 ? RULES_INDEX_CARDS[currentIndex - 1] : null;
+  const nextCard =
+    currentIndex < RULES_INDEX_CARDS.length - 1
+      ? RULES_INDEX_CARDS[currentIndex + 1]
+      : null;
+
+  const filteredSections = useFilteredSections(page, filterQuery);
+  const updateSearch = useRulesUpdateSearch(page.id);
+  const { showTopicHint, dismissTopicHint } = useRulesTopicHint(page.id);
+  const {
+    mobileDetailOpen,
+    openSection,
+    selectedId,
+    focusSection,
+    jumpToSection,
+    activeSection,
+    mobileDrawerSection,
+    closeMobileDetail,
+  } = useRulesSectionNavigation({
+    page,
+    searchParams,
+    isMobile,
+    viewMode,
+    filteredSections,
+    markRead,
+    updateSearch,
+  });
+  const { effectiveExpandedSections, handleViewChange, handleToggleSection } =
+    useRulesExpandedSections({
+      page,
+      searchParams,
+      suggestedSectionId,
+      markRead,
+      updateSearch,
+      closeMobileDetail,
+    });
+
+  return {
+    isMobile,
+    isRead,
+    isReadOnPage,
+    isRecentlyRead,
+    isRecentlyReadOnPage,
+    markRead,
+    isSyncing,
+    meta,
+    progressTrack,
+    viewMode,
+    filterQuery,
+    mobileDetailOpen,
+    pageProgress,
+    totalProgress,
+    progressPercent,
+    suggestedSection,
+    prevCard,
+    nextCard,
+    filteredSections,
+    updateSearch,
+    openSection,
+    selectedId,
+    focusSection,
+    jumpToSection,
+    effectiveExpandedSections,
+    handleViewChange,
+    dismissTopicHint,
+    showTopicHint,
+    activeSection,
+    mobileDrawerSection,
+    handleToggleSection,
+    closeMobileDetail,
+  };
+}
+
+export function RulesBrowser({ page, searchParams }: RulesBrowserProps) {
+  const {
+    isMobile,
+    isRead,
+    isReadOnPage,
+    isRecentlyRead,
+    isRecentlyReadOnPage,
+    markRead,
+    isSyncing,
+    meta,
+    progressTrack,
+    viewMode,
+    filterQuery,
+    mobileDetailOpen,
+    pageProgress,
+    totalProgress,
+    progressPercent,
+    suggestedSection,
+    prevCard,
+    nextCard,
+    filteredSections,
+    updateSearch,
+    openSection,
+    selectedId,
+    focusSection,
+    jumpToSection,
+    effectiveExpandedSections,
+    handleViewChange,
+    dismissTopicHint,
+    showTopicHint,
+    activeSection,
+    mobileDrawerSection,
+    handleToggleSection,
+    closeMobileDetail,
+  } = useRulesBrowserController({ page, searchParams });
+
+  const handleSelectSection = focusSection;
+  const renderBody = () => {
+    if (viewMode === 'read') {
+      return (
+        <RulesReadPane
+          page={page}
+          searchParams={searchParams}
+          expandedSections={effectiveExpandedSections}
+          filterQuery={filterQuery}
+          isReadOnPage={isReadOnPage}
+          isRecentlyReadOnPage={isRecentlyReadOnPage}
+          markRead={markRead}
+          onToggleSection={handleToggleSection}
+        />
+      );
+    }
+    if (isMobile && mobileDetailOpen && mobileDrawerSection) {
+      return (
+        <RulesMobileDetailPane
+          page={page}
+          progressTrack={progressTrack}
+          section={mobileDrawerSection}
+          isRead={isRead}
+          isRecentlyRead={isRecentlyRead}
+          onSelectSection={handleSelectSection}
+          onBack={closeMobileDetail}
+        />
+      );
+    }
+    return (
+      <RulesBrowsePane
+        page={page}
+        progressTrack={progressTrack}
+        filterQuery={filterQuery}
+        filteredSections={filteredSections}
+        isMobile={isMobile}
+        selectedId={selectedId}
+        activeSection={activeSection}
+        isRead={isRead}
+        isReadOnPage={isReadOnPage}
+        isRecentlyRead={isRecentlyRead}
+        isRecentlyReadOnPage={isRecentlyReadOnPage}
+        markRead={markRead}
+        onSelectSection={handleSelectSection}
+        onFocusSection={focusSection}
+      />
+    );
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -246,115 +640,7 @@ export function RulesBrowser({ page, searchParams }: RulesBrowserProps) {
         />
       )}
 
-      {viewMode === 'read' ? (
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 lg:px-6">
-          <RulesReadView
-            page={page}
-            activeSectionId={searchParams.section ?? null}
-            expandedSections={effectiveExpandedSections}
-            isRead={isReadOnPage}
-            isRecentlyRead={isRecentlyReadOnPage}
-            onToggleSection={(sectionId, open) => {
-              setExpandedSections(prev => {
-                const next = new Set(prev);
-                if (open) next.add(sectionId);
-                else next.delete(sectionId);
-                return next;
-              });
-              if (open) {
-                markRead(page.id, sectionId);
-                updateSearch({ section: sectionId });
-              }
-            }}
-            onMarkRead={sectionId => markRead(page.id, sectionId)}
-            filterQuery={filterQuery}
-          />
-        </div>
-      ) : isMobile && mobileDetailOpen && mobileDrawerSection ? (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="shrink-0 border-b px-3 py-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-1.5 px-2"
-              onClick={() => {
-                setMobileDetailOpen(false);
-                setMobileSectionId(null);
-              }}
-            >
-              <ArrowLeft className="size-4" />
-              Sections
-            </Button>
-          </div>
-          <RulesDetailPane
-            page={page}
-            section={mobileDrawerSection}
-            isRead={isRead(progressTrack, page.id, mobileDrawerSection.id)}
-            isRecentlyRead={isRecentlyRead(
-              progressTrack,
-              page.id,
-              mobileDrawerSection.id
-            )}
-            onSelectSection={handleSelectSection}
-            className="border-0"
-          />
-        </div>
-      ) : (
-        <div className="flex min-h-0 flex-1">
-          <div
-            className={cn(
-              'flex min-h-0 flex-col overflow-hidden',
-              isMobile ? 'w-full' : 'w-[360px] shrink-0 border-r xl:w-[400px]'
-            )}
-          >
-            <div
-              role="listbox"
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-            >
-              {filteredSections.length === 0 ? (
-                <p className="text-muted-foreground px-4 py-12 text-center text-sm">
-                  No sections match &quot;{filterQuery}&quot;.
-                </p>
-              ) : (
-                filteredSections.map((section, index) => {
-                  const read = isReadOnPage(page.id, section.id);
-                  const recent = isRecentlyReadOnPage(page.id, section.id);
-                  return (
-                    <RulesSectionListItem
-                      key={section.id}
-                      section={section}
-                      index={index}
-                      isSelected={selectedId === section.id}
-                      readState={getSectionReadState(read, recent)}
-                      onClick={() => focusSection(section.id)}
-                    />
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          {!isMobile && (
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              {activeSection ? (
-                <RulesDetailPane
-                  page={page}
-                  section={activeSection}
-                  isRead={isRead(progressTrack, page.id, activeSection.id)}
-                  isRecentlyRead={isRecentlyRead(
-                    progressTrack,
-                    page.id,
-                    activeSection.id
-                  )}
-                  onSelectSection={handleSelectSection}
-                />
-              ) : (
-                <RulesEmptyDetailState pageTitle={page.title} />
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      {renderBody()}
     </div>
   );
 }

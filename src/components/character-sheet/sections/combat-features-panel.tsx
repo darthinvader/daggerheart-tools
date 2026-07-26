@@ -90,6 +90,81 @@ function FeatureList({
   );
 }
 
+interface PairFeatures {
+  classFeatures: ReadonlyArray<{ name: string; description: string }>;
+  hopeFeature?: { name: string; description: string };
+  subclassFeatures: ReadonlyArray<{
+    name: string;
+    description: string;
+    type?: string;
+  }>;
+}
+
+function resolvePairFeatures(
+  selection: ClassSelection,
+  subclassName: string,
+  className: string
+): PairFeatures {
+  if (selection.isHomebrew && selection.homebrewClass) {
+    const subclass = selection.homebrewClass.subclasses.find(
+      s => s.name === subclassName
+    );
+    return {
+      classFeatures: selection.homebrewClass.classFeatures ?? [],
+      hopeFeature: selection.homebrewClass.hopeFeature,
+      subclassFeatures: subclass?.features ?? [],
+    };
+  }
+  const gameClass = getClassByName(className);
+  const subclass = getSubclassByName(className, subclassName);
+  return {
+    classFeatures: gameClass?.classFeatures ?? [],
+    hopeFeature: gameClass?.hopeFeature,
+    subclassFeatures: subclass?.features ?? [],
+  };
+}
+
+function toToggleRow(
+  keyPrefix: string,
+  badge: string,
+  className: string,
+  feature: { name: string; description: string },
+  disabledFeatures: Set<string>,
+  onToggle: (name: string) => void
+): FeatureRow {
+  return {
+    key: `${keyPrefix}:${className}:${feature.name}`,
+    badge,
+    name: feature.name,
+    description: feature.description,
+    active: !disabledFeatures.has(feature.name),
+    onToggle: () => onToggle(feature.name),
+  };
+}
+
+function toSubclassRow(
+  className: string,
+  feature: { name: string; description: string; type?: string },
+  unlockState: FeatureUnlockState,
+  disabledFeatures: Set<string>,
+  onToggle: (name: string) => void
+): FeatureRow {
+  const featureType = feature.type ?? 'foundation';
+  const isUnlocked =
+    unlockState[`${className}:${feature.name}`] ?? featureType === 'foundation';
+
+  return {
+    key: `sub:${className}:${feature.name}`,
+    badge: featureType.slice(0, 3),
+    name: feature.name,
+    description: feature.description,
+    meta: isUnlocked ? undefined : 'Locked',
+    active: !disabledFeatures.has(feature.name),
+    locked: !isUnlocked,
+    onToggle: isUnlocked ? () => onToggle(feature.name) : undefined,
+  };
+}
+
 function getClassFeatureItems(
   selection: ClassSelection,
   unlockState: FeatureUnlockState,
@@ -108,68 +183,45 @@ function getClassFeatureItems(
     ] as const);
 
   for (const pair of pairs) {
-    let classFeatures: ReadonlyArray<{ name: string; description: string }> =
-      [];
-    let hopeFeature: { name: string; description: string } | undefined;
-    let subclassFeatures: ReadonlyArray<{
-      name: string;
-      description: string;
-      type?: string;
-    }> = [];
-
-    if (selection.isHomebrew && selection.homebrewClass) {
-      const subclass = selection.homebrewClass.subclasses.find(
-        s => s.name === pair.subclassName
-      );
-      classFeatures = selection.homebrewClass.classFeatures ?? [];
-      hopeFeature = selection.homebrewClass.hopeFeature;
-      subclassFeatures = subclass?.features ?? [];
-    } else {
-      const gameClass = getClassByName(pair.className);
-      const subclass = getSubclassByName(pair.className, pair.subclassName);
-      classFeatures = gameClass?.classFeatures ?? [];
-      hopeFeature = gameClass?.hopeFeature;
-      subclassFeatures = subclass?.features ?? [];
-    }
+    const { classFeatures, hopeFeature, subclassFeatures } =
+      resolvePairFeatures(selection, pair.subclassName, pair.className);
 
     for (const feature of classFeatures) {
-      rows.push({
-        key: `class:${pair.className}:${feature.name}`,
-        badge: 'Class',
-        name: feature.name,
-        description: feature.description,
-        active: !disabledFeatures.has(feature.name),
-        onToggle: () => onToggle(feature.name),
-      });
+      rows.push(
+        toToggleRow(
+          'class',
+          'Class',
+          pair.className,
+          feature,
+          disabledFeatures,
+          onToggle
+        )
+      );
     }
 
     if (hopeFeature) {
-      rows.push({
-        key: `hope:${pair.className}:${hopeFeature.name}`,
-        badge: 'Hope',
-        name: hopeFeature.name,
-        description: hopeFeature.description,
-        active: !disabledFeatures.has(hopeFeature.name),
-        onToggle: () => onToggle(hopeFeature.name),
-      });
+      rows.push(
+        toToggleRow(
+          'hope',
+          'Hope',
+          pair.className,
+          hopeFeature,
+          disabledFeatures,
+          onToggle
+        )
+      );
     }
 
     for (const feature of subclassFeatures) {
-      const featureType = feature.type ?? 'foundation';
-      const featureKey = `${pair.className}:${feature.name}`;
-      const isUnlocked =
-        unlockState[featureKey] ?? featureType === 'foundation';
-
-      rows.push({
-        key: `sub:${pair.className}:${feature.name}`,
-        badge: featureType.slice(0, 3),
-        name: feature.name,
-        description: feature.description,
-        meta: isUnlocked ? undefined : 'Locked',
-        active: !disabledFeatures.has(feature.name),
-        locked: !isUnlocked,
-        onToggle: isUnlocked ? () => onToggle(feature.name) : undefined,
-      });
+      rows.push(
+        toSubclassRow(
+          pair.className,
+          feature,
+          unlockState,
+          disabledFeatures,
+          onToggle
+        )
+      );
     }
   }
 

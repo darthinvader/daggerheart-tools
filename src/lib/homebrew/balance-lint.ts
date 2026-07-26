@@ -63,143 +63,162 @@ function tierDamageRange(tier: TierNumber): [number, number] {
   return [low, high];
 }
 
-export function lintAdversaryBalance(
-  input: AdversaryBalanceInput
+type AdversaryTierStats = (typeof ADVERSARY_STATS_BY_TIER)[TierNumber];
+
+function checkAdversaryDifficulty(
+  input: AdversaryBalanceInput,
+  tier: TierNumber,
+  base: AdversaryTierStats,
+  role: string
 ): BalanceIssue[] {
+  if (input.difficulty == null) return [];
+  const diff = input.difficulty;
   const issues: BalanceIssue[] = [];
-  const tier = parseTierNumber(input.tier);
-  if (!tier) {
-    if (input.tier != null && input.tier !== '') {
-      issues.push(
-        info('tier', 'Custom tier — baseline checks need a tier of 1–4.')
-      );
-    }
-    return issues;
+  if (Math.abs(diff - base.difficulty) > 4) {
+    issues.push(
+      warn(
+        'difficulty',
+        `Difficulty ${diff} is far from the Tier ${tier} baseline of ${base.difficulty} — double-check the math.`
+      )
+    );
+  } else if (diff !== base.difficulty) {
+    issues.push(
+      info(
+        'difficulty',
+        `Tier ${tier} baseline Difficulty is ${base.difficulty} (yours: ${diff}).`
+      )
+    );
   }
-  const base = ADVERSARY_STATS_BY_TIER[tier];
-  const role = typeof input.role === 'string' ? input.role : '';
-
-  if (input.difficulty != null) {
-    const diff = input.difficulty;
-    if (Math.abs(diff - base.difficulty) > 4) {
-      issues.push(
-        warn(
-          'difficulty',
-          `Difficulty ${diff} is far from the Tier ${tier} baseline of ${base.difficulty} — double-check the math.`
-        )
-      );
-    } else if (diff !== base.difficulty) {
-      issues.push(
-        info(
-          'difficulty',
-          `Tier ${tier} baseline Difficulty is ${base.difficulty} (yours: ${diff}).`
-        )
-      );
-    }
-    if (role === 'Minion' && diff > base.difficulty) {
-      issues.push(
-        info(
-          'difficulty',
-          'Minions tend to have a low Difficulty for their tier (SRD).'
-        )
-      );
-    }
-    if (role === 'Bruiser' && diff > base.difficulty + 1) {
-      issues.push(
-        info(
-          'difficulty',
-          'Bruisers usually have average-or-lower Difficulty and win with HP and thresholds.'
-        )
-      );
-    }
+  if (role === 'Minion' && diff > base.difficulty) {
+    issues.push(
+      info(
+        'difficulty',
+        'Minions tend to have a low Difficulty for their tier (SRD).'
+      )
+    );
   }
-
-  if (input.majorThreshold != null && input.severeThreshold != null) {
-    if (input.severeThreshold <= input.majorThreshold) {
-      issues.push(
-        warn(
-          'severeThreshold',
-          'Severe threshold must be higher than the Major threshold.'
-        )
-      );
-    }
-    if (input.majorThreshold > base.majorThreshold + 8) {
-      issues.push(
-        info(
-          'majorThreshold',
-          `Major threshold is well above the Tier ${tier} baseline of ${base.majorThreshold} — expect long fights.`
-        )
-      );
-    }
+  if (role === 'Bruiser' && diff > base.difficulty + 1) {
+    issues.push(
+      info(
+        'difficulty',
+        'Bruisers usually have average-or-lower Difficulty and win with HP and thresholds.'
+      )
+    );
   }
+  return issues;
+}
 
-  if (input.attackModifier != null) {
-    if (Math.abs(input.attackModifier - base.attackModifier) > 2) {
-      issues.push(
-        warn(
-          'attackModifier',
-          `Attack modifier ${input.attackModifier >= 0 ? '+' : ''}${input.attackModifier} is far from the Tier ${tier} baseline of +${base.attackModifier}.`
-        )
-      );
-    }
+function checkAdversaryThresholds(
+  input: AdversaryBalanceInput,
+  tier: TierNumber,
+  base: AdversaryTierStats
+): BalanceIssue[] {
+  if (input.majorThreshold == null || input.severeThreshold == null) return [];
+  const issues: BalanceIssue[] = [];
+  if (input.severeThreshold <= input.majorThreshold) {
+    issues.push(
+      warn(
+        'severeThreshold',
+        'Severe threshold must be higher than the Major threshold.'
+      )
+    );
   }
-
-  if (input.damageDice) {
-    const avg = averageDiceValue(input.damageDice);
-    if (avg != null) {
-      const [low, high] = tierDamageRange(tier);
-      if (avg > high * 1.5) {
-        issues.push(
-          warn(
-            'damageDice',
-            `Average damage ~${avg.toFixed(1)} is well above the Tier ${tier} band (${base.damageDiceLow}–${base.damageDiceHigh}).`
-          )
-        );
-      } else if (avg < low * 0.6) {
-        issues.push(
-          info(
-            'damageDice',
-            `Average damage ~${avg.toFixed(1)} is below the Tier ${tier} band (${base.damageDiceLow}–${base.damageDiceHigh}) — fine for Support/Minion, weak otherwise.`
-          )
-        );
-      }
-    }
+  if (input.majorThreshold > base.majorThreshold + 8) {
+    issues.push(
+      info(
+        'majorThreshold',
+        `Major threshold is well above the Tier ${tier} baseline of ${base.majorThreshold} — expect long fights.`
+      )
+    );
   }
+  return issues;
+}
 
-  if (input.hitPoints != null) {
-    if (role === 'Solo' && input.hitPoints < 8) {
-      issues.push(
-        info(
-          'hitPoints',
-          'Solos need high HP to threaten a whole party (SRD suggests 10+).'
-        )
-      );
-    }
-    if (input.hitPoints > 12 && role !== 'Solo') {
-      issues.push(
-        info(
-          'hitPoints',
-          'Very high HP for a non-Solo — most adversaries fall in the 3–8 range.'
-        )
-      );
-    }
+function checkAdversaryAttackModifier(
+  input: AdversaryBalanceInput,
+  tier: TierNumber,
+  base: AdversaryTierStats
+): BalanceIssue[] {
+  if (input.attackModifier == null) return [];
+  if (Math.abs(input.attackModifier - base.attackModifier) <= 2) return [];
+  return [
+    warn(
+      'attackModifier',
+      `Attack modifier ${input.attackModifier >= 0 ? '+' : ''}${input.attackModifier} is far from the Tier ${tier} baseline of +${base.attackModifier}.`
+    ),
+  ];
+}
+
+function checkAdversaryDamage(
+  input: AdversaryBalanceInput,
+  tier: TierNumber,
+  base: AdversaryTierStats
+): BalanceIssue[] {
+  if (!input.damageDice) return [];
+  const avg = averageDiceValue(input.damageDice);
+  if (avg == null) return [];
+  const [low, high] = tierDamageRange(tier);
+  if (avg > high * 1.5) {
+    return [
+      warn(
+        'damageDice',
+        `Average damage ~${avg.toFixed(1)} is well above the Tier ${tier} band (${base.damageDiceLow}–${base.damageDiceHigh}).`
+      ),
+    ];
   }
+  if (avg < low * 0.6) {
+    return [
+      info(
+        'damageDice',
+        `Average damage ~${avg.toFixed(1)} is below the Tier ${tier} band (${base.damageDiceLow}–${base.damageDiceHigh}) — fine for Support/Minion, weak otherwise.`
+      ),
+    ];
+  }
+  return [];
+}
 
+function checkAdversaryHitPoints(
+  input: AdversaryBalanceInput,
+  role: string
+): BalanceIssue[] {
+  if (input.hitPoints == null) return [];
+  const issues: BalanceIssue[] = [];
+  if (role === 'Solo' && input.hitPoints < 8) {
+    issues.push(
+      info(
+        'hitPoints',
+        'Solos need high HP to threaten a whole party (SRD suggests 10+).'
+      )
+    );
+  }
+  if (input.hitPoints > 12 && role !== 'Solo') {
+    issues.push(
+      info(
+        'hitPoints',
+        'Very high HP for a non-Solo — most adversaries fall in the 3–8 range.'
+      )
+    );
+  }
+  return issues;
+}
+
+function checkAdversaryFeatures(
+  input: AdversaryBalanceInput,
+  role: string
+): BalanceIssue[] {
   const features = input.features ?? [];
   const featureText = features
     .map(f => `${f.name ?? ''} ${f.text ?? ''}`)
     .join(' ');
-  if (/gains?\s+(?:a\s+|1\s+)?fear/i.test(featureText)) {
-    // Fine: adversaries gaining Fear is legal. PCs gaining Fear is not, but
-    // that phrasing ("target gains Fear") is what we catch.
-    if (/target[^.]*gains?\s+(?:a\s+|1\s+)?fear/i.test(featureText)) {
-      issues.push(
-        warn(
-          'features',
-          'Adversary features must never make PCs gain Fear (Homebrew Kit, asymmetry rule).'
-        )
-      );
-    }
+  const issues: BalanceIssue[] = [];
+  // Adversaries gaining Fear is legal; "target gains Fear" (a PC) is not.
+  if (/target[^.]*gains?\s+(?:a\s+|1\s+)?fear/i.test(featureText)) {
+    issues.push(
+      warn(
+        'features',
+        'Adversary features must never make PCs gain Fear (Homebrew Kit, asymmetry rule).'
+      )
+    );
   }
   if (role === 'Horde' && !/horde/i.test(featureText)) {
     issues.push(
@@ -225,8 +244,32 @@ export function lintAdversaryBalance(
       )
     );
   }
-
   return issues;
+}
+
+export function lintAdversaryBalance(
+  input: AdversaryBalanceInput
+): BalanceIssue[] {
+  const tier = parseTierNumber(input.tier);
+  if (!tier) {
+    if (input.tier != null && input.tier !== '') {
+      return [
+        info('tier', 'Custom tier — baseline checks need a tier of 1–4.'),
+      ];
+    }
+    return [];
+  }
+  const base = ADVERSARY_STATS_BY_TIER[tier];
+  const role = typeof input.role === 'string' ? input.role : '';
+
+  return [
+    ...checkAdversaryDifficulty(input, tier, base, role),
+    ...checkAdversaryThresholds(input, tier, base),
+    ...checkAdversaryAttackModifier(input, tier, base),
+    ...checkAdversaryDamage(input, tier, base),
+    ...checkAdversaryHitPoints(input, role),
+    ...checkAdversaryFeatures(input, role),
+  ];
 }
 
 // =====================================================================================
@@ -344,10 +387,11 @@ export interface ClassBalanceInput {
   classFeatures?: { name?: string }[];
 }
 
-export function lintClassBalance(input: ClassBalanceInput): BalanceIssue[] {
+function checkClassStatRanges(
+  evasion: number | null,
+  hp: number | null
+): BalanceIssue[] {
   const issues: BalanceIssue[] = [];
-  const evasion = input.startingEvasion ?? null;
-  const hp = input.startingHitPoints ?? null;
   if (evasion != null && (evasion < 9 || evasion > 12)) {
     issues.push(
       warn(
@@ -364,24 +408,36 @@ export function lintClassBalance(input: ClassBalanceInput): BalanceIssue[] {
       )
     );
   }
-  if (evasion != null && hp != null) {
-    // Official spread: Evasion 9↔HP 7, Evasion 11–12↔HP 5.
-    if (evasion >= 12 && hp >= 7) {
-      issues.push(
-        warn(
-          'startingEvasion',
-          'Evasion 12 with 7 HP breaks the Evasion↔HP tradeoff — high Evasion classes get fewer HP.'
-        )
-      );
-    } else if (evasion <= 9 && hp <= 5) {
-      issues.push(
-        info(
-          'startingHitPoints',
-          'Evasion 9 classes usually get the full 7 HP to compensate.'
-        )
-      );
-    }
+  return issues;
+}
+
+function checkClassEvasionHpTradeoff(
+  evasion: number | null,
+  hp: number | null
+): BalanceIssue[] {
+  if (evasion == null || hp == null) return [];
+  // Official spread: Evasion 9↔HP 7, Evasion 11–12↔HP 5.
+  if (evasion >= 12 && hp >= 7) {
+    return [
+      warn(
+        'startingEvasion',
+        'Evasion 12 with 7 HP breaks the Evasion↔HP tradeoff — high Evasion classes get fewer HP.'
+      ),
+    ];
   }
+  if (evasion <= 9 && hp <= 5) {
+    return [
+      info(
+        'startingHitPoints',
+        'Evasion 9 classes usually get the full 7 HP to compensate.'
+      ),
+    ];
+  }
+  return [];
+}
+
+function checkClassFeatures(input: ClassBalanceInput): BalanceIssue[] {
+  const issues: BalanceIssue[] = [];
   if (input.domains && input.domains.length !== 2) {
     issues.push(warn('domains', 'Every class has exactly two domains.'));
   }
@@ -394,6 +450,16 @@ export function lintClassBalance(input: ClassBalanceInput): BalanceIssue[] {
     issues.push(warn('classFeatures', 'Add at least one class feature.'));
   }
   return issues;
+}
+
+export function lintClassBalance(input: ClassBalanceInput): BalanceIssue[] {
+  const evasion = input.startingEvasion ?? null;
+  const hp = input.startingHitPoints ?? null;
+  return [
+    ...checkClassStatRanges(evasion, hp),
+    ...checkClassEvasionHpTradeoff(evasion, hp),
+    ...checkClassFeatures(input),
+  ];
 }
 
 // =====================================================================================

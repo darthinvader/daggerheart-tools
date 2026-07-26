@@ -20,6 +20,35 @@ interface UseAutoSaveOptions<T> {
   initialPending?: T;
 }
 
+/** Pending value is non-null and not an empty merge-pending patch. */
+function hasSavablePending<T>(
+  pending: T | null,
+  mergePending: ((pending: T, update: T) => T) | undefined
+): pending is T {
+  if (pending === null) return false;
+  if (
+    mergePending &&
+    typeof pending === 'object' &&
+    Object.keys(pending as object).length === 0
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/** Log + toast a save failure (sync conflicts surface via their own UI). */
+function reportSaveError(error: unknown): void {
+  console.error(
+    '[useAutoSave] Failed to save:',
+    error instanceof Error ? error.message : error
+  );
+  if (
+    !(error instanceof Error && error.name === 'CharacterSyncConflictError')
+  ) {
+    toast.error('Failed to save — please try again');
+  }
+}
+
 /**
  * Hook for auto-saving data with debounce.
  * Resets the timer on every data change and triggers save after delay.
@@ -57,24 +86,20 @@ export function useAutoSave<T>({
         await onSaveRef.current(pending);
       } catch (error) {
         if (isMountedRef.current) {
-          console.error(
-            '[useAutoSave] Failed to save:',
-            error instanceof Error ? error.message : error
-          );
-          if (
-            !(
-              error instanceof Error &&
-              error.name === 'CharacterSyncConflictError'
-            )
-          ) {
-            toast.error('Failed to save — please try again');
-          }
+          reportSaveError(error);
         }
         throw error;
       }
     },
     [onSaveRef, onSaveStartRef]
   );
+
+  const flushPending = useCallback(() => {
+    const pending = readPending();
+    if (!hasSavablePending(pending, mergePending)) return;
+    pendingDataRef.current = null;
+    void runSave(pending).catch(() => {});
+  }, [mergePending, readPending, runSave]);
 
   const scheduleAutoSave = useCallback(
     (newData: T) => {
@@ -92,19 +117,8 @@ export function useAutoSave<T>({
       }
 
       timeoutRef.current = setTimeout(() => {
-        const pending = readPending();
-        if (!isMountedRef.current || pending === null) return;
-        if (
-          mergePending &&
-          typeof pending === 'object' &&
-          pending !== null &&
-          Object.keys(pending as object).length === 0
-        ) {
-          return;
-        }
-
-        pendingDataRef.current = null;
-        void runSave(pending).catch(() => {});
+        if (!isMountedRef.current) return;
+        flushPending();
       }, delay);
     },
     [
@@ -113,7 +127,7 @@ export function useAutoSave<T>({
       mergePending,
       onPendingChangeRef,
       readPending,
-      runSave,
+      flushPending,
     ]
   );
 
@@ -122,21 +136,8 @@ export function useAutoSave<T>({
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-
-    const pending = readPending();
-    if (pending === null) return;
-    if (
-      mergePending &&
-      typeof pending === 'object' &&
-      pending !== null &&
-      Object.keys(pending as object).length === 0
-    ) {
-      return;
-    }
-
-    pendingDataRef.current = null;
-    void runSave(pending).catch(() => {});
-  }, [mergePending, readPending, runSave]);
+    flushPending();
+  }, [flushPending]);
 
   const cancel = useCallback(() => {
     if (timeoutRef.current) {
@@ -146,19 +147,10 @@ export function useAutoSave<T>({
     clearPending();
   }, [clearPending]);
 
-  const hasPendingChanges = useCallback(() => {
-    const pending = readPending();
-    if (pending === null) return false;
-    if (
-      mergePending &&
-      typeof pending === 'object' &&
-      pending !== null &&
-      Object.keys(pending as object).length === 0
-    ) {
-      return false;
-    }
-    return true;
-  }, [mergePending, readPending]);
+  const hasPendingChanges = useCallback(
+    () => hasSavablePending(readPending(), mergePending),
+    [mergePending, readPending]
+  );
 
   useEffect(() => {
     isMountedRef.current = true;
