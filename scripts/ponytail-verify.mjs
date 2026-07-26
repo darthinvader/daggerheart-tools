@@ -171,11 +171,60 @@ function runBarrelAudit() {
   };
 }
 
+// --- Probe 5: largeness (per-function structural complexity) --------------
+function runLargenessScan() {
+  return new Promise(resolve => {
+    const child = spawn('node', ['scripts/largeness-scan.mjs', '--quiet'], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      cwd: ROOT,
+    });
+    let out = '';
+    child.stdout.on('data', d => (out += d.toString()));
+    child.stderr.on('data', d => (out += d.toString()));
+    child.on('close', code => {
+      resolve({
+        name: 'largeness',
+        ok: code === 0,
+        detail:
+          code === 0
+            ? 'no error-tier functions (cc>=25 / cog>=40 / nest>=5)'
+            : out.trim(),
+      });
+    });
+  });
+}
+
+// --- Probe 6: dependency-cruiser (circular deps, js-in-src) ----------------
+function runDepcruise() {
+  return new Promise(resolve => {
+    const child = spawn(
+      'pnpm',
+      ['exec', 'depcruise', '--config', '.dependency-cruiser.cjs', 'src'],
+      { stdio: ['ignore', 'pipe', 'pipe'], cwd: ROOT }
+    );
+    let out = '';
+    child.stdout.on('data', d => (out += d.toString()));
+    child.stderr.on('data', d => (out += d.toString()));
+    child.on('close', code => {
+      resolve({
+        name: 'depcruise',
+        ok: code === 0,
+        detail:
+          code === 0
+            ? 'no circular dependencies, no js-in-src'
+            : out.trim().split('\n').slice(-12).join('\n'),
+      });
+    });
+  });
+}
+
 const probes = await Promise.all([
   runKnip(),
   runTokenScan(),
   runOrphanScan(),
   runBarrelAudit(),
+  runLargenessScan(),
+  runDepcruise(),
 ]);
 
 log('');
