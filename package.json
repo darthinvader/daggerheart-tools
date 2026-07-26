@@ -59,7 +59,6 @@
     "swe:prune": "node scripts/swe-pruner-prune.mjs",
     "ace:reflect": "node scripts/ace-reflect.mjs",
     "verify:hooks": "node scripts/verify-hooks.mjs",
-    "complexity:quiet": "node scripts/complexity-scan.mjs --quiet",
     "test": "vitest --run",
     "test:backend": "vitest --run tests/backend",
     "supabase:push": "node scripts/push-supabase-migrations.mjs",
@@ -76,7 +75,10 @@
     "spell": "cspell lint --cache --no-progress --no-must-find-files \"**/*.{ts,tsx,js,jsx,md,json,yml,yaml,css,scss}\" --exclude \"{node_modules,dist,coverage,**/*.svg,**/*.png,**/*.jpg,**/*.jpeg,**/*.gif,**/*.ico,**/*.pdf,**/*.lock,**/*.html}\"",
     "depcruise": "depcruise --config .dependency-cruiser.cjs --progress --include-only ^src --output-type err src",
     "analyze:size": "pnpm build && size-limit",
-    "size:report": "node ./scripts/size-report.mjs --top=40 --by=size"
+    "size:report": "node ./scripts/size-report.mjs --top=40 --by=size",
+    "largeness": "node scripts/largeness-scan.mjs",
+    "largeness:quiet": "node scripts/largeness-scan.mjs --quiet",
+    "largeness:json": "node scripts/largeness-scan.mjs --json"
   },
   "dependencies": {
     "@3d-dice/dice-box-threejs": "^0.0.12",
@@ -89,7 +91,7 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
     "match-sorter": "^8.3.0",
-    "next": "^16.2.7",
+    "next": "^16.2.12",
     "radix-ui": "^1.4.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
