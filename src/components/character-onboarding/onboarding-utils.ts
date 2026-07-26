@@ -168,11 +168,6 @@ export function isRequiredOnboardingComplete(
   return getRequiredOnboardingStepIds(state).every(step => completion[step]);
 }
 
-function isOnboardingComplete(state: CharacterSheetState): boolean {
-  const completion = getOnboardingCompletion(state);
-  return getActiveOnboardingStepIds(state).every(step => completion[step]);
-}
-
 export function getFirstIncompleteStepId(
   state: CharacterSheetState
 ): OnboardingStepId | null {

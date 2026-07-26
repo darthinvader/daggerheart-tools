@@ -96,5 +96,3 @@ export function useGoldStudioCore({
     getDenomValue,
   };
 }
-
-type GoldStudioCore = ReturnType<typeof useGoldStudioCore>;

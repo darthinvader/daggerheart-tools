@@ -40,6 +40,5 @@ export const DomainCardSchema = DomainCardBaseSchema.refine(
 export const DomainCardCollectionSchema = z.array(DomainCardSchema);
 
 export type DomainCard = z.infer<typeof DomainCardSchema>;
-type DomainCardCollection = z.infer<typeof DomainCardCollectionSchema>;
 // DomainName type is exported from core.ts
 export type DomainCardType = z.infer<typeof DomainCardTypeSchema>;

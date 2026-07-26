@@ -326,10 +326,6 @@ export function getCharacterSection(
   );
 }
 
-function getSectionEditSurface(id: CharacterSectionId): EditSurface {
-  return getCharacterSection(id).editSurface;
-}
-
 function sortByOrder(sections: CharacterSectionDef[]): CharacterSectionDef[] {
   return [...sections].sort((a, b) => a.order - b.order);
 }

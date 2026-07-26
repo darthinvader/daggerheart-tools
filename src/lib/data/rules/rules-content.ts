@@ -4,7 +4,7 @@ export interface RulesTag {
   tone?: 'info' | 'warning' | 'success';
 }
 
-export interface RuleSection {
+interface RuleSection {
   id: string;
   title: string;
   iconKey: string;

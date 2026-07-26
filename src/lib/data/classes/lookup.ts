@@ -31,10 +31,6 @@ export function getClassByName(name: string): GameClass | undefined {
   return requireClassData().getClassByName(name);
 }
 
-function getSubclassesForClass(className: string): GameSubclass[] {
-  return requireClassData().getSubclassesForClass(className);
-}
-
 export function getSubclassByName(
   className: string,
   subclassName: string
@@ -44,16 +40,4 @@ export function getSubclassByName(
 
 export function getDomainsForClass(className: string): string[] {
   return requireClassData().getDomainsForClass(className);
-}
-
-function getAllClassNames(): string[] {
-  return requireClassData().getAllClassNames();
-}
-
-function getAllSubclassNames(): string[] {
-  return requireClassData().getAllSubclassNames();
-}
-
-function getClassForSubclass(subclassName: string): GameClass | undefined {
-  return requireClassData().getClassForSubclass(subclassName);
 }

@@ -339,37 +339,6 @@ export interface InventoryState {
 }
 
 // =============================
-// Weight Constants & Utilities
-// =============================
-
-/** Weight values for qualitative weights */
-const WEIGHT_VALUES: Record<string, number> = {
-  light: 1,
-  medium: 2,
-  heavy: 3,
-};
-
-/** Get the numeric weight value for an item */
-function getItemWeight(item: AnyItem | Item): number {
-  const weight = (item as Item).weight;
-  if (!weight) return 0;
-  if (typeof weight === 'string' && weight in WEIGHT_VALUES) {
-    return WEIGHT_VALUES[weight];
-  }
-  // Try to parse as number for custom weights
-  const parsed = parseFloat(weight);
-  return isNaN(parsed) ? 0 : parsed;
-}
-
-/** Calculate total weight of inventory items */
-function calculateInventoryWeight(items: InventoryItemEntry[]): number {
-  return items.reduce((total, entry) => {
-    const weight = getItemWeight(entry.item);
-    return total + weight * entry.quantity;
-  }, 0);
-}
-
-// =============================
 // Active Effects (Potion/Consumable Tracking)
 // =============================
 
@@ -423,13 +392,6 @@ const ActiveEffectSchema = z.object({
 
 export type EffectDurationType = z.infer<typeof EffectDurationTypeEnum>;
 export type ActiveEffect = z.infer<typeof ActiveEffectSchema>;
-
-/**
- * State for tracking active effects.
- */
-const ActiveEffectsStateSchema = z.object({
-  effects: z.array(ActiveEffectSchema).default([]),
-});
 
 /**
  * Clear effects on rest based on their duration type.

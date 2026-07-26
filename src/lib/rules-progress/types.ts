@@ -99,12 +99,3 @@ export function hasReadEntry(
 ): boolean {
   return Boolean(store[track][sectionKey(pageId, sectionId)]);
 }
-
-export function getReadAt(
-  store: RulesProgressStore,
-  track: RulesProgressTrack,
-  pageId: string,
-  sectionId: string
-): number | null {
-  return store[track][sectionKey(pageId, sectionId)]?.readAt ?? null;
-}

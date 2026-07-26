@@ -744,30 +744,22 @@ const CampaignSchema = z.object({
 // Type exports
 // =====================================================================================
 
-type CampaignComplexity = z.infer<typeof CampaignComplexitySchema>;
 export type CampaignPhase = z.infer<typeof CampaignPhaseSchema>;
 export type SessionZeroQuestion = z.infer<typeof SessionZeroQuestionSchema>;
 export type CampaignDistinction = z.infer<typeof CampaignDistinctionSchema>;
 export type CampaignMechanic = z.infer<typeof CampaignMechanicSchema>;
 export type CampaignGuidance = z.infer<typeof CampaignGuidanceSchema>;
 export type CampaignPrinciple = z.infer<typeof CampaignPrincipleSchema>;
-type IncitingIncident = z.infer<typeof IncitingIncidentSchema>;
 export type CampaignFrame = z.infer<typeof CampaignFrameSchema>;
 export type CampaignPlayer = z.infer<typeof CampaignPlayerSchema>;
 export type SessionNote = z.infer<typeof SessionNoteSchema>;
 export type SessionNPCInvolvement = z.infer<typeof SessionNPCInvolvementSchema>;
-type NPCSessionAppearance = z.infer<typeof NPCSessionAppearanceSchema>;
-type NPCQuestAppearance = z.infer<typeof NPCQuestAppearanceSchema>;
 export type NPCFeature = z.infer<typeof NPCFeatureSchema>;
 export type NPCRole = z.infer<typeof NPCRoleSchema>;
 export type NPCDisposition = z.infer<typeof NPCDispositionSchema>;
 export type CampaignNPC = z.infer<typeof CampaignNPCSchema>;
-type PointOfInterest = z.infer<typeof PointOfInterestSchema>;
 export type CampaignLocation = z.infer<typeof CampaignLocationSchema>;
 export type QuestNPCInvolvement = z.infer<typeof QuestNPCInvolvementSchema>;
-type QuestCharacterInvolvement = z.infer<
-  typeof QuestCharacterInvolvementSchema
->;
 export type CampaignQuest = z.infer<typeof CampaignQuestSchema>;
 export type CampaignOrganization = z.infer<typeof CampaignOrganizationSchema>;
 export type StoryThread = z.infer<typeof StoryThreadSchema>;
@@ -775,7 +767,6 @@ export type PartyInventoryItem = z.infer<typeof PartyInventoryItemSchema>;
 export type ShopSettings = z.infer<typeof ShopSettingsSchema>;
 export type Campaign = z.infer<typeof CampaignSchema>;
 export type BeastFeastState = NonNullable<Campaign['beastFeast']>;
-type CalendarState = NonNullable<Campaign['calendar']>;
 
 // Re-export battle types for convenience
 export type { BattleState } from './battle';

@@ -1,7 +1,6 @@
 import { RULES_PAGES } from '@/lib/data/rules/rules-content';
 
 import {
-  getReadAt,
   hasReadEntry,
   parseSectionKey,
   RECENT_READ_LIMIT,
@@ -123,27 +122,6 @@ export function mergeStoresWithTimestamps(
   }
 
   return merged;
-}
-
-function storeEntryCount(store: RulesProgressStore): number {
-  return Object.keys(store.player).length + Object.keys(store.gm).length;
-}
-
-function getNewestReadAt(
-  store: RulesProgressStore,
-  track: RulesProgressTrack,
-  pageId: string,
-  sectionId: string,
-  tracks: RulesProgressTrack[]
-): number | null {
-  let newest: number | null = null;
-  for (const t of tracks) {
-    const at = getReadAt(store, t, pageId, sectionId);
-    if (at !== null && (newest === null || at > newest)) {
-      newest = at;
-    }
-  }
-  return newest;
 }
 
 export function countReadKeysForPage(

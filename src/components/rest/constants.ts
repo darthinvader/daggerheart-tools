@@ -119,17 +119,6 @@ export function getMovesForRestType(restType: 'short' | 'long'): RestMove[] {
 export const MAX_SHORT_RESTS = 3;
 
 /**
- * Category labels for display.
- */
-const REST_MOVE_CATEGORY_LABELS: Record<string, string> = {
-  healing: 'Recovery',
-  stress: 'Mental',
-  armor: 'Equipment',
-  hope: 'Preparation',
-  project: 'Projects',
-};
-
-/**
  * Category icons (emoji) for display.
  */
 export const REST_MOVE_CATEGORY_ICONS: Record<string, string> = {

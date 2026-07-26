@@ -1,5 +1,3 @@
-import type { CharacterSectionId } from './sections';
-
 /** Flow-zone ids inside Build Stats */
 export const BUILD_STATS_ZONES = {
   vitals: 'build-vitals',
@@ -82,34 +80,3 @@ export const NOTES_ZONES = {
 export const COUNTDOWNS_ZONES = {
   tracker: 'countdowns-tracker',
 } as const;
-
-/** Legacy ?tab= values that imply a zone scroll after section normalization */
-const LEGACY_TAB_ZONE_HINTS: Record<string, string> = {
-  'heritage-class': FEATURES_ZONES.ancestry,
-  ancestry: FEATURES_ZONES.ancestry,
-  community: FEATURES_ZONES.community,
-  class: FEATURES_ZONES.class,
-  subclass: FEATURES_ZONES.subclass,
-  identity: IDENTITY_ZONES.profile,
-  'identity-story': IDENTITY_ZONES.profile,
-  progression: LEVEL_ZONES.overview,
-  companion: COMPANION_ZONES.profile,
-  'companion-forms': COMPANION_ZONES.profile,
-  'session-log': NOTES_ZONES.log,
-  'notes-journal': NOTES_ZONES.journal,
-  notes: NOTES_ZONES.journal,
-  downtime: REST_ZONES.downtime,
-  countdowns: REST_ZONES.downtime,
-  rest: REST_ZONES.shortRest,
-  loadout: DOMAIN_ZONES.active,
-  inventory: EQUIPMENT_ZONES.kit,
-  equipment: EQUIPMENT_ZONES.kit,
-  'equipment-items': EQUIPMENT_ZONES.kit,
-  'core-stats': BUILD_STATS_ZONES.vitals,
-  'stats-loadout': DOMAIN_ZONES.active,
-};
-
-type SectionNavTarget = {
-  section: CharacterSectionId;
-  zoneId?: string;
-};

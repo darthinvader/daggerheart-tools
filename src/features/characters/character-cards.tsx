@@ -4,7 +4,6 @@ import {
   Clock,
   Eye,
   MoreHorizontal,
-  Plus,
   Shield,
   Trash2,
   Undo2,
@@ -409,28 +408,4 @@ export function RecycleBinCard({
       onPermanentDelete={onPermanentDelete}
     />
   );
-}
-
-function CreateCharacterCard({
-  onCreate,
-  disabled,
-}: {
-  onCreate: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onCreate}
-      disabled={disabled}
-      className="border-border/80 bg-muted/20 text-muted-foreground hover:border-primary/35 hover:bg-primary/5 hover:text-foreground flex w-full items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-3 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      <Plus className="size-4" />
-      New character
-    </button>
-  );
-}
-
-function CharacterFeaturedCard({ character }: { character: CharacterSummary }) {
-  return <CharacterContinueLink character={character} />;
 }

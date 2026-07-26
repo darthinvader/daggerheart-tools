@@ -83,8 +83,3 @@ export function getCompanionIcon(type: string): IconComponent {
   const normalized = type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
   return CompanionTypeIcons[normalized] ?? CompanionTypeIcons.default;
 }
-
-// Get icon for training type
-function getTrainingIcon(training: string): IconComponent {
-  return CompanionTrainingIcons[training] ?? CompanionTrainingIcons.intelligent;
-}

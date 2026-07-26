@@ -49,10 +49,6 @@ await page.waitForTimeout(800);
 
 await page.screenshot({ path: `${OUT}/08-tracker-with-units.png` });
 
-// click a foe card to see inspector
-const foeCard = page
-  .locator('[data-unit-id], .roster-card, [class*="unit-card"]')
-  .first();
 await page.screenshot({ path: `${OUT}/09-tracker-final.png`, fullPage: false });
 await browser.close();
 console.log('done');

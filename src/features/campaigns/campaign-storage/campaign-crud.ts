@@ -294,24 +294,3 @@ export async function emptyTrash(): Promise<void> {
     throw error;
   }
 }
-
-/** Update a full campaign object (for saving all changes at once) */
-async function saveCampaign(campaign: Campaign): Promise<Campaign | undefined> {
-  const row = campaignToRow(campaign);
-
-  const { data, error } = await supabase
-    .from('campaigns')
-    .update(row)
-    .eq('id', campaign.id)
-    .is('deleted_at', null)
-    .select()
-    .single();
-
-  if (error) {
-    if (error.code === 'PGRST116') return undefined;
-    console.error('Error saving campaign:', error.message ?? error);
-    throw error;
-  }
-
-  return rowToCampaign(data as CampaignRow);
-}

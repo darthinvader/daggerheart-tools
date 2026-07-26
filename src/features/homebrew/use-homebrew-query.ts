@@ -31,7 +31,6 @@ import {
   getHomebrewContent,
   getHomebrewContentBatch,
   getHomebrewForCharacter,
-  getMyHomebrewStats,
   getOrCreateQuicklist,
   linkHomebrewToCampaign,
   linkHomebrewToCharacter,
@@ -49,11 +48,9 @@ import {
   listStarredHomebrewContent,
   permanentlyDeleteHomebrewContent,
   removeHomebrewCollaborator,
-  removeHomebrewFromCollection,
   removeHomebrewStar,
   restoreHomebrewContent,
   unlinkHomebrewFromCampaign,
-  unlinkHomebrewFromCharacter,
   updateHomebrewContent,
   updateHomebrewVisibility,
 } from './homebrew-storage';
@@ -165,14 +162,6 @@ export function useHomebrewForCharacter(
   });
 }
 
-function useMyHomebrewStats() {
-  return useQuery({
-    queryKey: homebrewKeys.stats(),
-    queryFn: getMyHomebrewStats,
-    staleTime: STALE_5_MIN,
-  });
-}
-
 const DEFAULT_PAGE_SIZE = 20;
 
 export function useMyHomebrewContentInfinite(
@@ -228,41 +217,6 @@ export function usePublicHomebrewContentInfinite(
       return allPages.reduce((acc, page) => acc + page.items.length, 0);
     },
     staleTime: STALE_5_MIN,
-  });
-}
-
-function useCampaignHomebrewContentInfinite(
-  campaignId: string | undefined,
-  options: Omit<ListHomebrewOptions, 'limit' | 'offset'> = {}
-): UseInfiniteQueryResult<InfiniteData<HomebrewListResult, number>, Error> {
-  return useInfiniteQuery<
-    HomebrewListResult,
-    Error,
-    InfiniteData<HomebrewListResult, number>,
-    readonly unknown[],
-    number
-  >({
-    queryKey: [
-      ...homebrewKeys.campaignContent(campaignId ?? '', options),
-      'infinite',
-    ] as const,
-    queryFn: ({ pageParam = 0 }: { pageParam?: number }) => {
-      const offset = pageParam;
-      return campaignId
-        ? listCampaignHomebrewContent(campaignId, {
-            ...options,
-            limit: DEFAULT_PAGE_SIZE,
-            offset,
-          })
-        : Promise.resolve({ items: [], total: 0, hasMore: false });
-    },
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage.hasMore) return undefined;
-      return allPages.reduce((acc, page) => acc + page.items.length, 0);
-    },
-    enabled: !!campaignId,
-    staleTime: STALE_2_MIN,
   });
 }
 
@@ -487,26 +441,6 @@ export function useAddHomebrewToCollection() {
   });
 }
 
-function useRemoveHomebrewFromCollection() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({
-      collectionId,
-      homebrewId,
-    }: {
-      collectionId: string;
-      homebrewId: string;
-    }) => removeHomebrewFromCollection(collectionId, homebrewId),
-    onSuccess: (_, { collectionId }) => {
-      queryClient.invalidateQueries({
-        queryKey: homebrewKeys.collectionItems(collectionId),
-      });
-      queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
-    },
-  });
-}
-
 export function useCollectionItems(collectionId: string | undefined) {
   return useQuery({
     queryKey: homebrewKeys.collectionItems(collectionId ?? ''),
@@ -640,35 +574,6 @@ export function useLinkHomebrewToCharacter() {
       queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
     },
   });
-}
-
-function useUnlinkHomebrewFromCharacter() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({
-      homebrewId,
-      characterId,
-    }: {
-      homebrewId: string;
-      characterId: string;
-    }) => unlinkHomebrewFromCharacter(homebrewId, characterId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: homebrewKeys.lists() });
-    },
-  });
-}
-
-function usePrefetchHomebrewContent() {
-  const queryClient = useQueryClient();
-
-  return (id: string) => {
-    queryClient.prefetchQuery({
-      queryKey: homebrewKeys.detail(id),
-      queryFn: () => getHomebrewContent(id),
-      staleTime: STALE_5_MIN,
-    });
-  };
 }
 
 // =====================================================================================

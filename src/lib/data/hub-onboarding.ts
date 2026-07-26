@@ -108,21 +108,6 @@ export const RULES_GLOSSARY_CHIPS: HubGlossaryChip[] = [
   },
 ];
 
-const REFERENCE_PLAYER_CATEGORIES = [
-  'equipment',
-  'classes',
-  'ancestries',
-  'communities',
-  'domain-cards',
-  'inventory',
-] as const;
-
-const REFERENCE_GM_CATEGORIES = [
-  'adversaries',
-  'environments',
-  'gm-moves',
-] as const;
-
 export const REFERENCE_HUB_SEARCH_TERMS = [
   'ranger',
   'longsword',

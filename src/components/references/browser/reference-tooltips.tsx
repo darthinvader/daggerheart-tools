@@ -1,11 +1,7 @@
 import type * as React from 'react';
 
-import { Badge, badgeVariants } from '@/components/ui/badge';
 import { SmartTooltip } from '@/components/ui/smart-tooltip';
 import { getEquipmentTooltip } from '@/lib/data/equipment-tooltips';
-import { cn } from '@/lib/utils';
-
-import { RefTerm } from './reference-detail-layout';
 
 export {
   getAdversaryDamageValueHint,
@@ -26,24 +22,6 @@ export {
   REFERENCE_GLOSSARY,
 } from './reference-glossary';
 
-/** Inline label with hover definition on the text itself. */
-function HintLabel({
-  children,
-  hint,
-  className,
-}: {
-  children: React.ReactNode;
-  hint?: string;
-  className?: string;
-}) {
-  if (!hint) return <span className={className}>{children}</span>;
-  return (
-    <RefTerm hint={hint} className={className}>
-      {children}
-    </RefTerm>
-  );
-}
-
 interface ReferenceTooltipProps {
   children: React.ReactNode;
   content: React.ReactNode;
@@ -62,42 +40,6 @@ export function ReferenceTooltip({
     <SmartTooltip content={content} side={side} className={className}>
       {children}
     </SmartTooltip>
-  );
-}
-
-interface TooltipBadgeProps {
-  tooltip: string;
-  side?: 'top' | 'right' | 'bottom' | 'left';
-  children: React.ReactNode;
-  className?: string;
-  variant?: 'default' | 'secondary' | 'destructive' | 'outline';
-}
-
-/** Badge or inline term — hover the label text for a short hint. */
-function TooltipBadge({
-  tooltip,
-  children,
-  className,
-  variant = 'outline',
-}: TooltipBadgeProps) {
-  if (tooltip) {
-    return (
-      <RefTerm
-        hint={tooltip}
-        className={cn(
-          badgeVariants({ variant }),
-          'inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-xs font-medium !no-underline',
-          className
-        )}
-      >
-        {children}
-      </RefTerm>
-    );
-  }
-  return (
-    <Badge variant={variant} className={cn('text-xs', className)}>
-      {children}
-    </Badge>
   );
 }
 

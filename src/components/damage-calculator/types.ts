@@ -1,4 +1,4 @@
-export type DamageType = 'physical' | 'magic';
+type DamageType = 'physical' | 'magic';
 
 export interface DamageInput {
   amount: number;

@@ -2,7 +2,6 @@ import {
   createContext,
   type CSSProperties,
   type ReactNode,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -62,10 +61,6 @@ function measureDensity(
 }
 
 const CombatCellContext = createContext<CombatCellDensity>('md');
-
-function useCombatCellDensity(): CombatCellDensity {
-  return useContext(CombatCellContext);
-}
 
 interface CombatCellShellProps {
   children: ReactNode;

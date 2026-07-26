@@ -12,7 +12,6 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
 
 import { FeatureModifiersSection } from '@/components/shared/feature-modifiers-section';
 import { Badge } from '@/components/ui/badge';
@@ -296,36 +295,6 @@ export function ClassHopeFeatureSection({
         </div>
       </div>
     </section>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Form Actions Section
-// ─────────────────────────────────────────────────────────────────────────────
-
-interface FormActionsSectionProps {
-  isSubmitting: boolean;
-  isValid: boolean;
-  onCancel?: () => void;
-  children?: ReactNode;
-}
-
-function ClassFormActionsSection({
-  isSubmitting,
-  isValid,
-  onCancel,
-  children,
-}: FormActionsSectionProps) {
-  return (
-    <div className="flex justify-end gap-2">
-      <Button type="button" variant="outline" onClick={onCancel}>
-        Cancel
-      </Button>
-      <Button type="submit" disabled={isSubmitting || !isValid}>
-        {isSubmitting ? 'Saving...' : 'Save Class'}
-      </Button>
-      {children}
-    </div>
   );
 }
 

@@ -15,7 +15,7 @@ export interface DowntimeMove {
   flavorText?: string;
 }
 
-export type DowntimeCategory = 'project';
+type DowntimeCategory = 'project';
 
 export interface DowntimeActivity {
   id: string;
@@ -33,8 +33,4 @@ export interface DowntimeActivity {
   completed: boolean;
   outcome?: string;
   sessionDate: string;
-}
-
-interface DowntimeState {
-  activities: DowntimeActivity[];
 }

@@ -1,7 +1,4 @@
-import type {
-  RuleSection,
-  RulesIndexCard,
-} from '@/lib/data/rules/rules-content';
+import type { RulesIndexCard } from '@/lib/data/rules/rules-content';
 import { RULES_INDEX_CARDS, RULES_PAGES } from '@/lib/data/rules/rules-content';
 import {
   buildSearchIndex,
@@ -222,21 +219,6 @@ const RULES_SECTION_SEARCH_INDEX = buildSearchIndex(
   }))
 );
 
-function estimateSectionMinutes(section: RuleSection): number {
-  const text = [
-    section.summary,
-    ...section.bullets,
-    ...(section.details ?? []),
-    ...(section.mechanics ?? []),
-    ...(section.math ?? []),
-    ...(section.examples ?? []),
-    ...(section.tips ?? []),
-    ...(section.cautions ?? []),
-  ].join(' ');
-  const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 200));
-}
-
 export function buildRulesSearchIndex(): RulesSearchHit[] {
   const hits: RulesSearchHit[] = [];
   for (const card of RULES_INDEX_CARDS) {
@@ -312,13 +294,6 @@ export function searchRules(
       ? cardResult.queryTokens
       : sectionResult.queryTokens,
   };
-}
-
-function countAllSections(): number {
-  return Object.values(RULES_PAGES).reduce(
-    (sum, page) => sum + page.sections.length,
-    0
-  );
 }
 
 export function countSectionsForTrack(

@@ -166,8 +166,6 @@ const HomebrewClassSchema = HomebrewMetadataSchema.extend({
   content: HomebrewClassContentSchema,
 });
 
-type HomebrewClass = z.infer<typeof HomebrewClassSchema>;
-
 // =====================================================================================
 // Homebrew Subclass
 // =====================================================================================
@@ -349,7 +347,6 @@ const HomebrewItemSchema = HomebrewMetadataSchema.extend({
   content: HomebrewItemContentSchema,
 });
 
-type HomebrewItem = z.infer<typeof HomebrewItemSchema>;
 // =====================================================================================
 // Union Type for Any Homebrew Content
 // =====================================================================================
@@ -514,30 +511,6 @@ export function rowToHomebrewContent(row: HomebrewContentRow): HomebrewContent {
 }
 
 /**
- * Convert typed homebrew content to database row format
- */
-function homebrewContentToRow(
-  content: HomebrewContent
-): Partial<HomebrewContentRow> {
-  const row: Partial<HomebrewContentRow> = {
-    content_type: content.contentType,
-  };
-
-  if (content.id) row.id = content.id;
-  if (content.ownerId) row.owner_id = content.ownerId;
-  if (content.visibility) row.visibility = content.visibility;
-  if (content.name) row.name = content.name;
-  if (content.description !== undefined) row.description = content.description;
-  if (content.content) row.content = content.content as Record<string, unknown>;
-  if (content.tags) row.tags = content.tags;
-  if (content.forkedFrom !== undefined)
-    row.forked_from = content.forkedFrom ?? null;
-  if (content.campaignLinks) row.campaign_links = content.campaignLinks;
-
-  return row;
-}
-
-/**
  * Get display label for content type
  */
 export function getContentTypeLabel(type: HomebrewContentType): string {
@@ -551,24 +524,6 @@ export function getContentTypeLabel(type: HomebrewContentType): string {
     community: 'Community',
     equipment: 'Equipment',
     item: 'Item',
-  };
-  return labels[type];
-}
-
-/**
- * Get plural label for content type
- */
-function getContentTypePluralLabel(type: HomebrewContentType): string {
-  const labels: Record<HomebrewContentType, string> = {
-    adversary: 'Adversaries',
-    environment: 'Environments',
-    domain_card: 'Domain Cards',
-    class: 'Classes',
-    subclass: 'Subclasses',
-    ancestry: 'Ancestries',
-    community: 'Communities',
-    equipment: 'Equipment',
-    item: 'Items',
   };
   return labels[type];
 }
@@ -638,29 +593,6 @@ export function createDefaultDomainCardContent(): z.infer<
   };
 }
 
-function createDefaultClassContent(): z.infer<
-  typeof HomebrewClassContentSchema
-> {
-  return {
-    name: 'New Class',
-    description: '',
-    domains: ['Arcana', 'Blade'],
-    startingEvasion: 10,
-    startingHitPoints: 6,
-    classItems: [],
-    hopeFeature: {
-      name: 'Hope Feature',
-      description: '',
-      hopeCost: 3,
-    },
-    classFeatures: [],
-    backgroundQuestions: [],
-    connections: [],
-    isHomebrew: true,
-    startingEquipment: [],
-  };
-}
-
 export function createDefaultSubclassContent(): z.infer<
   typeof HomebrewSubclassContentSchema
 > {
@@ -669,57 +601,6 @@ export function createDefaultSubclassContent(): z.infer<
     description: '',
     features: [],
     parentClassName: '',
-    isHomebrew: true,
-  };
-}
-
-function createDefaultAncestryContent(): z.infer<
-  typeof HomebrewAncestryContentSchema
-> {
-  return {
-    name: 'New Ancestry',
-    description: '',
-    heightRange: '',
-    lifespan: '',
-    physicalCharacteristics: [],
-    primaryFeature: {
-      name: 'Primary Feature',
-      description: '',
-      type: 'primary',
-    },
-    secondaryFeature: {
-      name: 'Secondary Feature',
-      description: '',
-      type: 'secondary',
-    },
-    isHomebrew: true,
-  };
-}
-
-function createDefaultCommunityContent(): z.infer<
-  typeof HomebrewCommunityContentSchema
-> {
-  return {
-    name: 'New Community',
-    description: '',
-    commonTraits: [],
-    feature: {
-      name: 'Community Feature',
-      description: '',
-    },
-    isHomebrew: true,
-  };
-}
-
-function createDefaultItemContent(): z.infer<typeof HomebrewItemContentSchema> {
-  return {
-    name: 'New Item',
-    description: '',
-    category: 'Utility',
-    rarity: 'Common',
-    features: [],
-    maxQuantity: 1,
-    isConsumable: false,
     isHomebrew: true,
   };
 }
@@ -802,15 +683,6 @@ export function createDefaultCustomEquipmentContent(): z.infer<
     features: [],
     isHomebrew: true,
   };
-}
-
-function createDefaultEquipmentContent(
-  type: 'weapon' | 'armor' | 'wheelchair' | 'custom' = 'weapon'
-): z.infer<typeof HomebrewEquipmentContentSchema> {
-  if (type === 'armor') return createDefaultArmorContent();
-  if (type === 'wheelchair') return createDefaultWheelchairContent();
-  if (type === 'custom') return createDefaultCustomEquipmentContent();
-  return createDefaultWeaponContent();
 }
 
 // Type aliases for content schemas

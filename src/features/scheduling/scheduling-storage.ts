@@ -64,25 +64,6 @@ export async function listSchedulingPolls(): Promise<SchedulingPoll[]> {
   return (data as SchedulingPollRow[]).map(rowToPoll);
 }
 
-/** Get a single poll by ID (GM-only via RLS) */
-async function getSchedulingPoll(
-  id: string
-): Promise<SchedulingPoll | undefined> {
-  const { data, error } = await supabase
-    .from('scheduling_polls')
-    .select('*')
-    .eq('id', id)
-    .single();
-
-  if (error) {
-    if (error.code === 'PGRST116') return undefined; // not found
-    console.error('Failed to get scheduling poll:', error.message ?? error);
-    throw error;
-  }
-
-  return rowToPoll(data as SchedulingPollRow);
-}
-
 /** Get a poll by its share code (accessible to any authenticated user via RPC) */
 export async function getSchedulingPollByShareCode(
   shareCode: string

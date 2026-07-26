@@ -10,7 +10,6 @@ import type { EquipmentMode } from '../equipment-types';
 
 export type WeaponDisplayData = ReturnType<typeof getWeaponData>;
 export type ArmorDisplayData = ReturnType<typeof getArmorData>;
-type WheelchairDisplayData = ReturnType<typeof getWheelchairData>;
 
 export function getWeaponData(
   mode: EquipmentMode,

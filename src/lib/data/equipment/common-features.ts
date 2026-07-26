@@ -75,9 +75,6 @@ const COMMON_EQUIPMENT_FEATURES: Record<string, BaseFeature> = {
   },
 };
 
-const getReliableFeature = () => COMMON_EQUIPMENT_FEATURES.RELIABLE;
-const getBrutalFeature = () => COMMON_EQUIPMENT_FEATURES.BRUTAL;
-const getHeavyFeature = () => COMMON_EQUIPMENT_FEATURES.HEAVY;
 export const getProtectiveFeature = (armorBonus: number) => {
   switch (armorBonus) {
     case 1:
@@ -90,21 +87,5 @@ export const getProtectiveFeature = (armorBonus: number) => {
       return COMMON_EQUIPMENT_FEATURES.PROTECTIVE_4;
     default:
       return COMMON_EQUIPMENT_FEATURES.PROTECTIVE_1;
-  }
-};
-const getBarrierFeature = (armorBonus: number) => {
-  switch (armorBonus) {
-    case 1:
-      return COMMON_EQUIPMENT_FEATURES.BARRIER_1;
-    case 2:
-      return COMMON_EQUIPMENT_FEATURES.BARRIER_2;
-    case 3:
-      return COMMON_EQUIPMENT_FEATURES.BARRIER_3;
-    case 4:
-      return COMMON_EQUIPMENT_FEATURES.BARRIER_4;
-    case 5:
-      return COMMON_EQUIPMENT_FEATURES.BARRIER_5;
-    default:
-      return COMMON_EQUIPMENT_FEATURES.BARRIER_3;
   }
 };

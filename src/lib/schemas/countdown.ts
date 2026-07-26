@@ -1,11 +1,10 @@
 import { z } from 'zod';
 
 import type { DualityOutcome } from '@/lib/schemas/dice';
-import { DUALITY_ADVANCEMENT, DualityOutcomeEnum } from '@/lib/schemas/dice';
+import { DualityOutcomeEnum } from '@/lib/schemas/dice';
 
 const RollResultSchema = DualityOutcomeEnum;
 export type RollResult = DualityOutcome;
-const ROLL_RESULT_ADVANCEMENT = DUALITY_ADVANCEMENT;
 
 const CountdownBehaviorSchema = z.enum(['once', 'loop', 'pause']);
 const VarianceModeSchema = z.enum(['none', 'low', 'medium', 'high']);
@@ -41,13 +40,10 @@ export const CountdownSchema = z.object({
   advancementHistory: z.array(AdvancementHistoryEntrySchema).optional(),
 });
 
-const CountdownsStateSchema = z.array(CountdownSchema).default([]);
-
 export type CountdownBehavior = z.infer<typeof CountdownBehaviorSchema>;
 export type VarianceMode = z.infer<typeof VarianceModeSchema>;
 export type CountdownTrigger = z.infer<typeof CountdownTriggerSchema>;
 export type Countdown = z.infer<typeof CountdownSchema>;
-type CountdownsState = z.infer<typeof CountdownsStateSchema>;
 type CountdownType = Countdown['type'];
 
 export const VARIANCE_RANGES: Record<VarianceMode, number> = {

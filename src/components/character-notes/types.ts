@@ -15,8 +15,3 @@ export type NoteCategory =
   | 'location'
   | 'quest'
   | 'lore';
-
-interface CharacterNotesState {
-  notes: CharacterNote[];
-  selectedNoteId: string | null;
-}

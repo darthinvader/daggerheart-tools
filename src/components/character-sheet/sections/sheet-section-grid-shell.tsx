@@ -41,10 +41,6 @@ interface SheetSectionGridShellProps {
   children?: ReactNode;
 }
 
-function scopedItemKey(sectionId: GridSectionId, key: string): string {
-  return `${sectionId}::${key}`;
-}
-
 function scopeItemShelved(
   sectionId: GridSectionId,
   shelved: Record<string, { label: string }>

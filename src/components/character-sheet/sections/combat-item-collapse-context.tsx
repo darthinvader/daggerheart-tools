@@ -144,12 +144,6 @@ export function useCombatPanelShelveState() {
   return { panelId, isItemShelved };
 }
 
-/** Closed items for the current combat panel — drives the in-panel restore strip. */
-function useCombatPanelItemShelved(itemKey: string): boolean {
-  const { isItemShelved } = useCombatPanelShelveState();
-  return isItemShelved(itemKey);
-}
-
 export function useCombatPanelShelvedItems(): CombatPanelShelvedItem[] {
   const panelId = useContext(PanelContext);
   const ctx = useContext(ShelveContext);

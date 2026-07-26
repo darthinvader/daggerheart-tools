@@ -1,5 +1,3 @@
-import type { EditSurface } from './section-mode';
-
 type RuleDeviationSeverity = 'info' | 'warning';
 
 const STARTING_TRAIT_COUNTS = { 2: 1, 1: 2, 0: 2, [-1]: 1 } as const;
@@ -43,75 +41,6 @@ export interface RuleDeviation {
   id: string;
   message: string;
   severity: RuleDeviationSeverity;
-}
-
-function detectMaxVitalEditInCombat(
-  surface: EditSurface,
-  editingMax: boolean
-): RuleDeviation[] {
-  if (!editingMax || surface !== 'combat') return [];
-  return [
-    {
-      id: 'max-vital-in-combat',
-      message:
-        'Maximum HP, stress, hope, and armor are normally edited in the Stats build section between sessions.',
-      severity: 'warning',
-    },
-  ];
-}
-
-function detectTraitScoreEditInCombat(surface: EditSurface): RuleDeviation[] {
-  if (surface !== 'combat') return [];
-  return [
-    {
-      id: 'trait-score-in-combat',
-      message:
-        'Trait scores are normally edited in the Stats build section. At the table, mark traits and roll duality dice only.',
-      severity: 'warning',
-    },
-  ];
-}
-
-function detectRecallStressNotApplied(
-  recallCost: number,
-  stressApplied: boolean
-): RuleDeviation[] {
-  if (recallCost <= 0 || stressApplied) return [];
-  return [
-    {
-      id: 'recall-stress-skipped',
-      message: `Recalling this card from the vault normally costs ${recallCost} Stress.`,
-      severity: 'warning',
-    },
-  ];
-}
-
-function detectExtraShortRest(
-  shortRestsTaken: number,
-  srdLimit = 3
-): RuleDeviation[] {
-  if (shortRestsTaken <= srdLimit) return [];
-  return [
-    {
-      id: 'extra-short-rest',
-      message: `SRD allows ${srdLimit} short rests per rest cycle; you have taken ${shortRestsTaken}.`,
-      severity: 'info',
-    },
-  ];
-}
-
-function detectActiveLoadoutOverCap(
-  activeCount: number,
-  maxActive: number
-): RuleDeviation[] {
-  if (activeCount <= maxActive) return [];
-  return [
-    {
-      id: 'loadout-over-cap',
-      message: `Active loadout has ${activeCount} cards; SRD tier cap is ${maxActive}.`,
-      severity: 'warning',
-    },
-  ];
 }
 
 /** Stable key for dismissal persistence — recomputed when violation ids change. */

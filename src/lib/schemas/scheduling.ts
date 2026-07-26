@@ -58,5 +58,4 @@ export const SchedulingPollSchema = z.object({
 export type PollVoteValue = z.infer<typeof PollVoteValueSchema>;
 export type PollVote = z.infer<typeof PollVoteSchema>;
 export type PollSlot = z.infer<typeof PollSlotSchema>;
-type PollStatus = z.infer<typeof PollStatusSchema>;
 export type SchedulingPoll = z.infer<typeof SchedulingPollSchema>;

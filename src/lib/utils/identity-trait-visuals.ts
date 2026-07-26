@@ -131,9 +131,3 @@ export function getTraitVisual(
 
   return null;
 }
-
-function traitVisualKindFromField(
-  field: keyof import('@/lib/schemas/character-state').DescriptionDetails
-): IdentityTraitVisualKind {
-  return field;
-}

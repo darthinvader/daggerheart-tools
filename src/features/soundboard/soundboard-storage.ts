@@ -256,33 +256,6 @@ export async function createSoundboardPreset(
   return rowToPreset(data as PresetRow);
 }
 
-async function updateSoundboardPreset(
-  id: string,
-  updates: Partial<Pick<SoundboardPreset, 'name' | 'description' | 'tracks'>>
-): Promise<SoundboardPreset> {
-  const row: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  if (updates.name !== undefined) row.name = updates.name;
-  if (updates.description !== undefined) row.description = updates.description;
-  if (updates.tracks !== undefined) row.tracks = updates.tracks;
-
-  const { data, error } = await supabase
-    .from('soundboard_presets')
-    .update(row)
-    .eq('id', id)
-    .select()
-    .single();
-
-  if (error) {
-    console.error(
-      'Failed to update soundboard preset:',
-      error.message ?? error
-    );
-    throw error;
-  }
-
-  return rowToPreset(data as PresetRow);
-}
-
 export async function deleteSoundboardPreset(id: string): Promise<void> {
   const { error } = await supabase
     .from('soundboard_presets')

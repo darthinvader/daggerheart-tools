@@ -64,10 +64,4 @@ export const AdversarySchema = z.object({
   tags: z.array(z.string()).optional(),
 });
 
-type AdversaryTier = z.infer<typeof AdversaryTierEnum>;
-type AdversaryRole = z.infer<typeof AdversaryRoleEnum>;
-type AdversaryAttack = z.infer<typeof AdversaryAttackSchema>;
-type AdversaryThresholds = z.infer<typeof AdversaryThresholdsSchema>;
-type AdversaryExperience = z.infer<typeof AdversaryExperienceSchema>;
-type AdversaryFeature = z.infer<typeof AdversaryFeatureSchema>;
 export type Adversary = z.infer<typeof AdversarySchema>;

@@ -20,21 +20,6 @@ async function updateCampaignBattles(
   }
 }
 
-/** Get all battles for a campaign */
-async function getCampaignBattles(campaignId: string): Promise<BattleState[]> {
-  const campaign = await getCampaign(campaignId);
-  return campaign?.battles ?? [];
-}
-
-/** Get a single battle by ID */
-async function getBattle(
-  campaignId: string,
-  battleId: string
-): Promise<BattleState | undefined> {
-  const battles = await getCampaignBattles(campaignId);
-  return battles.find(b => b.id === battleId);
-}
-
 /** Create a new battle in a campaign */
 export async function createBattle(
   campaignId: string,

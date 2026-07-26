@@ -166,5 +166,3 @@ export function useRestStudioState({
     dicePrefs,
   };
 }
-
-type RestStudioState = ReturnType<typeof useRestStudioState>;

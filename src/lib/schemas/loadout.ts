@@ -15,9 +15,6 @@ import {
 export const getDomainIcon = (domain: string): ComponentType<LucideProps> =>
   DomainIcons[domain] ?? HelpCircle;
 
-// Legacy export for backward compatibility (components should use getDomainIcon)
-const DOMAIN_ICONS = DomainIcons;
-
 // Domain color theme mapping
 export const DOMAIN_COLORS: Record<string, string> = {
   Arcana: 'text-violet-500',
@@ -144,49 +141,4 @@ export function getLoadoutRulesForLevel(level: number): LoadoutRules {
     maxActiveCards: 5,
     maxCardLevel: clampedLevel,
   };
-}
-
-function isCardAllowedInLoadout(
-  card: DomainCardLite,
-  rules: LoadoutRules,
-  classDomains: string[],
-  expandedAccess: boolean
-): boolean {
-  if (card.level > rules.maxCardLevel) return false;
-
-  if (rules.maxRecallCost !== undefined) {
-    const cost = card.recallCost ?? card.hopeCost ?? 0;
-    if (cost > rules.maxRecallCost) return false;
-  }
-
-  if (!expandedAccess && rules.allowedDomains) {
-    if (!rules.allowedDomains.includes(card.domain)) return false;
-  }
-
-  if (!expandedAccess && classDomains.length > 0) {
-    if (!classDomains.includes(card.domain)) return false;
-  }
-
-  return true;
-}
-
-function countTotalRecallCost(cards: DomainCardLite[]): number {
-  return cards.reduce(
-    (sum, card) => sum + (card.recallCost ?? card.hopeCost ?? 0),
-    0
-  );
-}
-
-function getCardsByDomain(
-  cards: DomainCardLite[],
-  domain: string
-): DomainCardLite[] {
-  return cards.filter(card => card.domain === domain);
-}
-
-function getCardsByLevel(
-  cards: DomainCardLite[],
-  maxLevel: number
-): DomainCardLite[] {
-  return cards.filter(card => card.level <= maxLevel);
 }

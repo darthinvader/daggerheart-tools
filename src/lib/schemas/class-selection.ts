@@ -1,8 +1,4 @@
-import type { LucideProps } from 'lucide-react';
-import { HelpCircle } from 'lucide-react';
-import type { ComponentType } from 'react';
 import { z } from 'zod';
-import { ClassIcons } from '@/lib/icons';
 
 import {
   BaseClassSchema,
@@ -11,13 +7,6 @@ import {
   DomainNameSchema,
   SubclassNameSchema,
 } from './core';
-
-// Returns Lucide icon components instead of emoji strings
-const getClassIcon = (className: string): ComponentType<LucideProps> =>
-  ClassIcons[className] ?? HelpCircle;
-
-// Legacy export for backward compatibility (components should use getClassIcon)
-const CLASS_ICONS = ClassIcons;
 
 export const CLASS_COLORS: Record<string, string> = {
   Bard: 'text-pink-500',
@@ -58,15 +47,7 @@ const HomebrewClassSchema = BaseClassSchema.extend({
   subclasses: z.array(HomebrewSubclassSchema).min(1),
 });
 
-const StandardClassWithSubclassesSchema = BaseClassSchema.extend({
-  subclasses: z.array(BaseSubclassSchema).min(1),
-});
-
-type HomebrewSubclass = z.infer<typeof HomebrewSubclassSchema>;
 export type HomebrewClass = z.infer<typeof HomebrewClassSchema>;
-type StandardClassWithSubclasses = z.infer<
-  typeof StandardClassWithSubclassesSchema
->;
 
 // Single class/subclass pair for multiclass support
 const ClassSubclassPairSchema = z.object({
@@ -180,33 +161,3 @@ export const DEFAULT_CLASS_DRAFT: ClassDraft = {
   subclassName: undefined,
   homebrewClass: undefined,
 };
-
-function getSpellcastTrait(
-  subclass: z.infer<typeof BaseSubclassSchema>
-): string | undefined {
-  const trait = subclass.spellcastTrait;
-  if (!trait || trait === 'Spellcast') return undefined;
-  return trait as string;
-}
-
-function validateClassSelection(
-  selection: unknown
-): selection is ClassSelection {
-  try {
-    ClassSelectionSchema.parse(selection);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function validateHomebrewClass(
-  homebrewClass: unknown
-): homebrewClass is HomebrewClass {
-  try {
-    HomebrewClassSchema.parse(homebrewClass);
-    return true;
-  } catch {
-    return false;
-  }
-}

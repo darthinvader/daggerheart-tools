@@ -1,21 +1,3 @@
-import { type LucideIcon, Sparkles, Sword } from 'lucide-react';
-
-const DamageTypeIcons: Record<string, LucideIcon> = {
-  physical: Sword,
-  magic: Sparkles,
-} as const;
-
-import type { DamageType } from './types';
-
-const DAMAGE_TYPES: {
-  value: DamageType;
-  label: string;
-  icon: LucideIcon;
-}[] = [
-  { value: 'physical', label: 'Physical', icon: DamageTypeIcons.physical },
-  { value: 'magic', label: 'Magic', icon: DamageTypeIcons.magic },
-];
-
 /** HP outcomes — not armor thresholds (SRD only has Major + Severe on armor). */
 export const SEVERITY_LEVELS = [
   {

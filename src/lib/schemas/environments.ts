@@ -34,8 +34,5 @@ export const EnvironmentSchema = z.object({
     .default([]),
 });
 
-type EnvironmentTier = z.infer<typeof EnvironmentTierEnum>;
-type EnvironmentType = z.infer<typeof EnvironmentTypeEnum>;
-type EnvironmentDifficulty = z.infer<typeof EnvironmentDifficultySchema>;
 export type EnvironmentFeature = z.infer<typeof EnvironmentFeatureSchema>;
 export type Environment = z.infer<typeof EnvironmentSchema>;

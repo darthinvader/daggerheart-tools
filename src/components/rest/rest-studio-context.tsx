@@ -45,10 +45,6 @@ export function useRestStudioLayout(): RestStudioLayout {
   return useContext(RestStudioLayoutContext);
 }
 
-function useRestStudioShape(): RestStudioShape {
-  return useContext(RestStudioShapeContext);
-}
-
 /** `flow` = mobile sheet zones (unbounded height — never use expansive split). */
 export type RestStudioSurface = 'grid' | 'flow';
 

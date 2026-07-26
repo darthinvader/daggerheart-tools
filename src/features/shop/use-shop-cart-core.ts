@@ -285,5 +285,3 @@ export function useShopCartCore({
     getMaxPurchaseQuantity,
   };
 }
-
-type ShopCartCore = ReturnType<typeof useShopCartCore>;

@@ -17,6 +17,4 @@ export const characterSectionSearchSchema = z.object({
   zone: z.string().optional().catch(undefined),
 });
 
-type CharacterSectionSearch = z.infer<typeof characterSectionSearchSchema>;
-
 export { type CharacterSectionId };

@@ -19,11 +19,6 @@ const DEFAULT_COMPANION: Partial<RangerCompanion> = {
   stressSlots: 2,
 };
 
-interface CompanionExperience {
-  name: string;
-  bonus: number;
-}
-
 export function useSubclassCompanionState(
   initialCompanion?: Partial<RangerCompanion>
 ) {

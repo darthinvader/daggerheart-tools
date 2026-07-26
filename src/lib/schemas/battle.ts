@@ -348,13 +348,7 @@ export const BattleStateSchema = z.object({
   updatedAt: z.string().datetime(),
 });
 
-type BattleCharacter = z.infer<typeof BattleCharacterSchema>;
-type BattleAdversary = z.infer<typeof BattleAdversarySchema>;
 export type BattleEnvironmentFeature = z.infer<
   typeof BattleEnvironmentFeatureSchema
 >;
-type BattleEnvironment = z.infer<typeof BattleEnvironmentSchema>;
-type BattleSelection = z.infer<typeof BattleSelectionSchema>;
-type SpotlightHistoryEntry = z.infer<typeof SpotlightHistoryEntrySchema>;
-type RollHistoryEntry = z.infer<typeof RollHistoryEntrySchema>;
 export type BattleState = z.infer<typeof BattleStateSchema>;

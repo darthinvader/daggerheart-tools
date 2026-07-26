@@ -8,11 +8,9 @@ import {
   deleteCharacter,
   emptyRecyclingBin,
   fetchAllCharacters,
-  fetchCharacter,
   permanentlyDeleteCharacter,
   restoreCharacter,
   toCharacterSummary,
-  updateCharacter,
 } from '@/lib/api/characters';
 import { characterQueryKeys } from '@/lib/api/query-client';
 import { generateId } from '@/lib/utils';
@@ -25,15 +23,6 @@ export function useCharactersQuery() {
       const characters = await fetchAllCharacters();
       return characters.map(toCharacterSummary);
     },
-  });
-}
-
-// Hook: Fetch single character by ID
-function useCharacterQuery(id: string) {
-  return useQuery({
-    queryKey: characterQueryKeys.detail(id),
-    queryFn: () => fetchCharacter(id),
-    enabled: Boolean(id),
   });
 }
 
@@ -52,31 +41,6 @@ export function useCreateCharacterMutation() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: characterQueryKeys.all });
-    },
-  });
-}
-
-// Hook: Update character mutation
-function useUpdateCharacterMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({
-      id,
-      updates,
-    }: {
-      id: string;
-      updates: Partial<CharacterRecord>;
-    }): Promise<CharacterRecord> => {
-      return updateCharacter(id, updates);
-    },
-    onSuccess: data => {
-      // Set the detail cache directly with the fresh response data
-      queryClient.setQueryData(characterQueryKeys.detail(data.id), data);
-      // Invalidate the list to refetch summaries (can't derive from detail response)
-      void queryClient.invalidateQueries({
-        queryKey: characterQueryKeys.list(),
-      });
     },
   });
 }

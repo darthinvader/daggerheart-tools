@@ -56,20 +56,6 @@ export interface LevelUpSelectionDetails {
   selectedCompanionExperienceIndex?: number;
 }
 
-interface TierSelectionHistory {
-  tier: CharacterTier;
-  selections: Record<string, number>;
-}
-
-interface LevelUpState {
-  targetLevel: number;
-  targetTier: CharacterTier;
-  pointsAvailable: number;
-  pointsSpent: number;
-  selections: LevelUpSelection[];
-  pendingOption: LevelUpOptionConfig | null;
-}
-
 const LEVEL_UP_OPTIONS_CONFIG: LevelUpOptionConfig[] = [
   {
     id: 'traits',
@@ -208,45 +194,4 @@ export function getSelectionCount(
   selections: LevelUpSelection[]
 ): number {
   return selections.find(s => s.optionId === optionId)?.count ?? 0;
-}
-
-function getTotalSelectionCountForTier(
-  option: LevelUpOptionConfig,
-  currentSelections: LevelUpSelection[],
-  tierHistory: Record<string, number>
-): number {
-  const currentCount = getSelectionCount(option.id, currentSelections);
-  const historyCount = tierHistory[option.id] ?? 0;
-  return currentCount + historyCount;
-}
-
-function isOptionMaxed(
-  option: LevelUpOptionConfig,
-  currentSelections: LevelUpSelection[],
-  tierHistory: Record<string, number>
-): boolean {
-  const totalCount = getTotalSelectionCountForTier(
-    option,
-    currentSelections,
-    tierHistory
-  );
-  return totalCount >= option.maxSelectionsPerTier;
-}
-
-function getAutomaticBenefits(level: number): string[] {
-  const benefits: string[] = [];
-
-  if (level === 2 || level === 5 || level === 8) {
-    benefits.push('Gain an additional Experience at +2');
-    benefits.push('Gain +1 Proficiency');
-  }
-
-  if (level === 5 || level === 8) {
-    benefits.push('Clear all marks on character traits');
-  }
-
-  benefits.push('Damage thresholds increase by +1');
-  benefits.push('Take a domain card of your level or lower');
-
-  return benefits;
 }

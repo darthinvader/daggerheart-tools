@@ -296,12 +296,10 @@ export const DEFAULT_CALENDAR_COLOR = CALENDAR_COLOR_PRESETS[0];
 // Type exports
 // =====================================================================================
 
-type CalendarPreset = z.infer<typeof CalendarPresetEnum>;
 export type CalendarMonth = z.infer<typeof CalendarMonthSchema>;
 export type CalendarMoon = z.infer<typeof CalendarMoonSchema>;
 export type CalendarSeason = z.infer<typeof CalendarSeasonSchema>;
 export type CalendarDefinition = z.infer<typeof CalendarDefinitionSchema>;
-type CalendarEventCategory = z.infer<typeof CalendarEventCategoryEnum>;
 export type CalendarEvent = z.infer<typeof CalendarEventSchema>;
 export type CustomCategory = z.infer<typeof CustomCategorySchema>;
 export type Calendar = z.infer<typeof CalendarSchema>;

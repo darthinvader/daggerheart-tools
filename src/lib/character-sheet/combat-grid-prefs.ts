@@ -38,19 +38,6 @@ export function computeCombatRowHeight(
   return Math.max(8, Math.floor(inner / COMBAT_GRID_STORAGE_ROWS));
 }
 
-/** How many row tiles fit in the viewport without a partial overflow row. */
-function computeCombatVisibleRows(
-  containerHeight: number,
-  rowHeight: number,
-  marginY: number,
-  paddingY: number
-): number {
-  if (containerHeight <= 0 || rowHeight <= 0) return 1;
-  const inner = containerHeight - paddingY * 2;
-  if (inner <= rowHeight) return 1;
-  return Math.max(1, Math.floor((inner + marginY) / (rowHeight + marginY)));
-}
-
 /** Pixel height for a whole number of grid rows (clips partial bottom row). */
 export function computeCombatGridPixelHeight(
   visibleRows: number,
@@ -83,7 +70,6 @@ export const COMBAT_GRID_GAP_DEFAULT = 10;
 
 export const COMBAT_GRID_INSET_MIN = 0;
 export const COMBAT_GRID_INSET_MAX = 32;
-const COMBAT_GRID_INSET_DEFAULT = 6;
 
 export const CombatGridInsetPxSchema = z
   .number()
@@ -393,7 +379,6 @@ export const CombatGridFontSizePxSchema = z
   .max(COMBAT_PANEL_FONT_SIZE_MAX);
 
 export type CombatGridFontSizePx = z.infer<typeof CombatGridFontSizePxSchema>;
-type CombatGridHeaderFontSizePx = CombatGridFontSizePx;
 
 export const COMBAT_FONT_SIZE_PRESETS = [
   { label: 'Small', px: 9 },
@@ -653,22 +638,6 @@ export function derivePanelAccentsFromChrome(
   return accents;
 }
 
-function isCombatPanelShelved(
-  shelved: readonly string[] | undefined,
-  panelId: string
-): boolean {
-  return (shelved ?? []).includes(panelId);
-}
-
-function shelfCombatPanel(
-  shelved: readonly string[] | undefined,
-  panelId: string
-): string[] {
-  const list = [...(shelved ?? [])];
-  if (!list.includes(panelId)) list.push(panelId);
-  return list;
-}
-
 export function restoreCombatPanel(
   shelved: readonly string[] | undefined,
   panelId: string
@@ -725,14 +694,6 @@ function resolvePanelChrome(
         ? clampCombatFontSizePx(entry.headerFontSizePx)
         : null,
   };
-}
-
-function getPanelAccentColor(
-  accents: Partial<Record<string, CombatPanelAccent>> | undefined,
-  panelId: string
-): string | null {
-  const key = accents?.[panelId] ?? 'default';
-  return COMBAT_PANEL_ACCENT_COLORS[key] ?? null;
 }
 
 function resolveChromePaintColor(

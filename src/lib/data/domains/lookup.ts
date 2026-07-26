@@ -28,15 +28,3 @@ function requireDomainData(): DomainDataModule {
 export function getCardByName(name: string): DomainCard | undefined {
   return requireDomainData().getCardByName(name);
 }
-
-function getCardsByDomain(domain: string): DomainCard[] {
-  return requireDomainData().getCardsByDomain(domain);
-}
-
-function getCardsForDomains(domains: string[]): DomainCard[] {
-  return requireDomainData().getCardsForDomains(domains);
-}
-
-function getAllDomainCards(): DomainCard[] {
-  return requireDomainData().getAllDomainCards();
-}

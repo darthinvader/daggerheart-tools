@@ -8,8 +8,3 @@ export interface SessionEntry {
   goldGained: number;
   notableEvents: string[];
 }
-
-interface SessionState {
-  sessions: SessionEntry[];
-  currentSessionId: string | null;
-}

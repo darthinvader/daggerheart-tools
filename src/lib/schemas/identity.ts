@@ -83,28 +83,6 @@ export function getAncestryByName(name: string): Ancestry | undefined {
   );
 }
 
-function getAncestryPrimaryFeatures(): AncestryFeature[] {
-  return ANCESTRIES.map((ancestry: Ancestry) => ancestry.primaryFeature);
-}
-
-function getAncestrySecondaryFeatures(): AncestryFeature[] {
-  return ANCESTRIES.map((ancestry: Ancestry) => ancestry.secondaryFeature);
-}
-
-function getPrimaryFeatureByAncestryName(
-  ancestryName: string
-): AncestryFeature | undefined {
-  const ancestry = getAncestryByName(ancestryName);
-  return ancestry ? ancestry.primaryFeature : undefined;
-}
-
-function getSecondaryFeatureByAncestryName(
-  ancestryName: string
-): AncestryFeature | undefined {
-  const ancestry = getAncestryByName(ancestryName);
-  return ancestry ? ancestry.secondaryFeature : undefined;
-}
-
 // Mixed ancestry creators
 export function createMixedAncestry(
   name: string,
@@ -122,63 +100,6 @@ export function createMixedAncestry(
     primaryFeature: ancestryOne.primaryFeature,
     secondaryFeature: ancestryTwo.secondaryFeature,
   };
-}
-
-function createAlternateMixedAncestry(
-  name: string,
-  ancestryOneName: string,
-  ancestryTwoName: string
-): MixedAncestry | null {
-  const ancestryOne = getAncestryByName(ancestryOneName);
-  const ancestryTwo = getAncestryByName(ancestryTwoName);
-
-  if (!ancestryOne || !ancestryTwo) return null;
-
-  return {
-    name,
-    parentAncestries: [ancestryOneName, ancestryTwoName],
-    primaryFeature: ancestryTwo.primaryFeature,
-    secondaryFeature: ancestryOne.secondaryFeature,
-  };
-}
-
-function createCustomMixedAncestry(
-  name: string,
-  parentAncestries: string[],
-  primaryFeatureFromAncestry: string,
-  secondaryFeatureFromAncestry: string
-): MixedAncestry | null {
-  const primaryAncestry = getAncestryByName(primaryFeatureFromAncestry);
-  const secondaryAncestry = getAncestryByName(secondaryFeatureFromAncestry);
-
-  if (!primaryAncestry || !secondaryAncestry) return null;
-
-  return {
-    name,
-    parentAncestries,
-    primaryFeature: primaryAncestry.primaryFeature,
-    secondaryFeature: secondaryAncestry.secondaryFeature,
-  };
-}
-
-function validateAncestry(ancestry: unknown): ancestry is Ancestry {
-  try {
-    AncestrySchema.parse(ancestry);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function validateMixedAncestry(
-  mixedAncestry: unknown
-): mixedAncestry is MixedAncestry {
-  try {
-    MixedAncestrySchema.parse(mixedAncestry);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 // =============================
@@ -235,21 +156,4 @@ export function getCommunityByName(name: string): Community | undefined {
     (community: Community) =>
       community.name.toLowerCase() === name.toLowerCase()
   );
-}
-
-function getRandomCommunityTrait(communityName: string): string | undefined {
-  const community = getCommunityByName(communityName);
-  if (!community) return undefined;
-
-  const randomIndex = Math.floor(Math.random() * community.commonTraits.length);
-  return community.commonTraits[randomIndex];
-}
-
-function validateCommunity(community: unknown): community is Community {
-  try {
-    CommunitySchema.parse(community);
-    return true;
-  } catch {
-    return false;
-  }
 }

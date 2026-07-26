@@ -91,18 +91,6 @@ export function aggregateEquipmentStats(
   return stats;
 }
 
-function aggregateNormalizedModifiers(
-  ...modifiers: NormalizedModifiers[]
-): AggregatedEquipmentStats {
-  const stats = createEmptyAggregatedStats();
-
-  for (const mods of modifiers) {
-    addModifiers(stats, mods);
-  }
-
-  return stats;
-}
-
 function formatModifier(label: string, value: number): string {
   const sign = value > 0 ? '+' : '';
   return `${label}: ${sign}${value}`;

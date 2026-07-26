@@ -7,7 +7,3 @@ export const AdversaryCard = lazy(() =>
 export const CharacterCard = lazy(() =>
   import('./roster-cards').then(m => ({ default: m.CharacterCard }))
 );
-
-const EnvironmentCard = lazy(() =>
-  import('./roster-cards').then(m => ({ default: m.EnvironmentCard }))
-);

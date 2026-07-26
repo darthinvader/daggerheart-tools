@@ -109,7 +109,7 @@ export function CharactersTabContent({
   onSaveEnd,
   onNPCsChange,
   onLocationsChange,
-  onQuestsChange,
+  onQuestsChange: _onQuestsChange,
   onOrganizationsChange,
 }: CharactersTabProps) {
   return (

@@ -287,37 +287,6 @@ export function HubReferenceSearchChips({
   );
 }
 
-function HubWorkflowTipGrid({
-  tips,
-  className,
-}: {
-  tips: HubWorkflowTip[];
-  className?: string;
-}) {
-  return (
-    <div className={cn('grid gap-3 sm:grid-cols-2 lg:grid-cols-3', className)}>
-      {tips.map(tip => {
-        const Icon = tip.icon ? tipIcons[tip.icon] : Sparkles;
-        return (
-          <Card key={tip.id} className="bg-card/60">
-            <CardHeader className="p-4">
-              <div className="mb-2 flex items-center gap-2">
-                <div className="bg-muted flex size-7 items-center justify-center rounded-md">
-                  <Icon className="text-primary size-3.5" />
-                </div>
-                <CardTitle className="text-sm">{tip.title}</CardTitle>
-              </div>
-              <CardDescription className="text-xs leading-relaxed">
-                {tip.body}
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Collapsible dense tip list — for hub footers without the full card grid. */
 export function HubWorkflowTipsCompact({
   tips,

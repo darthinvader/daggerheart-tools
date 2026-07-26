@@ -1,13 +1,11 @@
 import { Coins } from 'lucide-react';
 import { Coins as CoinsIcon } from 'lucide-react';
 import { CombatInlineStepper } from '@/components/character-sheet/sections/combat-panel-ui';
-import type { RestStudioLayout } from '@/components/rest/rest-studio-context';
 import {
   GOLD_DENOM_META,
   type GoldDenomination,
 } from '@/features/gold/gold-denominations';
 import { useGoldStudioCore } from '@/features/gold/use-gold-studio-core';
-import type { Gold } from '@/lib/schemas/character-state';
 import { cn } from '@/lib/utils';
 
 function VaultSegmentRail({
@@ -212,25 +210,4 @@ export function GoldVault({
       </div>
     </div>
   );
-}
-
-/** Standalone vault editor (onboarding modal, demos). */
-function GoldVaultEditor({
-  gold,
-  onChange,
-  campaignShowCoins,
-  layoutTier = 'standard',
-}: {
-  gold: Gold;
-  onChange: (gold: Gold) => void;
-  campaignShowCoins?: boolean;
-  layoutTier?: RestStudioLayout;
-}) {
-  const studio = useGoldStudioCore({
-    gold,
-    onChange,
-    campaignShowCoins,
-    layoutTier,
-  });
-  return <GoldVault studio={studio} />;
 }

@@ -32,17 +32,3 @@ export function sortActivities(
     );
   });
 }
-
-function getActivityStats(activities: DowntimeActivity[]) {
-  const total = activities.length;
-  const completed = activities.filter(a => a.completed).length;
-  const totalSteps = activities.reduce(
-    (sum, a) => sum + (a.countdownAdvance ?? a.hoursSpent ?? 1),
-    0
-  );
-  return { total, completed, pending: total - completed, totalSteps };
-}
-
-function suggestedProjectSegments(move: DowntimeMove): number {
-  return move.defaultProjectSegments ?? 6;
-}

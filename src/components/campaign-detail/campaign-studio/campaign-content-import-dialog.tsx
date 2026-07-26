@@ -43,12 +43,6 @@ import {
 import { CAMPAIGN_FRAME_TEMPLATES } from '@/lib/data/campaign-frames';
 import type { Campaign, CampaignFrame } from '@/lib/schemas/campaign';
 
-type CampaignContentImportResult = {
-  frame?: CampaignFrame;
-  entitySections: EntityImportSection[];
-  mode: CampaignImportMode;
-};
-
 type CampaignContentImportDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;

@@ -2,11 +2,7 @@ import { z } from 'zod';
 
 import { generateId } from '@/lib/utils';
 
-import {
-  CharacterTraitEnum,
-  FeatureStatModifiersSchema,
-  ScoreSchema,
-} from './core';
+import { ScoreSchema } from './core';
 
 // Armor score allows 0 for max (unarmored)
 const ArmorScoreSchema = z.object({
@@ -104,18 +100,6 @@ export const TraitStateSchema = z.object({
   marked: z.boolean().default(false),
 });
 const TraitsSchema = z.record(z.string(), TraitStateSchema);
-const CharacterTraitsSchema = z.record(CharacterTraitEnum, TraitStateSchema);
-
-// Experience entry
-const ExperienceEntrySchema = z.object({
-  name: z.string().min(1),
-  trait: z.string().optional(),
-  bonus: z.number().int().min(1).default(2),
-  notes: z.string().optional(),
-  // Optional explicit modifiers for auto-calculation
-  modifiers: FeatureStatModifiersSchema.optional(),
-});
-const ExperiencesSchema = z.array(ExperienceEntrySchema);
 
 // Custom feature
 const CustomFeatureSchema = z.object({
@@ -195,12 +179,10 @@ export const ThresholdsSettingsSchema = z.object({
   enableCritical: z.boolean().default(false),
 });
 
-// Background (freeform text or Q&A pairs)
 const BackgroundQAPairSchema = z.object({
   question: z.string(),
   answer: z.string(),
 });
-const BackgroundSchema = z.union([z.string(), z.array(BackgroundQAPairSchema)]);
 
 // Physical description details
 const DescriptionDetailsSchema = z.object({
@@ -230,23 +212,12 @@ export const LevelUpEntrySchema = z.object({
 });
 
 // Inferred TypeScript types
-type Score = z.infer<typeof ScoreSchema>;
-type ArmorScore = z.infer<typeof ArmorScoreSchema>;
-type ConditionItem = z.infer<typeof ConditionItemSchema>;
-type ConditionsDraft = z.infer<typeof ConditionsSchema>;
 export type Gold = z.infer<typeof GoldSchema>;
-type ResourcesDraft = z.infer<typeof ResourcesSchema>;
-type TraitState = z.infer<typeof TraitStateSchema>;
 export type TraitsDraft = z.infer<typeof TraitsSchema>;
-type ExperienceDraft = z.infer<typeof ExperienceEntrySchema>;
-type ExperiencesDraft = z.infer<typeof ExperiencesSchema>;
 export type CustomFeature = z.infer<typeof CustomFeatureSchema>;
-type CustomFeatures = z.infer<typeof CustomFeaturesSchema>;
 export type TableAction = z.infer<typeof TableActionSchema>;
-type TableActions = z.infer<typeof TableActionsSchema>;
 export type ThresholdsSettings = z.infer<typeof ThresholdsSettingsSchema>;
 export type BackgroundQAPair = z.infer<typeof BackgroundQAPairSchema>;
-type Background = z.infer<typeof BackgroundSchema>;
 export type DescriptionDetails = z.infer<typeof DescriptionDetailsSchema>;
 export type Connection = z.infer<typeof ConnectionSchema>;
 export type LevelUpEntry = z.infer<typeof LevelUpEntrySchema>;
@@ -289,28 +260,6 @@ export const DEFAULT_IDENTITY_FORM_VALUES: IdentityFormValues = {
   classStartingItem: '',
   descriptionDetails: DEFAULT_DESCRIPTION_DETAILS,
   connections: [],
-};
-
-const DEFAULT_RESOURCES: ResourcesDraft = {
-  hp: { current: 10, max: 10 },
-  stress: { current: 0, max: 6 },
-  evasion: 10,
-  hope: { current: 2, max: 6 },
-  proficiency: 1,
-  armorScore: { current: 0, max: 0 },
-  gold: {
-    handfuls: 1,
-    bags: 0,
-    chests: 0,
-    coins: 0,
-    showCoins: false,
-    displayDenomination: 'handfuls',
-  },
-  autoCalculateHp: true,
-  autoCalculateEvasion: true,
-  autoCalculateArmorScore: true,
-  autoCalculateThresholds: true,
-  autoCalculateHopeMax: true,
 };
 
 export const DEFAULT_TRAITS: TraitsDraft = {

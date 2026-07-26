@@ -255,25 +255,6 @@ export async function addHomebrewToCollection(
   return mapCollectionItemRow(data as HomebrewCollectionItemRow);
 }
 
-export async function removeHomebrewFromCollection(
-  collectionId: string,
-  homebrewId: string
-): Promise<void> {
-  const { error } = await supabase
-    .from('homebrew_collection_items')
-    .delete()
-    .eq('collection_id', collectionId)
-    .eq('homebrew_id', homebrewId);
-
-  if (error) {
-    console.error(
-      'Error removing item from collection:',
-      error.message ?? error
-    );
-    throw error;
-  }
-}
-
 export async function listCollectionItems(
   collectionId: string
 ): Promise<HomebrewCollectionItem[]> {

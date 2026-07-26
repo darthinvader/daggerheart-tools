@@ -215,7 +215,6 @@ type QuickViewUpdate =
 
 export type SetQuickView = (value: QuickViewUpdate) => void;
 
-type CombatGridItemOrderMap = Partial<Record<string, string[]>>;
 function mergePanelChrome(
   prefs: QuickViewPreferences
 ): Record<string, CombatGridPanelChromeEntry> {
@@ -232,35 +231,6 @@ function mergePanelChrome(
     chrome[panelId] = { ...existing, accent };
   }
   return chrome;
-}
-
-/** Merge palette patches into panel chrome (legacy accent map is read-only input). */
-function applyCombatPanelChromePatches(
-  prefs: QuickViewPreferences,
-  updates: Partial<Record<string, Partial<CombatGridPanelChromeEntry>>>
-): QuickViewPreferences {
-  const chrome: Record<string, CombatGridPanelChromeEntry> = {
-    ...mergePanelChrome(prefs),
-  };
-
-  for (const [panelId, patch] of Object.entries(updates)) {
-    if (!patch) continue;
-    const current = chrome[panelId] ?? {};
-    const next: Record<string, unknown> = { ...current };
-    for (const [key, value] of Object.entries(patch)) {
-      if (value === undefined) {
-        delete next[key];
-      } else {
-        next[key] = value;
-      }
-    }
-    chrome[panelId] = next as CombatGridPanelChromeEntry;
-  }
-
-  return {
-    ...prefs,
-    combatGridPanelChrome: chrome,
-  };
 }
 
 export const DEFAULT_IDENTITY_FIELD_PREFERENCES: IdentityFieldPreferences = {

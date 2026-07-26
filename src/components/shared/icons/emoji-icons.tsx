@@ -4,24 +4,16 @@ import {
   Library,
   PenTool,
   Ruler,
-  Scroll,
   Shuffle,
   Sparkles,
   Star,
   Theater,
-  Wrench,
 } from 'lucide-react';
-
-interface IconProps {
-  className?: string;
-}
 
 // Common icons used across multiple selectors - now using Lucide icons
 export const HomebrewIcon = Library; // Campaign-linked homebrew content
 export const CustomIcon = PenTool; // Player-created custom content
-const LegacyHomebrewIcon = Wrench; // Legacy export for backwards compatibility
 export const StandardIcon = BookOpen;
-const DescriptionIcon = Scroll;
 export const FeatureIcon = Star;
 export const SecondaryFeatureIcon = Sparkles;
 export const TraitsIcon = Theater;

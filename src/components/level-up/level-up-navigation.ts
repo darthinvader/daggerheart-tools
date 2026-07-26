@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 
-import type { LevelUpStep } from './types';
 import type { useLevelUpState } from './use-level-up-state';
 
 type LevelUpStateReturn = ReturnType<typeof useLevelUpState>;
@@ -53,17 +52,4 @@ export function useLevelUpNavigation({
   }, [state, hasCompanion]);
 
   return { handleConfirm, handleClose, handleNext, handleBack };
-}
-
-function getMainDialogStep(
-  currentStep: LevelUpStep
-): 'automatic' | 'companion' | 'advancement' {
-  switch (currentStep) {
-    case 'automatic-benefits':
-      return 'automatic';
-    case 'companion-benefits':
-      return 'companion';
-    case 'advancement-options':
-      return 'advancement';
-  }
 }

@@ -80,26 +80,6 @@ export async function linkHomebrewToCharacter(
   return data as boolean;
 }
 
-export async function unlinkHomebrewFromCharacter(
-  homebrewId: string,
-  characterId: string
-): Promise<boolean> {
-  const { data, error } = await supabase.rpc('unlink_homebrew_from_character', {
-    homebrew_id: homebrewId,
-    character_id: characterId,
-  });
-
-  if (error) {
-    console.error(
-      'Error unlinking homebrew from character:',
-      error.message ?? error
-    );
-    throw error;
-  }
-
-  return data as boolean;
-}
-
 /**
  * Update the visibility of homebrew content
  */

@@ -30,7 +30,6 @@ export {
 export {
   getHomebrewContentBatch,
   getHomebrewForCharacter,
-  getMyHomebrewStats,
   listCampaignHomebrewContent,
   listMyHomebrewContent,
   listPublicHomebrewContent,
@@ -41,7 +40,6 @@ export {
   linkHomebrewToCampaign,
   linkHomebrewToCharacter,
   unlinkHomebrewFromCampaign,
-  unlinkHomebrewFromCharacter,
   updateHomebrewVisibility,
 } from './homebrew-storage-linking';
 
@@ -57,7 +55,6 @@ export {
   listHomebrewComments,
   listMyHomebrewCollections,
   listMyHomebrewStars,
-  removeHomebrewFromCollection,
   removeHomebrewStar,
 } from './homebrew-storage-engagement';
 

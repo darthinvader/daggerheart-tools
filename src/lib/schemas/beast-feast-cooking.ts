@@ -299,26 +299,6 @@ export const BeastFeastRecipeSchema = z.object({
 });
 
 // =====================================================================================
-// Cookbook - Party's shared recipe collection
-// =====================================================================================
-
-/**
- * The party's shared cookbook.
- * Per the rulebook: "The more the characters practice making meals with the
- * same flavor profile, the easier that combination becomes to prepare!"
- */
-const CookbookSchema = z.object({
-  id: z.string(),
-  name: z.string().default("Party's Cookbook"),
-  recipes: z.array(BeastFeastRecipeSchema).default([]),
-  totalMealsPrepared: z.number().min(0).default(0),
-  favoriteRecipeId: z.string().optional(),
-  notes: z.string().default(''),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
-});
-
-// =====================================================================================
 // Character Cooking State - Tracks ingredients and cooking capacity
 // =====================================================================================
 
@@ -701,43 +681,18 @@ const BEAST_FEAST_ARMOR = [
 ] as const;
 
 // =====================================================================================
-// Berry's Restaurant - The cave restaurant chain
-// =====================================================================================
-
-/**
- * Berry's Restaurant - Chain of cave restaurants.
- * When near an open Berry's during downtime, PCs can spend gold for food.
- */
-const BerrysRestaurantSchema = z.object({
-  id: z.string(),
-  locationName: z.string().default("Berry's"),
-  caveLayer: z
-    .enum(['Shallows', 'Twilight', 'Abyss', 'Hadral'])
-    .default('Shallows'),
-  isOpen: z.boolean().default(true),
-  specialOfTheDay: z.string().optional(),
-  rumors: z.array(z.string()).default([]),
-  notes: z.string().default(''),
-});
-
-// =====================================================================================
 // Type Exports
 // =====================================================================================
 
 export type FlavorType = z.infer<typeof FlavorTypeEnum>;
 export type FlavorDie = z.infer<typeof FlavorDieEnum>;
 export type FlavorProfile = z.infer<typeof FlavorProfileSchema>;
-type IngredientSourceType = z.infer<typeof IngredientSourceTypeEnum>;
-type IngredientQuality = z.infer<typeof IngredientQualityEnum>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type SpecialIngredient = z.infer<typeof SpecialIngredientSchema>;
 export type MealQuality = z.infer<typeof MealQualityEnum>;
 export type Meal = z.infer<typeof MealSchema>;
 export type BeastFeastRecipe = z.infer<typeof BeastFeastRecipeSchema>;
-type Cookbook = z.infer<typeof CookbookSchema>;
 export type CharacterCookingState = z.infer<typeof CharacterCookingStateSchema>;
-type CookingSession = z.infer<typeof CookingSessionSchema>;
-type BerrysRestaurant = z.infer<typeof BerrysRestaurantSchema>;
 
 // =====================================================================================
 // Utility Functions

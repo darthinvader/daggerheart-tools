@@ -7,7 +7,7 @@
 //   echo '{"query":"...","code":"..."}' | node scripts/swe-pruner-prune.mjs --stdin
 //
 import { readFileSync, existsSync } from 'fs';
-import { resolve, relative } from 'path';
+import { resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');

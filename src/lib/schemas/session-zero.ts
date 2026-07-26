@@ -549,9 +549,6 @@ export type CharacterConnection = z.infer<typeof CharacterConnectionSchema>;
 export type SafetyLine = z.infer<typeof SafetyLineSchema>;
 export type SafetyVeil = z.infer<typeof SafetyVeilSchema>;
 export type TableAgreement = z.infer<typeof TableAgreementSchema>;
-type SessionZeroQuestionAnswer = z.infer<
-  typeof SessionZeroQuestionAnswerSchema
->;
 export type WorldbuildingNote = z.infer<typeof WorldbuildingNoteSchema>;
 export type TonePreference = z.infer<typeof TonePreferenceSchema>;
 export type OptionalRulesConfig = z.infer<typeof OptionalRulesConfigSchema>;

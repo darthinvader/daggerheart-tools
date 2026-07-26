@@ -33,9 +33,3 @@ export interface DeathMoveState {
   deathMoveGeneration?: number;
   lastDeathMoveResult?: DeathMoveResult;
 }
-
-const DEFAULT_DEATH_MOVE_STATE: DeathMoveState = {
-  isUnconscious: false,
-  deathMovePending: false,
-  isDead: false,
-};

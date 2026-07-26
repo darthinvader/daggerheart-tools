@@ -36,16 +36,6 @@ export function rollDice(sides: number, count = 1): DiceRollResult {
   };
 }
 
-function rollEffectDie(notation: string): EffectDieResult {
-  const { count, sides } = parseDiceNotation(notation);
-  const result = rollDice(sides, count);
-  return {
-    notation,
-    rolls: result.rolls,
-    total: result.total,
-  };
-}
-
 /**
  * Roll effect dice from multi-dice notation (e.g., "2d6+1d4+3").
  * Supports multiple dice groups and flat modifiers separated by '+'.

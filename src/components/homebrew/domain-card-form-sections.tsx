@@ -10,7 +10,6 @@ import {
   Plus,
   Sparkles,
   Tag,
-  TrendingUp,
   Wand2,
   X,
   Zap,
@@ -18,11 +17,6 @@ import {
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -471,118 +465,6 @@ export function TagsSection({
           <Plus className="size-4" />
         </Button>
       </div>
-    </section>
-  );
-}
-
-// =====================================================================================
-// StatModifiersSection
-// =====================================================================================
-
-interface StatModifiersSectionProps {
-  hasModifiers: boolean;
-  setHasModifiers: (value: boolean) => void;
-  getModifierValue: (key: string) => string;
-  updateModifier: (key: string, value: string) => void;
-  domainStyle: DomainStyle;
-}
-
-function StatModifiersSection({
-  hasModifiers,
-  setHasModifiers,
-  getModifierValue,
-  updateModifier,
-  domainStyle,
-}: StatModifiersSectionProps) {
-  return (
-    <section
-      className={`space-y-4 rounded-lg border p-4 ${domainStyle.border} ${domainStyle.bg}`}
-    >
-      <Collapsible open={hasModifiers} onOpenChange={setHasModifiers}>
-        <CollapsibleTrigger asChild>
-          <div className="flex cursor-pointer items-center justify-between">
-            <h3 className="flex items-center gap-2 font-semibold">
-              <TrendingUp className={`size-4 ${domainStyle.text}`} />
-              Stat Modifiers
-            </h3>
-            <Badge variant="outline" className="text-xs">
-              {hasModifiers ? 'Enabled' : 'Click to add'}
-            </Badge>
-          </div>
-        </CollapsibleTrigger>
-        <p className="text-muted-foreground text-sm">
-          Explicit stat bonuses this card provides when equipped/active.
-        </p>
-
-        <CollapsibleContent className="mt-4 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Evasion</Label>
-              <Input
-                type="number"
-                value={getModifierValue('evasion')}
-                onChange={e => updateModifier('evasion', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Proficiency</Label>
-              <Input
-                type="number"
-                value={getModifierValue('proficiency')}
-                onChange={e => updateModifier('proficiency', e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Armor Score</Label>
-              <Input
-                type="number"
-                value={getModifierValue('armorScore')}
-                onChange={e => updateModifier('armorScore', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Attack Rolls</Label>
-              <Input
-                type="number"
-                value={getModifierValue('attackRolls')}
-                onChange={e => updateModifier('attackRolls', e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Spellcast Rolls</Label>
-              <Input
-                type="number"
-                value={getModifierValue('spellcastRolls')}
-                onChange={e => updateModifier('spellcastRolls', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Major Threshold</Label>
-              <Input
-                type="number"
-                value={getModifierValue('majorThreshold')}
-                onChange={e => updateModifier('majorThreshold', e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Severe Threshold</Label>
-            <Input
-              type="number"
-              value={getModifierValue('severeThreshold')}
-              onChange={e => updateModifier('severeThreshold', e.target.value)}
-              className="max-w-[200px]"
-            />
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
     </section>
   );
 }

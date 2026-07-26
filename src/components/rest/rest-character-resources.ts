@@ -27,14 +27,3 @@ export function restResourcesFromState(
     hopeMax: hopeWithScars.max,
   };
 }
-
-function toRestMoveResources(resources: RestCharacterResources) {
-  return {
-    currentHp: resources.hpMarked,
-    maxHp: resources.hpMax,
-    currentStress: resources.stressCurrent,
-    maxStress: resources.stressMax,
-    currentArmorMarked: resources.armorMarked,
-    totalArmorSlots: resources.armorTotal,
-  };
-}

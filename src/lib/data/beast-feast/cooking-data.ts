@@ -603,47 +603,6 @@ export const STARTER_RECIPES: Omit<
 // Cooking Utility Functions
 // =====================================================================================
 
-/**
- * Create a new ingredient with ID and timestamp.
- */
-function createIngredient(
-  data: Omit<Ingredient, 'id' | 'createdAt'>
-): Ingredient {
-  return {
-    ...data,
-    id: generateId('ing'),
-    createdAt: new Date().toISOString(),
-  };
-}
-
-/**
- * Create a new special ingredient with ID and timestamp.
- */
-function createSpecialIngredient(
-  data: Omit<SpecialIngredient, 'id' | 'createdAt'>
-): SpecialIngredient {
-  return {
-    ...data,
-    id: generateId('sp-ing'),
-    createdAt: new Date().toISOString(),
-  };
-}
-
-/**
- * Create a new recipe with IDs and timestamps.
- */
-function createRecipe(
-  data: Omit<BeastFeastRecipe, 'id' | 'createdAt' | 'updatedAt'>
-): BeastFeastRecipe {
-  const now = new Date().toISOString();
-  return {
-    ...data,
-    id: generateId('recipe'),
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
 /** All ingredient templates available for manual add / harvest tools. */
 export const ALL_INGREDIENT_TEMPLATES: Omit<Ingredient, 'id' | 'createdAt'>[] =
   [...PLOVER_CAVE_INGREDIENTS, ...FEATURED_INGREDIENTS];

@@ -77,34 +77,3 @@ export function calculateDamage(
     finalHp,
   };
 }
-
-function getDamageSeverity(
-  damage: number,
-  thresholds: HealthState['thresholds'],
-  enableCritical?: boolean
-): Severity | 'none' {
-  if (damage <= 0) return 'none';
-  if (enableCritical && thresholds.critical && damage >= thresholds.critical)
-    return 'critical';
-  if (damage >= thresholds.severe) return 'severe';
-  if (damage >= thresholds.major) return 'major';
-  return 'minor';
-}
-
-function formatDamageBreakdown(result: DamageResult): string[] {
-  const lines: string[] = [];
-
-  lines.push(`Incoming damage: ${result.incoming}`);
-  lines.push(`Severity: ${result.severity}`);
-  lines.push(`HP lost: ${result.hpLost}`);
-
-  if (result.armorSlotsSacrificed > 0) {
-    lines.push(`Armor slots sacrificed: ${result.armorSlotsSacrificed}`);
-  }
-
-  if (result.isDeadly) {
-    lines.push('WARNING: This damage would reduce HP to 0 or below!');
-  }
-
-  return lines;
-}

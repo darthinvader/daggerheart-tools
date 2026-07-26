@@ -46,7 +46,7 @@ function buildPruneQuery(rel) {
   return `Understand and modify ${rel}; keep lines needed for implementation and types.${hint}`;
 }
 
-function trySwePrune(rel, code) {
+function trySwePrune(rel, _code) {
   const url = process.env.SWE_PRUNER_URL;
   if (!url) return null;
   const query = buildPruneQuery(rel);

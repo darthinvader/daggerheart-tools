@@ -1,15 +1,10 @@
-import type { AuthError, Session, User } from '@supabase/supabase-js';
+import type { AuthError, User } from '@supabase/supabase-js';
 import { redirect } from '@tanstack/react-router';
 
 import { supabase } from './supabase';
 
 export interface AuthResult {
   user: User | null;
-  error: AuthError | null;
-}
-
-interface SessionResult {
-  session: Session | null;
   error: AuthError | null;
 }
 
@@ -64,14 +59,6 @@ export async function signOut(): Promise<{ error: AuthError | null }> {
 }
 
 /**
- * Get the current session
- */
-async function getSession(): Promise<SessionResult> {
-  const { data, error } = await supabase.auth.getSession();
-  return { session: data.session, error };
-}
-
-/**
  * Get the current user
  */
 async function getUser(): Promise<AuthResult> {
@@ -80,28 +67,6 @@ async function getUser(): Promise<AuthResult> {
     error,
   } = await supabase.auth.getUser();
   return { user, error };
-}
-
-/**
- * Send password reset email
- */
-async function resetPassword(
-  email: string
-): Promise<{ error: AuthError | null }> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/reset-password`,
-  });
-  return { error };
-}
-
-/**
- * Update user password (after reset)
- */
-async function updatePassword(newPassword: string): Promise<AuthResult> {
-  const { data, error } = await supabase.auth.updateUser({
-    password: newPassword,
-  });
-  return { user: data.user, error };
 }
 
 /**
