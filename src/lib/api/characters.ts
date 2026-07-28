@@ -47,6 +47,14 @@ export { createDefaultCharacter } from './defaults';
 export type { CharacterRecord } from './character-record';
 
 // Summary for list view (lighter weight)
+export interface CharacterVitals {
+  hp: { current: number; max: number };
+  stress: { current: number; max: number };
+  hope: { current: number; max: number };
+  evasion: number;
+  armor: { current: number; max: number };
+}
+
 export interface CharacterSummary {
   id: string;
   name: string;
@@ -55,12 +63,14 @@ export interface CharacterSummary {
   className: string;
   subclass: string;
   level: number;
+  vitals?: CharacterVitals;
   deletedAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
 
 export function toCharacterSummary(char: CharacterRecord): CharacterSummary {
+  const resources = char.resources;
   return {
     id: char.id,
     name: char.identity.name || 'Unnamed Character',
@@ -69,6 +79,27 @@ export function toCharacterSummary(char: CharacterRecord): CharacterSummary {
     className: char.classDraft.className || '',
     subclass: char.classDraft.subclassName || '',
     level: char.progression.currentLevel,
+    vitals: resources
+      ? {
+          hp: {
+            current: resources.hp?.current ?? 0,
+            max: resources.hp?.max ?? 0,
+          },
+          stress: {
+            current: resources.stress?.current ?? 0,
+            max: resources.stress?.max ?? 0,
+          },
+          hope: {
+            current: resources.hope?.current ?? 0,
+            max: resources.hope?.max ?? 0,
+          },
+          evasion: resources.evasion ?? 0,
+          armor: {
+            current: resources.armorScore?.current ?? 0,
+            max: resources.armorScore?.max ?? 0,
+          },
+        }
+      : undefined,
     deletedAt: char.deletedAt ?? null,
     createdAt: char.createdAt ?? undefined,
     updatedAt: char.updatedAt ?? undefined,

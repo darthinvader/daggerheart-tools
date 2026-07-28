@@ -484,9 +484,9 @@ export function rowToHomebrewContent(row: HomebrewContentRow): HomebrewContent {
     viewCount: row.view_count,
     starCount: row.star_count,
     commentCount: row.comment_count,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-    deletedAt: row.deleted_at,
+    createdAt: new Date(row.created_at).toISOString(),
+    updatedAt: new Date(row.updated_at).toISOString(),
+    deletedAt: row.deleted_at ? new Date(row.deleted_at).toISOString() : null,
   };
 
   const parsed = HomebrewContentSchema.safeParse({

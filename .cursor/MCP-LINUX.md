@@ -54,7 +54,7 @@ Vercel in this repo uses `mcp-remote` (stdio wrapper) instead of raw HTTP to red
 If `db push` hangs or fails on “Initialising login role…” (common on hosted projects):
 
 ```bash
-pnpm supabase:apply:sql supabase/migrations/manual-pending-023-024.sql
+pnpm supabase:apply:sql supabase/migrations/001_schema.sql
 ```
 
 This uses the Management API with `SUPABASE_ACCESS_TOKEN` — no database password required.

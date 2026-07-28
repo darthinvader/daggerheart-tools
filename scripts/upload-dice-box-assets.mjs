@@ -3,7 +3,7 @@
  * Upload @3d-dice/dice-box-threejs package assets → Supabase Storage (game-assets bucket).
  *
  * Prerequisites:
- *   1. Apply migration 022_dice_box_assets_bucket.sql (or MCP apply_migration)
+ *   1. Apply migration 003_policies.sql (or MCP apply_migration) — creates the bucket
  *   2. One of:
  *      - `supabase login` then run with --linked
  *      - SUPABASE_ACCESS_TOKEN in .env (dashboard → Account → Access Tokens)

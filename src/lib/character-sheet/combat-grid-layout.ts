@@ -126,7 +126,9 @@ const TOP_ROW_Y_END = Math.max(...Object.values(TOP_ROW_H));
 const FEATURE_ROW_H = 20;
 const ANCESTRY_FEATURES_H = Math.round(FEATURE_ROW_H / 3);
 const COMMUNITY_FEATURES_H = Math.round(FEATURE_ROW_H / 3);
-const COMMUNITY_FEATURES_W = Math.round(COMPACT_W / 2);
+// Community feature card (name + badge + description) needs the same default
+// width as ancestry — half-width clipped the card text at the panel edge.
+const COMMUNITY_FEATURES_W = COMPACT_W;
 
 const LEGACY_LOADOUT_TILE = 33;
 const LOADOUT_W = Math.round(LEGACY_LOADOUT_TILE * 0.7);

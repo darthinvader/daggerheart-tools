@@ -3,11 +3,14 @@ import {
   ArrowRight,
   Clock,
   Eye,
+  Heart,
   MoreHorizontal,
   Shield,
+  ShieldHalf,
+  Sparkles,
   Trash2,
   Undo2,
-  User,
+  Zap,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -31,22 +34,77 @@ import { getClassVisualConfig } from '@/lib/utils/class-visual-config';
 import { formatRelativeTimeOptional } from '@/lib/utils/date';
 import { getInitials } from '@/lib/utils/string';
 
-function CharacterMetaChips({ character }: { character: CharacterSummary }) {
-  if (!character.ancestry && !character.community) return null;
+function VitalChip({
+  icon: Icon,
+  iconClassName,
+  label,
+  value,
+  title,
+}: {
+  icon: typeof Heart;
+  iconClassName: string;
+  label?: string;
+  value: string;
+  title: string;
+}) {
+  return (
+    <span
+      className="bg-muted/70 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] tabular-nums"
+      title={title}
+    >
+      <Icon className={cn('size-3', iconClassName)} />
+      {label && <span className="text-muted-foreground">{label}</span>}
+      <span className="font-medium">{value}</span>
+    </span>
+  );
+}
+
+function CharacterVitalsChips({ character }: { character: CharacterSummary }) {
+  const vitals = character.vitals;
+  if (!vitals) return null;
 
   return (
-    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-      {character.ancestry && (
-        <span className="bg-muted/80 text-muted-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
-          <User className="size-3" />
-          {character.ancestry}
-        </span>
+    <div className="mt-1.5 flex flex-wrap items-center gap-1">
+      {vitals.hp.max > 0 && (
+        <VitalChip
+          icon={Heart}
+          iconClassName="text-rose-500"
+          label="HP"
+          value={`${vitals.hp.current}/${vitals.hp.max}`}
+          title="Hit points (current / max)"
+        />
       )}
-      {character.community && (
-        <span className="bg-muted/80 text-muted-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
-          <Shield className="size-3" />
-          {character.community}
-        </span>
+      {vitals.stress.max > 0 && (
+        <VitalChip
+          icon={Zap}
+          iconClassName="text-amber-500"
+          value={`${vitals.stress.current}/${vitals.stress.max}`}
+          title="Stress (marked / max)"
+        />
+      )}
+      {vitals.hope.max > 0 && (
+        <VitalChip
+          icon={Sparkles}
+          iconClassName="text-sky-500"
+          value={`${vitals.hope.current}/${vitals.hope.max}`}
+          title="Hope (current / max)"
+        />
+      )}
+      {vitals.evasion > 0 && (
+        <VitalChip
+          icon={Shield}
+          iconClassName="text-emerald-500"
+          value={String(vitals.evasion)}
+          title="Evasion"
+        />
+      )}
+      {vitals.armor.max > 0 && (
+        <VitalChip
+          icon={ShieldHalf}
+          iconClassName="text-slate-400"
+          value={`${vitals.armor.current}/${vitals.armor.max}`}
+          title="Armor slots (marked / max)"
+        />
       )}
     </div>
   );
@@ -126,10 +184,10 @@ function CharacterSummaryCard({
         />
       )}
 
-      <div className="pointer-events-none relative flex items-start gap-3 p-3.5 sm:p-4">
+      <div className="pointer-events-none relative flex items-center gap-3 p-3">
         <div
           className={cn(
-            'ring-border/40 flex size-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold shadow-sm ring-1 sm:size-12',
+            'ring-border/40 flex size-10 shrink-0 items-center justify-center rounded-lg text-xs font-bold shadow-sm ring-1',
             config.tint,
             config.text,
             isTrash && 'opacity-75'
@@ -139,10 +197,10 @@ function CharacterSummaryCard({
         </div>
 
         <div className="min-w-0 flex-1 pr-14 sm:pr-16">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <p
               className={cn(
-                'truncate text-sm font-semibold sm:text-base',
+                'truncate text-sm font-semibold',
                 isTrash && 'text-muted-foreground',
                 !isTrash && 'group-hover:text-primary transition-colors'
               )}
@@ -152,7 +210,7 @@ function CharacterSummaryCard({
             <Badge
               variant="secondary"
               className={cn(
-                'h-5 shrink-0 px-1.5 text-[10px] tabular-nums sm:text-[11px]',
+                'h-4.5 shrink-0 px-1.5 text-[10px] tabular-nums',
                 config.bg,
                 config.text
               )}
@@ -160,7 +218,10 @@ function CharacterSummaryCard({
               Lvl {character.level}
             </Badge>
             {isTrash && (
-              <Badge variant="outline" className="h-5 text-[10px] font-normal">
+              <Badge
+                variant="outline"
+                className="h-4.5 text-[10px] font-normal"
+              >
                 In trash
               </Badge>
             )}
@@ -168,32 +229,40 @@ function CharacterSummaryCard({
 
           <p
             className={cn(
-              'mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs sm:text-sm',
-              config.text
+              'mt-0.5 truncate text-xs',
+              config.text,
+              isTrash && 'text-muted-foreground'
             )}
           >
             <span className="inline-flex items-center gap-1 font-medium">
-              <ClassIcon className="size-3.5 shrink-0" />
+              <ClassIcon className="size-3 shrink-0" />
               {character.className}
             </span>
             {character.subclass && (
-              <>
-                <span className="text-muted-foreground/50">·</span>
-                <span className="text-muted-foreground font-normal">
-                  {character.subclass}
-                </span>
-              </>
+              <span className="text-muted-foreground font-normal">
+                {' · '}
+                {character.subclass}
+              </span>
+            )}
+            {(character.ancestry || character.community) && (
+              <span className="text-muted-foreground/80 font-normal">
+                {' · '}
+                {[character.ancestry, character.community]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
             )}
           </p>
 
-          <CharacterMetaChips character={character} />
-
-          {relativeTime && (
-            <p className="text-muted-foreground mt-1.5 inline-flex items-center gap-1 text-[11px]">
-              <Clock className="size-3" />
-              {isTrash ? 'Deleted' : 'Updated'} {relativeTime}
-            </p>
-          )}
+          <div className="flex items-end justify-between gap-2">
+            {!isTrash && <CharacterVitalsChips character={character} />}
+            {relativeTime && (
+              <p className="text-muted-foreground mt-1.5 ml-auto inline-flex shrink-0 items-center gap-1 text-[10px]">
+                <Clock className="size-2.5" />
+                {isTrash ? 'Deleted' : 'Updated'} {relativeTime}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Desktop hover actions — above the card link */}

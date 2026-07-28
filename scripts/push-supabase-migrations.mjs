@@ -33,7 +33,7 @@ if (!process.env.SUPABASE_ACCESS_TOKEN) {
       '  2. Add to .env: SUPABASE_ACCESS_TOKEN=sbp_...',
       '  3. Re-run: pnpm supabase:push',
       '',
-      '  Or apply SQL manually: supabase/migrations/manual-pending-023-024.sql',
+      '  Or apply SQL manually from supabase/migrations/ (000_reset → 003_policies, in order)',
     ].join('\n')
   );
   process.exit(1);

@@ -99,7 +99,7 @@ describe('combat grid density', () => {
     expect(experiences?.h).toBe(8);
     expect(ancestry?.h).toBe(7);
     expect(community?.h).toBe(7);
-    expect(community?.w).toBe(9);
+    expect(community?.w).toBe(18);
     expect(loadout?.h).toBe(21);
     expect(equipment?.h).toBe(11);
     expect(equipment?.w).toBe(29);

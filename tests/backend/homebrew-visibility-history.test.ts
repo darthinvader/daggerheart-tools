@@ -1,34 +1,32 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 /**
- * Contract test for migration 026 — homebrew draft visibility + linear
- * revision history. Guards the pieces the frontend relies on: the
- * ('private','draft','public') enum, campaign_only retirement, GM/collaborator
- * read paths, forks landing as drafts, and the revision table/RLS/trigger.
+ * Contract test for the consolidated migrations — homebrew draft visibility
+ * + linear revision history. Guards the pieces the frontend relies on: the
+ * ('private','draft','public') visibility CHECK, GM/collaborator read paths,
+ * forks landing as drafts, and the revision table/RLS/trigger. Reads all
+ * migration files concatenated so it survives statements moving between the
+ * consolidated files (001_schema / 002_functions / 003_policies).
  */
-const sql = readFileSync(
-  join(__dirname, '../../supabase/migrations/026_homebrew_draft_history.sql'),
-  'utf8'
-);
+const migrationsDir = join(__dirname, '../../supabase/migrations');
+const sql = readdirSync(migrationsDir)
+  .filter(name => name.endsWith('.sql'))
+  .sort()
+  .map(name => readFileSync(join(migrationsDir, name), 'utf8'))
+  .join('\n');
 
-describe('migration 026: visibility enum', () => {
+describe('homebrew visibility: enum', () => {
   it('constrains visibility to private/draft/public', () => {
     expect(sql).toMatch(
       /CHECK \(visibility IN \('private', 'draft', 'public'\)\)/
     );
   });
-
-  it('backfills campaign_only rows to private', () => {
-    expect(sql).toMatch(
-      /UPDATE homebrew_content[\s\S]*SET visibility = 'private'[\s\S]*WHERE visibility = 'campaign_only'/
-    );
-  });
 });
 
-describe('migration 026: read access', () => {
+describe('homebrew visibility: read access', () => {
   it('lets collaborators view shared private/draft content', () => {
     expect(sql).toMatch(
       /CREATE OR REPLACE FUNCTION can_view_homebrew_content[\s\S]*homebrew_collaborators/
@@ -49,7 +47,7 @@ describe('migration 026: read access', () => {
   });
 });
 
-describe('migration 026: forking', () => {
+describe('homebrew visibility: forking', () => {
   it('creates forks as drafts', () => {
     expect(sql).toMatch(
       /CREATE OR REPLACE FUNCTION fork_homebrew_content[\s\S]*'draft',/
@@ -57,7 +55,7 @@ describe('migration 026: forking', () => {
   });
 });
 
-describe('migration 026: revision history', () => {
+describe('homebrew visibility: revision history', () => {
   it('creates the homebrew_revisions table with RLS enabled', () => {
     expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS homebrew_revisions/);
     expect(sql).toMatch(

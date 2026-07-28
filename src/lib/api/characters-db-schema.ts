@@ -48,7 +48,7 @@ export type CharacterDbWriteColumn =
 
 /**
  * Columns added in later migrations — safe to omit when remote DB is behind.
- * Migration 024: sync_metadata
+ * Consolidated schema: sync_metadata ships in 001_schema.sql.
  */
 export const CHARACTER_DB_OPTIONAL_COLUMNS = [
   'sync_metadata',
@@ -59,7 +59,7 @@ export const CHARACTER_DB_OPTIONAL_COLUMN_MIGRATIONS: Record<
   (typeof CHARACTER_DB_OPTIONAL_COLUMNS)[number],
   string
 > = {
-  sync_metadata: '024_character_sync_metadata.sql',
+  sync_metadata: '001_schema.sql',
 };
 
 export const CHARACTER_DB_WRITE_COLUMNS = Object.values(

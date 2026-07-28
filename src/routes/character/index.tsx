@@ -128,9 +128,9 @@ function CharactersLoading() {
       </div>
       <HubSection>
         <div className="skeleton-wave mb-6 h-10 rounded-lg" />
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {[1, 2, 3, 4, 5, 6].map(i => (
-            <div key={i} className="skeleton-wave h-40 rounded-xl" />
+            <div key={i} className="skeleton-wave h-28 rounded-xl" />
           ))}
         </div>
       </HubSection>
