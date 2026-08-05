@@ -4,27 +4,10 @@
  */
 
 import { chromium } from 'playwright';
-import { existsSync, readFileSync } from 'fs';
-import { resolve } from 'path';
 
-function loadEnv() {
-  const envPath = resolve(process.cwd(), '.env');
-  if (!existsSync(envPath)) return;
-  for (const line of readFileSync(envPath, 'utf8').split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eq = trimmed.indexOf('=');
-    if (eq === -1) continue;
-    const key = trimmed.slice(0, eq).trim();
-    const value = trimmed
-      .slice(eq + 1)
-      .trim()
-      .replace(/^["']|["']$/g, '');
-    if (!process.env[key]) process.env[key] = value;
-  }
-}
+import { loadDotEnv } from '../load-dotenv.mjs';
 
-loadEnv();
+loadDotEnv();
 
 export const BASE = process.env.QA_BASE_URL || 'http://localhost:5173';
 const QA_EMAIL =
@@ -38,6 +21,15 @@ const QA_PASSWORD =
 export const DEFAULT_CHARACTER_PATH =
   process.env.QA_CHARACTER_PATH ||
   '/character/d760d427-f6c1-4d8f-bd8d-ac429d018678';
+
+/**
+ * Known-noise console filter: favicon, aborted preloads, realtime ws hiccups,
+ * third-party embeds, and the TanStack Router dev-only useInsertionEffect
+ * warning (stripped in prod). Compose per-script extras:
+ * `new RegExp(`${BENIGN_NOISE.source}|extra1|extra2`, 'i')`.
+ */
+export const BENIGN_NOISE =
+  /favicon|net::ERR_ABORTED|WebSocket|realtime|youtube|ytimg|Third-party cookie|useInsertionEffect must not schedule updates/i;
 
 const results = [];
 
@@ -53,6 +45,25 @@ export function fail(name, detail) {
 
 export function getResults() {
   return results;
+}
+
+/**
+ * Attach console/pageerror/network collectors; returns the bucket they fill.
+ * Detach with page.removeAllListeners('console'|'pageerror'|'response').
+ * @param {import('playwright').Page} page
+ */
+export function collectErrors(page) {
+  const bucket = { errors: [], failedRequests: [] };
+  page.on('console', msg => {
+    if (msg.type() === 'error') bucket.errors.push(msg.text());
+  });
+  page.on('pageerror', err => bucket.errors.push(String(err)));
+  page.on('response', res => {
+    if (res.status() >= 400) {
+      bucket.failedRequests.push(`${res.status()} ${res.url()}`);
+    }
+  });
+  return bucket;
 }
 
 /**
@@ -114,6 +125,24 @@ export async function login(page, options = {}) {
     timeout: loginTimeout,
   });
   pass(`Login (${QA_EMAIL})`);
+}
+
+/**
+ * Form login as an arbitrary account (multi-user QA); clears stale session first.
+ * @param {import('playwright').Page} page
+ * @param {string} email
+ * @param {string} password
+ */
+export async function loginAs(page, email, password) {
+  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.localStorage.clear());
+  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
+  await page.getByRole('textbox', { name: 'Email' }).fill(email);
+  await page.getByRole('textbox', { name: 'Password' }).fill(password);
+  await page.locator('form').evaluate(f => f.requestSubmit());
+  await page.waitForURL(url => !url.pathname.includes('/login'), {
+    timeout: 20000,
+  });
 }
 
 /**

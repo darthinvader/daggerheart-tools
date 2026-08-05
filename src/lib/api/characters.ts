@@ -79,27 +79,13 @@ export function toCharacterSummary(char: CharacterRecord): CharacterSummary {
     className: char.classDraft.className || '',
     subclass: char.classDraft.subclassName || '',
     level: char.progression.currentLevel,
-    vitals: resources
-      ? {
-          hp: {
-            current: resources.hp?.current ?? 0,
-            max: resources.hp?.max ?? 0,
-          },
-          stress: {
-            current: resources.stress?.current ?? 0,
-            max: resources.stress?.max ?? 0,
-          },
-          hope: {
-            current: resources.hope?.current ?? 0,
-            max: resources.hope?.max ?? 0,
-          },
-          evasion: resources.evasion ?? 0,
-          armor: {
-            current: resources.armorScore?.current ?? 0,
-            max: resources.armorScore?.max ?? 0,
-          },
-        }
-      : undefined,
+    vitals: {
+      hp: resources.hp,
+      stress: resources.stress,
+      hope: resources.hope,
+      evasion: resources.evasion,
+      armor: resources.armorScore,
+    },
     deletedAt: char.deletedAt ?? null,
     createdAt: char.createdAt ?? undefined,
     updatedAt: char.updatedAt ?? undefined,

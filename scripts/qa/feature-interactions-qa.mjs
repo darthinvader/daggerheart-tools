@@ -17,9 +17,12 @@ import { resolve } from 'path';
 
 import {
   BASE,
+  BENIGN_NOISE,
+  collectErrors,
   exitWithResults,
   fail,
   launchBrowser,
+  loginAs,
   pass,
 } from './_bootstrap.mjs';
 
@@ -39,15 +42,13 @@ const outDir = resolve(
 );
 mkdirSync(outDir, { recursive: true });
 
-const benign =
-  /favicon|net::ERR_ABORTED|WebSocket|realtime|youtube|ytimg|Third-party cookie|useInsertionEffect must not schedule updates|AudioContext|user gesture|play\(\)|Unable to load audio|Failed to load resource.*(400|401|404|406)|Failed to load resource: net::ERR_FAILED|requestfailed:.*(storage\/v1|\.mp3|\.webp|\.png)/i;
+const benign = new RegExp(
+  `${BENIGN_NOISE.source}|AudioContext|user gesture|play\\(\\)|Unable to load audio|Failed to load resource.*(400|401|404|406)|Failed to load resource: net::ERR_FAILED|requestfailed:.*(storage/v1|\\.mp3|\\.webp|\\.png)`,
+  'i'
+);
 
 function freshBucket(page) {
-  const bucket = { errors: [] };
-  page.on('console', msg => {
-    if (msg.type() === 'error') bucket.errors.push(msg.text());
-  });
-  page.on('pageerror', err => bucket.errors.push(String(err)));
+  const bucket = collectErrors(page);
   // Attach URLs to bare net::ERR_FAILED resource errors so they can be
   // classified (aborted fetches on tab switch vs genuinely missing assets).
   page.on('requestfailed', req => {
@@ -56,27 +57,15 @@ function freshBucket(page) {
   return bucket;
 }
 
-function checkBucket(name, bucket, extraOk = true) {
+function checkBucket(name, bucket) {
   const errors = bucket.errors.filter(e => !benign.test(e));
   bucket.errors.length = 0;
   if (errors.length > 0) {
     fail(name, `console: ${errors[0].slice(0, 250)}`);
     return false;
   }
-  if (extraOk) pass(name);
+  pass(name);
   return true;
-}
-
-async function login(page, email, password) {
-  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.evaluate(() => window.localStorage.clear());
-  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.getByRole('textbox', { name: 'Email' }).fill(email);
-  await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.locator('form').evaluate(f => f.requestSubmit());
-  await page.waitForURL(url => !url.pathname.includes('/login'), {
-    timeout: 20000,
-  });
 }
 
 const shot = (page, name) =>
@@ -90,7 +79,7 @@ console.log('\n=== Character sheet sections + damage flow (qa-gm) ===');
     viewport: { width: 1440, height: 900 },
   });
   const bucket = freshBucket(page);
-  await login(page, GM_EMAIL, GM_PASSWORD);
+  await loginAs(page, GM_EMAIL, GM_PASSWORD);
 
   await page.goto(`${BASE}/character/${GM_CHARACTER_ID}`, {
     waitUntil: 'networkidle',
@@ -168,7 +157,7 @@ console.log('\n=== Table tools dice (qa-gm) ===');
     viewport: { width: 1440, height: 900 },
   });
   const bucket = freshBucket(page);
-  await login(page, GM_EMAIL, GM_PASSWORD);
+  await loginAs(page, GM_EMAIL, GM_PASSWORD);
   await page.goto(`${BASE}/gm/table-tools`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
   try {
@@ -278,7 +267,7 @@ console.log('\n=== Scheduling poll vote (player1 via share link) ===');
     viewport: { width: 1440, height: 900 },
   });
   const bucket = freshBucket(page);
-  await login(page, PLAYER1_EMAIL, PLAYER1_PASSWORD);
+  await loginAs(page, PLAYER1_EMAIL, PLAYER1_PASSWORD);
   await page.goto(`${BASE}/schedule/${POLL_SHARE_CODE}`, {
     waitUntil: 'networkidle',
   });
@@ -316,7 +305,7 @@ console.log('\n=== Homebrew detail + star + split (qa-player2) ===');
     viewport: { width: 1440, height: 900 },
   });
   const bucket = freshBucket(page);
-  await login(page, PLAYER2_EMAIL, PLAYER2_PASSWORD);
+  await loginAs(page, PLAYER2_EMAIL, PLAYER2_PASSWORD);
 
   await page.goto(`${BASE}/homebrew/browse`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
@@ -365,7 +354,7 @@ console.log('\n=== Accent theme switcher (qa-gm) ===');
     viewport: { width: 1440, height: 900 },
   });
   const bucket = freshBucket(page);
-  await login(page, GM_EMAIL, GM_PASSWORD);
+  await loginAs(page, GM_EMAIL, GM_PASSWORD);
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
   try {

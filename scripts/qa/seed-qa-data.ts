@@ -12,9 +12,6 @@
  *
  * Run: pnpm qa:seed
  */
-import fs from 'node:fs';
-import path from 'node:path';
-
 import type { User } from '@supabase/supabase-js';
 
 import type {
@@ -25,30 +22,10 @@ import type {
   SessionNote,
 } from '@/lib/schemas/campaign';
 
-// ---------------------------------------------------------------------------
+import { loadDotEnv } from '../load-dotenv.mjs';
+
 // Env bootstrap — must run BEFORE importing app modules (they read
 // NEXT_PUBLIC_SUPABASE_* at module scope; .env provides VITE_* fallbacks).
-// ---------------------------------------------------------------------------
-function loadDotEnv(cwd = process.cwd()): void {
-  const envPath = path.join(cwd, '.env');
-  if (!fs.existsSync(envPath)) return;
-  for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eq = trimmed.indexOf('=');
-    if (eq <= 0) continue;
-    const key = trimmed.slice(0, eq).trim();
-    let value = trimmed.slice(eq + 1).trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1);
-    }
-    if (process.env[key] === undefined) process.env[key] = value;
-  }
-}
-
 loadDotEnv();
 process.env.NEXT_PUBLIC_SUPABASE_URL ??= process.env.VITE_SUPABASE_URL;
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??=

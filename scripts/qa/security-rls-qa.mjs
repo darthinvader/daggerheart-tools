@@ -39,6 +39,13 @@ function check(name, pass, detail = '') {
 const newAnonClient = () =>
   createClient(url, anonKey, { auth: { persistSession: false } });
 
+// 1x1 PNG — the game-assets bucket only allows image/* and audio/* mime types,
+// so use a permitted type: rejection must come from auth, not the mime filter.
+const PNG_1PX = new Blob(
+  [Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), c => c.charCodeAt(0))],
+  { type: 'image/png' }
+);
+
 /** Tables that must never expose rows to anonymous callers. */
 const PRIVATE_TABLES = [
   'characters',
@@ -126,15 +133,9 @@ console.log('\n[2] Anonymous write denial');
 console.log('\n[3] Storage bucket policies');
 // ---------------------------------------------------------------------------
 {
-  // 1x1 PNG — bucket only allows image/* and audio/* mime types, so use a
-  // permitted type: rejection here must come from auth, not the mime filter.
-  const png = new Blob(
-    [Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), c => c.charCodeAt(0))],
-    { type: 'image/png' }
-  );
   const { error } = await anon.storage
     .from('game-assets')
-    .upload(`qa/anon-${Date.now()}.png`, png, { contentType: 'image/png' });
+    .upload(`qa/anon-${Date.now()}.png`, PNG_1PX, { contentType: 'image/png' });
   check('anon storage upload → rejected', Boolean(error), error?.message);
 
   const { error: listErr } = await anon.storage.from('game-assets').list();
@@ -208,14 +209,10 @@ const seed = { characterId: null, campaignId: null, homebrewId: null };
     });
   check('A UPSERT rules_reading_progress', !progErr, progErr?.message);
 
-  const png = new Blob(
-    [Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), c => c.charCodeAt(0))],
-    { type: 'image/png' }
-  );
   seed.uploadPath = `qa/userA-${Date.now()}.png`;
   const { error: upErr } = await clientA.storage
     .from('game-assets')
-    .upload(seed.uploadPath, png, { contentType: 'image/png' });
+    .upload(seed.uploadPath, PNG_1PX, { contentType: 'image/png' });
   check('A storage upload (authenticated) → allowed', !upErr, upErr?.message);
 }
 

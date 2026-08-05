@@ -15,9 +15,12 @@ import { resolve } from 'path';
 
 import {
   BASE,
+  BENIGN_NOISE,
+  collectErrors,
   exitWithResults,
   fail,
   launchBrowser,
+  loginAs,
   pass,
 } from './_bootstrap.mjs';
 
@@ -37,31 +40,13 @@ const outDir = resolve(
 );
 mkdirSync(outDir, { recursive: true });
 
-async function login(page, email, password) {
-  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.evaluate(() => window.localStorage.clear());
-  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.getByRole('textbox', { name: 'Email' }).fill(email);
-  await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.locator('form').evaluate(f => f.requestSubmit());
-  await page.waitForURL(url => !url.pathname.includes('/login'), {
-    timeout: 20000,
-  });
-}
-
-function attach(page, bucket) {
-  page.on('console', msg => {
-    if (msg.type() === 'error') bucket.errors.push(msg.text());
-  });
-  page.on('pageerror', err => bucket.errors.push(String(err)));
-}
-
-const benign =
-  /favicon|net::ERR_ABORTED|WebSocket|realtime|youtube|ytimg|Third-party cookie|useInsertionEffect must not schedule updates|not found|404|NOT_FOUND|PGRST|Failed to load resource.*(400|401|404|406)/i;
+const benign = new RegExp(
+  `${BENIGN_NOISE.source}|not found|404|NOT_FOUND|PGRST|Failed to load resource.*(400|401|404|406)`,
+  'i'
+);
 
 async function checkPage(page, name, route, { expectText, waitMs = 1800 } = {}) {
-  const bucket = { errors: [] };
-  attach(page, bucket);
+  const bucket = collectErrors(page);
   await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(waitMs);
   const slug = name.replace(/[^a-z0-9]+/gi, '_');
@@ -124,7 +109,7 @@ console.log('\n=== Invalid inputs (signed in as qa-gm) ===');
   const { browser, page } = await launchBrowser({
     viewport: { width: 1440, height: 900 },
   });
-  await login(page, GM_EMAIL, GM_PASSWORD);
+  await loginAs(page, GM_EMAIL, GM_PASSWORD);
   pass('login as qa-gm');
 
   await checkPage(page, 'bad character id', `/character/${DEAD_UUID}`);
@@ -175,7 +160,7 @@ console.log('\n=== Permission boundary (player2, not GM) ===');
   const { browser, page } = await launchBrowser({
     viewport: { width: 1440, height: 900 },
   });
-  await login(page, PLAYER2_EMAIL, PLAYER2_PASSWORD);
+  await loginAs(page, PLAYER2_EMAIL, PLAYER2_PASSWORD);
   pass('login as qa-player2');
 
   // Player2 is a campaign MEMBER but not the GM. The GM studio route should
@@ -204,7 +189,7 @@ console.log('\n=== Empty-state account (qa-empty) ===');
   const { browser, page } = await launchBrowser({
     viewport: { width: 1440, height: 900 },
   });
-  await login(page, EMPTY_EMAIL, EMPTY_PASSWORD);
+  await loginAs(page, EMPTY_EMAIL, EMPTY_PASSWORD);
   pass('login as qa-empty');
 
   await checkPage(page, 'empty home', '/');

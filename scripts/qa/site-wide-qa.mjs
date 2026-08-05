@@ -20,9 +20,12 @@ import { createClient } from '@supabase/supabase-js';
 
 import {
   BASE,
+  BENIGN_NOISE,
+  collectErrors,
   exitWithResults,
   fail,
   launchBrowser,
+  loginAs,
   pass,
 } from './_bootstrap.mjs';
 
@@ -54,21 +57,8 @@ async function getShareCode() {
   return data?.share_code ?? null;
 }
 
-function attachErrorCollectors(page, bucket) {
-  page.on('console', msg => {
-    if (msg.type() === 'error') bucket.consoleErrors.push(msg.text());
-  });
-  page.on('pageerror', err => bucket.pageErrors.push(String(err)));
-  page.on('response', res => {
-    if (res.status() >= 400) {
-      bucket.failedRequests.push(`${res.status()} ${res.url()}`);
-    }
-  });
-}
-
-async function visitPage(page, route, { waitMs = 1500, prefix = '' } = {}) {
-  const bucket = { consoleErrors: [], pageErrors: [], failedRequests: [] };
-  attachErrorCollectors(page, bucket);
+async function visitPage(page, route, { prefix = '' } = {}) {
+  const bucket = collectErrors(page);
   const slug =
     prefix +
     (route === '/' ? 'index' : route.replaceAll('/', '_').replace(/^_/, ''));
@@ -77,33 +67,22 @@ async function visitPage(page, route, { waitMs = 1500, prefix = '' } = {}) {
       waitUntil: 'networkidle',
       timeout: 30000,
     });
-    await page.waitForTimeout(waitMs);
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: `${outDir}/${slug}.png`, fullPage: true });
 
-    // Ignore noisy benign errors: favicon, third-party (YouTube embeds),
-    // Supabase realtime websocket hiccups in dev, and the known upstream
-    // TanStack Router dev-only warning (Transitioner calls setState during a
-    // history notification inside a React commit; stripped in prod builds).
-    const consoleErrors = bucket.consoleErrors.filter(
-      e =>
-        !/favicon|net::ERR_ABORTED|WebSocket|realtime|youtube|ytimg|Third-party cookie|useInsertionEffect must not schedule updates/i.test(
-          e
-        )
-    );
+    const errors = bucket.errors.filter(e => !BENIGN_NOISE.test(e));
     const failedRequests = bucket.failedRequests.filter(
       r => !/favicon|youtube|ytimg|\/realtime\//i.test(r)
     );
 
-    if (bucket.pageErrors.length > 0) {
-      fail(route, `pageerror: ${bucket.pageErrors[0].slice(0, 300)}`);
-    } else if (consoleErrors.length > 0) {
-      fail(route, `console: ${consoleErrors[0].slice(0, 300)}`);
+    if (errors.length > 0) {
+      fail(route, `console: ${errors[0].slice(0, 300)}`);
     } else if (failedRequests.length > 0) {
       fail(route, `network: ${failedRequests[0].slice(0, 300)}`);
     } else {
       pass(route);
     }
-    for (const e of consoleErrors.slice(0, 3)) {
+    for (const e of errors.slice(0, 3)) {
       console.log(`    console: ${e.slice(0, 200)}`);
     }
     for (const r of failedRequests.slice(0, 3)) {
@@ -131,14 +110,8 @@ console.log('\n=== Authenticated sweep (qa-gm) ===');
   });
 
   // Form login as the seeded GM.
-  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.getByRole('textbox', { name: 'Email' }).fill(GM_EMAIL);
-  await page.getByRole('textbox', { name: 'Password' }).fill(GM_PASSWORD);
-  await page.locator('form').evaluate(f => f.requestSubmit());
   try {
-    await page.waitForURL(url => !url.pathname.includes('/login'), {
-      timeout: 20000,
-    });
+    await loginAs(page, GM_EMAIL, GM_PASSWORD);
     pass(`login as ${GM_EMAIL}`);
   } catch {
     fail('login', `could not sign in as ${GM_EMAIL}`);
@@ -210,8 +183,6 @@ console.log('\n=== Anonymous sweep ===');
   await visitPage(page, `/campaigns/join?code=${INVITE_CODE}`);
 
   // Protected route must redirect anonymous users to /login.
-  const bucket = { consoleErrors: [], pageErrors: [], failedRequests: [] };
-  attachErrorCollectors(page, bucket);
   await page.goto(`${BASE}/character`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
   if (page.url().includes('/login')) {
@@ -231,13 +202,7 @@ console.log('\n=== Mobile smoke (390x844, qa-gm) ===');
   const { browser, page } = await launchBrowser({
     viewport: { width: 390, height: 844 },
   });
-  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.getByRole('textbox', { name: 'Email' }).fill(GM_EMAIL);
-  await page.getByRole('textbox', { name: 'Password' }).fill(GM_PASSWORD);
-  await page.locator('form').evaluate(f => f.requestSubmit());
-  await page
-    .waitForURL(url => !url.pathname.includes('/login'), { timeout: 20000 })
-    .catch(() => {});
+  await loginAs(page, GM_EMAIL, GM_PASSWORD).catch(() => {});
 
   for (const route of ['/', `/character/${GM_CHARACTER_ID}`, '/gm', '/homebrew']) {
     await visitPage(page, route, { prefix: 'mobile-' });
