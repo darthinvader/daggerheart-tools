@@ -16,14 +16,13 @@
 import { mkdirSync } from 'fs';
 import { resolve } from 'path';
 
-import { createClient } from '@supabase/supabase-js';
-
 import {
   BASE,
   BENIGN_NOISE,
   collectErrors,
   exitWithResults,
   fail,
+  getSeededIds,
   launchBrowser,
   loginAs,
   pass,
@@ -31,9 +30,6 @@ import {
 
 const GM_EMAIL = process.env.QA_GM_EMAIL || 'qa-gm@daggerheart-qa.invalid';
 const GM_PASSWORD = process.env.QA_GM_PASSWORD || 'QaSeed!2026gm';
-const CAMPAIGN_ID = '78fb0b61-6ba0-4a5b-b608-b81803eca7d4';
-const GM_CHARACTER_ID = '4f7a708e-1494-4f14-9bd5-9980fd1830f3';
-const INVITE_CODE = 'BGZQL3QVU37W';
 
 const outDir = resolve(
   process.cwd(),
@@ -42,20 +38,12 @@ const outDir = resolve(
 );
 mkdirSync(outDir, { recursive: true });
 
-/** Fetch the seeded scheduling poll's share code (private table, needs auth). */
-async function getShareCode() {
-  const c = createClient(
-    process.env.VITE_SUPABASE_URL,
-    process.env.VITE_SUPABASE_ANON_KEY
-  );
-  await c.auth.signInWithPassword({ email: GM_EMAIL, password: GM_PASSWORD });
-  const { data } = await c
-    .from('scheduling_polls')
-    .select('share_code')
-    .limit(1)
-    .single();
-  return data?.share_code ?? null;
-}
+const {
+  campaignId: CAMPAIGN_ID,
+  characterId: GM_CHARACTER_ID,
+  inviteCode: INVITE_CODE,
+  shareCode,
+} = await getSeededIds({ email: GM_EMAIL, password: GM_PASSWORD });
 
 async function visitPage(page, route, { prefix = '' } = {}) {
   const bucket = collectErrors(page);
@@ -98,8 +86,6 @@ async function visitPage(page, route, { prefix = '' } = {}) {
   page.removeAllListeners('pageerror');
   page.removeAllListeners('response');
 }
-
-const shareCode = await getShareCode();
 
 // ---------------------------------------------------------------------------
 console.log('\n=== Authenticated sweep (qa-gm) ===');

@@ -19,6 +19,7 @@ import {
   collectErrors,
   exitWithResults,
   fail,
+  getSeededIds,
   launchBrowser,
   loginAs,
   pass,
@@ -30,8 +31,10 @@ const PLAYER2_EMAIL = 'qa-player2@daggerheart-qa.invalid';
 const PLAYER2_PASSWORD = 'QaSeed!2026p2';
 const EMPTY_EMAIL = 'qa-empty@daggerheart-qa.invalid';
 const EMPTY_PASSWORD = 'QaSeed!2026empty';
-const CAMPAIGN_ID = '78fb0b61-6ba0-4a5b-b608-b81803eca7d4';
 const DEAD_UUID = '00000000-0000-0000-0000-000000000000';
+
+const { campaignId: CAMPAIGN_ID, characterId: GM_CHARACTER_ID } =
+  await getSeededIds();
 
 const outDir = resolve(
   process.cwd(),
@@ -123,7 +126,7 @@ console.log('\n=== Invalid inputs (signed in as qa-gm) ===');
   // Overflow scans on the richest pages.
   for (const [name, route] of [
     ['home', '/'],
-    ['character sheet', '/character/4f7a708e-1494-4f14-9bd5-9980fd1830f3'],
+    ['character sheet', `/character/${GM_CHARACTER_ID}`],
     ['campaign studio', `/gm/campaigns/${CAMPAIGN_ID}`],
     ['homebrew browse', '/homebrew/browse'],
     ['references adversaries', '/references/adversaries'],

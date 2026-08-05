@@ -21,6 +21,7 @@ import {
   collectErrors,
   exitWithResults,
   fail,
+  getSeededIds,
   launchBrowser,
   loginAs,
   pass,
@@ -32,8 +33,9 @@ const PLAYER1_EMAIL = 'qa-player1@daggerheart-qa.invalid';
 const PLAYER1_PASSWORD = 'QaSeed!2026p1';
 const PLAYER2_EMAIL = 'qa-player2@daggerheart-qa.invalid';
 const PLAYER2_PASSWORD = 'QaSeed!2026p2';
-const GM_CHARACTER_ID = '4f7a708e-1494-4f14-9bd5-9980fd1830f3';
-const POLL_SHARE_CODE = 'c10e744481c4';
+
+const { characterId: GM_CHARACTER_ID, shareCode: POLL_SHARE_CODE } =
+  await getSeededIds();
 
 const outDir = resolve(
   process.cwd(),

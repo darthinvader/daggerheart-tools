@@ -146,6 +146,49 @@ export async function loginAs(page, email, password) {
 }
 
 /**
+ * Freshly-seeded QA demo IDs — they rotate on every `pnpm qa:seed`, so look
+ * them up by seed name instead of hardcoding. Signs in as the seeded GM.
+ */
+export async function getSeededIds({
+  email = 'qa-gm@daggerheart-qa.invalid',
+  password = 'QaSeed!2026gm',
+} = {}) {
+  const { createClient } = await import('@supabase/supabase-js');
+  const c = createClient(
+    process.env.VITE_SUPABASE_URL,
+    process.env.VITE_SUPABASE_ANON_KEY
+  );
+  const { error: authError } = await c.auth.signInWithPassword({
+    email,
+    password,
+  });
+  if (authError) {
+    throw new Error(`getSeededIds sign-in failed: ${authError.message}`);
+  }
+  const [{ data: camps }, { data: chars }, { data: polls }] =
+    await Promise.all([
+      c
+        .from('campaigns')
+        .select('id, invite_code')
+        .eq('name', 'Witherwild — QA Demo Campaign')
+        .limit(1),
+      c
+        .from('characters')
+        .select('id')
+        .eq('identity->>name', 'Bramble Thornewhisper')
+        .limit(1),
+      c.from('scheduling_polls').select('share_code').limit(1),
+    ]);
+  await c.auth.signOut();
+  return {
+    campaignId: camps?.[0]?.id ?? null,
+    inviteCode: camps?.[0]?.invite_code ?? null,
+    characterId: chars?.[0]?.id ?? null,
+    shareCode: polls?.[0]?.share_code ?? null,
+  };
+}
+
+/**
  * @param {{ width?: number, height?: number, headless?: boolean, slowMo?: number, viewport?: { width: number, height: number } }} [options]
  */
 export async function launchBrowser(options = {}) {
