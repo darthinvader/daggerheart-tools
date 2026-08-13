@@ -14,10 +14,7 @@ import {
 import { cn } from '@/lib/utils';
 
 export type BattleWorkspaceStatus =
-  | 'planning'
-  | 'active'
-  | 'paused'
-  | 'completed';
+  'planning' | 'active' | 'paused' | 'completed';
 
 export function BattleStatusBadge({
   status,

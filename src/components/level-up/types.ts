@@ -1,9 +1,7 @@
 import type { CharacterTier } from '@/lib/schemas/core';
 
 export type LevelUpStep =
-  | 'automatic-benefits'
-  | 'companion-benefits'
-  | 'advancement-options';
+  'automatic-benefits' | 'companion-benefits' | 'advancement-options';
 
 export interface LevelUpOptionConfig {
   id: string;

@@ -54,7 +54,9 @@ function freshBucket(page) {
   // Attach URLs to bare net::ERR_FAILED resource errors so they can be
   // classified (aborted fetches on tab switch vs genuinely missing assets).
   page.on('requestfailed', req => {
-    bucket.errors.push(`requestfailed: ${req.url()} ${req.failure()?.errorText}`);
+    bucket.errors.push(
+      `requestfailed: ${req.url()} ${req.failure()?.errorText}`
+    );
   });
   return bucket;
 }
@@ -129,10 +131,7 @@ console.log('\n=== Character sheet sections + damage flow (qa-gm) ===');
     await page.waitForTimeout(900);
     await shot(page, 'take-damage-dialog');
     // Two-step Damage Calculator: enter amount → Calculate → confirm result.
-    await page
-      .getByRole('spinbutton')
-      .first()
-      .fill('1');
+    await page.getByRole('spinbutton').first().fill('1');
     await page
       .getByRole('button', { name: /calculate/i })
       .click({ timeout: 6000 });
@@ -360,16 +359,15 @@ console.log('\n=== Accent theme switcher (qa-gm) ===');
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
   try {
-    const before = await page.evaluate(() => document.documentElement.className);
+    const before = await page.evaluate(
+      () => document.documentElement.className
+    );
     await page
       .getByRole('button', { name: /Classic/i })
       .first()
       .click({ timeout: 6000 });
     await page.waitForTimeout(700);
-    await page
-      .getByRole('menuitemradio')
-      .nth(1)
-      .click({ timeout: 6000 });
+    await page.getByRole('menuitemradio').nth(1).click({ timeout: 6000 });
     await page.waitForTimeout(900);
     const after = await page.evaluate(() => document.documentElement.className);
     await shot(page, 'theme-switched');

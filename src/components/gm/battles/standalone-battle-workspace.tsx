@@ -89,10 +89,7 @@ export function StandaloneBattleWorkspace({
           mode: 'standalone',
           battleName,
           status: battleStatus as
-            | 'planning'
-            | 'active'
-            | 'paused'
-            | 'completed',
+            'planning' | 'active' | 'paused' | 'completed',
           activeBattleId,
           campaigns,
           isSaving: saveBattleMutation.isPending,

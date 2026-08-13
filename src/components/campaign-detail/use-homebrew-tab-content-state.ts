@@ -25,12 +25,7 @@ import { browserStorage } from '@/lib/ssr-safe';
 import { useHomebrewCollectionState } from './use-homebrew-collection-state';
 
 type InnerTab =
-  | 'linked'
-  | 'all'
-  | 'public'
-  | 'private'
-  | 'quicklist'
-  | 'collections';
+  'linked' | 'all' | 'public' | 'private' | 'quicklist' | 'collections';
 
 // Dialog state reducer — groups related form/view dialog state
 interface DialogState {

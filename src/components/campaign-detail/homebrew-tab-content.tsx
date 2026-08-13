@@ -34,12 +34,7 @@ interface HomebrewTabContentProps {
 }
 
 type InnerTab =
-  | 'linked'
-  | 'all'
-  | 'public'
-  | 'private'
-  | 'quicklist'
-  | 'collections';
+  'linked' | 'all' | 'public' | 'private' | 'quicklist' | 'collections';
 
 export function HomebrewTabContent({ campaignId }: HomebrewTabContentProps) {
   const {

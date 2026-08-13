@@ -1,12 +1,7 @@
 import { useCallback } from 'react';
 
 export type EntityCardKind =
-  | 'npc'
-  | 'location'
-  | 'quest'
-  | 'organization'
-  | 'session'
-  | 'story-thread';
+  'npc' | 'location' | 'quest' | 'organization' | 'session' | 'story-thread';
 
 export function entityCardDomId(kind: EntityCardKind, id: string): string {
   return `${kind}-${id}`;

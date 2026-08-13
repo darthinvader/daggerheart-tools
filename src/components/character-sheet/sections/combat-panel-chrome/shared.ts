@@ -16,12 +16,7 @@ export function formatAccentLabel(accent: CombatPanelAccent): string {
 }
 
 export type ChromeColorKey =
-  | 'accent'
-  | 'border'
-  | 'titleBg'
-  | 'contentBg'
-  | 'itemAccent'
-  | 'itemBg';
+  'accent' | 'border' | 'titleBg' | 'contentBg' | 'itemAccent' | 'itemBg';
 
 export type ChromeHexKey =
   | 'accentHex'

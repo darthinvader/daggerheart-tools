@@ -48,7 +48,12 @@ const benign = new RegExp(
   'i'
 );
 
-async function checkPage(page, name, route, { expectText, waitMs = 1800 } = {}) {
+async function checkPage(
+  page,
+  name,
+  route,
+  { expectText, waitMs = 1800 } = {}
+) {
   const bucket = collectErrors(page);
   await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(waitMs);
@@ -56,16 +61,23 @@ async function checkPage(page, name, route, { expectText, waitMs = 1800 } = {}) 
   await page.screenshot({ path: `${outDir}/${slug}.png`, fullPage: true });
 
   const errors = bucket.errors.filter(e => !benign.test(e));
-  const bodyText = await page.locator('body').innerText().catch(() => '');
-  const crashed = /Application error|Internal Server Error|Something went wrong while rendering/i.test(
-    bodyText
-  );
+  const bodyText = await page
+    .locator('body')
+    .innerText()
+    .catch(() => '');
+  const crashed =
+    /Application error|Internal Server Error|Something went wrong while rendering/i.test(
+      bodyText
+    );
 
   if (crashed) {
     fail(name, 'page crashed / error boundary text');
   } else if (errors.length > 0) {
     fail(name, `console: ${errors[0].slice(0, 250)}`);
-  } else if (expectText && !bodyText.toLowerCase().includes(expectText.toLowerCase())) {
+  } else if (
+    expectText &&
+    !bodyText.toLowerCase().includes(expectText.toLowerCase())
+  ) {
     fail(name, `expected text "${expectText}" not found`);
   } else {
     pass(name);
@@ -81,12 +93,18 @@ async function scanOverflow(page, name) {
     const vw = document.documentElement.clientWidth;
     const offenders = [];
     if (document.documentElement.scrollWidth > vw + 1) {
-      offenders.push(`page scrollWidth ${document.documentElement.scrollWidth} > ${vw}`);
+      offenders.push(
+        `page scrollWidth ${document.documentElement.scrollWidth} > ${vw}`
+      );
     }
     for (const el of document.querySelectorAll('*')) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
-      if (r.right > vw + 8 && r.left < vw && !el.closest('[data-overflow-ok]')) {
+      if (
+        r.right > vw + 8 &&
+        r.left < vw &&
+        !el.closest('[data-overflow-ok]')
+      ) {
         const cls = (el.className?.toString?.() ?? '').slice(0, 60);
         const style = getComputedStyle(el);
         if (style.position === 'fixed') continue; // drawers/overlays may overhang
@@ -116,9 +134,17 @@ console.log('\n=== Invalid inputs (signed in as qa-gm) ===');
   pass('login as qa-gm');
 
   await checkPage(page, 'bad character id', `/character/${DEAD_UUID}`);
-  await checkPage(page, 'bad character view id', `/character/view/${DEAD_UUID}`);
+  await checkPage(
+    page,
+    'bad character view id',
+    `/character/view/${DEAD_UUID}`
+  );
   await checkPage(page, 'bad campaign id', `/gm/campaigns/${DEAD_UUID}`);
-  await checkPage(page, 'bad campaign battle id', `/gm/campaigns/${DEAD_UUID}/battle`);
+  await checkPage(
+    page,
+    'bad campaign battle id',
+    `/gm/campaigns/${DEAD_UUID}/battle`
+  );
   await checkPage(page, 'malformed character id', '/character/not-a-uuid');
   await checkPage(page, 'unknown route', '/definitely-not-a-page');
   await checkPage(page, 'bad poll share code', '/schedule/INVALIDCODE123');

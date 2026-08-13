@@ -379,10 +379,7 @@ export function normalizeQuickViewPreferences(
 
 export function isSheetSectionEnabled(
   prefs:
-    | QuickViewPreferences
-    | NormalizedQuickViewPreferences
-    | undefined
-    | null,
+    QuickViewPreferences | NormalizedQuickViewPreferences | undefined | null,
   section: keyof SheetSectionPreferences
 ): boolean {
   return normalizeQuickViewPreferences(prefs).sheetSections[section];
@@ -390,10 +387,7 @@ export function isSheetSectionEnabled(
 
 export function isQuickViewSectionEnabled(
   prefs:
-    | QuickViewPreferences
-    | NormalizedQuickViewPreferences
-    | undefined
-    | null,
+    QuickViewPreferences | NormalizedQuickViewPreferences | undefined | null,
   section: keyof QuickViewSections
 ): boolean {
   return normalizeQuickViewPreferences(prefs).sections[section];

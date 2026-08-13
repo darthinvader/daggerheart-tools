@@ -9,9 +9,4 @@ export interface CharacterNote {
 }
 
 export type NoteCategory =
-  | 'general'
-  | 'session'
-  | 'npc'
-  | 'location'
-  | 'quest'
-  | 'lore';
+  'general' | 'session' | 'npc' | 'location' | 'quest' | 'lore';

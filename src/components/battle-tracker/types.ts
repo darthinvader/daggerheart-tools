@@ -192,9 +192,7 @@ export type EnvironmentTracker = {
 };
 
 export type TrackerItem =
-  | CharacterTracker
-  | AdversaryTracker
-  | EnvironmentTracker;
+  CharacterTracker | AdversaryTracker | EnvironmentTracker;
 
 export type TrackerSelection = {
   kind: TrackerKind;

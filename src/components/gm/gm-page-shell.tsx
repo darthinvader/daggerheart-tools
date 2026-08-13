@@ -6,13 +6,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export type GmPageTone =
-  | 'amber'
-  | 'blue'
-  | 'emerald'
-  | 'violet'
-  | 'rose'
-  | 'orange'
-  | 'pink';
+  'amber' | 'blue' | 'emerald' | 'violet' | 'rose' | 'orange' | 'pink';
 
 const TONE_CLASSES: Record<
   GmPageTone,

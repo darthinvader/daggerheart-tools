@@ -87,10 +87,7 @@ interface GeneratedGold {
 }
 
 type GeneratedItem =
-  | GeneratedWeapon
-  | GeneratedArmor
-  | GeneratedConsumable
-  | GeneratedGold;
+  GeneratedWeapon | GeneratedArmor | GeneratedConsumable | GeneratedGold;
 
 // ─── Loot Tables ─────────────────────────────────────────────────────────────
 

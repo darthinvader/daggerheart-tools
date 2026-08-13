@@ -9,84 +9,59 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ScheduleRouteImport } from './routes/schedule'
-import { Route as RulesRouteImport } from './routes/rules'
-import { Route as ReferencesRouteImport } from './routes/references'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as HomebrewRouteImport } from './routes/homebrew'
-import { Route as GmRouteImport } from './routes/gm'
-import { Route as CharacterRouteImport } from './routes/character'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ScheduleIndexRouteImport } from './routes/schedule/index'
-import { Route as RulesIndexRouteImport } from './routes/rules/index'
-import { Route as ReferencesIndexRouteImport } from './routes/references/index'
-import { Route as HomebrewIndexRouteImport } from './routes/homebrew/index'
-import { Route as GmIndexRouteImport } from './routes/gm/index'
-import { Route as CharacterIndexRouteImport } from './routes/character/index'
-import { Route as ScheduleShareCodeRouteImport } from './routes/schedule/$shareCode'
-import { Route as RulesGmGuideRouteImport } from './routes/rules/gm-guide'
-import { Route as RulesDowntimeAdvancementRouteImport } from './routes/rules/downtime-advancement'
-import { Route as RulesCoreMechanicsRouteImport } from './routes/rules/core-mechanics'
-import { Route as RulesCombatRouteImport } from './routes/rules/combat'
-import { Route as RulesCharacterCreationRouteImport } from './routes/rules/character-creation'
-import { Route as RulesCampaignFramesRouteImport } from './routes/rules/campaign-frames'
-import { Route as RulesAdversariesEnvironmentsRouteImport } from './routes/rules/adversaries-environments'
-import { Route as ReferencesInventoryRouteImport } from './routes/references/inventory'
-import { Route as ReferencesGmMovesRouteImport } from './routes/references/gm-moves'
-import { Route as ReferencesEquipmentRouteImport } from './routes/references/equipment'
-import { Route as ReferencesEnvironmentsRouteImport } from './routes/references/environments'
-import { Route as ReferencesDomainCardsRouteImport } from './routes/references/domain-cards'
-import { Route as ReferencesCommunitiesRouteImport } from './routes/references/communities'
-import { Route as ReferencesClassesRouteImport } from './routes/references/classes'
-import { Route as ReferencesCampaignFramesRouteImport } from './routes/references/campaign-frames'
-import { Route as ReferencesAncestriesRouteImport } from './routes/references/ancestries'
-import { Route as ReferencesAdversariesRouteImport } from './routes/references/adversaries'
-import { Route as HomebrewNewRouteImport } from './routes/homebrew/new'
-import { Route as HomebrewBrowseRouteImport } from './routes/homebrew/browse'
-import { Route as GmTableToolsRouteImport } from './routes/gm/table-tools'
-import { Route as GmSoundboardRouteImport } from './routes/gm/soundboard'
-import { Route as GmSchedulingRouteImport } from './routes/gm/scheduling'
-import { Route as GmSavedEncountersRouteImport } from './routes/gm/saved-encounters'
-import { Route as GmCampaignsRouteImport } from './routes/gm/campaigns'
-import { Route as GmBattlesRouteImport } from './routes/gm/battles'
-import { Route as GmBattleTrackerRouteImport } from './routes/gm/battle-tracker'
-import { Route as CharacterNewRouteImport } from './routes/character/new'
-import { Route as CharacterCharacterIdRouteImport } from './routes/character/$characterId'
+import { Route as CharacterRouteImport } from './routes/character'
+import { Route as GmRouteImport } from './routes/gm'
+import { Route as HomebrewRouteImport } from './routes/homebrew'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ReferencesRouteImport } from './routes/references'
+import { Route as RulesRouteImport } from './routes/rules'
+import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as CampaignsJoinRouteImport } from './routes/campaigns/join'
-import { Route as GmCampaignsIndexRouteImport } from './routes/gm/campaigns/index'
-import { Route as GmCampaignsNewRouteImport } from './routes/gm/campaigns/new'
-import { Route as GmCampaignsIdRouteImport } from './routes/gm/campaigns/$id'
+import { Route as CharacterIndexRouteImport } from './routes/character/index'
+import { Route as CharacterCharacterIdRouteImport } from './routes/character/$characterId'
+import { Route as CharacterNewRouteImport } from './routes/character/new'
+import { Route as GmIndexRouteImport } from './routes/gm/index'
+import { Route as GmBattleTrackerRouteImport } from './routes/gm/battle-tracker'
+import { Route as GmBattlesRouteImport } from './routes/gm/battles'
+import { Route as GmCampaignsRouteImport } from './routes/gm/campaigns'
+import { Route as GmSavedEncountersRouteImport } from './routes/gm/saved-encounters'
+import { Route as GmSchedulingRouteImport } from './routes/gm/scheduling'
+import { Route as GmSoundboardRouteImport } from './routes/gm/soundboard'
+import { Route as GmTableToolsRouteImport } from './routes/gm/table-tools'
+import { Route as HomebrewIndexRouteImport } from './routes/homebrew/index'
+import { Route as HomebrewBrowseRouteImport } from './routes/homebrew/browse'
+import { Route as HomebrewNewRouteImport } from './routes/homebrew/new'
+import { Route as ReferencesIndexRouteImport } from './routes/references/index'
+import { Route as ReferencesAdversariesRouteImport } from './routes/references/adversaries'
+import { Route as ReferencesAncestriesRouteImport } from './routes/references/ancestries'
+import { Route as ReferencesCampaignFramesRouteImport } from './routes/references/campaign-frames'
+import { Route as ReferencesClassesRouteImport } from './routes/references/classes'
+import { Route as ReferencesCommunitiesRouteImport } from './routes/references/communities'
+import { Route as ReferencesDomainCardsRouteImport } from './routes/references/domain-cards'
+import { Route as ReferencesEnvironmentsRouteImport } from './routes/references/environments'
+import { Route as ReferencesEquipmentRouteImport } from './routes/references/equipment'
+import { Route as ReferencesGmMovesRouteImport } from './routes/references/gm-moves'
+import { Route as ReferencesInventoryRouteImport } from './routes/references/inventory'
+import { Route as RulesIndexRouteImport } from './routes/rules/index'
+import { Route as RulesAdversariesEnvironmentsRouteImport } from './routes/rules/adversaries-environments'
+import { Route as RulesCampaignFramesRouteImport } from './routes/rules/campaign-frames'
+import { Route as RulesCharacterCreationRouteImport } from './routes/rules/character-creation'
+import { Route as RulesCombatRouteImport } from './routes/rules/combat'
+import { Route as RulesCoreMechanicsRouteImport } from './routes/rules/core-mechanics'
+import { Route as RulesDowntimeAdvancementRouteImport } from './routes/rules/downtime-advancement'
+import { Route as RulesGmGuideRouteImport } from './routes/rules/gm-guide'
+import { Route as ScheduleIndexRouteImport } from './routes/schedule/index'
+import { Route as ScheduleShareCodeRouteImport } from './routes/schedule/$shareCode'
 import { Route as CharacterViewCharacterIdRouteImport } from './routes/character/view/$characterId'
+import { Route as GmCampaignsIndexRouteImport } from './routes/gm/campaigns/index'
+import { Route as GmCampaignsIdRouteImport } from './routes/gm/campaigns/$id'
+import { Route as GmCampaignsNewRouteImport } from './routes/gm/campaigns/new'
 import { Route as GmCampaignsIdBattleRouteImport } from './routes/gm/campaigns/$id.battle'
 
-const ScheduleRoute = ScheduleRouteImport.update({
-  id: '/schedule',
-  path: '/schedule',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RulesRoute = RulesRouteImport.update({
-  id: '/rules',
-  path: '/rules',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReferencesRoute = ReferencesRouteImport.update({
-  id: '/references',
-  path: '/references',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HomebrewRoute = HomebrewRouteImport.update({
-  id: '/homebrew',
-  path: '/homebrew',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GmRoute = GmRouteImport.update({
-  id: '/gm',
-  path: '/gm',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CharacterRoute = CharacterRouteImport.update({
@@ -94,116 +69,124 @@ const CharacterRoute = CharacterRouteImport.update({
   path: '/character',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const GmRoute = GmRouteImport.update({
+  id: '/gm',
+  path: '/gm',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ScheduleIndexRoute = ScheduleIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ScheduleRoute,
+const HomebrewRoute = HomebrewRouteImport.update({
+  id: '/homebrew',
+  path: '/homebrew',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const RulesIndexRoute = RulesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => RulesRoute,
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ReferencesIndexRoute = ReferencesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ReferencesRoute,
+const ReferencesRoute = ReferencesRouteImport.update({
+  id: '/references',
+  path: '/references',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const HomebrewIndexRoute = HomebrewIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => HomebrewRoute,
+const RulesRoute = RulesRouteImport.update({
+  id: '/rules',
+  path: '/rules',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const GmIndexRoute = GmIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GmRoute,
+const ScheduleRoute = ScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampaignsJoinRoute = CampaignsJoinRouteImport.update({
+  id: '/campaigns/join',
+  path: '/campaigns/join',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CharacterIndexRoute = CharacterIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => CharacterRoute,
 } as any)
-const ScheduleShareCodeRoute = ScheduleShareCodeRouteImport.update({
-  id: '/$shareCode',
-  path: '/$shareCode',
-  getParentRoute: () => ScheduleRoute,
+const CharacterCharacterIdRoute = CharacterCharacterIdRouteImport.update({
+  id: '/$characterId',
+  path: '/$characterId',
+  getParentRoute: () => CharacterRoute,
 } as any)
-const RulesGmGuideRoute = RulesGmGuideRouteImport.update({
-  id: '/gm-guide',
-  path: '/gm-guide',
-  getParentRoute: () => RulesRoute,
+const CharacterNewRoute = CharacterNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => CharacterRoute,
 } as any)
-const RulesDowntimeAdvancementRoute =
-  RulesDowntimeAdvancementRouteImport.update({
-    id: '/downtime-advancement',
-    path: '/downtime-advancement',
-    getParentRoute: () => RulesRoute,
-  } as any)
-const RulesCoreMechanicsRoute = RulesCoreMechanicsRouteImport.update({
-  id: '/core-mechanics',
-  path: '/core-mechanics',
-  getParentRoute: () => RulesRoute,
+const GmIndexRoute = GmIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GmRoute,
 } as any)
-const RulesCombatRoute = RulesCombatRouteImport.update({
-  id: '/combat',
-  path: '/combat',
-  getParentRoute: () => RulesRoute,
+const GmBattleTrackerRoute = GmBattleTrackerRouteImport.update({
+  id: '/battle-tracker',
+  path: '/battle-tracker',
+  getParentRoute: () => GmRoute,
 } as any)
-const RulesCharacterCreationRoute = RulesCharacterCreationRouteImport.update({
-  id: '/character-creation',
-  path: '/character-creation',
-  getParentRoute: () => RulesRoute,
+const GmBattlesRoute = GmBattlesRouteImport.update({
+  id: '/battles',
+  path: '/battles',
+  getParentRoute: () => GmRoute,
 } as any)
-const RulesCampaignFramesRoute = RulesCampaignFramesRouteImport.update({
-  id: '/campaign-frames',
-  path: '/campaign-frames',
-  getParentRoute: () => RulesRoute,
+const GmCampaignsRoute = GmCampaignsRouteImport.update({
+  id: '/campaigns',
+  path: '/campaigns',
+  getParentRoute: () => GmRoute,
 } as any)
-const RulesAdversariesEnvironmentsRoute =
-  RulesAdversariesEnvironmentsRouteImport.update({
-    id: '/adversaries-environments',
-    path: '/adversaries-environments',
-    getParentRoute: () => RulesRoute,
-  } as any)
-const ReferencesInventoryRoute = ReferencesInventoryRouteImport.update({
-  id: '/inventory',
-  path: '/inventory',
+const GmSavedEncountersRoute = GmSavedEncountersRouteImport.update({
+  id: '/saved-encounters',
+  path: '/saved-encounters',
+  getParentRoute: () => GmRoute,
+} as any)
+const GmSchedulingRoute = GmSchedulingRouteImport.update({
+  id: '/scheduling',
+  path: '/scheduling',
+  getParentRoute: () => GmRoute,
+} as any)
+const GmSoundboardRoute = GmSoundboardRouteImport.update({
+  id: '/soundboard',
+  path: '/soundboard',
+  getParentRoute: () => GmRoute,
+} as any)
+const GmTableToolsRoute = GmTableToolsRouteImport.update({
+  id: '/table-tools',
+  path: '/table-tools',
+  getParentRoute: () => GmRoute,
+} as any)
+const HomebrewIndexRoute = HomebrewIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => HomebrewRoute,
+} as any)
+const HomebrewBrowseRoute = HomebrewBrowseRouteImport.update({
+  id: '/browse',
+  path: '/browse',
+  getParentRoute: () => HomebrewRoute,
+} as any)
+const HomebrewNewRoute = HomebrewNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => HomebrewRoute,
+} as any)
+const ReferencesIndexRoute = ReferencesIndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => ReferencesRoute,
 } as any)
-const ReferencesGmMovesRoute = ReferencesGmMovesRouteImport.update({
-  id: '/gm-moves',
-  path: '/gm-moves',
+const ReferencesAdversariesRoute = ReferencesAdversariesRouteImport.update({
+  id: '/adversaries',
+  path: '/adversaries',
   getParentRoute: () => ReferencesRoute,
 } as any)
-const ReferencesEquipmentRoute = ReferencesEquipmentRouteImport.update({
-  id: '/equipment',
-  path: '/equipment',
-  getParentRoute: () => ReferencesRoute,
-} as any)
-const ReferencesEnvironmentsRoute = ReferencesEnvironmentsRouteImport.update({
-  id: '/environments',
-  path: '/environments',
-  getParentRoute: () => ReferencesRoute,
-} as any)
-const ReferencesDomainCardsRoute = ReferencesDomainCardsRouteImport.update({
-  id: '/domain-cards',
-  path: '/domain-cards',
-  getParentRoute: () => ReferencesRoute,
-} as any)
-const ReferencesCommunitiesRoute = ReferencesCommunitiesRouteImport.update({
-  id: '/communities',
-  path: '/communities',
-  getParentRoute: () => ReferencesRoute,
-} as any)
-const ReferencesClassesRoute = ReferencesClassesRouteImport.update({
-  id: '/classes',
-  path: '/classes',
+const ReferencesAncestriesRoute = ReferencesAncestriesRouteImport.update({
+  id: '/ancestries',
+  path: '/ancestries',
   getParentRoute: () => ReferencesRoute,
 } as any)
 const ReferencesCampaignFramesRoute =
@@ -212,90 +195,92 @@ const ReferencesCampaignFramesRoute =
     path: '/campaign-frames',
     getParentRoute: () => ReferencesRoute,
   } as any)
-const ReferencesAncestriesRoute = ReferencesAncestriesRouteImport.update({
-  id: '/ancestries',
-  path: '/ancestries',
+const ReferencesClassesRoute = ReferencesClassesRouteImport.update({
+  id: '/classes',
+  path: '/classes',
   getParentRoute: () => ReferencesRoute,
 } as any)
-const ReferencesAdversariesRoute = ReferencesAdversariesRouteImport.update({
-  id: '/adversaries',
-  path: '/adversaries',
+const ReferencesCommunitiesRoute = ReferencesCommunitiesRouteImport.update({
+  id: '/communities',
+  path: '/communities',
   getParentRoute: () => ReferencesRoute,
 } as any)
-const HomebrewNewRoute = HomebrewNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => HomebrewRoute,
+const ReferencesDomainCardsRoute = ReferencesDomainCardsRouteImport.update({
+  id: '/domain-cards',
+  path: '/domain-cards',
+  getParentRoute: () => ReferencesRoute,
 } as any)
-const HomebrewBrowseRoute = HomebrewBrowseRouteImport.update({
-  id: '/browse',
-  path: '/browse',
-  getParentRoute: () => HomebrewRoute,
+const ReferencesEnvironmentsRoute = ReferencesEnvironmentsRouteImport.update({
+  id: '/environments',
+  path: '/environments',
+  getParentRoute: () => ReferencesRoute,
 } as any)
-const GmTableToolsRoute = GmTableToolsRouteImport.update({
-  id: '/table-tools',
-  path: '/table-tools',
-  getParentRoute: () => GmRoute,
+const ReferencesEquipmentRoute = ReferencesEquipmentRouteImport.update({
+  id: '/equipment',
+  path: '/equipment',
+  getParentRoute: () => ReferencesRoute,
 } as any)
-const GmSoundboardRoute = GmSoundboardRouteImport.update({
-  id: '/soundboard',
-  path: '/soundboard',
-  getParentRoute: () => GmRoute,
+const ReferencesGmMovesRoute = ReferencesGmMovesRouteImport.update({
+  id: '/gm-moves',
+  path: '/gm-moves',
+  getParentRoute: () => ReferencesRoute,
 } as any)
-const GmSchedulingRoute = GmSchedulingRouteImport.update({
-  id: '/scheduling',
-  path: '/scheduling',
-  getParentRoute: () => GmRoute,
+const ReferencesInventoryRoute = ReferencesInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => ReferencesRoute,
 } as any)
-const GmSavedEncountersRoute = GmSavedEncountersRouteImport.update({
-  id: '/saved-encounters',
-  path: '/saved-encounters',
-  getParentRoute: () => GmRoute,
-} as any)
-const GmCampaignsRoute = GmCampaignsRouteImport.update({
-  id: '/campaigns',
-  path: '/campaigns',
-  getParentRoute: () => GmRoute,
-} as any)
-const GmBattlesRoute = GmBattlesRouteImport.update({
-  id: '/battles',
-  path: '/battles',
-  getParentRoute: () => GmRoute,
-} as any)
-const GmBattleTrackerRoute = GmBattleTrackerRouteImport.update({
-  id: '/battle-tracker',
-  path: '/battle-tracker',
-  getParentRoute: () => GmRoute,
-} as any)
-const CharacterNewRoute = CharacterNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => CharacterRoute,
-} as any)
-const CharacterCharacterIdRoute = CharacterCharacterIdRouteImport.update({
-  id: '/$characterId',
-  path: '/$characterId',
-  getParentRoute: () => CharacterRoute,
-} as any)
-const CampaignsJoinRoute = CampaignsJoinRouteImport.update({
-  id: '/campaigns/join',
-  path: '/campaigns/join',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GmCampaignsIndexRoute = GmCampaignsIndexRouteImport.update({
+const RulesIndexRoute = RulesIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => GmCampaignsRoute,
+  getParentRoute: () => RulesRoute,
 } as any)
-const GmCampaignsNewRoute = GmCampaignsNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => GmCampaignsRoute,
+const RulesAdversariesEnvironmentsRoute =
+  RulesAdversariesEnvironmentsRouteImport.update({
+    id: '/adversaries-environments',
+    path: '/adversaries-environments',
+    getParentRoute: () => RulesRoute,
+  } as any)
+const RulesCampaignFramesRoute = RulesCampaignFramesRouteImport.update({
+  id: '/campaign-frames',
+  path: '/campaign-frames',
+  getParentRoute: () => RulesRoute,
 } as any)
-const GmCampaignsIdRoute = GmCampaignsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => GmCampaignsRoute,
+const RulesCharacterCreationRoute = RulesCharacterCreationRouteImport.update({
+  id: '/character-creation',
+  path: '/character-creation',
+  getParentRoute: () => RulesRoute,
+} as any)
+const RulesCombatRoute = RulesCombatRouteImport.update({
+  id: '/combat',
+  path: '/combat',
+  getParentRoute: () => RulesRoute,
+} as any)
+const RulesCoreMechanicsRoute = RulesCoreMechanicsRouteImport.update({
+  id: '/core-mechanics',
+  path: '/core-mechanics',
+  getParentRoute: () => RulesRoute,
+} as any)
+const RulesDowntimeAdvancementRoute =
+  RulesDowntimeAdvancementRouteImport.update({
+    id: '/downtime-advancement',
+    path: '/downtime-advancement',
+    getParentRoute: () => RulesRoute,
+  } as any)
+const RulesGmGuideRoute = RulesGmGuideRouteImport.update({
+  id: '/gm-guide',
+  path: '/gm-guide',
+  getParentRoute: () => RulesRoute,
+} as any)
+const ScheduleIndexRoute = ScheduleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ScheduleRoute,
+} as any)
+const ScheduleShareCodeRoute = ScheduleShareCodeRouteImport.update({
+  id: '/$shareCode',
+  path: '/$shareCode',
+  getParentRoute: () => ScheduleRoute,
 } as any)
 const CharacterViewCharacterIdRoute =
   CharacterViewCharacterIdRouteImport.update({
@@ -303,6 +288,21 @@ const CharacterViewCharacterIdRoute =
     path: '/view/$characterId',
     getParentRoute: () => CharacterRoute,
   } as any)
+const GmCampaignsIndexRoute = GmCampaignsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GmCampaignsRoute,
+} as any)
+const GmCampaignsIdRoute = GmCampaignsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => GmCampaignsRoute,
+} as any)
+const GmCampaignsNewRoute = GmCampaignsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => GmCampaignsRoute,
+} as any)
 const GmCampaignsIdBattleRoute = GmCampaignsIdBattleRouteImport.update({
   id: '/battle',
   path: '/battle',
@@ -619,46 +619,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/schedule': {
-      id: '/schedule'
-      path: '/schedule'
-      fullPath: '/schedule'
-      preLoaderRoute: typeof ScheduleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rules': {
-      id: '/rules'
-      path: '/rules'
-      fullPath: '/rules'
-      preLoaderRoute: typeof RulesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/references': {
-      id: '/references'
-      path: '/references'
-      fullPath: '/references'
-      preLoaderRoute: typeof ReferencesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/homebrew': {
-      id: '/homebrew'
-      path: '/homebrew'
-      fullPath: '/homebrew'
-      preLoaderRoute: typeof HomebrewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gm': {
-      id: '/gm'
-      path: '/gm'
-      fullPath: '/gm'
-      preLoaderRoute: typeof GmRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/character': {
@@ -668,249 +633,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CharacterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/gm': {
+      id: '/gm'
+      path: '/gm'
+      fullPath: '/gm'
+      preLoaderRoute: typeof GmRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/schedule/': {
-      id: '/schedule/'
-      path: '/'
-      fullPath: '/schedule/'
-      preLoaderRoute: typeof ScheduleIndexRouteImport
-      parentRoute: typeof ScheduleRoute
+    '/homebrew': {
+      id: '/homebrew'
+      path: '/homebrew'
+      fullPath: '/homebrew'
+      preLoaderRoute: typeof HomebrewRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/rules/': {
-      id: '/rules/'
-      path: '/'
-      fullPath: '/rules/'
-      preLoaderRoute: typeof RulesIndexRouteImport
-      parentRoute: typeof RulesRoute
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/references/': {
-      id: '/references/'
-      path: '/'
-      fullPath: '/references/'
-      preLoaderRoute: typeof ReferencesIndexRouteImport
-      parentRoute: typeof ReferencesRoute
+    '/references': {
+      id: '/references'
+      path: '/references'
+      fullPath: '/references'
+      preLoaderRoute: typeof ReferencesRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/homebrew/': {
-      id: '/homebrew/'
-      path: '/'
-      fullPath: '/homebrew/'
-      preLoaderRoute: typeof HomebrewIndexRouteImport
-      parentRoute: typeof HomebrewRoute
+    '/rules': {
+      id: '/rules'
+      path: '/rules'
+      fullPath: '/rules'
+      preLoaderRoute: typeof RulesRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/gm/': {
-      id: '/gm/'
-      path: '/'
-      fullPath: '/gm/'
-      preLoaderRoute: typeof GmIndexRouteImport
-      parentRoute: typeof GmRoute
+    '/schedule': {
+      id: '/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campaigns/join': {
+      id: '/campaigns/join'
+      path: '/campaigns/join'
+      fullPath: '/campaigns/join'
+      preLoaderRoute: typeof CampaignsJoinRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/character/': {
       id: '/character/'
       path: '/'
       fullPath: '/character/'
       preLoaderRoute: typeof CharacterIndexRouteImport
-      parentRoute: typeof CharacterRoute
-    }
-    '/schedule/$shareCode': {
-      id: '/schedule/$shareCode'
-      path: '/$shareCode'
-      fullPath: '/schedule/$shareCode'
-      preLoaderRoute: typeof ScheduleShareCodeRouteImport
-      parentRoute: typeof ScheduleRoute
-    }
-    '/rules/gm-guide': {
-      id: '/rules/gm-guide'
-      path: '/gm-guide'
-      fullPath: '/rules/gm-guide'
-      preLoaderRoute: typeof RulesGmGuideRouteImport
-      parentRoute: typeof RulesRoute
-    }
-    '/rules/downtime-advancement': {
-      id: '/rules/downtime-advancement'
-      path: '/downtime-advancement'
-      fullPath: '/rules/downtime-advancement'
-      preLoaderRoute: typeof RulesDowntimeAdvancementRouteImport
-      parentRoute: typeof RulesRoute
-    }
-    '/rules/core-mechanics': {
-      id: '/rules/core-mechanics'
-      path: '/core-mechanics'
-      fullPath: '/rules/core-mechanics'
-      preLoaderRoute: typeof RulesCoreMechanicsRouteImport
-      parentRoute: typeof RulesRoute
-    }
-    '/rules/combat': {
-      id: '/rules/combat'
-      path: '/combat'
-      fullPath: '/rules/combat'
-      preLoaderRoute: typeof RulesCombatRouteImport
-      parentRoute: typeof RulesRoute
-    }
-    '/rules/character-creation': {
-      id: '/rules/character-creation'
-      path: '/character-creation'
-      fullPath: '/rules/character-creation'
-      preLoaderRoute: typeof RulesCharacterCreationRouteImport
-      parentRoute: typeof RulesRoute
-    }
-    '/rules/campaign-frames': {
-      id: '/rules/campaign-frames'
-      path: '/campaign-frames'
-      fullPath: '/rules/campaign-frames'
-      preLoaderRoute: typeof RulesCampaignFramesRouteImport
-      parentRoute: typeof RulesRoute
-    }
-    '/rules/adversaries-environments': {
-      id: '/rules/adversaries-environments'
-      path: '/adversaries-environments'
-      fullPath: '/rules/adversaries-environments'
-      preLoaderRoute: typeof RulesAdversariesEnvironmentsRouteImport
-      parentRoute: typeof RulesRoute
-    }
-    '/references/inventory': {
-      id: '/references/inventory'
-      path: '/inventory'
-      fullPath: '/references/inventory'
-      preLoaderRoute: typeof ReferencesInventoryRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/references/gm-moves': {
-      id: '/references/gm-moves'
-      path: '/gm-moves'
-      fullPath: '/references/gm-moves'
-      preLoaderRoute: typeof ReferencesGmMovesRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/references/equipment': {
-      id: '/references/equipment'
-      path: '/equipment'
-      fullPath: '/references/equipment'
-      preLoaderRoute: typeof ReferencesEquipmentRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/references/environments': {
-      id: '/references/environments'
-      path: '/environments'
-      fullPath: '/references/environments'
-      preLoaderRoute: typeof ReferencesEnvironmentsRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/references/domain-cards': {
-      id: '/references/domain-cards'
-      path: '/domain-cards'
-      fullPath: '/references/domain-cards'
-      preLoaderRoute: typeof ReferencesDomainCardsRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/references/communities': {
-      id: '/references/communities'
-      path: '/communities'
-      fullPath: '/references/communities'
-      preLoaderRoute: typeof ReferencesCommunitiesRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/references/classes': {
-      id: '/references/classes'
-      path: '/classes'
-      fullPath: '/references/classes'
-      preLoaderRoute: typeof ReferencesClassesRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/references/campaign-frames': {
-      id: '/references/campaign-frames'
-      path: '/campaign-frames'
-      fullPath: '/references/campaign-frames'
-      preLoaderRoute: typeof ReferencesCampaignFramesRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/references/ancestries': {
-      id: '/references/ancestries'
-      path: '/ancestries'
-      fullPath: '/references/ancestries'
-      preLoaderRoute: typeof ReferencesAncestriesRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/references/adversaries': {
-      id: '/references/adversaries'
-      path: '/adversaries'
-      fullPath: '/references/adversaries'
-      preLoaderRoute: typeof ReferencesAdversariesRouteImport
-      parentRoute: typeof ReferencesRoute
-    }
-    '/homebrew/new': {
-      id: '/homebrew/new'
-      path: '/new'
-      fullPath: '/homebrew/new'
-      preLoaderRoute: typeof HomebrewNewRouteImport
-      parentRoute: typeof HomebrewRoute
-    }
-    '/homebrew/browse': {
-      id: '/homebrew/browse'
-      path: '/browse'
-      fullPath: '/homebrew/browse'
-      preLoaderRoute: typeof HomebrewBrowseRouteImport
-      parentRoute: typeof HomebrewRoute
-    }
-    '/gm/table-tools': {
-      id: '/gm/table-tools'
-      path: '/table-tools'
-      fullPath: '/gm/table-tools'
-      preLoaderRoute: typeof GmTableToolsRouteImport
-      parentRoute: typeof GmRoute
-    }
-    '/gm/soundboard': {
-      id: '/gm/soundboard'
-      path: '/soundboard'
-      fullPath: '/gm/soundboard'
-      preLoaderRoute: typeof GmSoundboardRouteImport
-      parentRoute: typeof GmRoute
-    }
-    '/gm/scheduling': {
-      id: '/gm/scheduling'
-      path: '/scheduling'
-      fullPath: '/gm/scheduling'
-      preLoaderRoute: typeof GmSchedulingRouteImport
-      parentRoute: typeof GmRoute
-    }
-    '/gm/saved-encounters': {
-      id: '/gm/saved-encounters'
-      path: '/saved-encounters'
-      fullPath: '/gm/saved-encounters'
-      preLoaderRoute: typeof GmSavedEncountersRouteImport
-      parentRoute: typeof GmRoute
-    }
-    '/gm/campaigns': {
-      id: '/gm/campaigns'
-      path: '/campaigns'
-      fullPath: '/gm/campaigns'
-      preLoaderRoute: typeof GmCampaignsRouteImport
-      parentRoute: typeof GmRoute
-    }
-    '/gm/battles': {
-      id: '/gm/battles'
-      path: '/battles'
-      fullPath: '/gm/battles'
-      preLoaderRoute: typeof GmBattlesRouteImport
-      parentRoute: typeof GmRoute
-    }
-    '/gm/battle-tracker': {
-      id: '/gm/battle-tracker'
-      path: '/battle-tracker'
-      fullPath: '/gm/battle-tracker'
-      preLoaderRoute: typeof GmBattleTrackerRouteImport
-      parentRoute: typeof GmRoute
-    }
-    '/character/new': {
-      id: '/character/new'
-      path: '/new'
-      fullPath: '/character/new'
-      preLoaderRoute: typeof CharacterNewRouteImport
       parentRoute: typeof CharacterRoute
     }
     '/character/$characterId': {
@@ -920,25 +696,249 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CharacterCharacterIdRouteImport
       parentRoute: typeof CharacterRoute
     }
-    '/campaigns/join': {
-      id: '/campaigns/join'
-      path: '/campaigns/join'
-      fullPath: '/campaigns/join'
-      preLoaderRoute: typeof CampaignsJoinRouteImport
-      parentRoute: typeof rootRouteImport
+    '/character/new': {
+      id: '/character/new'
+      path: '/new'
+      fullPath: '/character/new'
+      preLoaderRoute: typeof CharacterNewRouteImport
+      parentRoute: typeof CharacterRoute
+    }
+    '/gm/': {
+      id: '/gm/'
+      path: '/'
+      fullPath: '/gm/'
+      preLoaderRoute: typeof GmIndexRouteImport
+      parentRoute: typeof GmRoute
+    }
+    '/gm/battle-tracker': {
+      id: '/gm/battle-tracker'
+      path: '/battle-tracker'
+      fullPath: '/gm/battle-tracker'
+      preLoaderRoute: typeof GmBattleTrackerRouteImport
+      parentRoute: typeof GmRoute
+    }
+    '/gm/battles': {
+      id: '/gm/battles'
+      path: '/battles'
+      fullPath: '/gm/battles'
+      preLoaderRoute: typeof GmBattlesRouteImport
+      parentRoute: typeof GmRoute
+    }
+    '/gm/campaigns': {
+      id: '/gm/campaigns'
+      path: '/campaigns'
+      fullPath: '/gm/campaigns'
+      preLoaderRoute: typeof GmCampaignsRouteImport
+      parentRoute: typeof GmRoute
+    }
+    '/gm/saved-encounters': {
+      id: '/gm/saved-encounters'
+      path: '/saved-encounters'
+      fullPath: '/gm/saved-encounters'
+      preLoaderRoute: typeof GmSavedEncountersRouteImport
+      parentRoute: typeof GmRoute
+    }
+    '/gm/scheduling': {
+      id: '/gm/scheduling'
+      path: '/scheduling'
+      fullPath: '/gm/scheduling'
+      preLoaderRoute: typeof GmSchedulingRouteImport
+      parentRoute: typeof GmRoute
+    }
+    '/gm/soundboard': {
+      id: '/gm/soundboard'
+      path: '/soundboard'
+      fullPath: '/gm/soundboard'
+      preLoaderRoute: typeof GmSoundboardRouteImport
+      parentRoute: typeof GmRoute
+    }
+    '/gm/table-tools': {
+      id: '/gm/table-tools'
+      path: '/table-tools'
+      fullPath: '/gm/table-tools'
+      preLoaderRoute: typeof GmTableToolsRouteImport
+      parentRoute: typeof GmRoute
+    }
+    '/homebrew/': {
+      id: '/homebrew/'
+      path: '/'
+      fullPath: '/homebrew/'
+      preLoaderRoute: typeof HomebrewIndexRouteImport
+      parentRoute: typeof HomebrewRoute
+    }
+    '/homebrew/browse': {
+      id: '/homebrew/browse'
+      path: '/browse'
+      fullPath: '/homebrew/browse'
+      preLoaderRoute: typeof HomebrewBrowseRouteImport
+      parentRoute: typeof HomebrewRoute
+    }
+    '/homebrew/new': {
+      id: '/homebrew/new'
+      path: '/new'
+      fullPath: '/homebrew/new'
+      preLoaderRoute: typeof HomebrewNewRouteImport
+      parentRoute: typeof HomebrewRoute
+    }
+    '/references/': {
+      id: '/references/'
+      path: '/'
+      fullPath: '/references/'
+      preLoaderRoute: typeof ReferencesIndexRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/adversaries': {
+      id: '/references/adversaries'
+      path: '/adversaries'
+      fullPath: '/references/adversaries'
+      preLoaderRoute: typeof ReferencesAdversariesRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/ancestries': {
+      id: '/references/ancestries'
+      path: '/ancestries'
+      fullPath: '/references/ancestries'
+      preLoaderRoute: typeof ReferencesAncestriesRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/campaign-frames': {
+      id: '/references/campaign-frames'
+      path: '/campaign-frames'
+      fullPath: '/references/campaign-frames'
+      preLoaderRoute: typeof ReferencesCampaignFramesRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/classes': {
+      id: '/references/classes'
+      path: '/classes'
+      fullPath: '/references/classes'
+      preLoaderRoute: typeof ReferencesClassesRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/communities': {
+      id: '/references/communities'
+      path: '/communities'
+      fullPath: '/references/communities'
+      preLoaderRoute: typeof ReferencesCommunitiesRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/domain-cards': {
+      id: '/references/domain-cards'
+      path: '/domain-cards'
+      fullPath: '/references/domain-cards'
+      preLoaderRoute: typeof ReferencesDomainCardsRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/environments': {
+      id: '/references/environments'
+      path: '/environments'
+      fullPath: '/references/environments'
+      preLoaderRoute: typeof ReferencesEnvironmentsRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/equipment': {
+      id: '/references/equipment'
+      path: '/equipment'
+      fullPath: '/references/equipment'
+      preLoaderRoute: typeof ReferencesEquipmentRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/gm-moves': {
+      id: '/references/gm-moves'
+      path: '/gm-moves'
+      fullPath: '/references/gm-moves'
+      preLoaderRoute: typeof ReferencesGmMovesRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/references/inventory': {
+      id: '/references/inventory'
+      path: '/inventory'
+      fullPath: '/references/inventory'
+      preLoaderRoute: typeof ReferencesInventoryRouteImport
+      parentRoute: typeof ReferencesRoute
+    }
+    '/rules/': {
+      id: '/rules/'
+      path: '/'
+      fullPath: '/rules/'
+      preLoaderRoute: typeof RulesIndexRouteImport
+      parentRoute: typeof RulesRoute
+    }
+    '/rules/adversaries-environments': {
+      id: '/rules/adversaries-environments'
+      path: '/adversaries-environments'
+      fullPath: '/rules/adversaries-environments'
+      preLoaderRoute: typeof RulesAdversariesEnvironmentsRouteImport
+      parentRoute: typeof RulesRoute
+    }
+    '/rules/campaign-frames': {
+      id: '/rules/campaign-frames'
+      path: '/campaign-frames'
+      fullPath: '/rules/campaign-frames'
+      preLoaderRoute: typeof RulesCampaignFramesRouteImport
+      parentRoute: typeof RulesRoute
+    }
+    '/rules/character-creation': {
+      id: '/rules/character-creation'
+      path: '/character-creation'
+      fullPath: '/rules/character-creation'
+      preLoaderRoute: typeof RulesCharacterCreationRouteImport
+      parentRoute: typeof RulesRoute
+    }
+    '/rules/combat': {
+      id: '/rules/combat'
+      path: '/combat'
+      fullPath: '/rules/combat'
+      preLoaderRoute: typeof RulesCombatRouteImport
+      parentRoute: typeof RulesRoute
+    }
+    '/rules/core-mechanics': {
+      id: '/rules/core-mechanics'
+      path: '/core-mechanics'
+      fullPath: '/rules/core-mechanics'
+      preLoaderRoute: typeof RulesCoreMechanicsRouteImport
+      parentRoute: typeof RulesRoute
+    }
+    '/rules/downtime-advancement': {
+      id: '/rules/downtime-advancement'
+      path: '/downtime-advancement'
+      fullPath: '/rules/downtime-advancement'
+      preLoaderRoute: typeof RulesDowntimeAdvancementRouteImport
+      parentRoute: typeof RulesRoute
+    }
+    '/rules/gm-guide': {
+      id: '/rules/gm-guide'
+      path: '/gm-guide'
+      fullPath: '/rules/gm-guide'
+      preLoaderRoute: typeof RulesGmGuideRouteImport
+      parentRoute: typeof RulesRoute
+    }
+    '/schedule/': {
+      id: '/schedule/'
+      path: '/'
+      fullPath: '/schedule/'
+      preLoaderRoute: typeof ScheduleIndexRouteImport
+      parentRoute: typeof ScheduleRoute
+    }
+    '/schedule/$shareCode': {
+      id: '/schedule/$shareCode'
+      path: '/$shareCode'
+      fullPath: '/schedule/$shareCode'
+      preLoaderRoute: typeof ScheduleShareCodeRouteImport
+      parentRoute: typeof ScheduleRoute
+    }
+    '/character/view/$characterId': {
+      id: '/character/view/$characterId'
+      path: '/view/$characterId'
+      fullPath: '/character/view/$characterId'
+      preLoaderRoute: typeof CharacterViewCharacterIdRouteImport
+      parentRoute: typeof CharacterRoute
     }
     '/gm/campaigns/': {
       id: '/gm/campaigns/'
       path: '/'
       fullPath: '/gm/campaigns/'
       preLoaderRoute: typeof GmCampaignsIndexRouteImport
-      parentRoute: typeof GmCampaignsRoute
-    }
-    '/gm/campaigns/new': {
-      id: '/gm/campaigns/new'
-      path: '/new'
-      fullPath: '/gm/campaigns/new'
-      preLoaderRoute: typeof GmCampaignsNewRouteImport
       parentRoute: typeof GmCampaignsRoute
     }
     '/gm/campaigns/$id': {
@@ -948,12 +948,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GmCampaignsIdRouteImport
       parentRoute: typeof GmCampaignsRoute
     }
-    '/character/view/$characterId': {
-      id: '/character/view/$characterId'
-      path: '/view/$characterId'
-      fullPath: '/character/view/$characterId'
-      preLoaderRoute: typeof CharacterViewCharacterIdRouteImport
-      parentRoute: typeof CharacterRoute
+    '/gm/campaigns/new': {
+      id: '/gm/campaigns/new'
+      path: '/new'
+      fullPath: '/gm/campaigns/new'
+      preLoaderRoute: typeof GmCampaignsNewRouteImport
+      parentRoute: typeof GmCampaignsRoute
     }
     '/gm/campaigns/$id/battle': {
       id: '/gm/campaigns/$id/battle'

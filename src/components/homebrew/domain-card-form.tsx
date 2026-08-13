@@ -155,8 +155,7 @@ export function DomainCardForm({
           <FeatureModifiersSection
             modifiers={
               modifiers as
-                | import('@/lib/schemas/core').FeatureStatModifiers
-                | undefined
+                import('@/lib/schemas/core').FeatureStatModifiers | undefined
             }
             onChange={setFromFeatureModifiers}
             title="Stat Modifiers"

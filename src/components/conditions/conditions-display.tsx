@@ -96,8 +96,7 @@ function ConditionInput({
           {filteredSuggestions.map(suggestion => {
             const style = DEFAULT_CONDITION_STYLE[suggestion];
             const iconName = style?.icon as
-              | (typeof CONDITION_PRESET_ICONS)[number]
-              | undefined;
+              (typeof CONDITION_PRESET_ICONS)[number] | undefined;
             const SuggestionIcon =
               iconName && iconName in CONDITION_ICON_MAP
                 ? CONDITION_ICON_MAP[iconName]
@@ -147,8 +146,7 @@ function ConditionBadge({
   onRemove?: () => void;
 }) {
   const iconName = definition?.icon as
-    | (typeof CONDITION_PRESET_ICONS)[number]
-    | undefined;
+    (typeof CONDITION_PRESET_ICONS)[number] | undefined;
   const IconComp =
     iconName && iconName in CONDITION_ICON_MAP
       ? CONDITION_ICON_MAP[iconName]

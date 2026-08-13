@@ -190,7 +190,12 @@ console.log('\n=== Mobile smoke (390x844, qa-gm) ===');
   });
   await loginAs(page, GM_EMAIL, GM_PASSWORD).catch(() => {});
 
-  for (const route of ['/', `/character/${GM_CHARACTER_ID}`, '/gm', '/homebrew']) {
+  for (const route of [
+    '/',
+    `/character/${GM_CHARACTER_ID}`,
+    '/gm',
+    '/homebrew',
+  ]) {
     await visitPage(page, route, { prefix: 'mobile-' });
   }
   await browser.close();

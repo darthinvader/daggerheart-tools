@@ -127,7 +127,7 @@ export function EquipmentDetailMeta({ item }: { item: EquipmentItem }) {
   const typeLabel = equipmentTypeLabels[type];
   const tier = data.tier;
 
-  let secondary = '';
+  let secondary: string;
   if (type === 'armor') {
     const armor = data as StandardArmor | SpecialArmor;
     const isStandard = 'isStandard' in armor && armor.isStandard;

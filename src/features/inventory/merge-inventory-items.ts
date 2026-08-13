@@ -13,8 +13,7 @@ interface InventoryMergeFailure {
 }
 
 export type MergeInventoryResult =
-  | InventoryMergeSuccess
-  | InventoryMergeFailure;
+  InventoryMergeSuccess | InventoryMergeFailure;
 
 function findStackIndex(
   items: InventoryState['items'],

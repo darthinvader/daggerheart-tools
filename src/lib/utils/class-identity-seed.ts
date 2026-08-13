@@ -35,9 +35,10 @@ export function seedIdentityFromClass(
     (current.connections?.length ?? 0) === 0 &&
     gameClass.connections.length > 0
   ) {
-    updates.connections = gameClass.connections.map(
-      (prompt): Connection => ({ prompt, answer: '' })
-    );
+    updates.connections = gameClass.connections.map((prompt): Connection => ({
+      prompt,
+      answer: '',
+    }));
   }
 
   return updates;

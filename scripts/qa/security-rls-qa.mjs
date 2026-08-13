@@ -33,7 +33,9 @@ if (!url || !anonKey) {
 const results = [];
 function check(name, pass, detail = '') {
   results.push({ name, pass });
-  console.log(`${pass ? '  ✓' : '  ✗ FAIL'} ${name}${detail ? ` — ${detail}` : ''}`);
+  console.log(
+    `${pass ? '  ✓' : '  ✗ FAIL'} ${name}${detail ? ` — ${detail}` : ''}`
+  );
 }
 
 const newAnonClient = () =>
@@ -42,7 +44,14 @@ const newAnonClient = () =>
 // 1x1 PNG — the game-assets bucket only allows image/* and audio/* mime types,
 // so use a permitted type: rejection must come from auth, not the mime filter.
 const PNG_1PX = new Blob(
-  [Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), c => c.charCodeAt(0))],
+  [
+    Uint8Array.from(
+      atob(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+      ),
+      c => c.charCodeAt(0)
+    ),
+  ],
   { type: 'image/png' }
 );
 
@@ -126,7 +135,11 @@ console.log('\n[2] Anonymous write denial');
     content_type: 'adversary',
     name: 'anon-forged',
   });
-  check('anon INSERT homebrew_content → rejected', Boolean(hbErr), hbErr?.message);
+  check(
+    'anon INSERT homebrew_content → rejected',
+    Boolean(hbErr),
+    hbErr?.message
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -139,7 +152,11 @@ console.log('\n[3] Storage bucket policies');
   check('anon storage upload → rejected', Boolean(error), error?.message);
 
   const { error: listErr } = await anon.storage.from('game-assets').list();
-  check('anon storage list (public bucket) → allowed', !listErr, listErr?.message);
+  check(
+    'anon storage list (public bucket) → allowed',
+    !listErr,
+    listErr?.message
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -155,9 +172,10 @@ const password =
   'QaTestPass123!';
 
 const clientA = newAnonClient();
-const { data: authA, error: authAErr } = await clientA.auth.signInWithPassword(
-  { email, password }
-);
+const { data: authA, error: authAErr } = await clientA.auth.signInWithPassword({
+  email,
+  password,
+});
 if (authAErr || !authA.session) {
   console.error(`\nCannot sign in as QA user (${email}): ${authAErr?.message}`);
   console.error('Authenticated + cross-user tests cannot run.');
@@ -175,7 +193,11 @@ const seed = { characterId: null, campaignId: null, homebrewId: null };
     .select('id')
     .single();
   seed.characterId = data?.id ?? null;
-  check('A INSERT own character', !error && Boolean(seed.characterId), error?.message);
+  check(
+    'A INSERT own character',
+    !error && Boolean(seed.characterId),
+    error?.message
+  );
 
   const { data: camp, error: campErr } = await clientA
     .from('campaigns')
@@ -183,7 +205,11 @@ const seed = { characterId: null, campaignId: null, homebrewId: null };
     .select('id')
     .single();
   seed.campaignId = camp?.id ?? null;
-  check('A INSERT own campaign', !campErr && Boolean(seed.campaignId), campErr?.message);
+  check(
+    'A INSERT own campaign',
+    !campErr && Boolean(seed.campaignId),
+    campErr?.message
+  );
 
   const { data: hb, error: hbErr } = await clientA
     .from('homebrew_content')
@@ -197,7 +223,11 @@ const seed = { characterId: null, campaignId: null, homebrewId: null };
     .select('id')
     .single();
   seed.homebrewId = hb?.id ?? null;
-  check('A INSERT private homebrew', !hbErr && Boolean(seed.homebrewId), hbErr?.message);
+  check(
+    'A INSERT private homebrew',
+    !hbErr && Boolean(seed.homebrewId),
+    hbErr?.message
+  );
 
   const { error: progErr } = await clientA
     .from('rules_reading_progress')
@@ -233,7 +263,10 @@ console.log('\n[5] Anon visibility of seeded rows');
     .from('characters')
     .select('id')
     .eq('id', seed.characterId ?? '');
-  check('anon cannot see A’s character', Array.isArray(chars) && chars.length === 0);
+  check(
+    'anon cannot see A’s character',
+    Array.isArray(chars) && chars.length === 0
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -246,9 +279,10 @@ const clientB = newAnonClient();
 const emailB =
   process.env.QA_B_EMAIL?.trim() || 'rls-qa-b@daggerheart-qa.invalid';
 const passwordB = process.env.QA_B_PASSWORD || 'RlsQaB!2026x';
-const { data: authB, error: authBErr } = await clientB.auth.signInWithPassword(
-  { email: emailB, password: passwordB }
-);
+const { data: authB, error: authBErr } = await clientB.auth.signInWithPassword({
+  email: emailB,
+  password: passwordB,
+});
 
 if (authBErr || !authB.session) {
   console.log(`  (skipped — cannot sign in user B: ${authBErr?.message})`);
@@ -314,13 +348,11 @@ if (authBErr || !authB.session) {
     Array.isArray(prog) && !prog.some(r => r.user_id === userA)
   );
 
-  const { error: forgeHbErr } = await clientB
-    .from('homebrew_content')
-    .insert({
-      owner_id: userA,
-      content_type: 'adversary',
-      name: 'forged-owner',
-    });
+  const { error: forgeHbErr } = await clientB.from('homebrew_content').insert({
+    owner_id: userA,
+    content_type: 'adversary',
+    name: 'forged-owner',
+  });
   check(
     'B INSERT homebrew with owner_id=A → rejected',
     Boolean(forgeHbErr),
@@ -360,13 +392,11 @@ console.log('\n[7] Public homebrew visibility + revision history');
     `${revs?.length ?? 0} revisions`
   );
 
-  const { error: anonRevIns } = await anon
-    .from('homebrew_revisions')
-    .insert({
-      homebrew_id: seed.homebrewId,
-      created_by: crypto.randomUUID(),
-      snapshot: {},
-    });
+  const { error: anonRevIns } = await anon.from('homebrew_revisions').insert({
+    homebrew_id: seed.homebrewId,
+    created_by: crypto.randomUUID(),
+    snapshot: {},
+  });
   check(
     'anon INSERT homebrew_revisions → rejected',
     Boolean(anonRevIns),

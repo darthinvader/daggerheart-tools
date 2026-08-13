@@ -14,10 +14,7 @@ import { DeathMoveResultDisplay } from './death-move-result-display';
 import type { DeathMoveResult, DeathMoveType } from './types';
 
 export type DeathMoveFlowPhase =
-  | 'selecting'
-  | 'confirming'
-  | 'allocating'
-  | 'result';
+  'selecting' | 'confirming' | 'allocating' | 'result';
 
 function DeathMoveSelectionContent({
   characterLevel,

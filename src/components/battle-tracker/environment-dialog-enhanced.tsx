@@ -60,8 +60,7 @@ const FEATURE_TYPE_COLORS: Record<string, string> = {
 // ============== Feature helpers ==============
 
 type EnvironmentFeature =
-  | string
-  | { name: string; type?: string; description?: string };
+  string | { name: string; type?: string; description?: string };
 
 function getEnvFeatureType(f: EnvironmentFeature): string {
   if (typeof f === 'string') {

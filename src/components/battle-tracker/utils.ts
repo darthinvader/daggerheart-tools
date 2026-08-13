@@ -121,8 +121,7 @@ export function parseFearCost(description: string): number {
 // Helper: Convert domain cards to BattleCards
 function convertToBattleCards(
   cards:
-    | CharacterRecord['domains']['loadout']
-    | CharacterRecord['domains']['vault']
+    CharacterRecord['domains']['loadout'] | CharacterRecord['domains']['vault']
 ): BattleCard[] {
   return (cards ?? []).map(card => ({
     name: card.name,

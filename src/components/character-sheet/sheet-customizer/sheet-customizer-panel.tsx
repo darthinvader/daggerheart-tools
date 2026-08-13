@@ -56,13 +56,7 @@ interface SheetCustomizerPanelProps {
 }
 
 type CustomizerTab =
-  | 'presets'
-  | 'grid'
-  | 'features'
-  | 'dice'
-  | 'identity'
-  | 'journal'
-  | 'quick';
+  'presets' | 'grid' | 'features' | 'dice' | 'identity' | 'journal' | 'quick';
 
 function countEnabled(obj: Record<string, boolean>): number {
   return Object.values(obj).filter(Boolean).length;

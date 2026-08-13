@@ -1,11 +1,5 @@
 export type IdentityTraitVisualKind =
-  | 'eyes'
-  | 'hair'
-  | 'skin'
-  | 'body'
-  | 'clothing'
-  | 'mannerisms'
-  | 'other';
+  'eyes' | 'hair' | 'skin' | 'body' | 'clothing' | 'mannerisms' | 'other';
 
 export type TraitVisual = {
   swatch?: string;

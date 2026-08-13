@@ -52,10 +52,7 @@ export const CARD_TYPE_COLORS: Record<string, string> = {
 // 'homebrew' = Campaign-linked homebrew content
 // 'custom' = Player-created custom content on the fly
 export type LoadoutMode =
-  | 'class-domains'
-  | 'all-domains'
-  | 'homebrew'
-  | 'custom';
+  'class-domains' | 'all-domains' | 'homebrew' | 'custom';
 
 // Loadout rules per character level/tier
 // Per RAW: Max 5 active cards in loadout at any time, vault is unlimited

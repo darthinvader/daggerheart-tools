@@ -12,11 +12,7 @@ export type SheetSectionMode = 'build' | 'play';
  * - readonly — view only
  */
 export type EditSurface =
-  | 'combat'
-  | 'rest'
-  | 'build-inline'
-  | 'build-modal'
-  | 'readonly';
+  'combat' | 'rest' | 'build-inline' | 'build-modal' | 'readonly';
 
 export interface SheetDisplayModeProps {
   /** At-table: direct controls only */

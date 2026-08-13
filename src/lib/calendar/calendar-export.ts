@@ -11,8 +11,7 @@ import { generateId } from '@/lib/utils';
 // =====================================================================================
 
 export type ImportResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: string };
+  { success: true; data: T } | { success: false; error: string };
 
 // =====================================================================================
 // Constants

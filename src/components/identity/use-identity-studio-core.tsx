@@ -66,5 +66,3 @@ export function useIdentityStudioCore(
     editContent,
   };
 }
-
-type IdentityStudioCore = ReturnType<typeof useIdentityStudioCore>;

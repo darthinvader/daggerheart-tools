@@ -94,8 +94,7 @@ function resolveScaledModifiers(
   const metadata = (feature as { metadata?: Record<string, unknown> })
     ?.metadata;
   const scaled = metadata?.scaledModifiers as
-    | ScaledModifiersMetadata
-    | undefined;
+    ScaledModifiersMetadata | undefined;
   if (!scaled || typeof scaled !== 'object') return undefined;
   if (!scaled.modifiers) return undefined;
 

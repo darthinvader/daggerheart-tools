@@ -165,8 +165,8 @@ export async function getSeededIds({
   if (authError) {
     throw new Error(`getSeededIds sign-in failed: ${authError.message}`);
   }
-  const [{ data: camps }, { data: chars }, { data: polls }] =
-    await Promise.all([
+  const [{ data: camps }, { data: chars }, { data: polls }] = await Promise.all(
+    [
       c
         .from('campaigns')
         .select('id, invite_code')
@@ -178,7 +178,8 @@ export async function getSeededIds({
         .eq('identity->>name', 'Bramble Thornewhisper')
         .limit(1),
       c.from('scheduling_polls').select('share_code').limit(1),
-    ]);
+    ]
+  );
   await c.auth.signOut();
   return {
     campaignId: camps?.[0]?.id ?? null,

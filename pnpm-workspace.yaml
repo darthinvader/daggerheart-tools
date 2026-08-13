@@ -15,6 +15,8 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-arm64-msvc@16.2.12'
   - '@next/swc-win32-x64-msvc@16.2.12'
   - next@16.2.12
+  - eslint-plugin-regexp@3.2.0
+  - globals@17.11.0
 onlyBuiltDependencies:
   - '@swc/core'
   - '@tailwindcss/oxide'

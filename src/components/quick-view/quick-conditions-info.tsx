@@ -109,8 +109,7 @@ export function QuickConditionsInfo({
                     {filteredSuggestions.map(suggestion => {
                       const style = DEFAULT_CONDITION_STYLE[suggestion];
                       const iconName = style?.icon as
-                        | (typeof CONDITION_PRESET_ICONS)[number]
-                        | undefined;
+                        (typeof CONDITION_PRESET_ICONS)[number] | undefined;
                       const SuggestionIcon =
                         iconName && iconName in CONDITION_ICON_MAP
                           ? CONDITION_ICON_MAP[iconName]
@@ -150,8 +149,7 @@ export function QuickConditionsInfo({
               conditions.customDefinitions?.[condition] ??
               DEFAULT_CONDITION_STYLE[condition];
             const iconName = def?.icon as
-              | (typeof CONDITION_PRESET_ICONS)[number]
-              | undefined;
+              (typeof CONDITION_PRESET_ICONS)[number] | undefined;
             const IconComp =
               iconName && iconName in CONDITION_ICON_MAP
                 ? CONDITION_ICON_MAP[iconName]

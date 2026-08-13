@@ -4,12 +4,7 @@
  */
 
 export type CharacterTrait =
-  | 'Agility'
-  | 'Strength'
-  | 'Finesse'
-  | 'Instinct'
-  | 'Presence'
-  | 'Knowledge';
+  'Agility' | 'Strength' | 'Finesse' | 'Instinct' | 'Presence' | 'Knowledge';
 
 export const CHARACTER_TRAITS: readonly CharacterTrait[] = [
   'Agility',

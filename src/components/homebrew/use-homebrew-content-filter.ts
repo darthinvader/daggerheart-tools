@@ -130,13 +130,11 @@ export function useHomebrewContentFilter({
     const keys = Object.keys(groupedDisplayItems);
     return keys
       .sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)))
-      .map(
-        (letter): GroupConfig => ({
-          key: letter,
-          label: letter,
-          colorClass: 'bg-muted/50',
-        })
-      );
+      .map((letter): GroupConfig => ({
+        key: letter,
+        label: letter,
+        colorClass: 'bg-muted/50',
+      }));
   }, [activeCategory, groupedDisplayItems]);
 
   return {

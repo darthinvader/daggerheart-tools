@@ -132,13 +132,11 @@ function groupItems(
   ) {
     const orderedGroups = Array.from(groups.keys())
       .sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)))
-      .map(
-        (letter): GroupConfig => ({
-          key: letter,
-          label: letter,
-          colorClass: 'bg-muted/50',
-        })
-      );
+      .map((letter): GroupConfig => ({
+        key: letter,
+        label: letter,
+        colorClass: 'bg-muted/50',
+      }));
     return { groups, orderedGroups };
   }
 
@@ -150,13 +148,11 @@ function groupItems(
 
   const orderedGroups = Array.from(groups.keys())
     .sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)))
-    .map(
-      (letter): GroupConfig => ({
-        key: letter,
-        label: letter,
-        colorClass: 'bg-muted/50',
-      })
-    );
+    .map((letter): GroupConfig => ({
+      key: letter,
+      label: letter,
+      colorClass: 'bg-muted/50',
+    }));
   return { groups, orderedGroups };
 }
 

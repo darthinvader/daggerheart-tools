@@ -42,9 +42,9 @@ function reportSaveError(error: unknown): void {
     '[useAutoSave] Failed to save:',
     error instanceof Error ? error.message : error
   );
-  if (
-    !(error instanceof Error && error.name === 'CharacterSyncConflictError')
-  ) {
+  if (!(
+    error instanceof Error && error.name === 'CharacterSyncConflictError'
+  )) {
     toast.error('Failed to save — please try again');
   }
 }

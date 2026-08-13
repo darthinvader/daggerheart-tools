@@ -1,8 +1,5 @@
 export type HeritageFeatureTone =
-  | 'primary'
-  | 'secondary'
-  | 'community'
-  | 'class';
+  'primary' | 'secondary' | 'community' | 'class';
 
 export interface HeritageReadFeature {
   label: string;

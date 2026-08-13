@@ -252,8 +252,7 @@ function applySpecularTune(mat: Record<string, unknown>, tune: MaterialTune) {
     mat.shininess = tune.shininess;
   }
   const specular = mat.specular as
-    | { setHex?: (hex: number) => void }
-    | undefined;
+    { setHex?: (hex: number) => void } | undefined;
   if (tune.specular != null && typeof specular?.setHex === 'function') {
     specular.setHex(tune.specular);
   }

@@ -119,7 +119,7 @@ async function resolveThrownSyncConflict(
   record: CharacterRecord,
   error: CharacterSyncConflictError
 ): Promise<SyncResult> {
-  let server: CharacterRecord | null = null;
+  let server: CharacterRecord | null;
   try {
     server = await fetchCharacterRemote(characterId);
   } catch {
@@ -284,9 +284,7 @@ export async function resolveConflictWithSectionPicks(
 }
 
 export type PhantomConflictRecovery =
-  | 'recovered'
-  | 'unchanged'
-  | 'real_conflict';
+  'recovered' | 'unchanged' | 'real_conflict';
 
 /** Clear false conflicts when local and cloud data already match (same device). */
 export async function recoverPhantomSyncConflict(

@@ -207,8 +207,7 @@ export function useStringArrayHandlers<T>(
     handleRemove,
     currentArray:
       ((localEntity as Record<string, unknown>)[field as string] as
-        | string[]
-        | undefined) ?? [],
+        string[] | undefined) ?? [],
   };
 }
 

@@ -157,8 +157,7 @@ function ActiveOverrideEntry({
 }: ActiveOverrideEntryProps) {
   const item = ITEM_BY_NAME.get(name);
   const category = (item as { category?: string } | undefined)?.category as
-    | ItemCategory
-    | undefined;
+    ItemCategory | undefined;
   const catConfig = category ? CATEGORY_CONFIG[category] : null;
   const CatIcon = catConfig?.icon;
 

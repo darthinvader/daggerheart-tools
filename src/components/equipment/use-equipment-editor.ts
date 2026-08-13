@@ -5,12 +5,7 @@ import type { CustomEquipment } from './custom-slot-editor';
 import type { EquipmentState } from './equipment-types';
 
 type EditingSection =
-  | 'primary'
-  | 'secondary'
-  | 'armor'
-  | 'wheelchair'
-  | 'custom'
-  | null;
+  'primary' | 'secondary' | 'armor' | 'wheelchair' | 'custom' | null;
 
 export function useEquipmentEditor(
   equipment: EquipmentState,

@@ -22,7 +22,6 @@
  */
 import { execSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import ts from 'typescript';
 
 const CONFIG = {
@@ -105,12 +104,10 @@ function analyzeFunction(node, sf) {
     } else if (ts.isBinaryExpression(n) && FLOW_OPS.has(n.operatorToken.kind)) {
       cyclomatic++;
       // cognitive: count a run of same-kind operators once
-      if (
-        !(
-          ts.isBinaryExpression(n.parent) &&
-          n.parent.operatorToken.kind === n.operatorToken.kind
-        )
-      ) {
+      if (!(
+        ts.isBinaryExpression(n.parent) &&
+        n.parent.operatorToken.kind === n.operatorToken.kind
+      )) {
         cognitive++;
       }
     } else if (ts.isBlock(n)) {
