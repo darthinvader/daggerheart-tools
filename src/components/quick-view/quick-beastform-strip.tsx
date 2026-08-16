@@ -88,9 +88,10 @@ function StripHeader({
   evolvedBase: BeastformDefinition | undefined;
   hybridBases: BeastformDefinition[];
 }) {
-  const attackSummary = form.attack
-    ? `${form.attack.damageDice} ${form.attack.trait} (${form.attack.range})`
-    : null;
+  const attackSummary =
+    form.attack && form.attack.damageDice !== 'd0'
+      ? `${form.attack.damageDice} ${form.attack.trait} (${form.attack.range})`
+      : null;
 
   return (
     <div className="flex flex-wrap items-center gap-2">

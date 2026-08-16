@@ -103,13 +103,13 @@ export const RANGER = {
         type: 'Wolf',
         hitPoints: 3,
         armor: 0,
-        evasion: 12,
+        evasion: 10,
         stress: 0,
         action: {
           name: 'Bite',
           description:
             'Make a Finesse roll against an adversary within Melee range.',
-          damage: 'd4+1 physical damage',
+          damage: 'd6 physical damage',
         },
         upgrades: [],
         inventory: [],

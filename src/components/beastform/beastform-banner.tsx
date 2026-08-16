@@ -71,15 +71,17 @@ function BeastformDetails({
         </div>
       )}
 
-      {/* Attack info */}
-      <div className="flex items-center gap-2 text-sm">
-        <Swords className="size-4 shrink-0 text-emerald-400" aria-hidden />
-        <span className="font-medium text-emerald-300">Attack:</span>
-        <span>
-          {activeForm.attack.damageDice} {activeForm.attack.trait} (
-          {activeForm.attack.range})
-        </span>
-      </div>
+      {/* Attack info ('d0' sentinel = placeholder form inherits base attack) */}
+      {activeForm.attack.damageDice !== 'd0' && (
+        <div className="flex items-center gap-2 text-sm">
+          <Swords className="size-4 shrink-0 text-emerald-400" aria-hidden />
+          <span className="font-medium text-emerald-300">Attack:</span>
+          <span>
+            {activeForm.attack.damageDice} {activeForm.attack.trait} (
+            {activeForm.attack.range})
+          </span>
+        </div>
+      )}
 
       {/* Advantages */}
       {displayAdvantages.length > 0 && (
