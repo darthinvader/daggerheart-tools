@@ -1,5 +1,6 @@
 import type {
   CompanionDamageDie,
+  CompanionDamageType,
   CompanionRange,
   CompanionTraining,
   RangerCompanion,
@@ -34,6 +35,7 @@ export const DEFAULT_COMPANION_STATE: CompanionState = {
   ],
   standardAttack: '',
   damageDie: 'd6',
+  damageType: 'physical',
   range: 'Melee',
   stressSlots: 2,
   training: DEFAULT_TRAINING,
@@ -55,7 +57,7 @@ export const EXAMPLE_EXPERIENCES = [
   'Waterborne',
 ];
 
-export type { CompanionDamageDie, CompanionRange };
+export type { CompanionDamageDie, CompanionDamageType, CompanionRange };
 
 export type CompanionDisplayVariant =
   'full' | 'profile' | 'stress' | 'training';

@@ -485,7 +485,7 @@ const BEAST_FEAST_PRIMARY_WEAPONS = [
     damage: 'd10+3 phy',
     burden: 'Two-Handed',
     feature:
-      'Massive: -1 to Agility; on a successful attack, roll an additional damage die and discard the lowest result.',
+      'Massive: -1 to Evasion; on a successful attack, roll an additional damage die and discard the lowest result.',
   },
   {
     name: 'Cooking Knife',

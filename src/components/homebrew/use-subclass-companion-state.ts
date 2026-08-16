@@ -77,6 +77,7 @@ export function useSubclassCompanionState(
       })),
       standardAttack: companion.standardAttack ?? '',
       damageDie: (companion.damageDie ?? 'd6') as 'd6' | 'd8' | 'd10' | 'd12',
+      damageType: 'physical',
       range: (companion.range ?? 'Melee') as 'Melee' | 'Close' | 'Far',
       stressSlots: companion.stressSlots ?? 2,
       training: companion.training,

@@ -126,7 +126,8 @@ export function QuickCompanionInfo({
             {companion.standardAttack}
           </span>
           <span className="text-muted-foreground text-[10px]">
-            {companion.damageDie}, {companion.range}
+            {companion.damageDie} {companion.damageType ?? 'physical'},{' '}
+            {companion.range}
           </span>
         </div>
         <div className="quick-companion-stat">

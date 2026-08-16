@@ -74,6 +74,7 @@ export function CompanionHeader({
 interface CompanionStatsGridProps {
   evasion: number;
   damageDie: string;
+  damageType: string;
   range: string;
   standardAttack: string;
 }
@@ -81,6 +82,7 @@ interface CompanionStatsGridProps {
 export function CompanionStatsGrid({
   evasion,
   damageDie,
+  damageType,
   range,
   standardAttack,
 }: CompanionStatsGridProps) {
@@ -100,7 +102,7 @@ export function CompanionStatsGrid({
         <div>
           <p className="text-muted-foreground text-xs">Damage</p>
           <p className="text-lg font-bold text-red-600 dark:text-red-400">
-            {damageDie}
+            {damageDie} {damageType}
           </p>
         </div>
       </div>

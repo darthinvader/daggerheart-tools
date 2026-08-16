@@ -33,6 +33,7 @@ export const CompanionStateSchema = z
     experiences: z.array(CompanionExperienceSchema).default([]),
     standardAttack: z.string().default(''),
     damageDie: z.enum(['d6', 'd8', 'd10', 'd12']).default('d6'),
+    damageType: z.enum(['physical', 'magic']).default('physical'),
     range: z
       .enum(['Melee', 'Very Close', 'Close', 'Far', 'Very Far'])
       .default('Melee'),

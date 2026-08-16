@@ -383,7 +383,7 @@ export const TIER_3_SECONDARY_WEAPONS: SecondaryWeapon[] = [
       {
         name: 'Deflecting',
         description:
-          'When you are attacked, you can mark an Armor Slot to gain a bonus to your Evasion equal to your Armor Score against the attack.',
+          'When you are attacked, you can mark an Armor Slot to gain a bonus to your Evasion equal to your available Armor Slots against the attack.',
       },
     ],
   },

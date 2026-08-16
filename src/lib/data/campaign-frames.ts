@@ -1880,7 +1880,7 @@ export const CAMPAIGN_FRAME_TEMPLATES: CampaignFrame[] = [
         id: 'firearms',
         name: 'Firearms',
         description:
-          'The Drylands have developed firearms powered by essentia. Revolvers (Finesse, Far range, d6+tier damage), Rifles (Agility, Very Far range, d8+tier damage), and Shotguns (Strength, Very Close range, d6+tier damage) are available as primary weapons.',
+          'The Drylands have developed firearms powered by essentia. Revolvers (Finesse, Far range, d8+tier damage), Rifles (Agility, Very Far range, d8+tier damage), and Shotguns (Strength, Very Close range, d6+tier damage) are available as primary weapons.',
         rules: [
           'Revolver: Six Shot - place 6 Ammo tokens, spend 1 to attack, mark Stress to regain all tokens.',
           'Rifle: Sightline - spend 2 Hope to gain advantage on attack roll.',

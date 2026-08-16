@@ -6,6 +6,13 @@ import {
   getDomainsForClass,
   getSubclassByName,
 } from '@/lib/data/classes/lookup';
+import {
+  ALL_ARMOR,
+  ALL_COMBAT_WHEELCHAIRS,
+  ALL_PRIMARY_WEAPONS,
+  ALL_SECONDARY_WEAPONS,
+} from '@/lib/data/equipment';
+import { resolveStandardByName } from '@/lib/data/equipment/resolve-standard-equipment';
 import { DEFAULT_BEASTFORM_STATE } from '@/lib/schemas/beastform';
 import {
   normalizeClassSelectionForDraft,
@@ -298,30 +305,46 @@ function hydrateEquipment(
   setEquipment: CharacterStateHook['setEquipment']
 ): void {
   const eq = serverData.equipment as Record<string, unknown> | undefined;
+  const primaryWeaponMode = eq?.primaryWeaponMode || 'standard';
+  const secondaryWeaponMode = eq?.secondaryWeaponMode || 'standard';
+  const armorMode = eq?.armorMode || 'standard';
+  const wheelchairMode = eq?.wheelchairMode || 'standard';
   const equipment = {
-    primaryWeapon: eq?.primaryWeapon || null,
-    primaryWeaponMode: eq?.primaryWeaponMode || 'standard',
+    primaryWeapon:
+      primaryWeaponMode === 'standard'
+        ? resolveStandardByName(eq?.primaryWeapon, ALL_PRIMARY_WEAPONS)
+        : eq?.primaryWeapon || null,
+    primaryWeaponMode,
     homebrewPrimaryWeapon:
       eq?.homebrewPrimaryWeapon || DEFAULT_HOMEBREW_PRIMARY,
     primaryWeaponActivated:
       (eq?.primaryWeaponActivated as boolean | undefined) ??
       DEFAULT_EQUIPMENT_STATE.primaryWeaponActivated,
-    secondaryWeapon: eq?.secondaryWeapon || null,
-    secondaryWeaponMode: eq?.secondaryWeaponMode || 'standard',
+    secondaryWeapon:
+      secondaryWeaponMode === 'standard'
+        ? resolveStandardByName(eq?.secondaryWeapon, ALL_SECONDARY_WEAPONS)
+        : eq?.secondaryWeapon || null,
+    secondaryWeaponMode,
     homebrewSecondaryWeapon:
       eq?.homebrewSecondaryWeapon || DEFAULT_HOMEBREW_SECONDARY,
     secondaryWeaponActivated:
       (eq?.secondaryWeaponActivated as boolean | undefined) ??
       DEFAULT_EQUIPMENT_STATE.secondaryWeaponActivated,
-    armor: eq?.armor || null,
-    armorMode: eq?.armorMode || 'standard',
+    armor:
+      armorMode === 'standard'
+        ? resolveStandardByName(eq?.armor, ALL_ARMOR)
+        : eq?.armor || null,
+    armorMode,
     homebrewArmor: eq?.homebrewArmor || DEFAULT_HOMEBREW_ARMOR,
     armorActivated:
       (eq?.armorActivated as boolean | undefined) ??
       DEFAULT_EQUIPMENT_STATE.armorActivated,
     useCombatWheelchair: eq?.useCombatWheelchair ?? false,
-    combatWheelchair: eq?.combatWheelchair || null,
-    wheelchairMode: eq?.wheelchairMode || 'standard',
+    combatWheelchair:
+      wheelchairMode === 'standard'
+        ? resolveStandardByName(eq?.combatWheelchair, ALL_COMBAT_WHEELCHAIRS)
+        : eq?.combatWheelchair || null,
+    wheelchairMode,
     homebrewWheelchair: eq?.homebrewWheelchair || DEFAULT_HOMEBREW_WHEELCHAIR,
     wheelchairActivated:
       (eq?.wheelchairActivated as boolean | undefined) ??

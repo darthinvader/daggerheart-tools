@@ -17,12 +17,14 @@ import {
 } from './constants';
 import {
   type CompanionDamageDie,
+  type CompanionDamageType,
   type CompanionRange,
   type CompanionState,
   EXAMPLE_EXPERIENCES,
 } from './types';
 
 const DAMAGE_DICE: CompanionDamageDie[] = ['d6', 'd8', 'd10', 'd12'];
+const DAMAGE_TYPES: CompanionDamageType[] = ['physical', 'magic'];
 const RANGES: CompanionRange[] = ['Melee', 'Close', 'Far'];
 
 interface BasicInfoSectionProps {
@@ -180,6 +182,26 @@ export function AttackSection({ state, onChange }: AttackSectionProps) {
               {DAMAGE_DICE.map(die => (
                 <SelectItem key={die} value={die}>
                   {die}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1">
+          <Label className="text-muted-foreground text-xs">Damage Type</Label>
+          <Select
+            value={state.damageType}
+            onValueChange={v =>
+              onChange('damageType', v as CompanionDamageType)
+            }
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {DAMAGE_TYPES.map(type => (
+                <SelectItem key={type} value={type}>
+                  {type}
                 </SelectItem>
               ))}
             </SelectContent>

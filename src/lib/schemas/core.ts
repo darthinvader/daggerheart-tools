@@ -153,6 +153,8 @@ export const SubclassNameSchema = z.union([
 
 const CompanionDamageDieSchema = z.enum(['d6', 'd8', 'd10', 'd12']);
 const CompanionRangeSchema = z.enum(['Melee', 'Close', 'Far']);
+// Errata: the player chooses whether the companion deals physical or magic damage
+const CompanionDamageTypeSchema = z.enum(['physical', 'magic']);
 
 const CompanionExperienceSchema = z.object({
   name: z.string(),
@@ -188,6 +190,7 @@ const RangerCompanionSchema = z.object({
   // Attack info
   standardAttack: z.string().default(''),
   damageDie: CompanionDamageDieSchema.default('d6'),
+  damageType: CompanionDamageTypeSchema.default('physical'),
   range: CompanionRangeSchema.default('Melee'),
   // Stress slots - base 2, can add more with Resilient
   stressSlots: z.number().int().min(2).default(2),
@@ -196,6 +199,7 @@ const RangerCompanionSchema = z.object({
 });
 
 export type CompanionDamageDie = z.infer<typeof CompanionDamageDieSchema>;
+export type CompanionDamageType = z.infer<typeof CompanionDamageTypeSchema>;
 export type CompanionRange = z.infer<typeof CompanionRangeSchema>;
 export type CompanionTraining = z.infer<typeof CompanionTrainingSchema>;
 export type RangerCompanion = z.infer<typeof RangerCompanionSchema>;

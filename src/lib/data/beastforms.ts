@@ -216,8 +216,8 @@ const POWERFUL_BEAST: BeastformDefinition = {
   name: 'Powerful Beast',
   tier: 2,
   examples: ['Bear', 'Bull', 'Moose'],
-  traitBonus: { trait: 'Strength', value: 1 },
-  evasionBonus: 3,
+  traitBonus: { trait: 'Strength', value: 3 },
+  evasionBonus: 1,
   attack: { range: 'Melee', trait: 'Strength', damageDice: 'd10+4' },
   advantages: ['navigate', 'protect', 'scare'],
   features: [

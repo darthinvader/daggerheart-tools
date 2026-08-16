@@ -191,7 +191,7 @@ Additionally on a success, you can mark a Stress to remove a Fear from the GM's 
     domain: 'Bone',
     type: 'Ability',
     recallCost: 3,
-    description: `Spend a Hope and make an attack against all adversaries within your weapon's range. Once per long rest, on a success against any targets, add up the damage dealt, then redistribute that damage however you wish between the targets you succeeded against. When you deal damage to a target, roll an additional damage die and add its result to the damage you deal to that target.`,
+    description: `Spend a Hope and make an attack against all adversaries within your weapon's range. Once per long rest, on a success against any targets, roll your weapon's damage and distribute that damage however you wish between the targets you succeeded against. Before you deal damage to each target, roll an additional damage die and add its result to the damage you deal to them.`,
   },
   {
     name: 'DEATHRUN',

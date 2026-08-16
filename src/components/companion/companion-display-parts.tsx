@@ -318,6 +318,7 @@ function CompanionBody({
           <CompanionStatsGrid
             evasion={effectiveEvasion}
             damageDie={companion.damageDie}
+            damageType={companion.damageType ?? 'physical'}
             range={companion.range}
             standardAttack={companion.standardAttack}
           />

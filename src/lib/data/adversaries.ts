@@ -254,7 +254,7 @@ export const ADVERSARIES: Adversary[] = [
     },
     experiences: [],
     features: [
-      'Armor-Shredding Shards - Passive: On a successful attack within Melee range against the Snake, the attacker must mark an Armor Slot without receiving its benefits (they can still use armor to reduce the damage). If they can’t mark an Armor Slot, they must mark an additional HP.',
+      'Armor-Shredding Shards - Passive: After a successful attack against the Snake within Melee range, the attacker must mark an Armor Slot. If they can’t mark an Armor Slot, they must mark an HP.',
       'Spinning Serpent - Action: Mark a Stress to make an attack against all targets within Very Close range. Targets the Snake succeeds against take 1d6+1 physical damage.',
       'Spitter - Action: Spend a Fear to introduce a d6 Spitter Die. When the Snake is in the spotlight, roll this die. On a result of 5 or higher, all targets in front of the Snake within Far range must succeed on an Agility Reaction Roll or take 1d4 physical damage. The Snake can take the spotlight a second time this GM turn.',
     ],
@@ -2808,7 +2808,7 @@ export const ADVERSARIES: Adversary[] = [
     },
     experiences: ['Divine Knowledge +3'],
     features: [
-      'Relentless (2) - Passive: The Seraph can be spotlighted up to three times per GM turn. Spend Fear as usual to spotlight them.',
+      'Relentless (3) - Passive: The Seraph can be spotlighted up to three times per GM turn. Spend Fear as usual to spotlight them.',
       'Divine Flight - Passive: While the Seraph is flying, spend a Fear to move up to Far range instead of Close range before taking an action.',
       'Judgment - Action: Spend a Fear to make a target Guilty in the eyes of the Seraph’s god until the Seraph is defeated. While Guilty, the target doesn’t gain Hope on a result with Hope. When the Seraph succeeds on a standard attack against a Guilty target, they deal Severe damage instead of their standard damage. The Seraph can only mark one target at a time.',
       'God Rays - Action: Mark a Stress to reflect a sliver of divinity as a searing beam of light that hits up to twenty targets within Very Far range. Targets must make a Presence Reaction Roll, with disadvantage if they are marked Guilty. Targets who fail take 4d6+12 magic damage. Targets who succeed take half damage.',
@@ -3057,7 +3057,7 @@ export const ADVERSARIES: Adversary[] = [
     stress: 5,
     attack: {
       modifier: '+2',
-      name: 'Tentacles',
+      name: 'Undead Hands',
       range: 'Close',
       damage: '4d6+10 phy',
     },
