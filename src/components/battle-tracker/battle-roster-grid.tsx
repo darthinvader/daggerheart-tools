@@ -1,8 +1,9 @@
-import { GripVertical, Plus, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { Suspense, useMemo } from 'react';
 
 import { BattleGraveyardSection } from '@/components/battle-tracker/battle-graveyard-section';
 import { DetailSidebar } from '@/components/battle-tracker/detail-sidebar';
+import { ResizeHandle } from '@/components/battle-tracker/resize-handle';
 import {
   AdversaryCard,
   CharacterCard,
@@ -273,17 +274,11 @@ export function BattleRosterGrid({
         className="battle-inspector-resize hidden min-h-0 shrink-0 lg:flex"
         style={{ width: inspector.width }}
       >
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize inspector"
-          className="battle-inspector-resize__handle group flex w-2 shrink-0 cursor-col-resize items-stretch justify-center border-l"
-          onPointerDown={inspector.onResizePointerDown}
-          onPointerMove={inspector.onResizePointerMove}
-          onPointerUp={inspector.onResizePointerUp}
-        >
-          <GripVertical className="text-muted-foreground/50 group-hover:text-muted-foreground mt-2 size-3.5 shrink-0" />
-        </div>
+        <ResizeHandle
+          edge="left"
+          label="Resize inspector"
+          handleProps={inspector.handleProps}
+        />
         <aside className="battle-roster-master__detail flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-l">
           <div className="flex items-center justify-between gap-2 px-2 py-1">
             <span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">

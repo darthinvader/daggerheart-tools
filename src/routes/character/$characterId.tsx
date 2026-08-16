@@ -34,10 +34,14 @@ export const Route = createFileRoute('/character/$characterId')({
   // This eliminates the waterfall: chunk download → render → fetch → render.
   loader: ({ params }) => {
     void preloadGameDataLookups();
-    void queryClient.ensureQueryData({
-      queryKey: characterQueryKeys.detail(params.characterId),
-      queryFn: () => fetchCharacter(params.characterId),
-    });
+    // Pre-fetch only: swallow rejections here — the component's own query
+    // surfaces the error state (and RouteErrorFallback) on real navigation.
+    void queryClient
+      .ensureQueryData({
+        queryKey: characterQueryKeys.detail(params.characterId),
+        queryFn: () => fetchCharacter(params.characterId),
+      })
+      .catch(() => {});
   },
 });
 

@@ -16,6 +16,8 @@ import { memo, useCallback } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { SmartTooltip } from '@/components/ui/smart-tooltip';
+import { useCoarsePointer } from '@/hooks/use-mobile';
 import type { Adversary } from '@/lib/schemas/adversaries';
 import { cn } from '@/lib/utils';
 
@@ -455,6 +457,73 @@ function AdversaryQuickStats({
   );
 }
 
+// ============== Card Preview Tooltip ==============
+
+/** Hover preview so GMs can compare adversaries without opening the detail panel. */
+function AdversaryCardPreview({
+  adversary,
+  pointCost,
+  thresholdDisplay,
+}: {
+  adversary: Adversary;
+  pointCost: number;
+  thresholdDisplay: string;
+}) {
+  const featureNames = adversary.features
+    .slice(0, 3)
+    .map(f => parseFeature(f).name);
+  const extraFeatures = adversary.features.length - featureNames.length;
+  const experiences = adversary.experiences
+    .slice(0, 2)
+    .map(exp =>
+      typeof exp === 'string'
+        ? exp
+        : `${exp.name} ${exp.bonus >= 0 ? `+${exp.bonus}` : exp.bonus}`
+    );
+
+  return (
+    <div className="space-y-1.5">
+      <div>
+        <p className="text-[11px] font-semibold">{adversary.name}</p>
+        <p className="opacity-70">
+          Tier {adversary.tier} · {adversary.role} · {pointCost} BP
+        </p>
+      </div>
+      {adversary.description ? (
+        <p className="line-clamp-4 opacity-90">{adversary.description}</p>
+      ) : null}
+      <p>
+        <span className="font-medium">Attack:</span> {adversary.attack.name} —{' '}
+        {adversary.attack.modifier} · {adversary.attack.range} ·{' '}
+        {adversary.attack.damage}
+      </p>
+      <p>
+        <span className="font-medium">Thresholds:</span> {thresholdDisplay}
+      </p>
+      {adversary.motivesAndTactics ? (
+        <p className="line-clamp-2">
+          <span className="font-medium">Motives:</span>{' '}
+          {adversary.motivesAndTactics}
+        </p>
+      ) : null}
+      {experiences.length > 0 ? (
+        <p>
+          <span className="font-medium">Experiences:</span>{' '}
+          {experiences.join(', ')}
+        </p>
+      ) : null}
+      {featureNames.length > 0 ? (
+        <p className="line-clamp-2">
+          <span className="font-medium">Features:</span>{' '}
+          {featureNames.join(', ')}
+          {extraFeatures > 0 ? ` +${extraFeatures} more` : ''}
+        </p>
+      ) : null}
+      <p className="opacity-60">Click for full details</p>
+    </div>
+  );
+}
+
 // ============== Main Card Component ==============
 
 interface AdversarySelectCardProps {
@@ -475,12 +544,13 @@ export const AdversarySelectCard = memo(function AdversarySelectCard({
   onIncrement,
   onDecrement,
 }: AdversarySelectCardProps) {
+  const isTouch = useCoarsePointer();
   const isSelected = selectedCount > 0;
   const roleColors = ROLE_CARD_COLORS[adversary.role] ?? DEFAULT_ROLE_COLORS;
   const pointCost = getPointCost(adversary.role);
   const thresholdDisplay = getThresholdDisplay(adversary.thresholds);
 
-  return (
+  const card = (
     <BattleUnitCardShell
       borderClass={roleColors.border}
       bgClass={roleColors.bg}
@@ -527,5 +597,24 @@ export const AdversarySelectCard = memo(function AdversarySelectCard({
         thresholdDisplay={thresholdDisplay}
       />
     </BattleUnitCardShell>
+  );
+
+  // Touch devices tap straight through to the detail panel; hover preview is desktop-only.
+  if (isTouch) return card;
+
+  return (
+    <SmartTooltip
+      side="right"
+      className="max-w-72 p-2.5"
+      content={
+        <AdversaryCardPreview
+          adversary={adversary}
+          pointCost={pointCost}
+          thresholdDisplay={thresholdDisplay}
+        />
+      }
+    >
+      <div className="h-full">{card}</div>
+    </SmartTooltip>
   );
 });

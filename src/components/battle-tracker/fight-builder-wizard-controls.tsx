@@ -239,6 +239,8 @@ interface WizardSidebarProps {
   remainingPoints: number;
   isBalanced: boolean;
   isOverBudget: boolean;
+  /** Pixel width when rendered inside a resizable shell (defaults to 288). */
+  width?: number;
 }
 
 export function WizardSidebar({
@@ -254,9 +256,13 @@ export function WizardSidebar({
   remainingPoints,
   isBalanced,
   isOverBudget,
+  width,
 }: WizardSidebarProps) {
   return (
-    <div className="bg-muted/30 w-72 shrink-0 overflow-y-auto border-r p-3">
+    <div
+      className="bg-muted/30 shrink-0 overflow-y-auto border-r p-3"
+      style={{ width: width ?? 288 }}
+    >
       <div className="space-y-4">
         <div className="space-y-3">
           <Label className="text-muted-foreground flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">

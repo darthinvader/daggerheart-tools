@@ -163,7 +163,7 @@ export function GMResourcesBar({
           onRoll={rollGmDie}
         />
         <GlobalSaveDC value={saveDC} onChange={setSaveDC} />
-        <DifficultyReference />
+        <DifficultyReference currentValue={saveDC} onSelect={setSaveDC} />
         <GmMovesCheatsheet />
         <ToolsDivider />
         {/* Rules */}

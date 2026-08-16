@@ -37,6 +37,7 @@ out/
 
 # MCP browser screenshots (blowback)
 .mcp_screenshot/
+.playwright-mcp/
 
 # Environment files
 .env

@@ -12,7 +12,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { GM_MOVES, type GMMove } from '@/lib/data/gm-moves';
 import { cn } from '@/lib/utils';
 
@@ -147,7 +146,9 @@ export function GmMovesCheatsheet() {
             opportunity.
           </p>
         </div>
-        <ScrollArea className="max-h-[60vh]">
+        {/* Plain overflow div — Radix ScrollArea ignores max-h and lets the
+            full move list overflow the viewport. */}
+        <div className="max-h-[60vh] overflow-y-auto">
           <div className="space-y-4 px-4 py-3">
             {CATEGORIES.map(category => (
               <MoveGroup key={category} category={category} />
@@ -156,7 +157,7 @@ export function GmMovesCheatsheet() {
               <CountdownRules />
             </div>
           </div>
-        </ScrollArea>
+        </div>
         <div className="text-muted-foreground border-t px-4 py-2 text-[10px]">
           Shortcuts: <Kbd>F</Kbd> +1 Fear · <Kbd>Shift+F</Kbd> −1 Fear ·{' '}
           <Kbd>T</Kbd> tick countdowns

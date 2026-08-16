@@ -7,6 +7,8 @@
  */
 import { AdversaryDetailPanel } from '@/components/battle-tracker/adversary-detail-panel';
 import { CustomAdversaryBuilder } from '@/components/battle-tracker/custom-adversary-builder';
+import { ResizeHandle } from '@/components/battle-tracker/resize-handle';
+import { useResizableWidth } from '@/components/battle-tracker/use-inspector-width';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import type { Adversary } from '@/lib/schemas/adversaries';
 import { cn } from '@/lib/utils';
@@ -53,6 +55,18 @@ export function FightBuilderWizard({
     onAddAdversaries,
     onOpenChange,
   });
+  const sidebarResize = useResizableWidth({
+    storageKey: 'gm-battle-builder-sidebar-width',
+    defaultWidth: 288,
+    minWidth: 220,
+    side: 'left',
+  });
+  const detailResize = useResizableWidth({
+    storageKey: 'gm-adversary-detail-width',
+    defaultWidth: 320,
+    minWidth: 260,
+    side: 'right',
+  });
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -70,20 +84,28 @@ export function FightBuilderWizard({
 
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {!isQuick ? (
-            <WizardSidebar
-              pcCount={wizard.pcCount}
-              onPcCountChange={wizard.setPcCount}
-              partyTier={wizard.partyTier}
-              onPartyTierChange={wizard.setPartyTier}
-              difficulty={wizard.difficulty}
-              onDifficultyChange={wizard.setDifficulty}
-              baseBattlePoints={wizard.baseBattlePoints}
-              modifiedPoints={wizard.modifiedPoints}
-              spentPoints={wizard.spentPoints}
-              remainingPoints={wizard.remainingPoints}
-              isBalanced={wizard.isBalanced}
-              isOverBudget={wizard.isOverBudget}
-            />
+            <>
+              <WizardSidebar
+                width={sidebarResize.width}
+                pcCount={wizard.pcCount}
+                onPcCountChange={wizard.setPcCount}
+                partyTier={wizard.partyTier}
+                onPartyTierChange={wizard.setPartyTier}
+                difficulty={wizard.difficulty}
+                onDifficultyChange={wizard.setDifficulty}
+                baseBattlePoints={wizard.baseBattlePoints}
+                modifiedPoints={wizard.modifiedPoints}
+                spentPoints={wizard.spentPoints}
+                remainingPoints={wizard.remainingPoints}
+                isBalanced={wizard.isBalanced}
+                isOverBudget={wizard.isOverBudget}
+              />
+              <ResizeHandle
+                edge="right"
+                label="Resize party setup"
+                handleProps={sidebarResize.handleProps}
+              />
+            </>
           ) : null}
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -126,11 +148,17 @@ export function FightBuilderWizard({
             />
           </div>
 
+          <ResizeHandle
+            edge="left"
+            label="Resize adversary details"
+            handleProps={detailResize.handleProps}
+          />
           <AdversaryDetailPanel
             adversary={wizard.viewingAdversary}
             onClose={wizard.handleCloseDetail}
             onAdd={wizard.addAdversary}
             canAdd={wizard.canAffordViewing}
+            width={detailResize.width}
           />
         </div>
 

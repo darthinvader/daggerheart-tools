@@ -16,6 +16,7 @@ import {
   Skull,
   Timer,
 } from 'lucide-react';
+import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -364,9 +365,18 @@ export function MassiveToggle({
   );
 }
 
-export function DifficultyReference() {
+export function DifficultyReference({
+  currentValue,
+  onSelect,
+}: {
+  /** Current table DC — the matching tier row is highlighted. */
+  currentValue?: number;
+  /** Clicking a tier sets the table DC and closes the popover. */
+  onSelect?: (value: number) => void;
+}) {
+  const [open, setOpen] = useState(false);
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -389,10 +399,21 @@ export function DifficultyReference() {
         </div>
         <div className="grid grid-cols-2 gap-1 p-2">
           {DIFFICULTY_LEVELS.map(level => (
-            <div
+            <button
               key={level.value}
-              className="hover:bg-muted/50 flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors"
+              type="button"
+              onClick={() => {
+                onSelect?.(level.value);
+                setOpen(false);
+              }}
+              className={cn(
+                'hover:bg-muted/50 flex items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors',
+                currentValue === level.value &&
+                  'bg-sky-500/10 ring-1 ring-sky-500/50'
+              )}
               title={level.description}
+              aria-label={`Set DC to ${level.value} (${level.name})`}
+              aria-pressed={currentValue === level.value}
             >
               <span
                 className={cn(
@@ -418,13 +439,13 @@ export function DifficultyReference() {
               >
                 {level.name}
               </span>
-            </div>
+            </button>
           ))}
         </div>
         <div className="border-t px-3 py-1.5">
           <p className="text-muted-foreground text-[10px] leading-tight">
-            Hover a row for examples. Let Experiences lower effective Difficulty
-            when applicable.
+            Click a tier to set the table DC. Let Experiences lower effective
+            Difficulty when applicable.
           </p>
         </div>
       </PopoverContent>

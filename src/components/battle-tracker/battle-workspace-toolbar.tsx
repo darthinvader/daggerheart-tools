@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ChevronDown,
   LinkIcon,
-  MoreHorizontal,
   Pause,
   Play,
   Plus,
@@ -15,13 +14,6 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import type { Campaign } from '@/lib/schemas/campaign';
 import { cn } from '@/lib/utils';
@@ -168,6 +160,51 @@ function StatusButton({
   );
 }
 
+type ActionTone = 'emerald' | 'amber' | 'blue' | 'rose' | 'violet';
+
+const ACTION_TONE_CLASSES: Record<ActionTone, string> = {
+  emerald:
+    'border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400',
+  amber:
+    'border-amber-500/40 text-amber-600 hover:bg-amber-500/10 dark:text-amber-400',
+  blue: 'border-blue-500/40 text-blue-600 hover:bg-blue-500/10 dark:text-blue-400',
+  rose: 'border-rose-500/40 text-rose-600 hover:bg-rose-500/10 dark:text-rose-400',
+  violet:
+    'border-violet-500/40 text-violet-600 hover:bg-violet-500/10 dark:text-violet-400',
+};
+
+/** Toolbar action with its own color so the buttons read as distinct actions. */
+function ToolbarActionButton({
+  tone,
+  label,
+  fullLabel,
+  icon: Icon,
+  onClick,
+  disabled,
+}: {
+  tone: ActionTone;
+  label: string;
+  fullLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      className={cn('h-7 gap-1 px-2', ACTION_TONE_CLASSES[tone])}
+      onClick={onClick}
+      disabled={disabled}
+      title={fullLabel}
+      aria-label={fullLabel}
+    >
+      <Icon className="size-3.5" />
+      <span className="hidden lg:inline">{label}</span>
+    </Button>
+  );
+}
+
 export function BattleWorkspaceToolbar(props: BattleWorkspaceToolbarProps) {
   const {
     battleName,
@@ -268,46 +305,45 @@ export function BattleWorkspaceToolbar(props: BattleWorkspaceToolbarProps) {
           showNewBattle={props.mode === 'standalone'}
         />
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 w-7 p-0"
-              aria-label="Battle actions"
-            >
-              <MoreHorizontal className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem onClick={onSave} disabled={isSaving}>
-              <Save className="mr-2 size-4" />
-              {isSaving ? 'Saving…' : 'Save'}
-            </DropdownMenuItem>
-            {props.mode === 'standalone' && props.campaigns.length > 0 ? (
-              <DropdownMenuItem
-                onClick={props.onLinkClick}
-                disabled={props.isLinking}
-              >
-                <LinkIcon className="mr-2 size-4" />
-                Link campaign
-              </DropdownMenuItem>
-            ) : null}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onAddCharacter}>
-              <User className="mr-2 size-4" />
-              Add character
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onAddAdversary}>
-              <Skull className="mr-2 size-4" />
-              Add adversary
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onOpenFightBuilder}>
-              <Wand2 className="mr-2 size-4" />
-              Battle builder
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ToolbarActionButton
+          tone="emerald"
+          label={isSaving ? 'Saving…' : 'Save'}
+          fullLabel="Save battle"
+          icon={Save}
+          onClick={onSave}
+          disabled={isSaving}
+        />
+        {props.mode === 'standalone' && props.campaigns.length > 0 ? (
+          <ToolbarActionButton
+            tone="amber"
+            label={props.isLinking ? 'Linking…' : 'Link'}
+            fullLabel="Link battle to a campaign"
+            icon={LinkIcon}
+            onClick={props.onLinkClick}
+            disabled={props.isLinking}
+          />
+        ) : null}
+        <ToolbarActionButton
+          tone="blue"
+          label="Character"
+          fullLabel="Add character"
+          icon={User}
+          onClick={onAddCharacter}
+        />
+        <ToolbarActionButton
+          tone="rose"
+          label="Adversary"
+          fullLabel="Add adversary"
+          icon={Skull}
+          onClick={onAddAdversary}
+        />
+        <ToolbarActionButton
+          tone="violet"
+          label="Builder"
+          fullLabel="Battle builder"
+          icon={Wand2}
+          onClick={onOpenFightBuilder}
+        />
       </div>
     </div>
   );

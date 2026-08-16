@@ -148,9 +148,12 @@ const FEATURE_TYPE_COLORS: Record<string, string> = {
 
 // ============== Empty State Component ==============
 
-function EmptyDetailPanel() {
+function EmptyDetailPanel({ width }: { width?: number }) {
   return (
-    <div className="bg-muted/30 flex min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l">
+    <div
+      className="bg-muted/30 flex min-h-0 shrink-0 flex-col overflow-hidden border-l"
+      style={{ width: width ?? 320 }}
+    >
       <div className="flex items-center justify-between border-b px-4 py-3">
         <h3 className="font-semibold">Adversary Details</h3>
       </div>
@@ -413,6 +416,8 @@ interface AdversaryDetailPanelProps {
   onClose: () => void;
   onAdd?: (adversary: Adversary) => void;
   canAdd?: boolean;
+  /** Pixel width when rendered inside a resizable shell (defaults to 320). */
+  width?: number;
 }
 
 export function AdversaryDetailPanel({
@@ -420,6 +425,7 @@ export function AdversaryDetailPanel({
   onClose,
   onAdd,
   canAdd = true,
+  width,
 }: AdversaryDetailPanelProps) {
   const [tierOverride, setTierOverride] = useState<number | undefined>();
   const prevAdversaryRef = useRef(adversary?.name);
@@ -431,7 +437,7 @@ export function AdversaryDetailPanel({
   }
 
   if (!adversary) {
-    return <EmptyDetailPanel />;
+    return <EmptyDetailPanel width={width} />;
   }
 
   const handleTierChange = (newTier: number) => {
@@ -439,7 +445,10 @@ export function AdversaryDetailPanel({
   };
 
   return (
-    <div className="flex min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l">
+    <div
+      className="flex min-h-0 shrink-0 flex-col overflow-hidden border-l"
+      style={{ width: width ?? 320 }}
+    >
       <DetailPanelHeader adversary={adversary} onClose={onClose} />
 
       <ScrollArea className="min-h-0 flex-1">
