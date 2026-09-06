@@ -26,6 +26,8 @@ interface UseClassSelectorStateProps {
   pickPhase?: 'class' | 'subclass' | 'both';
   /** Hydrate standard-mode picks when opening inline editor. */
   seedFromSelection?: ClassSelection | null;
+  /** Restrict visible mode tabs (e.g. starter creation = standard only). */
+  allowedModes?: readonly ClassMode[];
 }
 
 export type ClassSelectorPickPhase = 'class' | 'subclass' | 'both';
@@ -509,6 +511,7 @@ export function useClassSelectorState({
   completeRef,
   pickPhase = 'both',
   seedFromSelection,
+  allowedModes,
 }: UseClassSelectorStateProps) {
   const hydrated = useMemo(
     () => hydrateStandardSelection(seedFromSelection ?? null),
@@ -517,6 +520,11 @@ export function useClassSelectorState({
   const seededRef = useRef(false);
 
   const [mode, setMode] = useState<ClassMode>(value?.mode ?? 'standard');
+  // Coerce a disallowed persisted draft mode to the first allowed tab.
+  const activeMode: ClassMode =
+    allowedModes && !allowedModes.includes(mode)
+      ? (allowedModes[0] ?? 'standard')
+      : mode;
   const [isMulticlass, setIsMulticlass] = useState(hydrated.isMulticlass);
   const [selectedClasses, setSelectedClasses] = useState<GameClass[]>(
     hydrated.selectedClasses
@@ -579,7 +587,7 @@ export function useClassSelectorState({
   });
 
   const { canComplete, buildSelection } = useClassCompletion({
-    mode,
+    mode: activeMode,
     pickPhase,
     selectedClasses,
     selectedSubclasses,
@@ -615,7 +623,7 @@ export function useClassSelectorState({
   }, [completeRef, canComplete, buildSelection]);
 
   return {
-    mode,
+    mode: activeMode,
     isMulticlass,
     selectedClasses,
     selectedSubclasses,

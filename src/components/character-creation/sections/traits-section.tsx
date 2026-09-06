@@ -4,7 +4,7 @@ import type {
 } from '@/components/character-sheet/types';
 import { TraitAllocationEditor } from '@/components/traits';
 
-export function TraitsStep({
+export function TraitsSection({
   state,
   handlers,
 }: {

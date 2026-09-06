@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { generateId } from '@/lib/utils';
 
 import type { CustomEquipment } from './custom-slot-editor';
@@ -14,6 +14,12 @@ export function useEquipmentEditor(
   const [editingSection, setEditingSection] = useState<EditingSection>(null);
   const [draftEquipment, setDraftEquipment] =
     useState<EquipmentState>(equipment);
+  // Mirror of draft state for commitPatch (event-phase read; effect-assigned
+  // per react-hooks/refs).
+  const draftRef = useRef(draftEquipment);
+  useEffect(() => {
+    draftRef.current = draftEquipment;
+  });
 
   const openSection = useCallback(
     (section: EditingSection) => {
@@ -38,11 +44,13 @@ export function useEquipmentEditor(
 
   const commitPatch = useCallback(
     (updates: Partial<EquipmentState>, close = false) => {
-      setDraftEquipment(prev => {
-        const next = { ...prev, ...updates };
-        onChange?.(next);
-        return next;
-      });
+      // onChange must stay out of the setState updater — updaters run during
+      // render (and twice under StrictMode), so a parent setState there is a
+      // cross-component render-phase update.
+      const next = { ...draftRef.current, ...updates };
+      draftRef.current = next;
+      setDraftEquipment(next);
+      onChange?.(next);
       if (close) setEditingSection(null);
     },
     [onChange]

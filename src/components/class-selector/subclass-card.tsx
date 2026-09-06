@@ -86,7 +86,7 @@ function SubclassCardComponent({
   return (
     <Card
       className={cn(
-        'flex min-h-64 cursor-pointer flex-col overflow-hidden border-2 transition-all hover:shadow-md',
+        'flex cursor-pointer flex-col gap-2 overflow-hidden border-2 py-3 transition-all hover:-translate-y-0 hover:shadow-md',
         isSelected
           ? 'border-primary ring-primary bg-primary/5 ring-2'
           : 'hover:border-muted-foreground/50'
@@ -102,7 +102,7 @@ function SubclassCardComponent({
       }}
       aria-pressed={isSelected}
     >
-      <CardHeader className="pb-2">
+      <CardHeader className="px-4 pb-0">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className={cn('text-base', colorClass)}>
             {subclass.name}
@@ -116,7 +116,7 @@ function SubclassCardComponent({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col space-y-3 pt-0">
+      <CardContent className="flex flex-1 flex-col space-y-2 px-4 pt-0">
         <SmartTooltip
           side="bottom"
           className="max-w-sm"

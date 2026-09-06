@@ -6,18 +6,24 @@ import type {
   CharacterSheetState,
 } from '@/components/character-sheet/types';
 import { ClassSelector } from '@/components/class-selector';
+import type { ClassFormData } from '@/components/homebrew';
 import {
   type ClassDraft,
   type ClassSelection,
 } from '@/lib/schemas/class-selection';
+import type { HomebrewContent } from '@/lib/schemas/homebrew';
 import { seedIdentityFromClass } from '@/lib/utils/class-identity-seed';
 
-export function ClassStep({
+import type { CreationCapabilities } from '../creation-mode';
+import { useSaveToHomebrewLibrary } from '../use-save-to-homebrew-library';
+
+export function ClassSection({
   classDraft,
   handlers,
   state,
   classCompleteRef,
   setClassCanProceed,
+  capabilities,
 }: {
   classDraft: ClassDraft;
   handlers: CharacterSheetHandlers;
@@ -26,6 +32,7 @@ export function ClassStep({
     complete: () => ClassSelection | null;
   } | null>;
   setClassCanProceed: Dispatch<SetStateAction<boolean>>;
+  capabilities: CreationCapabilities;
 }) {
   const handleClassComplete = useCallback(
     (selection: ClassSelection | null) => {
@@ -40,6 +47,20 @@ export function ClassStep({
     [handlers, state.identity]
   );
 
+  const { saveToLibrary, isSavingToLibrary, canSaveToLibrary } =
+    useSaveToHomebrewLibrary();
+  const handleSaveCustomToLibrary = useCallback(
+    (content: ClassFormData) => {
+      saveToLibrary({
+        contentType: 'class',
+        content: content as HomebrewContent['content'],
+        name: content.name,
+        description: content.description,
+      });
+    },
+    [saveToLibrary]
+  );
+
   return (
     <ClassSelector
       value={classDraft}
@@ -47,6 +68,16 @@ export function ClassStep({
       hideCompleteButton
       completeRef={classCompleteRef}
       onValidityChange={setClassCanProceed}
+      allowedModes={capabilities.allowHomebrew ? undefined : ['standard']}
+      inlineSubclassPicker
+      seedFromSelection={state.classSelection}
+      hideMulticlass={!capabilities.allowCustom}
+      onSaveCustomToLibrary={
+        capabilities.allowCustom && canSaveToLibrary
+          ? handleSaveCustomToLibrary
+          : undefined
+      }
+      saveCustomToLibraryPending={isSavingToLibrary}
     />
   );
 }

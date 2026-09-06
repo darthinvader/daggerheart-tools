@@ -1,4 +1,5 @@
 import { LogOut, User } from 'lucide-react';
+import * as React from 'react';
 
 import { useAuth } from '@/components/providers';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import {
 
 export function UserMenu() {
   const { user, signOut, isLoading } = useAuth();
+  const [avatarError, setAvatarError] = React.useState(false);
 
   if (isLoading) {
     return <div className="bg-muted size-8 animate-pulse rounded-full" />;
@@ -36,10 +38,12 @@ export function UserMenu() {
           className="relative size-8 rounded-full"
           aria-label="User menu"
         >
-          {user.user_metadata?.avatar_url ? (
+          {user.user_metadata?.avatar_url && !avatarError ? (
             <img
               src={user.user_metadata.avatar_url}
               alt={displayName}
+              referrerPolicy="no-referrer"
+              onError={() => setAvatarError(true)}
               className="size-8 rounded-full"
             />
           ) : (

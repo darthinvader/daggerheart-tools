@@ -142,9 +142,12 @@ export function useCharacterSheetWithApi(
     isHydratedRef.current = false;
   }, [characterId]);
 
-  const { scheduleSave, isSaving, lastSaved } = useSheetAutoSave(characterId, {
-    readOnly: options?.readOnly,
-  });
+  const { scheduleSave, flushSave, isSaving, lastSaved } = useSheetAutoSave(
+    characterId,
+    {
+      readOnly: options?.readOnly,
+    }
+  );
 
   const hopeWithScars = useMemo(
     () => buildHopeWithScarsState(charState, sessionState),
@@ -233,6 +236,7 @@ export function useCharacterSheetWithApi(
     ownedCardNames,
     isSaving,
     lastSaved,
+    flushSave,
     characterId,
   };
 }

@@ -52,6 +52,7 @@ interface EquipmentEditDialogProps {
   hideDialogHeader?: boolean;
   allowedTiers?: string[];
   campaignId?: string;
+  standardOnly?: boolean;
 }
 
 export function EquipmentEditDialog({
@@ -64,6 +65,7 @@ export function EquipmentEditDialog({
   hideDialogHeader = false,
   allowedTiers,
   campaignId,
+  standardOnly,
 }: EquipmentEditDialogProps) {
   const isMobile = useIsMobile();
 
@@ -94,6 +96,7 @@ export function EquipmentEditDialog({
               hideDialogHeader={hideDialogHeader}
               allowedTiers={allowedTiers}
               campaignId={campaignId}
+              standardOnly={standardOnly}
             />
           </div>
 
@@ -147,6 +150,7 @@ export function EquipmentEditDialog({
             hideDialogHeader={hideDialogHeader}
             allowedTiers={allowedTiers}
             campaignId={campaignId}
+            standardOnly={standardOnly}
           />
         </div>
 

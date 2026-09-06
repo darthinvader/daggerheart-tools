@@ -10087,6 +10087,21 @@ main > div:first-child {
   background: color-mix(in oklab, var(--card), transparent 4%);
   scrollbar-width: thin;
 }
+/* Creation page: no sheet panel bounds the studio shell, and the slot list
+   unmounts when a slot opens — so drop the absolute overlay and let the focus
+   frame size to its content, capping at a stage height. The picker list's
+   studio cap (13rem) is sized for the sheet's narrow panel; creation is
+   full-width, so raise it — long lists scroll internally, query bar pinned. */
+.creation-equipment .gear-bazaar-focus {
+  position: static;
+  max-height: min(36rem, calc(100dvh - 16rem));
+}
+.creation-equipment
+  .character-sheet-content
+  .equipment-picker-studio
+  .equipment-picker-list {
+  max-height: min(60vh, 24rem);
+}
 .gear-bazaar-empty {
   margin: 0;
   padding: 1.25rem 0.75rem;

@@ -6,7 +6,7 @@ import type {
 } from '@/components/character-sheet/types';
 import { IdentityForm } from '@/components/identity-editor';
 
-export function IdentityStep({
+export function IdentitySection({
   state,
   handlers,
   identityFormRef,

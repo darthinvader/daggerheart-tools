@@ -48,7 +48,7 @@ function updateCompanionExperience(
   return { ...base, experiences };
 }
 
-export function CompanionStep({
+export function CompanionSection({
   state,
   handlers,
 }: {

@@ -54,7 +54,7 @@ src/
 │   ├── ui/               # Shared UI primitives (Button, Input, Dialog, etc.)
 │   ├── shared/           # Cross-cutting reusable components
 │   ├── character-sheet/  # Character sheet UI
-│   ├── character-onboarding/
+│   ├── character-creation/ # Full-page character creation (/character/$id/create)
 │   ├── battle-tracker/   # GM combat tools
 │   ├── campaign-detail/  # Campaign management + calendar + relationship map
 │   ├── references/       # SRD reference browsers (see Reference Browser below)

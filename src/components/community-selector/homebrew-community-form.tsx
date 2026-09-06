@@ -5,8 +5,9 @@ import { Wrench } from 'lucide-react';
  * Thin wrapper that uses the unified CommunityForm from the homebrew module.
  * Adapts between the character page's HomebrewCommunity type and CommunityForm's data type.
  */
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { CommunityForm, type CommunityFormData } from '@/components/homebrew';
+import { SaveToLibraryButton } from '@/components/shared/save-to-library-button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { HomebrewCommunity } from '@/lib/schemas/identity';
@@ -14,6 +15,9 @@ import type { HomebrewCommunity } from '@/lib/schemas/identity';
 interface HomebrewCommunityFormProps {
   homebrew: HomebrewCommunity | null;
   onChange: (homebrew: HomebrewCommunity) => void;
+  /** Advanced creation only: save the current draft to the homebrew library. */
+  onSaveToLibrary?: (content: CommunityFormData) => void;
+  saveToLibraryPending?: boolean;
 }
 
 /** Convert HomebrewCommunity to CommunityFormData */
@@ -51,10 +55,15 @@ function formDataToHomebrew(data: CommunityFormData): HomebrewCommunity {
 export function HomebrewCommunityForm({
   homebrew,
   onChange,
+  onSaveToLibrary,
+  saveToLibraryPending = false,
 }: HomebrewCommunityFormProps) {
   const initialData = useMemo(() => homebrewToFormData(homebrew), [homebrew]);
+  // Latest workshop-shaped data (CommunityForm auto-notifies on mount + change).
+  const latestDataRef = useRef<CommunityFormData | null>(initialData ?? null);
 
   const handleChange = (data: CommunityFormData) => {
+    latestDataRef.current = data;
     onChange(formDataToHomebrew(data));
   };
 
@@ -68,12 +77,21 @@ export function HomebrewCommunityForm({
           <CardTitle className="text-base">Create Community</CardTitle>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
         <CommunityForm
           initialData={initialData}
           onChange={handleChange}
           showActions={false}
         />
+        {onSaveToLibrary && (
+          <SaveToLibraryButton
+            onSave={() => {
+              if (latestDataRef.current) onSaveToLibrary(latestDataRef.current);
+            }}
+            pending={saveToLibraryPending}
+            disabled={!homebrew?.name.trim()}
+          />
+        )}
       </CardContent>
     </Card>
   );

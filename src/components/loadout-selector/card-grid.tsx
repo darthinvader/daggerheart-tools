@@ -27,6 +27,7 @@ interface CardGridProps {
   filters?: CardFiltersState;
   onFiltersChange?: (filters: CardFiltersState) => void;
   onHomebrewEdit?: (card: DomainCard) => void;
+  hideHigherLevelToggle?: boolean;
 }
 
 function CardGridComponent(props: CardGridProps) {
@@ -36,6 +37,7 @@ function CardGridComponent(props: CardGridProps) {
     filters = createDefaultFilters(maxLevel),
     onFiltersChange,
     onHomebrewEdit,
+    hideHigherLevelToggle,
   } = props;
   const state = useCardGridState({ ...props, filters });
 
@@ -65,6 +67,7 @@ function CardGridComponent(props: CardGridProps) {
               filters={filters}
               onFiltersChange={onFiltersChange}
               maxLevel={maxLevel}
+              hideHigherLevelToggle={hideHigherLevelToggle}
             />
           )}
         </div>
@@ -79,7 +82,7 @@ function CardGridComponent(props: CardGridProps) {
       {state.filteredCards.length === 0 ? (
         <NoMatchMessage search={state.search} />
       ) : (
-        <div className="bg-muted/20 max-h-[50vh] min-h-60 overflow-y-auto rounded-lg border p-2 sm:max-h-[60vh] sm:p-4">
+        <div className="bg-muted/20 max-h-[50vh] min-h-60 overflow-y-auto rounded-lg border p-2 sm:max-h-[calc(100dvh-24rem)] sm:p-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
             {state.filteredCards.map(card => (
               <div key={`${card.domain}-${card.name}`} className="min-w-0">

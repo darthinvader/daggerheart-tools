@@ -1,4 +1,7 @@
+import { useRef } from 'react';
+
 import { AncestryForm, type AncestryFormData } from '@/components/homebrew';
+import { SaveToLibraryButton } from '@/components/shared/save-to-library-button';
 import type { HomebrewAncestry } from '@/lib/schemas/identity';
 
 interface HomebrewAncestryFormProps {
@@ -6,6 +9,9 @@ interface HomebrewAncestryFormProps {
   onChange: (homebrew: HomebrewAncestry) => void;
   onSave?: (homebrew: HomebrewAncestry) => void;
   hideSaveButton?: boolean;
+  /** Advanced creation only: save the current draft to the homebrew library. */
+  onSaveToLibrary?: (content: AncestryFormData) => void;
+  saveToLibraryPending?: boolean;
 }
 
 /**
@@ -64,16 +70,37 @@ function homebrewAncestryToFormData(
 export function HomebrewAncestryForm({
   homebrew,
   onChange,
+  onSaveToLibrary,
+  saveToLibraryPending = false,
 }: HomebrewAncestryFormProps) {
+  // Latest workshop-shaped data (AncestryForm auto-notifies on mount + change).
+  const latestDataRef = useRef<AncestryFormData | null>(
+    homebrew ? homebrewAncestryToFormData(homebrew) : null
+  );
+
   const handleChange = (data: AncestryFormData) => {
+    latestDataRef.current = data;
     onChange(formDataToHomebrewAncestry(data));
   };
 
   return (
-    <AncestryForm
-      initialData={homebrew ? homebrewAncestryToFormData(homebrew) : undefined}
-      onChange={handleChange}
-      showActions={false}
-    />
+    <div className="space-y-3">
+      <AncestryForm
+        initialData={
+          homebrew ? homebrewAncestryToFormData(homebrew) : undefined
+        }
+        onChange={handleChange}
+        showActions={false}
+      />
+      {onSaveToLibrary && (
+        <SaveToLibraryButton
+          onSave={() => {
+            if (latestDataRef.current) onSaveToLibrary(latestDataRef.current);
+          }}
+          pending={saveToLibraryPending}
+          disabled={!homebrew?.name.trim()}
+        />
+      )}
+    </div>
   );
 }

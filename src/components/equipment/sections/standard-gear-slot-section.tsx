@@ -50,6 +50,10 @@ const EQUIPMENT_MODES = [
   },
 ];
 
+const STANDARD_ONLY_MODES = EQUIPMENT_MODES.filter(
+  option => option.value === 'standard'
+);
+
 type StandardGearSlot = 'primary' | 'secondary' | 'armor';
 
 type WeaponSlot = 'primary' | 'secondary';
@@ -123,6 +127,8 @@ export interface StandardGearSlotSectionProps {
   onArmorChange?: (armor: StandardArmor | null) => void;
   homebrewArmor?: Partial<StandardArmor>;
   onHomebrewArmorChange?: (value: Partial<StandardArmor>) => void;
+  /** Hide homebrew/custom mode tabs (starter creation = SRD gear only). */
+  standardOnly?: boolean;
 }
 
 export function StandardGearSlotSection(props: StandardGearSlotSectionProps) {
@@ -142,7 +148,10 @@ function ArmorSlotSection({
   onArmorChange,
   homebrewArmor,
   onHomebrewArmorChange,
+  standardOnly = false,
 }: StandardGearSlotSectionProps) {
+  const effectiveMode: EquipmentMode = standardOnly ? 'standard' : mode;
+  const modes = standardOnly ? STANDARD_ONLY_MODES : EQUIPMENT_MODES;
   const pickStandard = (item: StandardArmor | null) => {
     if (studio && commitPatch) {
       commitPatch(patchEquipStandardArmor(item), item !== null);
@@ -171,16 +180,16 @@ function ArmorSlotSection({
   return (
     <SlotShell studio={false}>
       <ModeTabs
-        modes={EQUIPMENT_MODES}
-        activeMode={mode}
+        modes={modes}
+        activeMode={effectiveMode}
         onModeChange={onModeChange}
       />
-      {mode === 'custom' ? (
+      {effectiveMode === 'custom' ? (
         <HomebrewArmorForm
           value={homebrewArmor ?? {}}
           onChange={value => onHomebrewArmorChange?.(value)}
         />
-      ) : mode === 'homebrew' ? (
+      ) : effectiveMode === 'homebrew' ? (
         <HomebrewEquipmentBrowser<StandardArmor>
           equipmentType="armor"
           campaignId={campaignId}
@@ -216,8 +225,11 @@ function WeaponSlotSection({
   onWeaponChange,
   homebrewWeapon,
   onHomebrewWeaponChange,
+  standardOnly = false,
 }: StandardGearSlotSectionProps) {
   const config = WEAPON_SLOT_CONFIG[slot as WeaponSlot];
+  const effectiveMode: EquipmentMode = standardOnly ? 'standard' : mode;
+  const modes = standardOnly ? STANDARD_ONLY_MODES : EQUIPMENT_MODES;
   const pickStandard = (item: PrimaryWeapon | SecondaryWeapon | null) => {
     if (studio && commitPatch) {
       commitPatch(config.patch(item), item !== null);
@@ -246,17 +258,17 @@ function WeaponSlotSection({
   return (
     <SlotShell studio={false}>
       <ModeTabs
-        modes={EQUIPMENT_MODES}
-        activeMode={mode}
+        modes={modes}
+        activeMode={effectiveMode}
         onModeChange={onModeChange}
       />
-      {mode === 'custom' ? (
+      {effectiveMode === 'custom' ? (
         <HomebrewWeaponForm
           weaponType={config.weaponType}
           value={homebrewWeapon ?? {}}
           onChange={value => onHomebrewWeaponChange?.(value)}
         />
-      ) : mode === 'homebrew' ? (
+      ) : effectiveMode === 'homebrew' ? (
         <HomebrewEquipmentBrowser<PrimaryWeapon | SecondaryWeapon>
           equipmentType="weapon"
           campaignId={campaignId}

@@ -38,6 +38,10 @@ const EQUIPMENT_MODES = [
   },
 ];
 
+const STANDARD_ONLY_MODES = EQUIPMENT_MODES.filter(
+  option => option.value === 'standard'
+);
+
 function DisabledMessage() {
   return (
     <p className="text-muted-foreground py-4 text-center text-sm">
@@ -61,6 +65,8 @@ interface WheelchairSectionProps {
   studio?: boolean;
   commitPatch?: (updates: Partial<EquipmentState>, close?: boolean) => void;
   goldDisplay?: Pick<Gold, 'displayDenomination' | 'showCoins'>;
+  /** Hide homebrew/custom mode tabs (starter creation = SRD gear only). */
+  standardOnly?: boolean;
 }
 
 export function WheelchairSection({
@@ -78,7 +84,10 @@ export function WheelchairSection({
   studio,
   commitPatch,
   goldDisplay,
+  standardOnly = false,
 }: WheelchairSectionProps) {
+  const effectiveMode: EquipmentMode = standardOnly ? 'standard' : mode;
+  const modes = standardOnly ? STANDARD_ONLY_MODES : EQUIPMENT_MODES;
   const handleHomebrewChange = (v: Partial<CombatWheelchair>) => {
     onHomebrewChange({
       ...v,
@@ -124,13 +133,13 @@ export function WheelchairSection({
   }
 
   const wheelchairContent =
-    mode === 'custom' ? (
+    effectiveMode === 'custom' ? (
       <HomebrewWeaponForm
         weaponType="Primary"
         value={homebrewWheelchair}
         onChange={handleHomebrewChange}
       />
-    ) : mode === 'homebrew' ? (
+    ) : effectiveMode === 'homebrew' ? (
       <HomebrewEquipmentBrowser<CombatWheelchair>
         equipmentType="wheelchair"
         campaignId={campaignId}
@@ -146,8 +155,8 @@ export function WheelchairSection({
     return (
       <div className="flex min-h-0 flex-1 flex-col space-y-4">
         <ModeTabs
-          modes={EQUIPMENT_MODES}
-          activeMode={mode}
+          modes={modes}
+          activeMode={effectiveMode}
           onModeChange={onModeChange}
         />
         <div className="flex items-center justify-end">{enableSwitch}</div>
@@ -167,8 +176,8 @@ export function WheelchairSection({
       ) : (
         <>
           <ModeTabs
-            modes={EQUIPMENT_MODES}
-            activeMode={mode}
+            modes={modes}
+            activeMode={effectiveMode}
             onModeChange={onModeChange}
           />
           {wheelchairContent}

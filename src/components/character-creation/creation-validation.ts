@@ -12,7 +12,7 @@ import {
   seedIdentityFromClass,
 } from '@/lib/utils/class-identity-seed';
 
-export type OnboardingStepId =
+export type CreationSectionId =
   | 'class'
   | 'companion'
   | 'ancestry'
@@ -23,7 +23,7 @@ export type OnboardingStepId =
   | 'equipment'
   | 'domains';
 
-const ONBOARDING_STEP_ORDER: OnboardingStepId[] = [
+const CREATION_SECTION_ORDER: CreationSectionId[] = [
   'class',
   'companion',
   'ancestry',
@@ -35,7 +35,7 @@ const ONBOARDING_STEP_ORDER: OnboardingStepId[] = [
   'domains',
 ];
 
-export const OPTIONAL_ONBOARDING_STEPS: OnboardingStepId[] = ['identity'];
+export const OPTIONAL_CREATION_SECTIONS: CreationSectionId[] = ['identity'];
 
 export function isBeastboundRanger(state: CharacterSheetState): boolean {
   const className = state.classSelection?.className?.toLowerCase() ?? '';
@@ -43,19 +43,19 @@ export function isBeastboundRanger(state: CharacterSheetState): boolean {
   return className.includes('ranger') && subclassName.includes('beastbound');
 }
 
-function getActiveOnboardingStepIds(
+function getActiveCreationSectionIds(
   state: CharacterSheetState
-): OnboardingStepId[] {
+): CreationSectionId[] {
   return isBeastboundRanger(state)
-    ? ONBOARDING_STEP_ORDER
-    : ONBOARDING_STEP_ORDER.filter(step => step !== 'companion');
+    ? CREATION_SECTION_ORDER
+    : CREATION_SECTION_ORDER.filter(section => section !== 'companion');
 }
 
-function getRequiredOnboardingStepIds(
+function getRequiredCreationSectionIds(
   state: CharacterSheetState
-): OnboardingStepId[] {
-  return getActiveOnboardingStepIds(state).filter(
-    step => !OPTIONAL_ONBOARDING_STEPS.includes(step)
+): CreationSectionId[] {
+  return getActiveCreationSectionIds(state).filter(
+    section => !OPTIONAL_CREATION_SECTIONS.includes(section)
   );
 }
 
@@ -115,7 +115,7 @@ function hasValidExperiences(state: CharacterSheetState): boolean {
   return items.every(exp => exp.value === 2 && exp.name.trim().length > 0);
 }
 
-function hasValidEquipment(state: CharacterSheetState): boolean {
+export function hasValidEquipment(state: CharacterSheetState): boolean {
   const { equipment } = state;
   const hasPrimary = equipment.useCombatWheelchair
     ? Boolean(equipment.combatWheelchair)
@@ -129,15 +129,22 @@ function hasValidEquipment(state: CharacterSheetState): boolean {
 }
 
 function hasValidLoadout(state: CharacterSheetState): boolean {
-  const totalCards =
-    (state.loadout?.activeCards?.length ?? 0) +
-    (state.loadout?.vaultCards?.length ?? 0);
-  return totalCards >= 2;
+  const cards = [
+    ...(state.loadout?.activeCards ?? []),
+    ...(state.loadout?.vaultCards ?? []),
+  ];
+  if (cards.length < 2) return false;
+  // SRD: level 1 characters start with two level 1 cards from their class
+  // domains — catches stale picks left over from a class change.
+  if (cards.some(card => card.level > 1)) return false;
+  const domains: readonly string[] = state.classSelection?.domains ?? [];
+  if (domains.length === 0) return false;
+  return cards.every(card => domains.includes(card.domain));
 }
 
-export function getOnboardingCompletion(
+export function getCreationCompletion(
   state: CharacterSheetState
-): Record<OnboardingStepId, boolean> {
+): Record<CreationSectionId, boolean> {
   const isBeastbound = isBeastboundRanger(state);
   const hasCompanionDetails = Boolean(
     state.companion?.name?.trim() &&
@@ -161,24 +168,27 @@ export function getOnboardingCompletion(
   };
 }
 
-export function isRequiredOnboardingComplete(
+export function isRequiredCreationComplete(
   state: CharacterSheetState
 ): boolean {
-  const completion = getOnboardingCompletion(state);
-  return getRequiredOnboardingStepIds(state).every(step => completion[step]);
-}
-
-export function getFirstIncompleteStepId(
-  state: CharacterSheetState
-): OnboardingStepId | null {
-  const completion = getOnboardingCompletion(state);
-  return (
-    getActiveOnboardingStepIds(state).find(step => !completion[step]) ?? null
+  const completion = getCreationCompletion(state);
+  return getRequiredCreationSectionIds(state).every(
+    section => completion[section]
   );
 }
 
-/** Sync wizard state into sheet mini-apps when setup is finished. */
-export function applyOnboardingFinishDefaults(
+export function getFirstIncompleteSectionId(
+  state: CharacterSheetState
+): CreationSectionId | null {
+  const completion = getCreationCompletion(state);
+  return (
+    getActiveCreationSectionIds(state).find(section => !completion[section]) ??
+    null
+  );
+}
+
+/** Sync creation state into sheet mini-apps when setup is finished. */
+export function applyCreationFinishDefaults(
   state: CharacterSheetState,
   handlers: CharacterSheetHandlers
 ): void {
@@ -205,6 +215,18 @@ export function applyOnboardingFinishDefaults(
     (loadout?.activeCards?.length ?? 0) + (loadout?.vaultCards?.length ?? 0);
   if (loadout && cardCount >= 2 && !loadout.creationComplete) {
     handlers.setLoadout({ ...loadout, creationComplete: true });
+  }
+
+  // SRD starting pack includes a handful of gold — seed it, but never
+  // overwrite gold the player already set.
+  const gold = state.gold;
+  if (
+    gold.handfuls === 0 &&
+    gold.bags === 0 &&
+    gold.chests === 0 &&
+    gold.coins === 0
+  ) {
+    handlers.setGold({ ...gold, handfuls: 1 });
   }
 
   if (isBeastboundRanger(state) && state.companion?.name?.trim()) {

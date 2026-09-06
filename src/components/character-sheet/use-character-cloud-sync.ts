@@ -32,7 +32,7 @@ export function useSheetAutoSave(
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
 
-  const { scheduleAutoSave, hasPendingChanges } = useAutoSave({
+  const { scheduleAutoSave, flush, hasPendingChanges } = useAutoSave({
     delay: SHEET_SAVE_DELAY,
     initialPending: EMPTY_SAVE_PENDING,
     mergePending: (pending, update) =>
@@ -65,6 +65,11 @@ export function useSheetAutoSave(
     [readOnly, scheduleAutoSave]
   );
 
+  const flushSave = useMemo(
+    () => (readOnly ? NOOP_SCHEDULE_SAVE : flush),
+    [readOnly, flush]
+  );
+
   useEffect(() => {
     if (readOnly) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -80,6 +85,7 @@ export function useSheetAutoSave(
     isSaving: readOnly ? false : isSaving,
     lastSaved: readOnly ? null : lastSaved,
     scheduleSave,
+    flushSave,
   };
 }
 

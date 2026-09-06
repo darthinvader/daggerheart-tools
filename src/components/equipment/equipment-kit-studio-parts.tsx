@@ -69,11 +69,15 @@ function EquipmentKitFocus({
   studio,
   characterLevel,
   campaignId,
+  allowedTiers,
+  standardOnly,
 }: {
   editingSection: KitSlotSpec['id'];
   studio: EquipmentKitStudioCore;
   characterLevel: number;
   campaignId?: string;
+  allowedTiers?: string[];
+  standardOnly?: boolean;
 }) {
   const {
     draftEquipment,
@@ -151,6 +155,8 @@ function EquipmentKitFocus({
           studio
           campaignId={campaignId}
           goldDisplay={goldDisplay}
+          allowedTiers={allowedTiers}
+          standardOnly={standardOnly}
         />
       </div>
     </GearBazaarFocusFrame>
@@ -161,14 +167,18 @@ export function EquipmentKitHub({
   studio,
   campaignId,
   characterLevel = 1,
+  allowedTiers,
+  standardOnly = false,
 }: {
   studio: EquipmentKitStudioCore;
   campaignId?: string;
   characterLevel?: number;
+  allowedTiers?: string[];
+  /** Starter creation hides the custom-gear slot (SRD gear only). */
+  standardOnly?: boolean;
 }) {
   const {
     slots,
-    filledCount,
     editingSection,
     openSection,
     toggleWheelchair,
@@ -178,6 +188,10 @@ export function EquipmentKitHub({
     layoutTier,
   } = studio;
   const detailOpen = Boolean(editingSection);
+  const visibleSlots = standardOnly
+    ? slots.filter(slot => slot.id !== 'custom')
+    : slots;
+  const filledCount = visibleSlots.filter(slot => !slot.empty).length;
 
   return (
     <div
@@ -206,9 +220,9 @@ export function EquipmentKitHub({
                   <span className="equipment-kit-toolbar-label">Worn gear</span>
                   <span
                     className="equipment-kit-slot-count"
-                    aria-label={`${filledCount} of ${slots.length} slots filled`}
+                    aria-label={`${filledCount} of ${visibleSlots.length} slots filled`}
                   >
-                    {filledCount}/{slots.length}
+                    {filledCount}/{visibleSlots.length}
                   </span>
                 </div>
                 <div className="equipment-kit-toolbar-end">
@@ -230,7 +244,7 @@ export function EquipmentKitHub({
 
             <div className="gear-bazaar-main">
               <div className="equipment-kit-stack">
-                {slots.map(slot => (
+                {visibleSlots.map(slot => (
                   <section key={slot.id} className="equipment-kit-slot">
                     <EquipmentKitSlotRow
                       slot={slot}
@@ -249,6 +263,8 @@ export function EquipmentKitHub({
           studio={studio}
           characterLevel={characterLevel}
           campaignId={campaignId}
+          allowedTiers={allowedTiers}
+          standardOnly={standardOnly}
         />
       ) : null}
     </div>

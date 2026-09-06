@@ -1,21 +1,16 @@
 import { lazy, Suspense } from 'react';
 /**
- * Character Sheet Layout — lazy modals (onboarding wizard, level-up modal)
- * and their suspended wrappers + shared load-error fallback.
+ * Character Sheet Layout — lazy modals (level-up modal) and their suspended
+ * wrappers + shared load-error fallback.
  */
 import type { LevelUpResult } from '@/components/level-up';
 
-import type { CharacterSheetHandlers, CharacterSheetState } from './types.ts';
+import type { CharacterSheetState } from './types.ts';
 
 const LevelUpModal = lazy(() =>
   import('@/components/level-up/level-up-modal')
     .then(m => ({ default: m.LevelUpModal }))
     .catch(() => ({ default: () => <ModalLoadError name="Level Up" /> }))
-);
-const CharacterOnboardingWizard = lazy(() =>
-  import('@/components/character-onboarding/character-onboarding-wizard')
-    .then(m => ({ default: m.CharacterOnboardingWizard }))
-    .catch(() => ({ default: () => <ModalLoadError name="Onboarding" /> }))
 );
 
 /** Fallback UI shown when a modal chunk fails to load */
@@ -25,43 +20,6 @@ function ModalLoadError({ name }: { name: string }) {
       <p className="font-medium">Failed to load {name}</p>
       <p className="text-sm">Please refresh the page and try again.</p>
     </div>
-  );
-}
-
-export function CharacterOnboardingSection({
-  isOpen,
-  readOnly,
-  onDismiss,
-  onFinish,
-  onFinishLater,
-  state,
-  handlers,
-  campaignId,
-}: {
-  isOpen: boolean;
-  readOnly: boolean;
-  onDismiss: () => void;
-  onFinish: () => void;
-  onFinishLater: () => void;
-  state: CharacterSheetState;
-  handlers: CharacterSheetHandlers;
-  campaignId?: string;
-}) {
-  if (readOnly) return null;
-  if (!isOpen) return null;
-
-  return (
-    <Suspense fallback={null}>
-      <CharacterOnboardingWizard
-        isOpen={isOpen}
-        onClose={onDismiss}
-        onFinishLater={onFinishLater}
-        onFinish={onFinish}
-        state={state}
-        handlers={handlers}
-        campaignId={campaignId}
-      />
-    </Suspense>
   );
 }
 

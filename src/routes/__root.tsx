@@ -52,6 +52,8 @@ function RootComponent() {
   const isCharacterSheetPage =
     /^\/character\/(view\/)?[^/]+$/.test(pathname) &&
     pathname !== '/character/new';
+  // Creation manages its own scroll regions + footer, same as the sheet.
+  const isCharacterCreationPage = /^\/character\/[^/]+\/create$/.test(pathname);
   const isCampaignStudioPage = /^\/gm\/campaigns\/[^/]+(\/battle)?$/.test(
     pathname
   );
@@ -61,6 +63,7 @@ function RootComponent() {
     isReferencesBrowserPage ||
     isRulesTopicPage ||
     isCharacterSheetPage ||
+    isCharacterCreationPage ||
     isCampaignStudioPage ||
     isGmWorkspacePage ||
     isHomebrewPage;
@@ -68,6 +71,7 @@ function RootComponent() {
     isRulesTopicPage ||
     isReferencesBrowserPage ||
     isCharacterSheetPage ||
+    isCharacterCreationPage ||
     isCampaignStudioPage ||
     isGmWorkspacePage ||
     isHomebrewPage;

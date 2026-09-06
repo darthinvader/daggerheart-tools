@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 
+import type { CommunityFormData } from '@/components/homebrew';
 import { HomebrewContentBrowser } from '@/components/shared/homebrew-content-browser/homebrew-content-browser';
 import {
   CustomIcon,
@@ -32,12 +33,20 @@ interface CommunitySelectorProps {
   value?: CommunitySelection;
   onChange?: (selection: CommunitySelection) => void;
   campaignId?: string;
+  /** Restrict visible mode tabs (e.g. starter creation = standard only). */
+  allowedModes?: readonly CommunityMode[];
+  /** Advanced creation only: save the custom community draft to the library. */
+  onSaveCustomToLibrary?: (content: CommunityFormData) => void;
+  saveCustomToLibraryPending?: boolean;
 }
 
 export function CommunitySelector({
   value,
   onChange,
   campaignId,
+  allowedModes,
+  onSaveCustomToLibrary,
+  saveCustomToLibraryPending = false,
 }: CommunitySelectorProps) {
   const [mode, setMode] = useState<CommunityMode>(value?.mode ?? 'standard');
 
@@ -53,8 +62,12 @@ export function CommunitySelector({
       value?.mode === 'custom' ? value.custom : null
     );
 
-  // Use local mode state for tab display - value.mode only sets initial state
-  const activeMode = mode;
+  // Use local mode state for tab display - value.mode only sets initial state.
+  // A disallowed persisted mode is coerced to the first allowed tab.
+  const activeMode: CommunityMode =
+    allowedModes && !allowedModes.includes(mode)
+      ? (allowedModes[0] ?? 'standard')
+      : mode;
   // Use local selections, falling back to value if not yet set locally
   const activeStandardSelection = standardSelection;
   const activeHomebrewSelection = homebrewSelection;
@@ -88,19 +101,26 @@ export function CommunitySelector({
     [onChange]
   );
 
+  const visibleModes = allowedModes
+    ? COMMUNITY_MODES.filter(option => allowedModes.includes(option.value))
+    : COMMUNITY_MODES;
+
   return (
-    <div className="space-y-6">
-      <ModeTabs
-        modes={COMMUNITY_MODES}
-        activeMode={activeMode}
-        onModeChange={handleModeChange}
-      />
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="shrink-0">
+        <ModeTabs
+          modes={visibleModes}
+          activeMode={activeMode}
+          onModeChange={handleModeChange}
+        />
+      </div>
 
       {activeMode === 'standard' && (
         <StandardCommunityList
           selectedCommunity={activeStandardSelection}
           onSelect={handleStandardSelect}
           campaignId={campaignId}
+          includeHomebrew={!allowedModes || allowedModes.includes('homebrew')}
         />
       )}
 
@@ -127,6 +147,8 @@ export function CommunitySelector({
         <HomebrewCommunityForm
           homebrew={activeCustomSelection}
           onChange={handleCustomChange}
+          onSaveToLibrary={onSaveCustomToLibrary}
+          saveToLibraryPending={saveCustomToLibraryPending}
         />
       )}
     </div>

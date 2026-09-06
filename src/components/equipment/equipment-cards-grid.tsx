@@ -26,12 +26,15 @@ interface EquipmentCardsGridProps {
   onToggleArmorActivated?: () => void;
   onToggleWheelchairActivated?: () => void;
   onToggleCustomSlotActivated?: (slotId: string) => void;
+  /** Hide the custom-equipment card (starter creation = SRD gear only). */
+  standardOnly?: boolean;
 }
 
 export function EquipmentCardsGrid({
   equipment,
   readOnly,
   openSection,
+  standardOnly = false,
   onToggleWheelchair,
   onTogglePrimaryActivated,
   onToggleSecondaryActivated,
@@ -112,17 +115,19 @@ export function EquipmentCardsGrid({
       )}
 
       {/* Custom Equipment */}
-      <div className="border-t pt-4">
-        <ClickableCard
-          onClick={() => openSection('custom')}
-          disabled={readOnly}
-        >
-          <CustomEquipmentDisplay
-            customSlots={equipment.customSlots ?? []}
-            onToggleActivated={onToggleCustomSlotActivated}
-          />
-        </ClickableCard>
-      </div>
+      {!standardOnly && (
+        <div className="border-t pt-4">
+          <ClickableCard
+            onClick={() => openSection('custom')}
+            disabled={readOnly}
+          >
+            <CustomEquipmentDisplay
+              customSlots={equipment.customSlots ?? []}
+              onToggleActivated={onToggleCustomSlotActivated}
+            />
+          </ClickableCard>
+        </div>
+      )}
     </div>
   );
 }

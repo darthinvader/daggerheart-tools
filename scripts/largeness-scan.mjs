@@ -21,7 +21,7 @@
  *   node scripts/largeness-scan.mjs <path>     # single file/dir
  */
 import { execSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import ts from 'typescript';
 
 const CONFIG = {
@@ -54,11 +54,15 @@ function listFiles() {
       .split('\n')
       .filter(Boolean);
   }
-  return execSync('git ls-files "src/**/*.ts" "src/**/*.tsx"')
-    .toString()
-    .trim()
-    .split('\n')
-    .filter(Boolean);
+  return (
+    execSync('git ls-files "src/**/*.ts" "src/**/*.tsx"')
+      .toString()
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      // ls-files reads the index — skip paths deleted in the worktree.
+      .filter(f => existsSync(f))
+  );
 }
 
 const FLOW_OPS = new Set([

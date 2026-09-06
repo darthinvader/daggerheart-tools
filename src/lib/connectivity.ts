@@ -119,13 +119,23 @@ async function probeBackendReachable(): Promise<boolean> {
     return false;
   }
 
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!supabaseUrl) return false;
+
+  // no-cors: we only need "did the host answer", not the response body.
+  // An opaque response means reachable; a rejection means it is not.
   try {
-    const { supabase } = await import('@/lib/supabase');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), PROBE_MS);
-    const { error } = await supabase.auth.getSession();
-    clearTimeout(timer);
-    if (error && isNetworkFailure(error)) return false;
+    try {
+      await fetch(`${supabaseUrl}/auth/v1/health`, {
+        method: 'GET',
+        mode: 'no-cors',
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
     return true;
   } catch (error) {
     return !isNetworkFailure(error);

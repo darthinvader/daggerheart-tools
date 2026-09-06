@@ -31,6 +31,8 @@ interface EquipmentDisplayProps {
   allowedTiers?: string[];
   campaignId?: string;
   characterLevel?: number;
+  /** Hide homebrew/custom entry points (starter creation = SRD gear only). */
+  standardOnly?: boolean;
 }
 
 export function EquipmentDisplay({
@@ -45,6 +47,7 @@ export function EquipmentDisplay({
   allowedTiers,
   campaignId,
   characterLevel,
+  standardOnly = false,
 }: EquipmentDisplayProps) {
   const isMobile = useIsMobile();
   const useInlinePanel = inlineEditor && !isMobile;
@@ -129,6 +132,7 @@ export function EquipmentDisplay({
             equipment={equipment}
             readOnly={slotReadOnly}
             openSection={slotReadOnly ? () => {} : openSection}
+            standardOnly={standardOnly}
             onToggleWheelchair={readOnly ? undefined : handleToggleWheelchair}
             onTogglePrimaryActivated={
               showActivationToggles ? handleTogglePrimaryActivated : undefined
@@ -166,6 +170,7 @@ export function EquipmentDisplay({
             allowedTiers={allowedTiers}
             campaignId={campaignId}
             characterLevel={characterLevel}
+            standardOnly={standardOnly}
           />
         ) : (
           <Suspense fallback={null}>
@@ -179,6 +184,7 @@ export function EquipmentDisplay({
               hideDialogHeader={hideDialogHeader}
               allowedTiers={allowedTiers}
               campaignId={campaignId}
+              standardOnly={standardOnly}
             />
           </Suspense>
         )

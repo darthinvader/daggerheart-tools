@@ -2,9 +2,9 @@ import type {
   CharacterSheetHandlers,
   CharacterSheetState,
 } from '@/components/character-sheet/types';
-import { EquipmentDisplay } from '@/components/equipment';
+import { ExperiencesCreationEditor } from '@/components/experiences';
 
-export function EquipmentStep({
+export function ExperiencesSection({
   state,
   handlers,
 }: {
@@ -12,10 +12,9 @@ export function EquipmentStep({
   handlers: CharacterSheetHandlers;
 }) {
   return (
-    <EquipmentDisplay
-      equipment={state.equipment}
-      onChange={handlers.setEquipment}
-      allowedTiers={['1']}
+    <ExperiencesCreationEditor
+      experiences={state.experiences}
+      onChange={handlers.setExperiences}
     />
   );
 }

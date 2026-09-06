@@ -1,18 +1,25 @@
+import { Home } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import {
+  PickDetailPanel,
+  PickDetailPlaceholder,
+  PickSplitPane,
+} from '@/components/shared/pick-split-pane/pick-split-pane';
 import { SearchInput } from '@/components/shared/search-input/search-input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { useHomebrewForCharacter } from '@/features/homebrew/use-homebrew-query';
 import type { HomebrewCommunity as HomebrewCommunityContent } from '@/lib/schemas/homebrew';
 import type { Community } from '@/lib/schemas/identity';
 import { COMMUNITIES } from '@/lib/schemas/identity';
 
-import { CommunityCard } from './community-card';
+import { CommunityDetail, CommunityRow } from './community-card';
 
 interface StandardCommunityListProps {
   selectedCommunity: Community | null;
   onSelect: (community: Community) => void;
   campaignId?: string;
+  /** Starter creation hides homebrew so new players only see SRD options. */
+  includeHomebrew?: boolean;
 }
 
 /**
@@ -34,13 +41,15 @@ export function StandardCommunityList({
   selectedCommunity,
   onSelect,
   campaignId,
+  includeHomebrew = true,
 }: StandardCommunityListProps) {
   const [search, setSearch] = useState('');
 
   // Fetch homebrew communities if character is in a campaign
   const { data: homebrewCommunities } = useHomebrewForCharacter(
     'community',
-    campaignId
+    campaignId,
+    includeHomebrew
   );
 
   const allCommunities = useMemo(() => {
@@ -74,31 +83,47 @@ export function StandardCommunityList({
   }, [search, allCommunities]);
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <SearchInput
         value={search}
         onChange={setSearch}
         placeholder="Search communities..."
+        className="shrink-0 sm:max-w-sm"
       />
 
-      <ScrollArea className="h-125 pr-4">
-        <div className="space-y-2">
-          {filteredCommunities.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center">
-              No communities found matching "{search}"
-            </p>
+      <PickSplitPane
+        list={
+          <div className="space-y-1.5">
+            {filteredCommunities.length === 0 ? (
+              <p className="text-muted-foreground py-8 text-center text-sm">
+                No communities found matching "{search}"
+              </p>
+            ) : (
+              filteredCommunities.map(community => (
+                <CommunityRow
+                  key={community.name}
+                  community={community}
+                  isSelected={selectedCommunity?.name === community.name}
+                  onSelect={onSelect}
+                />
+              ))
+            )}
+          </div>
+        }
+        detail={
+          selectedCommunity ? (
+            <PickDetailPanel key={selectedCommunity.name}>
+              <CommunityDetail community={selectedCommunity} />
+            </PickDetailPanel>
           ) : (
-            filteredCommunities.map(community => (
-              <CommunityCard
-                key={community.name}
-                community={community}
-                isSelected={selectedCommunity?.name === community.name}
-                onSelect={onSelect}
-              />
-            ))
-          )}
-        </div>
-      </ScrollArea>
+            <PickDetailPlaceholder
+              icon={<Home className="size-6" />}
+              title="Pick a community"
+              hint="Click a community on the left to select it and read its feature here. You can switch anytime — nothing is locked in."
+            />
+          )
+        }
+      />
     </div>
   );
 }

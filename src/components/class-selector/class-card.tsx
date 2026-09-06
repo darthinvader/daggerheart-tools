@@ -113,7 +113,7 @@ function ClassCardComponent({
   return (
     <Card
       className={cn(
-        'flex min-h-72 cursor-pointer flex-col overflow-hidden border-2 transition-all hover:shadow-md',
+        'flex cursor-pointer flex-col gap-3 overflow-hidden border-2 py-4 transition-all hover:-translate-y-0 hover:shadow-md',
         isSelected
           ? `${bgClass} ring-primary ring-2`
           : 'hover:border-muted-foreground/50'
@@ -129,7 +129,7 @@ function ClassCardComponent({
       }}
       aria-pressed={isSelected}
     >
-      <CardHeader className="pb-2">
+      <CardHeader className="px-4 pb-0">
         <div className="flex items-center gap-3">
           <span className="text-3xl" aria-hidden="true">
             <ClassIcon size={ICON_SIZE_LG} className={colorClass} />
@@ -147,7 +147,7 @@ function ClassCardComponent({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col space-y-3 pt-0">
+      <CardContent className="flex flex-1 flex-col space-y-3 px-4 pt-0">
         <SmartTooltip
           side="bottom"
           className="max-w-sm"

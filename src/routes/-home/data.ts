@@ -141,9 +141,9 @@ export const journeys: Record<HomePersona, JourneyStep[]> = {
     {
       title: 'Create a character',
       description:
-        'The wizard walks you through class, ancestry, community, and domain cards.',
+        'The guided creator walks you through class, ancestry, community, and domain cards.',
       to: '/character/new',
-      cta: 'Start the wizard',
+      cta: 'Start creating',
     },
   ],
   'new-dh': [

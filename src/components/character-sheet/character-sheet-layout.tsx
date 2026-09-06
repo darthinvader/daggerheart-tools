@@ -25,10 +25,7 @@ import {
   SheetUndoControls,
   SheetUndoFab,
 } from './character-sheet-layout-parts';
-import {
-  CharacterOnboardingSection,
-  LevelUpSection,
-} from './character-sheet-modals';
+import { LevelUpSection } from './character-sheet-modals';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import type { CharacterSheetHandlers, CharacterSheetState } from './types.ts';
 import { useHasCompanionFeature } from './use-character-sheet-api';
@@ -46,11 +43,8 @@ export interface CharacterSheetLayoutProps {
   handlers: CharacterSheetHandlers;
   isHydrated: boolean;
   isLevelUpOpen: boolean;
-  isOnboardingOpen: boolean;
   isSaving: boolean;
   lastSaved: Date | null;
-  onDismissOnboarding: () => void;
-  onFinishOnboarding: () => void;
   onLevelUp: () => void;
   onLevelUpClose: () => void;
   onTabChange: (tab: string, zone?: string) => void;
@@ -88,11 +82,8 @@ export function CharacterSheetLayout({
   handlers,
   isHydrated,
   isLevelUpOpen,
-  isOnboardingOpen,
   isSaving,
   lastSaved,
-  onDismissOnboarding,
-  onFinishOnboarding,
   onLevelUp,
   onLevelUpClose,
   onTabChange,
@@ -196,16 +187,6 @@ export function CharacterSheetLayout({
         `tier-accent-${tier}`
       )}
     >
-      <CharacterOnboardingSection
-        isOpen={isOnboardingOpen}
-        readOnly={readOnly}
-        onDismiss={onDismissOnboarding}
-        onFinish={onFinishOnboarding}
-        onFinishLater={onDismissOnboarding}
-        state={state}
-        handlers={handlers}
-        campaignId={campaignId}
-      />
       <SheetHeaderSection
         identity={identity}
         tier={tier}

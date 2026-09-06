@@ -178,7 +178,14 @@ try {
     if (await newBtn.isVisible().catch(() => false)) {
       await newBtn.click();
       await page.waitForURL(/\/character\/new/);
-      pass('New character wizard opens (no existing characters)');
+      const modeSelect = page.getByRole('heading', {
+        name: /Create New Character/i,
+      });
+      if (await modeSelect.isVisible().catch(() => false)) {
+        pass('New character mode-select opens (no existing characters)');
+      } else {
+        fail('Characters', 'Mode-select page did not render');
+      }
     } else {
       fail('Characters', 'No character links found');
     }

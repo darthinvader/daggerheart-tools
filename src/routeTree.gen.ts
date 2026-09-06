@@ -53,6 +53,7 @@ import { Route as RulesDowntimeAdvancementRouteImport } from './routes/rules/dow
 import { Route as RulesGmGuideRouteImport } from './routes/rules/gm-guide'
 import { Route as ScheduleIndexRouteImport } from './routes/schedule/index'
 import { Route as ScheduleShareCodeRouteImport } from './routes/schedule/$shareCode'
+import { Route as CharacterCharacterIdCreateRouteImport } from './routes/character/$characterId_/create'
 import { Route as CharacterViewCharacterIdRouteImport } from './routes/character/view/$characterId'
 import { Route as GmCampaignsIndexRouteImport } from './routes/gm/campaigns/index'
 import { Route as GmCampaignsIdRouteImport } from './routes/gm/campaigns/$id'
@@ -282,6 +283,12 @@ const ScheduleShareCodeRoute = ScheduleShareCodeRouteImport.update({
   path: '/$shareCode',
   getParentRoute: () => ScheduleRoute,
 } as any)
+const CharacterCharacterIdCreateRoute =
+  CharacterCharacterIdCreateRouteImport.update({
+    id: '/$characterId_/create',
+    path: '/$characterId/create',
+    getParentRoute: () => CharacterRoute,
+  } as any)
 const CharacterViewCharacterIdRoute =
   CharacterViewCharacterIdRouteImport.update({
     id: '/view/$characterId',
@@ -354,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/references/': typeof ReferencesIndexRoute
   '/rules/': typeof RulesIndexRoute
   '/schedule/': typeof ScheduleIndexRoute
+  '/character/$characterId/create': typeof CharacterCharacterIdCreateRoute
   '/character/view/$characterId': typeof CharacterViewCharacterIdRoute
   '/gm/campaigns/$id': typeof GmCampaignsIdRouteWithChildren
   '/gm/campaigns/new': typeof GmCampaignsNewRoute
@@ -398,6 +406,7 @@ export interface FileRoutesByTo {
   '/references': typeof ReferencesIndexRoute
   '/rules': typeof RulesIndexRoute
   '/schedule': typeof ScheduleIndexRoute
+  '/character/$characterId/create': typeof CharacterCharacterIdCreateRoute
   '/character/view/$characterId': typeof CharacterViewCharacterIdRoute
   '/gm/campaigns/$id': typeof GmCampaignsIdRouteWithChildren
   '/gm/campaigns/new': typeof GmCampaignsNewRoute
@@ -450,6 +459,7 @@ export interface FileRoutesById {
   '/references/': typeof ReferencesIndexRoute
   '/rules/': typeof RulesIndexRoute
   '/schedule/': typeof ScheduleIndexRoute
+  '/character/$characterId_/create': typeof CharacterCharacterIdCreateRoute
   '/character/view/$characterId': typeof CharacterViewCharacterIdRoute
   '/gm/campaigns/$id': typeof GmCampaignsIdRouteWithChildren
   '/gm/campaigns/new': typeof GmCampaignsNewRoute
@@ -503,6 +513,7 @@ export interface FileRouteTypes {
     | '/references/'
     | '/rules/'
     | '/schedule/'
+    | '/character/$characterId/create'
     | '/character/view/$characterId'
     | '/gm/campaigns/$id'
     | '/gm/campaigns/new'
@@ -547,6 +558,7 @@ export interface FileRouteTypes {
     | '/references'
     | '/rules'
     | '/schedule'
+    | '/character/$characterId/create'
     | '/character/view/$characterId'
     | '/gm/campaigns/$id'
     | '/gm/campaigns/new'
@@ -598,6 +610,7 @@ export interface FileRouteTypes {
     | '/references/'
     | '/rules/'
     | '/schedule/'
+    | '/character/$characterId_/create'
     | '/character/view/$characterId'
     | '/gm/campaigns/$id'
     | '/gm/campaigns/new'
@@ -927,6 +940,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScheduleShareCodeRouteImport
       parentRoute: typeof ScheduleRoute
     }
+    '/character/$characterId_/create': {
+      id: '/character/$characterId_/create'
+      path: '/$characterId/create'
+      fullPath: '/character/$characterId/create'
+      preLoaderRoute: typeof CharacterCharacterIdCreateRouteImport
+      parentRoute: typeof CharacterRoute
+    }
     '/character/view/$characterId': {
       id: '/character/view/$characterId'
       path: '/view/$characterId'
@@ -969,6 +989,7 @@ interface CharacterRouteChildren {
   CharacterCharacterIdRoute: typeof CharacterCharacterIdRoute
   CharacterNewRoute: typeof CharacterNewRoute
   CharacterIndexRoute: typeof CharacterIndexRoute
+  CharacterCharacterIdCreateRoute: typeof CharacterCharacterIdCreateRoute
   CharacterViewCharacterIdRoute: typeof CharacterViewCharacterIdRoute
 }
 
@@ -976,6 +997,7 @@ const CharacterRouteChildren: CharacterRouteChildren = {
   CharacterCharacterIdRoute: CharacterCharacterIdRoute,
   CharacterNewRoute: CharacterNewRoute,
   CharacterIndexRoute: CharacterIndexRoute,
+  CharacterCharacterIdCreateRoute: CharacterCharacterIdCreateRoute,
   CharacterViewCharacterIdRoute: CharacterViewCharacterIdRoute,
 }
 

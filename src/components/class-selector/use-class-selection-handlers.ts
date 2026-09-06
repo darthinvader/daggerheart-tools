@@ -79,7 +79,15 @@ export function useClassSelectionHandlers({
         );
       } else {
         setSelectedClasses([gameClass]);
-        setSelectedSubclasses(new Map());
+        // Keep the subclass when re-clicking the same class (inline picker
+        // flow); a subclass never belongs to a different class, so a class
+        // switch clears it.
+        setSelectedSubclasses(prev =>
+          selectedClasses.length === 1 &&
+          selectedClasses[0].name === gameClass.name
+            ? prev
+            : new Map()
+        );
       }
       onChange?.({
         mode: 'standard',
@@ -87,7 +95,13 @@ export function useClassSelectionHandlers({
         subclassName: undefined,
       });
     },
-    [isMulticlass, onChange, setSelectedClasses, setSelectedSubclasses]
+    [
+      isMulticlass,
+      selectedClasses,
+      onChange,
+      setSelectedClasses,
+      setSelectedSubclasses,
+    ]
   );
 
   const handleSubclassSelect = useCallback(

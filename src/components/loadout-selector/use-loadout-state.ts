@@ -31,6 +31,8 @@ interface UseLoadoutStateProps {
   /** When set, max active slot count is controlled by the parent (e.g. domain studio model). */
   maxActiveCards?: number;
   onChangeMaxActiveCards?: (delta: number) => void;
+  /** Force the level cap (no "show higher level cards" escape) — starter creation. */
+  lockMaxCardLevel?: boolean;
 }
 
 export function useLoadoutState({
@@ -42,6 +44,7 @@ export function useLoadoutState({
   campaignHomebrewCards = [],
   maxActiveCards: maxActiveCardsProp,
   onChangeMaxActiveCards: onChangeMaxActiveCardsProp,
+  lockMaxCardLevel = false,
 }: UseLoadoutStateProps) {
   // Per SRD: "You cannot acquire a domain card with a level higher than your PC's"
   const baseRules: LoadoutRules = getLoadoutRulesForLevel(level);
@@ -98,9 +101,10 @@ export function useLoadoutState({
     [classDomains, onChange]
   );
 
-  const effectiveMaxCardLevel = cardFilters.showHigherLevelCards
-    ? 10
-    : rules.maxCardLevel;
+  const effectiveMaxCardLevel =
+    !lockMaxCardLevel && cardFilters.showHigherLevelCards
+      ? 10
+      : rules.maxCardLevel;
   const usesExtraDomains = selectedDomains.some(
     domain => !classDomains.includes(domain)
   );

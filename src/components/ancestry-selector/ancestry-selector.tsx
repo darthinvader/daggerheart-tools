@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 
+import type { AncestryFormData } from '@/components/homebrew';
 import { HomebrewContentBrowser } from '@/components/shared/homebrew-content-browser/homebrew-content-browser';
 import {
   CustomIcon,
@@ -36,12 +37,23 @@ interface AncestrySelectorProps {
   value?: AncestrySelection;
   onChange?: (selection: AncestrySelection) => void;
   campaignId?: string;
+  /** Restrict visible mode tabs (e.g. starter creation = standard + mixed). */
+  allowedModes?: readonly AncestryMode[];
+  /** Hover tooltips per mode tab — starter creation explains each choice. */
+  modeHints?: Partial<Record<AncestryMode, string>>;
+  /** Advanced creation only: save the custom ancestry draft to the library. */
+  onSaveCustomToLibrary?: (content: AncestryFormData) => void;
+  saveCustomToLibraryPending?: boolean;
 }
 
 export function AncestrySelector({
   value,
   onChange,
   campaignId,
+  allowedModes,
+  modeHints,
+  onSaveCustomToLibrary,
+  saveCustomToLibraryPending = false,
 }: AncestrySelectorProps) {
   const [mode, setMode] = useState<AncestryMode>(value?.mode ?? 'standard');
 
@@ -59,8 +71,12 @@ export function AncestrySelector({
     value?.mode === 'custom' ? value.custom : null
   );
 
-  // Use local mode state for tab display - value.mode only sets initial state
-  const activeMode = mode;
+  // Use local mode state for tab display - value.mode only sets initial state.
+  // A disallowed persisted mode is coerced to the first allowed tab.
+  const activeMode: AncestryMode =
+    allowedModes && !allowedModes.includes(mode)
+      ? (allowedModes[0] ?? 'standard')
+      : mode;
   // Use local selections, falling back to value if not yet set locally
   const activeStandardSelection = standardSelection;
   const activeMixedSelection = mixedSelection;
@@ -103,19 +119,32 @@ export function AncestrySelector({
     [onChange]
   );
 
+  const visibleModes = (
+    allowedModes
+      ? ANCESTRY_MODES.filter(option => allowedModes.includes(option.value))
+      : ANCESTRY_MODES
+  ).map(option =>
+    modeHints?.[option.value]
+      ? { ...option, hint: modeHints[option.value] }
+      : option
+  );
+
   return (
-    <div className="space-y-6">
-      <ModeTabs
-        modes={ANCESTRY_MODES}
-        activeMode={activeMode}
-        onModeChange={handleModeChange}
-      />
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="shrink-0">
+        <ModeTabs
+          modes={visibleModes}
+          activeMode={activeMode}
+          onModeChange={handleModeChange}
+        />
+      </div>
 
       {activeMode === 'standard' && (
         <StandardAncestryList
           selectedAncestry={activeStandardSelection}
           onSelect={handleStandardSelect}
           campaignId={campaignId}
+          includeHomebrew={!allowedModes || allowedModes.includes('homebrew')}
         />
       )}
 
@@ -150,6 +179,8 @@ export function AncestrySelector({
           homebrew={activeCustomSelection}
           onChange={handleCustomChange}
           hideSaveButton
+          onSaveToLibrary={onSaveCustomToLibrary}
+          saveToLibraryPending={saveCustomToLibraryPending}
         />
       )}
     </div>

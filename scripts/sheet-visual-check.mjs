@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Mock-auth visual QA for character sheet sections, wizard, gear shop, and combat edits.
+ * Mock-auth visual QA for character sheet sections, character creation page,
+ * gear shop, and combat edits.
  *
  * Usage:
  *   pnpm ensure:dev
@@ -560,47 +561,71 @@ try {
     );
   }
 
-  // --- Onboarding wizard (in-sheet, new character) ---
-  await gotoSheet(`/character/${MOCK_NEW_CHAR_ID}?tab=stats`, {
-    expectHeading: /New Character/i,
-  });
+  // --- New character visiting the sheet → redirects to creation page ---
+  await gotoSheet(`/character/${MOCK_NEW_CHAR_ID}?tab=stats`);
   await page
-    .getByRole('dialog')
-    .waitFor({ state: 'visible', timeout: 15000 })
+    .waitForURL(new RegExp(`/character/${MOCK_NEW_CHAR_ID}/create`), {
+      timeout: 30000,
+    })
     .catch(() => {});
-  const wizardTitle = page.getByRole('heading', {
+  const creationHeading = page.getByRole('heading', {
     name: /Character Creation/i,
   });
-  if (await wizardTitle.isVisible().catch(() => false)) {
-    await shot('wizard-onboarding-step.png');
-    pass('Onboarding wizard opens');
+  await creationHeading
+    .waitFor({ state: 'visible', timeout: 15000 })
+    .catch(() => {});
+  const creationSidebarVisible = await page
+    .getByText(/sections complete/i)
+    .first()
+    .isVisible()
+    .catch(() => false);
+  if (
+    page.url().includes(`/character/${MOCK_NEW_CHAR_ID}/create`) &&
+    (await creationHeading.isVisible().catch(() => false)) &&
+    creationSidebarVisible
+  ) {
+    await shot('creation-redirect.png');
+    pass('New character → creation page redirect');
   } else {
-    await shot('wizard-onboarding-missing.png');
-    fail('Onboarding wizard', 'Character Creation dialog not visible');
+    await shot('creation-redirect-missing.png');
+    fail(
+      'New character → creation page',
+      `Expected creation page at /character/${MOCK_NEW_CHAR_ID}/create, got ${page.url()}`
+    );
   }
 
-  // --- /character/new auto-create → onboarding wizard on sheet ---
+  // --- /character/new mode-select → Starter card → creation page ---
   await gotoSheet('/character/new', { expectText: 'Create New Character' });
-  await shot('wizard-new-start.png');
-  await page
-    .waitForURL(/\/character\/qa-char-created/, { timeout: 30000 })
-    .catch(() => {});
-  await page
-    .getByRole('dialog')
-    .waitFor({ state: 'visible', timeout: 15000 })
-    .catch(() => {});
-  const onboardingAfterCreate = page.getByRole('heading', {
-    name: /Character Creation/i,
-  });
-  if (await onboardingAfterCreate.isVisible().catch(() => false)) {
-    await shot('wizard-new-redirect-onboarding.png');
-    pass('/character/new → onboarding wizard');
+  await shot('creation-new-start.png');
+  const starterCard = page.getByRole('button', { name: /Starter/i }).first();
+  if (await starterCard.isVisible().catch(() => false)) {
+    await starterCard.click();
+    await page
+      .waitForURL(/\/character\/qa-char-created\/create/, { timeout: 30000 })
+      .catch(() => {});
+    const creationAfterStarter = page.getByRole('heading', {
+      name: /Character Creation/i,
+    });
+    await creationAfterStarter
+      .waitFor({ state: 'visible', timeout: 15000 })
+      .catch(() => {});
+    if (
+      page.url().includes(`/character/${MOCK_CREATED_CHAR_ID}/create`) &&
+      page.url().includes('mode=starter') &&
+      (await creationAfterStarter.isVisible().catch(() => false))
+    ) {
+      await shot('creation-new-starter.png');
+      pass('/character/new → Starter → creation page');
+    } else {
+      await shot('creation-new-starter-missing.png');
+      fail(
+        '/character/new flow',
+        `Expected creation page with mode=starter, got ${page.url()}`
+      );
+    }
   } else {
-    await shot('wizard-new-redirect-missing.png');
-    fail(
-      '/character/new flow',
-      'Did not redirect to sheet with onboarding wizard'
-    );
+    await shot('creation-new-mode-select-missing.png');
+    fail('/character/new flow', 'Starter mode card not found');
   }
 
   // --- Mobile: URL-based section capture (avoids dev-overlay click issues) ---

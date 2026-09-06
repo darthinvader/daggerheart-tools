@@ -1,6 +1,7 @@
-import { Link } from '@tanstack/react-router';
-import { useCallback, useState } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { useCallback, useEffect } from 'react';
 
+import { loadCreationDismissed } from '@/components/character-creation/creation-mode';
 import { Button } from '@/components/ui/button';
 import { useUndoShortcuts } from '@/lib/undo';
 
@@ -71,14 +72,13 @@ export function CharacterSheet({
   onTabChange,
   readOnly = false,
 }: CharacterSheetProps) {
-  const [hasDismissedOnboarding, setHasDismissedOnboarding] = useState(false);
+  const navigate = useNavigate();
   const {
     state,
     handlers,
     isLoading,
     error,
     isNewCharacter,
-    setIsNewCharacter,
     isLevelUpOpen,
     setIsLevelUpOpen,
     handleLevelUpConfirm,
@@ -122,27 +122,30 @@ export function CharacterSheet({
   useCharacterCloudRealtime(characterId, { readOnly });
 
   // Named callbacks for stable references
-  const handleDismissOnboarding = useCallback(() => {
-    setHasDismissedOnboarding(true);
-  }, []);
-
-  const handleFinishOnboarding = useCallback(() => {
-    setHasDismissedOnboarding(true);
-    setIsNewCharacter(false);
-    onTabChange('build-stats');
-  }, [onTabChange, setIsNewCharacter]);
-
   const handleLevelUpClose = useCallback(() => {
     setIsLevelUpOpen(false);
   }, [setIsLevelUpOpen]);
 
-  // Auto-open wizard if new character, but don't auto-close
-  // once opened - let the user explicitly finish or dismiss
-  const shouldAutoOpenOnboarding =
-    isHydrated && isNewCharacter && !isLevelUpOpen;
-  const isOnboardingOpen = shouldAutoOpenOnboarding && !hasDismissedOnboarding;
+  // New characters build on the dedicated creation page — bounce there
+  // instead of opening the sheet. 'Finish later' sets a dismissal so the
+  // sheet stays open with a resume banner instead of the redirect.
+  const creationDismissed = loadCreationDismissed(characterId);
+  const shouldRedirectToCreation =
+    isHydrated && isNewCharacter && !readOnly && !creationDismissed;
+  const showResumeSetupBanner =
+    isHydrated && isNewCharacter && !readOnly && creationDismissed;
 
-  if (isLoading) {
+  useEffect(() => {
+    if (shouldRedirectToCreation) {
+      void navigate({
+        to: '/character/$characterId/create',
+        params: { characterId },
+        replace: true,
+      });
+    }
+  }, [shouldRedirectToCreation, navigate, characterId]);
+
+  if (isLoading || shouldRedirectToCreation) {
     return (
       <div className="container mx-auto py-8">
         <LoadingSkeleton />
@@ -160,6 +163,23 @@ export function CharacterSheet({
 
   return (
     <>
+      {showResumeSetupBanner && (
+        <div className="bg-muted/50 shrink-0 border-b">
+          <div className="flex items-center justify-between gap-2 px-4 py-1.5 text-xs sm:text-sm lg:px-5 xl:px-6">
+            <span className="text-muted-foreground">
+              Character setup isn't complete.
+            </span>
+            <Button variant="outline" size="sm" asChild className="h-7 text-xs">
+              <Link
+                to="/character/$characterId/create"
+                params={{ characterId }}
+              >
+                Resume setup
+              </Link>
+            </Button>
+          </div>
+        </div>
+      )}
       <div className="shrink-0 px-4 pt-2 lg:px-5 xl:px-6">
         <CharacterSyncConflictBanner
           characterId={characterId}
@@ -172,11 +192,8 @@ export function CharacterSheet({
         handlers={undoHandlers}
         isHydrated={isHydrated}
         isLevelUpOpen={isLevelUpOpen}
-        isOnboardingOpen={isOnboardingOpen}
         isSaving={isSaving}
         lastSaved={lastSaved}
-        onDismissOnboarding={handleDismissOnboarding}
-        onFinishOnboarding={handleFinishOnboarding}
         onLevelUp={undoHandlers.onLevelUp}
         onLevelUpClose={handleLevelUpClose}
         onTabChange={onTabChange}

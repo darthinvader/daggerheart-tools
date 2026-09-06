@@ -1,6 +1,12 @@
 import type { AuthError, User } from '@supabase/supabase-js';
 import { redirect } from '@tanstack/react-router';
 
+import {
+  getBackendMode,
+  isNetworkFailure,
+  refreshBackendMode,
+  setBackendModeLocalOnly,
+} from './connectivity';
 import { supabase } from './supabase';
 
 export interface AuthResult {
@@ -83,12 +89,18 @@ export async function getAuthenticatedUser(): Promise<User> {
 
 /**
  * Route guard helper — throws a redirect to /login if user is not authenticated.
- * Use in TanStack Router `beforeLoad` hooks.
+ * Use in TanStack Router `beforeLoad` hooks. When the backend is unreachable,
+ * falls back to local-only mode and lets pages gate themselves.
  */
-export async function requireAuth(): Promise<User> {
-  const { user } = await getUser();
-  if (!user) {
-    throw redirect({ to: '/login' });
+export async function requireAuth(): Promise<User | null> {
+  if (getBackendMode() === 'local-only') return null;
+  const { user, error } = await getUser();
+  if (user) return user;
+  if (isNetworkFailure(error)) {
+    setBackendModeLocalOnly();
+    return null;
   }
-  return user;
+  // No session: allow through only when the backend is unreachable.
+  if ((await refreshBackendMode()) === 'local-only') return null;
+  throw redirect({ to: '/login' });
 }

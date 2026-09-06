@@ -8,7 +8,10 @@ import {
 import { useHomebrewForCharacter } from '@/features/homebrew/use-homebrew-query';
 import type { LucideIcon } from '@/lib/icons';
 import type { DomainCard } from '@/lib/schemas/domains';
-import type { HomebrewDomainCard as HomebrewDomainCardContent } from '@/lib/schemas/homebrew';
+import type {
+  HomebrewDomainCardContent as DomainCardLibraryContent,
+  HomebrewDomainCard as HomebrewDomainCardContent,
+} from '@/lib/schemas/homebrew';
 import type {
   HomebrewDomainCard,
   LoadoutMode,
@@ -67,6 +70,11 @@ interface LoadoutSelectorProps {
   campaignId?: string;
   /** Sheet build edit — SRD class-domain cards only (no custom/homebrew tabs). */
   vanillaOnly?: boolean;
+  /** Hide the "show higher level cards" toggle and enforce the level cap. */
+  hideHigherLevelToggle?: boolean;
+  /** Advanced creation only: save the custom card draft to the library. */
+  onSaveCustomToLibrary?: (content: DomainCardLibraryContent) => void;
+  saveCustomToLibraryPending?: boolean;
 }
 
 function LoadoutHeader({
@@ -96,11 +104,13 @@ function LoadoutHeader({
 interface StandardDomainCardsProps {
   state: ReturnType<typeof useLoadoutState>;
   onHomebrewEdit?: (card: DomainCard) => void;
+  hideHigherLevelToggle?: boolean;
 }
 
 function StandardDomainCards({
   state,
   onHomebrewEdit,
+  hideHigherLevelToggle,
 }: StandardDomainCardsProps) {
   return (
     <>
@@ -126,6 +136,7 @@ function StandardDomainCards({
         filters={state.cardFilters}
         onFiltersChange={state.setCardFilters}
         onHomebrewEdit={onHomebrewEdit}
+        hideHigherLevelToggle={hideHigherLevelToggle}
       />
     </>
   );
@@ -140,22 +151,28 @@ export function LoadoutSelector({
   hideHeader = false,
   campaignId,
   vanillaOnly = false,
+  hideHigherLevelToggle = false,
+  onSaveCustomToLibrary,
+  saveCustomToLibraryPending = false,
 }: LoadoutSelectorProps) {
   const effectiveLevel = level;
 
-  // Fetch campaign homebrew domain cards
+  // Fetch campaign homebrew domain cards (skipped entirely in vanillaOnly
+  // mode — starter creation must not surface homebrew at all).
   const { data: campaignHomebrew } = useHomebrewForCharacter(
     'domain_card',
-    vanillaOnly ? undefined : campaignId
+    vanillaOnly ? undefined : campaignId,
+    !vanillaOnly
   );
 
   // Convert campaign homebrew to DomainCard format
   const campaignHomebrewCards = useMemo(() => {
-    if (!campaignHomebrew || campaignHomebrew.length === 0) return [];
+    if (vanillaOnly || !campaignHomebrew || campaignHomebrew.length === 0)
+      return [];
     return campaignHomebrew
       .filter(h => h.contentType === 'domain_card')
       .map(h => campaignHomebrewToDomainCard(h as HomebrewDomainCardContent));
-  }, [campaignHomebrew]);
+  }, [vanillaOnly, campaignHomebrew]);
 
   const state = useLoadoutState({
     value,
@@ -164,6 +181,7 @@ export function LoadoutSelector({
     classDomains,
     level: effectiveLevel,
     campaignHomebrewCards,
+    lockMaxCardLevel: hideHigherLevelToggle,
   });
 
   const [homebrewEditCard, setHomebrewEditCard] = useState<DomainCard | null>(
@@ -188,7 +206,7 @@ export function LoadoutSelector({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {!hideHeader && (
         <LoadoutHeader
           maxActiveCards={state.rules.maxActiveCards}
@@ -211,6 +229,8 @@ export function LoadoutSelector({
           onAddToVault={state.handleAddHomebrewToVault}
           isLoadoutFull={state.isActiveFull}
           isVaultFull={state.isVaultFull}
+          onSaveToLibrary={onSaveCustomToLibrary}
+          saveToLibraryPending={saveCustomToLibraryPending}
         />
       )}
 
@@ -234,6 +254,7 @@ export function LoadoutSelector({
         <StandardDomainCards
           state={state}
           onHomebrewEdit={vanillaOnly ? undefined : setHomebrewEditCard}
+          hideHigherLevelToggle={hideHigherLevelToggle}
         />
       )}
 

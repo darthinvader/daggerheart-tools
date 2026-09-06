@@ -24,6 +24,8 @@ interface CardFiltersProps {
   filters: CardFiltersState;
   onFiltersChange: (filters: CardFiltersState) => void;
   maxLevel?: number;
+  /** Hide the "show higher level cards" toggle and enforce the level cap. */
+  hideHigherLevelToggle?: boolean;
 }
 
 function TypeFilterSection({
@@ -127,8 +129,10 @@ export function CardFilters({
   filters,
   onFiltersChange,
   maxLevel = 10,
+  hideHigherLevelToggle = false,
 }: CardFiltersProps) {
-  const effectiveMaxLevel = filters.showHigherLevelCards ? 10 : maxLevel;
+  const effectiveMaxLevel =
+    !hideHigherLevelToggle && filters.showHigherLevelCards ? 10 : maxLevel;
   const activeFilterCount =
     (filters.types.length < CARD_TYPES.length ? filters.types.length : 0) +
     (filters.levels.length < effectiveMaxLevel ? filters.levels.length : 0);
@@ -214,7 +218,7 @@ export function CardFilters({
             onReset={handleResetLevels}
           />
 
-          {maxLevel < 10 && (
+          {maxLevel < 10 && !hideHigherLevelToggle && (
             <div className="border-t pt-3">
               <div className="flex items-center justify-between">
                 <Label

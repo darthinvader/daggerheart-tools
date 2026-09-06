@@ -19,6 +19,8 @@ interface EditSectionContentProps {
   allowedTiers?: string[];
   campaignId?: string;
   goldDisplay?: GoldDisplayPrefs;
+  /** Hide homebrew/custom mode tabs (starter creation = SRD gear only). */
+  standardOnly?: boolean;
 }
 
 export function EditSectionContent({
@@ -32,6 +34,7 @@ export function EditSectionContent({
   allowedTiers,
   campaignId,
   goldDisplay,
+  standardOnly,
 }: EditSectionContentProps) {
   const studioProps = studio ? { studio: true as const, commitPatch } : {};
 
@@ -51,6 +54,7 @@ export function EditSectionContent({
           allowedTiers={allowedTiers}
           campaignId={campaignId}
           goldDisplay={goldDisplay}
+          standardOnly={standardOnly}
           {...studioProps}
         />
       );
@@ -69,6 +73,7 @@ export function EditSectionContent({
           allowedTiers={allowedTiers}
           campaignId={campaignId}
           goldDisplay={goldDisplay}
+          standardOnly={standardOnly}
           {...studioProps}
         />
       );
@@ -85,6 +90,7 @@ export function EditSectionContent({
           allowedTiers={allowedTiers}
           campaignId={campaignId}
           goldDisplay={goldDisplay}
+          standardOnly={standardOnly}
           {...studioProps}
         />
       );
@@ -103,6 +109,7 @@ export function EditSectionContent({
           allowedTiers={allowedTiers}
           campaignId={campaignId}
           goldDisplay={goldDisplay}
+          standardOnly={standardOnly}
           {...studioProps}
         />
       );

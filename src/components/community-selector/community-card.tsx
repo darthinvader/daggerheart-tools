@@ -1,125 +1,125 @@
+import {
+  DetailBody,
+  DetailProse,
+  DetailSection,
+  MetaBadge,
+} from '@/components/references/browser/reference-detail-layout';
 import { DynamicIcon } from '@/components/shared/dynamic-icon';
-import { FeatureIcon, TraitsIcon } from '@/components/shared/icons/emoji-icons';
+import { PickListRow } from '@/components/shared/pick-split-pane/pick-split-pane';
 import type { Community } from '@/lib/schemas/identity';
 import { cn } from '@/lib/utils';
 
 import { getCommunityColors, getCommunityIcon } from './community-config';
 
-interface CommunityCardProps {
+interface CommunityRowProps {
   community: Community;
   isSelected: boolean;
   onSelect: (community: Community) => void;
 }
 
-export function CommunityCard({
+/** Compact list row — click selects and focuses the detail panel. */
+export function CommunityRow({
   community,
   isSelected,
   onSelect,
-}: CommunityCardProps) {
+}: CommunityRowProps) {
   const colors = getCommunityColors(community.name);
   const icon = getCommunityIcon(community.name);
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(community)}
-      className={cn(
-        'w-full rounded-lg border p-4 text-left transition-all',
-        'hover:border-primary/50 hover:bg-accent/50',
-        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
-        isSelected
-          ? cn(colors.border, colors.bg, 'ring-opacity-50 ring-2')
-          : 'border-border bg-card'
-      )}
-    >
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <DynamicIcon icon={icon} className="size-5" />
-          <h3
-            className={cn('text-lg font-semibold', isSelected && colors.text)}
+    <PickListRow selected={isSelected} onClick={() => onSelect(community)}>
+      <span className="flex items-center gap-1.5">
+        <DynamicIcon
+          icon={icon}
+          className={cn('size-4 shrink-0', isSelected && colors.text)}
+        />
+        <span
+          className={cn(
+            'truncate text-sm font-medium',
+            isSelected && colors.text
+          )}
+        >
+          {community.name}
+        </span>
+      </span>
+      <span className="text-muted-foreground block truncate text-xs">
+        {community.feature.name}
+      </span>
+      <span className="mt-1 flex flex-wrap gap-1">
+        {community.commonTraits.slice(0, 3).map(trait => (
+          <MetaBadge
+            key={trait}
+            compact
+            variant="outline"
+            className="normal-case"
           >
-            {community.name}
-          </h3>
-        </div>
-
-        <div className="flex items-center gap-2 text-sm">
-          <FeatureIcon />
-          <span
-            className={cn(
-              'font-medium',
-              isSelected ? colors.text : 'text-muted-foreground'
-            )}
-          >
-            {community.feature.name}
+            {trait}
+          </MetaBadge>
+        ))}
+        {community.commonTraits.length > 3 && (
+          <span className="text-muted-foreground self-center text-[10px]">
+            +{community.commonTraits.length - 3}
           </span>
-        </div>
-
-        {isSelected ? (
-          <>
-            <p className={cn('text-sm', colors.accent)}>
-              {community.description}
-            </p>
-
-            <div
-              className={cn('rounded-lg border p-3', colors.border, colors.bg)}
-            >
-              <h4
-                className={cn(
-                  'mb-2 flex items-center gap-2 text-sm font-semibold',
-                  colors.text
-                )}
-              >
-                <FeatureIcon /> {community.feature.name}
-              </h4>
-              <p className={cn('text-sm whitespace-pre-line', colors.accent)}>
-                {community.feature.description}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <h4
-                className={cn(
-                  'flex items-center gap-2 text-sm font-medium',
-                  colors.text
-                )}
-              >
-                <TraitsIcon /> Common Traits
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {community.commonTraits.map(trait => (
-                  <span
-                    key={trait}
-                    className={cn(
-                      'rounded-full px-2 py-1 text-xs capitalize',
-                      colors.border,
-                      colors.bg,
-                      colors.accent
-                    )}
-                  >
-                    {trait}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-wrap gap-1.5">
-            {community.commonTraits.slice(0, 3).map(trait => (
-              <span
-                key={trait}
-                className="text-muted-foreground rounded-full border px-2 py-0.5 text-xs capitalize"
-              >
-                {trait}
-              </span>
-            ))}
-            {community.commonTraits.length > 3 && (
-              <span className="text-muted-foreground text-xs">
-                +{community.commonTraits.length - 3} more
-              </span>
-            )}
-          </div>
         )}
+      </span>
+    </PickListRow>
+  );
+}
+
+/** Right-column detail for the selected community. */
+export function CommunityDetail({ community }: { community: Community }) {
+  const colors = getCommunityColors(community.name);
+  const icon = getCommunityIcon(community.name);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <DynamicIcon icon={icon} className={cn('size-5', colors.text)} />
+        <h3 className={cn('text-lg font-semibold', colors.text)}>
+          {community.name}
+        </h3>
       </div>
-    </button>
+      <DetailBody>
+        <DetailSection title="Overview">
+          <DetailProse>{community.description}</DetailProse>
+        </DetailSection>
+        <DetailSection title="Community Feature">
+          <div
+            className={cn(
+              'space-y-1 rounded-md border p-3',
+              colors.border,
+              colors.bg
+            )}
+          >
+            <h4 className={cn('text-sm font-semibold', colors.text)}>
+              {community.feature.name}
+            </h4>
+            <p
+              className={cn(
+                'text-xs leading-relaxed whitespace-pre-line',
+                colors.accent
+              )}
+            >
+              {community.feature.description}
+            </p>
+          </div>
+        </DetailSection>
+        {community.commonTraits.length > 0 && (
+          <DetailSection title="Common Traits">
+            <div className="flex flex-wrap gap-1.5">
+              {community.commonTraits.map(trait => (
+                <MetaBadge
+                  key={trait}
+                  variant="secondary"
+                  className="capitalize"
+                >
+                  {trait}
+                </MetaBadge>
+              ))}
+            </div>
+          </DetailSection>
+        )}
+      </DetailBody>
+    </div>
   );
 }

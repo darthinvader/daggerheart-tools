@@ -62,7 +62,7 @@ export function CharacterRosterSection({
   if (activeCharacters.length === 0) {
     return (
       <section className={cn(hubPadding, 'py-4')}>
-        <Card className="border-dashed">
+        <Card className="border-dashed hover:translate-y-0 hover:shadow-sm">
           <CardContent className="py-10">
             <EmptyState
               icon={Users}
@@ -110,7 +110,7 @@ export function CharacterRosterSection({
       />
 
       {filteredActive.length === 0 ? (
-        <Card className="border-dashed">
+        <Card className="border-dashed hover:translate-y-0 hover:shadow-sm">
           <CardContent className="py-8">
             <EmptyState
               title="No matching characters"

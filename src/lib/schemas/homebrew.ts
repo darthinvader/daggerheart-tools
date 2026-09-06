@@ -140,6 +140,9 @@ const HomebrewDomainCardSchema = HomebrewMetadataSchema.extend({
 });
 
 export type HomebrewDomainCard = z.infer<typeof HomebrewDomainCardSchema>;
+export type HomebrewDomainCardContent = z.infer<
+  typeof HomebrewDomainCardContentSchema
+>;
 
 // =====================================================================================
 // Homebrew Class

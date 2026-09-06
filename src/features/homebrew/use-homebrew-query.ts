@@ -153,11 +153,13 @@ export function useCampaignHomebrewContent(
 
 export function useHomebrewForCharacter(
   contentType: HomebrewContentType,
-  campaignId?: string
+  campaignId?: string,
+  enabled = true
 ) {
   return useQuery({
     queryKey: homebrewKeys.forCharacter(contentType, campaignId),
     queryFn: () => getHomebrewForCharacter(contentType, campaignId),
+    enabled,
     staleTime: STALE_5_MIN,
   });
 }

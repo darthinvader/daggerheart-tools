@@ -1,9 +1,15 @@
+import { useRef } from 'react';
+
 import { ClassForm, type ClassFormData } from '@/components/homebrew';
+import { SaveToLibraryButton } from '@/components/shared/save-to-library-button';
 import type { HomebrewClass } from '@/lib/schemas/class-selection';
 
 interface HomebrewClassFormProps {
   homebrewClass: HomebrewClass | null;
   onChange: (homebrewClass: HomebrewClass) => void;
+  /** Advanced creation only: save the current draft to the homebrew library. */
+  onSaveToLibrary?: (content: ClassFormData) => void;
+  saveToLibraryPending?: boolean;
 }
 
 /**
@@ -85,19 +91,39 @@ function homebrewClassToFormData(cls: HomebrewClass): ClassFormData {
 export function HomebrewClassForm({
   homebrewClass,
   onChange,
+  onSaveToLibrary,
+  saveToLibraryPending = false,
 }: HomebrewClassFormProps) {
+  // Latest workshop-shaped data (ClassForm auto-notifies on mount + change).
+  // Kept in a ref because the character-schema prop drops startingEquipment.
+  const latestDataRef = useRef<ClassFormData | null>(
+    homebrewClass ? homebrewClassToFormData(homebrewClass) : null
+  );
+
   const handleChange = (data: ClassFormData) => {
+    latestDataRef.current = data;
     onChange(formDataToHomebrewClass(data));
   };
 
   return (
-    <ClassForm
-      initialData={
-        homebrewClass ? homebrewClassToFormData(homebrewClass) : undefined
-      }
-      onChange={handleChange}
-      showActions={false}
-      includeSubclasses={true}
-    />
+    <div className="space-y-3">
+      <ClassForm
+        initialData={
+          homebrewClass ? homebrewClassToFormData(homebrewClass) : undefined
+        }
+        onChange={handleChange}
+        showActions={false}
+        includeSubclasses={true}
+      />
+      {onSaveToLibrary && (
+        <SaveToLibraryButton
+          onSave={() => {
+            if (latestDataRef.current) onSaveToLibrary(latestDataRef.current);
+          }}
+          pending={saveToLibraryPending}
+          disabled={!homebrewClass?.name.trim()}
+        />
+      )}
+    </div>
   );
 }

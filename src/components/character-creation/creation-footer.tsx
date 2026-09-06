@@ -1,39 +1,38 @@
 import { Button } from '@/components/ui/button';
-import { DialogFooter } from '@/components/ui/dialog';
 
 import {
-  type OnboardingStepId,
-  OPTIONAL_ONBOARDING_STEPS,
-} from '../onboarding-utils';
+  type CreationSectionId,
+  OPTIONAL_CREATION_SECTIONS,
+} from './creation-validation';
 
-export function WizardFooter({
-  currentStepId,
-  stepIndex,
+export function CreationFooter({
+  currentSectionId,
+  sectionIndex,
   stepError,
-  isLastStep,
+  isLastSection,
   canProceed,
-  requiredComplete,
+  canFinish,
   onBack,
   onFinishLater,
-  onSkipStep,
+  onSkipSection,
   onNext,
   onFinish,
 }: {
-  currentStepId: OnboardingStepId;
-  stepIndex: number;
+  currentSectionId: CreationSectionId;
+  sectionIndex: number;
   stepError: string | null;
-  isLastStep: boolean;
+  isLastSection: boolean;
   canProceed: boolean;
-  requiredComplete: boolean;
+  canFinish: boolean;
   onBack: () => void;
   onFinishLater: () => void;
-  onSkipStep: () => void;
+  onSkipSection: () => void;
   onNext: () => void;
   onFinish: () => void;
 }) {
-  const canSkipStep = OPTIONAL_ONBOARDING_STEPS.includes(currentStepId);
+  const canSkipSection = OPTIONAL_CREATION_SECTIONS.includes(currentSectionId);
   return (
-    <DialogFooter className="border-t p-3 sm:p-4">
+    <footer className="bg-background/90 shrink-0 border-t px-3 py-2 backdrop-blur-sm sm:px-4">
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div className="flex items-center gap-2">
           <Button
@@ -53,7 +52,7 @@ export function WizardFooter({
         )}
 
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {stepIndex > 0 && (
+          {sectionIndex > 0 && (
             <Button
               variant="outline"
               onClick={onBack}
@@ -63,17 +62,17 @@ export function WizardFooter({
               Back
             </Button>
           )}
-          {!isLastStep && canSkipStep && (
+          {!isLastSection && canSkipSection && (
             <Button
               variant="ghost"
-              onClick={onSkipStep}
+              onClick={onSkipSection}
               size="sm"
               className="text-muted-foreground text-xs sm:text-sm"
             >
-              Skip Step
+              Skip Section
             </Button>
           )}
-          {!isLastStep && (
+          {!isLastSection && (
             <Button
               onClick={onNext}
               disabled={!canProceed}
@@ -83,23 +82,23 @@ export function WizardFooter({
               Continue
             </Button>
           )}
-          {isLastStep && !requiredComplete && (
+          {isLastSection && !canFinish && (
             <Button
               onClick={onNext}
               disabled={!canProceed}
               size="sm"
               className="text-xs sm:text-sm"
             >
-              Complete step
+              Complete section
             </Button>
           )}
-          {requiredComplete && (
+          {canFinish && (
             <Button onClick={onFinish} size="sm" className="text-xs sm:text-sm">
               Open character sheet
             </Button>
           )}
         </div>
       </div>
-    </DialogFooter>
+    </footer>
   );
 }

@@ -101,7 +101,7 @@ function getCardClassName(
   isDisabled: boolean
 ): string {
   const base =
-    'cursor-pointer transition-all hover:shadow-md border-2 h-full w-full min-w-0 max-w-full overflow-hidden box-border';
+    'cursor-pointer transition-all hover:shadow-md border-2 h-full w-full min-w-0 max-w-full overflow-hidden box-border gap-2 py-0 hover:-translate-y-0';
 
   if (isDisabled) {
     return cn(base, 'cursor-not-allowed opacity-50');
@@ -180,7 +180,7 @@ function DomainCardDisplayComponent({
       aria-pressed={isSelected}
       aria-disabled={isDisabled}
     >
-      <CardHeader className="block! space-y-2 pt-3 pb-2">
+      <CardHeader className="block! space-y-2 px-4 pt-3 pb-2">
         <CardTitle className="flex items-center justify-between gap-2 text-sm leading-tight font-semibold">
           <span className="min-w-0 truncate">{card.name}</span>
           <div className="flex items-center gap-1">
@@ -211,7 +211,7 @@ function DomainCardDisplayComponent({
         </div>
       </CardHeader>
 
-      <CardContent className="pt-0 pb-3">
+      <CardContent className="px-4 pt-0 pb-3">
         <SmartTooltip
           side="bottom"
           className="max-w-sm"

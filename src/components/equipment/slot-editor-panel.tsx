@@ -37,6 +37,7 @@ interface SlotEditorPanelProps {
   allowedTiers?: string[];
   campaignId?: string;
   characterLevel?: number;
+  standardOnly?: boolean;
 }
 
 /** Inline build editor for an equipment slot — desktop alternative to modal. */
@@ -51,6 +52,7 @@ export function SlotEditorPanel({
   allowedTiers,
   campaignId,
   characterLevel = 1,
+  standardOnly,
 }: SlotEditorPanelProps) {
   const advisories = useMemo(
     () =>
@@ -84,6 +86,7 @@ export function SlotEditorPanel({
         hideDialogHeader={hideDialogHeader}
         allowedTiers={allowedTiers}
         campaignId={campaignId}
+        standardOnly={standardOnly}
       />
       <div className="mt-4 flex justify-end gap-2 border-t pt-4">
         <Button type="button" variant="outline" onClick={closeSection}>
