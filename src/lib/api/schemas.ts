@@ -153,8 +153,20 @@ export const ApiIdentitySchema = z.object({
     .optional(),
   communityDetails: z
     .object({
-      type: z.enum(['standard', 'homebrew']).default('standard'),
+      type: z.enum(['standard', 'homebrew', 'custom']).default('standard'),
       homebrew: z
+        .object({
+          name: z.string(),
+          description: z.string().optional().default(''),
+          commonTraits: z.array(z.string()).default([]),
+          feature: z.object({
+            name: z.string(),
+            description: z.string().optional(),
+            modifiers: FeatureStatModifiersSchema.optional(),
+          }),
+        })
+        .optional(),
+      custom: z
         .object({
           name: z.string(),
           description: z.string().optional().default(''),

@@ -165,6 +165,24 @@ function hydrateCommunity(
       throw new Error('Invalid community payload mode');
     }
     setCommunity(homebrewCommunityPayload as never);
+  } else if (
+    communityName &&
+    communityDetails?.type === 'custom' &&
+    communityDetails.custom
+  ) {
+    setCommunity({
+      mode: 'custom',
+      custom: {
+        name: communityDetails.custom.name,
+        description: communityDetails.custom.description ?? '',
+        commonTraits: communityDetails.custom.commonTraits ?? [],
+        feature: {
+          name: communityDetails.custom.feature.name,
+          description: communityDetails.custom.feature.description ?? '',
+          modifiers: communityDetails.custom.feature.modifiers,
+        },
+      },
+    } as never);
   } else if (communityName) {
     const fullCommunity = getCommunityByName(communityName);
     if (fullCommunity) {
